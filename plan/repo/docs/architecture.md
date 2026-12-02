@@ -602,25 +602,25 @@ The exported file extension is `.civsave`.
 |---|---|---|---|---|
 | 10 | map | `rules/map` | MAP, TILE | tile queries, terrain, features, resources lookups, rivers, adjacency helpers, territory queries, landmasses; selectors (MAP-040, under TILE-140's names) `isLand`, `isWater`, `isShallowWater` (TILE-120), `isImpassable` (TILE-040), `isPassable`, `isPassableLand`, `isWorkable` (TILE-050), `isCoastal` (TILE-110), `hasFreshWater` (TILE-100), `hasRiver`, `riverBetween` (TILE-030), `riverEdges`, `pathDistances`, `landmassSize`, `baseTileValue` (MAP-540) |
 | 20 | mapgen | `rules/mapgen` | MAP | map generation pipeline, start placement, city-state, natural-wonder and village placement, fairness checks; export `generateMap(setup, majors, rules): MapGenResult` (MAP-130; called by `createGame` step 4, ARCH-490) |
-| 30 | visibility | `rules/visibility` | MAP | sight, line of sight, visible sets (cache), `explored` and `seen` updates, `TilesRevealed`; selectors `isVisible(ctx, civ, tile)`, `isExplored(state, civ, tile)`, `seenTile(state, civ, tile)`, `visibleTiles(ctx, civ)` (MAP-040, MAP-930 to MAP-960); exports `refreshCiv(state, ctx, civ, unit)` (MAP-970), `revealTiles` (MAP-980), `initialVisibility` (MAP-990), `isLegalCampSite` (MAP-870), `refreshSeenTile(state, ctx, civ, tile)` (rewrites a major's `Civ.seen[tile]` snapshot from the tile's current state, MAP-950, when `civ` has explored the tile and does not see it, else does nothing; emits nothing; used by culture-policies.md POL-560's `honorCampAlert`); settle hook (ARCH-445 step 3) |
+| 30 | visibility | `rules/visibility` | MAP | sight, line of sight, visible sets (cache), `explored` and `seen` updates, `TilesRevealed`; selectors `isVisible(ctx, civ, tile)`, `isExplored(state, civ, tile)`, `seenTile(state, civ, tile)`, `visibleTiles(ctx, civ)` (MAP-040, MAP-930 to MAP-960); exports `refreshCiv(state, ctx, civ, unit)` (MAP-970), `revealTiles` (MAP-980), `initialVisibility` (MAP-990), `isLegalCampSite` (MAP-870), `refreshSeenTile(state, ctx, civ, tile)` (MAP-985: when `civ` is a major that has explored the tile and does not see it, replaces `Civ.seen[tile]` with a new MAP-950 snapshot of the tile's current state and emits `VisibilityChanged {civ}` with scope `{ tiles: [], civs: [civ], global: false }`; otherwise changes nothing and emits nothing; never explores a tile, changes a visible set or emits `TilesRevealed`; used by culture-policies.md POL-560's `honorCampAlert`); settle hook (ARCH-445 step 3) |
 | 40 | tech | `rules/tech` | TECH | research, costs, catch-up, eurekas and their triggers, Future Tech, a civilisation's era; selectors `researchPath` (TECH-110), `civEra` (ERA-020), `isHalfKnown` and `bestUnitKnownByHalf` (WORLD-030, WORLD-240, CS-020, LOY-520) |
-| 50 | tiles | `rules/tiles` | TILE | tile yields, improvements, builders and charges, roads, chopping and harvesting, improvement pillage and repair, resource ownership; selectors `tileYield`, `canBuild`, `chopAmount`, `chopBase`, `resourcesOf`, `availableCopies`, `isSource`, `siteValue` (TILE-280, MAP-540); exports `addRoad` (TILE-820), `clearTileForSite` (TILE-780), `removeImprovement` (TILE-570), `placeImprovement(state, ctx, tile, civ, improvement, emit): ('feature' \| 'improvement' \| 'pillaged')[]` (TILE-565; city-states' placement without a unit, CS-080 and CS-120), `repairImprovementAt(state, ctx, tile): boolean` (TILE-945; every repair, `RepairImprovement` and CS-120), `initialCharges` (TILE-610), `pillageImprovement` (TILE-900) |
+| 50 | tiles | `rules/tiles` | TILE | tile yields, improvements, builders and charges, roads, chopping and harvesting, improvement pillage and repair, resource ownership; selectors `tileYield`, `canBuild`, `chopAmount`, `chopBase`, `resourcesOf`, `availableCopies`, `isSource`, `siteValue` (TILE-280, MAP-540); exports `addRoad` (TILE-820), `clearTileForSite` (TILE-780), `removeImprovement` (TILE-570), `placeImprovement(state, ctx, tile, civ, improvement, emit: boolean): ('feature' \| 'improvement' \| 'pillaged')[]` (TILE-565; city-states' placement without a unit, CS-080 and CS-120), `repairImprovementAt(state, ctx, tile): boolean` (TILE-945; every repair, `RepairImprovement` and CS-120), `initialCharges` (TILE-610), `pillageImprovement` (TILE-900) |
 | 60 | movement | `rules/movement` | UNIT | movement costs, zone of control, embarking, stacking, pathfinding, `MoveUnit`, `SwapUnits`; exports `stepCost` (TILE-370), `relocateIllegalUnits` (UNIT-200), `moveUnitTo(state, ctx, unit, tile, cost: Q4, cause)` (one step onto an adjacent tile outside `MoveUnit`: spends `cost` (0 for an advance), sets `tile`, `embarked` and `movedTurn`, recomputes `maxMoves` on an embark or disembark (UNIT-030, UNIT-330) and caps `moves`, applies UNIT-760 to the civilians there, calls `refreshCiv` (MAP-970 call 1) and emits `UnitMoved {path: [tile], cause}`; called by combat for UNIT-580's advance, cause `advance`, and for UNIT-740 and UNIT-750's capture move-in, cause `order`); settle hook (ARCH-445 step 1) |
 | 70 | units | `rules/units` | UNIT | unit lifecycle, orders, experience, promotions, upgrades, healing, strategic-resource slots, upkeep, civilian capture; exports `gainXp` (UNIT-830), `healUnit` (UNIT-800), `grantPromotionLevel` (UNIT-860), `applyUpgrade(state, ctx, unit, to: UnitTypeId, gold: T10)` (UNIT-910's effects; used by `UpgradeUnit` with UNIT-880's target and price and by city-states.md CS-140's free upgrades with `gold` 0), `setUnitXp(state, ctx, unit, xp)` (debug op `setXp` only, ruling E10: sets `xp` to `clamp(xp, 0, XP_MAX)` and emits `PromotionAvailable` when the level rises, UNIT-840); selector `militaryPower(state, civ)` (units-combat.md section 8; read by VIC, DIP and AI) |
-| 80 | combat | `rules/combat` | UNIT | strength `Breakdown`s, `predict`, `resolve`, city and Encampment combat, walls, capture trigger; exports `setCityHp(state, ctx, city, hp)` (sets `City.hp` to an integer from 0 to `CITY_MAX_HP`, changes no other field, emits nothing; WORLD-330's sack, ruling E21) and `initCityDefense(state, ctx, city, wallHp)` (sets `hp` to `CITY_MAX_HP` and `wallHp`, emits nothing; city-states.md CS-080 item 3) |
-| 90 | districts | `rules/districts` | DIST | districts, placement, adjacency, cost locking, buildings, district pillage and repair, non-victory projects; exports for cities (ARCH-450 (a)): `createCityCenter(state, ctx, city, tile)` (the complete `dist.city_center` of CITY-030 step 3, DIST-010; no event), `placeDistrictSite(state, ctx, city, type, tile)` (a `SetQueue` site: DIST-270, DIST-280, cost locked by DIST-130, `DistrictPlaced`), `addSiteProgress(state, ctx, tile, amount: T10)` (CITY-620 step 4 and CITY-680 lumps into `District.progress`), `completeDistrict(state, ctx, tile)` (DIST-300, `DistrictCompleted`), `completeBuilding(state, ctx, city, building)` (DIST-490's record and `BuildingCompleted`, on production, purchase or grant, CITY-630, CITY-720, DIST-495), `completeRepair(state, ctx, tile, building)` (DIST-670, `DistrictRepaired`), `appendBuilding(state, ctx, city, building)` (DIST-490's record without `BuildingCompleted`; city-states.md CS-080 item 2) |
-| 100 | wonders | `rules/wonders` | DIST | world wonders: placement, sites, races, refunds; exports for cities and great people: `placeWonderSite(state, ctx, city, wonder, tile)` (DIST-770, including a moved site, `WonderPlaced`), `addWonderProgress(state, ctx, tile, amount: T10)` (CITY-620 step 4, CITY-680 lumps, GP-760, DIST-780), `completeWonder(state, ctx, city, wonder)` (DIST-780; deletes every rival site with its refund and `WonderLost`, DIST-800) |
-| 110 | cities | `rules/cities` | CITY | founding, territory and borders, citizens, growth, housing, amenities, war weariness, production queue, purchase, specialists, gold economy, upkeep, capture, raze, liberate, capital moves; exports `setPopulation(state, ctx, city, to, cause)` (every population change outside cities, for example WORLD-330 and the debug op) and `createCityStateCity(state, ctx, civ, tile, extraTiles): CityId` (city-states.md CS-080 item 1: CITY-030 steps 2 to 8, no `CityFounded` or `TileClaimed`, ruling E21); settle hook (ARCH-445 step 2) |
+| 80 | combat | `rules/combat` | UNIT | strength `Breakdown`s, `predict`, `resolve`, city and Encampment combat, walls, capture trigger; exports `setCityHp(state, ctx, city, hp)` (sets `City.hp` to an integer from 0 to `CITY_MAX_HP`, changes no other field (`wallHp`, `strikeTurn` and `lastDamagedTurn` stay), emits nothing; WORLD-330's sack and the debug op `setCityHp`, ruling E21) and `initCityDefense(state, ctx, city, wallHp)` (sets `hp` to `CITY_MAX_HP` and `wallHp` to `min(wallHp, the city's UNIT-650 maximum)`, changes no other field, emits nothing; city-states.md CS-080 item 3 and the debug op `setCityHp`, which calls it before `setCityHp`) (both UNIT-735) |
+| 90 | districts | `rules/districts` | DIST | districts, placement, adjacency, cost locking, buildings, district pillage and repair, non-victory projects; exports for cities (ARCH-450 (a)): `createCityCenter(state, ctx, city, tile)` (the complete `dist.city_center` of CITY-030 step 3, DIST-010; no event), `placeDistrictSite(state, ctx, city, type, tile): T10` (returns the locked cost; a `SetQueue` site: DIST-270, DIST-280, cost locked by DIST-130, `DistrictPlaced`, DIST-980 (2)), `setSiteProgress(state, ctx, tile, progress: T10)` (DIST-980 (3): sets the site's progress, which the caller computes, CITY-620 steps 4 and 5, CITY-680 lumps, debug op `setItemProgress`; emits nothing and never completes), `completeDistrict(state, ctx, tile)` (DIST-300, `DistrictCompleted`), `completeBuilding(state, ctx, city, building)` (DIST-490's record and `BuildingCompleted`, on production, purchase or grant, CITY-630, CITY-720, DIST-495), `completeRepair(state, ctx, tile, building)` (DIST-670, `DistrictRepaired`), `appendBuilding(state, ctx, city, building)` (DIST-497: DIST-490's record without `BuildingCompleted`; city-states.md CS-080 item 2); selectors `districtCost`, `districtCapacity`, `districtPlacements`, `wonderPlacements`, `adjacency`, `adjacencyDelta`, `tileLoss`, `siteScore`, `buildValue` (DIST-930) |
+| 100 | wonders | `rules/wonders` | DIST | world wonders: placement, sites, races, refunds; exports for cities (DIST-990): `placeWonderSite(state, ctx, city, wonder, tile): TileIndex \| null` (returns the tile of a deleted old site, whose queue items the caller removes; DIST-770, including a moved site, `WonderPlaced`), `setWonderProgress(state, ctx, tile, progress: T10)` (DIST-990 (2); cities.md CITY-620, CITY-680 and its application of the `wonderProduction` grant, GP-760; debug op `setItemProgress`; emits nothing and never completes), `completeWonder(state, ctx, tile): { excess: T10; losses: { city: CityId; wonder: WonderId; refund: T10 }[] }` (DIST-990 (3), DIST-780; deletes every rival site with its `WonderLost`; the caller removes the item, adds `excess` to overflow and applies each loss at once, DIST-800) |
+| 110 | cities | `rules/cities` | CITY | founding, territory and borders, citizens, growth, housing, amenities, war weariness, production queue, purchase, specialists, gold economy, upkeep, capture, raze, liberate, capital moves; exports `setPopulation(state, ctx, city, to, cause)` (CITY-385; every population change outside cities, for example WORLD-330 and the debug op) and `createCityStateCity(state, ctx, civ, tile, extraTiles): CityId` (CITY-035; city-states.md CS-080 item 1: CITY-030 steps 2 to 8, no `CityFounded` or `TileClaimed`, ruling E21); settle hook (ARCH-445 step 2) |
 | 120 | eras | `rules/eras` | ERA | world era, era score and historic moments, ages, dedications |
-| 130 | culture | `rules/culture` | POL | culture pool, policy trees and costs, free policies, great works |
-| 140 | religion | `rules/religion` | REL | faith, pantheons, religions, beliefs, pressure and spread, missionaries, Inquisition; export `createCityReligion(state, ctx, city)` (the `CityReligion` record with REL-510's values, REL-500; city-states.md CS-080 item 4); item gate (ARCH-465) |
+| 130 | culture | `rules/culture` | POL | culture pool, policy trees and costs, free policies, great works; selector `greatWorkSlotFor(city)` (POL-820; read by great people GP-910) |
+| 140 | religion | `rules/religion` | REL | faith, pantheons, religions, beliefs, pressure and spread, missionaries, Inquisition; export `createCityReligion(state, ctx, city)` (REL-515: the `CityReligion` record with REL-510's values, which REL-500 requires for every city, no event; called by religion's own `CityFounded` reaction and by city-states.md CS-080 item 4); selectors `foundedReligion(civ)` and `majority(city)` (REL-900; read by loyalty LOY-230); item gate (ARCH-465) |
 | 150 | greatpeople | `rules/greatpeople` | GP | points, offers, recruitment, patronage, activation, General and Admiral auras |
 | 160 | trade | `rules/trade` | TRADE | traders, routes, route yields, trading posts, roads laid by traders, plunder; export `establishTradingPost`; selector `traderNeedsOrders` (TRADE-170; read by the turn system's `unitsNeedOrders` blocker, Table 3.11b); item gate (ARCH-465) |
 | 170 | loyalty | `rules/loyalty` | LOY | pressure, loyalty change, revolts, Free Cities, joining |
 | 180 | citystates | `rules/citystates` | CS | influence, envoys, bonuses, suzerainty, quests, levies; export `selectCityStates` (CS-060, called by `createGame`); item gate (ARCH-465) |
-| 190 | diplomacy | `rules/diplomacy` | DIP | meeting, attitude, grievances, proposals and acceptance rules, deals, treaties, alliances, war and peace, war score; settle hook (ARCH-445 step 4, first contact DIP-030) |
+| 190 | diplomacy | `rules/diplomacy` | DIP | meeting, attitude, grievances, proposals and acceptance rules, deals, treaties, alliances, war and peace, war score; settle hook (ARCH-445 step 4, first contact DIP-030); selectors as diplomacy.md table 3.13 lists them, including DIP-965's planner selectors `wouldAccept(state, from, to, terms): {accept: boolean; reason: I18nKey \| null}`, `isUntrustworthy`, `treaties`, `warRecord`, `closeToVictoryStage`, `attitudeHistory`, `cooldowns`, `massingWarned`, plus `allianceLevel` (DIP-555), `promiseBreaks` (DIP-835) and `agendaStance` (CIV-940); effect provider for the alliance level-3 `combat.strength` with condition kind `combat.opponentCommonEnemy {allies}` (DIP-560) |
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |
-| 210 | abilities | `rules/abilities` | CIV | `special` effect handlers for civilisation, leader and unique abilities |
+| 210 | abilities | `rules/abilities` | CIV | `special` effect handlers (ARCH-470) for civilisation, leader and unique abilities and for policies (culture-policies.md POL-540 to POL-570); emits `CampAlerted` (POL-560) |
 | 220 | victory | `rules/victory` | VIC | victory conditions, elimination, defeat, warnings, score, history records and markers; export `validateSetup` (VIC-020); its selector `difficultyRow` re-exports the engine helper (ARCH-450), which earlier systems call directly |
 | 230 | turn | `rules/turn` | VIC, ARCH | `EndTurn`, `Retire`, `ContinueAfterVictory` (the only caller of `runRoundSteps`, ARCH-560), `Debug`, round steps `begin`, `log`, `advance`, unit-orders blockers; `order.ts` (`ROUND_STEPS`, `SETTLE_ORDER`) |
 | 240 | memory | `rules/memory` | AI | the AI memory slice and `SetAIMemory` |
@@ -838,7 +838,7 @@ export interface GameSetup {                    // fields and checks: victory-fl
   religionLimit: 'standard' | 'onePerCiv';
   startQuality: 'balanced' | 'standard' | 'legendary';
   flags: Record<string, boolean>;               // keys of victory-flow.md table 3.2 check 12: continentsTwoPlusTwo
-                                                // (ruling B8, MAP-120), aiFocusPreferred (TEST-410), noVictory
+                                                // (ruling B8, MAP-120), aiFocusPreferred (TEST-415), noVictory
                                                 // (ruling E18, TEST-810; tools and tests only)
 }
 export interface SetupPlayer { civType: CivTypeId; human: boolean }
@@ -899,7 +899,9 @@ export interface Civ {
   explored: string;                             // visibility: base64 bitset, bit i = tile i ever seen ('' for non-majors)
   seen: Record<TileIndex, SeenTile>;            // visibility: snapshot of explored tiles not visible now (majors)
 }
-export interface SeenTile {                    // written when the tile leaves the visible set (MAP-950, ART-290)
+export interface SeenTile {                    // written by visibility when the tile leaves the visible set (MAP-950),
+                                               // by revealTiles (MAP-980) and by refreshSeenTile (MAP-985); contents
+                                               // MAP-950, ART-290
   turn: Turn;
   feature: FeatureId | null;
   resource: ResourceId | null;                  // as the civ could see it (TILE-410 resource visibility)
@@ -969,7 +971,7 @@ export type QueueItem =
 
 // ---------- units (units; tile, moves, embarked, movementLocked: movement, which combat calls through its export
 // moveUnitTo for UNIT-580's advance and UNIT-740/UNIT-750's capture move-in; tile and embarked of Traders also trade
-// (TRADE-150, TRADE-440, TRADE-445, TRADE-450); hp: combat (damage) and units (healing, healUnit); xp: units
+// (TRADE-150, TRADE-440, TRADE-445, TRADE-450, TRADE-600); hp: combat (damage) and units (healing, healUnit); xp: units
 // (gainXp); attackedTurn, attacksThisTurn and fortifyTurns on an attack: combat (UNIT-390); charges: tiles for build
 // actions and TILE-615 grants, otherwise set only at creation or type change from initialCharges; the tiles build
 // handlers may set the acting unit's moves to 0 and clear its goto order (TILE-640); the districts Pillage handler
@@ -1365,7 +1367,7 @@ Systems without a slice keep their state in the core, in the fields Table 3.6 as
 
 ### 3.7 Ruleset outline
 
-The converted ruleset (`src/data/types.ts`). The field lists of each definition come from the owning design document's data tables (Table 3.7b), which win over this outline on a definition's fields, and are fixed by its schema; this outline fixes the `Ruleset` keys, the data files, the ID types and these common fields: every definition has `id`, every unlockable has `tech: TechId | null`, every content entry that grants bonuses has `effects: Effect[]`, and every amount is already in `T10`, every movement value in `Q4`.
+The converted ruleset (`src/data/types.ts`). The field lists of each definition come from the owning design document's data tables (Table 3.7b), which win over this outline on a definition's fields, and are fixed by its schema; this outline fixes the `Ruleset` keys, the data files, the ID types and these common fields: every definition has `id`, every unlockable has `tech: TechId | null`, every content entry that grants bonuses has `effects: Effect[]`, and every amount is already in `T10`, every movement value in `Q4` (one exception: the `amount` of the effect kind `moves.trainedHere` has schema type `int`, whole MP, and is copied unchanged into `Unit.movesBonus`, civilizations.md table 3.12 and CIV-530).
 
 ```ts
 export interface Ruleset {
@@ -1411,7 +1413,7 @@ export interface Ruleset {
   mapSizes: Record<MapSizeId, MapSizeDef>;               // maps.json (MAP)
   mapTypes: Record<MapTypeId, MapTypeDef>;               // maps.json (MAP)
   palette: { primary: string; secondary: string }[];     // civs.json (CIV, ART): civ colours
-  ai: AIRuleset;                                         // ai.json (AI): ai.md tables 3.3 to 3.19 and list-valued constants
+  ai: AIRuleset;                                         // ai.json (AI): ai.md tables 3.3 to 3.18 and list-valued constants
   constants: Constants;                                  // generated from data/rules/constants/*.json (ARCH-760)
   order: Record<string, string[]>;                       // per category, file order (ARCH-770)
 }
@@ -1439,7 +1441,7 @@ export interface Ruleset {
 | `FactionDef` | content-registry.md table 3.21 (`id`; the behaviour is world.md's and loyalty.md's) |
 | `DifficultyDef` | victory-flow.md table 3.4 |
 | `MapSizeDef`, `MapTypeDef` | map.md tables 3.1 and 3.2 |
-| `AIRuleset` | ai.md tables 3.3 to 3.19 |
+| `AIRuleset` | ai.md tables 3.3 to 3.18 |
 
 ### 3.8 Effects
 
@@ -1518,7 +1520,7 @@ export type DebugOp =                       // every op acts as described, witho
                                                               // setCityHp(city, hp)
 ```
 
-The debug ops are owned by the `turn` system, which calls the owning systems' exports (for example cities' `setPopulation`, units' `setUnitXp`, combat's `initCityDefense` and `setCityHp`) or emits the owning system's normal events; a recipe or test that needs another op gets it through a contract work package (TEST-210).
+The debug ops are owned by the `turn` system, which calls the owning systems' exports (for example cities' `setPopulation`, units' `setUnitXp`, combat's `initCityDefense` and `setCityHp`, and districts' and wonders' exports, through which `completeItem` and `setItemProgress` reach district and wonder items, DIST-970) or emits the owning system's normal events; a recipe or test that needs another op gets it through a contract work package (TEST-210).
 
 **Units, movement and combat**
 
@@ -1538,7 +1540,7 @@ The debug ops are owned by the `turn` system, which calls the owning systems' ex
 | `SpreadReligion` | religion | `unit` (own missionary), `city: CityId` | Spreads to a city the missionary is in or next to |
 | `StartTradeRoute` | trade | `unit` (own idle trader), `destination: CityId` | Starts a route from the trader's home city |
 | `ChangeTradeRoute` | trade | `route: RouteId` (own), `destination: CityId` | Re-targets a route after its lock |
-| `CancelTradeRoute` | trade | `route: RouteId` (own) | Ends a route after its lock, cause `changed` (TRADE-430) |
+| `CancelTradeRoute` | trade | `route: RouteId` (own) | Ends the route once `turn >= lockedUntil` (else `ERR_TRADE_LOCKED`), through TRADE-440 with cause `changed` and `otherCiv` null; the Trader goes idle at its home city (TRADE-430, trade.md table 3.8). UI-550's Reassign sends it, then `RehomeTrader` and `StartTradeRoute` |
 | `RehomeTrader` | trade | `unit` (own idle trader), `city: CityId` (own) | Moves the trader's home city |
 
 **Tiles and builders**
@@ -1646,11 +1648,11 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `UnitRemoved` | engine | `unit, owner, unitType, tile, cause: 'killed' \| 'disbanded' \| 'consumed' \| 'deficit' \| 'plundered' \| 'cityLost' \| 'eliminated' \| 'expired' \| 'debug'`, `by: CivId \| null` (an upgrade removes nothing, UNIT-910) | yes | A, S, N |
 | `UnitCaptured` | engine | `unit, from: CivId, to: CivId, tile` | yes | A, N |
 | `UnitPromoted` | units | `unit, promotion` | yes | A, S |
-| `PromotionAvailable` | units | `unit`; emitted by `gainXp` when the level rises (UNIT-840), never by a round step | no | N |
+| `PromotionAvailable` | units | `unit`; emitted by `gainXp`, by `grantPromotionLevel` (UNIT-860), and by `setUnitXp` for the debug op `setXp` (ruling E10), when the level rises (UNIT-840), never by a round step | no | N |
 | `UnitUpgraded` | units | `unit, from: UnitTypeId, to: UnitTypeId, gold: T10` | yes | A, S, N |
 | `UnitHealed` | units | `unit, amount: number` | no | A |
 | `ResourceShortage` | units | `civ, resource, missingSlots: number` | yes | N |
-| `SackTriggered` | combat | `city, unit` (a barbarian meets UNIT-740's capture condition; world reacts, WORLD-330) | no | — |
+| `SackTriggered` | combat | `city, unit` (a barbarian meets UNIT-740's capture condition; emitted by the handler of that command: movement for `MoveUnit`, combat for `MeleeAttack` and the advance; world reacts, WORLD-330) | no | — |
 
 `Combatant = { kind: 'unit' | 'city' | 'district'; id: number; civ: CivId; tile: TileIndex; unitType: UnitTypeId | null; strength: number; hpBefore: number; damage: number; hpAfter: number; xp: number; killed: boolean }`; `unitType` is the unit's type for `kind: 'unit'` and null for cities and districts, so reactions can read a killed unit's type after its removal (POL-540, POL-550).
 
@@ -1667,7 +1669,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `CityFounded` | cities | `city, civ, tile` | yes | A, S, N, R |
 | `CityGrew` | cities | `city, population` | yes | N |
 | `CityStarved` | cities | `city, population` | yes | N |
-| `PopulationChanged` | cities | `city, from: number, to: number, cause: 'growth' \| 'grant' \| 'starvation' \| 'settler' \| 'capture' \| 'sack' \| 'debug'`; emitted for every population change, including those made through `setPopulation` (WORLD-330 sack, the debug op); religion recomputes followers on it (REL-550) | no | D |
+| `PopulationChanged` | cities | `city, from: number, to: number, cause: 'growth' \| 'grant' \| 'starvation' \| 'settler' \| 'capture' \| 'sack' \| 'debug'`; emitted for every population change, including those made through `setPopulation` (WORLD-330 sack, the debug op); religion adds `GROWTH_PRESSURE` for each citizen of a rise and recomputes followers on it (REL-520, REL-550) | no | D |
 | `QueueEmpty` | cities | `city` | no | N |
 | `ItemProduced` | cities | `city, item: QueueItem, unit: UnitId \| null` | yes | N |
 | `ItemPurchased` | cities | `city, item: QueueItem, currency: 'gold' \| 'faith', cost: T10, unit: UnitId \| null` (the bought unit, REL-630) | yes | S |
@@ -1703,7 +1705,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 |---|---|---|---|---|
 | `TechResearched` | tech | `civ, tech, cause: 'research' \| 'eureka' \| 'free'` | yes | S, N, R |
 | `EurekaTriggered` | tech | `civ, tech, cause: 'trigger' \| 'village' \| 'greatPerson' \| 'alliance' \| 'wonder'` | yes | S, N |
-| `ResearchGranted` | tech | `civ, amount: T10, cause: 'greatPerson' \| 'free' \| 'village' \| 'alliance' \| 'wonder'` (the eureka fallback, TECH-470) | yes | N |
+| `ResearchGranted` | tech | `civ, amount: T10, cause: 'greatPerson' \| 'free' \| 'village' \| 'alliance' \| 'wonder'` (the eureka fallback, TECH-470, and great-people.md GP-730's science grant without `amount`, applied by TECH-310; a `science {amount}` grant such as DIST-650's pillage loot emits none) | yes | N |
 | `FutureTechResearched` | tech | `civ, count` | yes | N |
 | `TreeCompleted` | tech | `civ` | yes | N, R |
 | `CivEraEntered` | tech | `civ, era` | yes | N, S |
@@ -1780,6 +1782,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | Event | Owner | Payload | Log | Consumers |
 |---|---|---|---|---|
 | `CampCreated` | world | `tile` | yes | D, N |
+| `CampAlerted` | abilities | `civ, tile` (POL-560: an Honor civilisation's view of a new camp on an explored tile it does not see, refreshed through `refreshSeenTile`; emitted by `honorCampAlert` right after that refresh; scope `{tiles: [], civs: [civ], global: false}`) | no | N |
 | `CampDestroyed` | world | `tile, by: CivId, gold: T10` | yes | A, S, N |
 | `BarbarianApproaching` | world | `civ, unit, tile` | no | N |
 | `VillageEntered` | world | `tile, civ, unit` | yes | A, S |
@@ -1818,7 +1821,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | 17 | `units` | units | Units in ascending ID, in order (UNIT-990): (1) healing (UNIT-780; barbarians per WORLD-310), with `UnitHealed`; (2) fortify counters; (3) resource shortages (UNIT-950); (4) order upkeep (`skip` expires; `alert` and `heal` clear per units-combat.md table 3.13, each clear emitting `UnitOrderChanged`); (5) movement reset (UNIT-250: `maxMoves` recomputed, `moves = maxMoves`, `attacksThisTurn = 0`, `movementLocked = false`). `PromotionAvailable` is a reaction (UNIT-840), not part of this step |
 | 18 | `cityDefense` | combat | City and Encampment healing unless besieged, wall regeneration |
 | 19 | `warWeariness` | cities | War-weariness decay |
-| 20 | `diplomacy` | diplomacy | Attitude-modifier decay and expiry, grievance decay, expiry of peace treaties, friendships, pacts, alliance notices, deals, promises and untrustworthy flags; alliance points and levels; troops-on-border counters; `TroopsMassing` warnings from AI war plans (`state.ai[civ].plannedWar`, ARCH-550); attitude history |
+| 20 | `diplomacy` | diplomacy | Attitude-modifier decay and expiry, grievance decay, expiry of peace treaties, friendships, pacts, alliance notices, deals, promises and untrustworthy flags; denunciation expiry; expired cooldown keys (DIP-025); alliance points and levels; alliance eurekas (DIP-570, drawn from the `general` stream); troops-on-border counters; `TroopsMassing` warnings from AI war plans (`state.ai[civ].plannedWar`, ARCH-550); attitude history; `relocateIllegalUnits` for every civilisation that lost passage in this step (DIP-900 (13), UNIT-200); order per DIP-900 |
 | 21 | `eras` | eras | World-era countdown and transition; on a transition: ages for every major, dedication choices, era-score reset and carry-over |
 | 22 | `victory` | victory | Elimination and domination checks (being the last living major is not a victory, VIC-455); victory warnings (ruling A16) |
 | 23 | `history` | victory | Appends the `TurnRecord` (stats per civilisation and ownership delta); also runs after a victory |
