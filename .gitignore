@@ -1,0 +1,17 @@
+# Downloaded third-party material (web pages, npm packages, upstream source files)
+# kept only as local research evidence; the reports cite their URLs.
+plan/research/_work/**/dl/
+plan/research/_work/mapgen/bbs/
+plan/research/_work/mapgen/civ6/
+plan/research/_work/mapgen/unciv/
+plan/research/_work/mapgen/web/
+plan/research/_work/mapgen/wiki/
+plan/research/_work/religion/unciv/
+plan/research/_work/completeness/pages/
+plan/research/_work/**/prev/
+plan/research/_work/**/prev_*.txt
+
+# Python and archive clutter
+__pycache__/
+*.pyc
+*.tgz

@@ -1,0 +1,3 @@
+raster 88 frames 471 glyph names 428 outlined 26 shapes 17
+padded area 3238866 page 4194304 ratio 0.772
+shelf-packed pages 1 last page height used 1711

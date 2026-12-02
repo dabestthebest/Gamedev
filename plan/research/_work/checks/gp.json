@@ -1,0 +1,11867 @@
+{
+ "params": {
+  "TURNS": 260,
+  "COST_SCALE": 0.8,
+  "WONDER_SCALE": 0.5,
+  "WONDER_ADD": 60,
+  "FOOD_SCALE": 0.8,
+  "DISTRICT_BASE": 60,
+  "DISTRICT_ERA_STEP": 0.6,
+  "DISTRICT_DISCOUNT": 0.6,
+  "AQUEDUCT_FRAC": 0.6666666666666666,
+  "SETTLER_BASE": 65,
+  "SETTLER_STEP": 25,
+  "BUILDER_BASE": 40,
+  "BUILDER_STEP": 3,
+  "TRADER_BASE": 30,
+  "TRADER_STEP": 10,
+  "GOLD_PER_PROD": 4,
+  "CITY_UPKEEP_DIV": 2.0,
+  "PALACE_GOLD": 5,
+  "SCI_PER_POP": 0.5,
+  "EUREKA": 0.3,
+  "EUREKA_FRACTION": 0.6,
+  "ERA_TECHS": [
+   10,
+   6,
+   6,
+   6,
+   6,
+   6
+  ],
+  "TECH_COST": [
+   18,
+   40,
+   90,
+   240,
+   475,
+   800,
+   1100
+  ],
+  "POLICY_B": 20,
+  "POLICY_A": 9.4,
+  "POLICY_E": 1.5,
+  "POLICY_CITY": 0.05,
+  "POLICIES_TO_WIN": 20,
+  "GP_COST": [
+   50,
+   90,
+   150,
+   220,
+   300
+  ],
+  "GP_ROSTER_PER_ERA": 2,
+  "SPACE_STAGES": [
+   290,
+   320,
+   350
+  ],
+  "UTOPIA": 425,
+  "BORDER_A": 8,
+  "BORDER_B": 4,
+  "CLAIM_ON_GROWTH": 1,
+  "HOUSING_STOP": 4,
+  "MIL_SHARE_PEACE": 1.0,
+  "TILES": "civ6",
+  "MAX_SETTLERS_AT_ONCE": 2,
+  "BUY_RESERVE": 40,
+  "CAMPAIGN_ARMY": 8
+ },
+ "results": {
+  "science": {
+   "profile": "science",
+   "label": "Science-focused, 6 cities",
+   "era_done": {
+    "Ancient": 44,
+    "Classical": 69,
+    "Medieval": 93,
+    "Renaissance": 118,
+    "Industrial": 142,
+    "Modern": 168
+   },
+   "era_enter": {
+    "Ancient": 1,
+    "Classical": 50,
+    "Medieval": 76,
+    "Renaissance": 99,
+    "Industrial": 123,
+    "Modern": 148
+   },
+   "victory": {
+    "tree": 168,
+    "science": 186,
+    "policies20": 260
+   },
+   "policy_turns": [
+    19,
+    28,
+    34,
+    43,
+    55,
+    70,
+    80,
+    91,
+    102,
+    115,
+    127,
+    140,
+    156,
+    172,
+    191,
+    209,
+    224,
+    236,
+    248,
+    260
+   ],
+   "policies_at": {
+    "50": 4,
+    "100": 8,
+    "150": 12,
+    "165": 13,
+    "200": 15
+   },
+   "techs_at": {
+    "25": 5,
+    "50": 11,
+    "75": 16,
+    "100": 23,
+    "125": 29,
+    "150": 35,
+    "175": 40,
+    "200": 40
+   },
+   "snap": {
+    "10": {
+     "turn": 10,
+     "cities": 1,
+     "prods": [
+      8.8
+     ],
+     "pops": [
+      2
+     ],
+     "pop": 2,
+     "capital_pop": 2,
+     "F": 5.0,
+     "P": 8.8,
+     "G": 7.7,
+     "S": 3.3,
+     "C": 1.1,
+     "Fa": 1.1,
+     "gold": 107.0,
+     "upkeep": 0.0,
+     "techs": 1,
+     "policies": 0,
+     "era": 0,
+     "army": 2,
+     "best_prod": 8.8,
+     "cap_prod": 8.8,
+     "med_prod": 8.8,
+     "districts": 0,
+     "buildings": 0,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 5.0
+      },
+      "P": {
+       "tiles": 6.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 2.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 1.0,
+       "palace": 2.0
+      },
+      "C": {
+       "palace": 1.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "25": {
+     "turn": 25,
+     "cities": 2,
+     "prods": [
+      3.0,
+      9.9
+     ],
+     "pops": [
+      1,
+      2
+     ],
+     "pop": 3,
+     "capital_pop": 1,
+     "F": 13.0,
+     "P": 12.9,
+     "G": 8.7,
+     "S": 6.5,
+     "C": 3.3,
+     "Fa": 1.1,
+     "gold": 102.4,
+     "upkeep": 1.0,
+     "techs": 5,
+     "policies": 1,
+     "era": 0,
+     "army": 2,
+     "best_prod": 9.9,
+     "cap_prod": 9.9,
+     "med_prod": 9.9,
+     "districts": 0,
+     "buildings": 0,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 13.0
+      },
+      "P": {
+       "tiles": 10.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 3.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 2.0,
+       "palace": 2.0,
+       "city-states": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "policies": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "50": {
+     "turn": 50,
+     "cities": 4,
+     "prods": [
+      3.0,
+      3.0,
+      5.4,
+      12.100000000000001
+     ],
+     "pops": [
+      2,
+      2,
+      4,
+      5
+     ],
+     "pop": 13,
+     "capital_pop": 4,
+     "F": 37.0,
+     "P": 23.5,
+     "G": 15.7,
+     "S": 10.9,
+     "C": 9.3,
+     "Fa": 1.1,
+     "gold": 137.9,
+     "upkeep": 6.0,
+     "techs": 11,
+     "policies": 4,
+     "era": 1,
+     "army": 3,
+     "best_prod": 12.1,
+     "cap_prod": 12.1,
+     "med_prod": 5.4,
+     "districts": 0,
+     "buildings": 4,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 8,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 34.0,
+       "policies": 2.0,
+       "buildings": 1.0
+      },
+      "P": {
+       "tiles": 21.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 8.0,
+       "palace": 5.0,
+       "policies": 2.0
+      },
+      "S": {
+       "citizens": 6.5,
+       "palace": 2.0,
+       "city-states": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 6.0,
+       "policies": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "75": {
+     "turn": 75,
+     "cities": 6,
+     "prods": [
+      5.5,
+      7.0,
+      8.0,
+      10.0,
+      12.0,
+      16.0
+     ],
+     "pops": [
+      2,
+      3,
+      4,
+      4,
+      6,
+      7
+     ],
+     "pop": 26,
+     "capital_pop": 7,
+     "F": 65.0,
+     "P": 58.5,
+     "G": 37.8,
+     "S": 34.1,
+     "C": 19.3,
+     "Fa": 1.0,
+     "gold": 104.9,
+     "upkeep": 25.0,
+     "techs": 16,
+     "policies": 6,
+     "era": 1,
+     "army": 6,
+     "best_prod": 16.0,
+     "cap_prod": 16.0,
+     "med_prod": 10.0,
+     "districts": 3,
+     "buildings": 7,
+     "wonders": 0,
+     "gp": 1,
+     "traders": 1,
+     "housing_cap": 11,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 62.0,
+       "policies": 2.0,
+       "buildings": 1.0
+      },
+      "P": {
+       "tiles": 56.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 18.0,
+       "palace": 5.0,
+       "policies": 3.0,
+       "trade": 10.5
+      },
+      "S": {
+       "citizens": 13.0,
+       "palace": 2.0,
+       "adjacency": 9.0,
+       "city-states": 8.0,
+       "buildings": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 10.0,
+       "policies": 8.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "100": {
+     "turn": 100,
+     "cities": 7,
+     "prods": [
+      6.6000000000000005,
+      12.0,
+      14.0,
+      15.0,
+      19.0,
+      19.0,
+      24.0
+     ],
+     "pops": [
+      2,
+      4,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "pop": 36,
+     "capital_pop": 8,
+     "F": 96.0,
+     "P": 109.6,
+     "G": 72.3,
+     "S": 58.2,
+     "C": 27.4,
+     "Fa": 1.0,
+     "gold": 96.8,
+     "upkeep": 38.0,
+     "techs": 23,
+     "policies": 8,
+     "era": 3,
+     "army": 7,
+     "best_prod": 24.0,
+     "cap_prod": 24.0,
+     "med_prod": 15.0,
+     "districts": 11,
+     "buildings": 11,
+     "wonders": 1,
+     "gp": 2,
+     "traders": 5,
+     "housing_cap": 12,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 83.0,
+       "policies": 2.0,
+       "buildings": 2.0,
+       "trade": 9.0
+      },
+      "P": {
+       "tiles": 98.0,
+       "palace": 2.0,
+       "trade": 9.0
+      },
+      "G": {
+       "tiles": 22.0,
+       "palace": 5.0,
+       "adjacency": 15.0,
+       "policies": 4.0,
+       "trade": 25.0
+      },
+      "S": {
+       "citizens": 18.0,
+       "palace": 2.0,
+       "adjacency": 16.0,
+       "wonders": 2.0,
+       "city-states": 14.0,
+       "buildings": 4.0,
+       "trade": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "policies": 10.0,
+       "trade": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "125": {
+     "turn": 125,
+     "cities": 7,
+     "prods": [
+      19.0,
+      21.0,
+      23.0,
+      23.0,
+      26.0,
+      30.0,
+      37.0
+     ],
+     "pops": [
+      5,
+      7,
+      7,
+      7,
+      8,
+      9,
+      10
+     ],
+     "pop": 53,
+     "capital_pop": 10,
+     "F": 136.0,
+     "P": 179.0,
+     "G": 147.0,
+     "S": 119.5,
+     "C": 30.0,
+     "Fa": 1.0,
+     "gold": 147.1,
+     "upkeep": 54.0,
+     "techs": 29,
+     "policies": 10,
+     "era": 4,
+     "army": 7,
+     "best_prod": 37.0,
+     "cap_prod": 37.0,
+     "med_prod": 23.0,
+     "districts": 17,
+     "buildings": 24,
+     "wonders": 2,
+     "gp": 6,
+     "traders": 9,
+     "housing_cap": 13,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 117.0,
+       "policies": 2.0,
+       "trade": 15.0,
+       "buildings": 2.0
+      },
+      "P": {
+       "tiles": 141.0,
+       "palace": 2.0,
+       "adjacency": 4.0,
+       "policies": 7.0,
+       "trade": 25.0
+      },
+      "G": {
+       "tiles": 24.0,
+       "palace": 5.0,
+       "adjacency": 40.0,
+       "policies": 12.0,
+       "wonders": 3.0,
+       "buildings": 9.0,
+       "trade": 54.0
+      },
+      "S": {
+       "citizens": 25.5,
+       "palace": 2.0,
+       "buildings": 32.0,
+       "adjacency": 24.0,
+       "wonders": 2.0,
+       "city-states": 30.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "policies": 11.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "150": {
+     "turn": 150,
+     "cities": 7,
+     "prods": [
+      24.0,
+      27.0,
+      31.0,
+      36.0,
+      37.800000000000004,
+      40.0,
+      56.4
+     ],
+     "pops": [
+      7,
+      7,
+      9,
+      9,
+      10,
+      11,
+      11
+     ],
+     "pop": 64,
+     "capital_pop": 11,
+     "F": 165.0,
+     "P": 252.2,
+     "G": 210.0,
+     "S": 141.1,
+     "C": 30.4,
+     "Fa": 1.0,
+     "gold": 206.3,
+     "upkeep": 68.0,
+     "techs": 35,
+     "policies": 12,
+     "era": 5,
+     "army": 7,
+     "best_prod": 56.4,
+     "cap_prod": 56.4,
+     "med_prod": 36.0,
+     "districts": 22,
+     "buildings": 44,
+     "wonders": 3,
+     "gp": 10,
+     "traders": 11,
+     "housing_cap": 13,
+     "amen_cap": 0,
+     "by_src": {
+      "F": {
+       "tiles": 135.0,
+       "policies": 2.0,
+       "buildings": 7.0,
+       "trade": 21.0
+      },
+      "P": {
+       "tiles": 182.0,
+       "palace": 2.0,
+       "buildings": 14.0,
+       "adjacency": 11.0,
+       "policies": 7.0,
+       "trade": 35.0
+      },
+      "G": {
+       "tiles": 32.0,
+       "palace": 5.0,
+       "adjacency": 56.0,
+       "policies": 12.0,
+       "wonders": 3.0,
+       "trade": 58.0,
+       "buildings": 49.0
+      },
+      "S": {
+       "citizens": 32.0,
+       "palace": 2.0,
+       "buildings": 42.0,
+       "adjacency": 26.0,
+       "policies": 7.0,
+       "wonders": 2.0,
+       "city-states": 30.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "policies": 12.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "175": {
+     "turn": 175,
+     "cities": 7,
+     "prods": [
+      31.0,
+      32.0,
+      36.0,
+      37.0,
+      41.4,
+      45.0,
+      56.4
+     ],
+     "pops": [
+      8,
+      8,
+      10,
+      10,
+      11,
+      12,
+      12
+     ],
+     "pop": 71,
+     "capital_pop": 12,
+     "F": 172.0,
+     "P": 278.8,
+     "G": 250.0,
+     "S": 229.5,
+     "C": 32.4,
+     "Fa": 1.0,
+     "gold": 251.6,
+     "upkeep": 98.0,
+     "techs": 40,
+     "policies": 14,
+     "era": 5,
+     "army": 7,
+     "best_prod": 56.4,
+     "cap_prod": 56.4,
+     "med_prod": 37.0,
+     "districts": 26,
+     "buildings": 66,
+     "wonders": 5,
+     "gp": 12,
+     "traders": 11,
+     "housing_cap": 15,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 135.0,
+       "buildings": 14.0,
+       "policies": 2.0,
+       "trade": 21.0
+      },
+      "P": {
+       "tiles": 183.0,
+       "palace": 2.0,
+       "buildings": 23.0,
+       "adjacency": 28.0,
+       "policies": 7.0,
+       "trade": 35.0
+      },
+      "G": {
+       "tiles": 18.0,
+       "palace": 5.0,
+       "buildings": 92.0,
+       "adjacency": 61.0,
+       "policies": 13.0,
+       "wonders": 9.0,
+       "trade": 58.0
+      },
+      "S": {
+       "specialists": 44.0,
+       "citizens": 35.5,
+       "palace": 2.0,
+       "buildings": 72.0,
+       "adjacency": 36.0,
+       "policies": 7.0,
+       "wonders": 2.0,
+       "city-states": 30.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "policies": 14.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "200": {
+     "turn": 200,
+     "cities": 7,
+     "prods": [
+      41.0,
+      41.0,
+      48.0,
+      49.0,
+      53.0,
+      56.1,
+      66.3
+     ],
+     "pops": [
+      9,
+      10,
+      11,
+      12,
+      12,
+      13,
+      13
+     ],
+     "pop": 80,
+     "capital_pop": 13,
+     "F": 185.0,
+     "P": 354.4,
+     "G": 296.1,
+     "S": 295.9,
+     "C": 35.6,
+     "Fa": 1.1,
+     "gold": 311.5,
+     "upkeep": 152.0,
+     "techs": 40,
+     "policies": 15,
+     "era": 5,
+     "army": 10,
+     "best_prod": 66.3,
+     "cap_prod": 66.3,
+     "med_prod": 49.0,
+     "districts": 29,
+     "buildings": 90,
+     "wonders": 5,
+     "gp": 12,
+     "traders": 11,
+     "housing_cap": 17,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 135.0,
+       "buildings": 20.0,
+       "policies": 2.0,
+       "trade": 28.0
+      },
+      "P": {
+       "tiles": 183.0,
+       "palace": 2.0,
+       "buildings": 77.0,
+       "adjacency": 30.0,
+       "policies": 7.0,
+       "trade": 35.0
+      },
+      "G": {
+       "tiles": 18.0,
+       "palace": 5.0,
+       "buildings": 118.0,
+       "adjacency": 65.0,
+       "policies": 13.0,
+       "wonders": 9.0,
+       "trade": 58.0
+      },
+      "S": {
+       "specialists": 80.0,
+       "citizens": 40.0,
+       "palace": 2.0,
+       "buildings": 77.0,
+       "adjacency": 38.0,
+       "policies": 7.0,
+       "wonders": 2.0,
+       "city-states": 30.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 15.0,
+       "policies": 14.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    }
+   },
+   "first_times": {
+    "city1": 1,
+    "unit": [
+     6,
+     0,
+     6
+    ],
+    "settler": [
+     13,
+     0,
+     7
+    ],
+    "city2": 17,
+    "builder": [
+     17,
+     0,
+     4
+    ],
+    "city3": 29,
+    "building:Granary": [
+     29,
+     1,
+     13
+    ],
+    "city4": 40,
+    "trader": [
+     51,
+     0,
+     2
+    ],
+    "district:campus": [
+     51,
+     2,
+     23
+    ],
+    "city5": 53,
+    "city6": 61,
+    "building:Monument": [
+     65,
+     4,
+     13
+    ],
+    "building:Library": [
+     70,
+     2,
+     11
+    ],
+    "city7": 84,
+    "wonder:GreatLibrary": [
+     84,
+     0,
+     13
+    ],
+    "district:ch": [
+     89,
+     3,
+     12
+    ],
+    "district:harbor": [
+     100,
+     1,
+     4
+    ],
+    "building:University": [
+     103,
+     2,
+     15
+    ],
+    "district:aqueduct": [
+     106,
+     5,
+     7
+    ],
+    "wonder:Colossus": [
+     109,
+     0,
+     8
+    ],
+    "building:Market": [
+     116,
+     4,
+     3
+    ],
+    "district:iz": [
+     123,
+     0,
+     2
+    ],
+    "building:Workshop": [
+     126,
+     0,
+     3
+    ],
+    "building:Bank": [
+     129,
+     1,
+     9
+    ],
+    "building:Factory": [
+     132,
+     0,
+     6
+    ],
+    "building:Lighthouse": [
+     132,
+     1,
+     3
+    ],
+    "building:Shipyard": [
+     139,
+     1,
+     7
+    ],
+    "wonder:Ruhr": [
+     146,
+     0,
+     12
+    ],
+    "building:StockExchange": [
+     149,
+     1,
+     7
+    ],
+    "building:ResearchLab": [
+     156,
+     2,
+     8
+    ],
+    "wonder:BigBen": [
+     157,
+     0,
+     11
+    ],
+    "wonder:Oxford": [
+     158,
+     4,
+     25
+    ],
+    "building:Seaport": [
+     166,
+     3,
+     9
+    ],
+    "building:Sewer": [
+     168,
+     5,
+     3
+    ],
+    "space": [
+     174,
+     0,
+     5
+    ],
+    "building:PowerPlant": [
+     185,
+     1,
+     11
+    ],
+    "district:ent": [
+     188,
+     1,
+     3
+    ],
+    "building:Arena": [
+     191,
+     1,
+     3
+    ],
+    "building:Zoo": [
+     196,
+     1,
+     5
+    ],
+    "building:Stadium": [
+     203,
+     1,
+     7
+    ],
+    "district:theater": [
+     213,
+     5,
+     2
+    ],
+    "building:Amphitheater": [
+     215,
+     5,
+     2
+    ],
+    "building:ArtMuseum": [
+     219,
+     5,
+     4
+    ],
+    "building:Broadcast": [
+     221,
+     5,
+     2
+    ]
+   },
+   "metrics": {
+    "wonder:Stonehenge": {
+     "unlock": 23,
+     "cost": 150,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 15.2,
+     "turns_best": 15.2
+    },
+    "wonder:HangingGardens": {
+     "unlock": 22,
+     "cost": 150,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 15.2,
+     "turns_best": 15.2
+    },
+    "wonder:Pyramids": {
+     "unlock": 37,
+     "cost": 170,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 17.2,
+     "turns_best": 17.2
+    },
+    "wonder:Oracle": {
+     "unlock": 50,
+     "cost": 205,
+     "cap_prod": 12.1,
+     "best_prod": 12.1,
+     "turns_capital": 16.9,
+     "turns_best": 16.9
+    },
+    "wonder:Colossus": {
+     "unlock": 57,
+     "cost": 260,
+     "cap_prod": 12.0,
+     "best_prod": 12.0,
+     "turns_capital": 21.7,
+     "turns_best": 21.7
+    },
+    "wonder:GreatLibrary": {
+     "unlock": 57,
+     "cost": 260,
+     "cap_prod": 12.0,
+     "best_prod": 12.0,
+     "turns_capital": 21.7,
+     "turns_best": 21.7
+    },
+    "wonder:MachuPicchu": {
+     "unlock": 63,
+     "cost": 260,
+     "cap_prod": 15.4,
+     "best_prod": 15.4,
+     "turns_capital": 16.9,
+     "turns_best": 16.9
+    },
+    "wonder:Colosseum": {
+     "unlock": 67,
+     "cost": 260,
+     "cap_prod": 16.5,
+     "best_prod": 16.5,
+     "turns_capital": 15.8,
+     "turns_best": 15.8
+    },
+    "wonder:Terracotta": {
+     "unlock": 67,
+     "cost": 260,
+     "cap_prod": 16.5,
+     "best_prod": 16.5,
+     "turns_capital": 15.8,
+     "turns_best": 15.8
+    },
+    "wonder:AngkorWat": {
+     "unlock": 88,
+     "cost": 415,
+     "cap_prod": 19.0,
+     "best_prod": 19.0,
+     "turns_capital": 21.8,
+     "turns_best": 21.8
+    },
+    "wonder:Alhambra": {
+     "unlock": 91,
+     "cost": 415,
+     "cap_prod": 20.0,
+     "best_prod": 20.0,
+     "turns_capital": 20.8,
+     "turns_best": 20.8
+    },
+    "wonder:ForbiddenCity": {
+     "unlock": 105,
+     "cost": 520,
+     "cap_prod": 28.6,
+     "best_prod": 28.6,
+     "turns_capital": 18.2,
+     "turns_best": 18.2
+    },
+    "wonder:VenetianArsenal": {
+     "unlock": 116,
+     "cost": 520,
+     "cap_prod": 28.6,
+     "best_prod": 28.6,
+     "turns_capital": 18.2,
+     "turns_best": 18.2
+    },
+    "wonder:Ruhr": {
+     "unlock": 123,
+     "cost": 680,
+     "cap_prod": 32.0,
+     "best_prod": 32.0,
+     "turns_capital": 21.2,
+     "turns_best": 21.2
+    },
+    "wonder:Oxford": {
+     "unlock": 126,
+     "cost": 680,
+     "cap_prod": 37.0,
+     "best_prod": 37.0,
+     "turns_capital": 18.4,
+     "turns_best": 18.4
+    },
+    "wonder:BigBen": {
+     "unlock": 138,
+     "cost": 785,
+     "cap_prod": 52.0,
+     "best_prod": 52.0,
+     "turns_capital": 15.1,
+     "turns_best": 15.1
+    },
+    "wonder:Broadway": {
+     "unlock": 163,
+     "cost": 870,
+     "cap_prod": 63.6,
+     "best_prod": 63.6,
+     "turns_capital": 13.7,
+     "turns_best": 13.7
+    },
+    "wonder:Maracana": {
+     "unlock": 164,
+     "cost": 930,
+     "cap_prod": 62.4,
+     "best_prod": 62.4,
+     "turns_capital": 14.9,
+     "turns_best": 14.9
+    },
+    "district:first": {
+     "unlock": 28,
+     "cost": 60,
+     "turns_capital": 6.1,
+     "turns_median": 6.1,
+     "turns_median_T50": 11.1
+    },
+    "era0": {
+     "turn": 1,
+     "unit_cost": 30,
+     "district_cost": 60,
+     "unit_turns_capital": 5.5,
+     "unit_turns_median": 5.5,
+     "district_turns_capital": 10.9,
+     "district_turns_median": 10.9
+    },
+    "era1": {
+     "turn": 50,
+     "unit_cost": 70,
+     "district_cost": 95,
+     "unit_turns_capital": 5.8,
+     "unit_turns_median": 13.0,
+     "district_turns_capital": 7.9,
+     "district_turns_median": 17.6
+    },
+    "era2": {
+     "turn": 76,
+     "unit_cost": 130,
+     "district_cost": 130,
+     "unit_turns_capital": 8.1,
+     "unit_turns_median": 13.0,
+     "district_turns_capital": 8.1,
+     "district_turns_median": 13.0
+    },
+    "era3": {
+     "turn": 99,
+     "unit_cost": 190,
+     "district_cost": 170,
+     "unit_turns_capital": 7.9,
+     "unit_turns_median": 13.6,
+     "district_turns_capital": 7.1,
+     "district_turns_median": 12.1
+    },
+    "era4": {
+     "turn": 123,
+     "unit_cost": 290,
+     "district_cost": 205,
+     "unit_turns_capital": 9.1,
+     "unit_turns_median": 13.2,
+     "district_turns_capital": 6.4,
+     "district_turns_median": 9.3
+    },
+    "era5": {
+     "turn": 148,
+     "unit_cost": 345,
+     "district_cost": 240,
+     "unit_turns_capital": 5.5,
+     "unit_turns_median": 11.0,
+     "district_turns_capital": 3.8,
+     "district_turns_median": 7.6
+    }
+   },
+   "science_series": [
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    2.75,
+    2.75,
+    2.75,
+    3.8,
+    3.8,
+    3.8,
+    6.0,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    5.95,
+    6.5,
+    7.0,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    8.0,
+    8.0,
+    8.5,
+    8.5,
+    8.5,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    10.1,
+    10.1,
+    10.85,
+    10.85,
+    10.3,
+    10.85,
+    10.85,
+    10.85,
+    13.85,
+    13.75,
+    14.25,
+    14.75,
+    14.5,
+    15.0,
+    15.25,
+    15.25,
+    18.15,
+    23.0,
+    24.4,
+    24.8,
+    25.35,
+    25.35,
+    25.35,
+    25.85,
+    25.85,
+    25.85,
+    25.85,
+    29.05,
+    34.8,
+    34.8,
+    34.8,
+    34.1,
+    34.1,
+    35.2,
+    35.2,
+    35.7,
+    36.0,
+    36.0,
+    36.0,
+    36.0,
+    40.5,
+    47.5,
+    51.5,
+    52.0,
+    52.0,
+    52.5,
+    52.25,
+    52.75,
+    54.2,
+    54.2,
+    54.2,
+    54.2,
+    56.2,
+    56.2,
+    56.2,
+    56.2,
+    58.2,
+    59.2,
+    65.05,
+    65.05,
+    72.0,
+    72.5,
+    73.6,
+    72.9,
+    73.4,
+    77.4,
+    78.4,
+    78.4,
+    85.15,
+    85.65,
+    89.65,
+    96.25,
+    97.25,
+    97.25,
+    97.75,
+    103.2,
+    117.6,
+    119.6,
+    119.6,
+    119.5,
+    119.5,
+    119.5,
+    120.5,
+    120.0,
+    127.0,
+    127.0,
+    131.0,
+    131.5,
+    131.5,
+    132.5,
+    133.0,
+    133.5,
+    134.5,
+    136.0,
+    136.0,
+    138.0,
+    138.0,
+    138.5,
+    138.5,
+    139.0,
+    139.5,
+    140.0,
+    144.0,
+    144.0,
+    142.55,
+    141.1,
+    141.1,
+    141.1,
+    143.05,
+    143.05,
+    143.45,
+    143.95,
+    143.95,
+    153.45,
+    166.45,
+    170.7,
+    184.9,
+    184.9,
+    197.9,
+    197.9,
+    206.9,
+    206.9,
+    215.9,
+    220.35,
+    220.35,
+    221.55,
+    221.55,
+    222.55,
+    222.55,
+    229.55,
+    229.55,
+    229.55,
+    229.55,
+    230.8,
+    230.8,
+    230.8,
+    230.8,
+    230.8,
+    246.4,
+    246.4,
+    246.85,
+    246.85,
+    246.85,
+    250.9,
+    250.9,
+    251.8,
+    251.8,
+    252.15,
+    256.1,
+    256.1,
+    260.15,
+    264.75,
+    270.15,
+    290.55,
+    290.55,
+    295.9,
+    295.9,
+    299.7,
+    299.7,
+    299.7,
+    327.7,
+    327.7,
+    328.25,
+    324.85,
+    325.85,
+    325.85,
+    327.05,
+    331.1,
+    331.1,
+    331.65,
+    332.05,
+    332.05,
+    332.05,
+    332.05,
+    337.45,
+    337.45,
+    337.45,
+    337.45,
+    337.45,
+    337.45,
+    337.45,
+    353.85,
+    353.85,
+    353.85,
+    354.65,
+    350.85,
+    350.85,
+    350.85,
+    351.55,
+    351.55,
+    352.95,
+    352.95,
+    352.95,
+    352.95,
+    352.95,
+    352.95,
+    353.45,
+    366.25,
+    366.25,
+    366.25,
+    366.25,
+    366.25,
+    366.25,
+    366.75,
+    366.75,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35,
+    367.35
+   ],
+   "culture_series": [
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    9.5,
+    9.5,
+    9.5,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.5,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.5,
+    9.5,
+    9.3,
+    9.3,
+    9.3,
+    9.3,
+    9.3,
+    9.3,
+    9.3,
+    8.8,
+    8.8,
+    8.8,
+    9.0,
+    9.0,
+    8.8,
+    8.8,
+    9.5,
+    9.0,
+    9.7,
+    9.7,
+    9.7,
+    9.7,
+    11.7,
+    11.7,
+    11.7,
+    13.9,
+    13.9,
+    20.2,
+    19.9,
+    19.9,
+    19.9,
+    19.3,
+    19.3,
+    20.4,
+    22.4,
+    22.4,
+    22.0,
+    22.0,
+    22.0,
+    22.0,
+    23.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    23.7,
+    23.7,
+    24.2,
+    24.2,
+    24.2,
+    26.4,
+    27.4,
+    27.4,
+    27.4,
+    27.4,
+    27.4,
+    27.4,
+    29.1,
+    29.1,
+    29.1,
+    29.1,
+    28.7,
+    28.1,
+    28.1,
+    28.1,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    30.2,
+    31.2,
+    31.2,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    31.0,
+    30.7,
+    30.4,
+    30.4,
+    30.4,
+    30.7,
+    30.7,
+    30.6,
+    30.6,
+    30.6,
+    30.6,
+    31.6,
+    32.3,
+    32.3,
+    32.3,
+    32.3,
+    32.3,
+    32.3,
+    32.3,
+    32.3,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.1,
+    32.1,
+    32.1,
+    32.1,
+    32.1,
+    32.1,
+    32.1,
+    31.7,
+    31.7,
+    31.7,
+    31.7,
+    31.7,
+    31.7,
+    31.7,
+    31.6,
+    32.9,
+    32.9,
+    32.9,
+    33.0,
+    33.0,
+    34.4,
+    34.4,
+    35.6,
+    35.6,
+    36.0,
+    36.0,
+    36.0,
+    39.4,
+    39.4,
+    39.4,
+    39.1,
+    39.1,
+    39.1,
+    41.5,
+    43.0,
+    43.0,
+    44.2,
+    48.0,
+    48.0,
+    51.0,
+    51.0,
+    51.0,
+    51.0,
+    53.0,
+    53.0,
+    57.0,
+    57.0,
+    57.0,
+    57.0,
+    57.0,
+    57.0,
+    57.2,
+    56.8,
+    61.8,
+    61.8,
+    64.8,
+    64.8,
+    66.8,
+    66.8,
+    70.8,
+    70.8,
+    70.8,
+    70.8,
+    70.8,
+    74.6,
+    74.6,
+    74.6,
+    74.6,
+    74.6,
+    74.6,
+    74.5,
+    74.5,
+    74.5,
+    74.5,
+    74.5,
+    74.5,
+    74.5,
+    74.5,
+    78.9,
+    78.9,
+    78.9,
+    78.9,
+    78.9,
+    78.9
+   ],
+   "best_prod_series": [
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    7.7,
+    7.7,
+    7.7,
+    8.8,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    5.5,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    9.9,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    11.0,
+    11.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    13.2,
+    12.0,
+    15.4,
+    15.4,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.0,
+    16.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    20.0,
+    20.0,
+    20.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    27.5,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    28.6,
+    30.8,
+    35.2,
+    35.2,
+    35.2,
+    32.0,
+    37.0,
+    37.0,
+    37.0,
+    40.0,
+    40.0,
+    40.0,
+    40.0,
+    40.0,
+    40.0,
+    45.0,
+    45.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    52.0,
+    62.4,
+    62.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    63.6,
+    62.4,
+    62.4,
+    62.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    56.4,
+    62.4,
+    62.4,
+    62.4,
+    68.4,
+    56.4,
+    56.4,
+    60.0,
+    60.0,
+    66.3,
+    66.3,
+    66.3,
+    66.3,
+    66.3,
+    71.4,
+    71.4,
+    71.4,
+    78.4,
+    78.4,
+    78.4,
+    84.0,
+    84.0,
+    84.0,
+    91.0,
+    91.0,
+    91.0,
+    91.0,
+    91.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    77.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    86.8,
+    86.8,
+    86.8,
+    93.8,
+    93.8,
+    93.8,
+    93.8,
+    93.8,
+    93.8,
+    93.8,
+    88.2,
+    88.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2,
+    81.2
+   ],
+   "wonders": {
+    "GreatLibrary": [
+     84,
+     13,
+     260
+    ],
+    "Colossus": [
+     109,
+     8,
+     260
+    ],
+    "Ruhr": [
+     146,
+     12,
+     680
+    ],
+    "BigBen": [
+     157,
+     11,
+     785
+    ],
+    "Oxford": [
+     158,
+     25,
+     680
+    ]
+   },
+   "gp": {
+    "sci": [
+     75,
+     91,
+     109,
+     115,
+     123,
+     135,
+     150,
+     162
+    ],
+    "eng": [
+     174
+    ],
+    "mer": [
+     118,
+     135,
+     148
+    ],
+    "gen": [],
+    "art": [
+     254
+    ],
+    "pro": []
+   },
+   "gpp_rate_by_era": {
+    "0": {
+     "sci": 0.0,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "1": {
+     "sci": 2.0,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "2": {
+     "sci": 6.0,
+     "eng": 0.0,
+     "mer": 1.2,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "3": {
+     "sci": 13.1,
+     "eng": 0.0,
+     "mer": 7.2,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "4": {
+     "sci": 19.3,
+     "eng": 2.9,
+     "mer": 18.3,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "5": {
+     "sci": 33.5,
+     "eng": 25.7,
+     "mer": 43.2,
+     "gen": 0.0,
+     "art": 3.2,
+     "pro": 0.0
+    }
+   },
+   "pantheon": 19,
+   "religion": null,
+   "log": [
+    [
+     1,
+     "city 1 founded"
+    ],
+    [
+     17,
+     "city 2 founded"
+    ],
+    [
+     29,
+     "city 3 founded"
+    ],
+    [
+     40,
+     "city 4 founded"
+    ],
+    [
+     53,
+     "city 5 founded"
+    ],
+    [
+     61,
+     "city 6 founded"
+    ],
+    [
+     84,
+     "city 7 founded"
+    ]
+   ],
+   "build_log": [
+    [
+     6,
+     0,
+     "unit",
+     0,
+     6,
+     30
+    ],
+    [
+     13,
+     0,
+     "settler",
+     0,
+     7,
+     65
+    ],
+    [
+     17,
+     0,
+     "builder",
+     0,
+     4,
+     40
+    ],
+    [
+     25,
+     0,
+     "settler",
+     0,
+     8,
+     90
+    ],
+    [
+     29,
+     1,
+     "building",
+     "Granary",
+     13,
+     50
+    ],
+    [
+     36,
+     0,
+     "settler",
+     0,
+     11,
+     115
+    ],
+    [
+     47,
+     0,
+     "settler",
+     0,
+     11,
+     140
+    ],
+    [
+     49,
+     0,
+     "unit",
+     0,
+     2,
+     30
+    ],
+    [
+     51,
+     0,
+     "trader",
+     0,
+     2,
+     30
+    ],
+    [
+     51,
+     2,
+     "district",
+     "campus",
+     23,
+     60
+    ],
+    [
+     55,
+     1,
+     "settler",
+     0,
+     26,
+     165
+    ],
+    [
+     57,
+     0,
+     "unit",
+     0,
+     6,
+     70
+    ],
+    [
+     59,
+     2,
+     "builder",
+     0,
+     8,
+     45
+    ],
+    [
+     60,
+     3,
+     "district",
+     "campus",
+     21,
+     60
+    ],
+    [
+     61,
+     0,
+     "builder",
+     0,
+     4,
+     45
+    ],
+    [
+     65,
+     4,
+     "building",
+     "Monument",
+     13,
+     50
+    ],
+    [
+     66,
+     0,
+     "unit",
+     0,
+     5,
+     70
+    ],
+    [
+     66,
+     1,
+     "unit",
+     0,
+     11,
+     70
+    ],
+    [
+     68,
+     5,
+     "building",
+     "Monument",
+     8,
+     50
+    ],
+    [
+     70,
+     2,
+     "building",
+     "Library",
+     11,
+     70
+    ],
+    [
+     71,
+     0,
+     "district",
+     "campus",
+     5,
+     95
+    ],
+    [
+     71,
+     3,
+     "builder",
+     0,
+     11,
+     50
+    ],
+    [
+     73,
+     1,
+     "builder",
+     0,
+     7,
+     50
+    ],
+    [
+     74,
+     4,
+     "builder",
+     0,
+     9,
+     55
+    ],
+    [
+     77,
+     2,
+     "building",
+     "Granary",
+     7,
+     50
+    ],
+    [
+     77,
+     3,
+     "building",
+     "Monument",
+     6,
+     50
+    ],
+    [
+     78,
+     1,
+     "builder",
+     0,
+     5,
+     60
+    ],
+    [
+     83,
+     4,
+     "district",
+     "campus",
+     9,
+     95
+    ],
+    [
+     84,
+     0,
+     "wonder",
+     "GreatLibrary",
+     13,
+     260
+    ],
+    [
+     84,
+     5,
+     "district",
+     "campus",
+     16,
+     95
+    ],
+    [
+     85,
+     1,
+     "district",
+     "campus",
+     7,
+     130
+    ],
+    [
+     88,
+     2,
+     "unit",
+     0,
+     11,
+     130
+    ],
+    [
+     89,
+     3,
+     "district",
+     "ch",
+     12,
+     130
+    ],
+    [
+     91,
+     0,
+     "district",
+     "ch",
+     7,
+     130
+    ],
+    [
+     92,
+     0,
+     "trader",
+     0,
+     1,
+     40
+    ],
+    [
+     93,
+     1,
+     "district",
+     "ch",
+     8,
+     130
+    ],
+    [
+     94,
+     5,
+     "builder",
+     0,
+     10,
+     65
+    ],
+    [
+     94,
+     6,
+     "building",
+     "Monument",
+     11,
+     50
+    ],
+    [
+     95,
+     0,
+     "trader",
+     0,
+     3,
+     50
+    ],
+    [
+     95,
+     3,
+     "builder",
+     0,
+     6,
+     65
+    ],
+    [
+     96,
+     1,
+     "trader",
+     0,
+     3,
+     60
+    ],
+    [
+     96,
+     4,
+     "district",
+     "ch",
+     13,
+     130
+    ],
+    [
+     97,
+     0,
+     "trader",
+     0,
+     2,
+     70
+    ],
+    [
+     99,
+     3,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     99,
+     5,
+     "trader",
+     0,
+     5,
+     80
+    ],
+    [
+     100,
+     1,
+     "district",
+     "harbor",
+     4,
+     80
+    ],
+    [
+     101,
+     0,
+     "district",
+     "harbor",
+     4,
+     80
+    ],
+    [
+     101,
+     4,
+     "builder",
+     0,
+     5,
+     70
+    ],
+    [
+     101,
+     6,
+     "builder",
+     0,
+     7,
+     75
+    ],
+    [
+     103,
+     1,
+     "building",
+     "Library",
+     3,
+     70
+    ],
+    [
+     103,
+     2,
+     "building",
+     "University",
+     15,
+     200
+    ],
+    [
+     105,
+     4,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     106,
+     2,
+     "builder",
+     0,
+     3,
+     75
+    ],
+    [
+     106,
+     5,
+     "district",
+     "aqueduct",
+     7,
+     110
+    ],
+    [
+     108,
+     3,
+     "building",
+     "University",
+     9,
+     200
+    ],
+    [
+     109,
+     0,
+     "wonder",
+     "Colossus",
+     8,
+     260
+    ],
+    [
+     111,
+     0,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     111,
+     1,
+     "building",
+     "University",
+     8,
+     200
+    ],
+    [
+     112,
+     5,
+     "builder",
+     0,
+     6,
+     80
+    ],
+    [
+     113,
+     4,
+     "building",
+     "University",
+     8,
+     200
+    ],
+    [
+     114,
+     1,
+     "builder",
+     0,
+     3,
+     80
+    ],
+    [
+     114,
+     6,
+     "district",
+     "campus",
+     13,
+     170
+    ],
+    [
+     115,
+     2,
+     "district",
+     "ch",
+     9,
+     170
+    ],
+    [
+     115,
+     3,
+     "district",
+     "harbor",
+     7,
+     170
+    ],
+    [
+     116,
+     4,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     117,
+     1,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     118,
+     0,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     118,
+     3,
+     "builder",
+     0,
+     3,
+     85
+    ],
+    [
+     119,
+     2,
+     "trader",
+     0,
+     4,
+     90
+    ],
+    [
+     119,
+     6,
+     "trader",
+     0,
+     5,
+     100
+    ],
+    [
+     120,
+     1,
+     "trader",
+     0,
+     3,
+     110
+    ],
+    [
+     120,
+     4,
+     "trader",
+     0,
+     4,
+     120
+    ],
+    [
+     120,
+     5,
+     "district",
+     "ch",
+     8,
+     170
+    ],
+    [
+     121,
+     0,
+     "trader",
+     0,
+     3,
+     130
+    ],
+    [
+     122,
+     5,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     123,
+     0,
+     "district",
+     "iz",
+     2,
+     100
+    ],
+    [
+     124,
+     2,
+     "building",
+     "Market",
+     5,
+     95
+    ],
+    [
+     124,
+     3,
+     "trader",
+     0,
+     6,
+     140
+    ],
+    [
+     125,
+     3,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     125,
+     6,
+     "district",
+     "aqueduct",
+     6,
+     110
+    ],
+    [
+     126,
+     0,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     128,
+     6,
+     "builder",
+     0,
+     3,
+     90
+    ],
+    [
+     129,
+     1,
+     "building",
+     "Bank",
+     9,
+     230
+    ],
+    [
+     129,
+     3,
+     "building",
+     "Market",
+     4,
+     95
+    ],
+    [
+     129,
+     5,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     131,
+     4,
+     "building",
+     "Bank",
+     11,
+     230
+    ],
+    [
+     132,
+     0,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     132,
+     1,
+     "building",
+     "Lighthouse",
+     3,
+     95
+    ],
+    [
+     133,
+     4,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     134,
+     0,
+     "builder",
+     0,
+     2,
+     90
+    ],
+    [
+     134,
+     3,
+     "building",
+     "Bank",
+     5,
+     230
+    ],
+    [
+     135,
+     2,
+     "district",
+     "harbor",
+     11,
+     205
+    ],
+    [
+     136,
+     3,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     136,
+     5,
+     "district",
+     "harbor",
+     7,
+     205
+    ],
+    [
+     136,
+     6,
+     "district",
+     "ch",
+     8,
+     205
+    ],
+    [
+     138,
+     5,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     138,
+     6,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     139,
+     1,
+     "building",
+     "Shipyard",
+     7,
+     230
+    ],
+    [
+     140,
+     5,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     141,
+     2,
+     "district",
+     "aqueduct",
+     6,
+     135
+    ],
+    [
+     142,
+     1,
+     "district",
+     "iz",
+     3,
+     120
+    ],
+    [
+     142,
+     3,
+     "building",
+     "Shipyard",
+     6,
+     230
+    ],
+    [
+     143,
+     2,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     145,
+     3,
+     "district",
+     "iz",
+     3,
+     120
+    ],
+    [
+     145,
+     6,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     146,
+     0,
+     "wonder",
+     "Ruhr",
+     12,
+     680
+    ],
+    [
+     146,
+     5,
+     "building",
+     "Bank",
+     6,
+     230
+    ],
+    [
+     147,
+     5,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     148,
+     2,
+     "building",
+     "Bank",
+     5,
+     230
+    ],
+    [
+     149,
+     1,
+     "building",
+     "StockExchange",
+     7,
+     265
+    ],
+    [
+     150,
+     3,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     151,
+     1,
+     "builder",
+     0,
+     2,
+     100
+    ],
+    [
+     152,
+     6,
+     "district",
+     "iz",
+     7,
+     205
+    ],
+    [
+     153,
+     5,
+     "building",
+     "StockExchange",
+     6,
+     265
+    ],
+    [
+     156,
+     2,
+     "building",
+     "ResearchLab",
+     8,
+     350
+    ],
+    [
+     157,
+     0,
+     "wonder",
+     "BigBen",
+     11,
+     785
+    ],
+    [
+     157,
+     3,
+     "building",
+     "ResearchLab",
+     7,
+     350
+    ],
+    [
+     158,
+     0,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     158,
+     4,
+     "wonder",
+     "Oxford",
+     25,
+     680
+    ],
+    [
+     159,
+     1,
+     "building",
+     "ResearchLab",
+     8,
+     350
+    ],
+    [
+     159,
+     5,
+     "district",
+     "iz",
+     6,
+     240
+    ],
+    [
+     161,
+     6,
+     "building",
+     "ResearchLab",
+     9,
+     350
+    ],
+    [
+     163,
+     0,
+     "building",
+     "ResearchLab",
+     5,
+     350
+    ],
+    [
+     163,
+     2,
+     "building",
+     "StockExchange",
+     7,
+     265
+    ],
+    [
+     163,
+     6,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     165,
+     0,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     165,
+     5,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     166,
+     3,
+     "building",
+     "Seaport",
+     9,
+     350
+    ],
+    [
+     167,
+     1,
+     "building",
+     "Seaport",
+     8,
+     350
+    ],
+    [
+     168,
+     4,
+     "district",
+     "iz",
+     10,
+     240
+    ],
+    [
+     168,
+     5,
+     "building",
+     "Sewer",
+     3,
+     160
+    ],
+    [
+     169,
+     0,
+     "building",
+     "Bank",
+     4,
+     230
+    ],
+    [
+     169,
+     6,
+     "building",
+     "Bank",
+     6,
+     230
+    ],
+    [
+     170,
+     1,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     170,
+     2,
+     "district",
+     "iz",
+     7,
+     240
+    ],
+    [
+     170,
+     3,
+     "building",
+     "Workshop",
+     4,
+     155
+    ],
+    [
+     171,
+     4,
+     "builder",
+     0,
+     3,
+     105
+    ],
+    [
+     171,
+     5,
+     "building",
+     "Lighthouse",
+     3,
+     95
+    ],
+    [
+     172,
+     2,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     174,
+     0,
+     "space",
+     0,
+     5,
+     290
+    ],
+    [
+     174,
+     1,
+     "building",
+     "Factory",
+     4,
+     265
+    ],
+    [
+     175,
+     3,
+     "building",
+     "Factory",
+     5,
+     265
+    ],
+    [
+     176,
+     6,
+     "building",
+     "StockExchange",
+     7,
+     265
+    ],
+    [
+     177,
+     2,
+     "building",
+     "Shipyard",
+     5,
+     230
+    ],
+    [
+     177,
+     5,
+     "building",
+     "Shipyard",
+     6,
+     230
+    ],
+    [
+     179,
+     6,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     180,
+     0,
+     "space",
+     1,
+     6,
+     320
+    ],
+    [
+     181,
+     4,
+     "building",
+     "ResearchLab",
+     10,
+     350
+    ],
+    [
+     183,
+     6,
+     "building",
+     "Factory",
+     4,
+     265
+    ],
+    [
+     185,
+     1,
+     "building",
+     "PowerPlant",
+     11,
+     465
+    ],
+    [
+     185,
+     2,
+     "building",
+     "Seaport",
+     8,
+     350
+    ],
+    [
+     185,
+     5,
+     "building",
+     "Seaport",
+     8,
+     350
+    ],
+    [
+     186,
+     0,
+     "space",
+     2,
+     6,
+     350
+    ],
+    [
+     186,
+     3,
+     "building",
+     "PowerPlant",
+     11,
+     465
+    ],
+    [
+     187,
+     4,
+     "building",
+     "StockExchange",
+     6,
+     265
+    ],
+    [
+     188,
+     1,
+     "district",
+     "ent",
+     3,
+     145
+    ],
+    [
+     188,
+     5,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     189,
+     2,
+     "building",
+     "Workshop",
+     4,
+     155
+    ],
+    [
+     190,
+     4,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     191,
+     0,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     191,
+     1,
+     "building",
+     "Arena",
+     3,
+     120
+    ],
+    [
+     192,
+     0,
+     "building",
+     "Lighthouse",
+     1,
+     95
+    ],
+    [
+     192,
+     3,
+     "unit",
+     0,
+     6,
+     345
+    ],
+    [
+     194,
+     5,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     194,
+     6,
+     "building",
+     "PowerPlant",
+     11,
+     465
+    ],
+    [
+     195,
+     2,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     195,
+     6,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     196,
+     0,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     196,
+     1,
+     "building",
+     "Zoo",
+     5,
+     290
+    ],
+    [
+     196,
+     4,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     198,
+     0,
+     "district",
+     "ent",
+     2,
+     145
+    ],
+    [
+     198,
+     3,
+     "unit",
+     0,
+     6,
+     345
+    ],
+    [
+     200,
+     4,
+     "district",
+     "ent",
+     4,
+     145
+    ],
+    [
+     200,
+     6,
+     "unit",
+     0,
+     5,
+     345
+    ],
+    [
+     203,
+     1,
+     "building",
+     "Stadium",
+     7,
+     385
+    ],
+    [
+     203,
+     2,
+     "building",
+     "PowerPlant",
+     8,
+     465
+    ],
+    [
+     204,
+     0,
+     "building",
+     "Seaport",
+     6,
+     350
+    ],
+    [
+     204,
+     5,
+     "building",
+     "PowerPlant",
+     10,
+     465
+    ],
+    [
+     207,
+     3,
+     "district",
+     "aqueduct",
+     2,
+     160
+    ],
+    [
+     207,
+     4,
+     "building",
+     "PowerPlant",
+     7,
+     465
+    ],
+    [
+     209,
+     0,
+     "building",
+     "PowerPlant",
+     5,
+     465
+    ],
+    [
+     209,
+     4,
+     "building",
+     "Arena",
+     2,
+     120
+    ],
+    [
+     210,
+     0,
+     "building",
+     "Arena",
+     1,
+     120
+    ],
+    [
+     210,
+     3,
+     "district",
+     "ent",
+     3,
+     145
+    ],
+    [
+     212,
+     3,
+     "building",
+     "Arena",
+     2,
+     120
+    ],
+    [
+     212,
+     4,
+     "building",
+     "Zoo",
+     3,
+     290
+    ],
+    [
+     213,
+     0,
+     "building",
+     "Zoo",
+     3,
+     290
+    ],
+    [
+     213,
+     5,
+     "district",
+     "theater",
+     2,
+     145
+    ],
+    [
+     215,
+     1,
+     "district",
+     "aqueduct",
+     3,
+     160
+    ],
+    [
+     215,
+     4,
+     "building",
+     "Stadium",
+     3,
+     385
+    ],
+    [
+     215,
+     5,
+     "building",
+     "Amphitheater",
+     2,
+     120
+    ],
+    [
+     217,
+     0,
+     "building",
+     "Stadium",
+     4,
+     385
+    ],
+    [
+     217,
+     3,
+     "building",
+     "Zoo",
+     5,
+     290
+    ],
+    [
+     219,
+     5,
+     "building",
+     "ArtMuseum",
+     4,
+     230
+    ],
+    [
+     221,
+     5,
+     "building",
+     "Broadcast",
+     2,
+     350
+    ],
+    [
+     223,
+     3,
+     "building",
+     "Stadium",
+     6,
+     385
+    ],
+    [
+     229,
+     2,
+     "district",
+     "theater",
+     2,
+     145
+    ],
+    [
+     229,
+     3,
+     "builder",
+     0,
+     2,
+     105
+    ],
+    [
+     231,
+     2,
+     "building",
+     "Amphitheater",
+     2,
+     120
+    ],
+    [
+     233,
+     2,
+     "building",
+     "ArtMuseum",
+     2,
+     230
+    ],
+    [
+     233,
+     4,
+     "district",
+     "aqueduct",
+     3,
+     160
+    ],
+    [
+     235,
+     2,
+     "building",
+     "Broadcast",
+     2,
+     350
+    ],
+    [
+     240,
+     5,
+     "builder",
+     0,
+     1,
+     110
+    ]
+   ],
+   "gold_spent_buy": 18979,
+   "mil_prod_spent": 1124
+  },
+  "balanced": {
+   "profile": "balanced",
+   "label": "Balanced generalist, 6 cities",
+   "era_done": {
+    "Ancient": 44,
+    "Classical": 72,
+    "Medieval": 101,
+    "Renaissance": 127,
+    "Industrial": 154,
+    "Modern": 182
+   },
+   "era_enter": {
+    "Ancient": 1,
+    "Classical": 50,
+    "Medieval": 77,
+    "Renaissance": 107,
+    "Industrial": 132,
+    "Modern": 159
+   },
+   "victory": {
+    "tree": 182,
+    "science": 199,
+    "policies20": 202,
+    "culture": 207
+   },
+   "policy_turns": [
+    19,
+    28,
+    34,
+    42,
+    52,
+    65,
+    75,
+    84,
+    94,
+    104,
+    112,
+    121,
+    131,
+    141,
+    151,
+    161,
+    172,
+    182,
+    192,
+    202,
+    212,
+    222,
+    234,
+    246,
+    259
+   ],
+   "policies_at": {
+    "50": 4,
+    "100": 9,
+    "150": 14,
+    "165": 16,
+    "200": 19
+   },
+   "techs_at": {
+    "25": 5,
+    "50": 11,
+    "75": 16,
+    "100": 21,
+    "125": 27,
+    "150": 33,
+    "175": 38,
+    "200": 40
+   },
+   "snap": {
+    "10": {
+     "turn": 10,
+     "cities": 1,
+     "prods": [
+      8.8
+     ],
+     "pops": [
+      2
+     ],
+     "pop": 2,
+     "capital_pop": 2,
+     "F": 5.0,
+     "P": 8.8,
+     "G": 7.7,
+     "S": 3.3,
+     "C": 1.1,
+     "Fa": 1.1,
+     "gold": 107.0,
+     "upkeep": 0.0,
+     "techs": 1,
+     "policies": 0,
+     "era": 0,
+     "army": 2,
+     "best_prod": 8.8,
+     "cap_prod": 8.8,
+     "med_prod": 8.8,
+     "districts": 0,
+     "buildings": 0,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 5.0
+      },
+      "P": {
+       "tiles": 6.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 2.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 1.0,
+       "palace": 2.0
+      },
+      "C": {
+       "palace": 1.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "25": {
+     "turn": 25,
+     "cities": 2,
+     "prods": [
+      3.0,
+      9.9
+     ],
+     "pops": [
+      1,
+      2
+     ],
+     "pop": 3,
+     "capital_pop": 1,
+     "F": 13.0,
+     "P": 12.9,
+     "G": 8.7,
+     "S": 6.5,
+     "C": 3.3,
+     "Fa": 1.1,
+     "gold": 102.4,
+     "upkeep": 1.0,
+     "techs": 5,
+     "policies": 1,
+     "era": 0,
+     "army": 2,
+     "best_prod": 9.9,
+     "cap_prod": 9.9,
+     "med_prod": 9.9,
+     "districts": 0,
+     "buildings": 0,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 13.0
+      },
+      "P": {
+       "tiles": 10.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 3.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 2.0,
+       "palace": 2.0,
+       "city-states": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "policies": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "50": {
+     "turn": 50,
+     "cities": 4,
+     "prods": [
+      3.0,
+      3.0,
+      5.4,
+      12.100000000000001
+     ],
+     "pops": [
+      2,
+      2,
+      4,
+      5
+     ],
+     "pop": 13,
+     "capital_pop": 4,
+     "F": 37.0,
+     "P": 23.5,
+     "G": 15.7,
+     "S": 10.9,
+     "C": 11.5,
+     "Fa": 1.1,
+     "gold": 144.1,
+     "upkeep": 6.0,
+     "techs": 11,
+     "policies": 4,
+     "era": 1,
+     "army": 3,
+     "best_prod": 12.1,
+     "cap_prod": 12.1,
+     "med_prod": 5.4,
+     "districts": 0,
+     "buildings": 4,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 8,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 34.0,
+       "policies": 2.0,
+       "buildings": 1.0
+      },
+      "P": {
+       "tiles": 21.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 8.0,
+       "palace": 5.0,
+       "policies": 2.0
+      },
+      "S": {
+       "citizens": 6.5,
+       "palace": 2.0,
+       "city-states": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 6.0,
+       "policies": 2.0,
+       "city-states": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "75": {
+     "turn": 75,
+     "cities": 6,
+     "prods": [
+      5.0,
+      5.5,
+      7.0,
+      8.0,
+      15.0,
+      16.0
+     ],
+     "pops": [
+      2,
+      3,
+      4,
+      4,
+      6,
+      7
+     ],
+     "pop": 26,
+     "capital_pop": 7,
+     "F": 66.0,
+     "P": 56.5,
+     "G": 41.8,
+     "S": 25.1,
+     "C": 23.3,
+     "Fa": 1.0,
+     "gold": 127.6,
+     "upkeep": 23.0,
+     "techs": 16,
+     "policies": 7,
+     "era": 1,
+     "army": 5,
+     "best_prod": 16.0,
+     "cap_prod": 16.0,
+     "med_prod": 8.0,
+     "districts": 3,
+     "buildings": 8,
+     "wonders": 0,
+     "gp": 1,
+     "traders": 1,
+     "housing_cap": 11,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 63.0,
+       "policies": 2.0,
+       "buildings": 1.0
+      },
+      "P": {
+       "tiles": 54.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 18.0,
+       "palace": 5.0,
+       "policies": 3.0,
+       "city-states": 4.0,
+       "trade": 10.5
+      },
+      "S": {
+       "citizens": 13.0,
+       "palace": 2.0,
+       "adjacency": 6.0,
+       "city-states": 2.0,
+       "buildings": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 12.0,
+       "policies": 8.0,
+       "city-states": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "100": {
+     "turn": 100,
+     "cities": 7,
+     "prods": [
+      12.0,
+      14.0,
+      16.5,
+      16.5,
+      20.0,
+      22.0,
+      27.500000000000004
+     ],
+     "pops": [
+      3,
+      4,
+      4,
+      5,
+      6,
+      7,
+      8
+     ],
+     "pop": 37,
+     "capital_pop": 8,
+     "F": 99.0,
+     "P": 128.5,
+     "G": 82.8,
+     "S": 47.1,
+     "C": 42.7,
+     "Fa": 1.1,
+     "gold": 100.7,
+     "upkeep": 43.0,
+     "techs": 21,
+     "policies": 9,
+     "era": 2,
+     "army": 9,
+     "best_prod": 27.5,
+     "cap_prod": 27.5,
+     "med_prod": 16.5,
+     "districts": 9,
+     "buildings": 10,
+     "wonders": 2,
+     "gp": 2,
+     "traders": 5,
+     "housing_cap": 12,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 86.0,
+       "policies": 2.0,
+       "buildings": 2.0,
+       "trade": 9.0
+      },
+      "P": {
+       "tiles": 108.0,
+       "palace": 2.0,
+       "policies": 7.0,
+       "trade": 6.0
+      },
+      "G": {
+       "tiles": 22.0,
+       "palace": 5.0,
+       "adjacency": 13.0,
+       "policies": 11.0,
+       "city-states": 4.0,
+       "trade": 23.0
+      },
+      "S": {
+       "citizens": 18.5,
+       "palace": 2.0,
+       "adjacency": 8.0,
+       "wonders": 2.0,
+       "city-states": 10.0,
+       "buildings": 2.0,
+       "trade": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "adjacency": 8.0,
+       "policies": 11.0,
+       "wonders": 2.0,
+       "city-states": 2.0,
+       "trade": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "125": {
+     "turn": 125,
+     "cities": 7,
+     "prods": [
+      20.0,
+      24.0,
+      26.0,
+      26.0,
+      29.0,
+      31.0,
+      33.0
+     ],
+     "pops": [
+      6,
+      6,
+      7,
+      7,
+      8,
+      9,
+      11
+     ],
+     "pop": 54,
+     "capital_pop": 11,
+     "F": 144.0,
+     "P": 189.0,
+     "G": 139.0,
+     "S": 101.5,
+     "C": 45.0,
+     "Fa": 4.0,
+     "gold": 111.7,
+     "upkeep": 62.0,
+     "techs": 27,
+     "policies": 12,
+     "era": 3,
+     "army": 9,
+     "best_prod": 33.0,
+     "cap_prod": 33.0,
+     "med_prod": 26.0,
+     "districts": 18,
+     "buildings": 25,
+     "wonders": 2,
+     "gp": 6,
+     "traders": 10,
+     "housing_cap": 13,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 115.0,
+       "policies": 2.0,
+       "trade": 24.0,
+       "buildings": 3.0
+      },
+      "P": {
+       "tiles": 160.0,
+       "palace": 2.0,
+       "policies": 7.0,
+       "trade": 18.0,
+       "adjacency": 2.0
+      },
+      "G": {
+       "tiles": 23.0,
+       "palace": 5.0,
+       "buildings": 14.0,
+       "adjacency": 29.0,
+       "policies": 14.0,
+       "city-states": 4.0,
+       "trade": 50.0
+      },
+      "S": {
+       "citizens": 26.5,
+       "palace": 2.0,
+       "buildings": 28.0,
+       "adjacency": 19.0,
+       "policies": 4.0,
+       "wonders": 2.0,
+       "city-states": 16.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 14.0,
+       "adjacency": 11.0,
+       "policies": 11.0,
+       "wonders": 2.0,
+       "city-states": 2.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "adjacency": 3.0
+      }
+     }
+    },
+    "150": {
+     "turn": 150,
+     "cities": 7,
+     "prods": [
+      33.0,
+      35.0,
+      36.0,
+      37.0,
+      37.0,
+      41.0,
+      47.0
+     ],
+     "pops": [
+      8,
+      9,
+      9,
+      9,
+      10,
+      11,
+      12
+     ],
+     "pop": 68,
+     "capital_pop": 12,
+     "F": 174.0,
+     "P": 266.0,
+     "G": 207.0,
+     "S": 138.5,
+     "C": 64.0,
+     "Fa": 13.0,
+     "gold": 198.5,
+     "upkeep": 85.0,
+     "techs": 33,
+     "policies": 14,
+     "era": 4,
+     "army": 9,
+     "best_prod": 47.0,
+     "cap_prod": 47.0,
+     "med_prod": 37.0,
+     "districts": 23,
+     "buildings": 54,
+     "wonders": 4,
+     "gp": 8,
+     "traders": 10,
+     "housing_cap": 13,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 139.0,
+       "policies": 2.0,
+       "trade": 24.0,
+       "buildings": 9.0
+      },
+      "P": {
+       "tiles": 202.0,
+       "palace": 2.0,
+       "policies": 17.0,
+       "trade": 24.0,
+       "buildings": 15.0,
+       "adjacency": 6.0
+      },
+      "G": {
+       "tiles": 28.0,
+       "palace": 5.0,
+       "buildings": 59.0,
+       "adjacency": 42.0,
+       "policies": 15.0,
+       "city-states": 4.0,
+       "trade": 54.0
+      },
+      "S": {
+       "citizens": 33.5,
+       "palace": 2.0,
+       "buildings": 42.0,
+       "adjacency": 20.0,
+       "policies": 14.0,
+       "wonders": 2.0,
+       "city-states": 16.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 22.0,
+       "adjacency": 15.0,
+       "policies": 13.0,
+       "wonders": 7.0,
+       "city-states": 2.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 9.0,
+       "adjacency": 3.0
+      }
+     }
+    },
+    "175": {
+     "turn": 175,
+     "cities": 7,
+     "prods": [
+      40.0,
+      40.0,
+      47.0,
+      48.0,
+      54.0,
+      55.0,
+      61.0
+     ],
+     "pops": [
+      9,
+      11,
+      11,
+      11,
+      12,
+      12,
+      13
+     ],
+     "pop": 79,
+     "capital_pop": 13,
+     "F": 197.0,
+     "P": 345.0,
+     "G": 285.0,
+     "S": 193.0,
+     "C": 78.0,
+     "Fa": 14.0,
+     "gold": 301.8,
+     "upkeep": 127.0,
+     "techs": 38,
+     "policies": 17,
+     "era": 5,
+     "army": 9,
+     "best_prod": 61.0,
+     "cap_prod": 54.0,
+     "med_prod": 48.0,
+     "districts": 28,
+     "buildings": 78,
+     "wonders": 4,
+     "gp": 11,
+     "traders": 11,
+     "housing_cap": 15,
+     "amen_cap": 0,
+     "by_src": {
+      "F": {
+       "tiles": 154.0,
+       "buildings": 13.0,
+       "policies": 2.0,
+       "trade": 28.0
+      },
+      "P": {
+       "tiles": 243.0,
+       "palace": 2.0,
+       "adjacency": 18.0,
+       "policies": 17.0,
+       "trade": 42.0,
+       "buildings": 23.0
+      },
+      "G": {
+       "tiles": 30.0,
+       "palace": 5.0,
+       "buildings": 111.0,
+       "adjacency": 54.0,
+       "policies": 15.0,
+       "city-states": 4.0,
+       "trade": 66.0
+      },
+      "S": {
+       "citizens": 39.5,
+       "palace": 2.0,
+       "buildings": 77.0,
+       "adjacency": 25.0,
+       "policies": 21.0,
+       "wonders": 2.0,
+       "city-states": 16.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 31.0,
+       "adjacency": 16.0,
+       "policies": 13.0,
+       "wonders": 7.0,
+       "city-states": 2.0,
+       "great works": 4.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 9.0,
+       "adjacency": 4.0
+      }
+     }
+    },
+    "200": {
+     "turn": 200,
+     "cities": 7,
+     "prods": [
+      61.60000000000001,
+      64.8,
+      67.10000000000001,
+      72.0,
+      72.60000000000001,
+      74.80000000000001,
+      78.10000000000001
+     ],
+     "pops": [
+      11,
+      12,
+      13,
+      13,
+      13,
+      14,
+      15
+     ],
+     "pop": 91,
+     "capital_pop": 15,
+     "F": 226.0,
+     "P": 491.0,
+     "G": 350.6,
+     "S": 234.1,
+     "C": 94.5,
+     "Fa": 15.4,
+     "gold": 522.6,
+     "upkeep": 181.0,
+     "techs": 40,
+     "policies": 19,
+     "era": 5,
+     "army": 9,
+     "best_prod": 78.1,
+     "cap_prod": 74.8,
+     "med_prod": 72.0,
+     "districts": 32,
+     "buildings": 108,
+     "wonders": 4,
+     "gp": 12,
+     "traders": 11,
+     "housing_cap": 18,
+     "amen_cap": 3,
+     "by_src": {
+      "F": {
+       "tiles": 174.0,
+       "buildings": 22.0,
+       "policies": 2.0,
+       "trade": 28.0
+      },
+      "P": {
+       "tiles": 267.0,
+       "palace": 2.0,
+       "buildings": 82.0,
+       "adjacency": 26.0,
+       "policies": 17.0,
+       "trade": 42.0
+      },
+      "G": {
+       "tiles": 43.0,
+       "palace": 5.0,
+       "buildings": 120.0,
+       "adjacency": 57.0,
+       "policies": 16.0,
+       "city-states": 4.0,
+       "trade": 66.0
+      },
+      "S": {
+       "citizens": 45.5,
+       "palace": 2.0,
+       "buildings": 77.0,
+       "adjacency": 34.0,
+       "policies": 21.0,
+       "wonders": 2.0,
+       "city-states": 16.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 37.0,
+       "adjacency": 17.0,
+       "policies": 13.0,
+       "wonders": 7.0,
+       "city-states": 2.0,
+       "great works": 4.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 9.0,
+       "adjacency": 4.0
+      }
+     }
+    }
+   },
+   "first_times": {
+    "city1": 1,
+    "unit": [
+     6,
+     0,
+     6
+    ],
+    "settler": [
+     13,
+     0,
+     7
+    ],
+    "city2": 17,
+    "builder": [
+     17,
+     0,
+     4
+    ],
+    "city3": 29,
+    "building:Granary": [
+     29,
+     1,
+     13
+    ],
+    "city4": 40,
+    "trader": [
+     51,
+     0,
+     2
+    ],
+    "district:campus": [
+     51,
+     2,
+     23
+    ],
+    "city5": 53,
+    "city6": 64,
+    "building:Monument": [
+     67,
+     4,
+     15
+    ],
+    "building:Library": [
+     71,
+     2,
+     9
+    ],
+    "wonder:Pyramids": [
+     76,
+     0,
+     9
+    ],
+    "district:ch": [
+     77,
+     1,
+     6
+    ],
+    "city7": 79,
+    "wonder:GreatLibrary": [
+     88,
+     0,
+     12
+    ],
+    "district:theater": [
+     99,
+     0,
+     3
+    ],
+    "district:aqueduct": [
+     105,
+     5,
+     5
+    ],
+    "building:University": [
+     108,
+     0,
+     7
+    ],
+    "building:Market": [
+     111,
+     0,
+     3
+    ],
+    "district:holy": [
+     113,
+     3,
+     3
+    ],
+    "building:Bank": [
+     118,
+     0,
+     7
+    ],
+    "district:iz": [
+     124,
+     4,
+     4
+    ],
+    "wonder:ForbiddenCity": [
+     132,
+     0,
+     14
+    ],
+    "district:harbor": [
+     134,
+     2,
+     3
+    ],
+    "building:Shrine": [
+     135,
+     3,
+     2
+    ],
+    "building:Lighthouse": [
+     137,
+     2,
+     3
+    ],
+    "building:Temple": [
+     137,
+     3,
+     2
+    ],
+    "building:Amphitheater": [
+     141,
+     1,
+     3
+    ],
+    "building:Shipyard": [
+     141,
+     2,
+     4
+    ],
+    "building:Worship": [
+     141,
+     3,
+     4
+    ],
+    "building:Workshop": [
+     142,
+     4,
+     3
+    ],
+    "building:ArtMuseum": [
+     145,
+     1,
+     4
+    ],
+    "building:Factory": [
+     148,
+     4,
+     6
+    ],
+    "wonder:Oxford": [
+     149,
+     0,
+     13
+    ],
+    "building:StockExchange": [
+     156,
+     0,
+     6
+    ],
+    "district:ent": [
+     163,
+     6,
+     2
+    ],
+    "building:ResearchLab": [
+     164,
+     1,
+     5
+    ],
+    "building:Broadcast": [
+     171,
+     1,
+     7
+    ],
+    "building:Seaport": [
+     174,
+     5,
+     6
+    ],
+    "building:PowerPlant": [
+     176,
+     4,
+     10
+    ],
+    "building:Sewer": [
+     179,
+     6,
+     2
+    ],
+    "building:Arena": [
+     181,
+     6,
+     2
+    ],
+    "building:Zoo": [
+     186,
+     6,
+     5
+    ],
+    "space": [
+     190,
+     6,
+     4
+    ],
+    "building:Stadium": [
+     195,
+     4,
+     5
+    ],
+    "district:encamp": [
+     198,
+     5,
+     3
+    ],
+    "building:Barracks": [
+     199,
+     5,
+     1
+    ],
+    "building:Armory": [
+     201,
+     5,
+     2
+    ],
+    "building:MilAcademy": [
+     203,
+     5,
+     2
+    ],
+    "utopia": [
+     207,
+     0,
+     5
+    ]
+   },
+   "metrics": {
+    "wonder:Stonehenge": {
+     "unlock": 23,
+     "cost": 150,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 15.2,
+     "turns_best": 15.2
+    },
+    "wonder:HangingGardens": {
+     "unlock": 22,
+     "cost": 150,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 15.2,
+     "turns_best": 15.2
+    },
+    "wonder:Pyramids": {
+     "unlock": 37,
+     "cost": 170,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 17.2,
+     "turns_best": 17.2
+    },
+    "wonder:Oracle": {
+     "unlock": 50,
+     "cost": 205,
+     "cap_prod": 12.1,
+     "best_prod": 12.1,
+     "turns_capital": 16.9,
+     "turns_best": 16.9
+    },
+    "wonder:Colossus": {
+     "unlock": 57,
+     "cost": 260,
+     "cap_prod": 12.0,
+     "best_prod": 12.0,
+     "turns_capital": 21.7,
+     "turns_best": 21.7
+    },
+    "wonder:GreatLibrary": {
+     "unlock": 57,
+     "cost": 260,
+     "cap_prod": 12.0,
+     "best_prod": 12.0,
+     "turns_capital": 21.7,
+     "turns_best": 21.7
+    },
+    "wonder:MachuPicchu": {
+     "unlock": 65,
+     "cost": 260,
+     "cap_prod": 16.5,
+     "best_prod": 16.5,
+     "turns_capital": 15.8,
+     "turns_best": 15.8
+    },
+    "wonder:Colosseum": {
+     "unlock": 69,
+     "cost": 260,
+     "cap_prod": 16.5,
+     "best_prod": 16.5,
+     "turns_capital": 15.8,
+     "turns_best": 15.8
+    },
+    "wonder:Terracotta": {
+     "unlock": 69,
+     "cost": 260,
+     "cap_prod": 16.5,
+     "best_prod": 16.5,
+     "turns_capital": 15.8,
+     "turns_best": 15.8
+    },
+    "wonder:AngkorWat": {
+     "unlock": 95,
+     "cost": 415,
+     "cap_prod": 25.0,
+     "best_prod": 25.0,
+     "turns_capital": 16.6,
+     "turns_best": 16.6
+    },
+    "wonder:Alhambra": {
+     "unlock": 97,
+     "cost": 415,
+     "cap_prod": 25.0,
+     "best_prod": 25.0,
+     "turns_capital": 16.6,
+     "turns_best": 16.6
+    },
+    "wonder:ForbiddenCity": {
+     "unlock": 112,
+     "cost": 520,
+     "cap_prod": 31.9,
+     "best_prod": 31.9,
+     "turns_capital": 16.3,
+     "turns_best": 16.3
+    },
+    "wonder:VenetianArsenal": {
+     "unlock": 122,
+     "cost": 520,
+     "cap_prod": 31.0,
+     "best_prod": 31.0,
+     "turns_capital": 16.8,
+     "turns_best": 16.8
+    },
+    "wonder:Ruhr": {
+     "unlock": 132,
+     "cost": 680,
+     "cap_prod": 35.0,
+     "best_prod": 35.0,
+     "turns_capital": 19.4,
+     "turns_best": 19.4
+    },
+    "wonder:Oxford": {
+     "unlock": 135,
+     "cost": 680,
+     "cap_prod": 46.0,
+     "best_prod": 46.0,
+     "turns_capital": 14.8,
+     "turns_best": 14.8
+    },
+    "wonder:BigBen": {
+     "unlock": 150,
+     "cost": 785,
+     "cap_prod": 47.0,
+     "best_prod": 47.0,
+     "turns_capital": 16.7,
+     "turns_best": 16.7
+    },
+    "wonder:Broadway": {
+     "unlock": 174,
+     "cost": 870,
+     "cap_prod": 54.0,
+     "best_prod": 61.0,
+     "turns_capital": 16.1,
+     "turns_best": 14.3
+    },
+    "wonder:Maracana": {
+     "unlock": 178,
+     "cost": 930,
+     "cap_prod": 54.0,
+     "best_prod": 65.0,
+     "turns_capital": 17.2,
+     "turns_best": 14.3
+    },
+    "district:first": {
+     "unlock": 28,
+     "cost": 60,
+     "turns_capital": 6.1,
+     "turns_median": 6.1,
+     "turns_median_T50": 11.1
+    },
+    "era0": {
+     "turn": 1,
+     "unit_cost": 30,
+     "district_cost": 60,
+     "unit_turns_capital": 5.5,
+     "unit_turns_median": 5.5,
+     "district_turns_capital": 10.9,
+     "district_turns_median": 10.9
+    },
+    "era1": {
+     "turn": 50,
+     "unit_cost": 70,
+     "district_cost": 95,
+     "unit_turns_capital": 5.8,
+     "unit_turns_median": 13.0,
+     "district_turns_capital": 7.9,
+     "district_turns_median": 17.6
+    },
+    "era2": {
+     "turn": 77,
+     "unit_cost": 130,
+     "district_cost": 130,
+     "unit_turns_capital": 8.1,
+     "unit_turns_median": 16.2,
+     "district_turns_capital": 8.1,
+     "district_turns_median": 16.2
+    },
+    "era3": {
+     "turn": 107,
+     "unit_cost": 190,
+     "district_cost": 170,
+     "unit_turns_capital": 6.8,
+     "unit_turns_median": 11.2,
+     "district_turns_capital": 6.1,
+     "district_turns_median": 10.0
+    },
+    "era4": {
+     "turn": 132,
+     "unit_cost": 290,
+     "district_cost": 205,
+     "unit_turns_capital": 8.3,
+     "unit_turns_median": 9.7,
+     "district_turns_capital": 5.9,
+     "district_turns_median": 6.8
+    },
+    "era5": {
+     "turn": 159,
+     "unit_cost": 345,
+     "district_cost": 240,
+     "unit_turns_capital": 7.2,
+     "unit_turns_median": 8.2,
+     "district_turns_capital": 5.0,
+     "district_turns_median": 5.7
+    }
+   },
+   "science_series": [
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    2.75,
+    2.75,
+    2.75,
+    3.8,
+    3.8,
+    3.8,
+    6.0,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    6.5,
+    5.95,
+    6.5,
+    7.0,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    7.5,
+    8.0,
+    8.0,
+    8.5,
+    8.5,
+    8.5,
+    9.0,
+    9.0,
+    9.0,
+    9.55,
+    10.1,
+    10.1,
+    10.85,
+    10.85,
+    10.3,
+    10.85,
+    10.85,
+    10.85,
+    12.85,
+    12.75,
+    13.25,
+    14.25,
+    14.5,
+    15.0,
+    15.0,
+    14.5,
+    15.0,
+    17.0,
+    18.1,
+    18.5,
+    19.25,
+    19.25,
+    19.25,
+    19.75,
+    21.95,
+    21.95,
+    21.95,
+    22.95,
+    24.95,
+    24.95,
+    25.5,
+    25.1,
+    25.1,
+    25.1,
+    27.75,
+    27.25,
+    27.25,
+    27.65,
+    27.65,
+    27.65,
+    28.65,
+    29.2,
+    29.2,
+    29.7,
+    30.7,
+    33.2,
+    39.2,
+    39.2,
+    39.7,
+    39.7,
+    40.2,
+    43.2,
+    43.2,
+    43.2,
+    43.5,
+    43.5,
+    47.1,
+    47.1,
+    54.3,
+    56.1,
+    56.6,
+    57.2,
+    64.0,
+    66.0,
+    66.0,
+    73.15,
+    73.15,
+    77.15,
+    77.15,
+    77.15,
+    84.2,
+    84.2,
+    87.7,
+    86.0,
+    91.0,
+    92.0,
+    93.0,
+    93.5,
+    97.0,
+    97.0,
+    100.0,
+    101.5,
+    103.0,
+    109.5,
+    109.5,
+    109.5,
+    110.0,
+    110.5,
+    116.0,
+    116.0,
+    123.0,
+    124.0,
+    125.0,
+    126.5,
+    128.0,
+    128.0,
+    129.0,
+    129.5,
+    129.5,
+    130.0,
+    131.0,
+    132.0,
+    132.0,
+    132.0,
+    132.5,
+    133.5,
+    138.5,
+    137.15,
+    137.15,
+    137.15,
+    137.65,
+    138.15,
+    140.0,
+    141.0,
+    141.0,
+    142.5,
+    143.6,
+    145.3,
+    152.5,
+    152.5,
+    154.0,
+    159.0,
+    159.0,
+    171.5,
+    171.5,
+    181.5,
+    186.5,
+    186.5,
+    187.0,
+    192.0,
+    192.5,
+    193.0,
+    193.0,
+    193.0,
+    193.0,
+    193.5,
+    194.0,
+    194.6,
+    197.35,
+    195.3,
+    195.3,
+    196.3,
+    196.8,
+    205.35,
+    205.8,
+    205.8,
+    205.8,
+    205.8,
+    206.3,
+    214.4,
+    212.35,
+    212.35,
+    232.35,
+    235.75,
+    235.75,
+    236.6,
+    234.1,
+    237.55,
+    237.55,
+    237.55,
+    238.1,
+    238.1,
+    238.1,
+    238.1,
+    238.1,
+    239.9,
+    239.9,
+    240.55,
+    246.7,
+    246.7,
+    246.7,
+    244.55,
+    244.55,
+    244.55,
+    242.35,
+    239.35,
+    239.35,
+    239.35,
+    239.35,
+    240.45,
+    240.45,
+    240.45,
+    240.45,
+    240.45,
+    240.45,
+    240.45,
+    241.1,
+    241.7,
+    241.7,
+    241.7,
+    242.25,
+    242.25,
+    242.25,
+    242.8,
+    243.95,
+    243.95,
+    243.35,
+    243.9,
+    244.55,
+    244.55,
+    244.55,
+    244.55,
+    244.55,
+    244.55,
+    244.55,
+    245.65,
+    245.65,
+    246.3,
+    246.3,
+    246.3,
+    246.3,
+    246.3,
+    246.3,
+    241.4,
+    241.4,
+    245.55,
+    243.7
+   ],
+   "culture_series": [
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    9.5,
+    9.5,
+    9.5,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.0,
+    9.5,
+    9.0,
+    9.0,
+    11.0,
+    11.0,
+    11.0,
+    11.7,
+    11.7,
+    11.7,
+    11.5,
+    11.5,
+    11.5,
+    11.5,
+    11.5,
+    11.5,
+    11.5,
+    10.8,
+    10.8,
+    10.8,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.9,
+    11.9,
+    11.7,
+    11.7,
+    17.9,
+    17.9,
+    19.9,
+    19.9,
+    19.9,
+    19.9,
+    22.1,
+    22.1,
+    22.1,
+    23.3,
+    23.3,
+    26.3,
+    29.1,
+    28.5,
+    28.5,
+    28.2,
+    28.2,
+    28.2,
+    29.2,
+    29.2,
+    31.4,
+    31.4,
+    31.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.4,
+    32.0,
+    32.0,
+    42.7,
+    42.7,
+    42.7,
+    43.7,
+    43.7,
+    44.3,
+    44.0,
+    44.0,
+    44.0,
+    46.4,
+    46.4,
+    46.4,
+    46.4,
+    46.4,
+    46.4,
+    46.4,
+    46.0,
+    44.0,
+    44.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    45.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    53.0,
+    59.0,
+    59.0,
+    59.0,
+    59.0,
+    61.0,
+    61.0,
+    61.0,
+    61.0,
+    64.0,
+    62.8,
+    62.8,
+    62.8,
+    62.8,
+    62.8,
+    64.0,
+    64.0,
+    64.0,
+    67.0,
+    67.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    68.0,
+    70.0,
+    70.0,
+    74.0,
+    74.0,
+    74.0,
+    78.0,
+    82.0,
+    82.0,
+    82.0,
+    82.0,
+    82.0,
+    82.0,
+    83.5,
+    81.5,
+    81.5,
+    81.5,
+    81.5,
+    86.5,
+    86.4,
+    86.4,
+    86.4,
+    86.4,
+    86.4,
+    86.5,
+    86.0,
+    86.0,
+    94.5,
+    98.6,
+    98.6,
+    98.7,
+    94.5,
+    98.6,
+    98.6,
+    98.6,
+    98.6,
+    98.6,
+    98.6,
+    98.6,
+    98.6,
+    98.5,
+    98.5,
+    98.6,
+    101.0,
+    101.0,
+    101.0,
+    99.0,
+    99.0,
+    99.0,
+    98.6,
+    94.5,
+    94.5,
+    94.5,
+    94.5,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    96.7,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    101.38,
+    99.8,
+    99.8,
+    100.2,
+    101.8
+   ],
+   "best_prod_series": [
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    7.7,
+    7.7,
+    7.7,
+    8.8,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    5.5,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    9.9,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    11.0,
+    11.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    15.4,
+    15.4,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    16.0,
+    16.0,
+    16.0,
+    20.9,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    23.0,
+    23.0,
+    23.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    24.0,
+    25.0,
+    25.0,
+    25.0,
+    25.0,
+    25.0,
+    27.5,
+    27.5,
+    27.5,
+    26.0,
+    26.0,
+    26.0,
+    26.0,
+    28.0,
+    29.0,
+    31.9,
+    31.9,
+    31.9,
+    31.9,
+    31.9,
+    34.1,
+    34.1,
+    34.1,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    35.0,
+    35.0,
+    38.0,
+    46.0,
+    46.0,
+    46.0,
+    46.0,
+    46.0,
+    46.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    47.0,
+    48.0,
+    48.0,
+    48.0,
+    48.0,
+    48.0,
+    48.0,
+    48.0,
+    55.0,
+    55.0,
+    54.0,
+    59.0,
+    59.0,
+    54.0,
+    54.0,
+    54.0,
+    55.0,
+    55.0,
+    55.0,
+    55.0,
+    55.0,
+    55.0,
+    55.0,
+    61.0,
+    61.0,
+    61.0,
+    62.0,
+    65.0,
+    65.0,
+    59.0,
+    59.0,
+    64.9,
+    64.9,
+    64.9,
+    64.9,
+    64.9,
+    64.9,
+    69.0,
+    69.0,
+    69.0,
+    69.0,
+    72.6,
+    66.0,
+    66.0,
+    66.0,
+    72.0,
+    76.8,
+    76.8,
+    78.1,
+    78.1,
+    81.6,
+    81.6,
+    81.6,
+    86.9,
+    86.9,
+    86.9,
+    86.9,
+    86.9,
+    82.8,
+    82.8,
+    82.8,
+    86.4,
+    86.4,
+    86.4,
+    82.8,
+    82.8,
+    82.8,
+    84.0,
+    89.1,
+    89.1,
+    89.1,
+    89.1,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    83.6,
+    83.6,
+    83.6,
+    90.2,
+    83.6,
+    83.6,
+    83.6,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    80.3,
+    91.3,
+    91.3,
+    91.3,
+    91.3,
+    91.3,
+    91.3,
+    91.3,
+    91.3,
+    83.6,
+    83.6,
+    85.8,
+    86.9
+   ],
+   "wonders": {
+    "Pyramids": [
+     76,
+     9,
+     170
+    ],
+    "GreatLibrary": [
+     88,
+     12,
+     260
+    ],
+    "ForbiddenCity": [
+     132,
+     14,
+     520
+    ],
+    "Oxford": [
+     149,
+     13,
+     680
+    ]
+   },
+   "gp": {
+    "sci": [
+     74,
+     96,
+     113,
+     132,
+     159
+    ],
+    "eng": [
+     180
+    ],
+    "mer": [
+     106,
+     125,
+     139,
+     159
+    ],
+    "gen": [],
+    "art": [
+     104,
+     174
+    ],
+    "pro": []
+   },
+   "gpp_rate_by_era": {
+    "0": {
+     "sci": 0.0,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "1": {
+     "sci": 2.2,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.0
+    },
+    "2": {
+     "sci": 5.2,
+     "eng": 0.0,
+     "mer": 3.0,
+     "gen": 0.0,
+     "art": 0.5,
+     "pro": 0.0
+    },
+    "3": {
+     "sci": 15.8,
+     "eng": 0.3,
+     "mer": 9.0,
+     "gen": 0.0,
+     "art": 2.5,
+     "pro": 0.8
+    },
+    "4": {
+     "sci": 21.0,
+     "eng": 3.7,
+     "mer": 30.9,
+     "gen": 0.0,
+     "art": 4.0,
+     "pro": 3.4
+    },
+    "5": {
+     "sci": 32.8,
+     "eng": 27.4,
+     "mer": 69.4,
+     "gen": 2.4,
+     "art": 9.5,
+     "pro": 4.0
+    }
+   },
+   "pantheon": 19,
+   "religion": 138,
+   "log": [
+    [
+     1,
+     "city 1 founded"
+    ],
+    [
+     17,
+     "city 2 founded"
+    ],
+    [
+     29,
+     "city 3 founded"
+    ],
+    [
+     40,
+     "city 4 founded"
+    ],
+    [
+     53,
+     "city 5 founded"
+    ],
+    [
+     64,
+     "city 6 founded"
+    ],
+    [
+     79,
+     "city 7 founded"
+    ]
+   ],
+   "build_log": [
+    [
+     6,
+     0,
+     "unit",
+     0,
+     6,
+     30
+    ],
+    [
+     13,
+     0,
+     "settler",
+     0,
+     7,
+     65
+    ],
+    [
+     17,
+     0,
+     "builder",
+     0,
+     4,
+     40
+    ],
+    [
+     25,
+     0,
+     "settler",
+     0,
+     8,
+     90
+    ],
+    [
+     29,
+     1,
+     "building",
+     "Granary",
+     13,
+     50
+    ],
+    [
+     36,
+     0,
+     "settler",
+     0,
+     11,
+     115
+    ],
+    [
+     47,
+     0,
+     "settler",
+     0,
+     11,
+     140
+    ],
+    [
+     49,
+     0,
+     "unit",
+     0,
+     2,
+     30
+    ],
+    [
+     51,
+     0,
+     "trader",
+     0,
+     2,
+     30
+    ],
+    [
+     51,
+     2,
+     "district",
+     "campus",
+     23,
+     60
+    ],
+    [
+     55,
+     2,
+     "builder",
+     0,
+     4,
+     45
+    ],
+    [
+     57,
+     0,
+     "unit",
+     0,
+     6,
+     70
+    ],
+    [
+     58,
+     1,
+     "settler",
+     0,
+     29,
+     165
+    ],
+    [
+     60,
+     3,
+     "district",
+     "campus",
+     21,
+     60
+    ],
+    [
+     61,
+     0,
+     "builder",
+     0,
+     4,
+     45
+    ],
+    [
+     62,
+     2,
+     "unit",
+     0,
+     7,
+     70
+    ],
+    [
+     65,
+     1,
+     "builder",
+     0,
+     7,
+     50
+    ],
+    [
+     67,
+     0,
+     "district",
+     "campus",
+     6,
+     95
+    ],
+    [
+     67,
+     4,
+     "building",
+     "Monument",
+     15,
+     50
+    ],
+    [
+     69,
+     3,
+     "builder",
+     0,
+     9,
+     50
+    ],
+    [
+     71,
+     1,
+     "builder",
+     0,
+     6,
+     55
+    ],
+    [
+     71,
+     2,
+     "building",
+     "Library",
+     9,
+     70
+    ],
+    [
+     71,
+     5,
+     "building",
+     "Monument",
+     8,
+     50
+    ],
+    [
+     74,
+     3,
+     "building",
+     "Monument",
+     5,
+     50
+    ],
+    [
+     76,
+     0,
+     "wonder",
+     "Pyramids",
+     9,
+     170
+    ],
+    [
+     77,
+     1,
+     "district",
+     "ch",
+     6,
+     95
+    ],
+    [
+     77,
+     4,
+     "builder",
+     0,
+     10,
+     60
+    ],
+    [
+     78,
+     2,
+     "building",
+     "Granary",
+     7,
+     50
+    ],
+    [
+     80,
+     1,
+     "trader",
+     0,
+     3,
+     40
+    ],
+    [
+     80,
+     4,
+     "trader",
+     0,
+     3,
+     50
+    ],
+    [
+     83,
+     3,
+     "district",
+     "ch",
+     9,
+     95
+    ],
+    [
+     84,
+     2,
+     "trader",
+     0,
+     6,
+     60
+    ],
+    [
+     85,
+     6,
+     "building",
+     "Monument",
+     7,
+     50
+    ],
+    [
+     87,
+     1,
+     "unit",
+     0,
+     7,
+     130
+    ],
+    [
+     88,
+     0,
+     "wonder",
+     "GreatLibrary",
+     12,
+     260
+    ],
+    [
+     88,
+     5,
+     "district",
+     "ch",
+     17,
+     95
+    ],
+    [
+     90,
+     6,
+     "builder",
+     0,
+     5,
+     65
+    ],
+    [
+     92,
+     4,
+     "unit",
+     0,
+     12,
+     130
+    ],
+    [
+     93,
+     0,
+     "district",
+     "ch",
+     5,
+     130
+    ],
+    [
+     94,
+     1,
+     "district",
+     "campus",
+     7,
+     130
+    ],
+    [
+     94,
+     3,
+     "unit",
+     0,
+     11,
+     130
+    ],
+    [
+     94,
+     5,
+     "builder",
+     0,
+     6,
+     65
+    ],
+    [
+     95,
+     2,
+     "unit",
+     0,
+     11,
+     130
+    ],
+    [
+     96,
+     0,
+     "trader",
+     0,
+     3,
+     70
+    ],
+    [
+     96,
+     4,
+     "trader",
+     0,
+     4,
+     80
+    ],
+    [
+     98,
+     1,
+     "trader",
+     0,
+     4,
+     90
+    ],
+    [
+     99,
+     0,
+     "district",
+     "theater",
+     3,
+     80
+    ],
+    [
+     99,
+     3,
+     "builder",
+     0,
+     5,
+     70
+    ],
+    [
+     100,
+     5,
+     "trader",
+     0,
+     6,
+     100
+    ],
+    [
+     101,
+     0,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     101,
+     6,
+     "district",
+     "campus",
+     11,
+     130
+    ],
+    [
+     102,
+     1,
+     "district",
+     "theater",
+     4,
+     80
+    ],
+    [
+     102,
+     3,
+     "building",
+     "Library",
+     3,
+     70
+    ],
+    [
+     104,
+     2,
+     "district",
+     "ch",
+     9,
+     130
+    ],
+    [
+     105,
+     4,
+     "district",
+     "campus",
+     9,
+     130
+    ],
+    [
+     105,
+     5,
+     "district",
+     "aqueduct",
+     5,
+     90
+    ],
+    [
+     105,
+     6,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     106,
+     1,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     108,
+     0,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     108,
+     2,
+     "builder",
+     0,
+     4,
+     75
+    ],
+    [
+     108,
+     4,
+     "builder",
+     0,
+     3,
+     75
+    ],
+    [
+     109,
+     1,
+     "builder",
+     0,
+     3,
+     80
+    ],
+    [
+     110,
+     3,
+     "building",
+     "University",
+     8,
+     200
+    ],
+    [
+     110,
+     6,
+     "district",
+     "aqueduct",
+     5,
+     90
+    ],
+    [
+     111,
+     0,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     113,
+     3,
+     "district",
+     "holy",
+     3,
+     100
+    ],
+    [
+     113,
+     5,
+     "district",
+     "campus",
+     8,
+     130
+    ],
+    [
+     114,
+     4,
+     "district",
+     "ch",
+     6,
+     170
+    ],
+    [
+     115,
+     2,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     116,
+     3,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     117,
+     1,
+     "building",
+     "University",
+     8,
+     200
+    ],
+    [
+     118,
+     0,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     118,
+     4,
+     "trader",
+     0,
+     4,
+     110
+    ],
+    [
+     118,
+     5,
+     "trader",
+     0,
+     5,
+     120
+    ],
+    [
+     119,
+     6,
+     "district",
+     "ch",
+     9,
+     170
+    ],
+    [
+     120,
+     2,
+     "trader",
+     0,
+     5,
+     130
+    ],
+    [
+     120,
+     4,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     121,
+     3,
+     "trader",
+     0,
+     5,
+     140
+    ],
+    [
+     121,
+     5,
+     "builder",
+     0,
+     3,
+     80
+    ],
+    [
+     122,
+     1,
+     "trader",
+     0,
+     5,
+     150
+    ],
+    [
+     123,
+     2,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     123,
+     5,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     124,
+     3,
+     "builder",
+     0,
+     3,
+     85
+    ],
+    [
+     124,
+     4,
+     "district",
+     "iz",
+     4,
+     100
+    ],
+    [
+     125,
+     1,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     126,
+     3,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     126,
+     4,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     126,
+     6,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     129,
+     6,
+     "builder",
+     0,
+     3,
+     90
+    ],
+    [
+     131,
+     2,
+     "building",
+     "Bank",
+     8,
+     230
+    ],
+    [
+     131,
+     5,
+     "building",
+     "University",
+     8,
+     200
+    ],
+    [
+     132,
+     0,
+     "wonder",
+     "ForbiddenCity",
+     14,
+     520
+    ],
+    [
+     133,
+     1,
+     "building",
+     "Bank",
+     8,
+     230
+    ],
+    [
+     133,
+     3,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     133,
+     4,
+     "building",
+     "University",
+     7,
+     200
+    ],
+    [
+     133,
+     6,
+     "district",
+     "iz",
+     4,
+     100
+    ],
+    [
+     134,
+     0,
+     "builder",
+     0,
+     2,
+     90
+    ],
+    [
+     134,
+     2,
+     "district",
+     "harbor",
+     3,
+     100
+    ],
+    [
+     134,
+     5,
+     "district",
+     "harbor",
+     3,
+     100
+    ],
+    [
+     135,
+     3,
+     "building",
+     "Shrine",
+     2,
+     55
+    ],
+    [
+     135,
+     4,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     136,
+     0,
+     "district",
+     "harbor",
+     2,
+     120
+    ],
+    [
+     136,
+     6,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     137,
+     2,
+     "building",
+     "Lighthouse",
+     3,
+     95
+    ],
+    [
+     137,
+     3,
+     "building",
+     "Temple",
+     2,
+     95
+    ],
+    [
+     137,
+     5,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     138,
+     1,
+     "district",
+     "harbor",
+     5,
+     120
+    ],
+    [
+     139,
+     4,
+     "building",
+     "Bank",
+     4,
+     230
+    ],
+    [
+     141,
+     1,
+     "building",
+     "Amphitheater",
+     3,
+     120
+    ],
+    [
+     141,
+     2,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     141,
+     3,
+     "building",
+     "Worship",
+     4,
+     150
+    ],
+    [
+     142,
+     4,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     143,
+     6,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     144,
+     5,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     145,
+     1,
+     "building",
+     "ArtMuseum",
+     4,
+     230
+    ],
+    [
+     146,
+     5,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     147,
+     1,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     147,
+     6,
+     "building",
+     "Workshop",
+     4,
+     155
+    ],
+    [
+     148,
+     4,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     148,
+     6,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     149,
+     0,
+     "wonder",
+     "Oxford",
+     13,
+     680
+    ],
+    [
+     149,
+     2,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     149,
+     5,
+     "building",
+     "Lighthouse",
+     3,
+     95
+    ],
+    [
+     150,
+     0,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     151,
+     1,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     151,
+     3,
+     "district",
+     "aqueduct",
+     4,
+     135
+    ],
+    [
+     153,
+     5,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     154,
+     6,
+     "building",
+     "Factory",
+     6,
+     265
+    ],
+    [
+     155,
+     5,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     156,
+     0,
+     "building",
+     "StockExchange",
+     6,
+     265
+    ],
+    [
+     156,
+     3,
+     "district",
+     "harbor",
+     5,
+     205
+    ],
+    [
+     156,
+     4,
+     "building",
+     "StockExchange",
+     6,
+     265
+    ],
+    [
+     157,
+     2,
+     "building",
+     "StockExchange",
+     7,
+     265
+    ],
+    [
+     158,
+     0,
+     "building",
+     "Amphitheater",
+     2,
+     120
+    ],
+    [
+     158,
+     1,
+     "building",
+     "StockExchange",
+     7,
+     265
+    ],
+    [
+     158,
+     5,
+     "district",
+     "iz",
+     3,
+     120
+    ],
+    [
+     159,
+     6,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     160,
+     0,
+     "district",
+     "iz",
+     2,
+     120
+    ],
+    [
+     161,
+     2,
+     "district",
+     "aqueduct",
+     3,
+     135
+    ],
+    [
+     161,
+     3,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     161,
+     6,
+     "builder",
+     0,
+     2,
+     100
+    ],
+    [
+     162,
+     5,
+     "building",
+     "StockExchange",
+     4,
+     265
+    ],
+    [
+     163,
+     6,
+     "district",
+     "ent",
+     2,
+     145
+    ],
+    [
+     164,
+     1,
+     "building",
+     "ResearchLab",
+     5,
+     350
+    ],
+    [
+     166,
+     0,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     166,
+     2,
+     "district",
+     "iz",
+     5,
+     240
+    ],
+    [
+     166,
+     4,
+     "building",
+     "ResearchLab",
+     7,
+     350
+    ],
+    [
+     168,
+     3,
+     "building",
+     "ResearchLab",
+     7,
+     350
+    ],
+    [
+     168,
+     5,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     169,
+     0,
+     "building",
+     "ArtMuseum",
+     3,
+     230
+    ],
+    [
+     169,
+     3,
+     "building",
+     "Lighthouse",
+     1,
+     95
+    ],
+    [
+     169,
+     6,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     171,
+     1,
+     "building",
+     "Broadcast",
+     7,
+     350
+    ],
+    [
+     172,
+     2,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     173,
+     1,
+     "builder",
+     0,
+     2,
+     105
+    ],
+    [
+     174,
+     3,
+     "building",
+     "Shipyard",
+     5,
+     230
+    ],
+    [
+     174,
+     5,
+     "building",
+     "Seaport",
+     6,
+     350
+    ],
+    [
+     175,
+     0,
+     "building",
+     "Broadcast",
+     6,
+     350
+    ],
+    [
+     176,
+     4,
+     "building",
+     "PowerPlant",
+     10,
+     465
+    ],
+    [
+     176,
+     5,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     177,
+     0,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     177,
+     6,
+     "building",
+     "PowerPlant",
+     8,
+     465
+    ],
+    [
+     178,
+     1,
+     "building",
+     "Seaport",
+     5,
+     350
+    ],
+    [
+     179,
+     2,
+     "building",
+     "Seaport",
+     7,
+     350
+    ],
+    [
+     179,
+     6,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     180,
+     0,
+     "building",
+     "Shipyard",
+     3,
+     230
+    ],
+    [
+     180,
+     4,
+     "district",
+     "aqueduct",
+     3,
+     160
+    ],
+    [
+     181,
+     2,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     181,
+     5,
+     "building",
+     "Factory",
+     5,
+     265
+    ],
+    [
+     181,
+     6,
+     "building",
+     "Arena",
+     2,
+     120
+    ],
+    [
+     182,
+     4,
+     "builder",
+     0,
+     2,
+     105
+    ],
+    [
+     183,
+     3,
+     "building",
+     "Seaport",
+     9,
+     350
+    ],
+    [
+     184,
+     2,
+     "building",
+     "Factory",
+     3,
+     265
+    ],
+    [
+     184,
+     4,
+     "district",
+     "ent",
+     2,
+     145
+    ],
+    [
+     186,
+     0,
+     "building",
+     "Seaport",
+     6,
+     350
+    ],
+    [
+     186,
+     1,
+     "district",
+     "iz",
+     5,
+     240
+    ],
+    [
+     186,
+     4,
+     "building",
+     "Arena",
+     2,
+     120
+    ],
+    [
+     186,
+     6,
+     "building",
+     "Zoo",
+     5,
+     290
+    ],
+    [
+     188,
+     0,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     188,
+     1,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     188,
+     5,
+     "building",
+     "PowerPlant",
+     7,
+     465
+    ],
+    [
+     190,
+     2,
+     "building",
+     "PowerPlant",
+     6,
+     465
+    ],
+    [
+     190,
+     4,
+     "building",
+     "Zoo",
+     4,
+     290
+    ],
+    [
+     190,
+     6,
+     "space",
+     0,
+     4,
+     290
+    ],
+    [
+     192,
+     1,
+     "building",
+     "Factory",
+     4,
+     265
+    ],
+    [
+     193,
+     0,
+     "building",
+     "Factory",
+     5,
+     265
+    ],
+    [
+     194,
+     3,
+     "district",
+     "iz",
+     4,
+     240
+    ],
+    [
+     195,
+     4,
+     "building",
+     "Stadium",
+     5,
+     385
+    ],
+    [
+     195,
+     5,
+     "space",
+     1,
+     5,
+     320
+    ],
+    [
+     195,
+     6,
+     "building",
+     "Stadium",
+     5,
+     385
+    ],
+    [
+     196,
+     3,
+     "builder",
+     0,
+     2,
+     110
+    ],
+    [
+     198,
+     1,
+     "building",
+     "PowerPlant",
+     6,
+     465
+    ],
+    [
+     198,
+     3,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     198,
+     5,
+     "district",
+     "encamp",
+     3,
+     145
+    ],
+    [
+     199,
+     0,
+     "building",
+     "PowerPlant",
+     6,
+     465
+    ],
+    [
+     199,
+     5,
+     "building",
+     "Barracks",
+     1,
+     70
+    ],
+    [
+     199,
+     6,
+     "space",
+     2,
+     4,
+     350
+    ],
+    [
+     200,
+     1,
+     "district",
+     "aqueduct",
+     2,
+     160
+    ],
+    [
+     200,
+     2,
+     "builder",
+     0,
+     1,
+     110
+    ],
+    [
+     200,
+     3,
+     "building",
+     "Factory",
+     2,
+     265
+    ],
+    [
+     201,
+     0,
+     "builder",
+     0,
+     2,
+     115
+    ],
+    [
+     201,
+     5,
+     "building",
+     "Armory",
+     2,
+     155
+    ],
+    [
+     203,
+     5,
+     "building",
+     "MilAcademy",
+     2,
+     265
+    ],
+    [
+     204,
+     3,
+     "building",
+     "PowerPlant",
+     4,
+     465
+    ],
+    [
+     207,
+     0,
+     "utopia",
+     0,
+     5,
+     425
+    ],
+    [
+     211,
+     5,
+     "builder",
+     0,
+     1,
+     120
+    ],
+    [
+     223,
+     2,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     230,
+     0,
+     "district",
+     "aqueduct",
+     2,
+     160
+    ],
+    [
+     231,
+     4,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     237,
+     3,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     238,
+     1,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     240,
+     1,
+     "builder",
+     0,
+     2,
+     120
+    ],
+    [
+     243,
+     0,
+     "builder",
+     0,
+     2,
+     125
+    ],
+    [
+     258,
+     3,
+     "builder",
+     0,
+     2,
+     125
+    ],
+    [
+     258,
+     5,
+     "district",
+     "ent",
+     2,
+     145
+    ],
+    [
+     260,
+     2,
+     "district",
+     "ent",
+     1,
+     145
+    ],
+    [
+     260,
+     3,
+     "district",
+     "ent",
+     2,
+     145
+    ],
+    [
+     260,
+     5,
+     "building",
+     "Arena",
+     2,
+     120
+    ]
+   ],
+   "gold_spent_buy": 14900,
+   "mil_prod_spent": 691
+  },
+  "culture": {
+   "profile": "culture",
+   "label": "Culture-focused, 6 cities",
+   "era_done": {
+    "Ancient": 50,
+    "Classical": 80,
+    "Medieval": 116,
+    "Renaissance": 147,
+    "Industrial": 181,
+    "Modern": 200
+   },
+   "era_enter": {
+    "Ancient": 1,
+    "Classical": 56,
+    "Medieval": 92,
+    "Renaissance": 122,
+    "Industrial": 154,
+    "Modern": 186
+   },
+   "victory": {
+    "policies20": 157,
+    "culture": 167,
+    "tree": 200,
+    "science": 218
+   },
+   "policy_turns": [
+    19,
+    25,
+    30,
+    37,
+    46,
+    59,
+    73,
+    85,
+    92,
+    98,
+    103,
+    109,
+    115,
+    121,
+    127,
+    133,
+    138,
+    144,
+    151,
+    157,
+    164,
+    169,
+    175,
+    181,
+    187,
+    193,
+    198,
+    203,
+    209,
+    214
+   ],
+   "policies_at": {
+    "50": 5,
+    "100": 10,
+    "150": 18,
+    "165": 21,
+    "200": 27
+   },
+   "techs_at": {
+    "25": 4,
+    "50": 10,
+    "75": 14,
+    "100": 18,
+    "125": 24,
+    "150": 28,
+    "175": 32,
+    "200": 40
+   },
+   "snap": {
+    "10": {
+     "turn": 10,
+     "cities": 1,
+     "prods": [
+      8.8
+     ],
+     "pops": [
+      2
+     ],
+     "pop": 2,
+     "capital_pop": 2,
+     "F": 5.0,
+     "P": 8.8,
+     "G": 7.7,
+     "S": 3.3,
+     "C": 1.1,
+     "Fa": 1.1,
+     "gold": 107.0,
+     "upkeep": 0.0,
+     "techs": 1,
+     "policies": 0,
+     "era": 0,
+     "army": 2,
+     "best_prod": 8.8,
+     "cap_prod": 8.8,
+     "med_prod": 8.8,
+     "districts": 0,
+     "buildings": 0,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 5.0
+      },
+      "P": {
+       "tiles": 6.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 2.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 1.0,
+       "palace": 2.0
+      },
+      "C": {
+       "palace": 1.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "25": {
+     "turn": 25,
+     "cities": 2,
+     "prods": [
+      3.0,
+      9.9
+     ],
+     "pops": [
+      1,
+      2
+     ],
+     "pop": 3,
+     "capital_pop": 1,
+     "F": 13.0,
+     "P": 12.9,
+     "G": 8.7,
+     "S": 4.3,
+     "C": 5.5,
+     "Fa": 1.1,
+     "gold": 102.4,
+     "upkeep": 1.0,
+     "techs": 4,
+     "policies": 2,
+     "era": 0,
+     "army": 2,
+     "best_prod": 9.9,
+     "cap_prod": 9.9,
+     "med_prod": 9.9,
+     "districts": 0,
+     "buildings": 2,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 6,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 13.0
+      },
+      "P": {
+       "tiles": 10.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 3.0,
+       "palace": 5.0
+      },
+      "S": {
+       "citizens": 2.0,
+       "palace": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "policies": 2.0,
+       "city-states": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "50": {
+     "turn": 50,
+     "cities": 4,
+     "prods": [
+      3.0,
+      3.0,
+      6.0,
+      12.100000000000001
+     ],
+     "pops": [
+      2,
+      2,
+      4,
+      4
+     ],
+     "pop": 12,
+     "capital_pop": 4,
+     "F": 34.0,
+     "P": 24.1,
+     "G": 14.9,
+     "S": 8.4,
+     "C": 11.7,
+     "Fa": 1.1,
+     "gold": 124.9,
+     "upkeep": 6.0,
+     "techs": 10,
+     "policies": 5,
+     "era": 0,
+     "army": 3,
+     "best_prod": 12.1,
+     "cap_prod": 12.1,
+     "med_prod": 6.0,
+     "districts": 0,
+     "buildings": 3,
+     "wonders": 0,
+     "gp": 0,
+     "traders": 0,
+     "housing_cap": 10,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 32.0,
+       "policies": 2.0
+      },
+      "P": {
+       "tiles": 21.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 7.0,
+       "palace": 5.0,
+       "policies": 2.0
+      },
+      "S": {
+       "citizens": 6.0,
+       "palace": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 6.0,
+       "policies": 2.0,
+       "city-states": 2.0
+      },
+      "Fa": {
+       "palace": 1.0
+      }
+     }
+    },
+    "75": {
+     "turn": 75,
+     "cities": 6,
+     "prods": [
+      5.0,
+      5.5,
+      7.0,
+      9.0,
+      9.0,
+      16.0
+     ],
+     "pops": [
+      2,
+      3,
+      4,
+      4,
+      5,
+      7
+     ],
+     "pop": 25,
+     "capital_pop": 7,
+     "F": 63.0,
+     "P": 51.5,
+     "G": 34.8,
+     "S": 17.6,
+     "C": 18.0,
+     "Fa": 4.0,
+     "gold": 87.8,
+     "upkeep": 21.0,
+     "techs": 14,
+     "policies": 7,
+     "era": 1,
+     "army": 6,
+     "best_prod": 16.0,
+     "cap_prod": 16.0,
+     "med_prod": 9.0,
+     "districts": 2,
+     "buildings": 5,
+     "wonders": 1,
+     "gp": 0,
+     "traders": 1,
+     "housing_cap": 11,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 61.0,
+       "policies": 2.0
+      },
+      "P": {
+       "tiles": 49.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 15.0,
+       "palace": 5.0,
+       "policies": 3.0,
+       "trade": 10.5
+      },
+      "S": {
+       "citizens": 12.5,
+       "palace": 2.0,
+       "adjacency": 3.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 10.0,
+       "policies": 3.0,
+       "wonders": 2.0,
+       "city-states": 2.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "policies": 1.0,
+       "adjacency": 2.0
+      }
+     }
+    },
+    "100": {
+     "turn": 100,
+     "cities": 6,
+     "prods": [
+      11.0,
+      13.200000000000001,
+      15.400000000000002,
+      16.0,
+      19.8,
+      29.700000000000003
+     ],
+     "pops": [
+      3,
+      4,
+      5,
+      5,
+      7,
+      8
+     ],
+     "pop": 32,
+     "capital_pop": 8,
+     "F": 75.0,
+     "P": 105.1,
+     "G": 42.6,
+     "S": 30.0,
+     "C": 70.5,
+     "Fa": 18.7,
+     "gold": 136.6,
+     "upkeep": 39.0,
+     "techs": 18,
+     "policies": 10,
+     "era": 2,
+     "army": 8,
+     "best_prod": 29.7,
+     "cap_prod": 29.7,
+     "med_prod": 16.0,
+     "districts": 10,
+     "buildings": 11,
+     "wonders": 2,
+     "gp": 0,
+     "traders": 1,
+     "housing_cap": 12,
+     "amen_cap": 2,
+     "by_src": {
+      "F": {
+       "tiles": 72.0,
+       "policies": 2.0,
+       "buildings": 1.0
+      },
+      "P": {
+       "tiles": 96.0,
+       "palace": 2.0
+      },
+      "G": {
+       "tiles": 15.0,
+       "palace": 5.0,
+       "policies": 8.0,
+       "trade": 11.5
+      },
+      "S": {
+       "citizens": 16.0,
+       "palace": 2.0,
+       "adjacency": 9.0,
+       "trade": 1.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 15.0,
+       "adjacency": 19.0,
+       "policies": 10.0,
+       "wonders": 3.0,
+       "city-states": 12.0,
+       "trade": 1.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "adjacency": 6.0,
+       "policies": 3.0,
+       "wonders": 1.0,
+       "buildings": 6.0
+      }
+     }
+    },
+    "125": {
+     "turn": 125,
+     "cities": 6,
+     "prods": [
+      18.700000000000003,
+      22.0,
+      23.0,
+      23.0,
+      27.0,
+      31.0
+     ],
+     "pops": [
+      4,
+      6,
+      6,
+      7,
+      9,
+      10
+     ],
+     "pop": 42,
+     "capital_pop": 10,
+     "F": 117.0,
+     "P": 144.7,
+     "G": 73.5,
+     "S": 60.3,
+     "C": 120.8,
+     "Fa": 32.3,
+     "gold": 114.8,
+     "upkeep": 61.0,
+     "techs": 24,
+     "policies": 14,
+     "era": 3,
+     "army": 8,
+     "best_prod": 31.0,
+     "cap_prod": 31.0,
+     "med_prod": 23.0,
+     "districts": 16,
+     "buildings": 28,
+     "wonders": 2,
+     "gp": 5,
+     "traders": 5,
+     "housing_cap": 15,
+     "amen_cap": 1,
+     "by_src": {
+      "F": {
+       "tiles": 96.0,
+       "buildings": 4.0,
+       "policies": 2.0,
+       "trade": 15.0
+      },
+      "P": {
+       "tiles": 122.0,
+       "palace": 2.0,
+       "policies": 10.0,
+       "trade": 9.0
+      },
+      "G": {
+       "tiles": 17.0,
+       "palace": 5.0,
+       "adjacency": 14.0,
+       "policies": 11.0,
+       "trade": 25.0
+      },
+      "S": {
+       "citizens": 21.0,
+       "palace": 2.0,
+       "buildings": 18.0,
+       "adjacency": 17.0,
+       "trade": 2.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 33.0,
+       "adjacency": 25.0,
+       "policies": 12.0,
+       "wonders": 3.0,
+       "great works": 9.0,
+       "city-states": 26.0,
+       "trade": 2.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 18.0,
+       "adjacency": 6.0,
+       "policies": 5.0,
+       "wonders": 1.0
+      }
+     }
+    },
+    "150": {
+     "turn": 150,
+     "cities": 7,
+     "prods": [
+      12.0,
+      23.0,
+      25.2,
+      29.7,
+      30.6,
+      30.6,
+      41.0
+     ],
+     "pops": [
+      3,
+      5,
+      9,
+      9,
+      9,
+      11,
+      12
+     ],
+     "pop": 58,
+     "capital_pop": 11,
+     "F": 154.0,
+     "P": 192.1,
+     "G": 136.6,
+     "S": 79.1,
+     "C": 151.1,
+     "Fa": 31.0,
+     "gold": 250.0,
+     "upkeep": 88.0,
+     "techs": 28,
+     "policies": 18,
+     "era": 3,
+     "army": 9,
+     "best_prod": 41.0,
+     "cap_prod": 41.0,
+     "med_prod": 29.7,
+     "districts": 19,
+     "buildings": 46,
+     "wonders": 3,
+     "gp": 7,
+     "traders": 9,
+     "housing_cap": 15,
+     "amen_cap": 0,
+     "by_src": {
+      "F": {
+       "tiles": 126.0,
+       "buildings": 6.0,
+       "policies": 2.0,
+       "trade": 20.0
+      },
+      "P": {
+       "tiles": 168.0,
+       "palace": 2.0,
+       "policies": 10.0,
+       "trade": 25.0
+      },
+      "G": {
+       "tiles": 20.0,
+       "palace": 5.0,
+       "buildings": 19.0,
+       "adjacency": 30.0,
+       "policies": 11.0,
+       "trade": 58.0
+      },
+      "S": {
+       "citizens": 29.0,
+       "palace": 2.0,
+       "buildings": 26.0,
+       "adjacency": 19.0,
+       "policies": 5.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 50.0,
+       "adjacency": 29.0,
+       "policies": 20.0,
+       "wonders": 8.0,
+       "great works": 12.0,
+       "city-states": 26.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 18.0,
+       "adjacency": 6.0,
+       "policies": 5.0,
+       "wonders": 1.0
+      }
+     }
+    },
+    "175": {
+     "turn": 175,
+     "cities": 7,
+     "prods": [
+      31.900000000000002,
+      34.1,
+      44.0,
+      48.0,
+      51.6,
+      52.800000000000004,
+      54.0
+     ],
+     "pops": [
+      7,
+      8,
+      10,
+      11,
+      11,
+      12,
+      14
+     ],
+     "pop": 73,
+     "capital_pop": 12,
+     "F": 194.0,
+     "P": 316.4,
+     "G": 228.7,
+     "S": 140.8,
+     "C": 215.8,
+     "Fa": 37.0,
+     "gold": 157.7,
+     "upkeep": 106.0,
+     "techs": 32,
+     "policies": 23,
+     "era": 4,
+     "army": 10,
+     "best_prod": 54.0,
+     "cap_prod": 51.6,
+     "med_prod": 48.0,
+     "districts": 26,
+     "buildings": 59,
+     "wonders": 4,
+     "gp": 12,
+     "traders": 10,
+     "housing_cap": 15,
+     "amen_cap": 4,
+     "by_src": {
+      "F": {
+       "tiles": 153.0,
+       "buildings": 9.0,
+       "policies": 2.0,
+       "trade": 30.0
+      },
+      "P": {
+       "tiles": 222.0,
+       "palace": 2.0,
+       "policies": 17.0,
+       "buildings": 5.0,
+       "trade": 30.0
+      },
+      "G": {
+       "tiles": 27.0,
+       "palace": 5.0,
+       "buildings": 43.0,
+       "adjacency": 43.0,
+       "policies": 19.0,
+       "trade": 62.0
+      },
+      "S": {
+       "citizens": 36.5,
+       "palace": 2.0,
+       "buildings": 32.0,
+       "adjacency": 31.0,
+       "policies": 17.0,
+       "trade": 4.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 52.0,
+       "adjacency": 39.0,
+       "policies": 21.0,
+       "wonders": 10.0,
+       "great works": 21.0,
+       "city-states": 30.0,
+       "trade": 4.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 18.0,
+       "adjacency": 7.0,
+       "policies": 5.0,
+       "wonders": 1.0
+      }
+     }
+    },
+    "200": {
+     "turn": 200,
+     "cities": 7,
+     "prods": [
+      50.4,
+      56.4,
+      62.7,
+      66.0,
+      67.2,
+      70.8,
+      71.5
+     ],
+     "pops": [
+      11,
+      11,
+      13,
+      13,
+      14,
+      14,
+      17
+     ],
+     "pop": 93,
+     "capital_pop": 14,
+     "F": 243.0,
+     "P": 445.0,
+     "G": 337.0,
+     "S": 188.9,
+     "C": 287.1,
+     "Fa": 43.0,
+     "gold": 177.2,
+     "upkeep": 161.0,
+     "techs": 40,
+     "policies": 27,
+     "era": 5,
+     "army": 10,
+     "best_prod": 71.5,
+     "cap_prod": 66.0,
+     "med_prod": 66.0,
+     "districts": 34,
+     "buildings": 88,
+     "wonders": 5,
+     "gp": 16,
+     "traders": 13,
+     "housing_cap": 18,
+     "amen_cap": 4,
+     "by_src": {
+      "F": {
+       "tiles": 190.0,
+       "buildings": 11.0,
+       "policies": 2.0,
+       "trade": 40.0
+      },
+      "P": {
+       "tiles": 275.0,
+       "palace": 2.0,
+       "buildings": 14.0,
+       "policies": 17.0,
+       "trade": 48.0,
+       "adjacency": 25.0
+      },
+      "G": {
+       "tiles": 33.0,
+       "palace": 5.0,
+       "buildings": 82.0,
+       "adjacency": 65.0,
+       "policies": 20.0,
+       "trade": 82.5
+      },
+      "S": {
+       "citizens": 46.5,
+       "palace": 2.0,
+       "buildings": 48.0,
+       "adjacency": 42.0,
+       "policies": 18.0,
+       "trade": 5.0
+      },
+      "C": {
+       "palace": 1.0,
+       "buildings": 85.0,
+       "adjacency": 45.0,
+       "policies": 22.0,
+       "wonders": 10.0,
+       "great works": 36.0,
+       "city-states": 30.0,
+       "trade": 5.0
+      },
+      "Fa": {
+       "palace": 1.0,
+       "buildings": 18.0,
+       "adjacency": 9.0,
+       "policies": 5.0,
+       "wonders": 3.0
+      }
+     }
+    }
+   },
+   "first_times": {
+    "city1": 1,
+    "unit": [
+     6,
+     0,
+     6
+    ],
+    "settler": [
+     13,
+     0,
+     7
+    ],
+    "city2": 17,
+    "builder": [
+     17,
+     0,
+     4
+    ],
+    "city3": 29,
+    "building:Monument": [
+     29,
+     1,
+     13
+    ],
+    "city4": 40,
+    "district:holy": [
+     51,
+     2,
+     23
+    ],
+    "city5": 52,
+    "district:campus": [
+     53,
+     0,
+     5
+    ],
+    "trader": [
+     60,
+     3,
+     7
+    ],
+    "city6": 64,
+    "wonder:Pyramids": [
+     72,
+     0,
+     10
+    ],
+    "building:Shrine": [
+     77,
+     2,
+     3
+    ],
+    "district:theater": [
+     81,
+     3,
+     12
+    ],
+    "building:Temple": [
+     82,
+     2,
+     5
+    ],
+    "wonder:Oracle": [
+     83,
+     0,
+     11
+    ],
+    "building:Granary": [
+     87,
+     2,
+     5
+    ],
+    "building:Amphitheater": [
+     98,
+     0,
+     3
+    ],
+    "building:Library": [
+     101,
+     0,
+     3
+    ],
+    "district:ch": [
+     101,
+     1,
+     5
+    ],
+    "district:aqueduct": [
+     103,
+     5,
+     6
+    ],
+    "building:University": [
+     107,
+     0,
+     6
+    ],
+    "building:Worship": [
+     115,
+     0,
+     5
+    ],
+    "building:Market": [
+     125,
+     0,
+     3
+    ],
+    "building:ArtMuseum": [
+     133,
+     1,
+     6
+    ],
+    "district:harbor": [
+     136,
+     1,
+     3
+    ],
+    "wonder:ForbiddenCity": [
+     139,
+     0,
+     14
+    ],
+    "city7": 142,
+    "building:Bank": [
+     145,
+     3,
+     7
+    ],
+    "building:Lighthouse": [
+     155,
+     1,
+     2
+    ],
+    "building:Shipyard": [
+     162,
+     1,
+     7
+    ],
+    "district:ent": [
+     164,
+     4,
+     3
+    ],
+    "utopia": [
+     167,
+     0,
+     10
+    ],
+    "building:Arena": [
+     169,
+     1,
+     2
+    ],
+    "wonder:Colosseum": [
+     174,
+     1,
+     5
+    ],
+    "wonder:AngkorWat": [
+     176,
+     5,
+     7
+    ],
+    "building:StockExchange": [
+     180,
+     4,
+     3
+    ],
+    "district:iz": [
+     183,
+     1,
+     2
+    ],
+    "building:Zoo": [
+     184,
+     4,
+     4
+    ],
+    "building:Workshop": [
+     188,
+     5,
+     3
+    ],
+    "building:Broadcast": [
+     191,
+     3,
+     3
+    ],
+    "building:Sewer": [
+     195,
+     1,
+     2
+    ],
+    "building:ResearchLab": [
+     197,
+     5,
+     4
+    ],
+    "building:Seaport": [
+     201,
+     5,
+     4
+    ],
+    "wonder:Broadway": [
+     204,
+     0,
+     11
+    ],
+    "building:Factory": [
+     205,
+     5,
+     4
+    ],
+    "building:Stadium": [
+     207,
+     4,
+     5
+    ],
+    "space": [
+     209,
+     5,
+     4
+    ],
+    "district:encamp": [
+     216,
+     1,
+     2
+    ],
+    "building:PowerPlant": [
+     217,
+     3,
+     6
+    ],
+    "building:Barracks": [
+     223,
+     1,
+     1
+    ],
+    "building:Armory": [
+     224,
+     1,
+     1
+    ],
+    "building:MilAcademy": [
+     226,
+     1,
+     2
+    ],
+    "wonder:Maracana": [
+     226,
+     4,
+     9
+    ]
+   },
+   "metrics": {
+    "wonder:Stonehenge": {
+     "unlock": 26,
+     "cost": 150,
+     "cap_prod": 5.5,
+     "best_prod": 5.5,
+     "turns_capital": 27.3,
+     "turns_best": 27.3
+    },
+    "wonder:HangingGardens": {
+     "unlock": 23,
+     "cost": 150,
+     "cap_prod": 9.9,
+     "best_prod": 9.9,
+     "turns_capital": 15.2,
+     "turns_best": 15.2
+    },
+    "wonder:Pyramids": {
+     "unlock": 42,
+     "cost": 170,
+     "cap_prod": 12.1,
+     "best_prod": 12.1,
+     "turns_capital": 14.0,
+     "turns_best": 14.0
+    },
+    "wonder:Oracle": {
+     "unlock": 56,
+     "cost": 205,
+     "cap_prod": 12.0,
+     "best_prod": 12.0,
+     "turns_capital": 17.1,
+     "turns_best": 17.1
+    },
+    "wonder:Colossus": {
+     "unlock": 63,
+     "cost": 260,
+     "cap_prod": 15.0,
+     "best_prod": 15.0,
+     "turns_capital": 17.3,
+     "turns_best": 17.3
+    },
+    "wonder:GreatLibrary": {
+     "unlock": 63,
+     "cost": 260,
+     "cap_prod": 15.0,
+     "best_prod": 15.0,
+     "turns_capital": 17.3,
+     "turns_best": 17.3
+    },
+    "wonder:MachuPicchu": {
+     "unlock": 71,
+     "cost": 260,
+     "cap_prod": 15.0,
+     "best_prod": 15.0,
+     "turns_capital": 17.3,
+     "turns_best": 17.3
+    },
+    "wonder:Colosseum": {
+     "unlock": 76,
+     "cost": 260,
+     "cap_prod": 16.0,
+     "best_prod": 16.0,
+     "turns_capital": 16.2,
+     "turns_best": 16.2
+    },
+    "wonder:Terracotta": {
+     "unlock": 76,
+     "cost": 260,
+     "cap_prod": 16.0,
+     "best_prod": 16.0,
+     "turns_capital": 16.2,
+     "turns_best": 16.2
+    },
+    "wonder:AngkorWat": {
+     "unlock": 108,
+     "cost": 415,
+     "cap_prod": 30.8,
+     "best_prod": 30.8,
+     "turns_capital": 13.5,
+     "turns_best": 13.5
+    },
+    "wonder:Alhambra": {
+     "unlock": 111,
+     "cost": 415,
+     "cap_prod": 30.8,
+     "best_prod": 30.8,
+     "turns_capital": 13.5,
+     "turns_best": 13.5
+    },
+    "wonder:ForbiddenCity": {
+     "unlock": 125,
+     "cost": 520,
+     "cap_prod": 31.0,
+     "best_prod": 31.0,
+     "turns_capital": 16.8,
+     "turns_best": 16.8
+    },
+    "wonder:VenetianArsenal": {
+     "unlock": 141,
+     "cost": 520,
+     "cap_prod": 37.0,
+     "best_prod": 37.0,
+     "turns_capital": 14.1,
+     "turns_best": 14.1
+    },
+    "wonder:Ruhr": {
+     "unlock": 154,
+     "cost": 680,
+     "cap_prod": 42.0,
+     "best_prod": 42.0,
+     "turns_capital": 16.2,
+     "turns_best": 16.2
+    },
+    "wonder:Oxford": {
+     "unlock": 159,
+     "cost": 680,
+     "cap_prod": 42.0,
+     "best_prod": 42.0,
+     "turns_capital": 16.2,
+     "turns_best": 16.2
+    },
+    "wonder:BigBen": {
+     "unlock": 177,
+     "cost": 785,
+     "cap_prod": 48.4,
+     "best_prod": 53.9,
+     "turns_capital": 16.2,
+     "turns_best": 14.6
+    },
+    "wonder:Broadway": {
+     "unlock": 193,
+     "cost": 870,
+     "cap_prod": 66.0,
+     "best_prod": 66.0,
+     "turns_capital": 13.2,
+     "turns_best": 13.2
+    },
+    "wonder:Maracana": {
+     "unlock": 197,
+     "cost": 930,
+     "cap_prod": 66.0,
+     "best_prod": 70.8,
+     "turns_capital": 14.1,
+     "turns_best": 13.1
+    },
+    "district:first": {
+     "unlock": 31,
+     "cost": 60,
+     "turns_capital": 6.1,
+     "turns_median": 15.0,
+     "turns_median_T50": 10.0
+    },
+    "era0": {
+     "turn": 1,
+     "unit_cost": 30,
+     "district_cost": 60,
+     "unit_turns_capital": 5.5,
+     "unit_turns_median": 5.5,
+     "district_turns_capital": 10.9,
+     "district_turns_median": 10.9
+    },
+    "era1": {
+     "turn": 56,
+     "unit_cost": 70,
+     "district_cost": 95,
+     "unit_turns_capital": 5.8,
+     "unit_turns_median": 14.0,
+     "district_turns_capital": 7.9,
+     "district_turns_median": 19.0
+    },
+    "era2": {
+     "turn": 92,
+     "unit_cost": 130,
+     "district_cost": 130,
+     "unit_turns_capital": 7.0,
+     "unit_turns_median": 11.8,
+     "district_turns_capital": 7.0,
+     "district_turns_median": 11.8
+    },
+    "era3": {
+     "turn": 122,
+     "unit_cost": 190,
+     "district_cost": 170,
+     "unit_turns_capital": 6.1,
+     "unit_turns_median": 8.6,
+     "district_turns_capital": 5.5,
+     "district_turns_median": 7.7
+    },
+    "era4": {
+     "turn": 154,
+     "unit_cost": 290,
+     "district_cost": 205,
+     "unit_turns_capital": 6.9,
+     "unit_turns_median": 9.5,
+     "district_turns_capital": 4.9,
+     "district_turns_median": 6.7
+    },
+    "era5": {
+     "turn": 186,
+     "unit_cost": 345,
+     "district_cost": 240,
+     "unit_turns_capital": 5.1,
+     "unit_turns_median": 6.5,
+     "district_turns_capital": 3.6,
+     "district_turns_median": 4.5
+    }
+   },
+   "science_series": [
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    2.75,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    3.3,
+    2.75,
+    2.75,
+    2.75,
+    3.8,
+    3.8,
+    3.8,
+    3.8,
+    4.3,
+    4.3,
+    4.3,
+    4.3,
+    4.3,
+    3.75,
+    4.3,
+    4.8,
+    5.3,
+    5.3,
+    5.3,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    6.0,
+    6.3,
+    6.85,
+    6.85,
+    7.35,
+    7.35,
+    7.9,
+    7.9,
+    7.9,
+    7.9,
+    8.4,
+    7.85,
+    8.4,
+    8.4,
+    8.4,
+    8.4,
+    9.25,
+    9.25,
+    12.75,
+    13.25,
+    13.75,
+    13.75,
+    13.75,
+    13.5,
+    13.5,
+    13.5,
+    14.5,
+    14.5,
+    15.0,
+    15.0,
+    15.0,
+    15.5,
+    15.5,
+    16.0,
+    16.5,
+    16.5,
+    16.5,
+    16.5,
+    17.0,
+    17.6,
+    17.6,
+    17.6,
+    17.6,
+    18.1,
+    18.1,
+    18.1,
+    18.1,
+    18.5,
+    18.5,
+    18.5,
+    19.5,
+    19.5,
+    20.0,
+    20.9,
+    20.9,
+    20.9,
+    20.9,
+    21.9,
+    22.85,
+    22.85,
+    27.25,
+    29.45,
+    30.0,
+    30.0,
+    30.0,
+    30.0,
+    33.2,
+    33.2,
+    33.2,
+    37.2,
+    37.5,
+    38.5,
+    42.9,
+    43.4,
+    43.4,
+    43.95,
+    45.95,
+    46.95,
+    46.95,
+    46.95,
+    46.95,
+    51.45,
+    55.45,
+    55.45,
+    55.45,
+    56.0,
+    54.8,
+    54.8,
+    60.3,
+    60.3,
+    61.3,
+    65.8,
+    67.8,
+    67.8,
+    68.3,
+    68.8,
+    68.8,
+    69.3,
+    69.3,
+    69.8,
+    71.3,
+    71.8,
+    71.8,
+    71.8,
+    70.75,
+    71.75,
+    71.45,
+    71.45,
+    72.9,
+    72.55,
+    73.45,
+    74.65,
+    77.7,
+    79.15,
+    79.15,
+    80.05,
+    80.55,
+    80.55,
+    81.95,
+    81.95,
+    81.95,
+    82.9,
+    83.8,
+    83.8,
+    86.45,
+    91.9,
+    92.4,
+    92.4,
+    93.4,
+    104.15,
+    104.65,
+    105.65,
+    107.6,
+    107.6,
+    110.05,
+    112.1,
+    113.2,
+    116.5,
+    122.5,
+    140.8,
+    140.8,
+    145.45,
+    145.45,
+    145.45,
+    147.1,
+    147.65,
+    156.0,
+    156.0,
+    159.3,
+    165.2,
+    165.2,
+    165.2,
+    166.3,
+    166.85,
+    167.45,
+    166.6,
+    166.6,
+    171.05,
+    171.05,
+    169.3,
+    173.7,
+    173.7,
+    179.9,
+    185.9,
+    188.9,
+    200.4,
+    211.2,
+    211.2,
+    212.25,
+    213.45,
+    218.1,
+    219.75,
+    228.0,
+    228.0,
+    235.8,
+    235.8,
+    236.4,
+    236.4,
+    236.4,
+    236.4,
+    237.0,
+    237.6,
+    238.8,
+    238.8,
+    238.8,
+    239.4,
+    240.0,
+    240.0,
+    240.0,
+    240.0,
+    241.2,
+    241.8,
+    242.4,
+    242.4,
+    242.4,
+    242.4,
+    243.0,
+    243.0,
+    243.0,
+    243.6,
+    244.2,
+    244.2,
+    244.2,
+    244.8,
+    245.4,
+    246.0,
+    246.0,
+    246.0,
+    246.0,
+    246.0,
+    247.8,
+    248.4,
+    248.4,
+    249.0,
+    249.0,
+    249.0,
+    249.6,
+    249.6,
+    250.8,
+    251.4,
+    251.4,
+    251.4,
+    251.4,
+    252.0,
+    252.6
+   ],
+   "culture_series": [
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    1.1,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    9.7,
+    9.7,
+    9.7,
+    11.7,
+    11.7,
+    11.7,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    11.7,
+    10.8,
+    10.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    12.8,
+    13.0,
+    13.0,
+    13.0,
+    13.0,
+    13.0,
+    13.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    18.0,
+    18.0,
+    18.0,
+    18.0,
+    18.0,
+    19.0,
+    19.0,
+    19.0,
+    19.0,
+    24.0,
+    25.0,
+    27.0,
+    31.0,
+    34.25,
+    34.25,
+    34.25,
+    40.53,
+    51.53,
+    53.53,
+    53.53,
+    54.53,
+    56.88,
+    56.88,
+    59.08,
+    59.08,
+    62.78,
+    70.48,
+    70.48,
+    73.78,
+    76.97,
+    75.97,
+    75.97,
+    75.97,
+    75.38,
+    76.38,
+    79.38,
+    81.3,
+    81.3,
+    85.98,
+    85.98,
+    85.98,
+    85.98,
+    85.98,
+    90.1,
+    91.1,
+    95.23,
+    98.23,
+    108.43,
+    108.43,
+    104.08,
+    104.08,
+    105.08,
+    120.78,
+    120.78,
+    120.78,
+    121.78,
+    121.78,
+    121.78,
+    125.08,
+    125.08,
+    125.08,
+    135.17,
+    140.17,
+    141.17,
+    141.17,
+    141.17,
+    141.17,
+    149.38,
+    150.38,
+    150.07,
+    152.07,
+    152.97,
+    151.05,
+    151.05,
+    150.65,
+    149.25,
+    149.25,
+    151.05,
+    151.05,
+    151.05,
+    151.05,
+    151.05,
+    154.05,
+    157.05,
+    157.05,
+    160.05,
+    160.05,
+    158.05,
+    163.05,
+    163.05,
+    163.05,
+    164.05,
+    181.8,
+    183.05,
+    183.05,
+    185.05,
+    185.05,
+    188.15,
+    189.15,
+    188.05,
+    181.1,
+    182.1,
+    215.85,
+    215.85,
+    210.15,
+    210.15,
+    210.15,
+    211.53,
+    211.53,
+    211.53,
+    211.53,
+    218.4,
+    228.28,
+    228.28,
+    241.47,
+    248.48,
+    248.48,
+    248.48,
+    240.9,
+    245.3,
+    255.78,
+    269.78,
+    275.88,
+    282.25,
+    282.25,
+    287.15,
+    287.15,
+    287.15,
+    287.15,
+    287.15,
+    287.15,
+    287.05,
+    308.25,
+    306.25,
+    306.25,
+    313.0,
+    313.0,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.4,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    321.6,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    336.2,
+    347.0,
+    339.8,
+    339.8,
+    339.8,
+    339.8,
+    339.8,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    341.5,
+    345.1,
+    345.1,
+    345.1,
+    345.1,
+    348.7,
+    348.7
+   ],
+   "best_prod_series": [
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    5.5,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    8.8,
+    7.7,
+    7.7,
+    7.7,
+    8.8,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    5.5,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    9.9,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    11.0,
+    9.9,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.1,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    12.0,
+    14.0,
+    14.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    15.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    16.0,
+    17.0,
+    18.7,
+    18.7,
+    18.7,
+    18.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    29.7,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    30.8,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    34.1,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    31.0,
+    35.0,
+    35.0,
+    35.0,
+    35.0,
+    35.0,
+    33.0,
+    33.0,
+    33.0,
+    33.0,
+    37.0,
+    37.0,
+    33.3,
+    33.3,
+    34.2,
+    41.0,
+    41.0,
+    41.0,
+    41.0,
+    41.0,
+    41.0,
+    41.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    42.0,
+    43.0,
+    43.0,
+    43.0,
+    43.0,
+    47.3,
+    47.3,
+    47.3,
+    47.3,
+    47.3,
+    48.4,
+    49.5,
+    49.5,
+    49.5,
+    49.5,
+    54.0,
+    54.0,
+    53.9,
+    53.9,
+    53.9,
+    55.2,
+    55.2,
+    55.2,
+    55.2,
+    59.4,
+    67.2,
+    67.2,
+    67.2,
+    67.2,
+    70.8,
+    66.0,
+    64.9,
+    64.9,
+    66.0,
+    66.0,
+    66.0,
+    67.2,
+    70.8,
+    71.5,
+    71.5,
+    71.5,
+    71.5,
+    71.5,
+    71.5,
+    73.2,
+    73.2,
+    74.4,
+    74.4,
+    76.8,
+    76.8,
+    78.0,
+    78.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    84.0,
+    78.0,
+    90.0,
+    90.0,
+    90.0,
+    90.0,
+    90.0,
+    90.0,
+    90.0,
+    92.4,
+    92.4,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2,
+    97.2
+   ],
+   "wonders": {
+    "Pyramids": [
+     72,
+     10,
+     170
+    ],
+    "Oracle": [
+     83,
+     11,
+     205
+    ],
+    "ForbiddenCity": [
+     139,
+     14,
+     520
+    ],
+    "Colosseum": [
+     174,
+     5,
+     260
+    ],
+    "AngkorWat": [
+     176,
+     7,
+     415
+    ],
+    "Broadway": [
+     204,
+     11,
+     870
+    ],
+    "Maracana": [
+     226,
+     9,
+     930
+    ]
+   },
+   "gp": {
+    "sci": [
+     107,
+     124,
+     154,
+     186
+    ],
+    "eng": [
+     217
+    ],
+    "mer": [
+     140,
+     154,
+     186
+    ],
+    "gen": [],
+    "art": [
+     101,
+     110,
+     124,
+     134,
+     154,
+     155,
+     157,
+     186,
+     187
+    ],
+    "pro": []
+   },
+   "gpp_rate_by_era": {
+    "0": {
+     "sci": 0.1,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.0,
+     "pro": 0.1
+    },
+    "1": {
+     "sci": 1.0,
+     "eng": 0.0,
+     "mer": 0.0,
+     "gen": 0.0,
+     "art": 0.9,
+     "pro": 1.7
+    },
+    "2": {
+     "sci": 5.9,
+     "eng": 0.0,
+     "mer": 0.7,
+     "gen": 0.0,
+     "art": 8.8,
+     "pro": 5.2
+    },
+    "3": {
+     "sci": 12.9,
+     "eng": 0.0,
+     "mer": 10.6,
+     "gen": 0.0,
+     "art": 18.2,
+     "pro": 8.0
+    },
+    "4": {
+     "sci": 18.0,
+     "eng": 0.2,
+     "mer": 31.7,
+     "gen": 0.0,
+     "art": 23.5,
+     "pro": 8.0
+    },
+    "5": {
+     "sci": 32.7,
+     "eng": 20.6,
+     "mer": 64.8,
+     "gen": 2.1,
+     "art": 34.1,
+     "pro": 8.0
+    }
+   },
+   "pantheon": 19,
+   "religion": 78,
+   "log": [
+    [
+     1,
+     "city 1 founded"
+    ],
+    [
+     17,
+     "city 2 founded"
+    ],
+    [
+     29,
+     "city 3 founded"
+    ],
+    [
+     40,
+     "city 4 founded"
+    ],
+    [
+     52,
+     "city 5 founded"
+    ],
+    [
+     64,
+     "city 6 founded"
+    ],
+    [
+     142,
+     "city 7 founded"
+    ]
+   ],
+   "build_log": [
+    [
+     6,
+     0,
+     "unit",
+     0,
+     6,
+     30
+    ],
+    [
+     13,
+     0,
+     "settler",
+     0,
+     7,
+     65
+    ],
+    [
+     17,
+     0,
+     "builder",
+     0,
+     4,
+     40
+    ],
+    [
+     25,
+     0,
+     "settler",
+     0,
+     8,
+     90
+    ],
+    [
+     29,
+     1,
+     "building",
+     "Monument",
+     13,
+     50
+    ],
+    [
+     36,
+     0,
+     "settler",
+     0,
+     11,
+     115
+    ],
+    [
+     46,
+     0,
+     "settler",
+     0,
+     10,
+     140
+    ],
+    [
+     48,
+     0,
+     "unit",
+     0,
+     2,
+     30
+    ],
+    [
+     51,
+     2,
+     "district",
+     "holy",
+     23,
+     60
+    ],
+    [
+     53,
+     0,
+     "district",
+     "campus",
+     5,
+     60
+    ],
+    [
+     53,
+     3,
+     "building",
+     "Monument",
+     14,
+     50
+    ],
+    [
+     55,
+     0,
+     "unit",
+     0,
+     2,
+     30
+    ],
+    [
+     58,
+     1,
+     "settler",
+     0,
+     29,
+     165
+    ],
+    [
+     59,
+     0,
+     "builder",
+     0,
+     4,
+     45
+    ],
+    [
+     60,
+     3,
+     "trader",
+     0,
+     7,
+     30
+    ],
+    [
+     62,
+     0,
+     "trader",
+     0,
+     3,
+     40
+    ],
+    [
+     64,
+     4,
+     "building",
+     "Monument",
+     13,
+     50
+    ],
+    [
+     65,
+     1,
+     "builder",
+     0,
+     7,
+     45
+    ],
+    [
+     66,
+     2,
+     "unit",
+     0,
+     15,
+     70
+    ],
+    [
+     69,
+     3,
+     "builder",
+     0,
+     9,
+     50
+    ],
+    [
+     72,
+     0,
+     "wonder",
+     "Pyramids",
+     10,
+     170
+    ],
+    [
+     73,
+     1,
+     "unit",
+     0,
+     8,
+     70
+    ],
+    [
+     74,
+     2,
+     "builder",
+     0,
+     8,
+     50
+    ],
+    [
+     76,
+     5,
+     "unit",
+     0,
+     13,
+     70
+    ],
+    [
+     77,
+     2,
+     "building",
+     "Shrine",
+     3,
+     30
+    ],
+    [
+     79,
+     1,
+     "builder",
+     0,
+     6,
+     55
+    ],
+    [
+     81,
+     3,
+     "district",
+     "theater",
+     12,
+     95
+    ],
+    [
+     82,
+     2,
+     "building",
+     "Temple",
+     5,
+     50
+    ],
+    [
+     83,
+     0,
+     "wonder",
+     "Oracle",
+     11,
+     205
+    ],
+    [
+     84,
+     4,
+     "district",
+     "theater",
+     20,
+     95
+    ],
+    [
+     85,
+     5,
+     "builder",
+     0,
+     9,
+     60
+    ],
+    [
+     87,
+     2,
+     "building",
+     "Granary",
+     5,
+     50
+    ],
+    [
+     88,
+     1,
+     "district",
+     "theater",
+     9,
+     95
+    ],
+    [
+     88,
+     3,
+     "builder",
+     0,
+     7,
+     60
+    ],
+    [
+     89,
+     0,
+     "district",
+     "theater",
+     6,
+     95
+    ],
+    [
+     90,
+     5,
+     "building",
+     "Monument",
+     5,
+     50
+    ],
+    [
+     92,
+     0,
+     "builder",
+     0,
+     3,
+     65
+    ],
+    [
+     93,
+     4,
+     "builder",
+     0,
+     9,
+     65
+    ],
+    [
+     95,
+     0,
+     "district",
+     "holy",
+     3,
+     65
+    ],
+    [
+     95,
+     3,
+     "district",
+     "campus",
+     7,
+     95
+    ],
+    [
+     96,
+     1,
+     "district",
+     "campus",
+     8,
+     95
+    ],
+    [
+     97,
+     5,
+     "district",
+     "theater",
+     7,
+     95
+    ],
+    [
+     98,
+     0,
+     "building",
+     "Amphitheater",
+     3,
+     120
+    ],
+    [
+     99,
+     2,
+     "unit",
+     0,
+     12,
+     130
+    ],
+    [
+     100,
+     3,
+     "building",
+     "Amphitheater",
+     5,
+     120
+    ],
+    [
+     101,
+     0,
+     "building",
+     "Library",
+     3,
+     70
+    ],
+    [
+     101,
+     1,
+     "district",
+     "ch",
+     5,
+     80
+    ],
+    [
+     103,
+     5,
+     "district",
+     "aqueduct",
+     6,
+     90
+    ],
+    [
+     104,
+     3,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     104,
+     4,
+     "district",
+     "campus",
+     11,
+     130
+    ],
+    [
+     106,
+     2,
+     "trader",
+     0,
+     3,
+     50
+    ],
+    [
+     107,
+     0,
+     "building",
+     "University",
+     6,
+     200
+    ],
+    [
+     107,
+     1,
+     "building",
+     "Amphitheater",
+     6,
+     120
+    ],
+    [
+     107,
+     3,
+     "trader",
+     0,
+     3,
+     60
+    ],
+    [
+     108,
+     0,
+     "building",
+     "Shrine",
+     1,
+     30
+    ],
+    [
+     108,
+     5,
+     "trader",
+     0,
+     5,
+     70
+    ],
+    [
+     110,
+     0,
+     "building",
+     "Temple",
+     2,
+     50
+    ],
+    [
+     110,
+     4,
+     "trader",
+     0,
+     6,
+     80
+    ],
+    [
+     111,
+     1,
+     "building",
+     "Library",
+     4,
+     70
+    ],
+    [
+     113,
+     1,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     115,
+     0,
+     "building",
+     "Worship",
+     5,
+     150
+    ],
+    [
+     116,
+     0,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     116,
+     5,
+     "district",
+     "campus",
+     8,
+     130
+    ],
+    [
+     117,
+     2,
+     "building",
+     "Worship",
+     9,
+     150
+    ],
+    [
+     117,
+     3,
+     "building",
+     "University",
+     10,
+     200
+    ],
+    [
+     118,
+     4,
+     "building",
+     "Amphitheater",
+     8,
+     120
+    ],
+    [
+     119,
+     5,
+     "builder",
+     0,
+     3,
+     70
+    ],
+    [
+     120,
+     3,
+     "building",
+     "Granary",
+     3,
+     50
+    ],
+    [
+     122,
+     0,
+     "district",
+     "ch",
+     3,
+     80
+    ],
+    [
+     123,
+     1,
+     "building",
+     "University",
+     10,
+     200
+    ],
+    [
+     123,
+     3,
+     "district",
+     "ch",
+     3,
+     80
+    ],
+    [
+     123,
+     4,
+     "builder",
+     0,
+     5,
+     75
+    ],
+    [
+     124,
+     2,
+     "district",
+     "theater",
+     7,
+     130
+    ],
+    [
+     124,
+     5,
+     "building",
+     "Amphitheater",
+     5,
+     120
+    ],
+    [
+     125,
+     0,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     126,
+     4,
+     "building",
+     "Library",
+     3,
+     70
+    ],
+    [
+     126,
+     5,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     127,
+     1,
+     "builder",
+     0,
+     4,
+     75
+    ],
+    [
+     127,
+     3,
+     "building",
+     "Market",
+     4,
+     95
+    ],
+    [
+     128,
+     4,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     130,
+     2,
+     "building",
+     "Amphitheater",
+     6,
+     120
+    ],
+    [
+     133,
+     1,
+     "building",
+     "ArtMuseum",
+     6,
+     230
+    ],
+    [
+     133,
+     5,
+     "building",
+     "ArtMuseum",
+     7,
+     230
+    ],
+    [
+     134,
+     3,
+     "building",
+     "ArtMuseum",
+     7,
+     230
+    ],
+    [
+     135,
+     4,
+     "district",
+     "ch",
+     7,
+     170
+    ],
+    [
+     136,
+     1,
+     "district",
+     "harbor",
+     3,
+     100
+    ],
+    [
+     136,
+     3,
+     "builder",
+     0,
+     2,
+     80
+    ],
+    [
+     138,
+     3,
+     "trader",
+     0,
+     2,
+     90
+    ],
+    [
+     139,
+     0,
+     "wonder",
+     "ForbiddenCity",
+     14,
+     520
+    ],
+    [
+     139,
+     1,
+     "trader",
+     0,
+     3,
+     100
+    ],
+    [
+     139,
+     2,
+     "building",
+     "ArtMuseum",
+     9,
+     230
+    ],
+    [
+     139,
+     5,
+     "district",
+     "ch",
+     6,
+     170
+    ],
+    [
+     140,
+     4,
+     "trader",
+     0,
+     5,
+     110
+    ],
+    [
+     141,
+     5,
+     "building",
+     "Granary",
+     2,
+     50
+    ],
+    [
+     142,
+     0,
+     "building",
+     "ArtMuseum",
+     3,
+     230
+    ],
+    [
+     143,
+     1,
+     "district",
+     "aqueduct",
+     4,
+     110
+    ],
+    [
+     144,
+     6,
+     "building",
+     "Monument",
+     3,
+     50
+    ],
+    [
+     145,
+     3,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     146,
+     1,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     147,
+     5,
+     "building",
+     "University",
+     6,
+     200
+    ],
+    [
+     148,
+     0,
+     "building",
+     "Bank",
+     6,
+     230
+    ],
+    [
+     148,
+     2,
+     "unit",
+     0,
+     7,
+     190
+    ],
+    [
+     149,
+     4,
+     "building",
+     "ArtMuseum",
+     9,
+     230
+    ],
+    [
+     150,
+     5,
+     "building",
+     "Market",
+     3,
+     95
+    ],
+    [
+     150,
+     6,
+     "builder",
+     0,
+     6,
+     85
+    ],
+    [
+     151,
+     2,
+     "builder",
+     0,
+     3,
+     90
+    ],
+    [
+     151,
+     3,
+     "unit",
+     0,
+     6,
+     190
+    ],
+    [
+     153,
+     1,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     153,
+     4,
+     "district",
+     "aqueduct",
+     4,
+     110
+    ],
+    [
+     155,
+     1,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     155,
+     6,
+     "district",
+     "aqueduct",
+     5,
+     110
+    ],
+    [
+     156,
+     0,
+     "trader",
+     0,
+     2,
+     120
+    ],
+    [
+     156,
+     3,
+     "trader",
+     0,
+     2,
+     130
+    ],
+    [
+     157,
+     5,
+     "building",
+     "Bank",
+     7,
+     230
+    ],
+    [
+     159,
+     2,
+     "trader",
+     0,
+     5,
+     140
+    ],
+    [
+     159,
+     4,
+     "building",
+     "University",
+     6,
+     200
+    ],
+    [
+     160,
+     5,
+     "builder",
+     0,
+     3,
+     90
+    ],
+    [
+     161,
+     4,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     162,
+     1,
+     "building",
+     "Shipyard",
+     7,
+     230
+    ],
+    [
+     163,
+     5,
+     "district",
+     "harbor",
+     3,
+     120
+    ],
+    [
+     164,
+     1,
+     "builder",
+     0,
+     2,
+     95
+    ],
+    [
+     164,
+     4,
+     "district",
+     "ent",
+     3,
+     120
+    ],
+    [
+     164,
+     6,
+     "district",
+     "theater",
+     9,
+     205
+    ],
+    [
+     165,
+     2,
+     "district",
+     "aqueduct",
+     5,
+     135
+    ],
+    [
+     165,
+     5,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     166,
+     4,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     166,
+     6,
+     "builder",
+     0,
+     2,
+     100
+    ],
+    [
+     167,
+     0,
+     "utopia",
+     0,
+     10,
+     425
+    ],
+    [
+     167,
+     1,
+     "district",
+     "ent",
+     3,
+     120
+    ],
+    [
+     167,
+     3,
+     "district",
+     "aqueduct",
+     3,
+     135
+    ],
+    [
+     169,
+     1,
+     "building",
+     "Arena",
+     2,
+     120
+    ],
+    [
+     169,
+     5,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     170,
+     3,
+     "district",
+     "harbor",
+     3,
+     120
+    ],
+    [
+     171,
+     4,
+     "building",
+     "Bank",
+     5,
+     230
+    ],
+    [
+     172,
+     2,
+     "district",
+     "campus",
+     7,
+     205
+    ],
+    [
+     172,
+     3,
+     "building",
+     "Lighthouse",
+     2,
+     95
+    ],
+    [
+     173,
+     6,
+     "district",
+     "campus",
+     7,
+     205
+    ],
+    [
+     174,
+     1,
+     "wonder",
+     "Colosseum",
+     5,
+     260
+    ],
+    [
+     174,
+     2,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     174,
+     4,
+     "building",
+     "Arena",
+     3,
+     120
+    ],
+    [
+     176,
+     2,
+     "building",
+     "University",
+     2,
+     200
+    ],
+    [
+     176,
+     5,
+     "wonder",
+     "AngkorWat",
+     7,
+     415
+    ],
+    [
+     177,
+     3,
+     "building",
+     "Shipyard",
+     5,
+     230
+    ],
+    [
+     179,
+     0,
+     "district",
+     "harbor",
+     3,
+     120
+    ],
+    [
+     179,
+     6,
+     "district",
+     "ch",
+     6,
+     205
+    ],
+    [
+     180,
+     4,
+     "building",
+     "StockExchange",
+     3,
+     265
+    ],
+    [
+     180,
+     6,
+     "building",
+     "Granary",
+     1,
+     50
+    ],
+    [
+     181,
+     1,
+     "building",
+     "StockExchange",
+     4,
+     265
+    ],
+    [
+     182,
+     3,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     182,
+     5,
+     "building",
+     "StockExchange",
+     5,
+     265
+    ],
+    [
+     183,
+     0,
+     "building",
+     "StockExchange",
+     4,
+     265
+    ],
+    [
+     183,
+     1,
+     "district",
+     "iz",
+     2,
+     120
+    ],
+    [
+     183,
+     2,
+     "district",
+     "ch",
+     5,
+     205
+    ],
+    [
+     183,
+     6,
+     "building",
+     "Amphitheater",
+     3,
+     120
+    ],
+    [
+     184,
+     0,
+     "building",
+     "Lighthouse",
+     1,
+     95
+    ],
+    [
+     184,
+     4,
+     "building",
+     "Zoo",
+     4,
+     290
+    ],
+    [
+     185,
+     2,
+     "builder",
+     0,
+     2,
+     105
+    ],
+    [
+     185,
+     5,
+     "district",
+     "iz",
+     2,
+     120
+    ],
+    [
+     186,
+     4,
+     "district",
+     "iz",
+     2,
+     120
+    ],
+    [
+     187,
+     1,
+     "building",
+     "Zoo",
+     4,
+     290
+    ],
+    [
+     187,
+     2,
+     "building",
+     "Market",
+     2,
+     95
+    ],
+    [
+     187,
+     6,
+     "building",
+     "ArtMuseum",
+     4,
+     230
+    ],
+    [
+     188,
+     0,
+     "building",
+     "Shipyard",
+     4,
+     230
+    ],
+    [
+     188,
+     3,
+     "trader",
+     0,
+     2,
+     150
+    ],
+    [
+     188,
+     5,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     189,
+     1,
+     "trader",
+     0,
+     2,
+     160
+    ],
+    [
+     189,
+     2,
+     "trader",
+     0,
+     2,
+     170
+    ],
+    [
+     189,
+     4,
+     "trader",
+     0,
+     3,
+     180
+    ],
+    [
+     190,
+     6,
+     "district",
+     "iz",
+     3,
+     145
+    ],
+    [
+     191,
+     3,
+     "building",
+     "Broadcast",
+     3,
+     350
+    ],
+    [
+     192,
+     6,
+     "builder",
+     0,
+     2,
+     105
+    ],
+    [
+     193,
+     0,
+     "building",
+     "Broadcast",
+     5,
+     350
+    ],
+    [
+     193,
+     1,
+     "building",
+     "Broadcast",
+     4,
+     350
+    ],
+    [
+     193,
+     3,
+     "district",
+     "iz",
+     2,
+     145
+    ],
+    [
+     193,
+     5,
+     "building",
+     "Broadcast",
+     5,
+     350
+    ],
+    [
+     194,
+     2,
+     "building",
+     "Broadcast",
+     5,
+     350
+    ],
+    [
+     194,
+     4,
+     "building",
+     "Broadcast",
+     5,
+     350
+    ],
+    [
+     195,
+     1,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     195,
+     3,
+     "builder",
+     0,
+     2,
+     110
+    ],
+    [
+     196,
+     1,
+     "builder",
+     0,
+     1,
+     110
+    ],
+    [
+     197,
+     5,
+     "building",
+     "ResearchLab",
+     4,
+     350
+    ],
+    [
+     197,
+     6,
+     "building",
+     "Broadcast",
+     5,
+     350
+    ],
+    [
+     198,
+     4,
+     "building",
+     "ResearchLab",
+     4,
+     350
+    ],
+    [
+     199,
+     4,
+     "builder",
+     0,
+     1,
+     115
+    ],
+    [
+     199,
+     6,
+     "building",
+     "Library",
+     2,
+     70
+    ],
+    [
+     200,
+     2,
+     "building",
+     "ResearchLab",
+     6,
+     350
+    ],
+    [
+     200,
+     3,
+     "building",
+     "ResearchLab",
+     5,
+     350
+    ],
+    [
+     201,
+     1,
+     "building",
+     "ResearchLab",
+     5,
+     350
+    ],
+    [
+     201,
+     5,
+     "building",
+     "Seaport",
+     4,
+     350
+    ],
+    [
+     201,
+     6,
+     "building",
+     "University",
+     2,
+     200
+    ],
+    [
+     202,
+     4,
+     "building",
+     "Sewer",
+     3,
+     160
+    ],
+    [
+     204,
+     0,
+     "wonder",
+     "Broadway",
+     11,
+     870
+    ],
+    [
+     204,
+     2,
+     "building",
+     "Bank",
+     4,
+     230
+    ],
+    [
+     205,
+     3,
+     "building",
+     "Seaport",
+     5,
+     350
+    ],
+    [
+     205,
+     5,
+     "building",
+     "Factory",
+     4,
+     265
+    ],
+    [
+     205,
+     6,
+     "building",
+     "ResearchLab",
+     4,
+     350
+    ],
+    [
+     206,
+     1,
+     "building",
+     "Seaport",
+     5,
+     350
+    ],
+    [
+     206,
+     6,
+     "building",
+     "Market",
+     1,
+     95
+    ],
+    [
+     207,
+     2,
+     "building",
+     "StockExchange",
+     3,
+     265
+    ],
+    [
+     207,
+     4,
+     "building",
+     "Stadium",
+     5,
+     385
+    ],
+    [
+     208,
+     3,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     209,
+     0,
+     "building",
+     "ResearchLab",
+     5,
+     350
+    ],
+    [
+     209,
+     4,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     209,
+     5,
+     "space",
+     0,
+     4,
+     290
+    ],
+    [
+     209,
+     6,
+     "building",
+     "Bank",
+     3,
+     230
+    ],
+    [
+     211,
+     0,
+     "builder",
+     0,
+     2,
+     120
+    ],
+    [
+     211,
+     1,
+     "building",
+     "Stadium",
+     5,
+     385
+    ],
+    [
+     211,
+     3,
+     "building",
+     "Factory",
+     3,
+     265
+    ],
+    [
+     211,
+     6,
+     "building",
+     "StockExchange",
+     2,
+     265
+    ],
+    [
+     212,
+     4,
+     "building",
+     "Factory",
+     3,
+     265
+    ],
+    [
+     213,
+     5,
+     "space",
+     1,
+     4,
+     320
+    ],
+    [
+     213,
+     6,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     214,
+     1,
+     "building",
+     "Workshop",
+     3,
+     155
+    ],
+    [
+     215,
+     6,
+     "building",
+     "Factory",
+     2,
+     265
+    ],
+    [
+     216,
+     0,
+     "building",
+     "Seaport",
+     5,
+     350
+    ],
+    [
+     216,
+     1,
+     "district",
+     "encamp",
+     2,
+     145
+    ],
+    [
+     217,
+     3,
+     "building",
+     "PowerPlant",
+     6,
+     465
+    ],
+    [
+     217,
+     4,
+     "building",
+     "PowerPlant",
+     5,
+     465
+    ],
+    [
+     218,
+     1,
+     "building",
+     "Factory",
+     2,
+     265
+    ],
+    [
+     218,
+     5,
+     "space",
+     2,
+     5,
+     350
+    ],
+    [
+     219,
+     5,
+     "builder",
+     0,
+     1,
+     120
+    ],
+    [
+     220,
+     0,
+     "district",
+     "iz",
+     4,
+     240
+    ],
+    [
+     220,
+     6,
+     "building",
+     "PowerPlant",
+     5,
+     465
+    ],
+    [
+     221,
+     2,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     222,
+     0,
+     "building",
+     "Workshop",
+     2,
+     155
+    ],
+    [
+     222,
+     1,
+     "building",
+     "PowerPlant",
+     4,
+     465
+    ],
+    [
+     222,
+     6,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     223,
+     1,
+     "building",
+     "Barracks",
+     1,
+     70
+    ],
+    [
+     224,
+     0,
+     "building",
+     "Factory",
+     2,
+     265
+    ],
+    [
+     224,
+     1,
+     "building",
+     "Armory",
+     1,
+     155
+    ],
+    [
+     224,
+     2,
+     "district",
+     "harbor",
+     3,
+     145
+    ],
+    [
+     225,
+     2,
+     "building",
+     "Lighthouse",
+     1,
+     95
+    ],
+    [
+     225,
+     5,
+     "building",
+     "PowerPlant",
+     6,
+     465
+    ],
+    [
+     226,
+     1,
+     "building",
+     "MilAcademy",
+     2,
+     265
+    ],
+    [
+     226,
+     4,
+     "wonder",
+     "Maracana",
+     9,
+     930
+    ],
+    [
+     228,
+     0,
+     "building",
+     "PowerPlant",
+     4,
+     465
+    ],
+    [
+     228,
+     2,
+     "building",
+     "Shipyard",
+     3,
+     230
+    ],
+    [
+     231,
+     2,
+     "building",
+     "Seaport",
+     3,
+     350
+    ],
+    [
+     236,
+     6,
+     "builder",
+     0,
+     2,
+     125
+    ],
+    [
+     239,
+     2,
+     "builder",
+     0,
+     1,
+     125
+    ],
+    [
+     240,
+     5,
+     "building",
+     "Sewer",
+     1,
+     160
+    ],
+    [
+     245,
+     0,
+     "district",
+     "aqueduct",
+     1,
+     160
+    ],
+    [
+     247,
+     0,
+     "builder",
+     0,
+     2,
+     130
+    ],
+    [
+     247,
+     3,
+     "building",
+     "Sewer",
+     2,
+     160
+    ],
+    [
+     249,
+     3,
+     "builder",
+     0,
+     2,
+     135
+    ]
+   ],
+   "gold_spent_buy": 15848,
+   "mil_prod_spent": 776
+  }
+ }
+}

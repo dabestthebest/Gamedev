@@ -1,0 +1,198 @@
+Registry lens check
+registry ids: 350; techs: 40; tech-unlocked: 134; docs scanned: 24
+
+## A. IDs used but not registered
+  abl.embark_: technology.md:82[bt-embedded]
+  civ.explored: architecture.md:270[bt]
+  civ.kind: architecture.md:1837[bt]
+  civ.seen: architecture.md:270,476,1917[bt]
+  cs.kandy: README.md:42[bt]
+  proj.launch_: technology.md:576[bt-embedded]
+  unit.great_: art-audio.md:61[bt-embedded]
+
+## A2. REG-070 IDs used but not defined in their owning document's table
+  person.bodhidharma (owner great-people.md; defined in []): great-people.md:259[bt]
+  person.confucius (owner great-people.md; defined in []): great-people.md:259[bt]
+  person.laozi (owner great-people.md; defined in []): great-people.md:259[bt]
+  person.zoroaster (owner great-people.md; defined in []): great-people.md:259[bt]
+  religion.foundable (owner religion.md; defined in []): architecture.md:1560,1589[bt]; religion.md:46[bt]
+  religion.md (owner religion.md; defined in []): README.md:18[bare]; ai.md:155,637[bare]; architecture.md:1803[bare]; art-audio.md:260,752[bare/bt]; cities.md:137,151,153,243...[bare/bt]; city-states.md:274[bare]; civilizations.md:69,132,220,332...[bare/bt]; content-registry.md:40,46,70,71...[bare/bt]; culture-policies.md:129,176,216,225...[bare]; diplomacy.md:336,394,395,525...[bare]; districts-buildings-wonders.md:3,62,95,98...[bare]; eras-ages.md:29,262,338[bare]; great-people.md:3,36,37,43...[bare]; loyalty.md:39,48,257,265[bare]; religion.md:309,331,332[bare]; technology.md:392,472,529[bare]; tiles-improvements.md:109,535[bare]; trade.md:98,268[bare]; ui-ux.md:105,150,228,760...[bare]; units-combat.md:58,255,348,478...[bare]; victory-flow.md:167,523[bare]; world.md:274[bare]
+  religion.pantheons (owner religion.md; defined in []): religion.md:33[bt-embedded]
+
+## A3. REG-070 IDs defined in a table of a non-owning document
+  attitude.converted_our_cities: defined in ['religion.md'] (owner diplomacy.md)
+  attitude.converted_our_holy_city: defined in ['religion.md'] (owner diplomacy.md)
+  attitude.shared_faith: defined in ['religion.md'] (owner diplomacy.md)
+  person.aethelflaed: defined in ['loyalty.md'] (owner great-people.md)
+  person.marco_polo: defined in ['trade.md'] (owner great-people.md)
+  person.zhang_qian: defined in ['trade.md'] (owner great-people.md)
+  pol.commerce_caravan_guilds: defined in ['art-audio.md', 'trade.md'] (owner culture-policies.md)
+  pol.commerce_consulates: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.commerce_mercantilism: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.commerce_merchant_navy: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.honor_discipline: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.honor_military_caste: defined in ['art-audio.md', 'loyalty.md'] (owner culture-policies.md)
+  pol.honor_professional_army: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.honor_warrior_code: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.liberty_citizenship: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.liberty_collective_rule: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.liberty_representation: defined in ['art-audio.md', 'loyalty.md'] (owner culture-policies.md)
+  pol.liberty_republic: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.piety_mandate_of_heaven: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.piety_organized_religion: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.piety_reformation: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.piety_theocracy: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.rationalism_free_thought: defined in ['art-audio.md', 'trade.md'] (owner culture-policies.md)
+  pol.rationalism_humanism: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.rationalism_scientific_revolution: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.rationalism_secularism: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.tradition_aristocracy: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.tradition_landed_elite: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.tradition_legalism: defined in ['art-audio.md'] (owner culture-policies.md)
+  pol.tradition_monarchy: defined in ['art-audio.md'] (owner culture-policies.md)
+  promise.stop_converting: defined in ['religion.md'] (owner diplomacy.md)
+  religion.buddhism: defined in ['art-audio.md'] (owner religion.md)
+  religion.christianity: defined in ['art-audio.md'] (owner religion.md)
+  religion.confucianism: defined in ['art-audio.md'] (owner religion.md)
+  religion.hinduism: defined in ['art-audio.md'] (owner religion.md)
+  religion.islam: defined in ['art-audio.md'] (owner religion.md)
+  religion.judaism: defined in ['art-audio.md'] (owner religion.md)
+  religion.taoism: defined in ['art-audio.md'] (owner religion.md)
+  religion.zoroastrianism: defined in ['art-audio.md'] (owner religion.md)
+
+## B. Registered IDs not specified by their owning document
+  abl.alliance [Alliance] owner=diplomacy.md: in owner data table: no; mentioned in owner: yes diplomacy.md:107,284,517[bt]; other data tables: ['art-audio.md']
+  abl.build_road [Builder roads] owner=tiles-improvements.md: in owner data table: no; mentioned in owner: yes tiles-improvements.md:139,533[bt]; other data tables: ['ai.md', 'art-audio.md', 'trade.md']
+  abl.defensive_pact [Defensive pact] owner=diplomacy.md: in owner data table: no; mentioned in owner: yes diplomacy.md:106,283,517[bt]; other data tables: ['art-audio.md']
+  abl.embark_civilian [Embark (civilians)] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:78,253[bt]; other data tables: ['art-audio.md']
+  abl.embark_land [Embark (all land units)] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:78,252,255,256[bt]; other data tables: ['ai.md', 'art-audio.md']
+  abl.embark_move_3 [Embarked movement 3] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:81[bt]; other data tables: ['art-audio.md']
+  abl.embark_move_4 [Embarked movement 4] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:81[bt]; other data tables: ['art-audio.md']
+  abl.joint_war [Joint war] owner=diplomacy.md: in owner data table: no; mentioned in owner: yes diplomacy.md:119,286,517[bt]; other data tables: ['art-audio.md']
+  abl.ocean [Ocean travel] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:79[bt]; other data tables: ['ai.md', 'art-audio.md']
+  abl.open_borders [Open borders] owner=diplomacy.md: in owner data table: no; mentioned in owner: yes diplomacy.md:126,287,517[bt]; other data tables: ['art-audio.md']
+  abl.remove_marsh [Remove Marsh] owner=tiles-improvements.md: in owner data table: no; mentioned in owner: yes tiles-improvements.md:124,179,463[bt]; other data tables: ['art-audio.md']
+  abl.remove_rainforest [Remove Rainforest] owner=tiles-improvements.md: in owner data table: no; mentioned in owner: yes tiles-improvements.md:124,178,463[bt]; other data tables: ['art-audio.md']
+  abl.remove_woods [Remove Woods] owner=tiles-improvements.md: in owner data table: no; mentioned in owner: yes tiles-improvements.md:124,177,463[bt]; other data tables: ['art-audio.md']
+  diff.chieftain [Chieftain] owner=victory-flow.md: in owner data table: no; mentioned in owner: yes victory-flow.md:36,160,209[bt]; other data tables: ['ai.md']
+  diff.emperor [Emperor] owner=victory-flow.md: in owner data table: no; mentioned in owner: yes victory-flow.md:160,209[bt]; other data tables: ['ai.md']
+  diff.king [King] owner=victory-flow.md: in owner data table: no; mentioned in owner: yes victory-flow.md:160,209[bt]; other data tables: ['ai.md']
+  diff.prince [Prince] owner=victory-flow.md: in owner data table: no; mentioned in owner: yes victory-flow.md:160,209[bt]; other data tables: ['ai.md']
+  dist.acropolis [Acropolis] owner=civilizations.md: in owner data table: no; mentioned in owner: yes civilizations.md:106,161[bt]; other data tables: ['art-audio.md', 'districts-buildings-wonders.md']
+  dist.city_center [City Center] owner=cities.md: in owner data table: no; mentioned in owner: yes cities.md:26,191,193[bt]; other data tables: ['art-audio.md', 'districts-buildings-wonders.md']
+  dist.royal_navy_dockyard [Royal Navy Dockyard] owner=civilizations.md: in owner data table: no; mentioned in owner: yes civilizations.md:37,107,161[bt]; other data tables: ['art-audio.md', 'districts-buildings-wonders.md', 'trade.md']
+  dist.seowon [Seowon] owner=civilizations.md: in owner data table: no; mentioned in owner: yes civilizations.md:37,49,105,132...[bt/bt-embedded]; other data tables: ['art-audio.md', 'districts-buildings-wonders.md']
+  faction.barbarian [Barbarians] owner=world.md: in owner data table: no; mentioned in owner: yes world.md:25[bt]; other data tables: ['art-audio.md']
+  faction.free_city [Free City] owner=loyalty.md: in owner data table: no; mentioned in owner: yes loyalty.md:71[bt]; other data tables: ['art-audio.md']
+  imp.barbarian_camp [Barbarian Camp] owner=world.md: in owner data table: no; mentioned in owner: yes world.md:25[bt]; other data tables: ['art-audio.md']
+  imp.fort [Fort] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:199,400[bt]; other data tables: ['art-audio.md', 'tiles-improvements.md']
+  imp.road [Road] owner=trade.md: in owner data table: no; mentioned in owner: yes trade.md:260[bt]; other data tables: ['art-audio.md']
+  imp.tribal_village [Tribal Village] owner=world.md: in owner data table: no; mentioned in owner: yes world.md:25[bt]; other data tables: ['art-audio.md']
+  proj.utopia [Utopia Project] owner=culture-policies.md: in owner data table: no; mentioned in owner: yes culture-policies.md:95,96,97,99...[bt/bt-embedded]; other data tables: ['art-audio.md']
+  tech.future_tech [Future Tech] owner=technology.md: in owner data table: no; mentioned in owner: yes technology.md:19,27,28,30...[bt/bt-embedded]; other data tables: ['art-audio.md']
+  uclass.great_person [Great person] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:271[bt]; other data tables: []
+  uclass.religious [Religious] owner=units-combat.md: in owner data table: no; mentioned in owner: yes units-combat.md:271[bt]; other data tables: []
+  unit.great_admiral [Great Admiral] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:134[bt]; other data tables: []
+  unit.great_artist [Great Artist] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:136[bt]; other data tables: []
+  unit.great_engineer [Great Engineer] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:131[bt]; other data tables: []
+  unit.great_general [Great General] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:106,133[bt]; other data tables: ['units-combat.md']
+  unit.great_merchant [Great Merchant] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:132[bt]; other data tables: []
+  unit.great_scientist [Great Scientist] owner=great-people.md: in owner data table: no; mentioned in owner: yes great-people.md:130[bt]; other data tables: []
+  unit.settler [Settler] owner=cities.md: in owner data table: no; mentioned in owner: yes cities.md:24,27,181,347[bt]; other data tables: ['ai.md', 'art-audio.md', 'religion.md', 'units-combat.md', 'victory-flow.md']
+  unit.trader [Trader] owner=trade.md: in owner data table: no; mentioned in owner: yes trade.md:30,105,186,260...[bt]; other data tables: ['ai.md', 'art-audio.md', 'units-combat.md']
+
+## C. Display-name mismatches
+  civ.aztec: registry 'Aztecs' vs civilizations.md:130 '`civ.aztec`'
+  civ.aztec: registry 'Aztecs' vs civilizations.md:187 '`civ.aztec`'
+  civ.aztec: registry 'Aztecs' vs civilizations.md:229 '`civ.aztec`'
+  pol.commerce_opener: registry 'Commerce opener' vs culture-policies.md:178 'Commerce'
+  pol.honor_opener: registry 'Honor opener' vs culture-policies.md:168 'Honor'
+  pol.liberty_opener: registry 'Liberty opener' vs culture-policies.md:163 'Liberty'
+  pol.piety_opener: registry 'Piety opener' vs culture-policies.md:173 'Piety'
+  pol.rationalism_opener: registry 'Rationalism opener' vs culture-policies.md:183 'Rationalism'
+  pol.tradition_opener: registry 'Tradition opener' vs culture-policies.md:158 'Tradition'
+  prose: faction.free_city registry 'Free City' written 'Free Cities' at tiles-improvements.md:147, tiles-improvements.md:56
+  prose: imp.barbarian_camp registry 'Barbarian Camp' written 'Camps' at world.md:25
+  prose: proj.launch_booster registry 'Space Launch: Booster' written 'IDs' at great-people.md:274
+  prose: ptree.tradition registry 'Tradition' written 'Honor' at technology.md:466
+  prose: tech.apprenticeship registry 'Apprenticeship' written 'Man-at-Arms' at technology.md:578
+  prose: tech.steel registry 'Steel' written 'Battleship' at technology.md:578
+  prose: unit.warrior registry 'Warrior' written 'IDs' at architecture.md:444
+  prose: won.pyramids registry 'Pyramids' written 'C' at tiles-improvements.md:112
+
+## D. Unlock-tech disagreements
+
+## E. Era disagreements
+
+## F. architecture.md content-ID prefixes and Ruleset files vs REG-040
+  template-literal prefixes in architecture.md: ['bel', 'bld', 'civ', 'cs', 'dist', 'era', 'feat', 'gp', 'imp', 'nw', 'pol', 'proj', 'promo', 'res', 'tech', 'ter', 'unit', 'won']
+  REG-040 prefixes missing there: ['abl', 'attitude', 'casus', 'ded', 'diff', 'faction', 'ldr', 'mapsize', 'maptype', 'moment', 'person', 'promise', 'ptree', 'quest', 'religion', 'reward', 'uclass']
+  prefixes there missing from REG-040: []
+  REG-040 data files not in architecture.md: ['abilities.json', 'factions.json', 'unit-classes.json']
+  architecture.md rules json files not in REG-040: ['app.json', 'base.json', 'city.json', 'credits.json', 'import-dag.json', 'index.json', 'manifest.json', 'node.json', 'package-lock.json', 'package.json', 'prettierrc.json', 'pure.json', 'schema.json', 'sources.json']
+
+## G. Malformed or wrong-prefix ID-like tokens (backticked)
+  Civ.alive: city-states.md:24, civilizations.md:33
+  Civ.capital: cities.md:36
+  Civ.cityNameIndex: cities.md:164
+  Civ.civType: civilizations.md:28
+  Civ.colour: art-audio.md:74, civilizations.md:194, civilizations.md:28, civilizations.md:334, civilizations.md:338, civilizations.md:390
+  Civ.explored: architecture.md:1185, loyalty.md:94, loyalty.md:96, map.md:215, map.md:559, victory-flow.md:454
+  Civ.faith: great-people.md:36, religion.md:25, religion.md:26, religion.md:28, religion.md:363, religion.md:86
+  Civ.gold: cities.md:142, cities.md:367, ui-ux.md:487
+  Civ.kind: civilizations.md:44
+  Civ.leader: civilizations.md:28, civilizations.md:338
+  Civ.originalCapital: cities.md:36, civilizations.md:260, civilizations.md:338, loyalty.md:59
+  Civ.seen: architecture.md:1185, art-audio.md:50, map.md:216, map.md:393, map.md:547, map.md:559
+  Civ.settlersTrained: cities.md:27
+  Civ.warWeariness: cities.md:99
+  GP.PROPHET_COST_BASE: religion.md:434
+  GP.PROPHET_COST_FIRST: religion.md:42, religion.md:434
+  GP.PROPHET_COST_STEP: religion.md:434
+  GP.PROPHET_LAST_WORLD_ERA: religion.md:360, religion.md:43, religion.md:47
+  Unit.charges: tiles-improvements.md:541, tiles-improvements.md:545
+  Unit.embarked: trade.md:26, trade.md:278, units-combat.md:78
+  Unit.homeCity: trade.md:26, trade.md:278
+  Unit.maxMoves: units-combat.md:29
+  Unit.moves: tiles-improvements.md:541
+  Unit.movesBonus: civilizations.md:63, units-combat.md:31, units-combat.md:33, units-combat.md:567
+  Unit.order: tiles-improvements.md:541
+  Unit.tile: trade.md:26, trade.md:278
+  Unit.xpBonusPct: units-combat.md:175
+  abilities.json: content-registry.md:39, content-registry.md:52, tiles-improvements.md:463
+  abilities.legalism_monuments: culture-policies.md:112, culture-policies.md:344
+  bel.X: content-registry.md:70
+  beliefs.json: content-registry.md:40, religion.md:285
+  buildings.json: civilizations.md:151, content-registry.md:27, content-registry.md:623, content-registry.md:624, districts-buildings-wonders.md:460
+  civ.Y: content-registry.md:65, content-registry.md:68
+  civ.eraAtLeast: city-states.md:186
+  civ.noMajorWar: city-states.md:185
+  civs.json: ai.md:211, civilizations.md:26, civilizations.md:273, content-registry.md:36, content-registry.md:631
+  dedications.json: content-registry.md:41, eras-ages.md:130, eras-ages.md:220
+  difficulty.ts: architecture.md:511
+  dist.X: content-registry.md:73
+  district.capacity: districts-buildings-wonders.md:43, districts-buildings-wonders.md:438, districts-buildings-wonders.md:551, districts-buildings-wonders.md:622, great-people.md:190, great-people.md:273
+  districts.json: civilizations.md:159, content-registry.md:26, districts-buildings-wonders.md:156, districts-buildings-wonders.md:393, districts-buildings-wonders.md:459
+  districts.md: cities.md:13, cities.md:380, cities.md:398, cities.md:400, cities.md:401, cities.md:403
+  era.X: content-registry.md:69
+  eras.json: content-registry.md:31, eras-ages.md:108, eras-ages.md:110, eras-ages.md:218
+  eras.world: eras-ages.md:237, eras-ages.md:28, eras-ages.md:48, great-people.md:43
+  features.json: content-registry.md:21, map.md:42, tiles-improvements.md:392
+  improvements.json: content-registry.md:23, tiles-improvements.md:392
+  map.md: art-audio.md:50, art-audio.md:68, art-audio.md:682, art-audio.md:683
+  map.rivers: map.md:117, map.md:40
+  map.starts: map.md:40, victory-flow.md:522
+  map.tiles: map.md:40
+  policies.json: content-registry.md:32, content-registry.md:33, culture-policies.md:271, culture-policies.md:281, culture-policies.md:433
+  policies.length: culture-policies.md:48
+  policy.cityPermille: culture-policies.md:228, culture-policies.md:51
+  policy.free: architecture.md:1262
+  projects.json: content-registry.md:29, culture-policies.md:271, districts-buildings-wonders.md:462, victory-flow.md:242, victory-flow.md:244, victory-flow.md:516
+  resource.copy: city-states.md:181, city-states.md:270, city-states.md:70, diplomacy.md:370, tiles-improvements.md:537, tiles-improvements.md:538
+  resources.json: content-registry.md:22, map.md:42, tiles-improvements.md:392
+  tech.X: content-registry.md:64, content-registry.md:65
+  technology.md: civilizations.md:3, content-registry.md:3, content-registry.md:7, districts-buildings-wonders.md:3, units-combat.md:3
+  techs.json: content-registry.md:30, content-registry.md:626, great-people.md:27
+  terrains.json: content-registry.md:20, map.md:42, tiles-improvements.md:392
+  units.json: architecture.md:1876, civilizations.md:142, content-registry.md:24, content-registry.md:630, map.md:211, religion.md:287
+  wonders.json: content-registry.md:28, content-registry.md:631, districts-buildings-wonders.md:461, testing-balance.md:404

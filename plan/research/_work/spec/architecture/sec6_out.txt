@@ -1,0 +1,129 @@
+===  ai.md
+- **architecture.md:** `planCivTurn`, `planAutomation`, `AIMemory`, `AIOperation`, `SetAIMemory`, `ai/view.ts`, `AIDebugInfo`, Table 3.16 budgets, `AI_POWER_X100`, the `ai` stream, ARCH-650, ARCH-780 (i18n files), ARCH-970.
+
+===  art-audio.md
+- **architecture.md:** ARCH-790 to ARCH-880 (renderer, layout, chunks, camera, animation queue, AI-phase presentation, audio, URL options), Tables 3.1 (imports: the tile locator is wired by `client/boot`), 3.13 (layers), 3.15 (`hexToScreen`, `setSetting`, `setCamera`), 3.16 (GPU, start-up), 3.17 (CI `build` job runs `licence:check` and `art:check`), Table 2.3 (`art`, `art:check`, `licence:check`), lanes E, F, G, H (Table 3.2).
+
+===  art-audio.md
+- **architecture.md:** Table 2.3 gains `vendor` (`node tools/vendor-assets.ts`) and `audio` (`node tools/transcode-audio.ts`) (ART-510, ART-990). Table 3.6 `SeenTile` gains `cityCapital`, `cityWalls`, `cityIndustrial`, `districtComplete` and `wonderComplete` (booleans; ART-290), beside map.md's additions. Table 3.10: `UnitMoved.path` is documented as "the tiles entered, in order, excluding the start" (ART-780); consumers gain A on `UnitPromoted`, `UnitUpgraded`, `UnitOrderChanged` and `FreeCityJoined`, and `VictoryAchieved` loses S. Table 3.13: rivers and roads move from layer 2 `ground` to layer 1 `terrain` (ART-260, ART-270); the "Redrawn when" cells of layers 1 and 3 list ART-240's events plus `DistrictCaptured`. ARCH-810: each chunk holds one container per tile row in every chunked layer, ordered as ART-130 says. ARCH-840 and ARCH-850: "instant" and "filtered" mean ART-765 and ART-770 (events stay in the queue); AI-phase speed, budget and sound cap apply to AI playback as ART-750 defines it (standing moves and `processRound` included); the first human command completes leftover AI-playback steps (ART-775).
+
+===  cities.md
+- **architecture.md:** fields (3.6), commands (3.9), events (3.10), round steps and blockers (3.11, 3.11b), engine helpers `transferCity`, `removeCity`, `createUnit`, `removeUnit`, `addStat` (ARCH-450), `Breakdown` (ARCH-250), effect order (ARCH-470; CITY-340 is a stated exception), `POW15_X1000` (ARCH-590), integer helpers (ARCH-220). The contract package adds `City.specialistLocks` and `SetSpecialists` `count = -1`; rules packages add effect kinds `specialist.yield`, `luxury.reach`, `border.pct` and the `goldPurchase` flag on unit and building definitions.
+
+===  city-states.md
+| architecture.md | `citystates` (order 180), slice and table 3.6 additions, step 15 (Table 3.11 text), stored `cityStates` stream, keyed `setup` sub-key, ARCH-410 acceptance, source kind `cityState`, `transferUnit`, `createUnit`, `removeUnit`, `init` without events (ARCH-430), `Ruleset.cityStates`, `cityStateKinds`, `quests`, `buildRuleset` constant-name resolution (table 3.7), section 5 (city-state loses its city) |
+
+===  civilizations.md
+- **architecture.md:** `abilities` system (order 210); `Civ.colour`, `Civ.leader`, `Civ.originalCapital`, `Ruleset.civs`, `leaders`, `palette`; events `CombatResolved`, `CityFounded`, `CityTransferred`, `CivEraEntered`, `EffectGranted`. **Contract additions:** `Unit.movesBonus: number` (default 0, kept by upgrades); `District.builtAs: DistrictTypeId` and `DistrictBuilding.builtAs: BuildingId` (CIV-140); the `LeaderDef` fields of table 3.14; effect kind `moves.trainedHere`, condition kind `city.offHomeLandmass`, and the four dynamic kinds (table 3.12); the unit-class condition is units-combat.md's `self.class`, not an addition of this document. `addRoad` (TILE-820) already exists in `rules/tiles`.
+
+===  content-registry.md
+- **architecture.md (ARCH):** loads `data/rules/*.json` keyed by these IDs; save files store IDs, never indexes; its content-ID types (architecture.md 3.5) take their prefixes from REG-040 and its `Ruleset` file names (3.7) match REG-040's data files.
+
+===  culture-policies.md
+- **architecture.md (ARCH):** `culture` system (order 130), round step 8, `CultureSlice`, `AdoptPolicy`, the four culture events, `POW15_X1000`, effect source kinds `policy`, `policyTree`, `greatWork`, the `stats` counters (ARCH-330).
+
+===  culture-policies.md
+- **Contract additions** (this document's contract work package, ARCH-170): `unitType: UnitTypeId | null` on architecture.md 3.10's `Combatant` (the unit's type for `kind: 'unit'`, null for cities and districts; read by POL-540 and POL-550, because the killed unit is already removed when `CombatResolved` is handled); the `ProjectDef` fields `requiresPolicies`, `requiresEraIndex` and `onePerCivQueued` for kind `'victory'` (table 3.8); the stats key `abilities.legalism_monuments` (POL-570).
+
+===  diplomacy.md
+| architecture.md | `diplomacy` system and slice (changes in table 3.13), ARCH-410, ARCH-550, ARCH-760, ARCH-780, steps 3 and 20, blocker `proposal`, effect source `alliance` |
+
+===  districts-buildings-wonders.md
+- **tiles-improvements.md (TILE):** site creation calls `clearTileForSite` (TILE-780) and `addRoad` (TILE-810, TILE-820; land tiles only, so no road on a Harbor or coast wonder tile) (DIST-270); tile workability (TILE-050); chop and harvest actions: DIST-900 owns the formula and its constant, implemented once as `chopBase` in `rules/tiles` (TILE-710, TILE-280) because `rules/tiles` may not import `rules/districts` (ARCH-100), and read through `chopAmount`; improvement pillage and repair, with DIST-650's major-only loot rule covering improvement loot (TILE-920).
+
+===  districts-buildings-wonders.md
+- **architecture.md (ARCH):** `DistrictsSlice.byTile` (this document adds `pins`, DIST-940), `WondersSlice` (`built`, `sites`); commands `SetQueue`, `PurchaseItem` (buildings and repairs), `Pillage` and the new `SetPin`; events `DistrictPlaced`, `DistrictCompleted`, `BuildingCompleted`, `DistrictRepaired`, `Pillaged`, `ProjectCompleted`, `WonderPlaced`, `WonderCompleted`, `WonderLost`, `WonderRaceWarning`, `TileChanged`, `EffectGranted` (`RoadBuilt` is emitted by tiles-improvements.md, TILE-820); `RoundScratch.yields` read by DIST-600 and DIST-810; round steps 2, 4 and 6; systems `districts` (order 90) and `wonders` (order 100). The contract work package for this document adds `pins`, `SetPin`, repairs in `PurchaseItem`, and the host call for "Suggest layout" (DIST-960).
+
+===  eras-ages.md
+- **technology.md:** TECH-350 `CivEraEntered` (ERA-020); the `civEra` selector belongs in its `selectors.ts` (ERA-020); requested change: TECH-410's `bonus` becomes the sum of the civilization's `eureka.pct` effects (golden or Heroic Free Inquiry, ERA-560; Scientific Revolution), instead of its hard-coded "+10 in a Golden Age with Free Inquiry", which omits Heroic ages and bypasses ARCH-460; TECH-440 continents; TECH-460 uses the civ era; no railroad moment (its table 3.6).
+
+===  eras-ages.md
+- **architecture.md:** step 21, blocker `dedication`, `ChooseDedication`, ERA-720 events, effect sources `age` and `dedication`. **Contract changes** for the contract work package (ARCH-170): the `ErasSlice` and `CivEra` fields marked in table 3.6; `EraDef`, `MomentDef` and `DedicationDef` (table 3.7); `MomentEarned` gains `era: EraId` (Table 3.10); `MomentRecord` gains `era: EraId` (`HistorySlice`). Effect and condition kinds follow ARCH-470 (table 3.8).
+
+===  great-people.md
+- **architecture.md:** `GreatPeopleSlice`; commands `RecruitGreatPerson`, `PassGreatPerson`, `PatronizeGreatPerson`, `ActivateGreatPerson`; events `GreatPersonOffered`, `GreatPersonAvailable`, `GreatPersonRecruited`, `GreatPersonPassed`, `GreatPersonActivated`, `EffectGranted`, `CivTurnEnded` (GP-315); round step 12; stream `greatPeople`; module `ai/greatpeople`. The contract work package for this document changes `GreatPeopleSlice.claimed` to `Record<GreatPersonId, {civ: CivId, turn: Turn, city: CityId | null}>` (GP-030) and adds `autoEligible: Record<CivId, GreatPersonId[]>` (GP-315); sets Table 3.12's `greatPeople` row to "GP: same-turn ties (GP-370) and activation random eurekas (GP-770, drawn by the tech system's grant reaction)"; and, in Table 3.11 step 12, names religion's reaction to a prophet's `GreatPersonRecruited` (REL-260) instead of `GreatPersonAvailable`.
+
+===  loyalty.md
+- **architecture.md (ARCH):** system order 170, step 13, `AnswerFreeCity`, the five events, blocker `freeCityOffer`, `LoyaltySlice` (`revolted` holds `{turn, from}`); adds `loyalty.pressurePct`, `loyalty.occupationImmune`, `loyalty.growthPct`, `city.garrisoned`, `city.acquired` (add-only, ARCH-470; in 3.8's initial families list `loyalty.pressurePct` takes the place of `pressure.pct`, which no design document uses: religion.md adds `religionPressure.pct` for religious pressure); uses `loyalty.flat`, `yield.pct` and the `grant` kind `loyalty`.
+
+===  map.md
+- **architecture.md (ARCH):** hex conventions (ARCH-260); `MapState`, `Tile`, `Civ.explored`, `Civ.seen` and `SeenTile` (Table 3.6); `createGame` calls `generateMap` (ARCH-490); keyed `map` stream and `setup` stream (Table 3.12); integer noise (ARCH-610); events `TilesRevealed`, `VisibilityChanged`, `TileChanged` (Table 3.10); `seenBy` uses visible sets (ARCH-390); fog fairness test (ARCH-650); AI view (ARCH-540); undo refuses moves that emit `TilesRevealed` (ARCH-710); render fog layer (Table 3.13). **Contract additions** for the contract work package:
+
+===  map.md
+  - ARCH-310: the core invariant "every ID reference resolves" exempts `Civ.seen` (MAP-955).
+
+===  map.md
+  - Effect kind `vision.grant` with params `{ extent: 'territory' | 'full', giver: CivId }`, scope `civ` (MAP-940), added to ARCH's effect-kind families next to `sight.flat`.
+
+===  map.md
+  - ARCH-490: `createGame` ends with `visibility`'s `initialVisibility(state, ctx)`, after every system's `init` (MAP-990); `refreshCiv` takes `unit: UnitId | null` (MAP-970).
+
+===  religion.md
+- **architecture.md (ARCH):** `ReligionSlice`, `Civ.faith`; commands `FoundPantheon`, `FoundReligion`, `EnhanceReligion`, `SpreadReligion`, `LaunchInquisition`, `PurchaseItem`; table 3.12's events; round steps 10 and 11; blockers `pantheon` and `foundReligion`. The contract work package for this document adds: `by: CivId | null` to `CityConverted`, and `'population'` to its `cause` union (REL-550); `civ` to `ReligionSpread`; `unit: UnitId | null` to `ItemPurchased` (for REL-630); table 3.9's kinds, with `religionPressure.pct` (religious pressure) and loyalty.md's `loyalty.pressurePct` (LOY-120) replacing the initial effect family `pressure.pct`; the class `inquisition`; the tile reach of city scopes (table 3.9, tile targets); REL-360's candidate condition on the `foundReligion` blocker; and, in Table 3.11 step 12, the religion reaction to a Great Prophet's `GreatPersonRecruited` (REL-260) instead of `GreatPersonAvailable`.
+
+===  technology.md
+- **architecture.md (ARCH):** command `SetResearch {queue}` and the selector `researchPath` (TECH-110, TECH-120); events `TechResearched`, `CivEraEntered`, `EurekaTriggered`, `FutureTechResearched`, `ResearchGranted` and `TreeCompleted`, plus the listener events of table 3.5; `CivTech` state fields `known`, `queue`, `progress`, `boosted` (tech to locked percentage), `overflow` (the bank), `futureTechs` and `lastScience`; the kill counters in `state.stats` (ARCH-330); the `chooseResearch` blocker; round step 7 `research`; the seeded RNG for TECH-460. Where architecture.md 3.6 types `boosted` as a list of techs, lacks `lastScience`, or 3.10 lacks `ResearchGranted`, the contract work package for this document adds them.
+
+===  testing-balance.md
+- **architecture.md:** ARCH-200, ARCH-580 to ARCH-650, ARCH-690, ARCH-930 to ARCH-990, Tables 2.3, 3.9, 3.15, 3.16 and 3.17. This document adds sim options, metrics, gates, fixtures, the driver and jobs.
+
+===  testing-balance.md
+**Changes this document needs elsewhere** (made by the owners' work packages; for architecture.md, by contract work packages):
+
+===  testing-balance.md
+2. victory-flow.md VIC-270 (step 25), with ARCH-500: in a spectator game whose civilization 0 is eliminated, `activeCiv` becomes the lowest living CivId.
+
+===  testing-balance.md
+4. architecture.md Table 2.3: scripts `fixtures:ruleset` (`node tools/fixtures.ts --refresh-ruleset`), `fixtures:states` (`node tools/fixtures.ts --make-states`), `scenario-coverage` (`node tools/scenario-coverage.ts`), `mapcheck` (`node tools/mapcheck.ts`), `golden:diff` (`node tools/golden.ts --diff`), `build:e2e` and `preview:e2e` (TEST-840).
+
+===  testing-balance.md
+5. architecture.md ARCH-880 and ARCH-980: the e2e build and the `ruleset=fixture|shipped` option (TEST-840). Table 3.15: `perf.reset()` (TEST-820). Table 3.9: the `DebugOp` kinds of TEST-210.
+
+===  testing-balance.md
+6. architecture.md ARCH-650: "`PROP_RUNS_FOG` random perturbations per AI major on `early-medium-4` (PR) and `mid-large-4` (nightly)". ARCH-960: the pixel round trip is a property in `tests/unit/client/render/layout.test.ts` (TEST-280 item 1).
+
+===  tiles-improvements.md
+- **architecture.md (ARCH):** `Tile` fields `terrain`, `relief`, `feature`, `resource`, `rivers`, `naturalWonder`, `improvement`, `pillaged`, `road`, `owner`, `city`; `Unit.charges`, `Unit.moves`, `Unit.order`; commands `BuildImprovement`, `BuildRoad`, `RemoveFeature`, `HarvestResource`, `RepairImprovement`, `Pillage`, `SetUnitOrder`; events `ImprovementBuilt`, `RoadBuilt`, `FeatureRemoved`, `ResourceHarvested`, `ImprovementRepaired`, `Pillaged`, `TileChanged`, `UnitRemoved`, `UnitOrderChanged`, `EffectGranted`; selector `resourcesOf`; the `tiles` system at order 50 and `movement` at 60 (Table 3.1b). **Contract additions** made by the contract work package for this document:
+
+===  trade.md
+- **architecture.md (ARCH):** `TradeSlice`, `TradeRoute`, `Unit.homeCity`; commands `StartTradeRoute`, `ChangeTradeRoute`, `RehomeTrader`, `SetUnitOrder`; events `TradeRouteStarted`, `TradeRouteChanged`, `TradeRouteEnded`, `TradingPostEstablished`, `TraderPlundered`, `UnitMoved` (cause `route`), `UnitRemoved` (cause `plundered`), `RoadBuilt` (by `trader`); round step 14; the effect provider; ARCH-330 counters. **Contract additions:** command `CancelTradeRoute {route}` (owner `trade`); `UnitTypeDef` flag `trader`; refusal `ERR_UNITS_TRADER_NO_MOVE` in movement; Table 3.6 write ownership of `Unit.tile` and `Unit.embarked` for Traders by `trade`; Table 3.10 `UnitMoved` is also emitted by `trade` (cause `route`: TRADE-150, TRADE-440, TRADE-445, TRADE-450, TRADE-600), and `trade` reacts to every `UnitMoved` cause except `route` and `expelled` for plunder, including units-combat.md's added `'advance'` (TRADE-710), and to `expelled` and `UnitCreated` for TRADE-740; Table 3.11b `unitsNeedOrders`: Traders count only under TRADE-170; effect kind `tradeRoute.plunderImmune` (shared with eras-ages.md, city-states.md and culture-policies.md); exported `establishTradingPost`.
+
+===  ui-ux.md
+| architecture.md | ARCH-500, ARCH-510, ARCH-660 to ARCH-710, ARCH-830 to ARCH-870, ARCH-980; Tables 3.9, 3.10, 3.11b, 3.14, 3.15. **Contract changes this document needs** (ARCH-170): (1) Table 3.9 takes diplomacy.md's `CancelTreaty {target, kind: 'friendship' \| 'defensivePact' \| 'alliance'}` in place of `CancelAlliance` (UI-630), and `ProposalTerms` `jointWar` gains `give: DealItem[]` (diplomacy.md 3.13; UI-640). (2) ARCH-830: `mapMode` becomes `normal \| move \| attack \| cityStrike \| encampmentStrike \| pillage \| swapUnits \| placement \| tilePurchase \| pin \| swapTile \| cursor`, and a separate `lens` signal holds the active lens (UI-790); Table 3.14 priority 4 reads "Map mode (targeting, placement, purchase, pin, swap, cursor; lenses are not map modes and consume no pointer events)". (3) ARCH-140: `AIHost.suggestLayout(state: GameState, city: CityId): Promise<{tile: TileIndex; kind: DistrictTypeId \| WonderId}[]>`, with `ToWorker {type: 'suggest', requestId, state, city}` and `FromWorker {type: 'suggested', requestId, pins}` (UI-440). (4) `DebugOp` gains `{kind: 'declareWar'; a: CivId; b: CivId}` (DIP-300 effects without gates), `{kind: 'propose'; from: CivId; to: CivId; terms: ProposalTerms}` (a pending `Proposal` from an AI to the human, as ARCH-410), `{kind: 'setVillageOffer'; civ: CivId; tile: TileIndex; unit: UnitId; options: VillageRewardId[]}` (sets `world.villageOffers[civ]`, WORLD-530) and `{kind: 'freeCityOffer'; city: CityId; to: CivId}` (transfers the city to the Free Cities civilization when it is not one, then LOY-620 with T = `to`), for table 3.19. (5) Table 3.10 consumer N on `UnitMoved`, `UnitOrderChanged`, `CampCreated`, `LevyStarted`, `LevyEnded` (table 3.7), besides the N that victory-flow.md (`SpaceComponentLost`) and diplomacy.md (`AttitudeModifierApplied`) already add; `UnitOrderChanged` gains `from: UnitOrder['kind'] \| 'none'` (`unitWoke`). (6) ARCH-670 keeps `AUTOSAVE_SLOTS` autosaves across all games at the `autosaveInterval` of VIC-910 (no keep-count setting) |
+
+===  ui-ux.md
+| ai.md | `planAutomation` (ARCH-510) and `planCity` (DIST-960) through the host (`AIHost.suggestLayout`) |
+
+===  units-combat.md
+- **architecture.md:** systems `movement` (60), `units` (70), `combat` (80); Tables 3.9 and 3.10; round steps 17 and 18; stream `combat`; effect schema types (ARCH-740). The contract work package for this document adds:
+
+===  victory-flow.md
+| architecture.md | — | ARCH-500 to ARCH-570 turn and end model, Tables 3.11 and 3.11b, ARCH-620 seed, ARCH-660 to ARCH-720 saves, `victory` and `history` slices |
+
+===  victory-flow.md
+**Contract additions** (this document's contract work package, ARCH-170):
+
+===  victory-flow.md
+- ARCH-230, ARCH-500, ARCH-520 and Table 3.11 step 25: in a spectator game CivId 0 is an AI-controlled major, step 25 sets `phase = 'ai'`, and the AI host plays until `phase = 'ended'` or the tool's turn limit.
+
+===  victory-flow.md
+- Engine export `runRoundSteps(state, ctx, fromStep)` in `rules/engine`, called only by the `ContinueAfterVictory` handler (VIC-720). ARCH-570 note: in that call step 2 is rerun on the post-victory state, so items completed earlier in the stopped step count in that round's yields, and step 4's science shortfall is not re-applied.
+
+===  victory-flow.md
+- ARCH-350's ended-game check refuses with `ERR_ENGINE_GAME_ENDED`.
+
+===  victory-flow.md
+- `SaveFile.gameId`, `SaveFile.playSeconds`; `SaveMeta.gameId`, `.ended`, `.playSeconds`. ARCH-680 codec: `encodeSave(state, name, session?)` with `session = {gameId, playSeconds}` (default `{gameId: '', playSeconds: 0}`), and `decodeSaveFile(bytes): Promise<{state, gameId, playSeconds}>` beside `decodeSave`. `HallOfFameRecord`.
+
+===  victory-flow.md
+- ARCH-670 and Table 3.11's autosave row: the interval and the kept count come from the settings `autosaveInterval` and `autosaveKeep` (VIC-910).
+
+===  victory-flow.md
+- ARCH Table 3.12 setup row: keys `rngFor(seed, 'setup', 'maptype' | 'civs' | 'citystates')`.
+
+===  world.md
+- **architecture.md:** system, slice, steps 16 and 17, blocker, streams, `createUnit`, `grant` (ARCH-450), effect providers (ARCH-460), counters (ARCH-330), ruleset `order` (ARCH-770). **Contract additions:** `WorldSlice.alpineUnits` and `WorldSlice.homes` (`BarbarianHome`, WORLD-010); `unit` on `TilesRevealed` and `NaturalWonderDiscovered`; event `SackTriggered {city: CityId, unit: UnitId}` (owner combat, not logged, no consumers) in Table 3.10; keyed stream `rngFor(seed, 'village', tile, 'eureka')` beside Table 3.12's `village` row; `yield.terrainCopy`; `ERR_WORLD_*`.
+
+===  world.md
+- **eras-ages.md:** rows 1, 2, 5, 6; ERA-040; ERA-230. **culture-policies.md:** POL-060 (`reward.culture`), POL-560 (`honorCampAlert`: the abilities system's reaction to `CampCreated`, ARCH-470; world does nothing for it). **religion.md:** faith grants.
+

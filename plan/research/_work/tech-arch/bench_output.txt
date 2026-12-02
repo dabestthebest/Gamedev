@@ -1,0 +1,8 @@
+JSON size: 894 KiB
+JSON.stringify: 1.59 ms
+JSON.parse: 4.30 ms
+structuredClone: 8.98 ms
+gzip: 43 KiB in 20.2 ms
+A* (200 random land pairs, total): 48.40 ms
+avg nodes popped per A*: 750
+Visibility recompute, 250 units radius 3 with LOS: 1.90 ms

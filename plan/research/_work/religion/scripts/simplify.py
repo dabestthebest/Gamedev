@@ -1,0 +1,10 @@
+import sys,re
+t=open(sys.argv[1],encoding='utf-8').read()
+t=re.sub(r'\{\{SureIcon6\|[^}]*\}\}','',t)
+t=re.sub(r'\{\{Link6?\|([^}|]+)(\|[^}]*)?\}\}',r'\1',t)
+t=re.sub(r'\[\[(?:File|Category|ru|de|fr|es|it|pl|pt-br|ja|zh):[^\]]*\]\]','',t)
+t=re.sub(r'\[\[[^\]|]*\|([^\]]*)\]\]',r'\1',t)
+t=re.sub(r'\[\[([^\]]*)\]\]',r'\1',t)
+t=re.sub(r'\{\{([A-Za-z& ]+?)(5|6)?\}\}',r'<\1>',t)
+t=re.sub(r'\n{3,}','\n\n',t)
+print(t)

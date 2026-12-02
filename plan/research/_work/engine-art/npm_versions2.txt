@@ -1,0 +1,39 @@
+pixi.js latest 8.23.0 2026-11-11 stable majors last: {'6': '6.5.10', '7': '7.4.3', '8': '8.23.0'}
+  peerDeps None engines None
+  deps [('colord', '^2.11.0'), ('earcut', '^3.0.2'), ('tiny-lru', '^11.4.7'), ('gifuct-js', '^2.1.2'), ('ismobilejs', '^1.1.1'), ('@types/earcut', '^3.0.0'), ('@webgpu/types', '^0.1.69'), ('eventemitter3', '^5.0.1'), ('@xmldom/xmldom', '^0.8.15'), ('parse-svg-path', '^0.2.0')]
+typescript latest 7.0.2 2026-07-08 stable majors last: {'5': '5.9.3', '6': '6.0.3', '7': '7.0.2'}
+  peerDeps None engines {'node': '>=16.20.0'}
+  deps [('@typescript/typescript-aix-ppc64', '7.0.2'), ('@typescript/typescript-linux-arm', '7.0.2'), ('@typescript/typescript-linux-x64', '7.0.2'), ('@typescript/typescript-sunos-x64', '7.0.2'), ('@typescript/typescript-win32-x64', '7.0.2'), ('@typescript/typescript-darwin-x64', '7.0.2'), ('@typescript/typescript-netbsd-x64', '7.0.2'), ('@typescript/typescript-freebsd-x64', '7.0.2'), ('@typescript/typescript-linux-arm64', '7.0.2'), ('@typescript/typescript-linux-ppc64', '7.0.2'), ('@typescript/typescript-linux-s390x', '7.0.2'), ('@typescript/typescript-openbsd-x64', '7.0.2')]
+typescript-eslint latest 8.74.0 2026-11-23 stable majors last: {'7': '7.18.0', '8': '8.74.0'}
+  peerDeps {'eslint': '^8.57.0 || ^9.0.0 || ^10.0.0', 'typescript': '>=4.8.4 <6.1.0'} engines {'node': '^18.18.0 || ^20.9.0 || >=21.1.0'}
+  deps [('@typescript-eslint/utils', '8.74.0'), ('@typescript-eslint/parser', '8.74.0'), ('@typescript-eslint/eslint-plugin', '8.74.0'), ('@typescript-eslint/typescript-estree', '8.74.0')]
+eslint latest 10.16.0 2026-11-27 stable majors last: {'8': '8.57.1', '9': '9.39.5', '10': '10.16.0'}
+  peerDeps {'jiti': '*'} engines {'node': '^20.19.0 || ^22.13.0 || >=24'}
+  deps [('ajv', '^6.14.0'), ('debug', '^4.3.2'), ('espree', '^11.2.0'), ('ignore', '^5.2.0'), ('esquery', '^1.7.0'), ('esutils', '^2.0.2'), ('find-up', '^5.0.0'), ('is-glob', '^4.0.0'), ('minimatch', '^11.0.5'), ('optionator', '^0.9.3'), ('cross-spawn', '^7.0.6'), ('glob-parent', '^6.0.2')]
+vitest latest 5.1.2 2026-11-25 stable majors last: {'3': '3.2.7', '4': '4.1.12', '5': '5.1.2'}
+  peerDeps {'vite': '^6.4.0 || ^7.0.0 || ^8.0.0', 'jsdom': '*', 'happy-dom': '*', '@vitest/ui': '5.1.2', '@types/node': '^22.0.0 || >=24.0.0', '@edge-runtime/vm': '*', '@opentelemetry/api': '^1.9.0', '@vitest/coverage-v8': '5.1.2', '@vitest/browser-preview': '5.1.2', '@vitest/coverage-istanbul': '5.1.2', '@vitest/browser-playwright': '5.1.2', '@vitest/browser-webdriverio': '^5.0.0-beta.5 || >=5.0.0'} engines {'node': '^22.12.0 || ^24.0.0 || >=26.0.0'}
+  deps [('chai', '^6.3.0'), ('obug', '^3.0.0'), ('std-env', '^4.3.0'), ('tinyexec', '^1.3.1'), ('picomatch', '^4.0.7'), ('tinybench', '^6.2.3'), ('tinyglobby', '^0.2.17'), ('@types/chai', '^5.2.2'), ('expect-type', '^1.4.0'), ('magic-string', '^1.4.5'), ('@vitest/mocker', '5.1.2'), ('es-module-lexer', '^2.3.2')]
+@pixi/sound latest 6.0.3 2026-11-23 stable majors last: {'4': '4.4.1', '5': '5.2.5', '6': '6.0.3'}
+  peerDeps {'pixi.js': '^8.0.0'} engines None
+  deps []
+pixi-viewport latest 7.0.3 2026-11-14 stable majors last: {'5': '5.0.3', '6': '6.0.3', '7': '7.0.3'}
+  peerDeps {'pixi.js': '>=8'} engines None
+  deps []
+@assetpack/core latest 1.7.0 2025-11-07 stable majors last: {'0': '0.8.0', '1': '1.7.0'}
+  peerDeps None engines None
+  deps [('@ffmpeg-installer/ffmpeg', '^1.1.0'), ('@napi-rs/woff-build', '^0.2.1'), ('@node-rs/crc32', '^1.10.6'), ('@pixi/msdf-bmfont-xml', '^3.0.0'), ('@pixi/svg2ttf', '^6.1.0'), ('@types/cli-progress', '3.11.6'), ('@types/clone', '^2.1.4'), ('@types/fluent-ffmpeg', '^2.1.27'), ('@types/fs-extra', '^11.0.4'), ('@types/object-hash', '^3.0.6'), ('chalk', '^5.4.1'), ('chokidar', '^4.0.3')]
+free-tex-packer-cli latest 0.4.1 2026-11-24 stable majors last: {'0': '0.4.1'}
+  peerDeps None engines {'node': '>=20.9.0'}
+  deps [('chalk', '^4.1.2'), ('free-tex-packer-core', '^0.5.0')]
+@preact/preset-vite latest 2.10.6 2026-07-18 stable majors last: {'1': '1.0.1', '2': '2.10.6'}
+  peerDeps {'vite': '2.x || 3.x || 4.x || 5.x || 6.x || 7.x || 8.x', '@babel/core': '7.x'} engines None
+  deps [('debug', '^4.4.3'), ('picocolors', '^1.1.1'), ('zimmerframe', '^1.1.4'), ('magic-string', '^0.30.21'), ('@prefresh/vite', '^2.4.11'), ('@rollup/pluginutils', '^5.0.0'), ('vite-prerender-plugin', '^0.5.8'), ('@babel/plugin-transform-react-jsx', '^7.27.1'), ('babel-plugin-transform-hook-names', '^1.0.2'), ('@babel/plugin-transform-react-jsx-development', '^7.27.1')]
+@sveltejs/vite-plugin-svelte latest 7.3.2 2026-11-23 stable majors last: {'5': '5.1.1', '6': '6.2.4', '7': '7.3.2'}
+  peerDeps {'vite': '^8.0.0-beta.7 || ^8.0.0', 'svelte': '^5.46.4'} engines {'node': '^20.19 || ^22.12 || >=24'}
+  deps [('obug', '^3.0.0'), ('vitefu', '^1.1.2'), ('deepmerge', '^4.3.1')]
+phaser latest 4.2.1 2026-07-09 stable majors last: {'2': '2.6.2', '3': '3.90.0', '4': '4.2.1'}
+  peerDeps None engines None
+  deps [('eventemitter3', '^5.0.4')]
+howler latest 2.2.4 2023-09-19 stable majors last: {'1': '1.1.29', '2': '2.2.4'}
+  peerDeps None engines None
+  deps []
