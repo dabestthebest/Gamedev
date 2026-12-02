@@ -1,4 +1,4 @@
-## architecture.md (98 rules)
+## architecture.md (101 rules)
 ### 2.1 Stack and toolchain
 - ARCH-010: The game is a static web application written in TypeScript and built with Vite. The output of `npm run build` is a directory of static files
 - ARCH-020: Every dependency is pinned to the exact version in Table 2.1 (no `^` or `~`), and `package-lock.json` is committed. CI uses Node.js 26 LTS (
@@ -35,11 +35,11 @@
 - ARCH-290: Derived data that is expensive or hot (visible-tile sets, yield caches, adjacency, path caches, AI danger maps) is never stored in `GameStat
 - ARCH-300: Every collection is iterated in a defined order: arrays in index order; records with integer-like keys (`Record<CityId, …>`, `Record<TileInd
 - ARCH-310: `checkInvariants(state, ctx): InvariantError[]` runs the core invariants plus every system's registered invariants (ARCH-430). Core invarian
-- ARCH-320: Fog of war is part of the state where it is memory and derived where it is current: `civ.explored` (bitset of tiles ever seen) and `civ.seen
+- ARCH-320: Fog of war is part of the state where it is memory and derived where it is current: `Civ.explored` (bitset of tiles ever seen) and `Civ.seen
 - ARCH-330: Per-civilisation counters that rules need but cannot derive from the current state (barbarians killed, forests harvested, trade routes ever 
 ### 2.7 Commands, events and the engine API
 - ARCH-340: Every change to the game, by the human, an AI, a city-state, the barbarians or a test, is a `Command`: a plain object `{ type, civ, ...paylo
-- ARCH-350: `validateCommand(state, cmd, ctx): Validation` returns `{ ok: true }` or `{ ok: false, reason, params }` where `reason` is an i18n key (`ERR
+- ARCH-350: `validateCommand(state, cmd, ctx): Validation` returns `{ ok: true }` or `{ ok: false, reason, params }` where `reason` is an i18n key and `
 - ARCH-360: `applyCommand(state, cmd, ctx): ApplyResult` validates the command; if invalid it returns `{ ok: false, reason, params }` and leaves the sta
 - ARCH-370: `legalCommands(state, civ, ctx): Command[]` returns a finite, deterministic list of legal commands for `civ` containing at least: every sing
 - ARCH-380: Events (Table 3.10) are plain data objects `{ type, seq, turn, seenBy, ...payload }` describing what changed. The UI, animation, audio, noti
@@ -50,11 +50,13 @@
 ### 2.8 Rules-engine composition: systems, reactions, effects
 - ARCH-430: Each system exports one `SystemModule` from its `system.ts`
 - ARCH-440: Reactions are how systems respond to each other without importing each other: after a command handler (or a round step) runs, the engine tak
+- ARCH-445: Settle pass.** Some rules run once at the end of every command and every round step, after the state has settled, in an order that is not sy
 - ARCH-450: Write ownership: a system writes only its own slice and the core fields that Table 3.6 assigns to it. Changes elsewhere go through (a) expor
 - ARCH-460: Bonuses that come from content (policies, pantheons and beliefs, wonders, buildings, districts, civilisation and leader abilities, unique un
+- ARCH-465: Item gates.** Conditions on a production or purchase item that a later system owns are its `itemGates` (type in ARCH-430), which the registr
 - ARCH-470: Effect kinds and condition kinds are a closed, generated set: each kind is one file `src/rules/effects/kinds/<kind>.ts` (parameter type and 
 - ARCH-480: `RulesContext` is the only channel from the outside world into the rules
-- ARCH-490: `src/rules/api.ts` is the public surface for everything outside `rules`: `createGame(setup, rules) => GameState` (map generation with keyed 
+- ARCH-490: `src/rules/api.ts` is the public surface for everything outside `rules`: `createGame(setup, rules) => GameState` and `createGameWithLog(setu
 ### 2.9 Turn structure
 - ARCH-500: A round is one game turn. Civilisations act one at a time in ascending `CivId` order: the human (player phase), then each living AI major, e
 - ARCH-510: Player phase: the controller applies each human command synchronously on the main thread (`applyCommand`), bumps the UI version signal and p
@@ -63,7 +65,7 @@
 - ARCH-540: AI planning is deterministic and bounded by work, never by time: every loop has an iteration or node cap from AI constants, and no decision 
 - ARCH-550: The AI memory slice (`state.ai`) holds everything an AI must remember between turns (victory focus, posture, operations, war plans, city dis
 - ARCH-560: Ending and continuing: when a victory or the human's elimination or retirement is recorded, `meta.phase` becomes `'ended'` at once; no furth
-- ARCH-570: `processRound` runs the round steps of Table 3.11 in that exact order; each step processes civilisations in ascending `CivId` order and, wit
+- ARCH-570: `processRound` runs the round steps of Table 3.11 in that exact order, each followed by its reactions and the settle pass (ARCH-445); each s
 ### 2.10 Determinism and randomness
 - ARCH-580: `src/core`, `src/data`, `src/rules` and `src/ai` are deterministic (ADR-0002): they never use `Math.random`, `Date`, timers, `Intl`, locale-
 - ARCH-590: Every non-linear curve used by rules or AI is a committed integer table generated at build time by `tools/tables/<name>.ts` (which may use `
@@ -71,7 +73,7 @@
 - ARCH-610: Randomness is split into the streams of Table 3.12. Stored streams live in `state.meta.rng` and are saved; keyed streams are re-derived from
 - ARCH-620: The seed is a string: the text the player typed, or a random 8-character base-36 string the host draws with `crypto.getRandomValues` when no
 - ARCH-630: `canonicalJson(value)` serialises with object keys sorted by code-unit order, no whitespace, integers written by `String(n)`, and arrays in 
-- ARCH-640: Determinism is tested on every PR (`test:determinism`): the same setup and seed played for 60 rounds by `SyncAIHost` twice gives identical p
+- ARCH-640: Determinism is tested on every PR (`test:determinism`): the same spectator setup (VIC-105) and seed played for 60 rounds by `SyncAIHost` twi
 - ARCH-650: Fog fairness is tested: for an AI civilisation, moving units of other civilisations that are outside its visible set, or changing tiles outs
 ### 2.11 Saves and load
 - ARCH-660: A save file is gzip-compressed canonical JSON (`CompressionStream('gzip')`, available in browsers and Node 24+) of
@@ -84,6 +86,7 @@
 ### 2.12 Ruleset loading and validation
 - ARCH-730: Game content and numbers live only in `data/rules/**/*.json` (ruling D4, ADR-0005), listed in `data/rules/manifest.json` (`{ "version": "0.1
 - ARCH-740: Each rules file has a JSON Schema (draft 2020-12) in `data/schema/<file>.schema.json`; shared definitions are in `data/schema/common.schema.
+- ARCH-745: `npm run content:check` (`tools/check-content.ts`) runs the content-registry checks that `data:check` does not, in CI (`static` job, Table 3
 - ARCH-750: `buildRuleset(raw: Record<string, unknown>): Ruleset` (in `src/data`) is environment-agnostic and is the only way to obtain a `Ruleset`: it 
 - ARCH-760: Constants: each design document's constants table becomes `data/rules/constants/<prefix>.json` of the form `{ "NAME": { "kind": "amount" | "
 - ARCH-770: The converted `Ruleset` (outline in Table 3.7) includes `order` arrays (ruleset file order) for every content category; rules iterate conten
@@ -91,11 +94,11 @@
 ### 2.13 Client architecture
 - ARCH-790: (ADR-0007 for the art direction) The map is drawn by one PixiJS `Application` (`preference: ['webgl', 'canvas']`, `?renderer=canvas` forces 
 - ARCH-800: World coordinates are native render pixels of the art (ART). `client/render/layout.ts` holds the pointy-top layout `{ sizeX, sizeY, originX,
-- ARCH-810: The map is split into chunks of `CHUNK_SIZE` x `CHUNK_SIZE` tiles. Each chunk owns one PixiJS `Container` per chunked layer with `cullable =
+- ARCH-810: The map is split into chunks of `CHUNK_SIZE` x `CHUNK_SIZE` tiles. Each chunk holds, in every chunked layer, one PixiJS `Container` per tile
 - ARCH-820: `Camera` (own class, no pixi-viewport): position in world pixels, zoom clamped to `[ZOOM_MIN, ZOOM_MAX]`, default `DEFAULT_ZOOM`; pan by dra
 - ARCH-830: UI state uses Preact signals in `src/client/state/signals.ts`: `gameVersion` (incremented by the controller after every applied command or b
 - ARCH-840: Animation (`client/anim`): the controller passes each command's events to the `AnimationQueue`, which turns them into steps (unit move along
-- ARCH-850: AI-turn presentation: during the AI phase the queue receives only events whose `seenBy` contains the human, played at `AI_ANIM_SPEED` times 
+- ARCH-850: AI-turn presentation: the queue receives only events whose `seenBy` contains the human. AI playback (ART-750: the human's standing moves dis
 - ARCH-860: Tooltips and numbers: every number on screen is rendered by the `<Num>` component from a `Breakdown` (or from a plain integer for counts), w
 - ARCH-870: Input routing (Table 3.14): one `InputRouter` receives every keyboard event and every pointer event that reaches the canvas and offers it, i
 - ARCH-880: `client/boot` parses these URL options: `seed=<string>` (new game with that seed), `debug=1`, `noanim=1`, `noaudio=1`, `renderer=canvas`, `l
@@ -103,15 +106,483 @@
 - ARCH-890: The performance budgets are Table 3.16. Each row names how it is measured and whether it gates a PR, the nightly job or the human release ch
 - ARCH-900: Rules and AI timings are measured in Node by `npm run bench` (fixed fixture states: early, mid and late game on Large with 4 civilisations) 
 - ARCH-910: Rendering rules that keep the frame budget (`tech-arch.md` 3.12): no per-frame `Text` creation (yield and resource numbers are atlas glyphs 
-- ARCH-920: Memory and size: the AI worker receives the state by structured clone (budget in Table 3.16); `civ.seen` stores only tiles that left visibil
+- ARCH-920: Memory and size: the AI worker receives the state by structured clone (budget in Table 3.16); `Civ.seen` stores only tiles that left visibil
 ### 2.15 Test architecture
 - ARCH-930: Vitest runs in the Node environment with these projects (`vitest.config.ts`): `unit` (`tests/unit/**`), `property` (`tests/property/**`, fas
 - ARCH-940: Mechanics tests use `testRuleset()`, the frozen copy of the ruleset in `tests/fixtures/ruleset/` (refreshed only by content work packages of
 - ARCH-950: Golden tests: `tests/golden/<seed>-<size>.json` holds, for seed 1 (Small, 2 civilisations), seed 2 (Small, 3 civilisations) and seed 3 (Medi
 - ARCH-960: The unit project covers `src/core`, `src/data` and `src/rules` with at least `COVERAGE_RULES_MIN` line coverage on `src/rules` (CI fails bel
-- ARCH-970: The headless simulation CLI (`tools/sim.ts`) plays complete games with every civilisation AI-controlled through `SyncAIHost` and `MemorySave
-- ARCH-980: Playwright runs against `npm run preview` in Chromium with SwiftShader WebGL (`--use-gl=angle --use-angle=swiftshader`) inside the official 
+- ARCH-970: The headless simulation CLI (`tools/sim.ts`) plays complete spectator games (VIC-105: every civilisation AI-controlled) through `SyncAIHost`
+- ARCH-980: Playwright runs the smoke test against `npm run preview` (the production build) and every other spec against `npm run preview:e2e` (the e2e 
 - ARCH-990: A coding agent verifies a change in this order (`tech-arch.md` 3.13): Vitest, simulation smoke, dev server, Playwright with fixtures and `he
+
+## ai.md (104 rules)
+### 2.1 Architecture and turn order
+- AI-010: `planCivTurn(state, civ, ctx, rng)` dispatches on the civilization's `kind` to the major planner (table 3.1), the city-state planner (AI-860
+- AI-020: The major planner runs table 3.1's phases in order. A command refused by validation is logged (AI-950), never resent with the same payload t
+- AI-030: Decision form.** Every decision takes the highest-scoring candidate of a finite list. Ties: registry table order of content IDs, then entity
+- AI-040: Information.** AI code reads only through `ai/view.ts` (ARCH-540, ARCH-650): explored tiles, `seen` memory, visible units and cities, own da
+- AI-050: Memory.** Everything kept between turns is `state.ai[civ]`; `timers` and `numbers` use only the keys of table 3.17, as safe integers (scores
+- AI-060: Blockers.** Before `EndTurn` the planner resolves every Table 3.11b blocker that applies (`EndTurn {force: false}` is refused while any rema
+### 2.2 Performance limits
+- AI-070: architecture.md Table 3.16 binds: one major p95 150 ms, max 400 ms; one city-state p95 15 ms; barbarians plus Free Cities p95 40 ms; the bro
+- AI-080: Caches.** Power, influence, threat and danger (AI-170 to AI-190) are built in phase 1 and rebuilt before phase 12; between rebuilds the AI u
+- AI-090: Degradation.** At a cap, candidates are dropped in this order: far civilian moves, peacetime repositioning, builder jobs beyond the third, e
+### 2.3 Personality and victory focus
+- AI-100: Personalities** are civilizations.md table 3.2's `LeaderDef.aiPersonality` (integer percentages, CIV-900); table 3.2 below says where each l
+- AI-110: Victory focus.** On turn 1 `focus` is the type with the highest `focusPref[T] + int(rng, 0, FOCUS_JITTER)` (`LeaderDef.focusPref`, CIV-920; 
+- AI-115: Forced focus.** With `setup.flags.aiFocusPreferred` true (testing-balance.md section 8), every AI major's focus on turn 1 is its leader's pr
+- AI-120: The focus selects yield weights (table 3.3), the district weight column (districts-buildings-wonders.md table 3.9), the tree match (`aiFocus
+- AI-130: Victory projects.** Science focus: from `tech.industrialization`, it adds `SCIENCE_PREP_VALUE` to the table 3.7 value of `dist.industrial_zo
+### 2.4 Shared scoring
+- AI-140: Value points** measure weighted yield per turn: `sum(weight_y x delta_y)` with table 3.3's weights, science x `science`, faith x `(religionW
+- AI-150: Utility** of anything built over time is `value / max(1, turns)`, jittered, `turns` being cities.md's `turnsToComplete`. The final pick on l
+- AI-160: Era score** adds `ERA_SCORE_VALUE` value points per point an action would earn under `availableMoments` (ERA-730); never negative (eras-ages
+### 2.5 Strength metric, influence and danger
+- AI-170: Power** of a military unit (hundredths) is units-combat.md section 8's strength metric `floor(AI_POWER_X100[CS] x hp / 100)`, CS being the u
+- AI-180: Influence and threat.** `influence[side][tile] = sum(power(u) / (1 + d))` over visible military units within `INFLUENCE_RADIUS`; sides are o
+- AI-190: Danger.** Each visible hostile military unit H threatens, by hex distance with movement in whole MP and terrain ignored: land melee-capable 
+### 2.6 Settling
+- AI-200: Site score** of t: `sum over x at distance 1 to 3 of ringW(d) x tileValue(x) + siteBonus + spacing + districtTerm + loyaltyTerm + eraTerm - 
+- AI-210: Guards.** Excluded: tiles `foundingPreview` (CITY-060) rejects; a visible hostile military unit within `SETTLE_HOSTILE_RADIUS`; nearer a for
+- AI-220: Search:** explored passable land within `SETTLE_SEARCH_RADIUS` of an own City Center (of the Settler before the first city), beyond `SETTLE_
+- AI-230: Capital.** The first Settler founds on turn 1 on its start tile unless a tile it can reach this turn scores at least `CAPITAL_MOVE_MARGIN` m
+- AI-240: Gating and movement.** A Settler is a candidate only when Settlers alive plus queued are below `SETTLERS_IN_FLIGHT` (`SETTLERS_IN_FLIGHT_LAR
+### 2.7 Research
+- AI-250: Weighted target.** Candidates: unknown techs whose `researchPath` (TECH-120) has at most `RESEARCH_PATH_MAX` entries. `value(T)` sums table 
+- AI-260: Dedication rule.** The target is kept until known; the AI switches only to a candidate scoring at least `RESEARCH_SWITCH_PCT`% of the target
+- AI-270: Free tech.** The Rationalism finisher is the only free tech (TECH-600; no wonder grants one, ruling E20), and it completes the current resea
+### 2.8 City production and purchases
+- AI-280: Queue policy.** One item per city, `repeat: false`. `SetQueue` when the queue is empty, when a threatened city enters `defend`, and every `R
+- AI-290: Candidates** are the city's buildable items (CITY-590) valued by table 3.7; districts only on their planned tile (AI-360), within capacity (
+- AI-300: Opening.** Until the civilization has 2 cities, whenever the capital's queue is empty it queues the first item of `unit.scout`, `unit.warrio
+- AI-310: Military targets.** `garrisonNeed` = cities + 1 once a hostile civilization is met (AI-600) + 1 per threatened city. Land targets: `peace` =
+- AI-320: Wonders and projects.** One wonder site in production per civilization, in its highest-production city, with `turns <= WONDER_MAX_TURNS`; th
+- AI-330: Gold**, at most `AI_PURCHASES_PER_TURN` purchases per turn, `reserve = GOLD_RESERVE_BASE + GOLD_RESERVE_PER_ERA x eraIndex`, in order: (1) a
+- AI-340: Focus.** `balanced`, except `production` when growth is `capped` or `stopped` (CITY-260) or the city builds a victory project, and `food` wh
+- AI-345: Specialist locks** (cities.md section 8). A science-focus AI locks every specialist slot of a city's Campus (or Seowon) with `SetSpecialists
+### 2.9 District planner (`planCity`)
+- AI-350: When.** On founding or acquiring the city, when a district type becomes available, and on `TileClaimed` at most once per `AI_PLAN_REFRESH_TU
+- AI-360: Algorithm.** Fixed inputs: the city's districts, sites and wonder sites, and the other cities' plans (as assumed districts). Candidates for 
+- AI-370: A planned district's value is `DISTRICT_VALUE_SCALE x buildValue / 10` (buildValue is in tenths, table 3.9 of districts-buildings-wonders.md
+### 2.10 Builder, scout and trader automation (shared with the player)
+- AI-380: Builder jobs** on own tiles within `AUTOMATION_SEARCH_RADIUS` (tiles-improvements.md) of an own City Center are scored by table 3.11. Exclud
+- AI-390: AI Builders only.** A charge goes to `RemoveFeature` or `HarvestResource` when `chopAmount` completes, or saves a turn on, a wonder under a 
+- AI-395: Legion charges** (civilizations.md section 8; TILE table 3.9). In phase 11 step (7), before positioning, at most one Legion per civilization
+- AI-400: Human automation.** `planAutomation` applies AI-380 with `balanced` weights to automated Builders (TILE-680 limits; `sleep` with "Builder ha
+- AI-410: Scouting.** An exploring unit moves to the reachable tile maximising `SCOUT_REVEAL_W x newly revealed tiles + (Hills ? 1 : 0) - SCOUT_DANGER
+### 2.11 Amenities and housing
+- AI-420: Amenities.** In a city below 0 surplus (CITY-460): jobs creating a missing luxury get `+AMENITY_JOB_BONUS`; the Entertainment Complex need o
+- AI-430: Housing** is worth `HOUSING_VALUE_TIGHT` per point where population is at least housing minus 1, else `HOUSING_VALUE_LOOSE`. In a `capped` c
+### 2.12 Posture, motivation and war gates
+- AI-440: Motivation** is computed each turn for every met living major with table 3.12, clamped to -100..100; for the Free Cities it is `MOT_FREE_CIT
+- AI-450: Posture** follows table 3.13 once per turn. Except into `defend`, a transition needs `POSTURE_MIN_TURNS` in the current posture. Entering `d
+- AI-460: Planning a war.** The target is the met major or Free City with the highest motivation above the threshold for the AI's attitude band toward
+- AI-470: War gates.** `DeclareWar` on a major requires all of: (1) turn at least the difficulty's `warGraceTurn` against the human (victory-flow.md t
+- AI-480: Attacked.** A civilization that declares war on the AI joins `defensiveWars`; it leaves on `PeaceMade` with the AI or on its elimination. If
+### 2.13 Operations and siege launch
+- AI-490: Operations** (`AIOperation`): `siege`, `landing` (AI-640), `supportAlly` (AI-540). Every `AIOperation` is the civilization's one offensive o
+- AI-500: Gather.** Free land military units fill table 3.8's template for the AI's era (siege 3 / 3 in the Modern era or against a city with an Encam
+- AI-510: Launch.** At gather completion and each later `buildup` turn, `simulateSiege` (table 3.15) runs with the assigned units at current HP agains
+- AI-520: March and siege.** Units advance to the staging ring (distance 2 or 3, near side), nearest-to-target first, none ending over `COHESION_GAP` 
+- AI-530: Progress, abort, retarget.** `lastProgressTurn` updates when the target city loses HP or wall HP or a target unit dies. The operation aborts
+- AI-540: Support ally.** When an ally or defensive-pact partner is at war with X, or the AI is at war with X as a joint-war partner (DIP-300 `jointPa
+### 2.14 Tactics
+- AI-550: Order:** (1) promotions of units that will not attack (AI-660); (2) strikes (AI-560); (3) kill planner (AI-570); (4) scored attacks (AI-580)
+- AI-560: Strikes.** Each own city with standing walls and each Encampment able to strike (UNIT-670, UNIT-680) hits the target in range with the best 
+- AI-570: Kill planner.** Visible enemy units within reach, ascending HP (ties: siege first, then ID), at most `AI_KILL_TARGETS_MAX`: commit the own u
+- AI-580: Attack scores** for uncommitted units (`predict` roll 100, UNIT-560): against a unit `200 - targetHp + dealt - taken + 100 (kill) + 30 (targ
+- AI-590: Positioning:** the reachable tile maximising `-POS_DIST_W x dist(objective) + POS_DEFENCE_W x terrainDefence / 3 - k x dangerTo + POS_RANGED
+- AI-600: Retreat and garrisons.** Below `RETREAT_HP` with danger and no commitment, a unit moves to the least dangerous reachable tile (ties: nearer 
+- AI-610: Pillage.** At war a land unit pillages its tile's improvement or district when at most `PILLAGE_HEAL_HP` HP (UNIT-800 healing), or when it h
+- AI-615: Camp clearing** (world.md section 8). Each turn, outside `defend`, the AI takes as `campTarget` the known camp (AI-040) within `CAMP_CLEAR_R
+### 2.15 Naval play
+- AI-620: Tier 1.** (1) A hostile ship within `NAVAL_THREAT_RADIUS` of an own coastal city makes the own city nearest that coastal city (hex distance,
+- AI-630: Naval share.** The naval target is `floor(landTarget x share / 100)` (AI-310's land target), in addition to the land target and outside `MIL
+- AI-640: Tier 2: landing.** Allowed when the target city has no land path from any own city (landmass ids, map.md section 8), lies within `LANDING_MA
+- AI-650: Landing abort** (embarked units return to port): more than `LANDING_ESCORT_LOSS_PCT`% of escorts lost, more than 1 embarked unit lost before
+### 2.16 Promotions, upgrades and resource slots
+- AI-660: Promotions.** A unit with a pending promotion takes it at phase start if, judged before any attack executes, it has no kill commitment or at
+- AI-670: Upgrades** (UNIT-880 to UNIT-900) while gold minus cost stays at least the reserve (AI-330): operation units, then garrisons, then the rest;
+- AI-680: Slots and disbanding.** Strategic sources with holders are never traded away. With unsupplied units (UNIT-950), one per turn, the lowest-pow
+### 2.17 Loyalty and capture
+- AI-690: Keep, raze, liberate** (`_check-completeness.md` G2; cities.md section 8): (1) `liberate` if offered and the founder is a city-state S with 
+- AI-700: Loyalty upkeep.** A land military unit stays in every occupied city and every city with negative loyalty change. A city with a `LoyaltyWarni
+### 2.18 Religion
+- AI-710: Pantheon and Holy Site.** The AI founds the untaken pantheon with the best table 3.18 value over `BELIEF_HORIZON` turns. With `religionWeigh
+- AI-720: Founding and enhancing.** Holy City: the candidate (REL-300) covering most own cities, itself included, whose City Centers lie within religi
+- AI-730: Faith**, in order, each item priced at most `(100 - FAITH_RESERVE_PCT)`% of faith (except 1 and 2): (1) pantheon; (2) prophet patronage with
+### 2.19 Trade, policies and dedications
+- AI-740: Trade.** Idle Traders take the `routeOptions` (trade.md section 8) option with the best `sum(yield x ROUTE_W[yield])`, food at `ROUTE_W_FOOD
+- AI-750: Policies** (culture-policies.md section 8): adopt at once while `canAdopt`, free policies first; tree score = personality rank (4, 3, 2, 1 i
+- AI-760: Dedications.** Golden or Heroic: `ded.to_arms` (domination focus or at war with a major), `ded.free_inquiry` (science), `ded.monumentality` 
+### 2.20 Great people
+- AI-770: Recruit or pass.** `personValue(civ, person)` = table 3.4 gold-equivalent of its grants where the AI would use them now + its legacy at tabl
+- AI-780: Patronage** of a focus-class person, or any person worth `GP_PATRON_VALUE_PCT`% of the price, when the gold price is at most `GP_PATRON_GOLD
+- AI-790: Units.** Scientists, Engineers, Merchants and Artists take danger-free paths to the best `activationTargets(unit)` entry (Engineers: the won
+### 2.21 Diplomacy
+- AI-800: Proposals** use `Propose`; acceptance by an AI is diplomacy.md's (ARCH-410). To the human: at most one deal, gift, treaty or joint war per `
+- AI-810: Denounce** a met major when DIP-970 permits it and one of: attitude `<= DENOUNCE_HOSTILE`; attitude `<= UNFRIENDLY_MAX` with `max(attitudeHi
+- AI-820: Deals.** (1) Swap a spare luxury (2+ sources) for a missing one, 1:1. (2) For a city with negative amenities, offer the smallest gold per tu
+- AI-825: Promises.** When a diplomacy.md table 3.10 trigger holds for an asker-recipient pair with the AI as asker and the recipient a met major at p
+- AI-830: Peace by war score.** From `MIN_WAR_TURNS` after a war with a major began (ruling B11), the AI proposes peace to that enemy, once per `PEACE
+- AI-840: Treaties** (phase 4). Proposals: friendship after `DOF_HOLD_TURNS` consecutive turns at attitude `>= DOF_PROPOSE` (`dofHold.<civ>`), never t
+- AI-850: Victory denial.** A major X other than the AI is **close to victory** when diplomacy.md's `attitude.close_to_victory` condition holds for it
+### 2.22 City-states and Free Cities
+- AI-860: City-state planner.** Units use AI-560 to AI-600 with every move ending within `CS_LEASH` of its territory (CS-150), attacking hostile units
+- AI-870: Envoys and levies.** Each unspent envoy goes, one at a time with re-scoring, to the met city-state with the best `ENVOY_SCORES` sum: 10 for 
+- AI-880: Free Cities planner** (loyalty.md section 8): units never move or melee; each Free City whose walls stand (UNIT-650, UNIT-670) strikes the v
+### 2.23 Barbarians
+- AI-890: Roles.** Spawns, camps, guards, unit types, sacking and entry limits are world.md's (ruling B6; WORLD-130, WORLD-200 to WORLD-330, WORLD-350
+- AI-900: Raiders** act ranged first, then the others, each group in ascending `UnitId`, on the barbarian visible set (MAP-940). Each takes the first 
+- AI-910: Home and leash.** Heading home moves the raider by `findPath` toward its home: a raider whose home camp has no guard enters the camp tile an
+### 2.24 Difficulty
+- AI-920: Bonuses are victory-flow.md's (ruling B5; table 3.4, VIC-110 to VIC-160; table 3.19 below). Logic is identical on every level except AI-850 
+- AI-930: Top choices.** With the difficulty's `aiTopChoices` = n above 1 (victory-flow.md table 3.4), production picks uniformly among the n best jit
+- AI-940: Against the human, table 3.12's power ratio is divided by `difficultyRow(state, ctx).ratioHumanDivisorPct / 100` (victory-flow.md table 3.4)
+### 2.25 Debug overlays
+- AI-950: With `debug` on (ARCH-140 `init`), `ai/debug.ts` returns an `AIDebugInfo` with every batch: the table 3.20 layers for the civilization plann
+- AI-960: The debug panel (`client/debug`) shows each layer as a map overlay or side panel for any AI civilization; it never changes the state
+### 2.26 Headless acceptance
+- AI-970: AI work packages are accepted on table 3.21's rows, run by `tools/sim.ts` (ARCH-970) with `SyncAIHost` and measured as testing-balance.md ta
+- AI-980: An exception in AI code, a divergence (ARCH-530), `aiBlockerUnresolved` or an invariant failure fails every gate
+- AI-990: Gate G19 (testing-balance.md TEST-720) governs `setup.flags.continentsTwoPlusTwo` (ruling B8): the flag stays false, and may default to true
+
+## art-audio.md (92 rules)
+### 2.1 Art direction
+- ART-010: The look is "low-poly diorama map, flat-glyph interface" (ruling D5). Map terrain, features, improvements, city centres, districts and wonde
+- ART-020: One glyph library only: every glyph comes from `@iconify-json/game-icons` 1.2.4 (ARCH Table 2.1). No emoji, no other icon set, no hand-drawn
+- ART-030: Readability rules: hills always show raised relief (a hill model or a plinth); units are always drawn above terrain (ARCH Table 3.13 layer 5
+- ART-040: Era progression shows through glyph changes, city props (ART-240) and road styles (ART-260), not new terrain art
+- ART-050: The fallback direction (Kenney Hexagon Pack, flat 120 x 140 hexes, layout size 69.28 x 70, `research/engine-art.md` 3.10) is used only if a 
+- ART-060: Interface theme tokens are CSS custom properties in `src/client/ui/theme.css`, one value per token; this rule is the only place their values
+### 2.2 Hex geometry and sprite placement
+- ART-100: World units are native render pixels of the kit (ARCH-800). The pointy-top layout is `{ sizeX, sizeY, originX, originY }` from `art/manifest
+- ART-110: A tile's world point is the centre of its land top face. Every map frame is the window x in [160, 352), y in [176, 432) of the 512 x 512 ren
+- ART-120: Water renders use the same window and anchor, so a water surface lies `WATER_SURFACE_DY` = 16 px below land. The **surface point** of a tile
+- ART-130: Draw order in the chunked layers: tiles by ascending row, then ascending column. Within a tile in the `terrain` layer: base slot; feature sl
+- ART-140: The strategic view (below `STRATEGIC_ZOOM`, ARCH-810) draws each explored tile's top-face hexagon filled with its terrain colour (table 3.5)
+### 2.3 Map elements
+- ART-200: Each tile fills three slots from table 3.3: the **base** (terrain and relief), the **feature** and the **top** (improvement, city centre, di
+- ART-210: The feature slot is empty whenever the top slot is occupied. The feature remains visible in the tile tooltip
+- ART-220: A row marked "@terrain" uses the frame variant for the tile's base terrain: `@grassland`, `@plains`, `@desert` (also on floodplains), `@tund
+- ART-230: Plinth.** On a tile with relief hills whose top slot is occupied, the base slot draws the flat base frame of the tile's terrain and the top 
+- ART-240: City centres** (table 3.3) depend on four inputs: the population tier (1 to 4, 5 to 9, 10 or more), capital status, the owner's era (a major
+- ART-250: Districts.** A completed district draws its table 3.3 sprite, a ring in its district colour (table 3.5; 3 px on the top-face hexagon inset 8
+- ART-260: Roads** are drawn procedurally per tile in the `terrain` layer at the ART-130 position, so tall sprites of the tiles in front cover them cor
+- ART-270: Rivers** are drawn in the `terrain` layer (ARCH Table 3.13 layer 1) on the shared edge of two tiles, by whichever of the two draws later und
+- ART-280: Borders.** Every edge between a tile owned by X and a tile not owned by X gets, on X's side, a polyline `BORDER_WIDTH` wide in X's primary c
+- ART-290: Fog** (`map.md` MAP-960, table 3.12): an unexplored tile draws nothing in any layer, so the black stage background (`FOG_UNEXPLORED_COLOUR` 
+### 2.4 Palette remapping
+- ART-300: A remap recolours a frame at build time. Each pixel with alpha above 0 is converted to HSL; it matches a key of table 3.2 when its hue, satu
+- ART-310: Applying key K with reference colour (rH, rS, rL) and target (tH, tS, tL): `H' = tH`, `S' = clamp(S x tS / rS, 0, 1)`, `L' = clamp(L + tL - 
+- ART-320: The roof key applies to every kit frame (kit roofs are blue, which falsely suggests an owner colour). Every other remap is listed per frame 
+- ART-330: Remaps are unit-tested on colour arrays in Node, without images (section 9, scenarios 2 and 3)
+### 2.5 Glyph badges
+- ART-350: Every content ID of the categories `unit`, `gp`, `dist`, `bld`, `won`, `res`, `imp`, `proj`, `abl`, `ded`, `tech`, `ptree`, `pol`, `bel`, `r
+- ART-360: A glyph name is valid only if it exists in exactly one author folder at the pinned game-icons commit (`vendor/game-icons/authors.json`). The
+- ART-370: Within each subsection of 3.6 no glyph appears twice. The same glyph may appear in two subsections (their badge shapes differ). `art:check` 
+- ART-380: A badge is three sprites: shape fill, shape rim and glyph, each a white frame tinted at run time. The glyph is scaled to `GLYPH_FILL_PCT` of
+- ART-390: Unit badges.** A military unit's shield and a lone civilian's circle are centred at the surface point plus (0, `UNIT_BADGE_DY`). A civilian 
+- ART-400: Owner emblems.** Setting `ownerEmblems` (`ui-ux.md` table 3.14 Display row: Auto, On, Off; default Auto, which means on while the `colourBli
+- ART-410: Resource badges** stand at the surface point plus `RESOURCE_OFFSET` and are drawn only while the `resourceIcons` setting (ui-ux.md table 3.1
+- ART-420: Medallions** stand at the surface point plus `MEDALLION_OFFSET`, clear of the unit badge's corner icons: district and wonder medallions on t
+- ART-430: Map markers**: barbarian camp and tribal village flags at the surface point plus `MEDALLION_OFFSET`; a pillaged improvement or district draw
+- ART-440: In the DOM, glyphs come from `public/assets/ui-icons.svg`: one `<symbol>` per distinct glyph name with id `g-<glyph-name>` (glyph names cont
+- ART-445: Interface icon assignments.** Every interface icon `ui-ux.md` shows is a 3.6 key (3.6.12 holds the interface-only ones); these icons use key
+### 2.6 Colours and emblems
+- ART-450: Owner colours are `civilizations.md` table 3.8, indexed by `Civ.colour` (CIV-030). Entries 6 to 13 are kept as given (the retuning permissio
+- ART-460: Each major civilization and faction has an emblem glyph (3.6.10, IDs `civ.*` and `faction.*`); a city-state's emblem is its type glyph
+- ART-470: District, era, policy tree, belief class, great-person class, resource class, yield and map stroke colours are table 3.5
+### 2.7 Vendoring, manifest and sources
+- ART-500: Third-party source files live under `vendor/` exactly as table 3.1 lists; nothing else is vendored. `vendor/music/` is listed in `.gitignore
+- ART-510: `tools/vendor-assets.ts` (run as `npm run vendor`, or `npm run vendor -- --pin`; the `vendor` script of ARCH Table 2.3, `node tools/vendor-a
+- ART-520: `art/sources.json` is an array sorted by `path` of `{ path, url, title, author, licence, licenceUrl, origin, originAuthor, modified, sha256 
+- ART-530: `vendor/game-icons/` holds `license.txt` and `authors.json` = `{ names: { <glyph>: [<folder>, ...] }, folders: { <folder>: { display: <name>
+- ART-540: `art/manifest.json` (hand-edited, lane G) holds: `layout {sizeX, sizeY, originX, originY}` (ART-100), `crop {x, y, w, h}`, `anchor {x, y}`, 
+### 2.8 Art build tool
+- ART-560: `npm run art` (`tools/build-art.ts`, ARCH Table 2.3) writes, from the manifest, sources, vendor files, the iconify package and the content I
+- ART-570: Map frames: crop (ART-110), remap (ART-300), terrain variants, trim transparent borders, then pack. Glyph and outlined frames are trimmed th
+- ART-580: Output is deterministic: identical inputs give byte-identical JSON, SVG and Markdown (sorted keys, 2-space indent, LF) and PNGs with identic
+- ART-590: `npm run art:check` rebuilds into a temporary directory and fails, with `ERROR art:<check>: <detail>`, if any output differs (PNGs compared 
+- ART-600: The contact sheet shows every map frame in a 10-column grid of 200 x 290 px cells, each frame at 100% with its ID below it, for PR review (`
+- ART-610: `client/boot` loads every atlas page before `__game.ready`; audio loads after the first user gesture (ART-860)
+### 2.9 Credits and licence check
+- ART-640: Asset licences** (files under `vendor/` and `public/assets/`, and every `sources.json` entry): `CC0-1.0`, `CC-BY-3.0`, `CC-BY-4.0`, `OFL-1.1
+- ART-645: Software licences** (runtime dependencies, L6): `MIT`, `Apache-2.0`, `ISC`, `BSD-2-Clause`, `BSD-3-Clause`, `0BSD`, `OFL-1.1`, `CC0-1.0`, `C
+- ART-650: `npm run licence:check` (`tools/licence-check.ts`) fails with `ERROR licence:<L>: <path>: <reason>` when: L1, a file under `vendor/` (except
+- ART-660: Credits content, in `ui-ux.md` UI-980's order and with its section names: **Map art**: "Hexagon Kit by Kenney (kenney.nl), CC0". **Icons**: 
+- ART-670: `src/generated/credits.json` is `{ version: 1, sections: [{ id, headingKey, lines: [{ text, licence, licenceUrl }] }] }`; `CREDITS.md` rende
+### 2.10 Calibration test
+- ART-700: `tests/unit/art/calibration.test.ts` measures the vendored `grass_N`, `sand_N`, `dirt_N`, `stone_N` and `water_N` renders with sharp (pixels
+- ART-710: `tests/e2e/art-calibration.spec.ts` opens `/?fixture=art-calibration&ruleset=fixture&debug=1&noanim=1&noaudio=1` at 1280 x 720 and device pi
+- ART-720: With `debugHexOutlines` on, the `overlay` layer draws every tile's top-face hexagon at its world point as a 1 px #ff00ff line
+- ART-730: No map-rendering work package after the renderer core may merge while ART-700 or ART-710 fails; two consecutive failed fixes go to the human
+### 2.11 Animation
+- ART-740: `client/anim` builds the steps of table 3.7 from played events, one builder file per event type in `src/client/anim/steps/` (ARCH Table 3.4)
+- ART-745: Display state.** Every event the queue plays updates the display state of every unit it names and redraws every city and tile it names (ART-
+- ART-750: Speed.** Setting `animSpeed` is 1, 2 or 3 (shown as 1x, 2x and 3x; default 1). **AI playback** is every event from the human's `EndTurn` up 
+- ART-760: Instant and reduced motion.** With `?noanim=1` every step is instant (ART-770) and no transient effect (damage or yield number, ring, burst,
+- ART-765: Quick settings and AI moves shown** (`ui-ux.md` UI-920 and table 3.14). `quickMovement` on: `UnitMoved` and `UnitsSwapped` steps are instant
+- ART-770: Queue.** Steps play one after another in event `seq` order. Each step has a blocking time (table 3.7) after which the next step starts; its 
+- ART-775: Latency.** (a) When the controller applies a human command in the player phase, every queued step whose event belongs to AI playback (ART-75
+- ART-780: Movement.** `UnitMoved.path` is the list of tiles entered, in order; the start is the unit's display tile, so a move has `n = path.length + 
+- ART-790: Combat.** Melee: the attacker lunges `LUNGE_FRACTION_PCT` of the way to the defender over `LUNGE_OUT_MS` and returns over `LUNGE_BACK_MS`; i
+- ART-795: Floating numbers.** Damage numbers show `Combatant.damage` as "-N" (whole HP). Yield numbers show each non-zero yield of `gained` as "+N" in
+- ART-800: Founding and map changes.** `CityFounded`: a 6 px ring in the owner's primary colour expands from radius `FOUND_RING_R0` to `FOUND_RING_R1` 
+- ART-810: AI-playback budget.** From the start of AI playback (ART-750) until the queue plays the human's next `TurnStarted`, the played blocking time
+- ART-820: Notifications** (`ui-ux.md` places them; levels are UI-690's): a new notification card slides in 24 px from the right while fading in over `
+- ART-830: Cues.** For every event it receives, the `AnimationQueue` emits cues `{ seq, cue }` with `cue` in `start`, `impact` (`CombatResolved` only) 
+- ART-840: Continuous effects outside the queue: the selection ellipse pulses alpha 0.6 to 1.0 with period `SELECT_PULSE_MS`; under reduced motion it i
+### 2.12 Audio engine
+- ART-850: `client/audio` exports `type MusicContext = { screen: 'menu' | 'game'; era: EraId; atWar: boolean; ended: EventOf<'GameEnded'> | null }` and
+- ART-860: One `AudioContext` is created and resumed on the first `pointerdown` or `keydown` (autoplay policy). Before that, `play` calls are dropped, 
+- ART-870: Buses.** `master` connects to the destination; `music`, `sfx`, `ui` and `ambience` connect to `master`. A bus gain is `(v / 100)²` for its v
+- ART-880: Voices.** At most `SFX_VOICES_MAX` sounds play at once on `sfx` and `ui` together. A new sound beyond the limit stops the oldest playing sou
+- ART-890: Position.** A sound played with a tile is placed through the tile locator (ART-850): it is panned by `clamp((x - w/2) / (w/2), -1, 1) x PAN_
+- ART-895: Positioned sounds.** `handleEvent` passes a tile only for these rows of table 3.10: `UnitMoved`, the last tile of `path`; `CombatResolved`, 
+- ART-900: AI playback.** During AI playback (ART-750) at most `AI_COMBAT_SOUNDS_PER_SECOND` (ARCH constant, 3) combat sounds (table 3.9) start in any 
+- ART-910: Hidden tab.** While the setting `muteWhenHidden` (`ui-ux.md` table 3.14, default on) is on: when `document.hidden` becomes true the master g
+- ART-920: Music element.** Music streams through one `HTMLAudioElement` (`preload="none"`) connected by a `MediaElementAudioSourceNode` to the `music`
+- ART-925: One jingle at a time.** At most one jingle or stinger (the `music`-bus buffers of table 3.8) plays at a time. The event-timed jingle request
+### 2.13 Sounds and music
+- ART-930: The sound catalogue is table 3.8. Output files are `public/assets/audio/sfx/<id with "." replaced by "_">.mp3`, `stinger.wonder` included (`
+- ART-940: `handleEvent` plays the sound of the first matching row of table 3.10 for each event, at most one sound per event. "Seen" means the event's 
+- ART-950: The combat sound is chosen by the attacker (table 3.9)
+- ART-960: Interface sounds (table 3.10, interface block) are triggered by `client/ui` and `client/input` directly, not by game events. One input plays
+- ART-965: Notification sounds** (`client/ui`, `ui-ux.md` UI-690). For each delivery (ART-925), `client/ui` plays at most one notification sound, chose
+- ART-970: Music context.** `client/ui` calls `setMusicContext` whenever a field of `MusicContext` (ART-850) changes: `screen` is `'menu'` on the main 
+- ART-980: Order.** Each playlist plays from a shuffle bag: the tracks in random order (client randomness, not the game RNG); when the bag is empty it 
+- ART-990: Formats and loading.** All audio ships as MP3 (Ogg Vorbis is only partly supported in Safari before 18.4), encoded by `tools/transcode-audio
+
+## cities.md (88 rules)
+### 2.1 Founding
+- CITY-010: Only major civilizations found cities, with `FoundCity {unit}` on an own `unit.settler` that has movement left and is not embarked (refusal 
+- CITY-020: `FoundCity` is valid only when the Settler's tile (a) is land with flat or hills relief, no natural wonder and no `feat.oasis`; (b) is unown
+- CITY-030: Founding applies in order: (1) the Settler is removed (`UnitRemoved`, cause `consumed`); (2) the city is created with table 3.1's values; (3
+- CITY-035: City-state cities.** cities exports `createCityStateCity(state, ctx, civ, tile, extraTiles): CityId` (architecture.md Table 3.1b, ruling E21
+- CITY-050: `unit.settler` (table 3.2) costs `SETTLER_BASE_COST + SETTLER_COST_STEP x settlersTrained` production (65, 90, 115, ...); `Civ.settlersTrain
+- CITY-060: The selector `foundingPreview(civ, tile)` returns validity and the CITY-020 reason, the City Center yields, the tiles step 5 would claim, wa
+### 2.2 City Center, Palace and capitals
+- CITY-070: The City Center is always worked and uses no citizen. Its yields are the tile's yields from tiles-improvements.md (terrain, relief, remainin
+- CITY-080: A resource on a City Center that is visible to the owner counts as improved for luxuries (CITY-450) and strategic supply (units-combat.md)
+- CITY-090: A city has **fresh water** when its City Center has a river on any edge or is adjacent to a `ter.lake` or `feat.oasis` tile; it is **coastal
+- CITY-100: `bld.palace` (table 3.3, ruling A10) gives its city +2 production, +5 gold, +2 science, +1 culture, +1 faith, +1 housing, +1 amenity. It can
+- CITY-110: A major civilization's first city becomes its capital (`Civ.capital`) and original capital (`Civ.originalCapital`, never changed) and gets t
+- CITY-120: When a major civilization's capital is transferred away by any transfer (CITY-810) and it still owns a city, the Palace leaves the lost city
+- CITY-130: Whenever a major civilization regains its original capital by any transfer, the Palace moves there from its current capital and `CapitalMove
+### 2.3 Territory, border growth and tile purchase
+- CITY-140: Each tile has at most one owning city (`Tile.city`) and civilization (`Tile.owner`); a city's territory is the tiles it owns. Work radius `W
+- CITY-145: Expulsion after ownership changes**: whenever tiles change `owner` through this document (founding, culture, growth, purchase, wonder and re
+- CITY-160: Claim selection** (every claim): candidates are tiles with `owner` null, within `CLAIM_RADIUS` of the City Center, adjacent to the city's te
+- CITY-170: Culture claims** (round step 9 `borders`, CivId order, then city ID): the city adds its border culture (CITY-560) to `border.store`; while a
+- CITY-180: Growth claims**: each citizen gained by growth (CITY-370) or by a population grant (CITY-375) claims `GROWTH_CLAIM_TILES` tile by CITY-160 a
+- CITY-190: Purchase**: `PurchaseTile {city, tile}` is valid when the city has no pending capture choice, the tile is unowned, within `CLAIM_RADIUS`, ad
+- CITY-200: Free claims**: a city claims `WONDER_CLAIM_TILES` tiles when a wonder completes there (cause `wonder`); the `tiles` grant of great-people.md
+- CITY-210: `SwapTile {tile, toCity}` is valid when another city of the civilization owns the tile, it is not a City Center, district, wonder or site ti
+### 2.4 Citizens and the citizen manager
+- CITY-220: Population is the number of citizens; each works a tile (`worked`), is a specialist (`specialists`) or is unemployed. Every citizen eats `FO
+- CITY-230: A tile is **workable** by a city when the city owns it, it is at distance 1 to `WORK_RADIUS`, holds no district, wonder or site, is not a mo
+- CITY-240: The **citizen manager** makes every non-locked assignment as a pure function of population, territory, tile yields, workability, specialist 
+- CITY-250: Citizen manager algorithm
+- CITY-260: The **growth state** is `stopped` when the housing multiplier is 0%, the city is in amenity Unrest or `L` (CITY-350, loyalty.md LOY-330) is 
+- CITY-270: `LockTile {city, tile, lock: true}` is valid when the tile is workable and unlocked and the locked citizens (`|locked|` plus the specialists
+- CITY-280: When locked citizens exceed the population, specialist locks drop first, one citizen at a time, from the locked district with the highest Ti
+### 2.5 Specialists
+- CITY-300: A district's slots are the sum of `specialistSlots` (DIST building data: 1 per building of the seven specialty district types, DIST-410) of 
+- CITY-310: A specialist yields its district type's specialist yield (DIST table 3.1, quoted in table 3.9; a unique district uses the type it replaces, 
+- CITY-320: `SetSpecialists {city, district, count}` names a district tile of the city: `count` from 0 to its slots sets and locks that many; `-1` remov
+- CITY-330: When slots fall below a district's specialists, the count drops to the slots (locked or not)
+### 2.6 Food, growth and starvation
+- CITY-340: The **food total** `S` is the food `Breakdown` under ARCH-470 with one exception: after the percentage step, the part `BD_CITY_EATEN` of `-F
+- CITY-350: Growth gain** `g`: if `S <= 0`, `g = S`. If `S > 0` and the city is in Unrest, `g = 0`. Otherwise `g1 = max(0, floor(S x (100 + G + A) / 100
+- CITY-360: Food to grow** from `n` to `n + 1` is `roundHalfUp(GROWTH_SCALE_PERCENT x (1000 x (GROWTH_BASE + GROWTH_PER_POP x (n - 1)) + POW15_X1000[n -
+- CITY-370: Growth** (round step 5, CivId then city ID). `food` is in tenths and `foodToGrow` in whole food, so every comparison uses `10 x foodToGrow`.
+- CITY-375: Population grants**: a `grant` effect `{population: n}` (`EffectGranted`; target a city, or a civilization, meaning each of its cities in as
+- CITY-380: Starvation**: if `food < 0`, a city above population 1 sets `food` to 0, loses 1 population through CITY-385 (cause `starvation`) and emits 
+- CITY-385: Population changes.** cities exports `setPopulation(state, ctx, city, to, cause)` (architecture.md Table 3.1b, ruling E21), and every change
+- CITY-390: Lump food (tiles-improvements.md removals and harvests, `grant` effects of food) is added to `food` at once; growth from it happens in the n
+### 2.7 Housing
+- CITY-400: Housing** = `floor(housingT10 / 10)`, where `housingT10` sums water housing (CITY-090), every applicable `housing.flat` effect (table 3.7) a
+- CITY-410: Housing multiplier** `H` (ruling B1, table 3.5), with `h` = housing and `p` = population: 100 when `p < h`; 25 when `h <= p <= h + HOUSING_C
+### 2.8 Amenities and war weariness
+- CITY-440: Need** = `max(0, ceil(population / 2) - AMENITY_FREE)`
+- CITY-450: Available luxury types** of a civilization: the luxury-class resources R (REG 3.3) with `availableCopies(state, ctx, civ)[R] >= 1` (tiles-im
+- CITY-460: Amenities** = applicable `amenity.flat` effects (table 3.8) + luxury allocation - war-weariness allocation (CITY-500). **Surplus** = ameniti
+- CITY-470: The level's yield modifier is a `yield.pct` part (source kind `amenities`) in the percentage step of production, gold, science, culture and 
+- CITY-480: A city in **Unrest** does not grow, cannot queue, complete or buy a Settler, and spawns rebels under world.md (`City.rebelTurn`)
+- CITY-490: War weariness** (`Civ.warWeariness`, integer): after each `CombatResolved` between two civilizations at war, each side that is a major civil
+- CITY-500: A civilization loses `L = floor(warWeariness / WAR_WEARINESS_PER_AMENITY)` amenities. A city is **captured** here when `acquired.how` is `ca
+- CITY-510: Decay** (round step 19): at war with any major or city-state, -`WAR_WEARINESS_DECAY_WAR` unless `cities.ww_combat_turn` is this turn; otherw
+### 2.9 City yields
+- CITY-530: Round step 2 computes each city's `CityYieldSnapshot` (architecture.md 3.5) from the assignments the settle pass left (CITY-240); nothing is
+- CITY-540: Each yield `Breakdown` follows ARCH-470 with base parts in this order: `BD_CITY_CENTER`, `BD_CITY_TILES`, `BD_CITY_SPECIALISTS`, `BD_CITY_UN
+- CITY-550: Civilization totals (`CivYieldSnapshot`) sum the cities' gold, science, culture and faith (one part per city) plus effects with scope `civ`,
+- CITY-560: Border culture** = culture total + `floor(cultureTotal x b / 100)`, `b` = `border.pct` effects. There is no culture per citizen
+- CITY-570: UI and AI read these numbers through the cities selectors (`cityYields`, `growth`, `housing`, `amenities`, `nextClaimTile`, `tilePrice`, `it
+### 2.10 Production
+- CITY-580: `queue[0]` receives production; the queue holds at most `MAX_QUEUE_ITEMS` (architecture.md). `SetQueue {city, items, repeat}` replaces queue
+- CITY-590: Buildable** = the owning documents' conditions (unlock, TECH-500; uniques, REG-110; obsolescence and strategic slots, units-combat.md; distr
+- CITY-600: Effective cost** (tenths) of a unit, building, project or repair: base cost (owning document) `x (100 + c) / 100` floored, minimum 10, `c` =
+- CITY-610: Production toward the item** `P` = `prod + floor(prod x q / 100)`, `prod` = the city's production total, `q` = the sum of the `production.pc
+- CITY-620: Production step** (round step 6, CivId then city ID), per city
+- CITY-630: Completion**: a unit is created on its CITY-650 tile through the engine helper `createUnit` (`UnitCreated`, cause `trained`; ARCH-450) with 
+- CITY-640: Overflow cap**: adding `x` sets `overflow = min(overflow + x, max(overflow, C, P))`, `P` this turn's production toward the item. Overflow ta
+- CITY-650: Spawn tile**: a unit's spawn tile is units-combat.md UNIT-080's placement tile, the only definition. If none exists, a trained unit is block
+- CITY-660: Repeat**: a district project (DIST-580) that is the only queue item when it completes restarts at progress 0 and stays `queue[0]`, whatever 
+- CITY-670: At the start of the step each item is
+- CITY-680: No switching penalty**: progress stays in `City.progress` when an item leaves the queue and counts when it returns; it is deleted on complet
+### 2.11 Purchase
+- CITY-690: `PurchaseItem {city, item, currency}` buys a buildable, unblocked unit, building or repair item at once, with CITY-720's effects (a bought b
+- CITY-700: Gold** buys units and buildings with `goldPurchase: true` (all but `unit.missionary`) and repair items (DIST-670). Price in whole gold: `flo
+- CITY-710: Faith** buys an item only under a `purchase.allow` effect for faith in that city (religion.md: Shrine, Temple, worship buildings, Campus and
+- CITY-720: Effects**: the price is paid (`addGold` or `addFaith`, CITY-740); the unit appears on its spawn tile through `createUnit` with CITY-630's sp
+### 2.12 Gold economy
+- CITY-740: A major civilization's treasury (`Civ.gold`) starts at `STARTING_GOLD` and is never negative. Cities changes `Civ.gold` only through the eng
+- CITY-750: Income** is the civilization's gold total (CITY-550): tiles, City Centers, Palace, buildings, adjacency, specialists, trade routes, policies
+- CITY-760: Expenses**, parts of the `goldBalance` `Breakdown`: `BD_GOLD_BUILDING_MAINT` (DIST `maintenance` of every building, pillaged or not, DIST-42
+- CITY-770: Gold step** (round step 4, majors in CivId order): with `net = income - expenses`, the treasury changes through `addGold` by `max(net, -gold
+- CITY-780: While `deficitTurns >= DEFICIT_DISBAND_TURNS`, each gold step ends by removing the civilization's unit with the highest upkeep (ties: highes
+- CITY-790: City-states, Free Cities and barbarians pay no maintenance or upkeep, buy nothing and keep 0 gold unless city-states.md says otherwise
+### 2.13 Changing hands
+- CITY-810: Transfers.** Every change of a city's owner goes through the engine helper `transferCity(city, to, how)` (ARCH-450), which sets `owner = to`
+- CITY-820: Capture**: units-combat.md (City combat) decides that a unit captures a city, applies the combat changes (hit points, walls, units on the ti
+- CITY-830: Raze** is barred if the city (1) is any major's original capital, alive or eliminated; (2) was founded by a city-state; (3) is a Holy City (
+- CITY-840: Liberate** is allowed when the founder is neither the captor nor the civilization the city was taken from, and is either a living major not 
+- CITY-850: The options are `keep`, plus `raze` and `liberate` where allowed (table 3.15). If `keep` is the only option, the captor founded the city, or
+- CITY-860: Keep**: `captureChoice` becomes null; occupation is loyalty.md's
+- CITY-870: Raze**, in order: (1) `CityRazed {city, civ, tile}`; (2) for every tile of the city's territory, in TileIndex order: cities calls tiles' exp
+- CITY-880: Liberate**: `captureChoice` becomes null; `transferCity(city, founder, 'liberated')`; cities' reaction applies the CITY-810 transfer resets 
+- CITY-890: Revolts and Free City joins (loyalty.md) and cessions (diplomacy.md): cities' reaction applies the CITY-810 transfer resets, CITY-120 for `f
+- CITY-900: City hit points, walls, garrison, strike and healing are units-combat.md's; a new city has its maximum city hit points and `wallHp` 0
+### 2.14 City names
+- CITY-910: A major civilization's new city takes the next name of its list (civilizations.md) from index `Civ.cityNameIndex`, skipping names a living c
+- CITY-920: `RenameCity {city, name}` sets `customName` (trimmed, 1 to `CITY_NAME_MAX` UTF-16 code units, architecture.md) and `nameKey` null; `CityRena
+
+## city-states.md (54 rules)
+### 2.1 Definitions, roster and selection
+- CS-010: A **city-state** is a civilization with `kind = 'cityState'` (ARCH 3.6) made from one row of table 3.2; it is **living** while `Civ.alive`. 
+- CS-020: Tech test.** A city-state **knows** tech T when the tech system's `isHalfKnown(state, T)` is true (technology.md TECH-900: with `L` living m
+- CS-030: City-states have no civ era (ERA-050); wherever a rule needs their era or `eraIndex` (DIST-020 costs, TILE-330 roads, CS-130 cap) it is the 
+- CS-040: The roster is table 3.2's 8 city-states of table 3.1's six types. `city-states.json` holds one `CityStateDef` per table 3.2 row (ARCH 3.7 `R
+- CS-050: Count:** `k = setup.cityStateCount`; default 3, 5, 6 for 2, 3, 4 majors (ruling B7); the setup allows 0 to the size's maximum (MAP-110; Smal
+- CS-060: Selection** in `createGame` after map generation, with generator `rngFor(seed, 'setup', 'citystates')` (`rng.int(a, b)` inclusive): (1) `typ
+- CS-070: Creation.** The `j`-th selected (0-based) gets `CivId` = number of majors + `j` (ARCH-230) and is founded on `cityStateSites[j]` (MAP-130). 
+- CS-080: Founding** (`citystates` `init`, ARCH-430, ARCH-490), for each city-state record in ascending `CivId`, in this order. `createGame` runs the 
+### 2.2 City-state cities, territory and units
+- CS-100: A city-state's city is a cities.md city except: always Content; no gold, purchase, maintenance or upkeep (CITY-790); no loyalty record or pr
+- CS-110: Buildable items** (others refused, `ERR_CITY_NOT_BUILDABLE`): (a) military units by CS-130; (b) `bld.ancient_walls`, `bld.medieval_walls`, `
+- CS-120: Self-improving tiles** (no Builders). In step 15, each territory tile with a resource and no improvement, district or wonder gets the resour
+- CS-130: Units and cap.** A city-state trains only classes melee, anti-cavalry and ranged, each only the latest type of its units-combat.md table 3.4
+- CS-140: Free upgrades.** In step 15 each military unit it owns with a UNIT-880 target under CS-020 (resources ignored) upgrades at no cost through t
+- CS-150: Restrictions** on units a city-state owns: a move may not end farther from its territory (hex distance to the nearest tile the city-state ow
+- CS-160: A city-state never founds cities, sends traders, missionaries or envoys, proposes, declares war or makes peace on its own; its wars follow C
+### 2.3 Meeting
+- CS-200: A living major **meets** a living city-state the first time a tile of its territory or a tile holding one of its units is in the major's vis
+- CS-210: First meet.** If `firstMet` is null it becomes the meeting major, `first` is true and that major gets `CS_FIRST_MEET_ENVOYS` envoy placed (C
+- CS-220: On meeting, the major's quest slot is filled by CS-620 (CS-610)
+### 2.4 Influence and envoys
+- CS-300: Influence.** In step 15 each living major adds to `influence[civ].points` (tenths) `sum + floor(sum x p / 100)`, with `sum = (CS_INFLUENCE_B
+- CS-310: Then, while `points >= CS_ENVOY_COST x 10`: subtract it and add 1 to `unspent`. If any were earned, one `EnvoysEarned {civ, count, source: '
+- CS-320: Era envoys:** on `CivEraEntered` with era index at least 1, `CS_ERA_ENVOYS` unspent (`EnvoysEarned`, `era`). Nothing happens when the game h
+- CS-330: Placed envoys.** First meet, quest rewards and liberation place `n` envoys directly: `envoys[civ] += n`, then `EnvoysEarned {source}`, `Envo
+- CS-340: `SendEnvoy {cityState, count}`** is valid when `civ` is a major (`ERR_CS_NOT_MAJOR`), `cityState` a living city-state (`ERR_CS_NOT_CITY_STAT
+- CS-350: Envoys cannot be withdrawn, moved, traded or bought; nothing converts gold, faith or other resources into influence or envoys beyond CS-300 
+- CS-360: Removal** (to 0, no refund, then CS-510): a major's envoys at a city-state when it declares war on it (CS-810); every major's when it is con
+### 2.5 Envoy bonuses
+- CS-400: Major M gets the envoy bonuses of city-state S while S is living, M has met S and they are not at war: with `e = envoys[M]`, each tier `i` w
+- CS-410: Tier 1 gives the type's amount (table 3.1) to M's capital; tiers 2 and 3 each give it to every city of M with a completed, unpillaged distri
+- CS-420: The `citystates` effect provider (ARCH-460) supplies each tier as a `yield.flat` effect, scope `thisCity`, source kind `cityState` (`id` the
+### 2.6 Suzerainty
+- CS-500: Computation** for living S: `max` = highest `envoys` among living majors. Below `CS_SUZERAIN_MIN_ENVOYS`: no suzerain. Otherwise the current
+- CS-510: It runs after every change to an `envoys` entry or a major's `alive`, and per living city-state in step 15. A different result sets `suzerai
+- CS-520: The suzerain Z of S also gets: (a) S's unique bonus: the effect provider returns S's table 3.2 effects (source kind `cityState`) for Z's tar
+- CS-530: Resources:** Z gets one copy of each luxury type, and one source per tile of each strategic resource, for which S has a tile that is a sourc
+- CS-540: On `SuzerainChanged`, CS-520's effects follow the new suzerain from the next read; diplomacy.md reconciles wars (CS-820); quests, envoys and
+### 2.7 Quests
+- CS-600: Each pair of a living city-state S and a living major M that has met it has one slot `quests[M]` holding at most one `Quest {kind, target, i
+- CS-610: Issue times:** an empty slot is filled by CS-620 (a) on meeting, (b) on M's `CivEraEntered`, for each living city-state M has met, in ascend
+- CS-620: Choice:** eligible kinds are table 3.4 rows whose condition holds, weighted `CS_QUEST_WEIGHT_PREFERRED` for S's type's preferred kind (table
+- CS-630: Completion:** the row's completion event for M and the target, emitted after the quest was issued, while M and S are at peace: `QuestComplet
+- CS-640: Ending** (`QuestEnded {cause}`, slot empties, `questEmptied[M]` = turn): `war` when M and S become at war; `impossible` by the row's rule or
+### 2.8 Levying the military
+- CS-700: `LevyMilitary {cityState}`** (in turn) is valid when `civ` is the living city-state's suzerain (`ERR_CS_LEVY_NOT_SUZERAIN`), no levy of it i
+- CS-710: Price.** In whole gold, `g = max(CS_LEVY_MIN_GOLD, b)` with `b = floor(sum x CS_LEVY_GOLD_PCT / 100)` and `sum` = the production costs (unit
+- CS-720: Effects**, in order: the price is paid (engine `addGold(state, ctx, civ, -total, 'levy')` with the `levyPrice` total, ARCH-450); each of its
+- CS-730: Levied units follow every rule for the levier's units except: no upkeep (UNIT-100), no resource slot (UNIT-940), `UpgradeUnit` and `DisbandU
+- CS-740: End:** (a) step 15 when `turn >= until` (`expired`), whether or not the city-state is living (CS-950); (b) at once when levier and city-stat
+### 2.9 War, peace and diplomacy
+- CS-800: War state.** Living S with suzerain Z is at war with exactly the majors in `directWars` and every living major M other than Z at war with Z;
+- CS-810: War on a city-state** (`DeclareWar {target: S}`, diplomacy.md) is refused for S's suzerain (`ERR_CS_WAR_SUZERAIN`). On success the declarer 
+- CS-820: When S's suzerain changes, S leaves wars it had only through the old one and joins the new one's (CS-800); `directWars` is unchanged
+- CS-830: Peace.** A `Propose {to: S, terms: {kind: 'peace', give: [], take: []}}` from M that passes DIP-410's validation (which already refuses it w
+- CS-840: Every other proposal to a city-state is refused at validation (`ERR_CS_PROPOSAL_KIND`). City-states have no attitude, deals or treaties othe
+- CS-850: Last combat** between S and M is the S–M pair's `war.lastCombatTurn` (DIP-300; set by DIP-340 on each `CombatResolved` between S, a unit or 
+### 2.10 Conquest, liberation and elimination
+- CS-900: Conquest.** On `CityTransferred` with `from` = S and `how = 'captured'`: `envoysAtConquest` = a copy of `envoys`; then `city` and `suzerain`
+- CS-910: A city founded by a city-state cannot be razed (CITY-830, ruling B2); taken from the city-state it is kept automatically, taken from a third
+- CS-920: Liberation.** On `CityTransferred` to the founding city-state with `how = 'liberated'` (CITY-880): victory-flow.md sets it alive; `city` is 
+### 2.11 Round step and state
+- CS-950: Step 15 (`cityStates`) order: (1) meeting scan, majors then city-states in ascending `CivId` (CS-200); (2) influence and envoys per living m
+- CS-960: State** (`CityStatesSlice`, with table 3.6's additions): per city-state `type`, `city`, `envoys`, `suzerain`, `quests`, `firstMet`, `questEm
+
+## civilizations.md (46 rules)
+### 2.1 Roster and setup
+- CIV-010: Version 1 has exactly the six civilizations of table 3.1 and the six leaders of table 3.2, one per civilization (REG-300). `civs.json` holds
+- CIV-020: A game holds each civilization at most once (victory-flow.md VIC-020, `ERR_VICTORY_SETUP_CIV_DUPLICATE`). Every `'random'` civilization choi
+- CIV-030: A major's `Civ.civType` is its civilization, `Civ.leader` that civilization's leader and `Civ.colour` its palette index (table 3.1). Other o
+- CIV-040: Each civilization has one **ability** (table 3.3) and one **unique item** (table 3.1). Leaders carry personality and agenda data only; no ve
+### 2.2 Implementation of abilities and uniques
+- CIV-100: Static effects.** `CivDef.effects` (table 3.3) other than the dynamic kinds of table 3.12 use kinds owned by other documents. `collectEffect
+- CIV-110: Dynamic effects.** The four kinds marked dynamic in table 3.12 appear only in `CivDef.effects`, and no system applies them directly. Each en
+- CIV-120: Special handlers.** Non-numeric behaviour is a `special` effect whose `handler` names a reaction in `src/rules/abilities/handlers/` (ARCH-47
+- CIV-130: Uniques** follow REG-110 and count as the replaced item for every rule of every document (upgrade lines and obsolescence, district limits an
+- CIV-140: Built-as record and transfers.** Each district record (sites included) stores `builtAs`, the type it was placed as (DIST-280; `dist.city_cen
+### 2.3 Aztecs (Montezuma)
+- CIV-200: Gifts for the Tlatoani, clause 1:** `luxury.reach` +`AZTEC_LUXURY_REACH`, so each available luxury type reaches `LUXURY_CITIES + 1` cities (
+- CIV-210: Clause 2:** let `L` be the number of distinct luxury-class types (REG 3.3) lying on a tile owned by an Aztec city under an unpillaged matchi
+- CIV-220: Eagle Warrior** (table 3.4) replaces `unit.warrior` from turn 1. Starting and difficulty Warriors (victory-flow.md VIC-110, table 3.3) are `
+- CIV-230: Captives.** Handler `eagleWarriorCapture` reacts to `CombatResolved`: when one combatant is a surviving Eagle Warrior (`killed` false) and t
+- CIV-240: The Builder is created by `createUnit` (cause `ability`) on the first tile where an Aztec civilian may stand (UNIT-120): the killed unit's t
+### 2.4 Korea (Seondeok)
+- CIV-300: Three Kingdoms:** each Korean-owned tile with an unpillaged `imp.mine` gets +`KOREA_MINE_SCIENCE` science, and each with an unpillaged `imp.
+- CIV-310: Seowon** (table 3.5) replaces `dist.campus`: Hills only (DIST-210), otherwise Campus placement. Its adjacency is rows S0 and S1 only: `SEOWO
+### 2.5 Greece (Pericles)
+- CIV-400: Surrounded by Glory, clause 1:** every Greek city gets `yield.pct` culture `+GREECE_CULTURE_PCT_PER_SUZERAIN x n`, `n` = living city-states 
+- CIV-410: Clause 2:** handler `freePolicyOnEra` reacts to `CivEraEntered`: when Greece enters the Classical era, whatever caused it, it receives the g
+- CIV-420: Acropolis** (table 3.5) replaces `dist.theater_square`: Hills only, otherwise Theater Square placement, Utopia eligibility (`proj.utopia`) a
+### 2.6 England (Victoria)
+- CIV-500: The Sun Never Sets, clause 1:** two `moves.flat` effects (scope `units`, UNIT-030): +`ENGLAND_NAVAL_MOVES` with condition `self.class {in: [
+- CIV-510: Clause 2:** international routes whose origin city meets `hasDistrict {district: dist.harbor}` (culture-policies.md table 3.6: completed and
+- CIV-520: Royal Navy Dockyard** (table 3.5) replaces `dist.harbor`: Harbor placement, adjacency (B1 to B3), buildings, naval production and spawn tile
+- CIV-530: Dockyard ships.** When a naval unit is trained or bought in a city, `Unit.movesBonus` is set to the sum of that city's active `moves.trained
+- CIV-540: Colonial gold.** The Dockyard yields +`DOCKYARD_OFF_HOME_GOLD` gold to its city while `city.offHomeLandmass` holds (table 3.12): the city st
+- CIV-550: Extra capacity.** The Dockyard gives `tradeRoute.capacity` +`DOCKYARD_EXTRA_CAPACITY` (scope `thisCity`) while the city also has an active `
+### 2.7 Arabia (Saladin)
+- CIV-600: The Last Prophet, clause 1:** Arabia has the flag `greatPerson.reserveLastProphet`, applied by GP-470: when a claim leaves `openSlots = 1` (
+- CIV-610: Clause 2:** let `f` be the following cities (REL-440) of the religion Arabia founded that Arabia does not own (majors', city-states' and Fre
+- CIV-620: Madrasa** (table 3.4b) replaces `bld.university`: +`MADRASA_SCIENCE` science, +`MADRASA_HOUSING` housing and faith equal to its Campus's adj
+### 2.8 Rome (Trajan)
+- CIV-700: All Roads Lead to Rome, clause 1:** handler `romeFreeMonument` reacts to `CityFounded` by Rome (capital included) by emitting `EffectGranted
+- CIV-710: Clause 2:** handler `romeCityLinks` reacts to `CityFounded` by Rome and to `CityTransferred` with `to` = Rome (any `how`): (1) unless Rome a
+- CIV-720: Road.** A breadth-first search in steps runs from the city's City Center over tiles that are passable land (TILE-040), not natural wonders, 
+- CIV-730: Legion** (table 3.4) replaces `unit.swordsman`. Every Legion, however created (upgrades included), starts with `LEGION_CHARGES` charges, una
+### 2.9 Start bias, names, colours
+- CIV-800: `CivDef.startBias` is table 3.7 in map.md table 3.10's schema, applied by MAP-600. Each civilization has at most one tier-1 or tier-2 entry,
+- CIV-810: `CivDef.cityNames` is table 3.10: 16 keys `CITY_<CIV>_<NN>` (NN 01 to 16) whose English values are the names. The first names the capital; C
+- CIV-820: The palette (table 3.8) gives each owner a primary colour (badge fill, border, banner) and a secondary (badge rim and glyph, banner text) wi
+### 2.10 AI personality and agendas
+- CIV-900: Personality:** `LeaderDef.aiPersonality` holds five integer percentages from `PERSONALITY_MIN` to `PERSONALITY_MAX`: `expansion`, `aggressio
+- CIV-910: Temperament:** `warmongerHate` (integer percent from 50 to 150, the multiplier on DIP-250's warmonger term) and `greed` (integer percent fro
+- CIV-915: AI weights:** `religionWeight` is an integer in tenths (5 low, 10 medium, 20 high; ai.md uses `religionWeight / 10` wherever its rules and t
+- CIV-920: Victory focus:** `focusPref {domination, science, culture}` (integer scores) is ai.md AI-110's `FOCUS_PREF`: the turn-1 choice takes the hig
+- CIV-930: Policy order:** four trees, ranked 4 to 1 by culture-policies.md's AI hook (ai.md table 3.2's "Trees in order" cites this column)
+- CIV-940: Agenda:** for an AI major X and a major Y it has met, `agendaStance(state, ctx, X, Y)` in `rules/diplomacy` returns `liked`, `disliked` or `
+- CIV-950: diplomacy.md applies one attitude modifier of X toward Y (`attitude.agenda`, diplomacy.md table 3.11), whose value is this document's consta
+- CIV-960: Agenda tests use only facts the player can see: luxury inventories (deal screen), techs known (victory screen, ruling A16), suzerains and en
+- CIV-970: Personality words** (leader screen, setup card, Civilopedia) are computed from `LeaderDef.aiPersonality`, never from ai.md's jittered `pers.
+- CIV-980: Leader messages.** The line of a ui-ux.md UI-680 leader message is the key `LEADER_MSG_<L>_<E>` of table 3.15. `<L>` is the speaking major's
+- CIV-990: Message text.** Each of table 3.15's 30 lines is English text of at most 25 words (separated by spaces) with no placeholder, so its key take
 
 ## content-registry.md (17 rules)
 ### 2.1 IDs
@@ -126,7 +597,7 @@
 - REG-100: The "Unlocked by" column uses exactly these forms
 - REG-110: A unique item replaces the item in its "Replaces" column for its civilization only. That civilization can never build or train the replaced 
 - REG-120: Every row whose "Unlocked by" names a tech appears in exactly one technology's unlock list in technology.md (TECH data table), and its Era c
-- REG-130: The Era column of an item is the era of its unlocking technology; items available at `start` or created by map generation are Ancient. Rules
+- REG-130: The Era column of an item is the era of its unlocking technology; items available at `start` or created by map generation are Ancient. An it
 ### 2.3 Costs and numbers
 - REG-200: The Cost column holds the initial production cost on the canonical scale (canonical rulings A1 to A4): `round5(0.8 x Civ VI standard cost)` 
 - REG-210: Descriptions in this file are summaries. The full effect of an item is specified only in its owning document
@@ -135,9 +606,670 @@
 ### 2.5 Validation
 - REG-400: A CI test parses `data/rules/*.json` and fails if any record lacks an `id`, if an `id` breaks REG-010, if two records share an `id`, if a re
 - REG-410: A CI test fails if any reference field in `data/rules/*.json` (prerequisites, unlocks, replaces, required district, improvement, resource) n
-- REG-420: A documentation lint fails if a design document cites a content ID (a backticked `category.name` token with a REG-040 prefix) that appears i
+- REG-420: A documentation lint checks every file in `docs/design/`; it is run by `npm run content:check` (architecture.md ARCH-745). A content-ID toke
 
-## technology.md (41 rules)
+## culture-policies.md (56 rules)
+### 2.1 Culture and the culture pool
+- POL-010: Culture is a yield in tenths. Each city's culture `Breakdown` is built by cities.md (CITY-530, CITY-540) from the sources in table 3.1, whic
+- POL-020: A living major civilization's culture per turn `C` is the total of its empire culture `Breakdown` (`CivYieldSnapshot.culture`, CITY-550): th
+- POL-030: Round step 8 `culture` (architecture.md Table 3.11): for each living major in ascending `CivId`, `canBefore = canAdopt(civ)` (POL-350); `cul
+- POL-040: Only living majors have a culture pool, policies and a culture victory. City-states, Free Cities and barbarians compute city culture only fo
+- POL-050: `culture` falls only by adoption (POL-310); `lifetime` never falls. Culture is never lost when cities are lost, cannot be traded in deals an
+- POL-060: A one-shot grant `culture {amount}` (`amount` in tenths at run time; written in whole culture in JSON, ARCH-730) adds `amount` to the target
+### 2.2 Policy trees and unlocking
+- POL-100: There are exactly six trees (table 3.2). Each holds exactly `POLICIES_PER_TREE` policies in five slots: the opener and policies A, B, C and 
+- POL-110: Prerequisites: the opener has none; A and B need the opener; C needs A; D needs B (column "Requires" of table 3.3)
+- POL-120: A tree is **unlocked** for a civilization while its civ era (ERA-020) has an `eraIndex` at least the tree's era in table 3.2: Tradition, Lib
+- POL-130: Trees are not exclusive. A civilization may adopt policies in any number of trees in any order that POL-110 and POL-120 allow, and may hold 
+- POL-140: Adopted policies are permanent: they are never removed, swapped or lost, including when cities are lost or the capital moves. Effects with s
+- POL-150: A tree is **completed** the moment all five of its policies are adopted. Then, in order: its ID is appended to `treesCompleted`; its finishe
+### 2.3 Policy cost
+- POL-200: The cost of a civilization's next policy, in tenths, is
+- POL-210: The cost is not locked: it is recomputed whenever it is read, so founding, capturing or losing a city changes it at once
+- POL-220: No difficulty, map-size, speed or `cost.pct` modifier applies to the policy cost. Difficulty changes AI culture yield only (victory-flow.md,
+- POL-230: The selector `policyCost(civ)` returns a `Breakdown` (ARCH-250) whose parts sum exactly to `cost`: `BD_POL_BASE` = `POLICY_BASE_COST x 10`; 
+### 2.4 Adoption
+- POL-300: `AdoptPolicy {policy}` (owner `culture`; not out of turn) is valid when, checked in this order: (1) the acting civilization is a living majo
+- POL-310: Applying it: if `freePolicies > 0`, then `freePolicies -= 1` and `free = true`; otherwise `culture -= policyCost` (the cost before adoption)
+- POL-320: One adoption therefore emits, in order: `PolicyAdopted`; one `EffectGranted` per grant of the policy; if the tree completes, `PolicyTreeComp
+- POL-330: A civilization may adopt any number of policies in one turn; each `AdoptPolicy` is validated against the state left by the previous one, so 
+- POL-340: Banking is always allowed: there is no end-turn blocker for policies, and the pool carries over with no cap and no decay
+- POL-350: `canAdopt(civ)` is true when at least one policy passes POL-300 conditions (2) to (5) and (`freePolicies > 0` or `culture >= policyCost`). `
+### 2.5 Free policies
+- POL-400: A free policy is granted by a one-shot `grant` effect with parameter `freePolicy: x` (the `grant` parameter of districts-buildings-wonders.m
+- POL-410: A free policy is spent only by `AdoptPolicy` (POL-310), on any policy that passes POL-300 (2) to (5). It is never spent automatically for a 
+- POL-420: A policy adopted with a free policy counts like any other: it raises `k` (POL-200), counts toward `UTOPIA_POLICIES` (POL-710), toward `CULTU
+- POL-430: Unspent free policies never expire. They stay when no policy is adoptable (for example every unlocked tree is complete) and through city los
+### 2.6 Policy effects
+- POL-500: Each policy's and finisher's effects are content effects (ARCH-460). Static effects are active from adoption (or tree completion) for the re
+- POL-510: The effect, grant and condition kinds used, their parameters and the system that applies each are table 3.6; every effect in tables 3.2 and 
+- POL-520: One-shot grants (`grant`) apply exactly once, at adoption (or completion), to the state at that moment, as `EffectGranted` events resolved b
+- POL-530: `yield.fromYield` (Mandate of Heaven) adds to the civilization's empire culture `Breakdown` the part `pctOf(F, pct)`, where `F` is the total
+- POL-540: `honorKillCulture` (Honor opener; `special` handler in the abilities system, ARCH-470): on each `CombatResolved` whose `kind` is `melee`, `r
+- POL-550: `honorKillGold` (Honor finisher; abilities system): on the same trigger and with the same `unitType` as POL-540, if the killed unit is not o
+- POL-560: `honorCampAlert` (Honor opener; `special` handler in the abilities system, ARCH-470): on each `CampCreated {tile}` (world.md WORLD-130), eve
+- POL-570: `legalismMonuments` (Legalism; `special {handler: legalismMonuments, building: bld.monument}`, abilities system, ARCH-470) grants at most `L
+- POL-580: A unit grant is emitted as `EffectGranted` grant `unit {type}` (great-people.md table 3.6's schema; `promotionLevels: 0`) with target the ca
+- POL-590: A grant `greatPerson {class}` is resolved by great-people.md GP-500 at once (`GreatPersonRecruited`, method `free`), including its fallbacks
+### 2.7 Great Works
+- POL-600: A Great Work is a runtime entity (`GreatWork`, architecture.md 3.6), not content. It is created only by a Great Artist's activation (`unit.g
+- POL-610: Great-work slots come only from completed buildings with `greatWorkSlots > 0` (districts-buildings-wonders.md table 3.4: `bld.amphitheater` 
+- POL-620: Where a Great Artist may activate, and the refusal, are great-people.md's: site `greatWorkSlot` (a tile owned by one of the owner's cities w
+- POL-630: On the `EffectGranted` of grant `greatWork` (GP-900; its target is the city owning the unit's tile, GP-710; its source is the person), the c
+- POL-640: Each Great Work adds `GreatPersonDef.greatWorkCulture` of its `person` (great-people.md table 3.4, the only source of these numbers; tenths 
+- POL-650: Great Works never move. No command moves, swaps, sells, trades or deletes them; there is no theming bonus
+- POL-660: When a city changes owner (`CityTransferred`), each Great Work in it takes the new owner; city, tile and building stay. A Great Work keeps a
+- POL-670: When a city is removed (`CityRemoved`, after a raze), its Great Works are deleted
+### 2.8 Culture victory and the Utopia Project
+- POL-700: A civilization wins a **culture victory** when its `proj.utopia` completes. On `ProjectCompleted {city, project: proj.utopia, civ}`, victory
+- POL-710: `proj.utopia` is buildable (CITY-590) in city `c` of civilization `X` only when all hold, each with its refusal reason for the production li
+- POL-720: `proj.utopia` costs `UTOPIA_COST` production (its `baseCost`), item class `project` (cities.md table 3.16). It cannot be bought (CITY-690) a
+- POL-730: Conditions (2) and (3) of POL-710 never become false once true (policies and techs are never lost)
+- POL-740: Culture victory warnings (canonical ruling A16; victory-flow.md issues them as `VictoryWarning {civ, kind: 'culture', detail}` to every majo
+- POL-750: Policies remain adoptable after the 20th, up to all 30; Utopia consumes no policies
+- POL-760: If two cities complete `proj.utopia`, or one completes Utopia and another the third space component, in the same production step, the first 
+### 2.9 State, events and selectors
+- POL-800: The `culture` slice is architecture.md 3.6's `CultureSlice`: per living major `CivCulture {culture, lifetime, policies, freePolicies, treesC
+- POL-810: Events and `seenBy`: `PolicyAffordable` (the civilization); `PolicyAdopted` (the civilization); `PolicyTreeCompleted` and `GreatWorkCreated`
+- POL-820: Selectors (`rules/culture/selectors.ts`), used by the UI and the AI alike
+- POL-830: Invariants (ARCH-310): `policies` has no duplicates, prerequisites before dependants, and only unlocked trees; `treesCompleted` holds exactl
+### 3.6 Effect, grant and condition kinds used by this document
+- ARCH-470: allows one schema per kind; a kind marked "defined here" is added by this document's rules work package, every other kind is used with the o
+
+## diplomacy.md (94 rules)
+### 2.1 Parties, contact and status
+- DIP-010: Parties.** Diplomacy runs between living majors. City-states have a `Pair` with every major (`met`, war or peace, peace treaty) and nothing 
+- DIP-020: State.** `state.diplomacy` (ARCH 3.6, changes in table 3.13): one `Pair` per unordered pair of majors and per major–city-state pair, none be
+- DIP-025: Cooldowns.** `View(from→to).cooldowns` holds only the keys below, each set to the first turn on which the action is valid again; a command i
+- DIP-030: First contact.** After the visibility refresh at the end of every command and round step (MAP-970), every pair of living majors A < B with `
+- DIP-040: Before contact** no action of this document is valid between the two (`ERR_DIP_NOT_MET`); they do not count each other for catch-up (TECH-21
+- DIP-050: Status.** A pair is at `war` or `peace`. A pair of majors may also hold the symmetric treaties **friendship**, **defensive pact** and **alli
+- DIP-060: Predicates** (selectors): `atWar`; `allied` (`alliance` not null); `friends` (friendship or allied); `pact` (defensive pact or allied); `has
+- DIP-070: Relationship label** of B shown to A, first match: "At war"; "Allied (level n)"; "Declared friends"; "Denounced" (with direction); B's attit
+- DIP-080: Three majors.** While fewer than 3 majors live, defensive pacts and joint wars are refused (`ERR_DIP_FEW_MAJORS`) and hidden
+### 2.2 Attitude
+- DIP-100: Attitude** of A toward B is `clamp(sum of shown(m), -100, 100)` over A's modifiers toward B, `shown(m) = trunc(value / 10)` (tenths truncate
+- DIP-110: Kinds** (table 3.2). A **live** modifier is computed from the current state and never stored. An **event** modifier is stored in `View(from→
+- DIP-120: Stack rules** for applying amount x: `add`: the entry's value becomes value + x with its magnitude limited to the cap (a new entry if none);
+- DIP-130: Decay** (step 20): every entry with `turn >= since + holdTurns` (`holdTurns` from its `AttitudeModifierDef`) moves toward 0 by `decayPerTurn
+- DIP-140: Personality.** `attitude.betrayed_us` is scaled by the viewer leader's `LeaderDef.aiPersonality.loyalty` and the warmonger term by its `Lead
+- DIP-150: History.** Step 20 appends each view's attitude to `attitudeHistory`, keeping `ATTITUDE_HISTORY_TURNS` values
+### 2.3 Grievances
+- DIP-170: Grievances** `G(V→A)` (`View(V→A).grievances`, tenths, never negative) are what V holds against A, kept for every ordered pair of majors, th
+- DIP-180: War.** When A declares war on major V, `G(V→A)` rises by the casus belli amount (table 3.4), multiplied by `REPEAT_WAR_PCT / 100` (floor) wh
+- DIP-190: Capture.** On `CityTransferred` (`how = 'captured'`) from major V to major A: `g = G_CAPTURE_BASE + round(G_CAPTURE_POP_SHARE x p / (p + R))
+- DIP-200: Raze.** On `CityRazed` of a city with a `View(V→A).captured` record: `G(V→A) += (G_RAZE_MULT - 1) x record`; the record is deleted
+- DIP-210: Return.** When a city with a `View(V→A).captured` record leaves A by any transfer, the record is deleted and, if the new owner is V, `G(V→A)
+- DIP-220: Shares.** When `G(V→A)` rises by x through DIP-180, DIP-190 or DIP-200, every living major Y other than A allied with V adds `floor(x x G_SH
+- DIP-230: Decay** (step 20): for each ordered pair (V, A) of living majors not at war and where A does not own V's original capital, `G(V→A) -= GRIEVA
+- DIP-240: Victim's line.** V holds the live `attitude.grievances = -min(GRIEVANCE_ATTITUDE_CAP, ceil(G(V→A) / GRIEVANCE_ATTITUDE_DIVISOR))` toward A
+- DIP-245: Parts.** `View(V→A).grievanceParts` splits `G(V→A)` into five signed running sums, each changed by the amount actually applied to G: `war` (
+### 2.4 Warmonger
+- DIP-250: Warmonger term.** For viewer C and actor A, with `netG(V→A) = max(0, G(V→A) - G(A→V))` in whole points: `w = sum of ceil(netG(V→A) / WARMONG
+- DIP-260: Last city.** On `CivEliminated {by: A}` with A a major, every other living major C adds `G_LAST_CITY` to `G(C→A)`; nothing when `by` is null
+### 2.5 Declaring war
+- DIP-280: `DeclareWar {target}` by A is valid when the target is a met (`ERR_DIP_NOT_MET`) living major or city-state (`ERR_DIP_NOT_MAJOR`); they are 
+- DIP-290: Casus belli** on major B, first match (table 3.4): **`casus.justified`** for an automatic join, or when B owns a city founded by A or by A's
+- DIP-300: Effects**, in order: (1) casus; (2) `status = 'war'`, `peaceTreatyUntil = null`, `war = {since: turn, aggressor: A, casusBelli, points: {A: 
+- DIP-310: Betrayal.** If `Pair.treatyEndedTurn` is set, `Pair.treatyEndedBy = A` (A gave the notice that ended the treaty, DIP-580) and `turn - treaty
+- DIP-320: Automatic joins.** After A's declaration on major B (not itself a join), each living major Z other than A and B, in ascending `CivId`, decla
+- DIP-330: War weariness** is cities.md's (CITY-490 to CITY-510: combat adds points, 50 points cost an amenity, `PeaceMade` removes 250). It is read he
+- DIP-340: War record** (reactions): each `CombatResolved` between the sides sets `lastCombatTurn = turn` (read by CS-850); each `UnitRemoved` with cau
+### 2.6 War score
+- DIP-370: Points** per side since the war began (table 3.7): an enemy unit destroyed or plundered by this side (`UnitRemoved` cause `killed` or `plund
+- DIP-380: War score** of A against B: `num = 100 x (P_A - P_B)`, `den = max(P_A + P_B, WS_FLOOR_PER_ERA x (worldEraIndex + 1))`, `WS(A) = sign(num) x 
+- DIP-390: Tier** of the side with `s = WS >= 0` and c = its `war.cities`, highest that holds: **Capitulation** `s >= 80` and `c >= 2`; **Cession** `s 
+### 2.7 Peace
+- DIP-410: A `peace` proposal is valid when the pair is at war (`ERR_DIP_NOT_AT_WAR`), `turn - war.since >= MIN_WAR_TURNS` (`ERR_DIP_MIN_WAR`), no join
+- DIP-420: Peace-term limits** (each side): lump gold at most `floor(gold x PEACE_LUMP_MAX_PCT / 100)` and gold per turn at most `floor(netIncome x PEA
+- DIP-430: Making peace**, in order: lump gold moves; per-turn items start a deal of origin `peace` (DIP-630) that records only those items (lump gold 
+- DIP-440: Peace valuation** for an AI E against O: lump at face, gold per turn `a x DEAL_TURNS`, resources at E's table 3.6 values, open borders `inco
+- DIP-450: AI peace acceptance**, in order, with `s = WS(E)`
+- DIP-460: Suggestions** `peaceSuggest(E, O, mode)`: `want` adds O's items until step 3 holds: eligible cities by descending population (ties: lowest `
+### 2.8 Denunciation
+- DIP-480: `Denounce {target}` is valid between met living majors at peace (`ERR_DIP_AT_WAR`), holding no treaty, including one under notice (`ERR_DIP_
+- DIP-490: Effects:** `View(A→B).denounced = turn` (active while `turn < denounced + DENOUNCE_TURNS`); `G(B→A) += G_DENOUNCE`; B applies `attitude.deno
+- DIP-500: While `denouncedEither(A, B)`, the only `Propose` kinds valid between A and B are a gift (a `deal` with empty `take`) and `peace` (`ERR_DIP_
+### 2.9 Friendship, defensive pact, alliance
+- DIP-510: Proposals** `friendship`, `defensivePact`, `alliance` are never priced; an AI answers by DIP-960. Preconditions: met living majors at peace,
+- DIP-520: Friendship** (declaration of friendship): `friendship = {since: turn, until: null, noticeBy: null}`, `TreatySigned {kind: 'friendship'}`. Fr
+- DIP-530: Defensive pact:** both know `abl.defensive_pact` (`tech.chivalry`) (`ERR_DIP_TECH`), 3+ living majors, neither at war with any major (`ERR_D
+- DIP-540: Alliance:** both know `abl.alliance` (`tech.education`) (`ERR_DIP_TECH`), and a friendship without notice with `since <= turn - ALLIANCE_FRI
+- DIP-550: Alliance points** (step 20, alliances with `turn > since`): `+ALLIANCE_POINTS_BASE`; `+TRADE_ALLIANCE_POINTS` while `routesBetween > 0` (TRA
+- DIP-555: Alliance progress** (selector `allianceLevel(state, a, b): {level: 1 | 2 | 3; points: T10; next: T10 | null; perTurn: Breakdown; turnsToNext
+- DIP-560: Level effects** (cumulative, table 3.9). 1: passage (UNIT-190); defensive pact; international routes between them +`ALLIANCE_ROUTE_GOLD` gol
+- DIP-570: Alliance eureka** (step 20): for a level 2+ alliance with `lastEurekaTurn` null or `turn - lastEurekaTurn >= ALLIANCE_EUREKA_INTERVAL`, each
+- DIP-580: Ending.** `CancelTreaty {target, kind}` by A gives notice on a treaty record of that kind it holds with the target (`ERR_DIP_NO_TREATY`) tha
+### 2.10 Joint war
+- DIP-600: `Propose {to: Z, terms: {kind: 'jointWar', target: T, give}}` from A is valid when A and Z know `abl.joint_war` (`tech.currency`) (`ERR_DIP_
+- DIP-610: On acceptance** A, then Z, declare war on T by DIP-300 with `casus.formal`, `jointPartners` naming each other, `separatePeaceAfter = turn + 
+- DIP-620: Lock.** Before `separatePeaceAfter` neither partner may make peace with T unless the other is at peace with T or eliminated
+### 2.11 Deals
+- DIP-630: Items** (`DealItem`, table 3.6): lump `gold`, `goldPerTurn`, `resource` (one luxury copy or one strategic source), `openBorders` (giver gran
+- DIP-640: Validity:** lump gold within the giver's treasury at proposal and acceptance; one item per kind per side except distinct resources and citie
+- DIP-650: Lump against per-turn.** In a non-gift, non-peace deal, lump gold on one side and any per-turn item on the other require friends (`ERR_DIP_L
+- DIP-660: No gold for gold.** A deal whose two sides are both non-empty and hold only gold items is refused (`ERR_DIP_GOLD_FOR_GOLD`)
+- DIP-670: Cap.** A trade or gift deal in which a civ gives gold per turn is valid only if that civ's outgoing gold per turn over all its running deals
+- DIP-680: Delivery** (step 3, deals in ascending `DealId`): gold per turn moves `min(amount, payer's treasury)`; a short payment adds 1 to the deal's 
+- DIP-690: Early end.** When a deal ends early by `war`, `denounced`, `broken` or `resourceLost`, the breaker (for `resourceLost`, the giver) pays back
+- DIP-700: Expiry** (step 20): a deal with `end <= turn + 1` ends, cause `expired`; passage it granted is enforced by DIP-900 (13). Deals of lump items
+- DIP-710: Proposals to the human** become pending `Proposal`s answered by `RespondProposal` (ARCH-410); terms are revalidated on acceptance (refused w
+### 2.12 AI valuation and acceptance
+- DIP-720: Income.** `netIncome(X)` = X's `goldBalance` net (income minus expenses, CITY-750, CITY-760), deal flows excluded, floor 0, in whole gold; D
+- DIP-730: Item values** for evaluator E: table 3.6, each item alone, in tenths (floor), I = `incomeScale(E)`, D = `DEAL_TURNS`. `receive` and `give` a
+- DIP-740: Acceptance of a deal** by AI E from P: gifts always. Otherwise reject if E is Hostile toward P (`DIP_REJECT_HOSTILE`), gives an item table 3
+- DIP-750: Untrustworthy.** While `View(E→P).untrustworthyUntil > turn`, E values P's per-turn items at 0, gives P no lump gold and refuses friendship,
+- DIP-760: Joint-war price.** Asked to join against T, Z with `m = state.ai[Z].motivation[T]` rejects if `m < JOINT_WAR_MOTIVATION_MIN`, else requires 
+- DIP-770: Suggestions** `dealSuggest(E, P, terms, mode)`, deterministic, never removing offered items: `want` adds P's items in order until E accepts:
+- DIP-780: The human's valuation** is DIP-730 from the human's side with markup 100 and greed 0
+### 2.13 Promises and demands
+- DIP-810: Promise requests** (`promise` terms): either major may ask the other to promise table 3.10's behaviour for `PROMISE_TURNS`. Valid only while
+- DIP-820: Answer.** Accept: `PromiseRecord {kind, made: turn, until: turn + PROMISE_TURNS, state: 'active'}` in `View(asker→recipient).promises`, `Pro
+- DIP-830: Breaking** (table 3.10's event while active): `state = 'broken'`, `until = turn + PROMISE_FORMAL_WINDOW` (the formal casus of DIP-290), `G(a
+- DIP-835: Promise-break preview** (selector `promiseBreaks(state, cmd): {asker: CivId; promise: PromiseKindId}[]`). It returns one entry per major X a
+- DIP-840: Keeping** (step 20): an active record with `until <= turn + 1` is deleted and the asker applies `attitude.kept_promise`; a broken record is 
+- DIP-850: Demands** (`demand` terms) from A to major B: met, at peace, not friends, not `denouncedEither` (DIP-500); `take` is one lump gold item of a
+- DIP-860: An AI yields** to a demand iff the demander's `power` is at least `DEMAND_YIELD_RATIO_PCT`% of its own
+### 2.14 Elimination and city-states
+- DIP-870: Elimination** of major E: its deals end (`eliminated`, no refunds or penalties), its treaties end (`TreatyEnded`, `eliminated`), its wars cl
+- DIP-880: City-state reconciliation.** When a war or peace involving a major begins or ends, on `SuzerainChanged`, on a direct war on or peace with a 
+- DIP-890: City-state grievances.** A's direct war on city-state S adds `G_CS_WAR_ENVOY` to `G(C→A)` for every other living major C with an envoy at S,
+### 2.15 Round step 20 and reactions
+- DIP-900: Step 20 (`diplomacy`)**, pairs and views in the numeric order of DIP-020; every step covers living majors only, except step (4), which also 
+- DIP-910: Troops on border.** For each ordered pair (A, B) at peace where A grants B no passage, count B's military units (not civilian, religious or 
+- DIP-920: Massing warning.** For each AI-controlled major M whose `plannedWar` names a living major T at peace with it: if `View(M→T).massingWarned` i
+- DIP-930: Reactions:** `CombatResolved`, `UnitRemoved`, `UnitCaptured`, `Pillaged` (DIP-340, DIP-370); `CityTransferred` (DIP-190, DIP-210, DIP-340, D
+### 2.16 Gates for AI-controlled civilizations
+- DIP-940: War gates.** An AI-controlled major's `DeclareWar` on major T (not an automatic join) is refused, checked in this order: T is the human and 
+- DIP-950: Massing lead.** Then refused unless `View(M→T).massingWarned` is set and `turn >= massingWarned + TROOPS_MASSING_LEAD` (`ERR_DIP_NO_WARNING`
+- DIP-960: AI acceptance** (inside the command, ARCH-410)
+- DIP-965: Planner selectors** (pure reads that change no state; ai.md AI-040 decides which of them the AI may call)
+- DIP-970: AI denunciation** is valid only at attitude `<= DENOUNCE_HOSTILE`, or at attitude `<= UNFRIENDLY_MAX` when `max(attitudeHistory) - attitude 
+- DIP-980: AI treaty upkeep:** ai.md gives notice with `CancelTreaty {target, kind}` on a friendship below `DOF_KEEP`, a pact below `PACT_KEEP`, an all
+- DIP-990: Victory denial** is an ai.md motivation term; on Chieftain and Prince one AI at a time acts on it (ruling B11). This document supplies `atti
+
+## districts-buildings-wonders.md (80 rules)
+### 2.1 District types and unlocks
+- DIST-010: The game has exactly the district types of table 3.1: 8 specialty districts (`dist.campus`, `dist.holy_site`, `dist.encampment`, `dist.theat
+- DIST-020: A district type is available to a major civilization once it knows the unlocking tech of table 3.1 (TECH-500). A unique district replaces it
+- DIST-030: A district is either a **site** (`complete: false`: placed, under construction) or **complete**. A complete district is **active** when it i
+### 2.2 Cost
+- DIST-100: The base cost of a district type T placed by a civilization in era `e` (eraIndex of the civilization's own era, eras-ages.md, at the moment 
+- DIST-110: A specialty type T is **discounted** for a civilization when `B >= A` and `C(T) x A < B`, where A = the number of specialty district types a
+- DIST-120: A discounted cost is `c2 = round5T10(pctOf(c1, 100 - DIST_DISCOUNT_PCT))`; otherwise `c2 = c1`. A unique district costs `c3 = round5T10(pctO
+- DIST-130: The cost is computed and **locked** when the site is created (DIST-280) and stored in `District.cost`. Later changes of era, discount state,
+- DIST-140: Districts cannot be bought with gold or faith and cannot be completed by any grant (canonical ruling A5). Their production comes only from t
+### 2.3 Limits
+- DIST-160: A city holds at most one district of each specialty type and at most one Aqueduct, counting sites. A unique district occupies its replaced t
+- DIST-170: A city's **district capacity** is `DIST_CAP_FIRST + floor((population - 1) / DIST_CAP_POP_STEP) + k`, where k is the sum of `district.capaci
+- DIST-180: Losing population never removes a district or site. A city above its capacity keeps everything and cannot add a specialty site until capacit
+### 2.4 Placement
+- DIST-200: A district site may be created on tile X for city Y only if all of these hold (the shared **tile test**, also used by wonders, DIST-760)
+- DIST-210: Terrain by type: every district except the Harbor (and the Royal Navy Dockyard) needs a land tile whose relief is not `ter.mountain`. The Ha
+- DIST-220: The Encampment may not be adjacent to its own City Center
+- DIST-230: The Aqueduct must be adjacent to its own City Center and must have a fresh-water source: X has a river on at least one edge, or a neighbour 
+- DIST-240: A district type must be available (DIST-020), the type limit (DIST-160) and capacity (DIST-170) must allow it, and the city must belong to t
+- DIST-245: Check order.** A `SetQueue` item, `districtPlacements` and `wonderPlacements` (DIST-930) test the conditions in this order and report the fi
+- DIST-250: A hidden strategic resource (REG edge case) does not block placement. Once revealed, it stays on the tile but gives no yield, no supply and 
+### 2.5 The district tile and construction
+- DIST-270: When a site is created, at once, in this order: (1) the districts system calls tiles-improvements.md's `clearTileForSite(state, ctx, tile, f
+- DIST-280: Sites are created only through `SetQueue` (architecture.md 3.9): for each `{kind: 'district', id, tile}` item, in queue order: an item namin
+- DIST-290: A site is permanent: removing its item from the queue keeps the site, its locked cost and its progress, and it keeps counting for DIST-160, 
+- DIST-300: In the production step (round step 6), production assigned to a district item goes to `District.progress` of its site. When `progress >= cos
+- DIST-310: A queue item is **blocked** while any of these holds: (1) it is a district, wonder or repair item whose tile (the site, or the district bein
+### 2.6 Adjacency
+- DIST-330: Each specialty district has an **adjacency value** computed from its six neighbours with the rows of table 3.2 for its type. Each neighbour 
+- DIST-340: Source ownership: rows naming a district, a City Center or a world wonder count only districts, sites and wonders owned by the same civiliza
+- DIST-350: The adjacency value, in tenths, is the sum of the matched row values plus every `adjacency.flat` effect for that district type (for example 
+- DIST-360: The adjacency value is a pure function of the map, the district and sites set and the owner's effects. It is recomputed whenever read and ma
+- DIST-370: The Shipyard (table 3.4), the Madrasa (civilizations.md), the Free Inquiry golden bonus and high-adjacency historic moments (eras-ages.md) r
+### 2.7 District effects
+- DIST-400: Every active specialty district gives its city `GPP_PER_DISTRICT` great-person points per turn of its class (table 3.1); every active buildi
+- DIST-410: Specialist slots: each active building in a Campus, Holy Site, Theater Square, Encampment, Commercial Hub, Harbor or Industrial Zone (or the
+- DIST-420: District maintenance (table 3.1) and building maintenance (table 3.4) are charged in gold every round in step 4 `gold` (cities.md) for every
+- DIST-430: The Aqueduct, while active, sets its city's water housing to `max(water + AQUEDUCT_HOUSING_BONUS, AQUEDUCT_HOUSING_MIN)`, where `water` is t
+- DIST-440: Flags read by other documents: the Encampment tile (for land military units) and the Harbor tile (for ships) are spawn tiles as units-combat
+### 2.8 Buildings
+- DIST-470: A building belongs to the district named in table 3.4 and is stored in that district's `buildings` list (City Center buildings in the City C
+- DIST-480: A building can be queued in a city when: its unlock (tech, belief or unique, REG-100) is available to the owner; the city has its district c
+- DIST-490: Building production is stored in `city.progress['building:<id>']` (cities.md) and is kept when the item leaves the queue. On completion (pro
+- DIST-495: Building grants.** The `grant` kind `building` uses the parameters of great-people.md table 3.6: `buildings` (an ordered list; each entry is
+- DIST-497: `appendBuilding(state, ctx, city, building)`** (export of `rules/districts`, DIST-970, DIST-980 (7)) appends DIST-490's record `{id: buildin
+- DIST-500: Buildings can be bought with gold at the purchase price of cities.md (canonical ruling A5: 4 gold per remaining production point) when they 
+- DIST-510: A building's effects (table 3.4) are its content `effects` (ARCH-460): yields, housing, amenities, great-person points, specialist yields, e
+- DIST-520: Experience bonuses (Barracks, Armory, Lighthouse) apply to units trained or bought in the city while the building is active; the unit keeps 
+- DIST-530: Worship buildings (`bld.meeting_house`, `bld.wat`, `bld.dar_e_mehr`, `bld.stupa`) are Holy Site buildings that need a Temple; a Holy Site ho
+### 2.9 Area of effect
+- DIST-550: An area-of-effect (AoE) building (`bld.factory`, `bld.power_plant`, `bld.zoo`, `bld.stadium`) applies its AoE effect to every City Center of
+- DIST-560: No stacking: a city receives the AoE effect of a given building type at most once, however many active copies reach it. Different AoE buildi
+### 2.10 District projects
+- DIST-580: The 5 district projects of table 3.6 can be queued in a city that has the named district complete and active. They cannot be bought (canonic
+- DIST-590: A district project's cost is `round5T10(mulDivFloor(DISTRICT_PROJECT_BASE x 10, 100 + DIST_ERA_STEP_PCT x e, 100))` with `e` the owner's cur
+- DIST-600: While a district project is `queue[0]` and not blocked (DIST-310, evaluated at that moment) in round step 2 (`yields`), the city gains, as a
+- DIST-610: When a district project completes, the city's owner gains `pctOf(cost, DISTRICT_PROJECT_GPP_PCT)` great-person points of the project's class
+### 2.11 Pillage and repair
+- DIST-630: `Pillage {unit, tile}` (owner: districts, architecture.md 3.9) on a district tile is valid when the unit may pillage under units-combat.md (
+- DIST-640: Target order: the unpillaged building latest in the district's `buildings` list; when no unpillaged building remains, the district itself. O
+- DIST-650: Loot (table 3.8) goes to the pillaging civilization only if it is a major civilization; this major-only rule applies to all pillage loot, im
+- DIST-660: An Encampment is never pillaged. When units-combat.md emits `DistrictCaptured` for an Encampment, the districts system sets the Encampment a
+- DIST-670: A pillaged district or building is restored by a repair item `{kind: 'repair', tile, building}` (`building: null` for the district) in its c
+- DIST-680: A pillaged or inactive district or building gives none of its effects (yields, adjacency yield, great-person points, specialist slots, housi
+### 2.12 Capture and raze
+- DIST-710: When a city changes owner (`CityTransferred`), its districts, sites (with locked cost and progress), buildings and pillage flags pass to the
+- DIST-720: When a city changes owner, every wonder site of that city is deleted with its progress (no refund); built wonders pass to the new owner (DIS
+- DIST-730: When a city is razed (`CityRemoved`), its districts, sites and wonder sites are removed; their tiles keep their road, if any, and their terr
+### 2.13 World wonders: placement, sites and the race
+- DIST-750: The game has exactly the 18 wonders of table 3.5. Each can be built once in the world. A wonder is available to a major civilization that kn
+- DIST-760: A wonder site for wonder W may be created on tile X for city Y when X passes the tile test DIST-200 and W's placement column of table 3.5 (t
+- DIST-770: Sites are created through `SetQueue` like district sites (DIST-280; cities.md calls `placeWonderSite`, DIST-990 (1)), emitting `WonderPlaced
+- DIST-775: Removing a wonder item from a queue keeps its site and its progress; only DIST-720 (capture), DIST-770 (moving the site), DIST-800 (losing t
+- DIST-780: Production assigned to a wonder item goes to `WonderSite.progress`. Production granted directly to a wonder (great-people.md GP-760) adds to
+- DIST-790: In the production step, completions follow architecture.md Table 3.11 order (civilization ID, then city ID); the first city to complete a wo
+- DIST-800: When a wonder completes (`completeWonder`, DIST-990 (3)), every other site of it (any civilization) is deleted at once, in civilization-ID t
+- DIST-810: After all completions of the production step, for every major civilization C with a site for wonder W and every civilization R that C has me
+- DIST-820: The difficulty `production.pct` of VIC-160 applies to production toward a wonder only when it is negative (Chieftain -20); positive difficul
+- DIST-830: A wonder's cost is the fixed value of table 3.5 (canonical ruling A3). `production.pct` effects toward wonders (for example Tradition's Aris
+### 2.14 Wonder effects
+- DIST-850: A built wonder's ongoing effects (table 3.5, "Ongoing") apply for the current owner of its city: "this city" means the wonder's city, "all c
+- DIST-860: One-time effects (table 3.5, "On completion") happen once, at completion, for the completing civilization, as `EffectGranted` events (emitte
+- DIST-870: A wonder tile yields nothing and cannot be worked; a land wonder tile already has the road laid when its site was created (DIST-270), and a 
+- DIST-880: Stonehenge's one-time effect: if great-people.md can still give this civilization a Great Prophet, the civilization gains Great Prophet poin
+### 2.15 Chopping cap
+- DIST-900: The yield of one chop or harvest (tiles-improvements.md decides which actions, which yield type and which city receives it) is the chop base
+- DIST-910: No percentage modifier ever applies to chop or harvest production (wonder, district, unit or golden-age bonuses included). Chop production e
+### 2.16 District-planning data and pins
+- DIST-930: The districts system exports these selectors (`rules/districts/selectors.ts`), used by the UI and the AI alike (ARCH-250): `districtCost(cit
+- DIST-940: Pins: `DistrictsSlice.pins: Record<CivId, Record<TileIndex, DistrictTypeId | WonderId>>`, set by the command `SetPin {tile, kind: DistrictTy
+- DIST-950: Each district type carries the planning data of table 3.9 in `districts.json`. ai.md's planner (`planCity`, canonical rulings section C) com
+- DIST-960: "Suggest layout" runs ai.md's `planCity` for a human city with table 3.9's "no focus" weights on a copy of the state, through the host (work
+### 2.17 Exports (ARCH-100, ARCH-450 (a))
+- DIST-970: Write ownership.** The `districts` system (order 90) writes only `state.districts` and the `wonders` system (order 100) only `state.wonders`
+- DIST-980: Exports of `rules/districts`.** Each writes only `state.districts`, emits only the events named and returns nothing unless stated
+- DIST-990: Exports of `rules/wonders`.** Each writes only `state.wonders` (and, through DIST-270, calls tiles' exports), emits only the events named an
+
+## eras-ages.md (49 rules)
+### 2.1 Civilization era and world era
+- ERA-010: There are exactly six eras (table 3.1), `eraIndex` 0 (Ancient) to 5 (Modern)
+- ERA-020: A living major's **civ era** is the era with the highest `eraIndex` among the techs it knows (TECH-800), Ancient if none. It never decreases
+- ERA-030: The **world era** (`eras.world`) is one game-wide era: Ancient on turn 1, changed only by ERA-130, one era at a time, never decreasing. Mode
+- ERA-040: In every design document, "era" and `eraIndex` without the word "world" mean the civ era (unlocks, district cost, road tiers, missionary pri
+- ERA-050: Only living majors (`kind = 'major'`, `alive`) have an era, era score, age and dedications and earn moments
+- ERA-060: Definitions: a **specialty district** is any district type of content-registry.md 3.7 except `dist.city_center` and `dist.aqueduct`; a **mil
+- ERA-070: This system uses no randomness
+### 2.2 World-era transitions and timing
+- ERA-100: The `eras` round step (step 21, architecture.md Table 3.11), in the round that closes turn `t`, does exactly one of: (a) the transition (ERA
+- ERA-110: Countdown check. `L` = living majors; `Q` = living majors whose civ era index exceeds the world era index; `S = t + 1 + ERA_COUNTDOWN_TURNS`
+- ERA-120: A running countdown is never cancelled, shortened or extended (eliminations, further civilizations entering eras)
+- ERA-130: Transition, in step 21 of the round closing turn `startsTurn - 1`
+- ERA-140: A world era thus lasts from `minTurns` to `maxTurns` turns (turn `worldSince` to `startsTurn - 1`). The Modern era has no countdown and last
+### 2.3 Era score and historic moments
+- ERA-200: Era score is a non-negative integer of points per living major for the current world era (not tenths: it is not an economic quantity, ARCH-2
+- ERA-210: Era score comes only from **historic moments** (table 3.4). A moment is earned when the `eras` reaction (ARCH-440) processes its trigger eve
+- ERA-220: A moment counts toward the world era current when it is earned; moments earned before step 21 of a transition round count toward the ending 
+- ERA-230: Limits. A moment's **key** is its ID, or `<ID>/<subject key>` when table 3.4 names a subject (table 3.7)
+- ERA-240: When one event qualifies several moments, they are earned civilization-major: all moments of the lowest `CivId` in table 3.4 order, then tho
+- ERA-250: Dedication moments (rows 27 to 31, `MomentDef.dedication` not null) are earned only while the matching dedication is active (ERA-520). In a 
+- ERA-260: A one-shot `grant` effect (ARCH-450) with parameter `eraScore: n` (positive integer) from any content (a policy, a civilization ability) ear
+- ERA-270: No moment has a negative score; era score falls only at the transition reset
+- ERA-280: Lifetime era score** is the sum of a civilization's `MomentRecord` scores; it is shown and available to victory-flow.md's score formula
+- ERA-290: Dedication tally.** For every living major, whatever its age, dedications or pending choice, and in every world era (Ancient included, so th
+### 2.4 Thresholds and ages
+- ERA-300: Ages: Normal, Golden, Dark, Heroic (table 3.2). Every major starts in a Normal age
+- ERA-310: Thresholds of a scored world era (Ancient to Industrial) are computed per civilization when the era starts (game creation for Ancient, else 
+- ERA-320: At a transition, with score `S`: `S < darkBelow` gives Dark; else `S >= goldenAt` gives Heroic if the current age is Dark, Golden otherwise;
+- ERA-330: If `S >= goldenAt`, `carry = min(ERA_CARRY_MAX, floor((S - goldenAt) x ERA_CARRY_PCT / 100))`, else 0. The rest is discarded
+- ERA-340: An age lasts the whole world era it starts with; the Modern age lasts until the game ends
+- ERA-350: The **projected age** is what ERA-320 would give now with the current score and age; none in Modern
+### 2.5 Age effects
+- ERA-400: `ageLoyaltyPct(state, ctx, civ)` returns `AGE_LOYALTY_PCT_NORMAL` (Normal), `AGE_LOYALTY_PCT_GOLDEN` (Golden, Heroic) or `AGE_LOYALTY_PCT_DA
+- ERA-410: Golden applies the golden effects of the one active dedication, Heroic those of both (ERA-550 to ERA-580). Normal and Dark apply none; their
+- ERA-420: Age and dedication effects reach other systems only through the `eras` effect provider (ARCH-460), which builds the effects of table 3.8 fro
+- ERA-430: No age removes, damages or transfers anything, or changes yields, growth, production or combat except through ERA-550 to ERA-580. Dark has e
+### 2.6 Dedications
+- ERA-500: There are exactly four dedications (table 3.3), each with score moments and golden effects
+- ERA-510: At the transitions into Classical, Medieval, Renaissance and Industrial every living major gets `dedicationChoice = HEROIC_DEDICATIONS` if H
+- ERA-520: `ChooseDedication {dedications}` is valid only for the active civilization with `dedicationChoice > 0` and exactly that many distinct IDs of
+- ERA-530: A pending choice is the hard blocker `dedication` (architecture.md Table 3.11b). Until it resolves, no dedication moment is earned and no go
+- ERA-540: The same dedication may be chosen in consecutive eras
+- ERA-550: Monumentality, golden: (1) `purchase.allow` with currency faith for `unit.settler` and `unit.builder` in all its cities, priced by CITY-710 
+- ERA-560: Free Inquiry, golden: (1) an `eureka.pct` effect of `FREE_INQUIRY_EUREKA_BONUS` percentage points, which TECH-410 adds to the eureka percent
+- ERA-570: Reform the Coinage, golden: (1) the civilization has `tradeRoute.plunderImmune {where: 'everywhere'}` (TRADE-730): hostile units entering it
+- ERA-580: To Arms!, golden: (1) `+TO_ARMS_PRODUCTION_PCT`% production toward military units (item classes `unitLand` and `unitNaval`, cities.md table 
+### 2.7 Timeline record and notifications
+- ERA-600: Each `MomentEarned` becomes a `MomentRecord {turn, civ, moment, score, tile, subject, era}` in `history.moments` (`turn` = `meta.turn` when 
+- ERA-610: During play the human sees its own records, the current age and civ era of every met major and the `first N` moments of met majors; after th
+- ERA-620: Notifications follow table 3.5 and ui-ux.md's classes; one turn's moment notifications are grouped into one entry with the total
+- ERA-630: While a countdown runs, at the start of each human turn, one advisor warning shows the points and turns left (`eraTurnsLeft`) if `score < da
+### 2.8 State, events and selectors
+- ERA-700: The `eras` slice holds the fields of table 3.6; nothing in it is in tenths
+- ERA-710: `createGame` sets `world = era.ancient`, `worldSince = 1`, `countdown = null`, `firsts = {}`, and per major `score = 0`, `carry = 0`, `age =
+- ERA-720: `seenBy`: `WorldEraCountdown`, `WorldEraStarted`: every major. `AgeStarted`, `DedicationChosen`: the civilization and every major that has m
+- ERA-730: Selectors (`src/rules/eras/selectors.ts`, each over `(state, ctx, ...)`): `worldEra`, `eraTurnsLeft` (`startsTurn - turn` or null), `project
+
+## great-people.md (62 rules)
+### 2.1 Classes and roster
+- GP-010: There are exactly seven classes (table 3.1), in this **class order**: `gp.great_scientist`, `gp.great_engineer`, `gp.great_merchant`, `gp.gr
+- GP-020: The roster is the 64 people of table 3.4: 10 per non-prophet class (2 per era, Classical to Modern) and 4 Great Prophets. Each exists once p
+- GP-030: A recruited person is **claimed** for the rest of the game: `greatPeople.claimed[person] = {civ, turn, city}`, with `turn` the turn of recru
+- GP-040: Only living major civilizations hold points, recruit, pass, patronize or own great-person units
+- GP-050: Content lint** (CI, run on `great-people.json` with `techs.json`): it fails if any person's `eureka` grant names a tech whose eureka trigger
+### 2.2 Points
+- GP-100: Each living major has one pool per class, `greatPeople.points[civ][class]` (T10), starting at 0
+- GP-110: A city's points per turn for a class are its `gpp[class]` `Breakdown` (round step 2), in ARCH-470 order: base parts of DIST-400 (`GPP_PER_DI
+- GP-120: A civilization's points per turn for a class are its cities' totals plus its civilization-level `gpp.flat` effects (scope `civ`, `CivYieldSn
+- GP-130: Round step 12 `greatPeople` does, in order: (1) auto-recruit (GP-320); (2) for each living major in CivId order and each class in class orde
+- GP-140: Lump points (`gpPoints` from district projects, DIST-610; `prophetPoints` from Stonehenge, DIST-880; policy or ability grants) are added whe
+- GP-150: A class is **closed** for a civilization when no person of it can still come to it: a non-prophet class whose offer is empty (all 10 claimed
+- GP-155: (withdrawn: see GP-150.) There is no conversion sweep when a class closes: closed points convert only in step 12.2 (GP-130) and when lump po
+- GP-160: Points leave a pool only by recruitment, conversion or elimination; they never move with a captured city
+### 2.3 Offers and costs
+- GP-200: The **offer** of a non-prophet class (`greatPeople.offers[class]`) is the unclaimed people of the lowest era that still has one, in roster o
+- GP-210: The **prophet offer** is the first unclaimed prophet in roster order while `prophetsClaimed < prophetCap` and the world era index (`eras.wor
+- GP-220: Offers are recomputed after every claim and every `WorldEraStarted`. When a class's offer changes, `GreatPersonOffered {cls, people}` is emi
+- GP-230: The **cost** of a non-prophet person P in whole points is `floor(GP_BASE_COST[era(P)] x GP_ERA_AHEAD_PCT[d] / 100)`, `d = max(0, eraIndex(P)
+- GP-240: The offered prophet costs `PROPHET_COST_FIRST` while `prophetsClaimed = 0`, else `PROPHET_COST_BASE + PROPHET_COST_STEP x prophetsClaimed` (
+- GP-250: Costs are equal for every civilization; nothing modifies them. Modifiers act on points (GP-110) and patronage prices (GP-420)
+### 2.4 Recruitment and passing
+- GP-300: For civilization C and an offered person P of class K: `canAfford(C, P)` is `points[C][K] >= cost10(P)` (GP-230; a prophet's `cost10` by GP-
+- GP-310: `RecruitGreatPerson {person}` is valid when P is offered (`ERR_GP_NOT_OFFERED`), is not a prophet (`ERR_GP_PROPHET`), `canAfford(C, P)` hold
+- GP-315: Auto-recruit eligibility.** In greatpeople's reaction to `CivTurnEnded {civ: C}` (emitted when C's `EndTurn` is applied, ARCH-500) for a liv
+- GP-320: Auto-recruit** (step 12.1). For each non-prophet class K in class order, repeat: among the living majors that have not yet recruited a perso
+- GP-330: Recruitment** of P by C with method M, in order: (1) methods `points`, `gold` and `faith` subtract `cost10(P)` from `points[C][K]` (for `gol
+- GP-350: `PassGreatPerson {person}` is valid when P is offered, is not a prophet and is not in `passed[C]` (`ERR_GP_ALREADY_PASSED`). It appends P to
+- GP-360: `GreatPersonAvailable {civ, person}` (notification, not logged) is emitted for each non-prophet pair with `canAfford(C, P)` and P not in `pa
+- GP-370: Ties** in GP-320 and GP-460: tied civilizations sorted by CivId; the winner is at index `rng.int(0, n - 1)` of the stored `greatPeople` stre
+### 2.5 Patronage
+- GP-400: `PatronizeGreatPerson {person, currency}` is valid when, checked in this order: P is offered (`ERR_GP_NOT_OFFERED`); for a prophet, C is pro
+- GP-410: `missing = max(1, ceil((cost10(P) - points[C][K]) / 10))`
+- GP-420: Base price: gold `PATRONAGE_GOLD_BASE + PATRONAGE_GOLD_PER_POINT x missing`; faith `PATRONAGE_FAITH_BASE + PATRONAGE_FAITH_PER_POINT x missi
+- GP-430: Patronage is the only purchase of a great person: never through `PurchaseItem`, deals or gifts
+### 2.6 Great Prophets
+- GP-450: A civilization is **prophet-eligible** when it has not claimed a prophet and the prophet offer is not empty. Further founding conditions (Ho
+- GP-460: Prophet claims** (step 12.3): while some prophet-eligible civilization holds prophet points of at least the current cost, the one with the m
+- GP-470: Last prophet.** When a claim leaves `prophetCap - prophetsClaimed = 1` (religion.md's `openSlots = 1`, REL-210) with the prophet offer not e
+- GP-480: A prophet founds a religion only through religion.md. A claim that is never used still holds its religion slot (REL-210, REL-290)
+### 2.7 Free great people and point grants
+- GP-500: Grant `greatPerson {class}` (culture-policies.md POL-590, civilizations.md) gives the first person of that class's offer, ignoring points, p
+- GP-510: Selectors for DIST-880: `canStillGetProphet(civ)` (prophet-eligible) and `prophetCost()`
+### 2.8 Great-person units
+- GP-600: A non-prophet recruitment creates one unit of the class's type through `createUnit` (`UnitCreated`, cause `greatPerson`) in the spawn city (
+- GP-610: Spawn order**: the civilization's cities by this round's points of the class (the yields selector when recruited during a turn), descending,
+- GP-620: Great-person units follow units-combat.md table 3.2 (movement 4, sight 2, embark with `abl.embark_land`, no upkeep). They use the civilian s
+- GP-630: `greatPeople.units[unit] = {person}` is written at creation and deleted by the reaction to its `UnitRemoved`
+### 2.9 Activation
+- GP-700: `ActivateGreatPerson {unit}` (for Generals and Admirals: "Retire") is valid when the unit is the civilization's own great-person unit (`ERR_
+- GP-710: The **target city** is the own city owning the unit's tile (every site except `anywhere`, which has none). Any tile the city owns counts: Ci
+- GP-720: Effects: `GreatPersonActivated {civ, person, unit, tile}`; each grant of the person's Activation column as an `EffectGranted` (source kind `
+- GP-730: Science** grant `{pct, perMountain, perNaturalWonder}`: `p = pct + perMountain x M + perNaturalWonder x W`, where `M` is the number of tiles
+- GP-740: Buildings** are granted in list order to the target city by districts-buildings-wonders.md DIST-495: no production, unlock techs ignored, a 
+- GP-750: Units** name a type or an upgrade line (units-combat.md table 3.4). A line gives its newest type available to the civilization (UNIT-050: te
+- GP-760: Wonder production** goes to the target city's wonder site that is first in its queue, else the one with the most progress (ties: DIST table 
+- GP-770: Eurekas**: a named eureka follows TECH-450 (known or boosted: TECH-470 fallback); each random eureka is a separate TECH-460 draw restricted 
+- GP-780: Range grants** affect own units within `GP_EFFECT_RANGE` of the unit's tile (its own included): `promote N` calls `grantPromotionLevel` (UNI
+- GP-790: Loyalty A/B** (whole loyalty) is applied by loyalty.md LOY-260: A to the target city and B to every other own city whose City Center is with
+### 2.10 Legacy effects
+- GP-800: A person's Legacy column lists permanent effects, active for the claiming civilization from recruitment while it is alive, whether the unit 
+- GP-810: "Every city with B" means each city of the civilization with an active B; a unique counts as the building it replaces
+### 2.11 Great Generals and Great Admirals
+- GP-850: Aura.** A living Great General gives each land military unit of its civilization within `GP_AURA_RANGE` whose type's era index (UNIT-020) is
+- GP-860: Auras never stack: at most one General and one Admiral aura per unit (the qualifying great-person unit with the lowest ID). Auras work embar
+- GP-870: Retiring applies the Activation column and removes the unit, ending its aura
+### 2.12 Great Works
+- GP-900: A Great Artist's activation emits grant `greatWork` (first in its Activation column; its target is the target city, its source the person); 
+- GP-910: The work takes the target city's first free slot in building order Amphitheater, Art Museum, Broadcast Center (2, 3 and 1 slots, DIST table 
+- GP-920: A Great Work yields its artist's `greatWorkCulture` (table 3.4 "GW culture per turn") per turn to its city, as a culture part named after th
+- GP-930: After creation, Great Works are culture-policies.md's (capture, razing, policy bonuses). They are never moved, traded or themed
+### 2.13 Elimination and transfers
+- GP-950: On `CivEliminated` the civilization's pools and its `passed` and `autoEligible` entries are deleted; victory-flow.md removes its units; its 
+- GP-960: A captured city keeps buildings great people granted (DIST-710); nothing else of this system moves with it
+
+## loyalty.md (48 rules)
+### 2.1 Records and starting values
+- LOY-010: The `loyalty` slice (architecture.md 3.6 `LoyaltySlice`) holds one record `{value, lastDelta}` for every city owned by a living major or by 
+- LOY-020: On `CityFounded`, `value = LOYALTY_START_FOUNDED`
+- LOY-030: On every `CityTransferred` (reaction, including transfers this system causes) the record is set from table 3.1 by `how`, the new owner's kin
+- LOY-040: If a transfer has `how = 'returned'`, or `how = 'ceded'` to the city's founder, and `revolted[city]` exists with `revolted[city].from` equal
+- LOY-050: On `CityRemoved` the city's entries in `cities`, `joinOffers`, `barred` and `revolted` are deleted
+### 2.2 Citizen pressure
+- LOY-100: The **pressure sources** of city C are the cities of living majors within `LOYALTY_PRESSURE_RANGE` of C, C itself included at distance 0. Ci
+- LOY-110: Contribution** of source X to C, in tenths: `contrib(X, C) = floor(X.population x (LOYALTY_PRESSURE_FALLOFF_BASE - d) x pct(X.owner) / 10)`,
+- LOY-120: `pct(civ) = max(0, 100 + sum of the loyalty.pressurePct effects with scope civ for civ)`. The only version-1 source is the `eras` effect pro
+- LOY-130: For C owned by major O: own pressure `D` = sum of contributions of O's sources; foreign pressure `F` = sum over the sources of every other l
+- LOY-140: Net pressure** `P = clamp(truncDiv(LOYALTY_PRESSURE_SCALE x (D - F), min(D, F) + LOYALTY_PRESSURE_OFFSET), -LOYALTY_PRESSURE_CAP, LOYALTY_PR
+### 2.3 Other loyalty sources
+- LOY-200: Amenities:** table 3.3's term for C's amenity level (cities.md CITY-460, table 3.6), computed as LOY-400 states
+- LOY-210: Garrison:** `+LOYALTY_GARRISON` while a land unit of C's owner whose class is none of `uclass.civilian`, `uclass.religious`, `uclass.great_p
+- LOY-220: Occupation:** C is **occupied** while `acquired.how = 'captured'`, `acquired.from` is a living major, and C's owner is at war with it (`stat
+- LOY-230: Religion:** if C's owner founded a religion (religion.md selector `foundedReligion(civ)`, REL-900), C gets `LOYALTY_RELIGION_OWN` when its m
+- LOY-240: Starvation:** `LOYALTY_STARVING` when C's food total `S` (CITY-340), computed as LOY-400 states, is negative
+- LOY-250: Effects:** each `loyalty.flat` effect applying to C adds its `amount` (sources: table 3.4)
+- LOY-260: Loyalty grant:** on `EffectGranted` of grant kind `loyalty` (great-people.md GP-790, table 3.6), the loyalty system adds `10 x target` tenth
+### 2.4 Change, levels and their effects
+- LOY-300: The **change** of a major's city, in tenths: `delta = clamp(10 x P + amenities + garrison + occupation + religion + starvation + effects, -L
+- LOY-310: Level** from `value` (table 3.2): Loyal 76 to 100, Wavering 51 to 75, Disloyal 26 to 50, Defiant 0 to 25 (`LOYALTY_LEVEL_*_MIN`, compared in
+- LOY-320: Yield penalty:** the `loyalty` effect provider gives each major's city below Loyal a `yield.pct` effect with the level's percentage for each
+- LOY-330: Growth:** the same provider gives each major's city below Loyal a `loyalty.growthPct` effect with the level's growth percentage; cities.md u
+- LOY-340: Protected cities:** a city that is any major's original capital (`Civ.originalCapital` of a living or eliminated civilization, whoever holds
+- LOY-350: Free City cities have no level and get no LOY-320 or LOY-330 effect
+### 2.5 The loyalty step
+- LOY-400: Round step 13 `loyalty` (architecture.md Table 3.11) runs in two phases. **Phase 1**, ascending CityId, over every city with a record, chang
+- LOY-410: Phase 2**, ascending CityId, per city: `new = clamp(value + delta, floor, LOYALTY_MAX)` with `floor = LOYALTY_PROTECTED_FLOOR` for a protect
+- LOY-420: Turns to revolt** of a major's city: `ceil(value / -delta)` if `delta < 0` and the city is not protected, else null. **Turns to join** of a 
+- LOY-430: After phase 2, each major's city whose turns to revolt (new `value`, `lastDelta`) are at most `LOYALTY_WARN_TURNS` emits `LoyaltyWarning {ci
+### 2.6 Revolt and the Free Cities civilization
+- LOY-500: `createGame` creates exactly one civilization with `kind = 'freeCities'` (content `faction.free_city`) at the CivId after the city-states (A
+- LOY-510: Revolt**, in order: (1) `revolted[city] = {turn, from}` (`from` = former owner); (2) emit `CityRevolted {city, from}`; (3) engine `transferC
+- LOY-520: Defender:** `createUnit` on the City Center, owner the Free Cities civilization, `cause = 'spawned'`, full HP, no XP or promotions, order `f
+- LOY-530: Replacement:** a Free City whose City Center holds no Free Cities military unit, with `d = turn - revolted[city].turn`, `d > 0` and `d mod F
+- LOY-540: Free City cities** follow cities.md like other cities; there they are always Content, pay and buy nothing (CITY-790) and get no `chooseProdu
+- LOY-550: Free City change**, in tenths: `D = contrib(city, city)` with `pct = 100`. The **target** T is the living major not in `barred[city]` with t
+### 2.7 Free Cities joining a civilization
+- LOY-600: A Free City meeting LOY-410's join condition joins its phase-1 target T: at once (LOY-610) if T is AI-controlled, by offer (LOY-620) if T is
+- LOY-610: Join**, in order: (1) Free Cities units on the City Center are removed (`UnitRemoved`, cause `disbanded`); (2) emit `FreeCityJoined {city, t
+- LOY-620: Offer:** `joinOffers[city] = T`; emit `FreeCityOffer {city, to}`; the value stays 0; the hard blocker `freeCityOffer` (Table 3.11b) holds fo
+- LOY-630: `AnswerFreeCity {city, accept}` is valid only when `joinOffers[city]` is the acting civilization, else `ERR_LOY_NO_OFFER`. Accept: delete th
+- LOY-640: An offer is deleted without effect when its city leaves the Free Cities civilization (LOY-030)
+### 2.8 Captured cities and occupation
+- LOY-700: A captured city gets table 3.1's value when it is transferred (LOY-030), before the captor's choice; while that choice is pending its loyalt
+- LOY-710: Occupation is derived, never stored: it ends when LOY-220 stops holding (peace, elimination of `acquired.from`, another transfer) and resume
+### 2.9 Selectors, forecasts and the lens
+- LOY-800: `rules/loyalty/selectors.ts` exports pure reads built from the phase-1 functions, so interface, AI and step agree: `loyaltyOf(city)` (value,
+- LOY-810: `foundingLoyalty(civ, tile)` treats `tile` as a population-1 city of `civ`, Content, ungarrisoned, without religion or buildings, with sourc
+- LOY-820: `captureLoyaltyPreview(city, captor)` returns `start` (table 3.1 with LOY-040), `changeGarrisoned`, `changeUngarrisoned` and `turnsToRevoltU
+- LOY-830: `loyaltyLens(viewer, withTiles)` returns table 3.5: every city of a major or the Free Cities civilization whose tile is in the viewer's `Civ
+- LOY-840: A city's value, level and change are public (Civ VI): any civilization that has explored its tile may read them. Forecasts use explored citi
+### 2.10 Effects, events and invariants
+- LOY-900: This document defines the effect and condition kinds of table 3.4, the provider of LOY-320 and LOY-330, and the application of the `loyalty`
+- LOY-910: Event scopes (ARCH-390): `LoyaltyWarning` civs [owner]; `CityRevolted` tiles [city tile], civs [former owner]; `FreeCityOffer` civs [T]; `Fr
+- LOY-920: Invariants (ARCH-310): exactly one record per city of a living major or the Free Cities civilization, none otherwise; `value` and `lastDelta
+
+## map.md (84 rules)
+### 2.1 Conventions and definitions
+- MAP-010: Coordinates, directions, neighbours, distance, rings, `TileIndex` and the absence of wrap follow ARCH-260 exactly; this document never resta
+- MAP-020: Terms used in this document and exported as selectors by `rules/map` (ARCH Table 3.1b row 10)
+- MAP-030: `mapgen` writes every `Tile` field of `map.tiles`, `map.rivers` and `map.starts` (ARCH Table 3.6). After `createGame`, `terrain`, `relief`, 
+- MAP-040: Exports. Each module below sits at its ARCH Table 3.1b order and imports values only from earlier systems (ARCH-100); it reads other systems
+### 2.2 Sizes, types, layouts and the generator contract
+- MAP-100: The three map sizes and two map types are the rows of tables 3.1 and 3.2. A game's size fixes width, height, the allowed number of major civ
+- MAP-110: `createGame` refuses a setup (error `ERR_MAPGEN_SETUP`, naming the field) when the number of majors is outside the size's `civsMin` to `civs
+- MAP-120: Layouts. On Pangaea every major starts on the single mainland. On Continents the layout depends on the number of majors (ruling B8): 2 major
+- MAP-130: Generator contract: `generateMap(setup, majors: { civ: CivId; civType: CivTypeId }[], rules) => MapGenResult` with `MapGenResult = { map: Ma
+- MAP-140: Determinism: generation reads only its inputs and draws randomness only from `rngFor(seed, 'map', key, attempt)` (ARCH Table 3.12) with the 
+- MAP-145: Noise function. `src/core/noise.ts` (the integer value noise of ARCH-610) implements exactly this. All operations marked 32-bit use JavaScri
+- MAP-150: Pipeline. Stages 1 to 6 make a **land map** (attempt index `a`); stages 7 to 13 make a **placement** on it (attempt index `p = 100·a + b`)
+### 2.3 Land mask
+- MAP-200: Border water: tiles with `row < P` or `row >= H − P` where `P = idiv(H, POLAR_ROW_DIVISOR)`, and tiles with `col < EDGE_WATER_COLUMNS` or `c
+- MAP-210: Shape coordinates in permille: `fx = trunc(1000 × (2·col + (row & 1) + 1) / (2W))`, `fy = trunc(1000 × (2·row + 1) / (2H))`. The ellipse dis
+- MAP-220: Pangaea elevation: `e = 3 × nLand + shape` with the single ellipse `cx = 500, cy = 500, rx = PANGAEA_RX, ry = SHAPE_RY`. Continents elevatio
+- MAP-230: Land cut: the land target is `L0 = roundHalfUp(W × H × LAND_SHARE, 1000)` (table 3.2). On Pangaea the `L0` non-forced tiles with the highest
+- MAP-240: Cleanup: every landmass of at most `TINY_ISLAND_MAX` tiles becomes water. Then every connected water region (neighbour-connected water tiles
+- MAP-250: Landmass acceptance, with `L` the land count after cleanup
+- MAP-260: A land attempt that fails MAP-250 is discarded and stage 1 reruns with `a + 1`, up to `LAND_ATTEMPTS_MAX` attempts in total (MAP-890). If no
+- MAP-270: At the end of stage 4, landmasses are numbered 1, 2, ... by size descending, ties by their lowest `TileIndex`; `Tile.landmass` is 0 for wate
+### 2.4 Relief
+- MAP-300: `ridge = 1000 − |2 × nRelief − 1000|` (the `relief` noise field). Land tiles are ranked by `ridge` descending, ties by lower `TileIndex`: th
+- MAP-310: Passes: for each landmass in ascending id, while its passable land tiles form more than one connected component
+### 2.5 Climate and base terrain
+- MAP-340: Latitude in permille: `lat(row) = trunc(1000 × |2·row − (H − 1)| / (H − 1))` (0 at the equator, 1000 at the top and bottom rows). Perturbed 
+- MAP-350: Base terrain of every land tile (mountains and hills included), with exact counts taken from `L` (table 3.5)
+### 2.6 Lakes, coast and rivers
+- MAP-400: Extra lakes: `idiv(L, LAND_PER_EXTRA_LAKE)` lakes. For each, draw a seed tile uniformly from the flat land tiles at distance at least 2 from
+- MAP-410: Every non-lake water tile adjacent to a land tile is `ter.coast`; every other non-lake water tile is `ter.ocean`. On Continents the central 
+- MAP-420: River geometry. Rivers lie on edges between two land tiles. Corner `K(t, d)` of tile `t` is the corner between its edges toward `Dir d` and 
+- MAP-430: River elevation: `elev(t) = landPm(t) + RIVER_HILL_ELEV × [hills] + RIVER_MOUNTAIN_ELEV × [mountain]`, where `landPm` is `e` (MAP-220) norma
+- MAP-440: River walk from source `s`: the start corner is the corner of `s` with the highest corner elevation (ties lowest `d`). At each corner the ca
+- MAP-450: A river is kept when it ended with a mouth or a join and has at least `RIVER_MIN_EDGES` edges; otherwise it is discarded and its edges are n
+- MAP-460: A kept river sets bit `d` of `Tile.rivers` on `t` and bit `(d + 3) mod 6` on `nb(t, d)` for each edge `(t, d)`, and appends `RiverPath { id,
+- MAP-470: Every flat desert tile with at least one river edge and no feature gets `feat.floodplains`
+### 2.7 Features
+- MAP-480: Ice: every `ter.ocean` tile in row 0 or row `H − 1` gets `feat.ice`; every other `ter.ocean` tile with `row < P` or `row >= H − P` gets ice 
+- MAP-490: Land features, in this order, each with an exact count `n(RAINFOREST_SHARE)`, `n(MARSH_SHARE)`, `n(WOODS_SHARE)`, `n(OASIS_SHARE)` (table 3.
+- MAP-500: Band cap: while rainforest and then woods are chosen, rows are grouped into bands (`band = idiv(row, FEATURE_BAND_ROWS)`, with `landTilesInB
+### 2.8 Start positions
+- MAP-530: Start candidates. A tile is a candidate when all of these hold
+- MAP-540: Tile value and site value. `v`, `S` and every good-tile or food-tile sum of this document are in whole units: base yields are stored in tent
+- MAP-550: Candidate list per start mainland: candidates sorted by `S + jitter` descending (ties lower `TileIndex`), taken greedily while skipping any 
+- MAP-560: Combination search: every set of start tiles with the layout's count per mainland, one tile per major, drawn from the candidate lists (for `
+- MAP-570: Land share: assign every passable land tile at path distance at most `LAND_SHARE_STEPS` from some start of the set to its nearest start (sha
+- MAP-580: Expansion room: for each start, walk the tiles of its share (no distance limit) in order of path distance, ties lower `TileIndex`, and mark 
+- MAP-590: The chosen set's site values without jitter are recorded for MAP-840 and the log
+- MAP-600: Assignment of majors to the chosen tiles (all mainlands together): majors with a start bias (civilizations.md, schema table 3.10) go first, 
+- MAP-610: `map.starts[civ]` is the assigned tile. The tiles that produced a positive `matches` for the assigned civilization's biases are **bias tiles
+### 2.9 City-state sites
+- MAP-630: City-state sites are placed after starts, `n = setup.cityStateCount` of them. (In this section `n` is the city-state count; `k+0` names a la
+- MAP-640: A tile is a legal city-state site when: it is passable land with relief flat or hills, not snow; it is on a landmass of at least `CS_MIN_LAN
+- MAP-650: Order and choice. In a `k+0` Continents layout, the first `ceil(n / 2)` sites go on mainland B and the next `floor(n / 2)` on mainland A, ea
+### 2.10 Natural wonders
+- MAP-670: The number of natural wonders is the number of majors plus 1 (ruling B7). The seven wonders of the registry are shuffled with the `wonders` 
+- MAP-680: Every tile of a natural wonder site must: satisfy that wonder's row in table 3.9; be at distance at least `NW_MIN_DIST_START` from every sta
+- MAP-690: Choice: among the legal sites (only the fair ones if any are fair), score `100 × min(dNW, NW_SPREAD_CAP) + rng.int(0, NW_SCORE_JITTER)`, wit
+### 2.11 Resources
+- MAP-700: Totals per map, from `E` = land tiles that are not mountains and not natural wonders, and `C` = `ter.coast` tiles, counted after stage 9: la
+- MAP-710: A tile is legal for a resource when it matches the resource's "Placed on" entry in TILE table 3.4 (TILE-420: the tile's feature is in the re
+- MAP-720: Luxury types. **Land luxury types** are the luxuries of table 3.7 with class "luxury (land)". For each start in CivId order, its **regional 
+- MAP-730: Start luxuries: each start gets `START_REGIONAL_COPIES` copies of its regional type and 1 copy of world type number `(start's CivId mod WORL
+- MAP-740: Start strategics: each start gets one `res.horses` and one `res.iron` on random legal tiles at distance `START_RES_DIST_MIN` to `START_RES_D
+- MAP-750: City-state luxuries: each city-state site, in order, gets 1 copy of world type number `(site index mod WORLD_LUXURY_TYPES)` on a random lega
+- MAP-760: Luxury fill: each start gets `REGIONAL_EXTRA_COPIES` copies of its regional type on random legal tiles of its share at distance `REGIONAL_EX
+- MAP-770: Sea luxuries: the sea luxury total is placed alternately as `res.pearls` and `res.whales` (Pearls first) on random legal water tiles (TILE t
+- MAP-780: Strategic fill: the remaining strategic total `r` (total minus every strategic copy placed so far, if positive) is split over `res.iron`, `r
+- MAP-790: Bonus fill: the land bonus total is split over the land bonus types by the weights of table 3.7 (`floor(total × weight / 100)`, the remainde
+### 2.12 Normalisation
+- MAP-800: Start quality (`setup.startQuality`): `balanced` (default) runs MAP-810 to MAP-840; `standard` runs MAP-810 and MAP-820 only; `legendary` ru
+- MAP-810: Every quality: a mountain (not a natural wonder) at distance at most `CHOKE_RADIUS` of a start and adjacent to a water tile becomes hills; t
+- MAP-820: Every quality, per start: if no ring-1 tile has base production at least `R1_PRODUCTION_MIN` (2), the poorest ring-1 conversion tile becomes
+- MAP-830: Balanced and Legendary: a **good tile** is a passable land or non-ice water tile with base food plus production at least `GOOD_TILE_MIN_FP` 
+- MAP-840: Balanced and Legendary: recompute `S` (no jitter) for every start. While `1000 × Smin < SCORE_BALANCE_PERMILLE × Smax`: take the lowest-scor
+- MAP-850: Legendary: each start then gets `LEGENDARY_FOOD_BONUSES` more food bonuses, each added at distance 2, or at distance 3 when none can be adde
+- MAP-855: Every quality, city-state sites in index order: while fewer than `CS_FOOD_TILES_MIN` tiles at distance 1 to `CS_RES_DIST_MAX` of the site ar
+### 2.13 Tribal villages and barbarian camp sites
+- MAP-860: When `setup.villages` is true, the map gets `roundHalfUp(landTiles × VILLAGE_SHARE, 1000)` villages (ruling B7; `landTiles` counted after st
+- MAP-870: `isLegalCampSite(state, ctx, tile)` (exported by `rules/visibility`, MAP-040) is true when all hold (world.md owns when and where among lega
+### 2.14 Acceptance, retries and the batch test
+- MAP-880: Every placement is checked against table 3.13 (checks F1 to F14) after stage 12. A placement passes when every check that applies to its opt
+- MAP-890: Retries: a failed placement reruns stages 7 to 13 with `b + 1` on the same land map, up to `PLACEMENT_ATTEMPTS_MAX` placements per land map.
+- MAP-900: Batch test (CI nightly job `mapgen-batch`, `tools/mapcheck.ts`, testing-balance.md TEST-750). Inputs: the 16 configurations of section 9 tes
+### 2.15 Sight and visibility
+- MAP-910: Sight radius: each unit type's base sight is the Sight column of units-combat.md tables 3.1 and 3.2 (`units.json` `sight`, UNIT-040); table 
+- MAP-920: Heights: a viewer's height `hv` is 1 when its tile has relief hills and 0 otherwise. A tile's blocking height `h(t)` is 0 for flat land and 
+- MAP-930: Line of sight for a viewer on tile `v` with sight `R`: ring 1 is visible. For `d` from 2 to `R`, a ring-d tile `c` is visible when it has a 
+- MAP-940: A civilization's visible set is the union of: the line of sight of each of its units; every tile it owns and every tile adjacent to one (no 
+- MAP-950: Explored and memory (ARCH-320): a tile in a major's visible set becomes explored permanently (`Civ.explored` bit). When a tile leaves a majo
+- MAP-955: `Civ.seen[tile].city` keeps the last-seen `CityId` after that city is removed (`CityRemoved`: raze), until the tile is seen again. ARCH-310'
+- MAP-960: Fog states per major and tile: **unexplored** (not explored), **fogged** (explored, not visible) and **visible**. What each shows is table 3
+- MAP-970: Recompute: `refreshCiv(state, ctx, civ, unit: UnitId | null)` recomputes one civilization's visible set, applies MAP-950, and emits, for a m
+- MAP-980: `revealTiles(state, ctx, civ, tiles)` explores the given tiles for a major without vision (village map reward, world.md; debug `revealMap`; 
+- MAP-985: `refreshSeenTile(state, ctx, civ, tile)` updates a major's memory of one fogged tile without vision (culture-policies.md POL-560's `honorCam
+- MAP-990: Invariants (registered by `visibility`, ARCH-310): for every major, every explored tile that is not visible has a `seen` entry, no visible o
+### 6. Interactions
+- ARCH-310: the core invariant "every ID reference resolves" exempts `Civ.seen` (MAP-955)
+- ARCH-490: `createGame` ends with `visibility`'s `initialVisibility(state, ctx)`, after every system's `init` and after the reactions and settle pass o
+
+## religion.md (72 rules)
+### 2.1 Faith
+- REL-010: Faith is a stockpile of each major civilization, `Civ.faith` (tenths). Other civilizations have none; their cities' faith yields are discard
+- REL-020: In round step 10 `faith`, each living major adds its faith total from step 2 (`CivYieldSnapshot.faith`, CITY-550) to `Civ.faith`. Faith has 
+- REL-030: Faith comes from the sources of table 3.1, whose amounts belong to the documents named there
+- REL-040: Faith is spent only on table 3.6's items, only when `Civ.faith` covers the price, which is deducted at once; `Civ.faith` is never negative
+### 2.2 Pantheons
+- REL-100: `FoundPantheon {belief}` is valid when: the civilization is a living major with no pantheon (`ERR_REL_PANTHEON_OWNED`); `belief` has class `
+- REL-110: Effect, in order: `PANTHEON_COST` faith is deducted; `ReligionSlice.pantheons[civ] = belief`; the belief's one-shot grants are applied (`bel
+- REL-120: `PantheonAvailable {civ}` is emitted in step 10 the first time in the game that, after faith is added, the civilization has no pantheon, at 
+- REL-130: A pantheon's effects (table 3.2) apply to every city its civilization owns, whatever the city's religion, from the next `yields` step. A tra
+- REL-140: A pantheon is permanent, survives founding a religion, and is not required to found one. An eliminated civilization's pantheon belief stays 
+### 2.3 Great Prophets and the religion limit
+- REL-200: `maxReligions` is `RELIGIONS_BASE + floor(N / 2)` with setup `religionLimit = 'standard'` and `N` with `'onePerCiv'`, where `N` is the numbe
+- REL-210: `openSlots = maxReligions - greatPeople.prophetsClaimed`. Every claim holds its slot for the rest of the game, whether or not it has been us
+- REL-220: The k-th Great Prophet claimed in the world costs great-people.md GP-240: `PROPHET_COST_FIRST` (20) while `greatPeople.prophetsClaimed` is 0
+- REL-230: A civilization **can claim** a Great Prophet when all of these hold: (a) it is a living major; (b) it has founded no religion and is not in 
+- REL-240: Claim by points** is great-people.md GP-460 (round step 12.3, after GP-130 has added the round's points): while some civilization that can c
+- REL-250: Claim by patronage** is great-people.md GP-400 to GP-420: `missing` per GP-410; base price faith `60 + 10 x missing`, gold `80 + 15 x missin
+- REL-260: Effects of a claim.** great-people.md GP-330 records every prophet claim, whatever its method (`points`, `gold`, `faith` or `free`): `greatP
+- REL-270: Unusable prophet points.** The Great Prophet class is closed for a civilization (GP-150) once it has claimed a Great Prophet (it is in `foun
+- REL-280: Last prophet.** Arabia's free claim is great-people.md GP-470 (effect `greatPerson.reserveLastProphet`, civilizations.md CIV-600): when a cl
+- REL-290: A claim never lapses or expires. An eliminated civilization leaves `foundable`, but its slot stays used: `prophetsClaimed` is never reduced 
+### 2.4 Founding a religion
+- REL-300: A civilization's **Holy City candidates** are its cities that have a complete `dist.holy_site` (active or not) or hold `won.stonehenge`, and
+- REL-310: `FoundReligion {religion, name, holyCity, beliefs}` is valid when: the civilization is in `foundable` (`ERR_REL_NOT_FOUNDABLE`); `religion` 
+- REL-320: Effect, in order: the civilization leaves `foundable`; the religion record is created (`id`, `customName` = the trimmed `name` or null, `fou
+- REL-330: In the Holy City, `pressure[R] = FOUNDING_PRESSURE_MULT x S`, where `S` is the sum of all the city's pressure values just before founding. W
+- REL-340: A religion is permanent; its Holy City never changes, whoever owns it
+- REL-350: A civilization's **state religion** is the religion it founded; if none, its capital's majority religion; if none, it has no state religion.
+- REL-360: The soft blocker `foundReligion` applies while the civilization is in `foundable` and has at least one Holy City candidate. A claim never ex
+### 2.5 Beliefs and enhancing
+- REL-400: There are five belief classes: `pantheon` (9 beliefs, table 3.2) and `founder`, `follower`, `worship`, `enhancer` (4 each, table 3.3). A rel
+- REL-410: Each belief belongs to at most one pantheon or religion per game; a religion never loses or swaps a belief
+- REL-420: Founder and enhancer belief effects apply to the religion's founder while it is alive. Exception: Scripture applies to every source city car
+- REL-430: `EnhanceReligion {beliefs}` is valid when: the civilization founded religion R (`ERR_REL_NOT_FOUNDER`); R is not enhanced (`ERR_REL_ALREADY_
+- REL-440: Counts used by founder beliefs**, read from the state at the start of the `yields` step: a **following city** of R is any city, of any owner
+- REL-450: Worship buildings** (table 3.4) may be queued or bought with faith in a city only while its majority religion has the matching worship belie
+- REL-460: Beliefs whose value depends on a tech (Tithe, Pilgrimage, Scripture; table 3.3) read whether the founder knows that tech each time the value
+### 2.6 Followers and pressure
+- REL-500: Every city has a `CityReligion` record whose `pressure` maps each religion ID and `none` to a non-negative integer (not tenths; ARCH-210). P
+- REL-510: A new city's `CityReligion` record starts with `pressure = {none: NEW_CITY_PRESSURE_PER_POP x population}`, `followers = {none: population}`
+- REL-515: Religion exports `createCityReligion(state, ctx, city)` (architecture.md Table 3.1b), which creates `ReligionSlice.cities[city]` with REL-51
+- REL-520: Religion reacts to every `PopulationChanged {city, from, to}` (cities.md; architecture.md Table 3.10), which cities emits for every populati
+- REL-530: Followers.** With `pop` the population and `total` the sum of all pressure values, each key `k` first gets `floor(pop x p_k / total)` citize
+- REL-540: Majority.** The majority is the religion R with `2 x followers[R] > pop`, or null if there is none. `none` is never a majority
+- REL-550: Followers and majority are recomputed immediately after any change to a city's pressure, in the same rule, and in religion's reaction to `Po
+- REL-560: Pressure step** (round step 11 `religionSpread`). Using the majorities at the start of the step, the step computes an addition `add[C][R]` f
+- REL-570: Passive pressure.** For every source city O other than C, with hex distance between the two City Center tiles at most `PRESSURE_RANGE` and a
+- REL-580: Pressure percentages.** For a source city O carrying religion R (its majority), `s` is the sum of (a) the `religionPressure.pct` effects wit
+- REL-590: Trade routes.** For each active route in `trade.routes` (domestic or international, any owner) between origin X and destination Y: if Y's ma
+- REL-595: Pressure breakdown.** The selector `pressureBreakdown(city)` returns a `Record<ReligionId, Breakdown>` with one entry, inserted in ascending
+### 2.7 Missionaries
+- REL-600: `unit.missionary` is obtained only by `PurchaseItem {city, item: {kind: 'unit', id: 'unit.missionary'}, currency: 'faith'}`. It is never que
+- REL-610: Price** in whole faith: `max(1, floor((MISSIONARY_BASE_FAITH + MISSIONARY_FAITH_PER_ERA x max(0, eraIndex - 1)) x (100 + p) / 100))`, where 
+- REL-620: Cap.** A civilization may have at most `MISSIONARY_CAP` plus the sum of its `unitCap.flat` effects for `unit.missionary` (Holy Order +1) liv
+- REL-630: On creation the religion system records `missionaries[unit] = {religion: the purchase city's majority, strength: 100}`; the unit has `MISSIO
+- REL-635: `missionaries[unit]` is deleted on any `UnitRemoved` of that unit, whatever its cause (`consumed`, `expired`, `killed`, `disbanded`, `elimin
+- REL-640: Movement and safety.** A Missionary uses the civilian slot (UNIT-120), ignores borders (UNIT-190), embarks with `abl.embark_land` and has ta
+- REL-650: `SpreadReligion {unit, city}` is valid when: `unit` is an own Missionary (`ERR_REL_NOT_MISSIONARY`) with `moves > 0` (`ERR_REL_NO_MOVES`); t
+- REL-660: Spread effect**, in order: (1) every pressure key other than the carried religion R, `none` included, loses `floor(p_k x MISSIONARY_REDUCE_P
+- REL-670: Attrition**, in step 11: each Missionary on a tile owned by a major civilization other than its owner, which neither grants open borders to 
+### 2.8 The Inquisition
+- REL-700: `LaunchInquisition {city}` is valid when: the city is the civilization's own; `inquisitionReadyTurn` is null or at most the current turn (`E
+- REL-710: Effect**, in order: the price is deducted; every religion key `k` except the owner's state religion becomes `floor(p_k x INQUISITION_KEEP_PC
+- REL-720: Immunity.** While `turn < immuneUntil`, `SpreadReligion` into the city is refused for every religion other than the city owner's state relig
+### 2.9 Faith purchases
+- REL-800: Table 3.6 is the complete list of what faith buys. Nothing else may be bought with faith: no district, wonder, project, repair, tile, milita
+- REL-810: Faith prices are the same for every civilization and difficulty level. Difficulty changes only AI faith income (canonical ruling B5, victory
+- REL-820: `bld.shrine` and `bld.temple` may be bought with faith in any city where they could be bought with gold (DIST-500), at CITY-710's price. Thi
+- REL-830: Worship buildings (REL-450) and, under `bel.jesuit_education`, the buildings of `dist.campus`, `dist.seowon`, `dist.theater_square` and `dis
+- REL-840: Faith prices that come from a formula (CITY-710, REL-610, patronage) take the `cost.pct` effects for currency `faith`. The pantheon and Enha
+### 2.10 Effects on other systems
+- REL-900: Loyalty.** loyalty.md LOY-230 computes religion's loyalty term (`LOYALTY_RELIGION_OWN`, `LOYALTY_RELIGION_OTHER`, shown as `BD_LOY_RELIGION`
+- REL-910: Amenities and housing.** Religion's only amenity and housing effects are `bel.river_goddess` (+2 amenities, +2 housing), `bld.stupa` (+1 ame
+- REL-920: Shared faith.** Two major civilizations with the same non-null state religion each hold the live attitude modifier `attitude.shared_faith` t
+- REL-930: Conversion grievances.** When `CityConverted` has cause `missionary`, its city is owned by a major V, `by` is another major A, and `to` is n
+- REL-940: Promise.** After such a conversion, V may ask A for `promise.stop_converting` (ai.md decides when). While the promise runs, any `SpreadRelig
+- REL-950: Transfer of a city** (capture, liberation, revolt, joining, cession): pressure, followers, majority, worship buildings and Missionary record
+- REL-960: Elimination.** The civilization's religion persists; its founder and enhancer effects end (Scripture included, REL-420); its pantheon belief
+- REL-970: A razed city's `CityReligion` record is deleted; the religion limit is unaffected
+- REL-980: City-states and Free Cities** take part in pressure as both source and target and count toward founder beliefs. They never found pantheons o
+- REL-990: Era score.** eras-ages.md rows 8 to 11 read `PantheonFounded`, `ReligionFounded`, `ReligionEnhanced` and `CityConverted`. **Tech.** The Theo
+
+## technology.md (43 rules)
 ### 2.1 The tree
 - TECH-010: The game has exactly the 40 technologies of the data table (section 3.2). Each has an ID, an era, a drawing column and row, at most two prer
 - TECH-020: A tech's era and base cost follow from its column (table 3.1): column 1 costs `TECH_COST_COL1`, column 2 `TECH_COST_COL2`, columns 3 and 4 `
@@ -178,13 +1310,663 @@
 - TECH-520: An improvement upgrade (`abl.*_upgrade`) applies to every improvement of that type the civilization owns, now and later, from the next yield
 - TECH-530: A movement or terrain ability (`abl.embark_*`, `abl.ocean`) applies to every unit of the civilization, including units already embarked, fro
 - TECH-540: Unit obsolescence (a unit cannot be built once its successor is buildable) is owned by units-combat.md (canonical ruling B10)
-- TECH-550: Content that unlocks by era instead of by tech is listed in table 3.7. Its era test is the civilization's era as defined by eras-ages.md; th
+- TECH-550: Content that unlocks by era instead of by tech is listed in table 3.7. Its era test is the civilization's era, read through `civEra` (eras-a
 - TECH-560: The space-launch components (`proj.launch_booster`, `proj.launch_guidance`, `proj.launch_capsule`) are unlocked by `tech.rocketry`, which im
 ### 2.7 Free technologies
-- TECH-600: A free tech (from `won.oxford_university`, one on completion; from the Rationalism finisher, one on adoption) completes the civilization's c
+- TECH-600: A free tech (a `freeTech` grant gives as many as its count, culture-policies.md table 3.6; in version 1 the only source is the Rationalism f
 ### 2.8 Future Tech
 - TECH-700: Once a civilization knows all 40 techs, `tech.future_tech` is available and repeatable. Its cost in tenths is `floor(FUTURE_TECH_BASE_COST x
 - TECH-710: Future Tech has no eureka and no catch-up discount and unlocks nothing. Each completion adds 1 to the civilization's `futureTechs` count, wh
 - TECH-720: While the tree is complete, the queue is always `[tech.future_tech]`; it cannot be cleared or changed
 ### 2.9 Eras
-- TECH-800: Each tech belongs to the era of its column (TECH-020); table 3.2 lists it. The era a civilization is in, the world era, and everything that 
+- TECH-800: Each tech belongs to the era of its column (TECH-020); table 3.2 lists it. The civilization's era is owned by the tech system and read throu
+### 2.10 Majority-known techs (shared selectors)
+- TECH-900: `isHalfKnown(state, tech)` is true when `2 x k >= n`, where `n` is the number of living major civilizations and `k` the number of them that 
+- TECH-910: `bestUnitKnownByHalf(state, role)` returns the best unit type of a role whose unlocking tech satisfies TECH-900, or `null` when no type of t
+
+## testing-balance.md (80 rules)
+### 2.1 Test types and locations
+- TEST-010: Every automated test belongs to one type in table 3.1 and lives in that row's location. Vitest projects (ARCH-930) and `playwright.config.ts
+- TEST-020: Titles read `<criterion IDs> <rule IDs> <scenario IDs>: <behaviour>`, for example `test('WP-033-AC2 DIST-350 DIST-T4: campus adjacency 3.5',
+- TEST-030: Vitest tests are deterministic: no network, no clock, no retry. Timeouts per test: `TEST_TIMEOUT_S` in the `unit` and `acceptance` projects,
+- TEST-040: Tests reach rules code only through `#rules/api.ts`, the systems' `selectors.ts` and `#tests/support/*`. A unit test may also import the fil
+### 2.2 Fixture ruleset and overrides
+- TEST-100: `tests/fixtures/ruleset/` is a byte-identical copy of `data/rules/` (constants and manifest included), plus `FROZEN.json` (`{ sourceHash, co
+- TEST-110: `testRuleset()` is `buildRuleset` of the fixture files, built once per process and frozen
+- TEST-120: `withRules(base, patch)` applies a patch to the base's raw JSON, validates the patched raw JSON with the `data/schema` ajv validator (ARCH-7
+- TEST-130: Unit, property, acceptance, determinism, golden and screenshot tests and the fixture-state recipes use the fixture ruleset. `data:check`, th
+- TEST-140: The shipped-ruleset snapshot `tests/golden/ruleset-snapshot.json` holds `{ manifestVersion, files: { <file>: <cyrb128 of canonicalJson> }, c
+### 2.3 The `makeState` helper
+- TEST-150: `makeState(rows: string[], options?: MakeStateOptions): TestState` (`tests/support/makeState.ts`) returns `{ state, ctx, tiles: Record<label
+- TEST-160: Grammar
+- TEST-170: The first character of a tile sets terrain and relief; the second sets a feature or a label (table 3.2). A `tiles` override (table 3.3) may 
+- TEST-180: `makeState` builds the state in this order
+- TEST-190: `makeState` emits no events. Stored RNG streams are seeded from `options.seed` (default `"test"`) as `createGame` seeds them. Equal argument
+### 2.4 Fixture maps, states and saves
+- TEST-200: `tests/fixtures/maps/<name>.txt` holds `# <name>: <purpose>`, then `MakeStateOptions` as JSON between two `---` lines, then the rows. `loadM
+- TEST-210: Fixture states** are canonical-JSON `GameState` files `tests/fixtures/states/<name>.json`, produced only by `npm run fixtures:states` (`tool
+- TEST-220: Fixture states and maps are regenerated, never migrated, in the same PR as a change of `CURRENT_SCHEMA_VERSION`, a fixture-ruleset refresh o
+- TEST-230: The contract work package that raises the schema version from N to N + 1 first writes `tests/fixtures/saves/v<N>.civsave`, before it changes
+### 2.5 Unit, property and acceptance tests
+- TEST-250: Unit tests mirror the source tree: `src/<module>/<path>/x.ts` is tested by `tests/unit/<module>/<path>/x.test.ts`. One exception: `tests/uni
+- TEST-260: A work package's criteria live in `tests/acceptance/wp-NNN-<slug>.test.ts`, with at least one test per criterion
+- TEST-270: Each numbered section-9 scenario of every design document and of architecture.md becomes an acceptance test, or a Playwright test when the s
+- TEST-280: Property tests (fast-check, `FC_SEED`) run `PROP_RUNS_PURE` runs for pure functions. State-level properties run `PROP_RUNS_STATE` command se
+- TEST-290: Every Vitest test runs with `checkInvariants: true`. Every acceptance test ends with `expectInvariants(state, ctx)`, which lists every `Inva
+### 2.6 Determinism and goldens
+- TEST-300: The `determinism` project plays `DET_ROUNDS` rounds of spectator setups (TEST-425) with the TEST-425 driver, the fixture ruleset and invaria
+- TEST-310: Goldens (ARCH-950): `tests/golden/1-small.json`, `2-small.json` and `3-medium.json`, spectator setups played by the TEST-425 driver with the
+- TEST-320: A failing golden prints `ERROR golden <file>: first divergence at round <r>`, then the expected and actual summaries at the last matching 10
+- TEST-330: Goldens change only through `npm run golden:update`, in a package whose document says "Goldens: change" with one of these reasons: a rules c
+- TEST-340: A weekly job runs `test:determinism` and `test:golden` on Node 24. The results equal the Node 26 results
+### 2.7 The simulation CLI
+- TEST-400: `tools/sim.ts` accepts ARCH-970's options, with `--gate` and `--max-turns` as below, plus these
+- TEST-410: Game g of a batch with seed S
+- TEST-415: `--focus preferred` sets `setup.flags.aiFocusPreferred = true` (victory-flow.md table 3.1). With it, every AI major takes its leader's prefe
+- TEST-420: Simulated, golden and determinism games are spectator setups (TEST-425). Fixture states and bench states are spectator setups unless table 3
+- TEST-425: Spectator setups and the driver.** A spectator setup (victory-flow.md VIC-105) has `human: false` on every `SetupPlayer`. Civilization 0 is 
+- TEST-430: An exception, invariant error or engine error stops that game only. The sim records `{ g, seed, turn, civ, message, stack }`, writes the com
+- TEST-440: Games run in worker threads. Apart from its `timing` block, the results JSON is byte-identical for any `--workers` value and any sharding th
+### 2.8 Simulation report and metrics
+- TEST-450: Outputs
+- TEST-460: Statistics (computed in `tools/`, doubles allowed)
+- TEST-470: Metrics
+- TEST-480: Build probes (table 3.7) give nominal turns `roundHalfUp(10 x cost10, production10) / 10`, where `cost10` is the item's base cost in tenths 
+- TEST-490: Each design document's section 12 watch list is a collector `tools/sim/metrics/<prefix>.ts` exporting `{ id, doc, collect(record, events, sn
+### 2.9 Gates
+- TEST-500: Each gate has a metric, a population, a target band and a fail band. A value inside the target band is PASS; inside the fail band only, WARN
+- TEST-510: `sim:smoke` (ARCH Table 2.3: 10 games, seed 1, `mapsize.medium`, `maptype.continents`, 4 majors, `--max-turns 350`) passes when all of these
+- TEST-520: `sim:nightly` (200 games, seed 1000, table 3.5, `--max-turns` at its default) evaluates table 3.6, as `SIM_NIGHTLY_SHARDS` shards merged by 
+- TEST-530: The ruling A17 pacing targets apply at every player count (ruling F1). Each of N02 to N13 is evaluated twice, with the same bands: over game
+- TEST-540: Each failing nightly or weekly gate opens one issue titled `nightly: <gate> FAIL (<value>; fail band <lo>-<hi>)`, with the report attached. 
+- TEST-550: The weekly difficulty batch (`--gate difficulty`) plays 60 games at `diff.chieftain` and 60 at `diff.emperor` (seed 9000, `mapsize.medium`, 
+### 2.10 Calibration procedure
+- TEST-600: Calibration runs in work packages of type `tuning`, and after any nightly FAIL of N02 to N14. It changes only the knobs of table 3.8, only i
+- TEST-610: A calibration batch is `npm run sim -- --gate calibration --games 120 --seed <seed> --focus preferred` plus the iteration's overrides (`--ma
+- TEST-620: Order: (1) unit upkeep, (2) tech costs, (3) policy cost, (4) Utopia cost, (5) space component cost. One knob group changes per iteration. Ev
+- TEST-630: Upkeep** (ruling A6): if N14 fails with `UNIT_UPKEEP_SCALE` = 100, run TEST-680's two batches (seeds 5000 and 5120) with 50. If N14 passes i
+- TEST-640: Tech costs** (ruling A11)
+- TEST-650: Policy cost** (ruling A12): if N11's value m is outside N11's target band, the raw value is `POLICY_COST_MULT + clamp(round((POLICY_TARGET_T
+- TEST-660: Utopia:** if the median `proj.utopia` build time (from `ProjectStarted` to `ProjectCompleted`) is outside `UTOPIA_TURNS_BAND`, the raw value
+- TEST-670: Space components** (ruling A13): runs only when N09 passes. If N10's value w is outside N10's band
+- TEST-680: A step converges when its condition holds in both batches of one iteration (seed 5000, then seed 5120). Conditions: upkeep, N14 passes; tech
+- TEST-685: New values.** A step turns its raw value into the new value in this order
+- TEST-690: Calibration never changes production costs (rulings A1 to A4), unit strengths, content lists or "Do not move" constants. A failing build pro
+- TEST-695: Calibration ends when every step's condition holds, whether it converged or held from the start. If a gate that triggered the calibration st
+### 2.11 AI behaviour acceptance
+- TEST-700: AI work packages implement table 3.9 as acceptance tests on `tests/fixtures/maps/ai-<id>.txt`. Each test calls `planCivTurn`, or plays the s
+- TEST-710: Batch behaviour is gated by N18 to N21 and N22 (timing). Table 3.13 maps each of ai.md's headless gates (table 3.21, G1 to G20) to the gate,
+- TEST-720: Naval landing test** (rulings B8 and B11). It runs weekly once the AI naval tier-2 package has merged: `--gate landing`, 50 games, seed 7000
+- TEST-730: Fog fairness is ARCH-650. `planCivTurn` on two clones of a table 3.4 state returns identical commands
+### 2.12 Map fairness batch
+- TEST-750: The nightly `mapgen-batch` job runs `npm run mapcheck -- --seeds 100` (`tools/mapcheck.ts`) over MAP-900's 16 configurations and thresholds.
+- TEST-760: Fairness in play is gated by N16. Each seat's median site value and its share of first village finds (world.md section 12) are reported with
+- TEST-770: On pull requests, map generation is covered by map.md's section-9 scenarios (TEST-270) and the determinism tests
+### 2.13 Performance tests
+- TEST-800: `npm run bench` first produces the bench states (TEST-810), then loads `bench-early`, `bench-mid` and `bench-late` with the shipped ruleset.
+- TEST-810: The bench states are produced by `tools/bench.ts` with the shipped ruleset at the start of each bench run, not by fixture recipes, and writt
+- TEST-820: `tests/e2e/perf.spec.ts`, at 1920 x 1080 on the e2e build (TEST-840)
+- TEST-830: Each Table 3.16 row gates where its Gate column says. Release rows are checked by hand at RC
+### 2.14 End-to-end and screenshot tests
+- TEST-840: Builds under test.** `smoke.spec.ts` runs against the production build (`npm run build`, served by `npm run preview` on port 4173), which co
+- TEST-850: Playwright specs
+- TEST-860: A `screens.spec.ts` screenshot is stored as `<screen>-<fixture>-<720|1080>.png`, where `<screen>-<fixture>` is its ui-ux.md table 3.1 name (
+- TEST-870: Baselines in `tests/e2e/__screenshots__/` change only through `npm run e2e:update`, in a PR with the `test-change-approved` label that lists
+- TEST-880: UI PRs attach their new and changed screenshots, and the agent writes one line per screenshot describing what it shows (ARCH-990). A human j
+### 2.15 CI jobs
+- TEST-900: CI runs the jobs of table 3.11. Required jobs run on every PR. Nightly jobs run at 03:00 UTC on `main`; weekly jobs run on Sundays at 05:00 
+- TEST-910: A failing job prints at most 20 lines of the form `ERROR <test or gate id>: <reason>` and uploads the full log and artifacts
+- TEST-920: Playwright retries once. A test that passes only on retry is marked flaky; `FLAKY_MARKS_MAX` flaky marks for one test within `FLAKY_WINDOW_D
+### 2.16 Human checkpoints
+- TEST-950: Each checkpoint is reported in `docs/playtest/<ID>.md`: date, build ID, tester, setup, seed, wall time, the table 3.12 items with pass or fa
+- TEST-960: Severity levels
+- TEST-970: A checkpoint passes when every table 3.12 item passes, there are 0 S1, and S2 stays within the checkpoint's limit. A failed checkpoint is re
+
+## tiles-improvements.md (82 rules)
+### 2.1 Tiles, terrain, features and rivers
+- TILE-010: Every tile has exactly one terrain (`Tile.terrain`, architecture.md 3.6): a base land terrain (`ter.grassland`, `ter.plains`, `ter.desert`, 
+- TILE-020: A tile has at most one feature (`Tile.feature`). A feature may exist only on the terrain, relief and feature combinations of table 3.2 ("Val
+- TILE-030: Rivers lie on tile edges (`Tile.rivers`, a 6-bit mask, bit d = river on the edge toward direction d, mirrored on the neighbour). `riverBetwe
+- TILE-040: These tiles are impassable to every unit: relief `mountain`, feature `feat.ice`, and every tile of a natural wonder that world.md marks impa
+- TILE-050: A tile is **workable** (may be worked by a city's citizen, cities.md) when it is a land tile with relief `flat` or `hills` and no impassable
+- TILE-060: Natural wonder tiles never hold an improvement, a road or a district. Their own yields and the effects they give to adjacent tiles are world
+### 2.2 Fresh water and coast
+- TILE-100: A land tile has **fresh water** when at least one of these holds: `hasRiver(t)`; a neighbour is a `ter.lake` tile (this includes `nw.crater_
+- TILE-110: A land tile is **coastal** when at least one neighbour is a `ter.coast` or `ter.ocean` tile. A lake neighbour does not make a tile coastal (
+- TILE-120: Shallow water** is `ter.coast` or `ter.lake`. Every water tile adjacent to a land tile is shallow water (map.md, coast = water next to land)
+- TILE-130: Fresh water, rivers and coast give no tile yield (TILE-260). They are read by housing (cities.md), Aqueduct and Harbor placement and Commerc
+- TILE-140: The predicates of TILE-030, TILE-100 and TILE-110 are selectors of `rules/map` (architecture Table 3.1b: rivers and adjacency helpers), so t
+### 2.3 Tile yields
+- TILE-200: The yield of a tile, for an evaluating civilization `civ`, is a `Breakdown` per yield type (food, production, gold, science, culture, faith)
+- TILE-210: The terrain parts are those of table 3.1. Relief `mountain` gives no yield. Features add to the terrain; they never replace it (canonical ru
+- TILE-220: City yields use `civ = Tile.owner`. Tooltips, previews and the AI's view of a tile that viewer V does not own (an unowned tile included) use
+- TILE-230: An improvement adds its yield only while `Tile.pillaged` is false. Its upgrades (table 3.6) apply only while the improvement adds its yield 
+- TILE-240: The resource part is added whether or not the tile is improved and whether or not the improvement is pillaged (a Wheat tile gives +1 food un
+- TILE-250: Yields are computed when read (a derived cache is allowed, ARCH-290). A change to a tile (feature removed, improvement built, pillaged or re
+- TILE-260: Rivers, fresh water, coast and roads add no yield
+- TILE-270: A tile holding a City Center, district or wonder yields what cities.md (City Center) or districts-buildings-wonders.md says. cities.md compu
+- TILE-280: `rules/tiles` exports these selectors (re-exported through `rules/api`, ARCH-490), used by cities, districts, units, diplomacy, the UI and t
+### 2.4 Movement costs
+- TILE-300: The off-road cost for a land unit to move from land tile `a` to adjacent land tile `b` is `MOVE_COST_BASE` + `MOVE_COST_HILLS` if `b` has re
+- TILE-310: Entering a water tile from a water tile costs `MOVE_COST_WATER` for naval units and embarked units. The cost of embarking (land to water) an
+- TILE-320: The **road cost** applies when both `a` and `b` have a road (`Tile.road`). It is the cost of the moving unit's civilization's road tier (TIL
+- TILE-330: The road tier of a major civilization is set by its era (eras-ages.md): tier 1 in the Ancient era, tier 2 from `ROAD_TIER2_ERA`, tier 3 from
+- TILE-340: The cost of the step is `min(off-road cost, road cost)` when the road cost applies, else the off-road cost
+- TILE-350: The effect kind `moves.ignoreTerrain {what}` (scope `units` or `unitsInRange`), where `what` is one of `hills`, `woods`, `rainforest`, `mars
+- TILE-360: The movement cost of a step is shown as a `Breakdown` in unit `Q4` (section 7). The path preview sums them
+- TILE-370: `rules/movement` implements TILE-300 to TILE-350 as the selector `stepCost(state, ctx, unit, from, to)`, returning the step's `Breakdown` in
+### 2.5 Resources
+- TILE-400: Every resource is bonus, luxury or strategic (table 3.4). `res.cinnamon` and `res.cloves` are luxuries that are never placed on the map (cit
+- TILE-410: Bonus and luxury resources are visible to every civilization from turn 1. A strategic resource is visible to a civilization only once it kno
+- TILE-420: Map generation (map.md) places a resource only on a tile that matches its "Placed on" entry in table 3.4: the tile's feature is in the resou
+- TILE-430: A tile is a **source** of resource R for civilization C when `Tile.owner` is C, the tile has resource R, R is visible to C (TILE-410), and o
+- TILE-440: The selector `resourcesOf(state, ctx, civ)` (architecture Table 3.1b, `rules/tiles`) returns, for every resource, the number of the civiliza
+- TILE-450: The **available copies** of resource R for civilization C are returned by the selector `availableCopies(state, ctx, civ)` (TILE-280): for ev
+- TILE-460: Luxury amenities** are cities.md's (CITY-450, with its constants `LUXURY_AMENITY` and `LUXURY_CITIES`); this document supplies only the avai
+- TILE-470: Strategic resources.** Each available copy of a strategic resource is one source for the supply slots of units-combat.md (canonical ruling B
+- TILE-480: Bonus resources give no amenity and no supply. They may be harvested (TILE-750)
+### 2.6 Improvements
+- TILE-500: A tile holds at most one improvement (`Tile.improvement`). The improvements are those of table 3.5. `imp.road` is not an improvement in this
+- TILE-510: Improvement I is **valid** on tile T for civilization C when all hold
+- TILE-520: Features under improvements
+- TILE-530: A civilization can build improvement I only once it knows I's tech in table 3.5 (null = from the start). Building is by unit action only (TI
+- TILE-540: Improvement yields are those of table 3.5. Upgrades from techs are the abilities of table 3.6; each applies to every improvement of its type
+- TILE-550: Housing.** Each `imp.farm`, `imp.pasture`, `imp.camp`, `imp.plantation` and `imp.fishing_boats` that is not pillaged gives `IMPROVEMENT_HOUS
+- TILE-560: Building a valid improvement on a tile that already has a different improvement (pillaged or not) replaces it: the old improvement is remove
+- TILE-565: Placement without a unit.** `rules/tiles` exports `placeImprovement(state: GameState, ctx: RulesContext, tile: TileIndex, civ: CivId, improv
+- TILE-570: An improvement belongs to its tile, not to a civilization. When a tile changes owner (culture claim, purchase, swap, capture, revolt, libera
+- TILE-575: An existing improvement yields, gives housing and can be repaired whatever techs its tile's owner knows; only its upgrades need the owner's 
+- TILE-580: When a district or wonder site is created, or a city founded, on a tile with an improvement, the improvement is removed with no refund (TILE
+- TILE-590: Invariants** registered in the `tiles` `SystemModule` (ARCH-430, ARCH-310): (1) `Tile.pillaged` is true only when `Tile.improvement` is not 
+### 2.7 Builders and build actions
+- TILE-600: `unit.builder` is a civilian unit (`uclass.civilian`) with the stats of table 3.9: cost `BUILDER_COST_BASE + BUILDER_COST_STEP x n` producti
+- TILE-610: A unit gets its build charges when it is created. `rules/tiles` exports `initialCharges(state: GameState, ctx: RulesContext, civ: CivId, uni
+- TILE-615: On `EffectGranted` whose effect is the grant `builderCharges {amount}` and whose target is civilization C (`won.pyramids` on completion, DIS
+- TILE-620: The units with build actions, and which actions they have, are in table 3.9. Each build action is one command of architecture 3.9 ("Tiles an
+- TILE-630: Every build action requires: the unit belongs to the acting civilization and its type has the action (table 3.9); the unit has more than 0 m
+- TILE-640: Every successful build action sets the unit's movement to 0. It does not change the unit's order except that a `goto` order is cleared
+- TILE-650: Charges: `BuildImprovement`, `RemoveFeature` and `HarvestResource` cost 1 charge and require at least 1. `BuildRoad` costs 1 charge for a un
+- TILE-660: A `unit.builder` whose charges reach 0 is removed at once through the engine helper `removeUnit` with cause `consumed`, after the action's o
+- TILE-670: `BuildImprovement` applies: the old improvement, if any, is replaced (TILE-560); `Tile.improvement` = I; `Tile.pillaged` = false; charges an
+- TILE-680: Automation** (canonical ruling B12). A Builder with the `automate` order (`SetUnitOrder`, architecture 3.9) is moved and acted for by `planA
+- TILE-690: An idle Builder (movement left, no order, not automated) counts for the `unitsNeedOrders` end-turn blocker like any other unit (architecture
+### 2.8 Removing features and harvesting resources
+- TILE-700: `RemoveFeature` removes the tile's feature. It is valid when the general conditions hold (TILE-630, TILE-650) and: the tile has `feat.woods`
+- TILE-710: The **chop amount** Y of an action, in tenths, is DIST-900's chop base for the acting civilization's eraIndex `e` (its civ era, ERA-040) at 
+- TILE-720: Yield of a feature removal: `feat.woods` gives Y production; `feat.rainforest` gives Y / 2 production and Y / 2 food (exact in tenths, for e
+- TILE-730: The yield goes to the city that owns the tile (`Tile.city`). The event is `FeatureRemoved {tile, feature, city, gained}`, where `gained` hol
+- TILE-740: After the removal `Tile.feature` is null and `TileChanged {tile, fields: ['feature']}` is emitted. If the tile's improvement is no longer va
+- TILE-750: `HarvestResource` removes a bonus resource and pays its harvest yield. It is valid when the general conditions hold and: the tile has a bonu
+- TILE-760: Harvest yield: Y of the resource's harvest yield type (table 3.4) for food and production; `HARVEST_GOLD_MULTIPLIER x Y` for gold (`res.copp
+- TILE-770: After the harvest `Tile.resource` is null and `TileChanged {tile, fields: ['resource']}` is emitted. If the improvement is no longer valid u
+- TILE-780: Creating a district or wonder site on a tile (DIST-270, DIST-770) removes, with no yield, a removable feature (`feat.woods`, `feat.rainfores
+### 2.9 Roads
+- TILE-800: A road is the boolean `Tile.road`. Roads are neutral: they belong to no civilization and every unit may use any road (TILE-330). A road is n
+- TILE-810: Roads come from the seven sources of table 3.12 and from no other, each of which sets the road by calling `addRoad` (TILE-820): the City Cen
+- TILE-820: `rules/tiles` exports `addRoad(state: GameState, ctx: RulesContext, tile: TileIndex, by: 'city' | 'trader' | 'builder' | 'legion'): boolean`
+- TILE-830: `BuildRoad` is valid when: the unit's type has the road action (table 3.9); for `unit.builder` the acting civilization knows `tech.the_wheel
+- TILE-840: Roads have no gold maintenance and no production cost
+- TILE-850: There are no railroads, canals or bridges as separate items. Later eras speed up roads through the tiers of table 3.8 (`content-registry.md`
+### 2.10 Pillage, repair and forts
+- TILE-900: Pillaging an improvement is done through the `Pillage` command of districts-buildings-wonders.md, which validates the unit side (which units
+- TILE-910: Effects of pillaging an improvement: `Tile.pillaged` = true; the improvement's yield and upgrades stop (TILE-230), its housing stops (TILE-5
+- TILE-920: Loot: a major civilization that pillages an improvement gains `PILLAGE_LOOT_BASE + PILLAGE_LOOT_PER_ERA x eraIndex` gold, where eraIndex is 
+- TILE-930: A pillaged improvement cannot be pillaged again until repaired. Roads cannot be pillaged (TILE-800)
+- TILE-940: `RepairImprovement` repairs the pillaged improvement on the unit's tile. It is valid when the general conditions hold (TILE-630) and the til
+- TILE-945: Repair without a unit.** `rules/tiles` exports `repairImprovementAt(state: GameState, ctx: RulesContext, tile: TileIndex): boolean`, the sin
+- TILE-950: Fort.** `imp.fort` (unlocked by `tech.machinery`) is built with `BuildImprovement` by `unit.builder` or `unit.legion` for 1 charge. It is va
+
+## trade.md (53 rules)
+### 2.1 Definitions and state
+- TRADE-010: A **route** is a `TradeRoute` record (architecture.md 3.6, `TradeSlice.routes`) owned by one living major (the **owner**, c). It links the *
+- TRADE-020: Route kind**, from D's owner: **domestic** (c), **international, major** (another major) or **international, city-state**. "International" a
+- TRADE-030: Two civilizations are **hostile** when their diplomacy pair has `status = 'war'` (diplomacy.md) or either is `faction.barbarian` or `faction
+- TRADE-040: A district **counts** in a destination when it is active (DIST-030: complete, not pillaged, no hostile military unit on it). A unique counts
+- TRADE-050: This document owns `TradeSlice.routes`, `TradeSlice.posts` and, for Traders, `Unit.homeCity`, `Unit.tile` and `Unit.embarked`. Counters (ARC
+### 2.2 The Trader
+- TRADE-100: `unit.trader` (table 3.1) is unlocked by `tech.the_wheel`. Base cost `TRADER_BASE_COST + TRADER_COST_STEP x n` production, n = Traders the c
+- TRADE-110: A Trader is buildable (CITY-590) only while `n < capacity` (TRADE-200); otherwise `SetQueue` and `PurchaseItem` are refused with `ERR_TRADE_
+- TRADE-120: Every Trader, however created (trained, bought, granted by a wonder, great person or village), appears idle on its city's City Center with `
+- TRADE-130: A Trader never occupies a stacking slot (UNIT-120, UNIT-130), never blocks another unit's step (UNIT-140, UNIT-180), and neither exerts nor 
+- TRADE-140: Traders cannot be moved with `MoveUnit` or `SwapUnits` (movement refuses: `ERR_UNITS_TRADER_NO_MOVE`). They move only by the shuttle (TRADE-
+- TRADE-150: `RehomeTrader {unit, city}`: valid for an own idle Trader and an own city other than its home, at any distance. Sets `homeCity`, places the 
+- TRADE-160: Automation** (B12): `SetUnitOrder {order: 'automate'}` is valid for any own Trader. When the human ends the turn, `planAutomation` issues ai
+- TRADE-170: For the human's `unitsNeedOrders` blocker (architecture.md Table 3.11b) a Trader counts only when idle, without an order, and at least one `
+- TRADE-180: When a Trader is removed (`UnitRemoved`), its route, if it has one, ends (TRADE-440) with cause `cityLost` when the removal cause is `cityLo
+### 2.3 Capacity
+- TRADE-200: Capacity** is 0 until the civilization knows `abl.trade_capacity` (`tech.the_wheel`), then `TRADE_BASE_CAPACITY + C + E`. C = own cities hol
+- TRADE-210: A route may start only while the owner has fewer routes than capacity. A fall in capacity never ends a route; it only blocks new starts
+### 2.4 Destinations, paths and range
+- TRADE-300: A city D is a **valid destination** from origin O when every check of table 3.7 rows 6 and 7 passes: D is not O; D's owner is c, another liv
+- TRADE-310: A **path** (`TradeRoute.path`) is a sequence of adjacent tiles from O's City Center to D's City Center. Allowed tiles, land-water steps (onl
+- TRADE-320: Relays and legs.** The relay cities are O and every city other than D in which c has a trading post (TRADE-650) and whose City Center is an 
+- TRADE-330: Path choice** (deterministic). (1) From each relay city r, run Dijkstra over allowed tiles and allowed steps, settling tiles in ascending (c
+- TRADE-340: A path **uses water** when any tile of it is water (Harbor tiles included). It changes only when the path is recomputed
+- TRADE-350: Re-validation**, at the start of round step 14 (`trade`, after TRADE-740's check) and in TRADE-700: a route stays valid while D's owner is n
+### 2.5 Starting, duration, changing and ending
+- TRADE-400: `StartTradeRoute {unit, destination}`: valid for an own idle Trader, a valid destination from its home city and TRADE-210. Allocates a `Rout
+- TRADE-410: Duration and auto-renew.** A route has no end turn. After its lock it continues every turn with no command until changed, cancelled or ended
+- TRADE-420: `ChangeTradeRoute {route, destination}`: valid for an own route when `turn >= lockedUntil` (else `ERR_TRADE_LOCKED {turnsLeft: lockedUntil -
+- TRADE-430: `CancelTradeRoute {route}` (contract addition, section 6): valid for an own route when `turn >= lockedUntil`; ends it (TRADE-440) with cause
+- TRADE-440: Ending a route** (causes, triggers and `otherCiv`: table 3.8): the record's `origin` and `destination` are read, then the record is deleted;
+- TRADE-445: Return to O.** Every return of a route Trader to its origin (TRADE-350, TRADE-420, TRADE-700 (3), TRADE-740) sets `pathPos = 0`, `dir = 1` a
+- TRADE-450: City transfer or removal** (`CityTransferred`, any `how`, or `CityRemoved`) of city X, in this order: (1) if `how` is `captured` or `returne
+- TRADE-460: On `CivEliminated`, the civilization's routes end with cause `eliminated` before its units are removed
+### 2.6 Route yields
+- TRADE-500: Route yields are computed in every `yields` step (round step 2) from the current state and go to the origin city. The `trade` effect provide
+- TRADE-510: Domestic** (table 3.3), with e the owner's eraIndex and counted districts of D: food = `DOM_BASE_FOOD` + `DOM_DISTRICT_YIELD` x (Campus + Ho
+- TRADE-520: International** (table 3.3): gold = `INTL_BASE_GOLD` + `INTL_HUB_GOLD` x Commercial Hub + `INTL_HARBOR_GOLD` x Harbor + (`INTL_SEA_GOLD` if 
+- TRADE-530: City-state routes** give the origin TRADE-520's yields plus TRADE-560 effects; D's owner gains nothing, no diplomatic effect applies (TRADE-
+- TRADE-540: Destination gold.** A major's city that is the destination of another major's route gains `INCOMING_ROUTE_GOLD` gold per such route, from th
+- TRADE-550: Route `Breakdown`** (selector `routeYields`, unit `T10`, one per yield type): base parts in TRADE-510 or TRADE-520 order (`BD_TRADE_BASE`, `
+- TRADE-560: A **`tradeRoute.yield`** effect (table 3.6) applies to a route when the route's origin city is in the effect's scope (`civ` and `allCities`:
+### 2.7 Shuttle and roads
+- TRADE-600: Shuttle** (round step 14 after TRADE-350, routes in RouteId order): the Trader gets `TRADER_SHUTTLE_POINTS` points and steps along the path 
+- TRADE-610: The shuttle never enters a tile holding a military unit hostile to c; the Trader stops before it for this step and the route keeps yielding
+- TRADE-620: Roads.** For every land tile a Trader enters by the shuttle, `trade` calls `addRoad(state, ctx, tile, 'trader')` (TILE-810, TILE-820), whoev
+### 2.8 Trading posts
+- TRADE-650: In round step 14, after the shuttle, a route with `turn - started + 1 >= TRADING_POST_TURNS` gives c a **trading post** in D if c has none t
+- TRADE-660: A post is permanent: it survives the route's end, war and changes of D's owner, and is deleted only with the city (TRADE-450). One post per 
+- TRADE-670: c's post in X makes X a relay for c (TRADE-320) and adds `INTL_POST_GOLD` to each of c's international routes whose path passes X's City Cen
+- TRADE-680: `establishTradingPost(state, civ, city)` is exported for later systems (ARCH-100); it applies TRADE-650's insertion and event without a rout
+### 2.9 War and plunder
+- TRADE-700: War.** In the reaction to `WarDeclared` (joined parties included): (1) every route whose owner and D's owner are now hostile ends with cause
+- TRADE-710: Plunder.** In the reaction to `UnitMoved` (any cause except `route` and `expelled`) of a military unit (ERA-060), for each tile of its `path
+- TRADE-720: Plunder effects**, per Trader: removed (`UnitRemoved {cause: 'plundered', by}`); its route ends with cause `traderLost`; a major plunderer g
+- TRADE-730: Immunity.** A Trader of c is immune on a tile when c has a `tradeRoute.plunderImmune` effect whose `where` is `everywhere` (the default) or 
+- TRADE-740: Hostile unit without a move.** When a military unit hostile to c comes to stand on the tile of c's route Trader that is not immune (TRADE-73
+### 2.10 Religion and diplomacy
+- TRADE-800: Religion** (by reference): every route in `trade.routes` carries pressure both ways between origin and destination under REL-590 (`TRADE_ROU
+- TRADE-810: `routesBetween(A, B)` for majors A and B = A's routes into B's cities + B's routes into A's cities. City-state routes never count
+- TRADE-820: Attitude.** While `routesBetween(A, B) > 0`, A and B each hold diplomacy.md's trade-route attitude modifier toward the other, worth `TRADE_A
+- TRADE-830: Alliance.** While `routesBetween(A, B) > 0` and A and B are allied, the alliance gains `TRADE_ALLIANCE_POINTS` per turn in diplomacy.md's al
+
+## ui-ux.md (96 rules)
+### 2.1 Conventions for every screen
+- UI-010: Every screen, panel and dialog of table 3.1 is a Preact component in `src/client/ui/screens/<id>/` with a `screen.ts` descriptor `{ id, hotk
+- UI-020: Screens read game data only through `useGame(selector)` (ARCH-830) and change it only by dispatching commands built by input actions (ARCH-8
+- UI-030: Every number on screen is rendered by `<Num>` (ARCH-860) from a `Breakdown` or a plain integer, in the format of its kind (table 3.17). `<Nu
+- UI-040: Every control that sends a command is an `<ActionButton>` (ARCH-860): its disabled state and tooltip come from `validateCommand` on the exac
+- UI-050: All text comes from i18n keys (ARCH-780); UI-owned keys use the prefixes of table 3.18; JSX in `client/ui` has no string literals outside `t
+- UI-060: No state is conveyed by colour alone: every state of tables 3.4, 3.10 and 3.13 also has an icon, outline style, pattern or text. State colou
+- UI-070: Every rules timer is shown with its turns left wherever its subject appears: growth, production, research, next policy, next border tile, gr
+### 2.2 Screen model and navigation
+- UI-080: Kinds (table 3.1): **full** screens cover map and HUD except the top bar; **side** panels cover the right 440 CSS px under the top bar and l
+- UI-090: Esc closes, in order: the top modal if cancellable (hard-blocker dialogs minimise instead, UI-970); the turn summary if open (UI-710); the o
+- UI-100: Every screen opens during the AI phase read-only (UI-040) and stays open when the human's turn starts. When an open screen's subject stops e
+- UI-120: Layout reference is 1280 x 720 CSS px at 100% UI scale (ruling D8). Every screen also lays out without clipping (scrolling inside panels all
+### 2.3 Main menu, setup and loading
+- UI-130: Main menu** (`mainMenu`): buttons Continue, New game, Load, Hall of Fame, Civilopedia, Options, Credits. Continue loads the newest save of a
+- UI-140: Setup** (`setup`), fields in order; Advanced is a collapsed group
+- UI-150: Loading** (`loading`): leader medallion, civilization, ability and unique; a tip (a random lesson's first step, from the host's non-determin
+- UI-160: Welcome back** (`welcomeBack`, modal, dismissible) after any load of a save whose `phase` is not `'ended'` shows VIC-310 exactly: the newest
+- UI-170: Map info** (`mapInfo`): seed with copy button, size, type, the layout sentence and counts of map.md section 7, start quality (`setup.startQu
+### 2.4 Map HUD
+- UI-180: HUD layout at 100% scale (CSS px, scaled with the UI scale)
+- UI-185: Fit at the minimum viewport** (UI-120)
+- UI-190: The **top bar** is table 3.2; each item is a `<Num>` with its `Breakdown` tooltip and opens its screen on click. **Research chip**: current 
+- UI-200: Diplomacy ribbon**: a 48 px medallion per other major, CivId order. Met: leader glyph in civ colours, attitude band icon and number (diploma
+- UI-210: Minimap**: the strategic-view renderer (ARCH-810) at `MINIMAP_W x MINIMAP_H`, aspect preserved; unexplored tiles black; toggle Political (ow
+- UI-220: All HUD parts except the top bar hide while a full screen is open. "Hide interface" (action `toggleHud`, Shift+H or its `mapControls` button
+- UI-230: AI phase** (ARCH-520, ARCH-850): the end-turn button shows "AI turns... k / n" (UI-750) with a "Skip playback (Esc or Space)" link button be
+- UI-240: Below `STRATEGIC_ZOOM` banners use UI-360's Strategic column; overlay numbers keep their fixed screen size (UI-820)
+### 2.5 Selection, unit panel and unit actions
+- UI-250: `selection` is none, own unit, foreign unit, own city, foreign city or tile. Left click follows ARCH Table 3.14 priority 6: military unit fi
+- UI-260: Camera rule**: the camera moves only on an explicit jump (minimap, notification, blocker, Home, End, list row), centring the target over `CA
+- UI-270: Unit panel**: badge, name, class; HP "73 / 100"; movement "1¼ / 2"; CS, RS or bombard, range; sight (map.md sight `Breakdown`); XP "18 / 30"
+- UI-280: Action bar**: one 40 x 40 button per action of table 3.3 that the unit type can ever take, in table order; actions the type can never take a
+- UI-290: Promotion picker** (`promotion`, modal): the class's promotions (units-combat.md table 3.5) as taken, available or locked; click sends `Prom
+- UI-300: Ctrl+Z calls the controller's `undo()` (ARCH-710) when `canUndo`; otherwise it toasts "Cannot undo: the move revealed tiles" (or "...: comba
+### 2.6 Movement, targeting and the combat preview
+- UI-310: With an own unit selected the overlay layer (ARCH Table 3.13 layer 4) draws: tiles reachable this turn (`reachable`) filled and outlined; en
+- UI-320: Right click with an own unit selected (with or without a lens, UI-790): a reachable tile sends `MoveUnit` with the full path (the remainder 
+- UI-330: Combat preview**, shown while hovering a valid target, from `predict` (UNIT-560), drawing no randomness. Left the attacker, right the defend
+- UI-340: Tile tooltip** (hover, after the tooltip delay): terrain, relief, feature, river, fresh water, resource (only if visible to the human), impr
+- UI-350: Selecting a great person highlights its valid activation tiles and draws General and Admiral aura rings, and puts `ui/aura` (art-audio.md 3.
+### 2.7 City banner and city screen
+- UI-360: City banner** (DOM, ARCH Table 3.13 layer 8), one per city whose tile the human has explored
+- UI-380: City screen** (`city`, side panel): the camera centres on the city once when it opens. Header: previous and next own city ("[" and "]", by I
+- UI-390: A city with a pending `captureChoice` opens with the capture dialog on top (UI-970); its production and citizen controls are disabled with t
+- UI-400: Overview tab**: six yields with CITY-540 `Breakdown`s; growth "food / foodToGrow", turns and growth `Breakdown`; housing with cities.md tabl
+- UI-420: Citizens tab**: focus selector with the seven `CityFocus` values (`SetCityFocus`); worked tiles with yields and lock toggles (`LockTile`); p
+- UI-430: Buildings tab**: a card per district, City Center first: state (complete; site with progress, locked cost, turns; pillaged with repair cost)
+- UI-440: "Repair all" (shown while anything is pillaged) sends one `SetQueue` inserting every repair at the front, district first, then buildings in 
+### 2.8 Production chooser, purchase and placement
+- UI-450: The **Production tab** shows the queue above the chooser. The chooser lists every item the civilization has unlocked (TECH-500, REG-110) in 
+- UI-460: A chooser row shows: icon; name (uniques with "Replaces X"); cost (`itemCost` or `districtCost` with its `Breakdown` and the "Under-built ty
+- UI-470: Clicking a unit, building or project replaces `queue[0]` (`SetQueue`; the replaced item's progress is kept, CITY-680); Shift+click appends; 
+- UI-480: Tile-purchase mode**: every tile `PurchaseTile` accepts shows its `tilePrice` in a coin badge, hatched when unaffordable; ring-4 tiles say "
+- UI-490: Placement mode** implements DIST section 7. Every tile within `DIST_PLACE_RADIUS` is valid or invalid per `districtPlacements` or `wonderPla
+### 2.9 Empire screens
+- UI-500: Tech tree** (`techTree`, full): technology.md table 3.3's 13 columns and 7 rows in six labelled era bands; cards 180 x 72 at pitches 220 and
+- UI-510: Tech tree input: click on an unknown tech sends `SetResearch {queue: researchPath(civ, target)}`; Shift+click on a card outside its unlock i
+- UI-520: Policies** (`policies`, full): culture-policies.md section 7's header; six tree cards in a 3 x 2 grid (Tradition, Liberty, Honor; Piety, Com
+- UI-530: Religion** (`religion`, full): faith and rate with `Breakdown`; the human's pantheon or "Choose a pantheon" (`pantheon` dialog, `FoundPanthe
+- UI-540: Great people** (`greatPeople`, full): one row per class with great-people.md section 7's contents; Recruit, Pass and Patronize (gold or fait
+- UI-550: Trade** (`trade`, full): capacity with `Breakdown`; idle Traders first with "Choose route"; a row per route with trade.md section 7's conten
+- UI-560: City-states** (`cityStates`, full): unspent envoys, influence and "Next envoy in N turns", then a card per met city-state with city-states.m
+- UI-570: Eras** (`eras`, full) has tabs **Era** (eras-ages.md section 7's era panel) and **Timeline** (world-era bands and every `history.moments` en
+- UI-580: Victory progress** (`victory`, full; F8 or the top-bar icon, available at all times including the AI phase and after the end) renders `victo
+- UI-590: Reports** (`reports`, full; F3): tabs **Cities** (sortable: name, population, yields, growth turns, production and turns, housing, amenities
+### 2.10 Diplomacy
+- UI-620: Diplomacy overview** (`diplomacy`, full; F1): a row per met major with medallion, status, attitude band and number, grievances both ways, tr
+- UI-630: Leader screen** (`leader`, full): medallion, agenda text with its stance and reason and the personality words (civilizations.md section 7); 
+- UI-640: Deal screen** (`deal`, full): the human's tradables left, the other's right (gold with field, slider and that side's current treasury (the g
+- UI-650: War preview** (`warPreview`, modal): casus belli, grievances added with the target and third parties, attitude changes, treaties and deals t
+- UI-655: Promise warning** (DIP-830): before the human sends `FoundCity`, `SpreadReligion`, `Propose {terms: {kind: 'jointWar'}}` (UI-640) or `Respon
+- UI-670: Proposals to the human** (`proposal`, modal, minimisable): opens for each pending `Proposal`, oldest first, under UI-775 at the start of the
+- UI-680: Leader messages** (`leaderMessage`, modal, dismissible), each carrying the line `LEADER_MSG_<L>_<E>` of civilizations.md table 3.15 for its 
+### 2.11 Notifications, turn summary and advisors
+- UI-690: Notifications come from events whose `seenBy` contains the human (ARCH-390), from the derived alerts of UI-730 and from the checks of tables
+- UI-700: Within one turn, notifications of one kind and group key merge into one card with a count and an expandable list ("3 cities grew"); a deal's
+- UI-710: Turn summary** (`turnSummary`, HUD panel, UI-180): when the human's turn starts, "Since your last turn" lists every event emitted from the f
+- UI-720: Advisor warnings** (table 3.8) are evaluated for the human at `TurnStarted`, once when a new game begins or a save is loaded, and after each
+- UI-730: Derived alerts are computed from events and the current state, never by diffing states (ARCH-380)
+### 2.12 End-turn button and blockers
+- UI-750: End-turn button** states, first applicable shown
+- UI-760: Force end**: Shift+Enter, Shift+click or right click on the button. If any current blocker is hard, the gesture jumps to the first hard bloc
+- UI-770: Once `EndTurn` is accepted the button shows the AI phase; when the human's turn starts it shows "Next turn" or the new first blocker and the
+- UI-775: Turn-start presentation.** At the start of the human's turn, and after a load, modals open one at a time, each after the previous one closes
+- UI-780: The `unitsNeedOrders` target is the lowest-ID unit with movement left and no order (ARCH-510), selected and centred under UI-260. Space on i
+### 2.13 Lenses and map overlays
+- UI-790: The lens bar holds the lens picker (every lens of table 3.10 with hotkey and legend) and toggles for yield icons (Y), resource icons (Q), gr
+- UI-800: Lenses draw in the overlay layer only on tiles the human has explored, with the `lensLegend` card (UI-180) listing every colour and pattern 
+- UI-810: Arrow lenses draw owner-coloured, dark-outlined arrows from source to target city, width by amount bucket: below the first bucket 2 px, then
+- UI-820: Overlay numbers (yields, adjacency, prices, path turns, loyalty changes) are drawn at a fixed 12 px with a dark outline at every zoom and fo
+### 2.14 Tooltips and the Breakdown display
+- UI-830: A `Breakdown` tooltip shows: a header (label and total in its kind's format); one line per part, label and signed value with one decimal whe
+- UI-840: Tooltips appear after `tooltipDelayMs` (default `TOOLTIP_DELAY_MS`, 300), stay open while the pointer is on the anchor or reaches the toolti
+- UI-850: Every content name shown (unit, building, district, wonder, tech, policy, belief, resource, great person) carries its tooltip (icon, era, sh
+### 2.15 Input
+- UI-860: The default keymap is table 3.11 and the mouse table 3.12. Each key is an input action (ARCH-870) that also has a visible button showing it,
+- UI-870: Keyboard tile cursor** (map mode `cursor`, K toggles): a highlighted cursor starts on the selection or the camera centre; Q, E, A, D, Z, C (
+- UI-880: Pointer events over DOM panels never reach the map (ARCH Table 3.14). A map drag pans once the pointer moves `DRAG_THRESHOLD_PX` and never c
+### 2.16 Onboarding and Civilopedia
+- UI-890: Lessons** (table 3.15) are one-time cards shown when their trigger fires while Tutorial lessons is on: the title and 1 to 3 steps of table 3
+- UI-900: Civilopedia** (`civilopedia`, full; F9, main menu, "?" and Shift+click): a section tree (table 3.16) and a search field (names and article t
+- UI-910: A CI test fails if a ruleset record of a covered category has no Civilopedia entry, a concept-article or lesson placeholder does not resolve
+### 2.17 Settings and accessibility
+- UI-920: Options** (`options`, full; main and game menus) has tabs Gameplay, Guidance, Display, Audio, Controls with the settings of table 3.14. Chan
+- UI-930: Accessibility**: (1) no colour-only cues (UI-060); (2) colour-blind modes (table 3.13): Deuteranopia and Protanopia change only the lens ram
+- UI-940: Contrast: body text on panels at least 4.5:1 (7:1 in high contrast); the state tokens of table 3.13 (including `--info`'s Tritanopia value) 
+### 2.18 End of game, saving and menus
+- UI-950: On `VictoryAchieved` or `GameEnded` everything closes and the **victory banner** (`victoryBanner`, modal) shows for `VICTORY_BANNER_MS` or u
+- UI-960: Hall of Fame** (`hallOfFame`): the top `HALL_OF_FAME_MAX` finished games by `hofScore` from the `hallOfFame` store (ARCH-670, VIC-800): lead
+- UI-970: Hard-blocker dialogs** open when their blocker appears on the human's turn and from the blocker jump; they have no cancel, and Esc minimises
+- UI-980: Game menu** (`gameMenu`, Esc): a header with the seed and a copy button (ARCH section 7); Resume, Save, Quicksave (F5), Load, Quickload (F6)
+- UI-985: Natural-wonder card** (`naturalWonder`, modal, dismissible): on the human's `NaturalWonderDiscovered` (WORLD-670; one per wonder, since each
+### 2.19 Screenshot tests
+- UI-990: Every row of table 3.1 has the screenshots it names, `<screen>-<fixture>`, stored as `<screen>-<fixture>-<720|1080>.png` (TEST-860). Playwri
+
+## units-combat.md (101 rules)
+### 2.1 Units and classes
+- UNIT-010: Every unit has a type (table 3.1 military, table 3.2 civilian), a class (table 3.3), a domain (`land` or `naval`) and `UNIT_MAX_HP` (100) ma
+- UNIT-020: A unit type's era is its registry Era column (REG-130). **Melee-capable land classes:** melee, anti-cavalry, light cavalry, heavy cavalry, r
+- UNIT-030: Maximum movement** is the stored field `Unit.maxMoves` (Q4). It is set, and only set, at creation, at every movement reset (UNIT-250), on ev
+- UNIT-040: Sight** is the Sight column plus `sight.flat` effects; embarked units have `EMBARKED_SIGHT` (2). map.md computes visibility and line of sigh
+### 2.2 Availability, placement, upkeep, disbanding
+- UNIT-050: A unit type is **available** to a civilization when its tech is known (or it is `start`), REG-110 allows it, and it needs no strategic resou
+- UNIT-060: `canTrain(civ, type, city)` for a military type is true when the type is available, no later type of its upgrade line (table 3.4) is availab
+- UNIT-070: When a military unit completes in the production step, or is bought, only the resource condition is checked again. If it fails, the unit is 
+- UNIT-080: Placement:** a new unit goes to the first tile below on which it may stand (UNIT-120 to UNIT-140, UNIT-180, UNIT-360). Land military: the ci
+- UNIT-090: New units' movement:** units created in the production step or at turn start move on the next turn; units bought, granted or spawned during 
+- UNIT-100: Upkeep:** in the gold round step (cities.md) each major civilization pays `floor(sum of upkeep10 of its living units x UNIT_UPKEEP_SCALE / 1
+- UNIT-110: Disband** (`DisbandUnit`): removes an own unit not under an active levy (`ERR_CS_LEVIED_UNIT`, city-states.md CS-730) on its owner's turn, w
+### 2.3 Stacking
+- UNIT-120: A land tile holds at most one land military unit and one civilian, religious or great-person unit, all of one civilization. A Trader never u
+- UNIT-130: A water tile holds at most one ship, one embarked military unit and one embarked civilian, and at most two units in all, all of one civiliza
+- UNIT-140: Pass-through:** a step onto a tile whose matching slot holds an own unit is legal only if the unit can make the next step of the path in the
+- UNIT-150: Swap** (`SwapUnits`): two own units of one slot on adjacent tiles exchange tiles when each could legally enter the other's tile with its cur
+### 2.4 Movement
+- UNIT-160: A step's cost is paid before entering. It is allowed when `cost <= moves`, or when `moves == maxMoves > 0` (full movement, `maxMoves` being 
+- UNIT-170: Land step cost:** a step between two land tiles costs `stepCost(state, ctx, unit, from, to)` (tiles-improvements.md TILE-300 to TILE-370: te
+- UNIT-180: Impassable** to all units: Mountains, impassable natural wonders, Ice. To land units not embarked: water, except by embarking (UNIT-310). To
+- UNIT-190: Borders:** no unit of a major or city-state enters a tile owned by a major its civilization has not met (diplomacy.md DIP-040). Units of `fa
+- UNIT-200: Expulsion:** a unit other than a Trader on a tile it may no longer occupy under UNIT-180 or UNIT-190 (borders or alliance ended, peace signe
+- UNIT-210: `MoveUnit`** walks the path step by step, each step obeying UNIT-120 to UNIT-190, UNIT-290 and UNIT-310 to UNIT-380. It stops when movement 
+- UNIT-220: Entering a tile** subtracts the cost, sets `movedTurn` to the current turn and `fortifyTurns = 0`, applies ZOC (UNIT-290) and captures lone 
+- UNIT-230: Selectors.** `reachable(unit)` gives every tile the unit can end on this turn with its remaining Q4, under all movement rules (a tile whose 
+- UNIT-240: `goto` orders** keep the stored path while its next step is legal, otherwise call `findPath` again; with no path, the order is cleared and `
+- UNIT-250: Movement reset** (`units` round step, UNIT-990): `maxMoves` is recomputed (UNIT-030), then `moves = maxMoves`, `attacksThisTurn = 0`, `movem
+### 2.5 Zone of control
+- UNIT-270: ZOC sources**, acting only on units of civilizations at war with the source's owner: non-embarked land military units of a ZOC-exerting clas
+- UNIT-280: Covered tiles:** land units cover adjacent land tiles; ships adjacent water tiles; City Centers all adjacent tiles; Encampments adjacent lan
+- UNIT-290: Effect:** a unit entering a covered tile gets `movementLocked = true` if military (remaining movement stays usable for attacks, pillage and 
+- UNIT-300: Exempt:** units with `ignoreZoc` (light and heavy cavalry) and Traders. ZOC never prevents the advance after a melee kill (UNIT-580, which l
+### 2.6 Embarkation and naval movement
+- UNIT-310: Embarking:** Builders may embark once the civilization knows `abl.embark_civilian` (`tech.sailing`); every land unit except Traders once it 
+- UNIT-320: Ocean:** ships and embarked units enter Coast and Lake; they enter Ocean only once their civilization knows `abl.ocean` (`tech.navigation`).
+- UNIT-330: Embark or disembark cost:** all remaining movement, allowed whenever `moves > 0`; afterwards `maxMoves` is recomputed for the new state (UNI
+- UNIT-340: Embarked movement:** `EMBARKED_MOVES_BASE` (2 MP); 3 MP with `abl.embark_move_3` (`tech.navigation`); 4 MP with `abl.embark_move_4` (`tech.s
+- UNIT-350: Embarked units** defend with their owner's era value (table 3.8) instead of CS (city-states, Free Cities and barbarians, which have no civ e
+- UNIT-360: Ships** enter their owner's City Center when it is adjacent to water and leave it onto any adjacent water tile (a City Center joins water bo
+- UNIT-370: Convoy:** attacks on a tile with a ship and an embarked unit target the ship; the embarked unit is a target only with no ship of its civiliz
+- UNIT-380: Ships pay `MOVE_COST_WATER` (1 MP) per water tile and 1 MP to enter an own City Center (or, by UNIT-740, an enemy one being captured); river
+### 2.7 Attacks
+- UNIT-390: Every attack** requires the owner's turn, a military attacker with `moves > 0` and `attacksThisTurn` below its limit (`ATTACKS_PER_TURN`, 1;
+- UNIT-400: Melee targets** (adjacent tile)
+- UNIT-410: Ranged targets:** a non-embarked ranged, siege or naval ranged unit may attack a tile within `range + range.flat` (hex distance), **visible 
+- UNIT-420: Attack cost:** `moves = 0`, except with `moveAfterAttack` (light cavalry; Guerrilla, Elite Guard, Breakthrough): `ATTACK_COST_MOVE_AFTER` (1
+- UNIT-430: A siege unit cannot attack in a turn in which it moved (`movedTurn` = current turn) unless it has `attackAfterMove` (Expert Crew) (`ERR_COMB
+- UNIT-440: Units in a City Center, or in an Encampment with HP above 0, cannot be targeted; attacks on the tile target the city or Encampment. They may
+- UNIT-450: On a land tile with a military unit and a civilian, the military unit is the target; the civilian is affected only by capture (UNIT-760)
+- UNIT-460: War status is diplomacy.md's. `faction.barbarian` and `faction.free_city` are at war with every other owner. Attacks on others are refused (
+### 2.8 Strength and damage
+- UNIT-470: A combatant's strength is a `Breakdown` (ARCH-250) built in this order: (1) **base**: CS when defending or melee-attacking, RS for ranged at
+- UNIT-480: Terrain:** a defender on a land tile (not embarked) adds its tile's defence modifiers from tiles-improvements.md (Hills +3, Woods +3, Rainfo
+- UNIT-490: Fortification:** a non-embarked land military unit of a fortifying class (table 3.3) adds `FORTIFY_BONUS` (+4) when defending if `fortifyTur
+- UNIT-500: Flanking and support** (unit against unit only): a non-embarked melee attacker not crossing a river edge adds `FLANKING_BONUS` (+2) per othe
+- UNIT-510: Class pairing** (melee combat, either role): melee against anti-cavalry `MELEE_VS_ANTICAV_BONUS` (+5); anti-cavalry against cavalry `ANTICAV
+- UNIT-520: Attack type:** land ranged attackers subtract `RANGED_VS_STRUCTURE_PENALTY` (-17) against cities, Encampments and ships; bombard attackers s
+- UNIT-530: Content effects:** each `combat.strength` effect (table 3.14) returned by `collectEffects` for the combatant whose conditions hold adds its 
+- UNIT-540: Wound penalty:** `min(WOUND_PENALTY_MAX, floor((105 - pctHp) / 10))` with `pctHp = floor(100 x hp / maxHp)` (max HP 100 for units and Encamp
+- UNIT-550: Damage:** `d = clamp(S_attacker - S_target, -100, 100)`; `roll = int(rng.combat, COMBAT_ROLL_MIN, COMBAT_ROLL_MAX)` (90 to 110 inclusive); `
+- UNIT-560: Prediction:** `predict(state, ctx, attack)` returns both strength `Breakdown`s; for each damage application the damage at rolls 90, 100 and 
+### 2.9 Resolution
+- UNIT-570: Melee:** compute both strengths, draw the damage to the defender, then the retaliation (`d = S_defender - S_attacker`), apply both at once. 
+- UNIT-580: Advance:** when a melee attack destroys the defending unit and no enemy military unit remains there, a land attacker (embarked or not) moves
+- UNIT-590: Ranged, bombard and strikes:** one damage draw, no retaliation, the attacker stays
+- UNIT-600: Events:** each attack emits one `CombatResolved` (ARCH 3.10: `kind` `melee`, `ranged`, `bombard`, `cityStrike` or `encampmentStrike`; both `
+- UNIT-610: Kill counters** (ARCH-330, read by TECH-430): when a unit is destroyed in melee, ranged or bombard combat by another unit (as attacker, or a
+- UNIT-620: XP is applied after damage (UNIT-810 to UNIT-830); destroyed units gain none
+### 2.10 Cities and Encampments
+- UNIT-630: City strength:** every city has `CITY_MAX_HP` (200) HP and defends with
+- UNIT-640: B** is the highest CS among melee and anti-cavalry types the owner has unlocked by tech (REG-110 applied, resources ignored, obsolete types 
+- UNIT-650: Walls:** tier = highest of `bld.ancient_walls` (1), `bld.medieval_walls` (2), `bld.renaissance_walls` (3) in the City Center. Maximum wall H
+- UNIT-660: Wall layer:** while walls stand, an attack on the city computes damage against `cityCS`; the city's HP is unchanged and the walls lose `max(
+- UNIT-670: City strike** (`CityStrike`): on its owner's turn, once per turn (`strikeTurn`; a second strike `ERR_COMBAT_STRIKE_USED`), a city with stand
+- UNIT-680: Encampment:** a completed Encampment has `ENCAMPMENT_MAX_HP` (100) HP (`District.hp`, written only by the combat system). The combat system'
+- UNIT-690: Encampment at 0 HP:** no strike, no ZOC, units on it are targetable. An enemy melee-capable land unit may enter it (move or advance) when no
+- UNIT-700: Besieged:** a city or Encampment whose every adjacent non-impassable tile (water included) is occupied by a military unit at war with its ow
+- UNIT-710: Healing** (round step `cityDefense`): a city not besieged gains `CITY_HEAL` (20) HP up to 200; a completed, unpillaged Encampment not besieg
+- UNIT-720: Wall regeneration** (same step, after healing): a city with maximum wall HP above 0 and `wallHp` below it, not besieged, with `lastDamagedTu
+- UNIT-730: Wall HP changes:** a completed or bought walls building adds its 75 HP up to the new maximum (also at 0 HP; such walls stand only once HP is
+- UNIT-735: Exports for other systems** (ARCH Table 3.1b, combat row; ruling E21). `City.hp` and `City.wallHp` are combat fields (ARCH 3.6, ARCH-450): a
+### 2.11 Capture
+- UNIT-740: City capture:** a city at 0 HP, whatever its `wallHp`, is captured by a unit of a civilization at war with its owner that enters its City Ce
+- UNIT-750: Capture execution**, in order: military units in the City Center are removed (`UnitRemoved`, `cityLost`); civilians there are captured (UNIT
+- UNIT-760: Civilian capture:** a military unit (land, embarked or ship) entering a tile whose only units are enemy civilians takes them: Settlers and B
+- UNIT-770: Civilians whose military defender dies stay until an enemy unit enters (the advance of UNIT-580 counts)
+### 2.12 Healing
+- UNIT-780: In the `units` round step every unit below 100 HP whose `movedTurn`, `attackedTurn` and `pillagedTurn` all differ from the current turn heal
+- UNIT-790: Amounts** (plus applicable `heal.flat`)
+- UNIT-800: Other healing:** promotion +`PROMOTION_HEAL` (50) at once (UNIT-850). Pillaging any improvement, district or building heals the pillaging la
+### 2.13 Experience and promotions
+- UNIT-810: XP from a unit-against-unit combat:** each survivor gains `min(XP_PER_COMBAT_MAX, ratio + kindBonus + attackerBonus)`, with `ratio = roundHa
+- UNIT-820: Other XP:** attacking a city or Encampment `XP_ATTACK_CITY` (3), or `XP_CITY_ZERO` (10) if the attack zeroed it; capturing a city `XP_CITY_Z
+- UNIT-830: Multiplier:** `gained = floor(base x (100 + xpBonusPct + applicable xp.pct) / 100)`, then `gained = min(XP_BARBARIAN_AFTER_LEVEL_2, gained)`
+- UNIT-840: Levels:** 1 plus the number of `XP_THRESHOLDS` (10, 30, 60, 100) reached; XP is never spent. **Pending promotions** = level - 1 - promotions
+- UNIT-850: `Promote`:** an own military unit with a pending promotion and `moves > 0` takes a promotion of its class (table 3.5) it lacks whose `requir
+- UNIT-860: Granted levels:** exported `grantPromotionLevel(state, ctx, unit)` raises XP to the next threshold above it (none at 100) and emits `Promoti
+- UNIT-865: Great-person range grants:** the units system's reaction to an `EffectGranted` whose effect is a `promote` or `heal` grant (great-people.md 
+- UNIT-870: Upgrades keep XP and promotions (lines keep their class). Civilians have no XP or promotions. Uniques use their class's tree
+### 2.14 Upgrades
+- UNIT-880: Target:** the last type after the unit in its line (table 3.4) that the owner has unlocked, that REG-110 allows, and that needs no resource,
+- UNIT-890: `UpgradeUnit` conditions:** own military unit of a major civilization, not under a levy (CS-730, `ERR_CS_LEVIED_UNIT`), on a tile its civili
+- UNIT-900: Cost**, computed in whole gold: `max(UPGRADE_MIN_GOLD, floor5(pctOf(UPGRADE_BASE_GOLD + UPGRADE_DIFF_MULT x (c(target) - c(current)), UPGRAD
+- UNIT-910: Effects**, applied by the units system's exported `applyUpgrade(state, ctx, unit, to, gold)` (ARCH Table 3.1b; `to` a `UnitTypeId`, `gold` i
+### 2.15 Strategic resources
+- UNIT-920: Sources** of Horses, Iron, Niter, Coal or Oil: a civilization's sources of strategic resource R are its available copies, tiles' `availableC
+- UNIT-930: Slots per source**, fixed for the game at map creation: `SLOTS_PER_SOURCE_LOW_SUPPLY` (4) if `10 x tiles < STRATEGIC_SUPPLY_THRESHOLD_X10 x 
+- UNIT-940: Use:** each living unit whose type needs a resource holds one slot wherever it is, except units under an active levy (city-states.md CS-730)
+- UNIT-950: Shortage:** when holders exceed slots, the `missing = holders - slots` holders with the highest IDs are **unsupplied**: -10 in combat (UNIT-
+- UNIT-960: Non-major owners:** city-state, Free City and barbarian units need no resources and pay no upkeep. City-state and barbarian units gain no XP
+### 2.16 Pillage, Forts, orders
+- UNIT-970: Pillage** (`Pillage`, districts system): a non-embarked land military unit with `moves > 0`, not owned by a city-state (CS-150), pillages th
+- UNIT-980: Fort** (`imp.fort`, table 3.12): construction and placement are tiles-improvements.md's (TILE-950: a Builder or Legion charge, `tech.machine
+- UNIT-990: The `units` round step** (ARCH Table 3.11 step 17), units in ascending ID order: (1) healing (UNIT-780); (2) `fortifyTurns = 1` for non-emba
+- UNIT-995: Refusal keys** (ARCH-350; the engine's ownership, entity and turn checks come first). A refused command reports the first failing check of i
+
+## victory-flow.md (83 rules)
+### 2.1 Game setup
+- VIC-010: A game is created from a `GameSetup` (architecture.md 3.6) with the fields, values and defaults of table 3.1, built by the setup screen (ui-
+- VIC-020: `validateSetup(setup, rules): SetupError[]` (exported by `rules/victory`; `SetupError = {key, params}`) applies the checks of table 3.2 in o
+- VIC-030: Random choices**, resolved by `createGame` before map generation: (1) `mapType 'random'`: `rngFor(seed, 'setup', 'maptype')` draws `int(0, 1
+- VIC-040: Seed:** the trimmed text the player typed, case-sensitive; if empty, the host draws `SEED_RANDOM_LENGTH` characters from `0-9a-z` (ARCH-620)
+- VIC-050: Game ID** is host session data, never part of `GameSetup` or `GameState`, so two games with the same seed and setup hash equal. The host dra
+- VIC-060: Linked fields:** changing the map size clamps the opponent count into the size's range and resets the city-state count to the default for th
+- VIC-070: Presets.** *Quick start*: the last started setup (VIC-080) with a new seed and a new game ID. *Learn to play*: `mapsize.small`, 1 opponent, 
+- VIC-080: The host keeps the raw values of the last started setup, `'random'` choices included, in settings (`SETTINGS_KEY`, field `lastSetup`), read 
+### 2.2 Game creation and starting units
+- VIC-100: `createGame` sets for every civilization `difficulty = setup.difficulty`, `alive = true`, `eliminatedTurn = null`, and for majors `isHuman =
+- VIC-105: Spectator game:** a setup in which no `SetupPlayer` has `human = true`. It is used by headless simulations, goldens, determinism, bench and 
+- VIC-110: Starting units** (table 3.3) are created for every major after map generation and before the systems' `init` (ARCH-490 step 6), through the 
+- VIC-120: An AI-controlled major on a level with `aiStartPromotions = 1` calls `grantPromotionLevel` (UNIT-860) once per starting military unit at cre
+- VIC-130: Majors start with `STARTING_GOLD` (CITY-740), no techs, policies or cities; `meta.turn = 1`, `activeCiv = 0` and `phase = 'player'` (`'ai'` 
+### 2.3 Difficulty
+- VIC-150: The four levels are table 3.4 (`difficulties.json`); one level applies to the whole game. The human gets no yield or cost modifier at any le
+- VIC-160: AI percentages.** An AI-controlled major gets the effects of table 3.5 (source kind `difficulty`, ID the level, label `BD_DIFFICULTY` with t
+- VIC-170: Human bonus against barbarians:** `combat.strength` `humanBarbarianCs` for every combatant of the human (unit, city, Encampment) whose oppon
+- VIC-180: War grace:** before turn `warGraceTurn`, an AI-controlled major's own `DeclareWar` on the human and its declaration in a joint war against t
+- VIC-190: Barbarian border turn:** while `meta.turn < barbarianBorderTurn`, barbarian units other than rebels may not enter tiles the human owns or at
+- VIC-200: AI behaviour fields** `aiTopChoices`, `aiWarMotivation`, `victoryDenialMax`, `aiEnvoyKeep` and `ratioHumanDivisorPct` are read only by ai.md
+- VIC-205: Close-to-victory weight** (ruling E14): `closeToVictoryPct` scales diplomacy.md's `attitude.close_to_victory` modifier (near -5, imminent -1
+- VIC-210: Difficulty never changes tech, policy or faith costs (TECH-220, POL-220, REL-810), map generation or city-states
+### 2.4 Turn structure
+- VIC-250: A turn is one round (ARCH-500). `meta.turn` starts at 1 and rises only in round step 25. There is no turn limit; nothing happens at turn 200
+- VIC-260: Order:** the human's turn (player phase); each living AI-controlled major, each living city-state, the Free Cities and the barbarians in asc
+- VIC-270: Turn start:** step 25 sets `turn += 1`, `phase = 'player'` (`'ai'` in a spectator game), `activeCiv` = the lowest living CivId (always 0 whi
+- VIC-280: Turn end:** `EndTurn {force}` is refused with `ERR_TURN_BLOCKED {kind}` (first blocker in Table 3.11b order) while a hard blocker applies, o
+- VIC-290: `unitsNeedOrders`** (owner `turn`, soft, human only): one entry per human unit, in ascending ID, with `moves > 0`, `movementLocked = false` 
+- VIC-300: Turn summary** ("Since your last turn"): shown at each human `TurnStarted` (VIC-270, VIC-720), not shown when empty. Its event scope, filter
+- VIC-310: Resume summary** after a load: the newest `RESUME_EVENTS` entries of `state.log` seen by the human with consumer N, newest first; the curren
+- VIC-320: During the AI phase the human may pan, select and open every screen; commands are refused with `ERR_TURN_AI_IN_PROGRESS` (ARCH-520)
+### 2.5 Elimination
+- VIC-350: A living major M is **eliminated** when (a) `M.originalCapital` is not null and M owns no city, or (b) `M.originalCapital` is null and M own
+- VIC-360: The test runs in the victory system's reactions to `CityTransferred` (for `from`), `CityRemoved` (former owner), `UnitRemoved` and `UnitCapt
+- VIC-370: Effects, in order:** `alive = false`; `eliminatedTurn = meta.turn`; every unit of M removed in ascending ID (`UnitRemoved`, cause `eliminate
+- VIC-380: Majors are never revived (liberation needs a living founder, CITY-840). An eliminated major's original capital still counts for domination
+- VIC-390: City-states:** losing its city sets `alive = false` and `eliminatedTurn = meta.turn` without `CivEliminated` (CS-900); a transfer of its cit
+- VIC-400: The human's elimination ends the game (VIC-700)
+### 2.6 Domination
+- VIC-420: The victory types are table 3.6: domination, science and culture (decision 3), each of which can be switched off in setup (at least one stay
+- VIC-430: Required capitals** `R(X)`: the `originalCapital` cities of every major that started the game, living or eliminated, whose `originalCapital`
+- VIC-440: Domination:** X wins when domination is enabled, X is living with `originalCapital` not null, X owns every city of `R(X)`, and either `R(X)`
+- VIC-450: (withdrawn: there is no conquest victory, decision 3; see VIC-455)
+- VIC-455: Last major living:** when exactly one major is living, nothing is recorded for that alone. The game continues until VIC-440 or an enabled sc
+- VIC-460: City-states, the Free Cities and barbarians never win; one holding an original capital blocks every domination until a major takes it
+### 2.7 Science victory and victory projects
+- VIC-500: The science victory needs the three space components of table 3.7 (ruling A13), each a `project` item costing `SPACE_COMPONENT_COST` product
+- VIC-505: Victory projects** are the `projects.json` rows of kind `'victory'`: the three components (table 3.7) and `proj.utopia` (culture-policies.md
+- VIC-510: Buildable:** component `p` in city `c` of X (table 3.7b for its row) only when all hold: (1) science victory enabled (`ERR_VICTORY_SCIENCE_D
+- VIC-515: One progress record per victory project** (ruling F7): every victory project (VIC-505: each of the three components and `proj.utopia`) has s
+- VIC-520: Components are never bought (CITY-690) and no great person completes them. Toward a component, CITY-610's `q` sums the `production.pct` effe
+- VIC-530: Completion:** on `ProjectCompleted {city, project, civ}` of a component, `victory.spaceComponents[civ][project] = city`. If `stats[civ]['vic
+- VIC-540: When `victory.spaceComponents[X]` holds all three, X wins a science victory (tested in the VIC-530 reaction)
+- VIC-550: Loss:** when city `c` is transferred away from X (any `how`), every component of X stored in `c` is deleted and `SpaceComponentLost {civ: X,
+### 2.8 Culture victory
+- VIC-580: The culture victory is POL-700 to POL-760 (`UTOPIA_POLICIES` policies, an Industrial-era tech, then `proj.utopia`, `UTOPIA_COST` production,
+### 2.9 Recording, warnings and progress
+- VIC-600: Recording:** when a victory of type `t` for X qualifies, `victory.winner` is null and `meta.setup.flags.noVictory` is false: `winner = X`, `
+- VIC-610: Resume point** `victory.resume = {phase, activeCiv, nextStep}`: outside `processRound`, the current `phase` and `activeCiv` with `nextStep =
+- VIC-620: Warnings** (ruling A16, table 3.8): when a stage's condition holds for a living major X, its kind is enabled, `winner` is null and the key `
+- VIC-630: A **warning test** checks every living major in CivId order and, for each, every stage of table 3.8 in table order. It runs in the victory s
+- VIC-640: Re-arming:** at the end of every warning test, each key is removed whose major is eliminated (whatever its Re-arms value; VIC-370 already re
+- VIC-670: Progress:** `victoryProgress(state, viewer): VictoryProgressView` (table 3.15; ruling A16 "every known civilization") returns rows in CivId 
+### 2.10 Game end, retiring and playing on
+- VIC-700: End procedure:** after the victory system handles an event or step in which the human was eliminated or a victory was recorded, it emits one
+- VIC-710: Retire** (owner `turn`): valid for the human (`ERR_TURN_RETIRE_NOT_HUMAN`) while `victory.winner` is null (`ERR_TURN_RETIRE_DECIDED`); sets 
+- VIC-720: Keep playing:** `ContinueAfterVictory` is valid when `phase = 'ended'`, `winner` is not null, `continued` is false and a human seat exists a
+- VIC-730: After "Keep playing" all rules continue except that no victory, warning or second Hall of Fame record follows. A later human elimination emi
+- VIC-740: After the human's elimination or retirement only `Debug` is accepted (ARCH-560); end screens, loading and the main menu stay available
+### 2.11 Score and Hall of Fame
+- VIC-760: Score** (ruling A15: display, ranking, Hall of Fame) is `score(state, civ): Breakdown` with the parts of table 3.9 in order, for any major. 
+- VIC-770: Final score:** the human's score total when `GameEnded` is emitted
+- VIC-780: Hall of Fame score:** `hofScore = floor((finalScore + winBonus) x hofPct / 100)`, `hofPct` from table 3.4, `winBonus = HOF_WIN_BONUS + HOF_W
+- VIC-790: Rank title:** band `min(7, floor(hofScore / RANK_BAND))` of table 3.10
+- VIC-800: Records** (table 3.11) are written by the host to the IndexedDB store `hallOfFame` (ARCH-670) when `GameEnded` is emitted while `continued` 
+### 2.12 History, replay and end-game data
+- VIC-840: Turn 0:** the victory system's `init` (after city-states exist) appends `TurnRecord {turn: 0, ownerDelta, stats}` with `[tile, owner + 1]` f
+- VIC-850: History step** (step 23, and once after a victory or game end): `ownerDelta` lists, ascending, every tile whose owner differs from `history.
+- VIC-860: The victory system appends a `MomentRecord` per `MomentEarned` (ERA-600) and a `HistoryMarker` per event of table 3.13, for all civilization
+- VIC-870: Replay:** `replayOwnersAt(state, t)` starts from all tiles unowned and applies the `ownerDelta` of every record with `turn <= t` in order. A
+- VIC-880: End-game data** (`endGameSummary(state, ctx, playSeconds): EndGameSummary`, table 3.15): *Summary*: `humanResult`, victory type, winner's ci
+### 2.13 Saves, load and autosave
+- VIC-900: Saving is allowed while `phase` is `'player'` or `'ended'` and no AI plan is in flight (during the AI phase only through the debug API, ARCH
+- VIC-910: Autosave** (kind `auto`) after `createGame`; after every `processRound`, or `ContinueAfterVictory` that ran step 25 (VIC-720), that starts h
+- VIC-920: Quicksave and quickload** (F5, F6) use the single record `quick`; quickload without one shows "No quicksave". **Named saves** need a trimmed
+- VIC-930: Load** refuses with `ERR_SAVE_CORRUPT` (gzip or JSON failure, wrong `format`), `ERR_SAVE_NEWER`, `ERR_SAVE_UNKNOWN_CONTENT` (ARCH-690) or `E
+- VIC-940: Play time:** whole seconds counted by the host while a game is open and the tab visible, stored in `SaveFile.playSeconds` and `SaveMeta.play
+- VIC-950: Export and import:** any save exports as a `.civsave` file; an imported file is decoded as in VIC-930 and, on success, stored as a new named
+### 2.14 Ownership, state and invariants
+- VIC-970: The `victory` system owns `state.victory`, `state.history`, steps 22 and 23, the events `VictoryWarning`, `CivEliminated`, `VictoryAchieved`
+- VIC-980: Victory step** (step 22), in order: elimination tests (VIC-360); domination tests (VIC-440); the warning test (VIC-630) with its re-arming (
+- VIC-990: Invariants** (ARCH-310): `winner`, `type` and `turn` are all null or all set; `warnings` is empty while `winner` is set; a non-null `resume`
+### 6. Interactions
+- ARCH-230: , ARCH-500, ARCH-520 and Table 3.11 step 25: in a spectator game CivId 0 is an AI-controlled major, step 25 sets `phase = 'ai'` and `activeC
+- ARCH-350: 's ended-game check refuses with `ERR_ENGINE_GAME_ENDED`
+- ARCH-670: and Table 3.11's autosave row: the interval and the kept count come from the settings `autosaveInterval` and `autosaveKeep` (VIC-910)
+
+## world.md (45 rules)
+### 2.1 General
+- WORLD-010: The `world` system (ARCH Table 3.1b, order 200) owns `state.world` (`WorldSlice`, ARCH 3.6, including `alpineUnits: UnitId[]`, sorted ascend
+- WORLD-020: `setup.barbarians`: `off` creates no camps or camp units (rebels still spawn, WORLD-280); `normal` applies this document; `raging` adds WORL
+- WORLD-030: A tech is **barbarian-known** when `2 x k >= n` (`n` living majors, `k` of them know it). This is the tech system's selector `isHalfKnown(st
+- WORLD-040: `init`: `camps = {}`, `campBlocks = {}`, `nextCampTurn = BARB_FIRST_CAMP_TURN`, `spawnCount = 0`, `villages` and `naturalWonders` from `MapG
+- WORLD-050: Round step 16 runs: (1) block expiry (WORLD-140); (2) camp creation attempt (WORLD-110); (3) camp spawns, camps by ascending `TileIndex` (WO
+### 2.2 Camps
+- WORLD-100: Cap** = `clamp(roundHalfUp(landTiles, CAMP_CAP_LAND_PER_CAMP), CAMP_CAP_MIN, CAMP_CAP_MAX)` (ruling B6); `landTiles` = tiles with `landmass 
+- WORLD-110: When `setup.barbarians` is not `off` and `turn >= nextCampTurn`: one attempt, then `nextCampTurn = turn + CAMP_ATTEMPT_INTERVAL` whatever th
+- WORLD-120: Site**: candidates are the tiles with `isLegalCampSite` true (MAP-870) at distance at most `CAMP_NEAR_CITY_MAX` from a major's City Center; 
+- WORLD-130: Creation**: `camps[tile] = { tile, created: turn, nextSpawnTurn: turn + BARB_FIRST_SPAWN_DELAY, spawns: 0, guard }`, the guard a new WORLD-2
+- WORLD-140: Expiry**: `campBlocks` entries whose value is below the current turn are deleted
+### 2.3 Spawns
+- WORLD-200: A camp is **due** when `nextSpawnTurn <= turn`. If its `guard` is null, WORLD-210 applies instead. Otherwise, unless WORLD-220 forbids a rai
+- WORLD-210: Guard replacement**: when the guard is removed (`UnitRemoved`), `guard = null`. At the next due spawn with `guard` still null, a WORLD-240 m
+- WORLD-220: Local cap**: no raider spawns while `BARB_LOCAL_CAP` or more non-guard barbarian units (raiders of any camp, rebels, land or naval) are with
+- WORLD-230: Kind**, decided without changing state, first match: (1) **naval** if `turn >= BARB_NAVAL_START_TURN`, the camp neighbours a `ter.coast` til
+- WORLD-240: Type**: the tech system's selector `bestUnitKnownByHalf(state, role)` (exported beside `isHalfKnown`, WORLD-030) over the barbarian-availabl
+- WORLD-250: Spawn tile**: the camp's lowest-`TileIndex` neighbour the unit may enter (UNIT-180) with no unit, not a City Center or Encampment, not close
+- WORLD-260: Interval** = `BARB_SPAWN_INTERVAL + rng.int(0, BARB_SPAWN_JITTER)` (10 to 12), one draw each time a raider or a replacement guard is created
+- WORLD-270: Raging**: attempt interval `RAGING_ATTEMPT_INTERVAL`; cap `floor(cap x RAGING_CAP_PCT / 100)` after the clamp; interval `floor((BARB_SPAWN_I
+- WORLD-280: Unrest rebels** (CITY-480), each major's city: not in Unrest (cities.md table 3.6) → `rebelTurn = null`. Unrest, `rebelTurn` null → `rebelTu
+- WORLD-290: Homes**: `world.homes` gives ai.md (AI-890 to AI-910) each raider's home camp and each rebel's home city. Entries are written by WORLD-200 a
+### 2.4 Barbarian units
+- WORLD-300: Barbarian units pay no upkeep, need no resources, gain no XP, never upgrade, embark or capture cities (a sack instead, WORLD-330), and remov
+- WORLD-310: Healing**: implemented by the units system in its round step (UNIT-990 item 1, replacing UNIT-780 for barbarians), reading `world.camps`: a 
+- WORLD-320: Border grace**: while `meta.turn < difficultyRow(state, ctx).barbarianBorderTurn` (the engine helper, ARCH-450; victory-flow.md table 3.4, V
+- WORLD-330: Sack**: when a barbarian unit meets UNIT-740's capture condition, `SackTriggered {city, unit}` is emitted (owned by units-combat.md's combat
+- WORLD-340: (withdrawn: see WORLD-350 and ai.md AI-890 to AI-910)
+- WORLD-350: Behaviour limits**: what raiders, rebels and guards do each turn is ai.md's (AI-890 to AI-910: planner `ai/barbarians` on ai.md's shared tac
+- WORLD-360: Approach alert**: `BarbarianApproaching {civ, unit, tile}` for major `civ` when a barbarian unit visible to `civ` spawns, or ends a step, at
+### 2.5 Clearing camps
+- WORLD-400: A camp is **destroyed** when a military land unit of a non-barbarian civilization enters its tile: in world's reaction to `UnitMoved` (any c
+- WORLD-410: Effects**, in order: `camps[tile]` deleted; `campBlocks[tile] = turn + CAMP_BLOCK_TURNS`; a major destroyer gains `CAMP_GOLD_BASE + CAMP_GOL
+### 2.6 Tribal villages
+- WORLD-500: Entry**: a village tile `t` is entered by a unit of a living major other than a Trader, in world's reaction to `UnitMoved` of any cause exce
+- WORLD-510: `MoveUnit` stops after a step onto a tile in `world.villages` by a living major's unit (UNIT-210; the rest becomes a `goto`). While `village
+- WORLD-520: Eligible**: table 3.2 rows whose conditions all hold at entry, minus `lastVillageReward[civ]` unless that leaves fewer than `VILLAGE_OPTIONS
+- WORLD-530: Offer**: `n = min(VILLAGE_OPTIONS, number of eligible rows)`. From the keyed stream `rngFor(seed, 'village', t)` draw `n` distinct rewards b
+- WORLD-540: `ChooseVillageReward {reward}` is valid in the civilization's turn when it has an offer (`ERR_WORLD_NO_OFFER`) listing `reward` (`ERR_WORLD_
+- WORLD-550: Grant**, by the row's `kind` (table 3.2): "era-scaled" amounts are `floor(base10 x (100 + VILLAGE_ERA_STEP_PCT x e) / 100)` tenths, `base10`
+- WORLD-560: Restrictions**: until entered, a village tile takes no city (CITY-020), district or wonder site (DIST-200 item 2) or improvement (TILE-510);
+### 2.7 Natural wonders
+- WORLD-600: A wonder occupies `world.naturalWonders[id].tiles` (`Tile.naturalWonder`). A tile is **adjacent** to it when at distance 1 from one of its t
+- WORLD-610: Table 3.3 gives passability, workability and relief (applied by map.md 3.9). Impassable wonders are impassable (TILE-040, UNIT-180), unworka
+- WORLD-620: Own tile**: a passable wonder adds its `tileYields` as `yield.flat` parts (source kind `naturalWonder`) to each of its tiles (TILE-200)
+- WORLD-630: Adjacent**: `adjacentYields` are `yield.flat` parts on every adjacent tile, land or water, any owner, labelled with the wonder's name; a til
+- WORLD-640: Torres del Paine** gives each adjacent tile one `yield.terrainCopy` part (table 3.5): per yield type, TILE-200 part (1) terrain plus part (2
+- WORLD-650: Alpine Training**: a land military unit of a non-barbarian civilization is added to `alpineUnits` once, in world's reaction to `UnitMoved` (
+- WORLD-660: Cerro de Potosi**: every city owning a tile adjacent to it gets the wonder's table 3.3 effect, `tradeRoute.yield` (scope `thisCity`, `routeK
+- WORLD-670: Discovery**: on `TilesRevealed {civ, tiles, unit}`, for each placed wonder in registry order with a tile in `tiles` and `civ` not in `discov
+- WORLD-680: Rewards**: era score (eras-ages.md rows 5, 6); if first, `NW_FIRST_GOLD` era-scaled as WORLD-550 (`grant`); recon XP (UNIT-820); the Astrolo
