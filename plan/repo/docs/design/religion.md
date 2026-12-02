@@ -236,7 +236,7 @@ Missionary and Inquisition faith prices by the buyer's era (REL-610):
 
 ### 3.7 Religion pool (`religions.json`; REG-070 kind `religion`)
 
-The founder picks one unused row and may give a custom name (REL-310). The symbol art is keyed by ID (REG-060). The lens tint is shown together with the symbol, so colour is never the only cue.
+The pool keeps Civ VI's real-world religion names, and every row has a custom-name option (canonical ruling F6). The founder picks one unused row and may give a custom name in `FoundReligion.name` (REL-310); it is stored as `Religion.customName` (REL-320) and, when not null, is shown instead of the row's display name wherever the founded religion is named (screens, tooltips and notifications), while the row's ID, symbol and lens colour stay. The symbol art is keyed by ID (REG-060). The lens tint is shown together with the symbol, so colour is never the only cue.
 
 | ID | Display name | Lens colour |
 |---|---|---|
