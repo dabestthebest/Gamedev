@@ -1,0 +1,70 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
+import type { Unit } from '#rules/state/types.ts';
+import { unitSlot } from './placement.ts';
+
+export function healUnit(
+  _state: GameState,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  amount: number,
+) {
+  const gained = Math.max(
+    0,
+    Math.min(amount, (ctx.rules.constants.UNIT?.UNIT_MAX_HP ?? 100) - unit.hp),
+  );
+  unit.hp += gained;
+  return gained;
+}
+
+export function healUnits(state: GameState, ctx: RulesContext<Ruleset>) {
+  const { turn } = state.meta;
+  const constants = ctx.rules.constants.UNIT;
+  for (const unit of Object.values(state.units).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
+    if (unit.embarked || [unit.movedTurn, unit.attackedTurn, unit.pillagedTurn].includes(turn))
+      continue;
+    const tile = state.map.tiles[unit.tile]!;
+    const district = state.districts.byTile[unit.tile];
+    const ownDistrict = district?.complete && state.cities[district.city]?.owner === unit.owner;
+    const city = tile.city === null ? undefined : state.cities[tile.city];
+    const ownCity = city?.owner === unit.owner && city.tile === unit.tile;
+    let amount: number;
+    if (state.civs[unit.owner]?.kind === 'barbarian') {
+      amount =
+        state.world.camps[unit.tile] && unitSlot(ctx.rules, unit.type) !== 'ship'
+          ? (ctx.rules.constants.WORLD?.BARB_CAMP_HEAL ?? 15)
+          : 0;
+    } else if (unitSlot(ctx.rules, unit.type) === 'ship') {
+      amount =
+        ownCity || (ownDistrict && district.type === 'dist.harbor')
+          ? (constants?.HEAL_SHIP_PORT ?? 30)
+          : tile.owner === unit.owner
+            ? (constants?.HEAL_SHIP_OWN ?? 20)
+            : 0;
+    } else {
+      const pair =
+        tile.owner === null
+          ? undefined
+          : state.diplomacy.pairs[
+              `${Math.min(unit.owner, tile.owner)}:${Math.max(unit.owner, tile.owner)}`
+            ];
+      amount =
+        ownCity || (ownDistrict && district.type === 'dist.encampment')
+          ? (constants?.HEAL_OWN_DISTRICT ?? 20)
+          : tile.owner === unit.owner || pair?.alliance
+            ? (constants?.HEAL_FRIENDLY ?? 15)
+            : (constants?.HEAL_OTHER ?? 10);
+    }
+    const gained = healUnit(state, ctx, unit, amount);
+    if (gained)
+      ctx.emit(
+        { type: 'UnitHealed', unit: unit.id, amount: gained },
+        {
+          tiles: [unit.tile],
+          civs: [unit.owner],
+          global: false,
+        },
+      );
+  }
+}

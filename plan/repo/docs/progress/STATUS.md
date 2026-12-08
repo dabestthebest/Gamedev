@@ -50,4 +50,6 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
 
+**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and capture remain open; the full WP-020 dependency is not closed.
+
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

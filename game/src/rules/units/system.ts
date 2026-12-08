@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { EngineSystem } from '#rules/engine/types.ts';
+import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { healUnits } from './healing.ts';
 
 const system = {
   id: 'units',
@@ -11,7 +12,8 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: {
-    units(state: GameState) {
+    units(state: GameState, ctx: RulesContext<Ruleset>) {
+      healUnits(state, ctx);
       for (const unit of Object.values(state.units)) {
         unit.moves = unit.maxMoves;
         unit.attacksThisTurn = 0;
