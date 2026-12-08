@@ -119,5 +119,5 @@ export function baseTileValue(rules: Ruleset, tile: Tile) {
     const yields = rules.records[id]?.yields as Record<string, number> | undefined;
     value += 3 * (yields?.food ?? 0) + 3 * (yields?.production ?? 0) + (yields?.gold ?? 0);
   }
-  return value;
+  return Math.trunc(value / 10);
 }
