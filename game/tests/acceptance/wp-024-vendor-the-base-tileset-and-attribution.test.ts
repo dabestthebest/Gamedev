@@ -1,8 +1,40 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
 import { iconAuthors, verifySource } from '#tools/vendor-assets.ts';
+
+test('WP-024-AC3 ART-510: restoring a missing pinned source works in a checkout path with spaces', () => {
+  const root = mkdtempSync(join(tmpdir(), 'game art '));
+  try {
+    for (const dir of ['tools', 'art', 'vendor/game-icons'])
+      mkdirSync(join(root, dir), { recursive: true });
+    const script = join(root, 'tools/vendor-assets.ts');
+    copyFileSync(new URL('../../tools/vendor-assets.ts', import.meta.url), script);
+    writeFileSync(join(root, 'vendor/game-icons/authors.json'), '{}');
+    const data = 'fixture contents';
+    const path = 'vendor/tiles/test file.txt';
+    const sha256 = createHash('sha256').update(data).digest('hex');
+    const url = 'data:text/plain,' + encodeURIComponent(data);
+    writeFileSync(join(root, 'art/sources.json'), JSON.stringify([{ path, url, sha256 }]));
+    const run = spawnSync(process.execPath, [script], { encoding: 'utf8' });
+    expect(run.status, run.stderr).toBe(0);
+    expect(readFileSync(join(root, path), 'utf8')).toBe(data);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
 
 test('WP-024-AC1 WP-024-AC4 ART-500 ART-520 ART-530: pinned base assets and contributor licences match the checkout', () => {
   const game = new URL('../../', import.meta.url);

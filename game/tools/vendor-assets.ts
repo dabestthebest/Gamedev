@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const root = new URL('../', import.meta.url);
 const sourcesUrl = new URL('art/sources.json', root);
@@ -81,7 +82,7 @@ async function vendor() {
   );
   for (const { destination, local, bytes } of inputs) {
     if (local === null) {
-      await mkdir(dirname(destination.pathname), { recursive: true });
+      await mkdir(dirname(fileURLToPath(destination)), { recursive: true });
       await writeFile(destination, bytes);
     }
   }
