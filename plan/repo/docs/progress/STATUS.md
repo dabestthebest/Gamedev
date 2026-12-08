@@ -44,4 +44,6 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 [WP-031](log/WP-031.md) adds the browser smoke subset for those interactions. The full save/load and five-turn smoke and PT-1 review are still open.
 
+**WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
+
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

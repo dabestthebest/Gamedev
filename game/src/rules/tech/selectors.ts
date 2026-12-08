@@ -1,0 +1,60 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { CivId, EraId, TechId } from '#rules/state/ids.ts';
+
+interface TechRow {
+  id: TechId;
+  era: EraId;
+  col: number;
+  row: number;
+  prerequisites: TechId[];
+  cost: number;
+}
+
+export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undefined {
+  return tech.startsWith('tech.')
+    ? (rules.records[tech] as unknown as Readonly<TechRow> | undefined)
+    : undefined;
+}
+
+export function availableResearch(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const known = new Set(state.tech.civs[civ]?.known);
+  return (rules.order.tech ?? [])
+    .map((id) => techRow(rules, id as TechId)!)
+    .filter(({ id, prerequisites }) => !known.has(id) && prerequisites.every((p) => known.has(p)))
+    .map(({ id }) => id);
+}
+
+export function researchPath(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  target: TechId,
+): TechId[] {
+  const known = new Set(state.tech.civs[civ]?.known);
+  const path = new Set<Readonly<TechRow>>();
+  function visit(id: TechId) {
+    const row = techRow(rules, id);
+    if (!row || known.has(id) || path.has(row)) return;
+    path.add(row);
+    row.prerequisites.forEach(visit);
+  }
+  visit(target);
+  return [...path].sort((a, b) => a.col - b.col || a.row - b.row).map(({ id }) => id);
+}
+
+export function researchCost(state: Readonly<GameState>, rules: Ruleset, civ: CivId, tech: TechId) {
+  const row = techRow(rules, tech);
+  if (!row) return undefined;
+  const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);
+  const n = Math.max(1, majors.length);
+  const k = majors.filter(
+    ({ id }) =>
+      id !== civ &&
+      state.diplomacy.pairs[`${Math.min(civ, id)}:${Math.max(civ, id)}`]?.met != null &&
+      state.tech.civs[id]?.known.includes(tech),
+  ).length;
+  const eureka = state.tech.civs[civ]?.boosted[tech] ?? 0;
+  const catchup = rules.constants.TECH?.CATCHUP_PERCENT ?? 30;
+  return Math.floor((row.cost * (100 - eureka) * n) / (100 * n + catchup * k));
+}
