@@ -12,6 +12,14 @@ export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
+export { reachable } from '#rules/movement/move.ts';
+export {
+  fogState,
+  isExplored,
+  isVisible,
+  seenTile,
+  visibleTiles,
+} from '#rules/visibility/selectors.ts';
 export { tileYield } from '#rules/tiles/selectors.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;

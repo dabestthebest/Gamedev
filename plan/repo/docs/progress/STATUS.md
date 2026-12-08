@@ -36,6 +36,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-014 scope adjustment:** [Tile yields and movement costs](log/WP-014.md) implement read-time yield and step breakdowns. The brief's file list omitted the movement selector and API re-exports mandated by TILE-280/TILE-370; the implementation uses those canonical paths. Improvement actions and harvest are deferred-to-WP-056, City Center yields to WP-034, and embarkation/path rules to WP-033.
 
-**Next coordinator action:** Continue the units and cities dependency chain while honoring the remaining M0 test and content gaps. Implementation commits are prerequisites for this branch, not human sign-off.
+**M1 scope adjustments:** [WP-015](log/WP-015.md) supplies starting-unit placement; [WP-016](log/WP-016.md) wires founding and renaming and records unavailable later city actions explicitly in the system registry; [WP-033](log/WP-033.md) supplies land movement with per-step exploration. Each remains partial; the full acceptance gaps and later integrations are recorded in the package logs.
+
+**Next coordinator action:** Continue through WP-034 → WP-017/WP-019 and WP-018 → WP-035 before integrating production setup and EndTurn in WP-020. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
