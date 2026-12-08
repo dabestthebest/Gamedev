@@ -24,7 +24,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. The PR-budget stateful property now exercises legal commands from a turn-1 four-seat spectator setup. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipes are deferred-to-WP-125 and save replay is deferred-to-WP-029. Full TEST-280 coverage remains open.
 
-[WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
+[WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is now exercised through two deterministic spectator rounds. The full spectator host is deferred-to-WP-125 and save loading deferred-to-WP-029.
 
 [WP-010](log/WP-010.md) and [WP-011](log/WP-011.md) provide map inputs, selectors and deterministic land, lakes, rivers and climate.
 
