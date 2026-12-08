@@ -195,7 +195,7 @@ export function placeStarts(
     for (const [tile, t] of map.tiles.entries()) {
       if (t.landmass !== mainland || !isPassableLand({ map }, tile) || t.terrain === 'ter.snow')
         continue;
-      if (!relaxed && !isStartCandidate(map, tile)) continue;
+      if (!isStartCandidate(map, tile)) continue;
       const score = siteScore(map, rules, tile);
       ranked.push({ tile, score, priority: score + (attempt % 100 ? int(rng, 0, 40) : 0) });
     }
@@ -203,6 +203,26 @@ export function placeStarts(
     for (const entry of ranked.sort((a, b) => b.priority - a.priority || a.tile - b.tile)) {
       if (kept.every(({ tile }) => distance(map, tile, entry.tile) >= 3)) kept.push(entry);
       if (kept.length === 40) break;
+    }
+    const needed = split ? 2 : setup.players.length;
+    if (relaxed && kept.length < needed) {
+      const extra = map.tiles
+        .flatMap((t, tile) => {
+          if (
+            t.landmass !== mainland ||
+            !isPassableLand({ map }, tile) ||
+            t.terrain === 'ter.snow' ||
+            isStartCandidate(map, tile)
+          )
+            return [];
+          const score = siteScore(map, rules, tile);
+          return [{ tile, score, priority: score }];
+        })
+        .sort((a, b) => b.score - a.score || a.tile - b.tile);
+      for (const entry of extra) {
+        if (kept.every(({ tile }) => distance(map, tile, entry.tile) >= 3)) kept.push(entry);
+        if (kept.length >= needed) break;
+      }
     }
     return kept;
   }

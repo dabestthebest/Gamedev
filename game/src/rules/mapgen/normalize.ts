@@ -41,17 +41,28 @@ export function normalize(
   biasTiles: ReadonlySet<number> = new Set(),
 ) {
   const sites = new Set([...map.starts, ...cityStates]);
+  const poorest = (a: number, b: number) =>
+    baseTileValue(rules, map.tiles[a]!) - baseTileValue(rules, map.tiles[b]!) || a - b;
   function improveFood(site: number, radii: number[]) {
     for (const d of radii) {
-      const tiles = ring(map, site, d).sort((a, b) => a - b);
-      for (const i of tiles) {
-        const tile = map.tiles[i]!;
-        if (sites.has(i) || tile.resource || isFood(map, rules, i)) continue;
-        const name = foodResources.find((name) => legalResource(tile, name));
-        if (name) {
-          tile.resource = resourceId(name);
-          return true;
-        }
+      const choices = ring(map, site, d)
+        .sort(poorest)
+        .flatMap((i) => {
+          const tile = map.tiles[i]!;
+          if (sites.has(i) || tile.resource) return [];
+          const food = baseYield(map, rules, i, 'food');
+          return foodResources
+            .filter((name) => legalResource(tile, name))
+            .map((name) => {
+              const resource = resourceId(name);
+              const yields = rules.records[resource]?.yields as Record<string, number> | undefined;
+              return { tile, resource, food: food + (yields?.food ?? 0) / 10 };
+            });
+        });
+      const choice = choices.find(({ food }) => food >= 3) ?? choices[0];
+      if (choice) {
+        choice.tile.resource = choice.resource;
+        return true;
       }
     }
     return false;
@@ -70,9 +81,7 @@ export function normalize(
         t.terrain !== 'ter.snow'
       );
     });
-    const i = choices.sort(
-      (a, b) => baseTileValue(rules, map.tiles[a]!) - baseTileValue(rules, map.tiles[b]!) || a - b,
-    )[0];
+    const i = choices.sort(poorest)[0];
     if (i === undefined) return false;
     const tile = map.tiles[i]!;
     tile.relief = 'hills';
@@ -93,7 +102,7 @@ export function normalize(
           t.relief = 'hills';
       }
     const tile = map.tiles[start]!;
-    if (!biasTiles.has(start) && tile.feature !== 'feat.floodplains') tile.feature = null;
+    if (tile.feature !== 'feat.floodplains') tile.feature = null;
   }
   for (const site of map.starts) {
     const inner = ring(map, site, 1),
@@ -103,13 +112,13 @@ export function normalize(
       [...inner, ...outer].filter((i) => isFood(map, rules, i)).length < 2 &&
       improveFood(site, [2, 1])
     ) {}
-    if (quality !== 'standard')
+  }
+  if (quality !== 'standard') {
+    for (const site of map.starts)
       for (let d = 1; d <= 3; d++) {
         const tiles = ring(map, site, d);
         while (tiles.filter((i) => isGood(map, rules, i)).length < d + 1 && convert(site, d)) {}
       }
-  }
-  if (quality !== 'standard') {
     const actions = map.starts.map(() => 0);
     for (;;) {
       const ranks = map.starts
