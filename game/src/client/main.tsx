@@ -1,21 +1,24 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
+import { useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { generateMap } from '#rules/mapgen/generate.ts';
-import type { GameSetup } from '#rules/state/types.ts';
+import type { Command, GameSetup } from '#rules/api.ts';
+import { createController } from '#host/controller.ts';
+import { Board } from '#client/render/board.tsx';
 
+const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
-  seed: 'm0-foundation',
+  seed: seed || '42',
   mapSize: 'mapsize.small',
   mapType: 'maptype.continents',
   difficulty: 'diff.prince',
   players: [
-    { civType: 'civ.rome', human: false },
+    { civType: 'civ.rome', human: true },
     { civType: 'civ.korea', human: false },
   ],
-  cityStateCount: 3,
-  barbarians: 'normal',
+  cityStateCount: 0,
+  barbarians: 'off',
   villages: true,
   victories: { domination: true, science: true, culture: true },
   religionLimit: 'standard',
@@ -44,39 +47,128 @@ const schemas = byFileName(
   ),
   '../../data/schema/',
 );
-const majors = setup.players.map(({ civType }, civ) => ({ civ, civType }));
-const result = generateMap(setup, majors, buildRuleset(raw, schemas));
+const game = createController(setup, buildRuleset(raw, schemas));
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
-render(
-  <main>
-    <h1>Browser 4X</h1>
-    <p>The game is in foundation development. A playable match is not available yet.</p>
-    <section aria-labelledby="preview-title">
-      <h2 id="preview-title">Generated match preview</h2>
-      <dl>
-        <dt>Seed</dt>
-        <dd>{setup.seed}</dd>
-        <dt>Continents map</dt>
-        <dd>
-          {result.map.width} × {result.map.height} hexes
-        </dd>
-        <dt>Major starting sites</dt>
-        <dd>{result.map.starts.length}</dd>
-        <dt>City-state sites</dt>
-        <dd>{result.cityStateSites.length}</dd>
-        <dt>Natural wonders</dt>
-        <dd>{Object.keys(result.naturalWonders).length}</dd>
-        <dt>Placement checks</dt>
-        <dd>
-          {result.log.failedChecks.length
-            ? `Fallback map: ${result.log.failedChecks.join(', ')} did not pass`
-            : 'All passed'}
-        </dd>
-      </dl>
-    </section>
-  </main>,
-  root,
-);
+function App() {
+  const [selected, select] = useState<number | null>(null);
+  const [notice, setNotice] = useState('Select a unit to start exploring.');
+  const [revision, setRevision] = useState(0);
+  const { state, human } = game;
+  const own = Object.values(state.units).filter((unit) => unit.owner === human);
+  const unit = own.find(({ id }) => id === selected);
+  const legal = game.legal();
+  const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
+  const moves = new Map(
+    legal.flatMap((action) =>
+      action.type === 'MoveUnit' && action.unit === selected
+        ? [[action.path[0]!, action] as const]
+        : [],
+    ),
+  );
+  const cities = Object.values(state.cities).filter((city) => city.owner === human);
+  function run(command: Command, message: string) {
+    const result = game.dispatch(command);
+    setNotice(result.ok ? message : result.reason);
+    if (result.ok && command.type === 'FoundCity') select(null);
+    if (result.ok) setRevision((n) => n + 1);
+  }
+
+  return (
+    <main data-revision={revision}>
+      <header>
+        <div>
+          <p class="eyebrow">Strategy sandbox</p>
+          <h1>Browser 4X</h1>
+        </div>
+        <div class="turn">
+          <strong>Turn {state.meta.turn}</strong>
+          <span>Seed {setup.seed}</span>
+        </div>
+      </header>
+      <div class="layout">
+        <section class="board-panel" aria-label="World map">
+          <div class="board-title">
+            <h2>Continents</h2>
+            <span>
+              {state.map.width} × {state.map.height} hexes
+            </span>
+          </div>
+          <Board
+            state={state}
+            human={human}
+            selected={unit?.tile ?? null}
+            targets={new Set(moves.keys())}
+            fog={game.fog}
+            choose={(tile) => {
+              const move = moves.get(tile);
+              if (move) run(move, `Unit moved to tile ${tile}.`);
+              else select(own.find((entry) => entry.tile === tile)?.id ?? null);
+            }}
+          />
+          <div class="legend">
+            <span>Visible terrain</span>
+            <span>Explored fog</span>
+            <span>Unexplored</span>
+          </div>
+        </section>
+        <aside aria-label="Turn controls">
+          <h2>Units</h2>
+          <div class="roster">
+            {own.map((entry) => (
+              <button
+                type="button"
+                key={entry.id}
+                aria-pressed={entry.id === selected}
+                onClick={() => select(entry.id)}
+              >
+                <strong>{entry.type.split('.')[1]}</strong>
+                <span>
+                  {entry.moves / 4} / {entry.maxMoves / 4} MP
+                </span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            class="action"
+            disabled={!founding}
+            onClick={() => {
+              if (founding) run(founding, 'City founded.');
+            }}
+          >
+            Found City
+          </button>
+          <h2>
+            Cities <small>{cities.length}</small>
+          </h2>
+          {cities.length ? (
+            <ul>
+              {cities.map((city) => (
+                <li key={city.id}>
+                  {city.customName ??
+                    (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey)}{' '}
+                  · Pop. {city.population}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No city founded yet.</p>
+          )}
+          <button
+            type="button"
+            class="action end"
+            onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
+          >
+            End Turn
+          </button>
+          <p role="status">{notice}</p>
+        </aside>
+      </div>
+    </main>
+  );
+}
+
+render(<App />, root);

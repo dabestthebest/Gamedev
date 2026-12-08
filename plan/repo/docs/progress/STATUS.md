@@ -6,7 +6,7 @@
 | Milestone | State | Human gate |
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
-| M1 | Map generation and visibility prerequisites started on this branch; playable slice still pending | PT-1, AR-1 pending |
+| M1 | Browser slice supports founding, land movement, fog and round advancement; full M1 remains open | PT-1, AR-1 pending |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
@@ -16,7 +16,7 @@
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.
 
-**Known implementation issues / failing gates:** HC-0 human setup is unrecorded. Remote CI, gameplay and simulation are not verified.
+**Known implementation issues / failing gates:** HC-0 human setup is unrecorded. Remote CI and simulation are not verified. The production browser slice is verified separately below.
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
@@ -30,7 +30,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses deterministic streams, land-share and expansion checks, start bias scoring and tile protection, and staged resource guarantees and fill rules. Civilization bias data is deferred-to-WP-150. Full resource catalog integration remains unverified.
 
-**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Food bonus selection prefers pairs reaching the food floor before taking a lower-yield fallback. The last resort supplements short candidate lists instead of replacing accepted candidates. Nightly tooling is deferred-to-WP-126. Exact full-pipeline retry and calibration scenarios are not verified. The browser shows a generated match summary, not a playable round loop.
+**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Food bonus selection prefers pairs reaching the food floor before taking a lower-yield fallback. The last resort supplements short candidate lists instead of replacing accepted candidates. Nightly tooling is deferred-to-WP-126. Exact full-pipeline retry and calibration scenarios are not verified.
 
 **WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors, supports conditional unit sight bonuses, and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Production grant providers and other owners' conditions remain with their owning packages.
 
@@ -39,5 +39,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 **M1 scope adjustments:** [WP-015](log/WP-015.md) supplies starting-unit placement; [WP-016](log/WP-016.md) wires founding and renaming and records unavailable later city actions explicitly in the system registry; [WP-033](log/WP-033.md) supplies land movement with per-step exploration. Each remains partial; the full acceptance gaps and later integrations are recorded in the package logs.
 
 **M1 dependency adjustment:** [WP-034](log/WP-034.md) integrates citizen assignment and growth. The tested setup/forced-turn subset of [WP-020](log/WP-020.md) can run without WP-017, WP-019 or WP-035; only that subset was pulled forward for the browser loop. The full WP-020 brief still depends on all three. No human gates are signed off.
+
+**M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
