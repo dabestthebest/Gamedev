@@ -83,6 +83,42 @@ const constantsSchema: AnySchemaObject = {
   additionalProperties: false,
 };
 
+function checkUnlocks(
+  records: Readonly<Record<string, RecordData>>,
+  order: Readonly<Record<string, string[]>>,
+  problems: string[],
+) {
+  const unlockedBy = new Map<string, string>();
+  for (const tech of order.tech ?? []) {
+    const unlocks = records[tech]?.unlocks;
+    if (!Array.isArray(unlocks)) continue;
+    for (const item of unlocks as string[]) {
+      const previous = unlockedBy.get(item);
+      if (previous !== undefined)
+        problems.push(
+          `ERROR data/rules/techs.json /${tech}/unlocks: ${item} already listed by ${previous}`,
+        );
+      else unlockedBy.set(item, tech);
+    }
+  }
+  for (const [id, item] of Object.entries(records)) {
+    if (item.tech !== null && typeof item.tech !== 'string') continue;
+    const path = `ERROR ruleset /${id}`;
+    const listed = unlockedBy.get(id);
+    if (listed !== (item.tech ?? undefined))
+      problems.push(
+        `${path}/tech: expected ${listed ?? 'no unlocking technology'}, found ${item.tech}`,
+      );
+    if (typeof item.tech === 'string' && typeof item.era === 'string') {
+      const techEra = records[item.tech]?.era;
+      if (typeof techEra === 'string' && item.era !== techEra)
+        problems.push(`${path}/era: must match ${item.tech} era ${techEra}`);
+    }
+    if (typeof item.replaces === 'string' && records[item.replaces]?.tech !== item.tech)
+      problems.push(`${path}/tech: must match the item it replaces, ${item.replaces}`);
+  }
+}
+
 export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): Ruleset {
   const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
   ajv.addKeyword({
@@ -233,6 +269,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   }
   for (const { id, path } of references)
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
+  checkUnlocks(records, order, problems);
   for (const file of Object.keys(raw).sort())
     if (file !== 'manifest.json' && !manifest.files.includes(file))
       problems.push(`ERROR data/rules/${file} /: not listed in manifest`);

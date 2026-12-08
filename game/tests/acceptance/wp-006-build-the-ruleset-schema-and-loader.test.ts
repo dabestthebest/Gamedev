@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
+import techSchema from '#data-schema/techs.schema.json' with { type: 'json' };
+import eraSchema from '#data-schema/eras.schema.json' with { type: 'json' };
 
 const schemas = {
   'units.schema.json': {
@@ -80,5 +82,57 @@ test('WP-006-AC2 WP-006-AC4 ARCH-740 ARCH-750: resolve schema-validated constant
   expect(loaded.records[unit.id]).toMatchObject({ cost: 300, moves: [8] });
   expect(() => buildRuleset({ ...input, 'constants/units.json': {} }, supplied)).toThrow(
     'unknown constant UNITS.COST',
+  );
+});
+
+test('WP-006-AC5 REG-110 REG-120: shipped items match their unique unlocking technology and era', () => {
+  const input = {
+    'manifest.json': { version: '0.1.0', files: ['techs.json', 'eras.json', 'units.json'] },
+    'techs.json': [
+      {
+        id: 'tech.iron_working',
+        era: 'era.classical',
+        col: 2,
+        row: 1,
+        prerequisites: [],
+        cost: 50,
+        unlocks: [unit.id],
+      },
+    ],
+    'eras.json': [
+      { id: 'era.ancient', eraIndex: 0 },
+      { id: 'era.classical', eraIndex: 1 },
+    ],
+    'units.json': [{ ...unit, tech: 'tech.iron_working', era: 'era.classical', replaces: null }],
+  };
+  const unitSchema = schemas['units.schema.json'];
+  const byFile = {
+    'techs.schema.json': techSchema,
+    'eras.schema.json': eraSchema,
+    'units.schema.json': {
+      ...unitSchema,
+      items: {
+        ...unitSchema.items,
+        properties: {
+          ...unitSchema.items.properties,
+          tech: { anyOf: [{ type: 'null' }, { type: 'string', idCategory: 'tech' }] },
+          era: { type: 'string', idCategory: 'era' },
+          replaces: { anyOf: [{ type: 'null' }, { type: 'string', idCategory: 'unit' }] },
+        },
+      },
+    },
+  };
+  expect(buildRuleset(input, byFile).records[unit.id]?.tech).toBe('tech.iron_working');
+  const duplicate = { ...input['techs.json'][0]!, id: 'tech.bronze_working' };
+  expect(() =>
+    buildRuleset({ ...input, 'techs.json': [...input['techs.json'], duplicate] }, byFile),
+  ).toThrow('already listed by tech.iron_working');
+  const shipped = input['units.json'][0]!;
+  expect(() =>
+    buildRuleset({ ...input, 'units.json': [{ ...shipped, era: 'era.ancient' }] }, byFile),
+  ).toThrow('must match tech.iron_working era era.classical');
+  const replacement = { ...shipped, id: 'unit.unique_swordsman', tech: null, replaces: unit.id };
+  expect(() => buildRuleset({ ...input, 'units.json': [shipped, replacement] }, byFile)).toThrow(
+    'must match the item it replaces, unit.swordsman',
   );
 });
