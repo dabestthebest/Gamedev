@@ -5,7 +5,7 @@
 | Milestone | M0 |
 | Lane | H |
 | Type / size | contract / M |
-| Depends on | [WP-004](WP-004-define-core-state-and-slice-contracts.md) |
+| Depends on | [WP-004b](WP-004b-define-system-slice-contracts.md) |
 | Unblocks | [WP-041](WP-041-complete-world-and-victory-command-contracts.md) |
 | Human checkpoint | HC-1 |
 | Owned rules | `ARCH-340`, `ARCH-380` |

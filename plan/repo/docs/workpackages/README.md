@@ -4,7 +4,7 @@ This is the dispatch index for the Civilization-style browser 4X. Use [index.jso
 
 ## Dispatch
 
-Run `python3 plan/research/_work/wp/check_wp_plan.py` from the checkout root. Read the [status tracker](../progress/STATUS.md) and the [agent setup guide](../plan/devin-setup.md). Complete HC-0, then dispatch a ready package whose explicit prerequisites are merged and whose previous milestone is signed off. One work package = one session = one PR. Use `wp/WP-NNN-slug`, at most one package per lane, and stop if any ownership overlaps or a contract is already being edited.
+Run `python3 plan/research/_work/wp/check_wp_plan.py` from the checkout root. Read the [status tracker](../progress/STATUS.md) and the [agent setup guide](../plan/devin-setup.md). Complete HC-0, then dispatch a ready package whose explicit prerequisites are merged and whose previous milestone is signed off. One work package = one session = one PR. Use `wp/WP-NNN-slug` (include the suffix on split IDs), at most one package per lane, and stop if any ownership overlaps or a contract is already being edited.
 
 M0 is serial. Use at most three concurrent sessions in M1 and four in M2–M5. A wave is the current frontier of unmerged packages with all prerequisites merged: take the lowest ready ID per idle lane until the cap, checking contract serialization and path conflicts. Recompute after each merge; the tables below are dependencies, not a forced numeric order. M0 includes WP-040–043, added to split shared contracts before any feature work.
 
@@ -42,7 +42,7 @@ flowchart LR
 
 Every package also requires independent review and human approval. Record checkpoint evidence using the format in TEST-950–970. Revisit progress, simulation and escalations weekly.
 
-## M0: Foundation (13 packages)
+## M0: Foundation (14 packages)
 
 A fresh clone is buildable, deterministic and ready for feature work.
 
@@ -53,8 +53,9 @@ A fresh clone is buildable, deterministic and ready for feature work.
 | <a id="wp-001"></a>[WP-001: Scaffold the game repository](WP-001-scaffold-the-game-repository.md) | H | — | `ARCH-010..ARCH-070`, `ARCH-160..ARCH-170`, `ARCH-930`, `ARCH-990`, `TEST-010..TEST-030` |
 | <a id="wp-002"></a>[WP-002: Enforce repository boundaries and package ownership](WP-002-enforce-repository-boundaries-and-package-ownership.md) | H | [WP-001](#wp-001) | `ARCH-090..ARCH-120`, `ARCH-200`, `ARCH-580`, `TEST-250..TEST-270`, `TEST-910` |
 | <a id="wp-003"></a>[WP-003: Build deterministic core utilities](WP-003-build-deterministic-core-utilities.md) | H | [WP-002](#wp-002) | `ARCH-210..ARCH-260`, `ARCH-590..ARCH-600`, `ARCH-630` |
-| <a id="wp-004"></a>[WP-004: Define core state and slice contracts](WP-004-define-core-state-and-slice-contracts.md) | H | [WP-003](#wp-003) | `ARCH-270..ARCH-330` |
-| <a id="wp-040"></a>[WP-040: Define commands and events for core systems](WP-040-define-commands-and-events-for-core-systems.md) | H | [WP-004](#wp-004) | `ARCH-340`, `ARCH-380` |
+| <a id="wp-004a"></a>[WP-004a: Define shared state and invariants](WP-004a-define-shared-state-and-invariants.md) | H | [WP-003](#wp-003) | `ARCH-280..ARCH-330` |
+| <a id="wp-004b"></a>[WP-004b: Define system slice contracts](WP-004b-define-system-slice-contracts.md) | H | [WP-004a](#wp-004a) | `ARCH-270` |
+| <a id="wp-040"></a>[WP-040: Define commands and events for core systems](WP-040-define-commands-and-events-for-core-systems.md) | H | [WP-004b](#wp-004b) | `ARCH-340`, `ARCH-380` |
 | <a id="wp-041"></a>[WP-041: Complete world and victory command contracts](WP-041-complete-world-and-victory-command-contracts.md) | H | [WP-040](#wp-040) | — |
 | <a id="wp-042"></a>[WP-042: Generate and validate system registries](WP-042-generate-and-validate-system-registries.md) | H | [WP-041](#wp-041) | `ARCH-180..ARCH-190`, `ARCH-430`, `ARCH-760` |
 | <a id="wp-005"></a>[WP-005: Implement command dispatch and settle composition](WP-005-implement-command-dispatch-and-settle-composition.md) | H | [WP-042](#wp-042) | `ARCH-350..ARCH-370`, `ARCH-390..ARCH-400`, `ARCH-440..ARCH-450`, `ARCH-480`, `ARCH-490`, `ARCH-610` |

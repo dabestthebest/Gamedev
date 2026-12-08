@@ -162,7 +162,7 @@ function changesSince(base: string): Change[] {
 
 function main() {
   const branch = process.env.GITHUB_HEAD_REF || git('branch', '--show-current').trim();
-  const match = /^wp\/(WP-\d{3})-([a-z0-9-]+)$/.exec(branch);
+  const match = /^wp\/(WP-\d{3}[a-z]?)-([a-z0-9-]+)$/.exec(branch);
   if (!match) throw new Error('expected a work-package branch (wp/WP-NNN-slug), got ' + branch);
   const catalog = JSON.parse(readFileSync(new URL('index.json', plan), 'utf8')) as {
     wps: Package[];
@@ -170,7 +170,7 @@ function main() {
   const pkg = catalog.wps.find(({ id, slug }) => id === match[1] && slug === match[2]);
   if (!pkg) throw new Error('unknown work package: ' + branch);
   const brief = readFileSync(new URL(pkg.id + '-' + pkg.slug + '.md', plan), 'utf8');
-  const criteria = [...brief.matchAll(/^\d+\. \*\*(WP-\d{3}-AC\d+)\b/gm)].map(
+  const criteria = [...brief.matchAll(/^\d+\. \*\*(WP-\d{3}[a-z]?-AC\d+)\b/gm)].map(
     (item) => item[1] ?? '',
   );
   const titles = filesUnder(new URL('tests/', game))

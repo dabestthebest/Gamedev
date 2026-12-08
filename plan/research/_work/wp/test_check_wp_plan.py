@@ -17,6 +17,10 @@ class WorkPackagePlanTests(unittest.TestCase):
     def test_current_plan_is_valid(self):
         self.assertEqual(self.errors(), [])
 
+    def test_split_package_dependency_is_not_confused_with_its_sibling(self):
+        self.wps['WP-040']['deps'] = ['WP-004a']
+        self.assertIn('WP-040: brief and index disagree on deps', self.errors())
+
     def test_rejects_duplicate_and_missing_rule_owners(self):
         owners = defaultdict(list)
         ids = {row['id'] for group in self.inventory.values() for row in group}
