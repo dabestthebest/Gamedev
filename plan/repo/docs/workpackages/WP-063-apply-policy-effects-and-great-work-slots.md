@@ -1,0 +1,68 @@
+# WP-063: Apply policy effects and great-work slots
+
+| Field | Value |
+|---|---|
+| Milestone | M2 |
+| Lane | C |
+| Type / size | rules / M |
+| Depends on | [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-075](WP-075-grant-free-policies-and-publish-policy-state.md) |
+| Unblocks | [WP-067](WP-067-expose-empire-research-and-policies.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-155](WP-155-complete-science-and-culture-projects.md) |
+| Human checkpoint | PT-2 |
+| Owned rules | `POL-500..POL-670` |
+
+## Scope and deliverables
+
+Exercise policy modifiers through shared effect kinds; read and transfer the documented great-work slot state without implementing recruitment.
+
+- **Owns in the game repo:** `src/rules/culture/**/!(slice|commands|events).ts`, `src/rules/abilities/**/!(slice|commands|events).ts`, `tests/unit/rules/culture/**/!(slice|commands|events).test.ts`, `tests/unit/rules/abilities/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-063-apply-policy-effects-and-great-work-slots.test.ts`, `docs/progress/log/WP-063.md`.
+- **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/culture-policies.md](../design/culture-policies.md).
+- **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
+- **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
+
+## Spec, data and interfaces
+
+### 2.6 Policy effects
+
+Canonical input: [culture-policies.md](../design/culture-policies.md#26-policy-effects).
+
+- **POL-500** Each policy's and finisher's effects are content effects (ARCH-460). Static effects are active from adoption (or tree completion) for the rest of the game, for the adopting civilization, in every city it owns at any later time; a city it loses stops receiving them at once.
+- **POL-510** The effect, grant and condition kinds used, their parameters and the system that applies each are table 3.6; every effect in tables 3.2 and 3.3 states its scope (architecture.md 3.8 `EffectScope`). Amounts in policies.json are in design units (ARCH-730): yield, culture, gold, faith and housing amounts convert to tenths at load; loyalty converts as loyalty.md says (whole loyalty in JSON, tenths after conversion); combat strength, amenities, era score, counts, permille and percentages stay whole; `moves.flat` converts to Q4 (ARCH-210). Percentages join ARCH-470's single percentage step of the number they modify. A condition is evaluated whenever the number is computed (for example `city.garrisoned` in the yields step).
+- **POL-520** One-shot grants (`grant`) apply exactly once, at adoption (or completion), to the state at that moment, as `EffectGranted` events resolved by the system that owns the data (table 3.6). They never repeat: not for cities founded or captured later, not on recapture. (Legalism's Monuments in later-founded cities come from its static handler, POL-570, not from a grant.)
+- **POL-530** `yield.fromYield` (Mandate of Heaven) adds to the civilization's empire culture `Breakdown` the part `pctOf(F, pct)`, where `F` is the total of the same civilization's empire faith `Breakdown` of the same yields step. The yields step completes the faith `Breakdown` before the culture `Breakdown`.
+- **POL-540** `honorKillCulture` (Honor opener; `special` handler in the abilities system, ARCH-470): on each `CombatResolved` whose `kind` is `melee`, `ranged` or `bombard` and whose two combatants are both units, for each combatant with `killed: true`, the opposing combatant's owner, if the handler's effect is active for it, receives `grant culture {amount: pctOf(10 x s, HONOR_KILL_CULTURE_PCT)}` (POL-060), `s` being the base combat strength (units-combat.md data, unmodified) of the killed combatant's `unitType` (the `Combatant` field this document's contract work package adds, section 6). Victims of every owner count. City and Encampment strikes (`cityStrike`, `encampmentStrike`), combats against cities and Encampments, and civilian captures never count. At most one combatant dies in one combat (UNIT-570, UNIT-590), so at most one grant follows each `CombatResolved`.
+- **POL-550** `honorKillGold` (Honor finisher; abilities system): on the same trigger and with the same `unitType` as POL-540, if the killed unit is not owned by `faction.barbarian`, the opposing owner receives `grant gold {amount: pctOf(c, HONOR_KILL_GOLD_PCT)}` (tenths; cities.md treasury), where `c` is the killed unit type's base production cost in tenths (content-registry.md 3.5; a unique unit's own cost).
+- **POL-560** `honorCampAlert` (Honor opener; `special` handler in the abilities system, ARCH-470): on each `CampCreated {tile}` (world.md WORLD-130), every civilization for which the handler's effect is active and that has explored the tile, in ascending `CivId`, has its view of the tile refreshed through visibility's `refreshSeenTile(state, ctx, civ, tile)` (map.md MAP-985), so that it shows the camp at once. For each civilization it updates, right after that civilization's refresh, the handler emits `CampAlerted {civ, tile}` (owner abilities; scope `{ tiles: [], civs: [civ], global: false }`, so `seenBy` is that civilization only, ARCH-390; not logged; consumer N), which ui-ux.md UI-730 shows as `campSpotted`. `CampCreated` itself cannot carry the alert: a camp is created only on a tile no major sees (map.md MAP-870), so that civilization is never in its `seenBy`, and `VisibilityChanged {civ}` names no tile. world.md does nothing more (WORLD-130).
+- **POL-570** `legalismMonuments` (Legalism; `special {handler: legalismMonuments, building: bld.monument}`, abilities system, ARCH-470) grants at most `LEGALISM_MONUMENTS` Monuments to a civilization in the whole game, counted in `state.stats[civ]['abilities.legalism_monuments']` (ARCH-330; 0 until the first grant, never decreasing): (1) on the `PolicyAdopted` that adopts the policy carrying the handler, each city of the civilization without the building, in ascending `CityId`, receives one until the counter reaches `LEGALISM_MONUMENTS` or no city lacks it; (2) on each later `CityFounded` by the civilization while the counter is below `LEGALISM_MONUMENTS`, the new city receives one. Each Monument is an `EffectGranted` with the city as target and `grant building {buildings: [bld.monument], cities: {kind: target}, goldFallback: false}` (the `building` grant schema of great-people.md table 3.6), applied by the districts system (DIST-495: completed, `BuildingCompleted`, no production or purchase); the handler adds 1 to the counter for each grant it emits. Cities acquired in any other way (capture, cession, joining) receive none.
+- **POL-580** A unit grant is emitted as `EffectGranted` grant `unit {type}` (great-people.md table 3.6's schema; `promotionLevels: 0`) with target the capital (city target; a civilization that has not founded a city has no capital, so the target is `{kind: 'civ', civ}`, no tile is found and the gold fallback applies); the units system applies it under great-people.md GP-750 (placement at the target city by UNIT-080, and GP-750's gold fallback when no tile is found). A granted Settler costs no population and does not raise `settlersTrained` (CITY-050); a granted Builder does not raise `buildersTrained` and has the normal charges (tiles-improvements.md).
+- **POL-590** A grant `greatPerson {class}` is resolved by great-people.md GP-500 at once (`GreatPersonRecruited`, method `free`), including its fallbacks: an empty named offer falls back to `highestPoints`, and if every non-prophet offer is empty the civilization gains `GP_BASE_COST_MODERN` faith instead. Warrior Code names `gp.great_general`; the Liberty finisher names `highestPoints`. Nothing is stored for later.
+
+### 2.7 Great Works
+
+Canonical input: [culture-policies.md](../design/culture-policies.md#27-great-works).
+
+- **POL-600** A Great Work is a runtime entity (`GreatWork`, architecture.md 3.6), not content. It is created only by a Great Artist's activation (`unit.great_artist`), whose grant `greatWork` (great-people.md GP-900) creates exactly one Great Work, named after the person who made it.
+- **POL-610** Great-work slots come only from completed buildings with `greatWorkSlots > 0` (districts-buildings-wonders.md table 3.4: `bld.amphitheater` 2, `bld.art_museum` 3, `bld.broadcast_center` 1). A city has a **free slot** when one of these buildings is completed and active (DIST-470, DIST-680) and fewer Great Works reference that building in that city than its slot count.
+- **POL-620** Where a Great Artist may activate, and the refusal, are great-people.md's: site `greatWorkSlot` (a tile owned by one of the owner's cities whose city has a free slot; GP-910, great-people.md table 3.3), refusal `ERR_GP_SITE`. The selector `greatWorkSlotFor(city)` (POL-820) serves that check.
+- **POL-630** On the `EffectGranted` of grant `greatWork` (GP-900; its target is the city owning the unit's tile, GP-710; its source is the person), the culture system creates `GreatWork {id: allocateId(), person: the source person, owner: that city's owner, city: that city, tile: that city's Theater Square or Acropolis tile, building: greatWorkSlotFor(city), created: turn}`, which is the city's first free slot with buildings taken in tier order Amphitheater, Art Museum, Broadcast Center (GP-910), and emits `GreatWorkCreated {work, civ, city}`.
+- **POL-640** Each Great Work adds `GreatPersonDef.greatWorkCulture` of its `person` (great-people.md table 3.4, the only source of these numbers; tenths after load) to its city's culture `Breakdown` as a part labelled with the work, through the culture system's effect provider (ARCH-460; source kind `greatWork`, ID the work), while its building is active (DIST-470). In an inactive building it gives nothing. An artist's one-time culture is a separate `culture` grant (POL-060).
+- **POL-650** Great Works never move. No command moves, swaps, sells, trades or deletes them; there is no theming bonus.
+- **POL-660** When a city changes owner (`CityTransferred`), each Great Work in it takes the new owner; city, tile and building stay. A Great Work keeps adding culture to its city whoever owns it (for a non-major owner that culture only grows borders).
+- **POL-670** When a city is removed (`CityRemoved`, after a raze), its Great Works are deleted.
+
+Use the linked source sections for continued rules, constants, tables, exact signatures and fixtures. Architecture Tables 3.1b and 3.6–3.11 govern exported selectors, state, commands, events and round order. For a content package, transcribe the applicable data rows and IDs as written; do not infer or tune missing values.
+
+## Acceptance checks
+
+1. **WP-063-AC1 — Package outcome.** Exercise policy modifiers through shared effect kinds; read and transfer the documented great-work slot state without implementing recruitment.
+2. **WP-063-AC2 — `POL-500`, `POL-510`, `POL-520`, `POL-530`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
+3. **WP-063-AC3 — `POL-540`, `POL-550`, `POL-560`, `POL-570`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Honor kill gold. Given the Honor finisher (and so the opener), when the civilization's Swordsman kills an enemy civilization's Swordsman (cost 70) in melee, then its gold rises by 175 (`pctOf(700, 25)`) and its culture by 175 (POL-540); when it kills a barbarian Swordsman, its gold rises by 0 and its culture by 175.
+4. **WP-063-AC4 — `POL-580`, `POL-590`, `POL-600`, `POL-610`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
+5. **WP-063-AC5 — `POL-620`, `POL-630`, `POL-640`, `POL-650`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
+6. **WP-063-AC6 — `POL-660`, `POL-670`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
+
+## Verification and handoff
+
+- Run `npm run test:acceptance -- -t WP-063` and the unit/property checks for the touched module.
+- Run the available milestone checks, then `npm run check:fast` and `npm run check` once the scripts’ owning packages have landed. Do not fake unavailable gates; report them and use the milestone verification scope.
+- Map all criteria to acceptance test titles, follow [review and merge rules](../../REVIEW.md), and record outcomes and deviations in `docs/progress/log/WP-063.md`. Record the supplied interfaces and fixture seeds for the packages this unblocks.
+- M budget: at most three human-hours, 600 non-generated implementation lines and 15 criteria. Restart at most once; if the package will not fit, or a contract or checkpoint needs approval, stop with `NEEDS HUMAN: <reason>`.
