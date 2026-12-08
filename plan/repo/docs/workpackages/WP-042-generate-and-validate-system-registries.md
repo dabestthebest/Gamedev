@@ -14,7 +14,7 @@
 
 Compose registries and constants from source entries; test repeat generation and failure for missing, invalid or duplicate entries.
 
-- **Owns in the game repo:** `src/rules/_generated/**`, `src/data/_generated/**`, `tools/gen.ts`, `package.json`, `../.github/workflows/ci.yml`, `docs/architecture.md`, `tests/unit/rules/_generated/**`, `tests/unit/data/_generated/**`, `tests/acceptance/wp-042-generate-and-validate-system-registries.test.ts`, `docs/progress/log/WP-042.md`.
+- **Owns in the game repo:** `src/rules/_generated/**`, `src/data/_generated/**`, `tools/gen.ts`, `package.json`, `.github/workflows/ci.yml`, `docs/architecture.md`, `tests/unit/rules/_generated/**`, `tests/unit/data/_generated/**`, `tests/acceptance/wp-042-generate-and-validate-system-registries.test.ts`, `docs/progress/log/WP-042.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

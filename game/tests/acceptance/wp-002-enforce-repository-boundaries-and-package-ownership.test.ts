@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { ESLint } from 'eslint';
 import { expect, test } from 'vitest';
 import { checkImports } from '#tools/check-imports.ts';
@@ -66,4 +67,19 @@ test('WP-002-AC1 WP-002-AC3 WP-002-AC4 WP-002-AC5 WP-002-AC6 ARCH-200 TEST-250 T
   expect(validatePackage(pkg, changes, criteria, titles, false)).toEqual(expected);
   expect(validatePackage(pkg, changes, criteria, titles, false)).toEqual(expected);
   expect(validatePackage(pkg, changes.slice(2), criteria.slice(0, 1), titles, true)).toEqual([]);
+});
+
+test('WP-002-AC4 ARCH-200: WP-042 owns its checkout-root workflow only', () => {
+  const catalog = new URL('../../../plan/repo/docs/workpackages/index.json', import.meta.url);
+  const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {
+    wps: Parameters<typeof validatePackage>[0][];
+  };
+  const pkg = wps.find(({ id }) => id === 'WP-042')!;
+  const change = { addedFile: false, addedLines: [], lineCount: 1 };
+  expect(
+    validatePackage(pkg, [{ ...change, path: '.github/workflows/ci.yml' }], [], [], false),
+  ).toEqual([]);
+  expect(
+    validatePackage(pkg, [{ ...change, path: '.github/workflows/nightly.yml' }], [], [], false),
+  ).toEqual(['ERROR guard: .github/workflows/nightly.yml is not owned by WP-042']);
 });
