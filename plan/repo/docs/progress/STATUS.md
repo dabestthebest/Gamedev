@@ -5,7 +5,7 @@
 
 | Milestone | State | Human gate |
 |---|---|---|
-| M0 | Foundation contracts in progress | HC-0 setup pending, HC-1 review pending |
+| M0 | Core command/event contracts (WP-040) implemented; remaining contracts in progress | HC-0 setup pending, HC-1 review pending |
 | M1 | Not started | PT-1, AR-1 |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |

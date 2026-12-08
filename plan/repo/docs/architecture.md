@@ -1489,6 +1489,8 @@ Initial effect-kind families (each design document defines the exact kinds and p
 
 ### 3.9 Command catalogue
 
+Each owner exports a payload map and its corresponding discriminated union from `commands.ts`; the common command envelope lives in `rules/engine/commands.ts`.
+
 Every command has `type` and `civ` (the acting civilisation) besides the payload. "Own" means the referenced entity must belong to `civ`. "Out of turn" commands are accepted when it is not `civ`'s turn. Tables without an "Out of turn" column hold only in-turn commands. Each design document specifies the validation rules and effects in detail; these tables fix names, owners and payloads.
 
 **Turn and meta**
@@ -1627,6 +1629,8 @@ export type ProposalTerms =
 ```
 
 ### 3.10 Event catalogue
+
+Each owner exports a payload map and its corresponding discriminated union from `events.ts`; the common event envelope lives in `rules/engine/events.ts`.
 
 Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380 to ARCH-400). Where a specific event and a generic engine event describe one change (`CityRevolted`, `FreeCityJoined` or the capture with `CityTransferred`; `CityRazed` with `CityRemoved`), the system emits the specific event first, then calls the engine helper that emits the generic one; notifications use the specific event, rendering and history the generic one. Consumers: **A** animation, **S** sound, **N** notification or turn summary, **R** history, replay map or timeline, **D** render dirty flags. "Log" = kept in `state.log`.
 
