@@ -183,3 +183,29 @@ test('WP-013-AC2 MAP-910: conditional sight requires the matching class and filt
   state.units[units.U!]!.embarked = true;
   expect(sees('uclass.melee', 'land')).toBe(false);
 });
+
+test('WP-013-AC2 MAP-930: odd-r sight takes alternate routes and only sees higher tiles at radius plus one', () => {
+  const { state, tiles } = makeState(['g.g.g.gAgZ', ' g.gUgWgEgM', 'g.g.g.g.g.'], {
+    tiles: { W: { feature: 'feat.woods' }, M: { relief: 'mountain' } },
+  });
+  const { U, W, A, E, M, Z } = tiles;
+  const sight = () => lineOfSight(state, U!, 2);
+  expect(lineOfSight(state, U!, 1).size).toBe(7);
+  expect(sight().has(W!)).toBe(true);
+  expect(sight().has(A!)).toBe(true);
+  expect(sight().has(E!)).toBe(false);
+  state.map.tiles[E!]!.relief = 'mountain';
+  expect(sight().has(E!)).toBe(true);
+  state.map.tiles[E!]!.relief = 'flat';
+  state.map.tiles[U!]!.relief = 'hills';
+  expect(sight().has(E!)).toBe(true);
+  state.map.tiles[W!]!.relief = 'hills';
+  state.map.tiles[E!]!.relief = 'mountain';
+  expect(sight().has(E!)).toBe(false);
+  state.map.tiles[U!]!.relief = 'flat';
+  state.map.tiles[W!]!.relief = 'flat';
+  state.map.tiles[W!]!.feature = null;
+  state.map.tiles[E!]!.relief = 'flat';
+  expect(sight().has(M!)).toBe(true);
+  expect(sight().has(Z!)).toBe(false);
+});
