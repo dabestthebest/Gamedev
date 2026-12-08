@@ -1,5 +1,7 @@
 import type { TileIndex } from '#core/types.ts';
 import type { CityId, CivId, UnitId } from '#rules/state/ids.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
 
 export type EffectParam =
   string | number | boolean | null | EffectParam[] | { [key: string]: EffectParam };
@@ -66,3 +68,14 @@ export type EffectTarget =
   | { kind: 'city'; city: CityId }
   | { kind: 'unit'; unit: UnitId }
   | { kind: 'tile'; tile: TileIndex; civ: CivId };
+
+export interface ActiveEffect {
+  effect: Effect;
+  source: EffectSource;
+}
+
+export type EffectProvider<R = unknown> = (
+  state: Readonly<GameState>,
+  ctx: RulesContext<R>,
+  target: EffectTarget,
+) => readonly ActiveEffect[];

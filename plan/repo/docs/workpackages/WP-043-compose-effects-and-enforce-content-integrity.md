@@ -14,7 +14,7 @@
 
 Reduce ordered effects and item gates, and show missing data, references or documentation IDs fail the appropriate validation.
 
-- **Owns in the game repo:** `src/rules/effects/types.ts`, `src/rules/effects/collect.ts`, `src/rules/effects/apply.ts`, `tools/check-content.ts`, `tools/validate-data.ts`, `docs/architecture.md`, `tests/unit/rules/effects/types.test.ts`, `tests/unit/rules/effects/collect.test.ts`, `tests/unit/rules/effects/apply.test.ts`, `tests/acceptance/wp-043-compose-effects-and-enforce-content-integrity.test.ts`, `docs/progress/log/WP-043.md`.
+- **Owns in the game repo:** `src/rules/effects/types.ts`, `src/rules/effects/collect.ts`, `src/rules/effects/apply.ts`, `tools/check-content.ts`, `tools/validate-data.ts`, `package.json`, `docs/architecture.md`, `tests/unit/rules/effects/types.test.ts`, `tests/unit/rules/effects/collect.test.ts`, `tests/unit/rules/effects/apply.test.ts`, `tests/acceptance/wp-043-compose-effects-and-enforce-content-integrity.test.ts`, `docs/progress/log/WP-043.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/content-registry.md](../design/content-registry.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

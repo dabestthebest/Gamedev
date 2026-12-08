@@ -18,8 +18,8 @@
 
 **Known implementation issues / failing gates:** HC-0 human setup is unrecorded. Remote CI, gameplay and simulation are not verified.
 
-WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. WP-043 still owns effect-kind registration and effect behavior.
+WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks. Full kind registration and production providers still need the owning rules and schemas; the strict full-roster completeness check cannot yet pass.
 
-**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-043 → WP-007–012 → WP-032 → WP-013. WP-006's production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
+**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-007–012 → WP-032 → WP-013. WP-006's production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
