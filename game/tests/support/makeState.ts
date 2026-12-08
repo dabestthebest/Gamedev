@@ -4,6 +4,7 @@ import { seedRng } from '#core/rng.ts';
 import { applyCommand, checkInvariants, createContext } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import type { Civ, Unit } from '#rules/state/types.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
 import { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 import { asciiMap, MakeStateError } from './asciiMap.ts';
 import type { MapOptions } from './asciiMap.ts';
@@ -198,6 +199,7 @@ export function makeState(rows: readonly string[], options: MakeStateOptions = {
       units[i === 0 ? label : label + i] = id;
     }
   }
+  initialVisibility(state, ctx);
   const failures = checkInvariants(state, ctx);
   if (failures.length) throw new MakeStateError(failures.map(({ message }) => message).join('; '));
   return { state, ctx, tiles, units, cities: {} };

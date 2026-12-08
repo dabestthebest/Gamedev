@@ -23,6 +23,7 @@
     "data:check": "node tools/validate-data.ts",
     "content:check": "node tools/check-content.ts",
     "fixtures:ruleset": "node tools/freeze-ruleset.ts",
+    "fixtures:states": "node tools/fixtures.ts",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",

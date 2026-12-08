@@ -22,7 +22,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 
-**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, and invariant-backed dispatch. Defer production city/district fixture construction, simulated fixture recipes and save replay to their owning gameplay and host packages; no earlier save version exists.
+**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipes are deferred-to-WP-125 and save replay is deferred-to-WP-029. The stateful property suite remains open.
 
 [WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
 

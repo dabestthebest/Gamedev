@@ -1,0 +1,9 @@
+# art-calibration: flat terrain colour probes surrounded by ocean
+---
+{"owner":{"*":0}}
+---
+o.o.o.o.o.o.o.
+ o.g.o.p.o.d.o.
+o.o.o.o.o.o.o.
+ o.o.t.o.s.o.o.
+o.o.o.o.o.o.o.

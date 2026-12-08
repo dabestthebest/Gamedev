@@ -38,6 +38,8 @@ function edgeAllowed(
   if (file.startsWith('tests/e2e/')) return typeOnly || target.startsWith('tests/support/');
   if (from === to) return true;
   if (file === 'tools/gen.ts' && target === 'src/rules/turn/order.ts') return true;
+  if (file.startsWith('tools/fixtures/recipes/') && target === 'tests/support/makeState.ts')
+    return true;
   if (file.startsWith('tests/unit/client/') && to.startsWith('client/')) return true;
   if (
     from === 'ai' &&

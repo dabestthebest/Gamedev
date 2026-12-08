@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
-import { checkInvariants, hashState } from '#rules/api.ts';
+import { canonicalJson, checkInvariants, hashState } from '#rules/api.ts';
 import { dispatch, expectInvariants, loadMapFixture, makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
@@ -45,4 +46,16 @@ test('WP-008-AC6 TEST-290: report every violated invariant even after a rejected
       path: [fixture.tiles.B!],
     }),
   ).toThrow(/Negative civilisation stockpile for 0\n.*Negative civilisation stockpile for 1/);
+});
+
+test('WP-008-AC4 TEST-210: the art calibration state is canonical and every probe is visible', () => {
+  const { state, ctx } = loadMapFixture('art-calibration');
+  const saved = readFileSync(
+    new URL('../fixtures/states/art-calibration.json', import.meta.url),
+    'utf8',
+  );
+  expect(saved).toBe(canonicalJson(state) + '\n');
+  expect(ctx.cache.visible.get(0)?.size).toBe(35);
+  expect(state.log.entries).toEqual([]);
+  expectInvariants(state, ctx);
 });
