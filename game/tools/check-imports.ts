@@ -49,7 +49,9 @@ function edgeAllowed(
     from.startsWith('rules/') &&
     to.startsWith('rules/') &&
     typeOnly &&
-    (contract.test(target) || target === 'src/rules/_generated/registry.ts')
+    (contract.test(target) ||
+      target === 'src/rules/_generated/registry.ts' ||
+      target === 'src/rules/effects/types.ts')
   )
     return true;
   const order = dag.systems ?? [];

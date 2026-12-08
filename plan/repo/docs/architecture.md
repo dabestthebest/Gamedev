@@ -1632,6 +1632,10 @@ export type ProposalTerms =
 
 Each owner exports a payload map and its corresponding discriminated union from `events.ts`; the common event envelope lives in `rules/engine/events.ts`.
 
+The victory outcome payload field on `VictoryAchieved` and `GameEnded` is `victoryType`, distinct from the event envelope's `type`. `GameEnded.victoryType` is null when no victory was recorded.
+
+`EffectGranted` imports the shared effect payload types from `rules/effects/types.ts` as types only; the engine does not import effect implementations.
+
 Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380 to ARCH-400). Where a specific event and a generic engine event describe one change (`CityRevolted`, `FreeCityJoined` or the capture with `CityTransferred`; `CityRazed` with `CityRemoved`), the system emits the specific event first, then calls the engine helper that emits the generic one; notifications use the specific event, rendering and history the generic one. Consumers: **A** animation, **S** sound, **N** notification or turn summary, **R** history, replay map or timeline, **D** render dirty flags. "Log" = kept in `state.log`.
 
 **Turn, map and visibility**

@@ -1,3 +1,4 @@
+import type { Effect, EffectSource, EffectTarget } from '#rules/effects/types.ts';
 import type { CityAcquisition } from '#rules/state/types.ts';
 import type { CityId, CivId, UnitId, UnitTypeId } from '#rules/state/ids.ts';
 import type { TileIndex, Turn } from '#core/types.ts';
@@ -11,6 +12,7 @@ export interface EventBase {
 export type EventOf<P> = { [K in keyof P]: EventBase & { type: K } & P[K] }[keyof P];
 
 export interface EngineEventPayloads {
+  EffectGranted: { target: EffectTarget; effect: Effect; source: EffectSource };
   TileChanged: {
     tile: TileIndex;
     fields: (

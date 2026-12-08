@@ -384,9 +384,12 @@
       "owns": [
         "src/rules/*/commands.ts",
         "src/rules/*/events.ts",
+        "src/rules/effects/types.ts",
+        "tools/check-imports.ts",
         "docs/architecture.md",
         "tests/unit/rules/*/commands.test.ts",
         "tests/unit/rules/*/events.test.ts",
+        "tests/unit/rules/effects/types.test.ts",
         "tests/acceptance/wp-041-complete-world-and-victory-command-contracts.test.ts",
         "docs/progress/log/WP-041.md"
       ],
@@ -398,7 +401,7 @@
         "docs/architecture.md"
       ],
       "specRefs": [],
-      "goal": "Transcribe all remaining Tables 3.9 and 3.10 payloads using the envelopes supplied by WP-040; check effect and reaction payload field names and discriminants without implementing mechanics.",
+      "goal": "Transcribe all remaining Tables 3.9 and 3.10 payloads using the envelopes supplied by WP-040; define the shared effect payload shapes and permit their type-only engine import without implementing mechanics.",
       "humanCheckpoint": "HC-1",
       "status": "todo",
       "pr": null
