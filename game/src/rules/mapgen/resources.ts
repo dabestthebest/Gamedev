@@ -1,6 +1,13 @@
 import { roundHalfUp } from '#core/fixed.ts';
-import { int, rngFor, shuffle } from '#core/rng.ts';
-import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
+import { int, rngFor } from '#core/rng.ts';
+import type { Ruleset } from '#data/ruleset.ts';
+import {
+  baseTileValue,
+  isLand,
+  isPassableLand,
+  neighbours,
+  pathDistances,
+} from '#rules/map/selectors.ts';
 import type { ResourceId } from '#rules/state/ids.ts';
 import type { MapState, Tile } from '#rules/state/types.ts';
 import { distance } from './placement.ts';
@@ -86,33 +93,34 @@ const bonuses: [Name, number][] = [
 ];
 export function placeResources(
   map: MapState,
+  rules: Ruleset,
   cityStates: number[],
   seed: string,
   attempt: number,
   legendary: boolean,
+  biasTiles: ReadonlySet<number> = new Set(),
 ) {
   const rng = rngFor(seed, 'map', 'resources', attempt);
   const sites = [...map.starts, ...cityStates];
   const excluded = new Set(sites);
   const all = map.tiles.map((_, i) => i);
   const landCount = all.filter(
-    (i) => isPassableLand({ map }, i) && !map.tiles[i]!.naturalWonder,
+    (i) =>
+      isLand({ map }, i) && map.tiles[i]!.relief !== 'mountain' && !map.tiles[i]!.naturalWonder,
   ).length;
   const coastCount = map.tiles.filter((t) => t.terrain === 'ter.coast').length;
   const shortfalls: Record<string, number> = {};
+  const miss = (name: Name, count = 1) => {
+    shortfalls[resourceId(name)] = (shortfalls[resourceId(name)] ?? 0) + count;
+  };
   const counts = new Map<Name, number>();
   const copy = (name: Name) => counts.get(name) ?? 0;
+  const available = (i: number) =>
+    !excluded.has(i) &&
+    !map.tiles[i]!.resource &&
+    map.starts.every((start) => distance(map, start, i) > 1);
   const candidates = (name: Name, allowed: (i: number) => boolean) =>
-    all.filter((i) => {
-      const tile = map.tiles[i]!;
-      return (
-        !excluded.has(i) &&
-        map.starts.every((start) => distance(map, start, i) > 1) &&
-        !tile.resource &&
-        legalResource(tile, name) &&
-        allowed(i)
-      );
-    });
+    all.filter((i) => available(i) && legalResource(map.tiles[i]!, name) && allowed(i));
   const bounded = (site: number, lo: number, hi: number) => (i: number) => {
     const d = distance(map, site, i);
     return d >= lo && d <= hi;
@@ -126,57 +134,104 @@ export function placeResources(
       const low = Math.min(...choices.map(neighbourhood));
       choices = choices.filter((i) => neighbourhood(i) === low);
     }
-    if (!choices.length) {
-      shortfalls[resourceId(name)] = (shortfalls[resourceId(name)] ?? 0) + 1;
-      return false;
-    }
+    if (!choices.length) return false;
     map.tiles[choices[int(rng, 0, choices.length - 1)]!]!.resource = resourceId(name);
     counts.set(name, copy(name) + 1);
     return true;
   }
-  const regionals: (Name | undefined)[] = [];
-  for (const site of map.starts) {
-    const choices = lux.filter(
-      (name) => !regionals.includes(name) && candidates(name, bounded(site, 2, 3)).length >= 2,
-    );
-    regionals.push(choices.length ? choices[int(rng, 0, choices.length - 1)] : undefined);
+  function placeOrMiss(name: Name, allowed: (i: number) => boolean) {
+    if (!place(name, allowed)) miss(name);
   }
-  const worlds = shuffle(
-    rng,
-    lux.filter((name) => !regionals.includes(name)),
-  ).slice(0, 4);
+  const shares = new Map<number, number>();
+  const byStart = map.starts.map((start) => pathDistances({ map }, [start], map.tiles.length));
+  for (const i of all) {
+    let best = Infinity;
+    for (const [seat, paths] of byStart.entries()) {
+      const steps = paths.get(i) ?? Infinity;
+      if (steps < best) {
+        best = steps;
+        shares.set(i, seat);
+      }
+    }
+  }
+  const regionals: Name[] = [];
+  for (const site of map.starts) {
+    const nearby = bounded(site, 2, 3);
+    const options = lux
+      .filter((name) => !regionals.includes(name))
+      .map((name) => ({ name, count: candidates(name, nearby).length }));
+    const choices = options.filter(({ count }) => count >= 2);
+    regionals.push(
+      choices.length
+        ? choices[int(rng, 0, choices.length - 1)]!.name
+        : options.sort((a, b) => b.count - a.count)[0]!.name,
+    );
+  }
+  const unclaimed = lux.filter((name) => !regionals.includes(name));
+  const worlds = Array.from(
+    { length: 4 },
+    () => unclaimed.splice(int(rng, 0, unclaimed.length - 1), 1)[0]!,
+  );
   function worldCopy(site: number, index: number, lo: number, hi: number) {
     const near = bounded(site, lo, hi);
     const name = worlds
       .map((_, i) => worlds[(i + index) % worlds.length]!)
       .find((id) => candidates(id, near).length);
     if (name) place(name, near);
+    else miss(worlds[index % worlds.length]!);
   }
   for (const [index, site] of map.starts.entries()) {
     const local = regionals[index];
-    if (local) for (let i = 0; i < (legendary ? 3 : 2); i++) place(local, bounded(site, 2, 3));
+    for (let i = 0; i < (legendary ? 3 : 2); i++) placeOrMiss(local!, bounded(site, 2, 3));
     worldCopy(site, index, 2, 3);
-    for (const name of strategic) {
-      const near = bounded(
-        site,
-        name === 'iron' || name === 'horses' ? 2 : 3,
-        name === 'iron' || name === 'horses' ? 3 : 6,
-      );
-      place(
-        name,
-        (i) =>
-          near(i) &&
-          (name === 'iron' ||
-            name === 'horses' ||
-            map.tiles[i]!.landmass === map.tiles[site]!.landmass),
-      );
+  }
+  for (const [seat, site] of map.starts.entries()) {
+    for (const name of ['horses', 'iron', 'niter', 'coal', 'oil'] as const) {
+      const local = name === 'horses' || name === 'iron';
+      const near = bounded(site, local ? 2 : 3, local ? 3 : 6);
+      const legalRange = (i: number) =>
+        near(i) &&
+        (local || (isLand({ map }, i) && map.tiles[i]!.landmass === map.tiles[site]!.landmass));
+      if (!local && place(name, (i) => legalRange(i) && shares.get(i) === seat)) continue;
+      if (place(name, legalRange)) continue;
+      const tile = all
+        .filter((i) => {
+          const t = map.tiles[i]!;
+          return (
+            legalRange(i) &&
+            available(i) &&
+            !biasTiles.has(i) &&
+            isPassableLand({ map }, i) &&
+            t.relief === 'flat' &&
+            t.terrain !== 'ter.snow' &&
+            !t.naturalWonder &&
+            !t.rivers
+          );
+        })
+        .sort(
+          (a, b) =>
+            baseTileValue(rules, map.tiles[a]!) - baseTileValue(rules, map.tiles[b]!) || a - b,
+        )[0];
+      if (tile === undefined) {
+        miss(name);
+        continue;
+      }
+      const t = map.tiles[tile]!;
+      t.terrain = name === 'oil' ? 'ter.grassland' : 'ter.plains';
+      t.relief = name === 'iron' || name === 'coal' ? 'hills' : 'flat';
+      t.feature = name === 'oil' ? 'feat.marsh' : null;
+      placeOrMiss(name, legalRange);
     }
   }
   cityStates.forEach((site, i) => worldCopy(site, i, 1, 2));
   regionals.forEach((name, i) => {
     if (name)
       for (let k = 0; k < 2; k++)
-        place(name, (tile) => bounded(map.starts[i]!, 4, 8)(tile) && farFromStarts(tile));
+        placeOrMiss(
+          name,
+          (tile) =>
+            shares.get(tile) === i && bounded(map.starts[i]!, 4, 8)(tile) && farFromStarts(tile),
+        );
   });
   const spaced = (i: number, n: number, match: (t: Tile) => boolean) =>
     all.every((j) => !match(map.tiles[j]!) || distance(map, i, j) >= n);
@@ -184,13 +239,13 @@ export function placeResources(
     roundHalfUp(landCount * 58, 1000) - lux.reduce((sum, name) => sum + copy(name), 0);
   for (let i = 0; i < luxRemaining; i++) {
     const name = worlds[i % worlds.length]!;
-    place(
+    placeOrMiss(
       name,
       (tile) => farFromStarts(tile) && spaced(tile, 2, (t) => t.resource === resourceId(name)),
     );
   }
   for (let i = 0; i < roundHalfUp(coastCount, 50); i++)
-    place(
+    placeOrMiss(
       i % 2 ? 'whales' : 'pearls',
       (tile) =>
         farFromStarts(tile) &&
@@ -198,23 +253,46 @@ export function placeResources(
     );
   const strategicRemaining =
     roundHalfUp(landCount * 55, 1000) - strategic.reduce((sum, name) => sum + copy(name), 0);
-  for (let i = 0; i < strategicRemaining; i++) {
-    const name = strategic[i % strategic.length]!;
-    place(
-      name,
-      (tile) => farFromStarts(tile) && spaced(tile, 2, (t) => t.resource === resourceId(name)),
-    );
+  strategic.forEach((name, index) => {
+    for (
+      let n = 0;
+      n < Math.floor(strategicRemaining / 5) + Number(index < strategicRemaining % 5);
+      n++
+    )
+      placeOrMiss(
+        name,
+        (tile) => farFromStarts(tile) && spaced(tile, 2, (t) => t.resource === resourceId(name)),
+      );
+  });
+  function fillBonuses(names: Name[], targets: number[]) {
+    for (const [index, count] of targets.entries()) {
+      let offset = 0;
+      for (let n = 0; n < count; n++) {
+        while (
+          offset < names.length &&
+          !place(names[(index + offset) % names.length]!, () => true, true)
+        )
+          offset++;
+        if (offset === names.length) {
+          miss(
+            names[(index + offset - 1) % names.length]!,
+            targets.slice(index).reduce((sum, target) => sum + target, -n),
+          );
+          return;
+        }
+      }
+    }
   }
   const landBonus = roundHalfUp(landCount * 177, 1000);
   const remainder =
     landBonus -
     bonuses.reduce((total, [, weight]) => total + Math.floor((landBonus * weight) / 100), 0);
-  bonuses.forEach(([name, weight], i) => {
-    for (let k = 0; k < Math.floor((landBonus * weight) / 100) + Number(i < remainder); k++)
-      place(name, () => true, true);
-  });
+  fillBonuses(
+    bonuses.map(([name]) => name),
+    bonuses.map(([, weight], i) => Math.floor((landBonus * weight) / 100) + Number(i < remainder)),
+  );
   const seaBonus = roundHalfUp(coastCount, 10),
     fish = roundHalfUp(seaBonus * 60, 100);
-  for (let k = 0; k < seaBonus; k++) place(k < fish ? 'fish' : 'crabs', () => true, true);
+  fillBonuses(['fish', 'crabs'], [fish, seaBonus - fish]);
   return shortfalls;
 }

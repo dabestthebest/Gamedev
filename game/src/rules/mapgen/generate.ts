@@ -271,10 +271,12 @@ export function generateMap(
     const { naturalWonders, spacing } = placeWonders(map, cityStateSites, setup.seed, attempt);
     const shortfalls = placeResources(
       map,
+      rules,
       cityStateSites,
       setup.seed,
       attempt,
       setup.startQuality === 'legendary',
+      sites.biasTiles,
     );
     normalize(map, rules, setup.startQuality, cityStateSites, sites.biasTiles);
     const placedVillages = setup.villages ? villages(map, cityStateSites, setup.seed, attempt) : [];

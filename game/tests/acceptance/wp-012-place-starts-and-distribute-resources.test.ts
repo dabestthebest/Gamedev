@@ -26,7 +26,7 @@ test('WP-012-AC1 WP-012-AC2 WP-012-AC4 WP-012-AC6 MAP-530 MAP-610 MAP-710: place
       expansion: true,
     });
     expect(distance(map, map.starts[0]!, map.starts[1]!)).toBeGreaterThanOrEqual(12);
-    placeResources(map, placed.cityStateSites, setup.seed, 0, false);
+    placeResources(map, ctx.rules, placed.cityStateSites, setup.seed, 0, false);
     expect(map.tiles.filter((tile) => tile.resource).length).toBeGreaterThan(70);
     map.tiles.forEach((tile, i) => {
       if (!tile.resource) return;
@@ -71,4 +71,32 @@ test('WP-012-AC3 WP-012-AC4 MAP-600 MAP-610: strongest start bias assigns first 
   map.starts = assigned.starts;
   normalize(map, rules, 'balanced', [], assigned.biasTiles);
   expect(map.tiles[rain]).toMatchObject({ feature: 'feat.rainforest', relief: 'flat' });
+});
+
+test('WP-012-AC5 MAP-740 MAP-790: convert legal strategic sites and redistribute unavailable bonuses', () => {
+  const { state, ctx } = makeState(
+    Array.from({ length: 20 }, (_, row) => ' '.repeat(row % 2) + 'g.'.repeat(20)),
+  );
+  const { map } = state;
+  map.starts = [105, 315];
+  const errors = placeResources(map, ctx.rules, [], 'flat-grass', 0, false);
+  for (const start of map.starts) {
+    for (const [id, lo, hi] of [
+      ['res.iron', 2, 3],
+      ['res.coal', 3, 6],
+      ['res.oil', 3, 6],
+    ] as const) {
+      expect(
+        map.tiles.some(
+          (tile, i) =>
+            tile.resource === id && distance(map, start, i) >= lo && distance(map, start, i) <= hi,
+        ),
+      ).toBe(true);
+    }
+  }
+  expect(errors['res.wheat']).toBeUndefined();
+  const bonuses = ['res.rice', 'res.cattle', 'res.sheep', 'res.stone', 'res.copper'];
+  expect(map.tiles.filter(({ resource }) => resource && bonuses.includes(resource))).toHaveLength(
+    71,
+  );
 });
