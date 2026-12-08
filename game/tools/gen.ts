@@ -153,8 +153,20 @@ async function readSystems(root: string, dirs: string[], commands: Catalogue, ev
         }
       }
       if (field === 'commands') {
+        const deferred = exported.deferredCommands ?? [];
+        if (
+          !Array.isArray(deferred) ||
+          new Set(deferred).size !== deferred.length ||
+          deferred.some(
+            (name) =>
+              typeof name !== 'string' ||
+              catalogue.owners[name] !== owner ||
+              Object.hasOwn(handlers, name),
+          )
+        )
+          throw new Error(path + ': invalid deferred command list');
         for (const [name, id] of Object.entries(catalogue.owners)) {
-          if (id === owner && !Object.hasOwn(handlers, name))
+          if (id === owner && !Object.hasOwn(handlers, name) && !deferred.includes(name))
             throw new Error(path + ': missing command handler ' + name);
         }
       }

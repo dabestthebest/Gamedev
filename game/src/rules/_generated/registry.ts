@@ -2,6 +2,7 @@
 
 import type { CoreState } from '#rules/state/types.ts';
 import system0 from '#rules/visibility/system.ts';
+import system1 from '#rules/cities/system.ts';
 export const SYSTEM_IDS = [
   "map",
   "mapgen",
@@ -266,9 +267,10 @@ export interface GameState extends CoreState<GameEvent> {
   wonders: import('#rules/wonders/slice.ts').WondersSlice;
   world: import('#rules/world/slice.ts').WorldSlice;
 }
-export const SYSTEMS = [system0] as const;
+export const SYSTEMS = [system0, system1] as const;
 export const HANDLERS = {
-
+  FoundCity: system1.commands.FoundCity,
+  RenameCity: system1.commands.RenameCity,
 } as const;
 export const REACTIONS = {
   UnitCreated: [system0.reactions.UnitCreated],
@@ -303,11 +305,11 @@ export const ROUND_STEPS = {
 } as const;
 export const SETTLE_HOOKS = {
   movement: noop,
-  cities: noop,
+  cities: system1.settle,
   visibility: system0.settle,
   diplomacy: noop,
 } as const;
-export const INVARIANTS = [...system0.invariants,] as const;
-export const EFFECT_PROVIDERS = [...system0.effectProviders,] as const;
-export const ITEM_GATES = [...system0.itemGates,] as const;
+export const INVARIANTS = [...system0.invariants, ...system1.invariants,] as const;
+export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders,] as const;
+export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates,] as const;
 export const BLOCKERS = [] as const;
