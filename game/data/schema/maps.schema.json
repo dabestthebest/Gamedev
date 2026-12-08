@@ -1,0 +1,97 @@
+{
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "width",
+          "height",
+          "civsMin",
+          "civsMax",
+          "civsDefault",
+          "cityStatesDefault",
+          "cityStatesMax",
+          "startMinDistance"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^mapsize\\.[a-z0-9_]+$"
+          },
+          "width": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "height": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "civsMin": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "civsMax": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "civsDefault": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "cityStatesDefault": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+              "^[2-4]$": {
+                "$ref": "common.schema.json#/$defs/int"
+              }
+            }
+          },
+          "cityStatesMax": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "startMinDistance": {
+            "$ref": "common.schema.json#/$defs/int"
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "landShare", "layouts"],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^maptype\\.[a-z0-9_]+$"
+          },
+          "landShare": {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          "layouts": {
+            "type": "object",
+            "additionalProperties": false,
+            "patternProperties": {
+              "^[2-4]\\+[0-2]$": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["civsA", "civsB", "split", "shareA"],
+                "properties": {
+                  "civsA": {
+                    "$ref": "common.schema.json#/$defs/int"
+                  },
+                  "civsB": {
+                    "$ref": "common.schema.json#/$defs/int"
+                  },
+                  "split": {
+                    "$ref": "common.schema.json#/$defs/int"
+                  },
+                  "shareA": {
+                    "$ref": "common.schema.json#/$defs/int"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  }
+}

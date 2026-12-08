@@ -1,0 +1,98 @@
+[
+  {
+    "id": "tech.sailing",
+    "era": "era.ancient",
+    "col": 1,
+    "row": 1,
+    "prerequisites": [],
+    "cost": 16,
+    "unlocks": ["unit.galley", "imp.fishing_boats", "abl.embark_civilian"]
+  },
+  {
+    "id": "tech.astrology",
+    "era": "era.ancient",
+    "col": 1,
+    "row": 2,
+    "prerequisites": [],
+    "cost": 16,
+    "unlocks": ["dist.holy_site", "bld.shrine", "won.stonehenge"]
+  },
+  {
+    "id": "tech.pottery",
+    "era": "era.ancient",
+    "col": 1,
+    "row": 3,
+    "prerequisites": [],
+    "cost": 16,
+    "unlocks": ["bld.granary", "imp.plantation", "won.hanging_gardens", "abl.remove_marsh"]
+  },
+  {
+    "id": "tech.mining",
+    "era": "era.ancient",
+    "col": 1,
+    "row": 4,
+    "prerequisites": [],
+    "cost": 16,
+    "unlocks": ["imp.mine", "imp.quarry", "abl.remove_woods"]
+  },
+  {
+    "id": "tech.animal_husbandry",
+    "era": "era.ancient",
+    "col": 1,
+    "row": 6,
+    "prerequisites": [],
+    "cost": 16,
+    "unlocks": ["imp.pasture", "imp.camp", "res.horses"]
+  },
+  {
+    "id": "tech.writing",
+    "era": "era.ancient",
+    "col": 2,
+    "row": 3,
+    "prerequisites": ["tech.pottery", "tech.astrology"],
+    "cost": 40,
+    "unlocks": ["dist.campus", "bld.library", "dist.seowon", "abl.open_borders"]
+  },
+  {
+    "id": "tech.masonry",
+    "era": "era.ancient",
+    "col": 2,
+    "row": 4,
+    "prerequisites": ["tech.mining"],
+    "cost": 40,
+    "unlocks": ["bld.ancient_walls", "won.pyramids"]
+  },
+  {
+    "id": "tech.bronze_working",
+    "era": "era.ancient",
+    "col": 2,
+    "row": 5,
+    "prerequisites": ["tech.mining"],
+    "cost": 40,
+    "unlocks": [
+      "unit.spearman",
+      "dist.encampment",
+      "bld.barracks",
+      "res.iron",
+      "abl.remove_rainforest"
+    ]
+  },
+  {
+    "id": "tech.archery",
+    "era": "era.ancient",
+    "col": 2,
+    "row": 6,
+    "prerequisites": ["tech.animal_husbandry"],
+    "cost": 40,
+    "unlocks": ["unit.archer"]
+  },
+  {
+    "id": "tech.the_wheel",
+    "era": "era.ancient",
+    "col": 2,
+    "row": 7,
+    "prerequisites": ["tech.animal_husbandry"],
+    "cost": 40,
+    "unlocks": ["unit.heavy_chariot", "unit.trader", "abl.trade_capacity", "abl.build_road"]
+  }
+]

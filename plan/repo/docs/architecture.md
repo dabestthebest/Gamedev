@@ -88,7 +88,7 @@ Example: `import { hexDistance } from '#core/hex.ts'`. Vite, Vitest, TypeScript 
 
 **ARCH-060** The repository layout is Table 2.2. A file belongs in exactly one of these places; a work package that needs a new top-level directory needs an ADR.
 
-**Table 2.2: repository layout**
+**Table 2.2: logical game repository layout** (source and npm tooling live under `game/`; canonical plans, specs and progress stay at `plan/repo/docs/`; GitHub configuration lives at the checkout root)
 
 ```
 /
@@ -272,6 +272,10 @@ export interface AIDebugInfo {        // ai.md table 3.20 (AI-950); each layer's
 
 ### 2.5 Numbers, IDs and the Breakdown type
 
+On the initial multi-package implementation branch, CI runs lint and guard acceptance tests but does not apply the single-package diff guard to the combined branch. On other PRs the guard maps `game/` paths to package ownership paths, `plan/repo/docs/` to `docs/`, and uses checkout-root GitHub paths as written.
+
+Core callers use `sortedKeys(record, 'numeric')` for numeric ID records and the default code-unit order for string IDs. The integer table generator lives in `tools/tables/generate.ts`; the shared generator will call it when the registry is introduced.
+
 **ARCH-210** Every yield, stockpile, cost, progress value and other economic quantity in `GameState`, in the converted ruleset and in rules code is an integer number of **tenths** (type `T10`): `+2 science` is stored as `20`, a 0.5 adjacency as `5`, a 65-production Settler as `650` (ruling D3, ADR-0003). Quantities that are naturally integers stay plain integers and are not scaled: hit points, combat strength, experience, population, counts, turns, tile distances, ranges, envoys, era score, religious pressure and war-score points. Movement is stored in quarter movement points (type `Q4`, 1 MP = 4) so that road costs of 0.5 and 0.25 MP stay integers. Percentages are integer percent (type `Pct`, `25` = 25%).
 
 **ARCH-220** All arithmetic on game numbers uses integers and the helpers of `src/core/fixed.ts`: `idiv(a, b)` (floor division, exact for safe integers), `mulDivFloor(a, b, c)` = `floor(a × b / c)`, `pctOf(x, pct)` = `floor(x × pct / 100)`, `roundHalfUp(a, b)` = `floor((2a + b) / 2b)` for `b > 0`, `round5T10(x)` (round a tenths value to the nearest multiple of 50 tenths, halves up, implementing `round5`), `clamp`, `isqrt` (integer square root by Newton iteration) and `ipow(base, exp)` (integer power by repeated multiplication). Every intermediate product stays below 2^53; `fixed.ts` asserts this when `ctx.options.checkInvariants` is true. A rule that divides or applies a percentage floors at the point its design document names (D3).
@@ -356,6 +360,8 @@ export type ItemGate = (state: Readonly<GameState>, ctx: RulesContext, city: Cit
 `Command`, `CommandType`, `CommandOf<K>`, `GameEvent`, `EventType`, `EventOf<K>` and `SystemId` come from the generated registry (type-only imports, ARCH-100); `RoundStepId` is the union of Table 3.11's step names and `SETTLE_ORDER` the fixed settle order (both in `src/rules/turn/order.ts`); `BlockerKind` is the union of Table 3.11b's kinds and `MapGenResult` and `MapGenLog` are MAP-130's types (all in `src/rules/engine/types.ts`).
 
 `tools/gen.ts` imports every `src/rules/*/system.ts` and fails generation when a command type has no handler or two, a round step has two owners, two systems share an `order`, or a system has a non-null `settle` without being in `SETTLE_ORDER` (or the reverse, once the system exists). A round step or settle hook without an owner yet is generated as a no-op and listed in the `gen` output, so milestones can land system by system.
+
+System modules default-export the system descriptor. A present system must implement every command it owns; commands belonging to a system whose `system.ts` has not landed are typed but not dispatchable. Slice modules can export `createSlices` to register a factory.
 
 **ARCH-440** Reactions are how systems respond to each other without importing each other: after a command handler (or a round step) runs, the engine takes the events it emitted in order and, for each event, calls every system's reaction for that event type in ascending `order`. Reactions may change state and emit further events, which are processed the same way after the current event's reactions (breadth-first). A chain deeper than `REACTION_DEPTH_MAX` generations is an engine error. Eureka triggers, era-score moments, dedication score, city-state quest progress, war score, grievances, counters (ARCH-330), the visibility update for a created unit (MAP-970 call 2; call 1 is movement's direct call to `refreshCiv` after each step of a `MoveUnit`, and call 3 is the settle pass, ARCH-445), victory checks after ownership changes and civilisation abilities are all reactions.
 
@@ -783,6 +789,10 @@ export interface CivYieldSnapshot {
 ### 3.6 GameState
 
 Each slice is defined in the file named in its comment; the field comments name the owning system where it differs from the slice's system. All `T10` fields are tenths; all arrays marked "sorted" are kept sorted ascending.
+
+The shared fields are exported as `CoreState<TEvent>` from `src/rules/state/types.ts`; the generated registry binds its event parameter to the complete event union. The state module exposes `checkCoreInvariants` so the engine can supply slice keys, allocated IDs and unit classification before running registered system invariants.
+
+Each listed slice module declares `SLICE_KEYS` for registry composition. The diplomacy slice declares the shared `ProposalTerms` and `DealItem` types, which the diplomacy command module re-exports.
 
 ```ts
 // ===== src/rules/state/types.ts (core) + composed by src/rules/_generated/registry.ts =====
@@ -1481,6 +1491,8 @@ Initial effect-kind families (each design document defines the exact kinds and p
 
 ### 3.9 Command catalogue
 
+Each owner exports a payload map and its corresponding discriminated union from `commands.ts`; the common command envelope lives in `rules/engine/commands.ts`.
+
 Every command has `type` and `civ` (the acting civilisation) besides the payload. "Own" means the referenced entity must belong to `civ`. "Out of turn" commands are accepted when it is not `civ`'s turn. Tables without an "Out of turn" column hold only in-turn commands. Each design document specifies the validation rules and effects in detail; these tables fix names, owners and payloads.
 
 **Turn and meta**
@@ -1619,6 +1631,12 @@ export type ProposalTerms =
 ```
 
 ### 3.10 Event catalogue
+
+Each owner exports a payload map and its corresponding discriminated union from `events.ts`; the common event envelope lives in `rules/engine/events.ts`.
+
+The victory outcome payload field on `VictoryAchieved` and `GameEnded` is `victoryType`, distinct from the event envelope's `type`. `GameEnded.victoryType` is null when no victory was recorded.
+
+`EffectGranted` imports the shared effect payload types from `rules/effects/types.ts` as types only; the engine does not import effect implementations.
 
 Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380 to ARCH-400). Where a specific event and a generic engine event describe one change (`CityRevolted`, `FreeCityJoined` or the capture with `CityTransferred`; `CityRazed` with `CityRemoved`), the system emits the specific event first, then calls the engine helper that emits the generic one; notifications use the specific event, rendering and history the generic one. Consumers: **A** animation, **S** sound, **N** notification or turn summary, **R** history, replay map or timeline, **D** render dirty flags. "Log" = kept in `state.log`.
 

@@ -1,0 +1,40 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^tech\\.[a-z0-9_]+$"
+      },
+      "era": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "col": {
+        "$ref": "common.schema.json#/$defs/int"
+      },
+      "row": {
+        "$ref": "common.schema.json#/$defs/int"
+      },
+      "prerequisites": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "idCategory": "tech"
+        }
+      },
+      "cost": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "unlocks": {
+        "type": "array",
+        "items": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "required": ["id", "era", "col", "row", "prerequisites", "cost", "unlocks"],
+    "additionalProperties": false
+  }
+}

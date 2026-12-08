@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^uclass\\.[a-z0-9_]+$"
+      },
+      "military": {
+        "type": "boolean"
+      }
+    },
+    "required": ["id", "military"],
+    "additionalProperties": false
+  }
+}

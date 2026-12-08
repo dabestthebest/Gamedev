@@ -1,6 +1,6 @@
 # Agent setup and dispatch
 
-The checkout is the planning repository. Paths in a brief's **Owns** field are relative to the future game repository root (the contents of `plan/repo/`), not the checkout root. Keep `plan/decisions.md` and `plan/canonical-rulings.md` available to builders as reference material if the game repo is provisioned separately; do not transplant research scratch files into the game.
+Planning stays under `plan/`; run npm commands from `game/`. Paths in a brief's **Owns** field are relative to `game/`, except canonical planning docs under `plan/repo/docs/` and GitHub configuration under the checkout's `.github/`. Read `plan/decisions.md` and `plan/canonical-rulings.md` from the checkout; do not transplant research scratch files into the game.
 
 ## HC-0: human setup
 

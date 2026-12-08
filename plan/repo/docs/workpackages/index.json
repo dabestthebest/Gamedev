@@ -229,7 +229,7 @@
         "WP-002"
       ],
       "unblocks": [
-        "WP-004"
+        "WP-004a"
       ],
       "owns": [
         "src/core/**",
@@ -257,9 +257,9 @@
       "pr": null
     },
     {
-      "id": "WP-004",
-      "slug": "define-core-state-and-slice-contracts",
-      "title": "Define core state and slice contracts",
+      "id": "WP-004a",
+      "slug": "define-shared-state-and-invariants",
+      "title": "Define shared state and invariants",
       "milestone": "M0",
       "lane": "H",
       "type": "contract",
@@ -268,16 +268,14 @@
         "WP-003"
       ],
       "unblocks": [
-        "WP-040"
+        "WP-004b"
       ],
       "owns": [
         "src/rules/state/**",
-        "src/rules/*/slice.ts",
         "docs/architecture.md",
         "tests/unit/rules/state/**",
-        "tests/unit/rules/*/slice.test.ts",
-        "tests/acceptance/wp-004-define-core-state-and-slice-contracts.test.ts",
-        "docs/progress/log/WP-004.md"
+        "tests/acceptance/wp-004a-define-shared-state-and-invariants.test.ts",
+        "docs/progress/log/WP-004a.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -287,9 +285,45 @@
         "docs/architecture.md"
       ],
       "specRefs": [
-        "ARCH-270..ARCH-330"
+        "ARCH-280..ARCH-330"
       ],
-      "goal": "Transcribe Table 3.6 state and entity fields and every system slice; reject invalid references and prove stable iteration order on a minimal state.",
+      "goal": "Transcribe the core fields and entities of Table 3.6, allocate monotonic IDs, and reject invalid shared state without mutating it. The event log is generic until WP-042 binds the event union; system invariant registration follows the registry.",
+      "humanCheckpoint": "HC-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-004b",
+      "slug": "define-system-slice-contracts",
+      "title": "Define system slice contracts",
+      "milestone": "M0",
+      "lane": "H",
+      "type": "contract",
+      "size": "M",
+      "deps": [
+        "WP-004a"
+      ],
+      "unblocks": [
+        "WP-040"
+      ],
+      "owns": [
+        "src/rules/*/slice.ts",
+        "docs/architecture.md",
+        "tests/unit/rules/*/slice.test.ts",
+        "tests/acceptance/wp-004b-define-system-slice-contracts.test.ts",
+        "docs/progress/log/WP-004b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md"
+      ],
+      "specRefs": [
+        "ARCH-270"
+      ],
+      "goal": "Transcribe the system slices of Table 3.6 and expose their keys for WP-042. Define shared deal payload types with the diplomacy slice; WP-041 re-exports them from the command contract.",
       "humanCheckpoint": "HC-1",
       "status": "todo",
       "pr": null
@@ -303,7 +337,7 @@
       "type": "contract",
       "size": "M",
       "deps": [
-        "WP-004"
+        "WP-004b"
       ],
       "unblocks": [
         "WP-041"
@@ -350,9 +384,12 @@
       "owns": [
         "src/rules/*/commands.ts",
         "src/rules/*/events.ts",
+        "src/rules/effects/types.ts",
+        "tools/check-imports.ts",
         "docs/architecture.md",
         "tests/unit/rules/*/commands.test.ts",
         "tests/unit/rules/*/events.test.ts",
+        "tests/unit/rules/effects/types.test.ts",
         "tests/acceptance/wp-041-complete-world-and-victory-command-contracts.test.ts",
         "docs/progress/log/WP-041.md"
       ],
@@ -364,7 +401,7 @@
         "docs/architecture.md"
       ],
       "specRefs": [],
-      "goal": "Transcribe all remaining Tables 3.9 and 3.10 payloads using the envelopes supplied by WP-040; check effect and reaction payload field names and discriminants without implementing mechanics.",
+      "goal": "Transcribe all remaining Tables 3.9 and 3.10 payloads using the envelopes supplied by WP-040; define the shared effect payload shapes and permit their type-only engine import without implementing mechanics.",
       "humanCheckpoint": "HC-1",
       "status": "todo",
       "pr": null
@@ -387,6 +424,8 @@
         "src/rules/_generated/**",
         "src/data/_generated/**",
         "tools/gen.ts",
+        "package.json",
+        ".github/workflows/ci.yml",
         "docs/architecture.md",
         "tests/unit/rules/_generated/**",
         "tests/unit/data/_generated/**",
@@ -474,6 +513,8 @@
         "data/schema/**",
         "data/rules/manifest.json",
         "tools/validate-data.ts",
+        "tools/check-imports.ts",
+        "package.json",
         "docs/architecture.md",
         "tests/unit/data/**",
         "tests/acceptance/wp-006-build-the-ruleset-schema-and-loader.test.ts",
@@ -518,6 +559,7 @@
         "src/rules/effects/apply.ts",
         "tools/check-content.ts",
         "tools/validate-data.ts",
+        "package.json",
         "docs/architecture.md",
         "tests/unit/rules/effects/types.test.ts",
         "tests/unit/rules/effects/collect.test.ts",

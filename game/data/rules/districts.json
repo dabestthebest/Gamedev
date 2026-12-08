@@ -1,0 +1,40 @@
+[
+  {
+    "id": "dist.city_center",
+    "tech": null,
+    "replaces": null,
+    "civ": null,
+    "specialty": false,
+    "baseCost": null,
+    "maintenance": 0,
+    "placement": {
+      "domain": "land",
+      "waterTerrains": [],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": false,
+      "freshWater": false
+    },
+    "adjacencyYield": null,
+    "adjacency": [],
+    "gpClass": null,
+    "specialistYield": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": null,
+    "flags": {
+      "spawnsLand": true,
+      "spawnsNaval": true,
+      "navalProduction": true,
+      "tradeCapacity": false,
+      "pillageable": false
+    },
+    "effects": [],
+    "plan": null
+  }
+]

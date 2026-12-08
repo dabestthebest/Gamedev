@@ -87,7 +87,7 @@ def read_packages():
         number, lane_type, title, deps, refs, owns, goal = line.split('|')
         wp_id, slug = f'WP-{number}', re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')
         lane, kind = lane_type.split('/')
-        stage = milestone(int(number))
+        stage = milestone(int(number[:3]))
         paths = owns.split()
         if kind != 'contract':
             paths = [path.replace('/**', '/**/!(slice|commands|events).ts') if path.startswith('src/rules/') and path.endswith('/**')
@@ -233,7 +233,7 @@ def overview(ordered, descriptions, checkpoints):
              'Run `python3 plan/research/_work/wp/check_wp_plan.py` from the checkout root. '
              'Read the [status tracker](../progress/STATUS.md) and the [agent setup guide](../plan/devin-setup.md). '
              'Complete HC-0, then dispatch a ready package whose explicit prerequisites are merged and whose previous milestone is signed off. '
-             'One work package = one session = one PR. Use `wp/WP-NNN-slug`, at most one package per lane, '
+             'One work package = one session = one PR. Use `wp/WP-NNN-slug` (include the suffix on split IDs), at most one package per lane, '
              'and stop if any ownership overlaps or a contract is already being edited.', '',
              'M0 is serial. Use at most three concurrent sessions in M1 and four in M2–M5. '
              'A wave is the current frontier of unmerged packages with all prerequisites merged: take '

@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-002](WP-002-enforce-repository-boundaries-and-package-ownership.md) |
-| Unblocks | [WP-004](WP-004-define-core-state-and-slice-contracts.md) |
+| Unblocks | [WP-004a](WP-004a-define-shared-state-and-invariants.md) |
 | Human checkpoint | HC-1 |
 | Owned rules | `ARCH-210..ARCH-260`, `ARCH-590..ARCH-600`, `ARCH-630` |
 

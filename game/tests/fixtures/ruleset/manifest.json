@@ -1,0 +1,13 @@
+{
+  "version": "0.1.0",
+  "files": [
+    "terrains.json",
+    "maps.json",
+    "unit-classes.json",
+    "units.json",
+    "eras.json",
+    "techs.json",
+    "districts.json",
+    "buildings.json"
+  ]
+}

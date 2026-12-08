@@ -1,0 +1,153 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^unit\\.[a-z0-9_]+$"
+      },
+      "class": {
+        "type": "string",
+        "idCategory": "uclass"
+      },
+      "domain": {
+        "enum": ["land", "naval"]
+      },
+      "era": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "tech": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "tech"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cs": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "rs": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "bombard": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "range": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "moves": {
+        "$ref": "common.schema.json#/$defs/moves"
+      },
+      "sight": {
+        "$ref": "common.schema.json#/$defs/int"
+      },
+      "cost": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "resource": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "res"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "upkeep": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "upgradesTo": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^unit\\.[a-z0-9_]+$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "replaces": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "unit"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "charges": {
+        "$ref": "common.schema.json#/$defs/int"
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "goldPurchase": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "class",
+      "domain",
+      "era",
+      "tech",
+      "cs",
+      "rs",
+      "bombard",
+      "range",
+      "moves",
+      "sight",
+      "cost",
+      "resource",
+      "upkeep",
+      "upgradesTo",
+      "replaces",
+      "charges",
+      "effects",
+      "goldPurchase"
+    ],
+    "additionalProperties": false
+  }
+}

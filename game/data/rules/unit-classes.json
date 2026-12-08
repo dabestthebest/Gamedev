@@ -1,0 +1,14 @@
+[
+  {
+    "id": "uclass.melee",
+    "military": true
+  },
+  {
+    "id": "uclass.recon",
+    "military": true
+  },
+  {
+    "id": "uclass.civilian",
+    "military": false
+  }
+]

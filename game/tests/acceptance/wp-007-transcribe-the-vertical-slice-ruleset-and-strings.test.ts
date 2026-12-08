@@ -1,0 +1,118 @@
+import { expect, test } from 'vitest';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join, relative } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { hashState } from '#core/hash.ts';
+import { buildRuleset, RulesetError } from '#data/ruleset.ts';
+import { checkDocumentation } from '#tools/check-content.ts';
+import type { AnySchemaObject } from 'ajv';
+
+function readFiles(root: URL): Record<string, string> {
+  return Object.fromEntries(
+    readdirSync(root, { recursive: true, withFileTypes: true })
+      .filter((entry) => entry.isFile())
+      .map((entry) => {
+        const path = join(entry.parentPath, entry.name);
+        return [
+          relative(fileURLToPath(root), path).replaceAll('\\', '/'),
+          readFileSync(path, 'utf8'),
+        ];
+      }),
+  );
+}
+
+const source = new URL('../../data/rules/', import.meta.url);
+const rawText = readFiles(source);
+const raw = Object.fromEntries(
+  Object.entries(rawText).map(([name, text]) => [name, JSON.parse(text) as unknown]),
+);
+const schemas = Object.fromEntries(
+  Object.entries(readFiles(new URL('../../data/schema/', import.meta.url)))
+    .filter(([name]) => !['common.schema.json', 'manifest.schema.json'].includes(name))
+    .map(([name, text]) => [name, JSON.parse(text) as AnySchemaObject]),
+);
+
+test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice values, order and English keys', () => {
+  const rules = buildRuleset(raw, schemas);
+  expect(rules.order.ter).toEqual([
+    'ter.grassland',
+    'ter.plains',
+    'ter.desert',
+    'ter.tundra',
+    'ter.snow',
+    'ter.hills',
+    'ter.mountain',
+    'ter.coast',
+    'ter.ocean',
+    'ter.lake',
+  ]);
+  expect(rules.records['ter.grassland']).toMatchObject({ moveCost: 4, yields: { food: 20 } });
+  expect(rules.records['ter.mountain']).toMatchObject({ moveCost: null, workable: false });
+  expect(rules.records['mapsize.medium']).toMatchObject({
+    width: 54,
+    height: 32,
+    cityStatesMax: 7,
+  });
+  expect(rules.records['maptype.continents']?.landShare).toBe(400);
+  expect(rules.records['unit.builder']).toMatchObject({ moves: 8, charges: 3, cost: 400 });
+  expect(rules.order.unit).toEqual(['unit.settler', 'unit.builder', 'unit.warrior', 'unit.scout']);
+  expect(rules.order.dist).toEqual(['dist.city_center']);
+  expect(rules.records['bld.granary']).toMatchObject({ tech: 'tech.pottery', cost: 500 });
+  expect(rules.records['bld.palace']).toMatchObject({ buildable: false, goldPurchase: false });
+  expect(rules.order.tech).toEqual([
+    'tech.sailing',
+    'tech.astrology',
+    'tech.pottery',
+    'tech.mining',
+    'tech.animal_husbandry',
+    'tech.writing',
+    'tech.masonry',
+    'tech.bronze_working',
+    'tech.archery',
+    'tech.the_wheel',
+  ]);
+  expect(rules.records['tech.writing']).toMatchObject({
+    cost: 400,
+    prerequisites: ['tech.pottery', 'tech.astrology'],
+    unlocks: ['dist.campus', 'bld.library', 'dist.seowon', 'abl.open_borders'],
+  });
+  const strings: Record<string, string> = Object.assign(
+    {},
+    ...Object.values(readFiles(new URL('../../data/i18n/en/', import.meta.url))).map(
+      (text) => JSON.parse(text) as Record<string, string>,
+    ),
+  );
+  for (const id of Object.keys(rules.records)) {
+    const key = id.toUpperCase().replace('.', '_');
+    expect(strings[key + '_NAME']).toBeTruthy();
+    expect(strings[key + '_DESC']).toBeTruthy();
+  }
+});
+
+test('WP-007-AC4: shipped references are validated and deferred targets are catalog IDs', () => {
+  const units = structuredClone(raw['units.json']) as { class: string }[];
+  units[0]!.class = 'tech.pottery';
+  expect(() => buildRuleset({ ...raw, 'units.json': units }, schemas)).toThrow(RulesetError);
+  units[0]!.class = 'uclass.invalid';
+  expect(() => buildRuleset({ ...raw, 'units.json': units }, schemas)).toThrow(/uclass.invalid/);
+  const catalog = checkDocumentation(
+    readFiles(new URL('../../../plan/repo/docs/design/', import.meta.url)),
+  );
+  const rules = buildRuleset(raw, schemas);
+  for (const tech of rules.order.tech!) {
+    for (const id of rules.records[tech]!.unlocks as string[])
+      expect(catalog.ids.has(id)).toBe(true);
+  }
+  expect(catalog.ids.has(rules.records['unit.warrior']!.upgradesTo as string)).toBe(true);
+});
+
+test('WP-007-AC6: frozen ruleset is a byte-identical copy with a reproducible hash', () => {
+  const { 'FROZEN.json': metadata, ...frozen } = readFiles(
+    new URL('../fixtures/ruleset/', import.meta.url),
+  );
+  expect(frozen).toEqual(rawText);
+  expect(JSON.parse(metadata!)).toMatchObject({
+    sourceHash: hashState(frozen),
+    wp: expect.stringMatching(/^WP-\d{3}[a-z]?$/),
+  });
+});

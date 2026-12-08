@@ -13,7 +13,7 @@ INDEX = WPS / 'index.json'
 RULES = WORK / 'rule-index.json'
 MILESTONES = tuple(f'M{n}' for n in range(6))
 RULE_ID = re.compile(r'([A-Z]{2,6})-(\d{3}[a-z]?)')
-WP_ID = re.compile(r'WP-\d{3}')
+WP_ID = re.compile(r'WP-\d{3}[a-z]?')
 LINK = re.compile(r'(?<!!)\[[^\]\n]+\]\(([^\s)]+)\)')
 
 
@@ -99,7 +99,7 @@ def validate(index, inventory, repo, wp_dir, plan):
             errors.append(f'{wp_id}: brief and index own different rules')
         for field, key in (('Depends on', 'deps'), ('Unblocks', 'unblocks')):
             declared = re.search(rf'^\| {field} \| (.+) \|$', text, re.MULTILINE)
-            if not declared or sorted(re.findall(r'\[(WP-\d{3})\]', declared[1])) != sorted(wp[key]):
+            if not declared or sorted(re.findall(rf'\[({WP_ID.pattern})\]', declared[1])) != sorted(wp[key]):
                 errors.append(f'{wp_id}: brief and index disagree on {key}')
         criteria = re.findall(rf'^\d+\. \*\*{wp_id}-AC(\d+)', text, re.MULTILINE)
         minimum, maximum = {'S': (3, 6), 'M': (6, 15)}.get(wp['size'], (1, 0))

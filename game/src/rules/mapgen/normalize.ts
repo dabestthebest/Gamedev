@@ -1,0 +1,135 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import {
+  baseTileValue,
+  isPassable,
+  isPassableLand,
+  isWater,
+  neighbours,
+} from '#rules/map/selectors.ts';
+import type { GameSetup, MapState } from '#rules/state/types.ts';
+import { ring, siteScore } from './placement.ts';
+import { foodResources, legalResource, resourceId } from './resources.ts';
+
+export function baseYield(
+  map: MapState,
+  rules: Ruleset,
+  tile: number,
+  kind: 'food' | 'production',
+) {
+  if (!isPassable({ map }, tile)) return 0;
+  const { terrain, relief, feature, resource } = map.tiles[tile]!;
+  return [terrain, relief === 'hills' ? 'ter.hills' : null, feature, resource].reduce<number>(
+    (sum, id) =>
+      sum +
+      (id
+        ? ((rules.records[id]?.yields as Record<string, number> | undefined)?.[kind] ?? 0) / 10
+        : 0),
+    0,
+  );
+}
+export const isFood = (map: MapState, rules: Ruleset, tile: number) =>
+  baseYield(map, rules, tile, 'food') >= 3 ||
+  foodResources.some((name) => resourceId(name) === map.tiles[tile]!.resource);
+export const isGood = (map: MapState, rules: Ruleset, tile: number) =>
+  baseYield(map, rules, tile, 'food') + baseYield(map, rules, tile, 'production') >= 3;
+
+export function normalize(
+  map: MapState,
+  rules: Ruleset,
+  quality: GameSetup['startQuality'],
+  cityStates: number[],
+) {
+  const sites = new Set([...map.starts, ...cityStates]);
+  function improveFood(site: number, radii: number[]) {
+    for (const d of radii) {
+      const tiles = ring(map, site, d).sort((a, b) => a - b);
+      for (const i of tiles) {
+        const tile = map.tiles[i]!;
+        if (sites.has(i) || tile.resource || isFood(map, rules, i)) continue;
+        const name = foodResources.find((name) => legalResource(tile, name));
+        if (name) {
+          tile.resource = resourceId(name);
+          return true;
+        }
+      }
+    }
+    return false;
+  }
+  function convert(site: number, d: number, plains = false) {
+    const choices = ring(map, site, d).filter((i) => {
+      const t = map.tiles[i]!;
+      return (
+        !sites.has(i) &&
+        isPassableLand({ map }, i) &&
+        t.relief === 'flat' &&
+        !t.resource &&
+        !t.rivers &&
+        !t.naturalWonder &&
+        t.terrain !== 'ter.snow'
+      );
+    });
+    const i = choices.sort(
+      (a, b) => baseTileValue(rules, map.tiles[a]!) - baseTileValue(rules, map.tiles[b]!) || a - b,
+    )[0];
+    if (i === undefined) return false;
+    const tile = map.tiles[i]!;
+    tile.relief = 'hills';
+    tile.feature = null;
+    if (plains || tile.terrain === 'ter.desert' || tile.terrain === 'ter.tundra')
+      tile.terrain = 'ter.plains';
+    return true;
+  }
+  for (const start of map.starts) {
+    for (let d = 1; d <= 5; d++)
+      for (const i of ring(map, start, d)) {
+        const t = map.tiles[i]!;
+        if (
+          t.relief === 'mountain' &&
+          !t.naturalWonder &&
+          neighbours({ map }, i).some((j) => isWater({ map }, j))
+        )
+          t.relief = 'hills';
+      }
+    const tile = map.tiles[start]!;
+    if (tile.feature !== 'feat.floodplains') tile.feature = null;
+  }
+  for (const site of map.starts) {
+    const inner = ring(map, site, 1),
+      outer = ring(map, site, 2);
+    if (!inner.some((i) => baseYield(map, rules, i, 'production') >= 2)) convert(site, 1, true);
+    while (
+      [...inner, ...outer].filter((i) => isFood(map, rules, i)).length < 2 &&
+      improveFood(site, [2, 1])
+    ) {}
+    if (quality !== 'standard')
+      for (let d = 1; d <= 3; d++) {
+        const tiles = ring(map, site, d);
+        while (tiles.filter((i) => isGood(map, rules, i)).length < d + 1 && convert(site, d)) {}
+      }
+  }
+  if (quality !== 'standard') {
+    const actions = map.starts.map(() => 0);
+    for (;;) {
+      const ranks = map.starts
+        .map((tile, civ) => ({ tile, civ, score: siteScore(map, rules, tile) }))
+        .sort((a, b) => a.score - b.score || a.civ - b.civ);
+      if (!ranks.length || 1000 * ranks[0]!.score >= 900 * ranks.at(-1)!.score) break;
+      const site = ranks.find(({ civ }) => actions[civ]! < 20);
+      if (!site) break;
+      const inner = [...ring(map, site.tile, 1), ...ring(map, site.tile, 2)];
+      const food = inner.reduce((sum, i) => sum + baseYield(map, rules, i, 'food'), 0);
+      const production = inner.reduce((sum, i) => sum + baseYield(map, rules, i, 'production'), 0);
+      const improved =
+        food <= production
+          ? improveFood(site.tile, [2, 3])
+          : convert(site.tile, 2) || convert(site.tile, 3);
+      actions[site.civ] = improved ? actions[site.civ]! + 1 : 20;
+    }
+  }
+  if (quality === 'legendary')
+    for (const site of map.starts) for (let i = 0; i < 2; i++) improveFood(site, [2, 3]);
+  for (const site of cityStates) {
+    const nearby = [...ring(map, site, 1), ...ring(map, site, 2)];
+    while (nearby.filter((i) => isFood(map, rules, i)).length < 2 && improveFood(site, [1, 2])) {}
+  }
+}

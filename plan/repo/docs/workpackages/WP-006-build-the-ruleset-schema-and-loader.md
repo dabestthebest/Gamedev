@@ -14,7 +14,7 @@
 
 Reject malformed records and convert approved values exactly to tenths or quarter moves while preserving order.
 
-- **Owns in the game repo:** `src/data/**`, `data/schema/**`, `data/rules/manifest.json`, `tools/validate-data.ts`, `docs/architecture.md`, `tests/unit/data/**`, `tests/acceptance/wp-006-build-the-ruleset-schema-and-loader.test.ts`, `docs/progress/log/WP-006.md`.
+- **Owns in the game repo:** `src/data/**`, `data/schema/**`, `data/rules/manifest.json`, `tools/validate-data.ts`, `tools/check-imports.ts`, `package.json`, `docs/architecture.md`, `tests/unit/data/**`, `tests/acceptance/wp-006-build-the-ruleset-schema-and-loader.test.ts`, `docs/progress/log/WP-006.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/content-registry.md](../design/content-registry.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

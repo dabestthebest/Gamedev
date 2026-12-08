@@ -1,0 +1,14 @@
+{
+  "DIST_CITY_CENTER_NAME": "City Center",
+  "DIST_CITY_CENTER_DESC": "The city tile; holds Palace, Monument, Granary, Sewer and walls",
+  "BLD_PALACE_NAME": "Palace",
+  "BLD_PALACE_DESC": "+2 production, +5 gold, +2 science, +1 culture, +1 faith, +1 housing, +1 amenity",
+  "BLD_MONUMENT_NAME": "Monument",
+  "BLD_MONUMENT_DESC": "+2 culture, +1 loyalty",
+  "BLD_GRANARY_NAME": "Granary",
+  "BLD_GRANARY_DESC": "+1 food, +2 housing",
+  "DIST_ENCAMPMENT_NAME": "`tech.bronze_working`",
+  "DIST_ENCAMPMENT_DESC": "+1 production, +2 gold",
+  "BLD_LIGHTHOUSE_NAME": "1",
+  "BLD_LIGHTHOUSE_DESC": "0"
+}

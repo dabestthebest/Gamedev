@@ -1,0 +1,244 @@
+import Ajv2020 from 'ajv/dist/2020.js';
+import type { AnySchemaObject, ErrorObject } from 'ajv';
+import { cyrb128 } from '#core/hash.ts';
+import common from '#data-schema/common.schema.json' with { type: 'json' };
+import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'json' };
+
+type RecordData = Record<string, unknown>;
+type Schemas = Readonly<Record<string, AnySchemaObject>>;
+interface Manifest {
+  version: string;
+  files: string[];
+}
+export interface Ruleset {
+  readonly version: string;
+  readonly hash: string;
+  readonly records: Readonly<Record<string, Readonly<RecordData>>>;
+  readonly order: Readonly<Record<string, readonly string[]>>;
+  readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
+}
+
+export class RulesetError extends Error {
+  readonly problems: readonly string[];
+  constructor(problems: string[]) {
+    super(problems.join('\n'));
+    this.name = 'RulesetError';
+    this.problems = problems;
+  }
+}
+
+const isRecord = (value: unknown): value is RecordData =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+const childPath = (path: string, field: string) =>
+  path + '/' + field.replaceAll('~', '~0').replaceAll('/', '~1');
+const idPattern = /^[a-z]+\.[a-z0-9_]+$/;
+const constantRef = /^[A-Z][A-Z0-9_]*\.[A-Z][A-Z0-9_]*$/;
+
+function frozen<T>(value: T): T {
+  if (typeof value === 'object' && value !== null) {
+    Object.values(value).forEach(frozen);
+    Object.freeze(value);
+  }
+  return value;
+}
+
+function canonicalRaw(value: unknown): string {
+  if (Array.isArray(value)) return '[' + value.map(canonicalRaw).join(',') + ']';
+  if (isRecord(value))
+    return (
+      '{' +
+      Object.keys(value)
+        .sort()
+        .map((key) => JSON.stringify(key) + ':' + canonicalRaw(value[key]))
+        .join(',') +
+      '}'
+    );
+  if (
+    value === null ||
+    ['boolean', 'string'].includes(typeof value) ||
+    (typeof value === 'number' && Number.isFinite(value))
+  )
+    return JSON.stringify(value);
+  throw new TypeError('Expected JSON in raw ruleset');
+}
+
+function schemaErrors(file: string, errors: ErrorObject[] | null | undefined): string[] {
+  return (errors ?? []).map(
+    ({ instancePath, message }) => `ERROR data/rules/${file} ${instancePath || '/'}: ${message}`,
+  );
+}
+
+const constantsSchema: AnySchemaObject = {
+  type: 'object',
+  patternProperties: {
+    '^[A-Z][A-Z0-9_]*$': {
+      oneOf: ['amount', 'moves', 'int', 'pct'].map((kind) => ({
+        type: 'object',
+        required: ['kind', 'value'],
+        additionalProperties: false,
+        properties: { kind: { const: kind }, value: { $ref: 'common.schema.json#/$defs/' + kind } },
+      })),
+    },
+  },
+  additionalProperties: false,
+};
+
+export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): Ruleset {
+  const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
+  ajv.addKeyword({
+    keyword: 'idCategory',
+    schemaType: 'string',
+    type: 'string',
+    validate: (category: string, id: string) => idPattern.test(id) && id.startsWith(category + '.'),
+  });
+  ajv.addSchema(common);
+  for (const file of Object.keys(schemas).sort()) ajv.addSchema(schemas[file]!, file);
+  const validateManifest = ajv.compile<Manifest>(manifestSchema);
+  const manifest = raw['manifest.json'];
+  if (!validateManifest(manifest))
+    throw new RulesetError(schemaErrors('manifest.json', validateManifest.errors));
+  const problems: string[] = [];
+  const records: Record<string, RecordData> = Object.create(null);
+  const order: Record<string, string[]> = Object.create(null);
+  const constants: Record<string, Record<string, number>> = Object.create(null);
+  const references: { id: string; path: string }[] = [];
+  const convert = (value: number, kind: string, path: string) => {
+    const result = Math.round(value * (kind === 'amount' ? 10 : kind === 'moves' ? 4 : 1));
+    if (!Number.isSafeInteger(result)) problems.push(path + ': exceeds safe integer range');
+    return result || 0;
+  };
+  const convertConstants = ajv.compile(constantsSchema);
+  for (const file of manifest.files.filter((name) => name.startsWith('constants/'))) {
+    const source = raw[file];
+    if (!convertConstants(source)) {
+      problems.push(...schemaErrors(file, convertConstants.errors));
+      continue;
+    }
+    const namespace = file.slice(10, -5).toUpperCase();
+    const values: Record<string, number> = Object.create(null);
+    for (const [name, cell] of Object.entries(
+      source as Record<string, { kind: string; value: number }>,
+    ))
+      values[name] = convert(cell.value, cell.kind, `ERROR data/rules/${file} /${name}/value`);
+    constants[namespace] = values;
+  }
+
+  function resolveSchema(ref: string, base: AnySchemaObject): AnySchemaObject | undefined {
+    const [name, pointer] = ref.split('#');
+    let target: unknown = name === 'common.schema.json' ? common : name ? schemas[name] : base;
+    if (pointer)
+      for (const key of pointer.slice(1).split('/'))
+        target = isRecord(target)
+          ? target[key.replaceAll('~1', '/').replaceAll('~0', '~')]
+          : undefined;
+    return isRecord(target) ? target : undefined;
+  }
+
+  function walk(
+    value: unknown,
+    schema: AnySchemaObject,
+    base: AnySchemaObject,
+    path: string,
+  ): unknown {
+    if (typeof schema.$ref === 'string') {
+      const ref = schema.$ref;
+      const next = resolveSchema(ref, base);
+      if (ref.startsWith('common.schema.json#/$defs/') && typeof value === 'number')
+        return convert(value, ref.split('/').at(-1)!, path);
+      if (next)
+        return walk(
+          value,
+          next,
+          ref.startsWith('#') ? base : (resolveSchema(ref.split('#')[0]!, base) ?? base),
+          path,
+        );
+    }
+    if (Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf)) {
+      const alternatives = (schema.oneOf ?? schema.anyOf) as AnySchemaObject[];
+      const selected = alternatives.find((entry) =>
+        ajv.validate(
+          {
+            ...entry,
+            ...(base.$defs ? { $defs: base.$defs } : {}),
+          },
+          value,
+        ),
+      );
+      if (selected) return walk(value, selected, base, path);
+    }
+    if (typeof value === 'string' && typeof schema.idCategory === 'string')
+      references.push({ id: value, path });
+    if (typeof value === 'string' && constantRef.test(value)) {
+      const [namespace, name] = value.split('.');
+      const constant = constants[namespace!]?.[name!];
+      if (constant === undefined) problems.push(path + ': unknown constant ' + value);
+      return constant;
+    }
+    if (Array.isArray(value))
+      return value.map((item, index) =>
+        walk(
+          item,
+          schema.prefixItems?.[index] ?? schema.items ?? {},
+          base,
+          childPath(path, String(index)),
+        ),
+      );
+    if (isRecord(value))
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          walk(
+            item,
+            schema.properties?.[key] ?? schema.additionalProperties ?? {},
+            base,
+            childPath(path, key),
+          ),
+        ]),
+      );
+    return value;
+  }
+
+  for (const file of manifest.files) {
+    if (file.startsWith('constants/')) continue;
+    const schemaName = file.replace(/\.json$/, '.schema.json');
+    const schema = schemas[schemaName];
+    if (!schema) {
+      problems.push(`ERROR data/rules/${file} /: missing schema`);
+      continue;
+    }
+    const data = raw[file];
+    const validate = ajv.getSchema(schemaName)!;
+    if (!validate(data)) {
+      problems.push(...schemaErrors(file, validate.errors));
+      continue;
+    }
+    const converted = walk(data, schema, schema, `ERROR data/rules/${file} `);
+    const rows = Array.isArray(converted)
+      ? converted
+      : isRecord(converted)
+        ? Object.values(converted)
+        : [];
+    for (const row of rows) {
+      if (!isRecord(row) || typeof row.id !== 'string' || !idPattern.test(row.id)) {
+        problems.push(`ERROR data/rules/${file} /: invalid or missing id`);
+        continue;
+      }
+      if (Object.hasOwn(records, row.id)) {
+        problems.push(`ERROR data/rules/${file} /: duplicate id ${row.id}`);
+        continue;
+      }
+      records[row.id] = row;
+      (order[row.id.split('.')[0]!] ??= []).push(row.id);
+    }
+  }
+  for (const { id, path } of references)
+    if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
+  for (const file of Object.keys(raw).sort())
+    if (file !== 'manifest.json' && !manifest.files.includes(file))
+      problems.push(`ERROR data/rules/${file} /: not listed in manifest`);
+  if (problems.length) throw new RulesetError(problems);
+  const hash = cyrb128(canonicalRaw(raw))
+    .map((word) => word.toString(16).padStart(8, '0'))
+    .join('');
+  return frozen({ version: manifest.version, hash, constants, records, order });
+}

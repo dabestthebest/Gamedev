@@ -1,0 +1,222 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^dist\\.[a-z0-9_]+$"
+      },
+      "tech": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "tech"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "replaces": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "dist"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "civ": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "civ"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialty": {
+        "type": "boolean"
+      },
+      "baseCost": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maintenance": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "placement": {
+        "type": "object",
+        "properties": {
+          "domain": {
+            "enum": ["land", "water"]
+          },
+          "waterTerrains": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "idCategory": "ter"
+            }
+          },
+          "hillsOnly": {
+            "type": "boolean"
+          },
+          "notAdjacentOwnCenter": {
+            "type": "boolean"
+          },
+          "adjacentOwnCenter": {
+            "type": "boolean"
+          },
+          "freshWater": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "domain",
+          "waterTerrains",
+          "hillsOnly",
+          "notAdjacentOwnCenter",
+          "adjacentOwnCenter",
+          "freshWater"
+        ],
+        "additionalProperties": false
+      },
+      "adjacencyYield": {
+        "anyOf": [
+          {
+            "enum": ["food", "production", "gold", "science", "culture", "faith"]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "adjacency": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "gpClass": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "gp"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "specialistYield": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "production": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "gold": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "science": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "culture": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "faith": {
+            "$ref": "common.schema.json#/$defs/amount"
+          }
+        },
+        "required": ["food", "production", "gold", "science", "culture", "faith"],
+        "additionalProperties": false
+      },
+      "lootYield": {
+        "anyOf": [
+          {
+            "enum": ["food", "production", "gold", "science", "culture", "faith"]
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "flags": {
+        "type": "object",
+        "properties": {
+          "spawnsLand": {
+            "type": "boolean"
+          },
+          "spawnsNaval": {
+            "type": "boolean"
+          },
+          "navalProduction": {
+            "type": "boolean"
+          },
+          "tradeCapacity": {
+            "type": "boolean"
+          },
+          "pillageable": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "spawnsLand",
+          "spawnsNaval",
+          "navalProduction",
+          "tradeCapacity",
+          "pillageable"
+        ],
+        "additionalProperties": false
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "type": "object"
+        }
+      },
+      "plan": {
+        "anyOf": [
+          {
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "tech",
+      "replaces",
+      "civ",
+      "specialty",
+      "baseCost",
+      "maintenance",
+      "placement",
+      "adjacencyYield",
+      "adjacency",
+      "gpClass",
+      "specialistYield",
+      "lootYield",
+      "flags",
+      "effects",
+      "plan"
+    ],
+    "additionalProperties": false
+  }
+}
