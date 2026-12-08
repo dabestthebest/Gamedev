@@ -790,6 +790,8 @@ Each slice is defined in the file named in its comment; the field comments name 
 
 The shared fields are exported as `CoreState<TEvent>` from `src/rules/state/types.ts`; the generated registry binds its event parameter to the complete event union. The state module exposes `checkCoreInvariants` so the engine can supply slice keys, allocated IDs and unit classification before running registered system invariants.
 
+Each listed slice module declares `SLICE_KEYS` for registry composition. The diplomacy slice declares the shared `ProposalTerms` and `DealItem` types, which the diplomacy command module re-exports.
+
 ```ts
 // ===== src/rules/state/types.ts (core) + composed by src/rules/_generated/registry.ts =====
 export interface GameState {
