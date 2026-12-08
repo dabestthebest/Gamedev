@@ -1,0 +1,22 @@
+{
+  "TER_GRASSLAND_NAME": "Grassland",
+  "TER_GRASSLAND_DESC": "Flat or hilly land; the main food terrain",
+  "TER_PLAINS_NAME": "Plains",
+  "TER_PLAINS_DESC": "Flat or hilly land with food and production",
+  "TER_DESERT_NAME": "Desert",
+  "TER_DESERT_DESC": "Barren land; floodplains appear on desert next to rivers",
+  "TER_TUNDRA_NAME": "Tundra",
+  "TER_TUNDRA_DESC": "Cold, poor land at high latitude",
+  "TER_SNOW_NAME": "Snow",
+  "TER_SNOW_DESC": "Frozen land with no yield",
+  "TER_HILLS_NAME": "Hills",
+  "TER_HILLS_DESC": "Relief on any base land terrain: +1 production, +3 defence, sight height 1",
+  "TER_MOUNTAIN_NAME": "Mountain",
+  "TER_MOUNTAIN_DESC": "Impassable, unworkable relief; district adjacency source; sight height 2",
+  "TER_COAST_NAME": "Coast",
+  "TER_COAST_DESC": "Shallow water next to land; workable",
+  "TER_OCEAN_NAME": "Ocean",
+  "TER_OCEAN_DESC": "Deep water; ships and embarked units enter it only after tech.navigation",
+  "TER_LAKE_NAME": "Lake",
+  "TER_LAKE_DESC": "Inland water body of at most 9 tiles; fresh water"
+}

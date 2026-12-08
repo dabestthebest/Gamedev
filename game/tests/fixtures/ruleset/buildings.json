@@ -1,0 +1,163 @@
+[
+  {
+    "id": "bld.palace",
+    "district": "dist.city_center",
+    "tier": null,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": null,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 5
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": false,
+    "goldPurchase": false,
+    "pillageable": false
+  },
+  {
+    "id": "bld.monument",
+    "district": "dist.city_center",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 50,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "loyalty.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  },
+  {
+    "id": "bld.granary",
+    "district": "dist.city_center",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.pottery",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 50,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "food",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  }
+]

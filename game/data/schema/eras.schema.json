@@ -1,0 +1,17 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^era\\.[a-z0-9_]+$"
+      },
+      "eraIndex": {
+        "$ref": "common.schema.json#/$defs/int"
+      }
+    },
+    "required": ["id", "eraIndex"],
+    "additionalProperties": false
+  }
+}

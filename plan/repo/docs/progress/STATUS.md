@@ -1,7 +1,7 @@
 # Implementation status
 
 **Current milestone:** M0 — Foundation. **Implementation branch:** `devin/1796765827-m0-foundation`.
-**Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md).
+**Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
 |---|---|---|
@@ -20,6 +20,8 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks. Full kind registration and production providers still need the owning rules and schemas; the strict full-roster completeness check cannot yet pass.
 
-**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-007–012 → WP-032 → WP-013. WP-006's production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
+**WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
+
+**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-008–012 → WP-032 → WP-013. WP-006's remaining production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

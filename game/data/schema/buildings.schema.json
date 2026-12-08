@@ -1,0 +1,193 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^bld\\.[a-z0-9_]+$"
+      },
+      "district": {
+        "type": "string",
+        "idCategory": "dist"
+      },
+      "tier": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/int"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requires": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "bld"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "requiresDistrict": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "dist"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "tech": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "tech"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "belief": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "belief"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "replaces": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "bld"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "civ": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "civ"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "cost": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "maintenance": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "specialistSlots": {
+        "$ref": "common.schema.json#/$defs/int"
+      },
+      "gpp": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "greatWorkSlots": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "aoe": {
+        "anyOf": [
+          {
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "kind": {
+              "enum": ["yield.flat", "housing.flat", "amenity.flat", "loyalty.flat"]
+            },
+            "scope": {
+              "const": "thisCity"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "yield": {
+                  "enum": ["food", "production", "gold", "science", "culture", "faith"]
+                },
+                "amount": {
+                  "$ref": "common.schema.json#/$defs/amount"
+                }
+              },
+              "required": ["amount"],
+              "additionalProperties": false
+            },
+            "when": {
+              "type": "array",
+              "items": {
+                "type": "object"
+              }
+            }
+          },
+          "required": ["kind", "scope", "params", "when"],
+          "additionalProperties": false
+        }
+      },
+      "buildable": {
+        "type": "boolean"
+      },
+      "goldPurchase": {
+        "type": "boolean"
+      },
+      "pillageable": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "district",
+      "tier",
+      "requires",
+      "requiresDistrict",
+      "tech",
+      "belief",
+      "replaces",
+      "civ",
+      "cost",
+      "maintenance",
+      "specialistSlots",
+      "gpp",
+      "greatWorkSlots",
+      "aoe",
+      "effects",
+      "buildable",
+      "goldPurchase",
+      "pillageable"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,152 @@
+[
+  {
+    "id": "ter.grassland",
+    "kind": "land",
+    "yields": {
+      "food": 2,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.plains",
+    "kind": "land",
+    "yields": {
+      "food": 1,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.desert",
+    "kind": "land",
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.tundra",
+    "kind": "land",
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.snow",
+    "kind": "land",
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.hills",
+    "kind": "relief",
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 3
+  },
+  {
+    "id": "ter.mountain",
+    "kind": "relief",
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": null,
+    "workable": false,
+    "defence": 0
+  },
+  {
+    "id": "ter.coast",
+    "kind": "water",
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.ocean",
+    "kind": "water",
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  },
+  {
+    "id": "ter.lake",
+    "kind": "water",
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "workable": true,
+    "defence": 0
+  }
+]

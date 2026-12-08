@@ -1,0 +1,80 @@
+[
+  {
+    "id": "mapsize.small",
+    "width": 44,
+    "height": 26,
+    "civsMin": 2,
+    "civsMax": 3,
+    "civsDefault": 2,
+    "cityStatesDefault": {
+      "2": 3,
+      "3": 5
+    },
+    "cityStatesMax": 5,
+    "startMinDistance": 12
+  },
+  {
+    "id": "mapsize.medium",
+    "width": 54,
+    "height": 32,
+    "civsMin": 2,
+    "civsMax": 4,
+    "civsDefault": 3,
+    "cityStatesDefault": {
+      "2": 3,
+      "3": 5,
+      "4": 6
+    },
+    "cityStatesMax": 7,
+    "startMinDistance": 11
+  },
+  {
+    "id": "mapsize.large",
+    "width": 60,
+    "height": 38,
+    "civsMin": 3,
+    "civsMax": 4,
+    "civsDefault": 4,
+    "cityStatesDefault": {
+      "3": 5,
+      "4": 6
+    },
+    "cityStatesMax": 8,
+    "startMinDistance": 11
+  },
+  {
+    "id": "maptype.continents",
+    "landShare": 400,
+    "layouts": {
+      "2+0": {
+        "civsA": 2,
+        "civsB": 0,
+        "split": 580,
+        "shareA": 620
+      },
+      "3+0": {
+        "civsA": 3,
+        "civsB": 0,
+        "split": 680,
+        "shareA": 740
+      },
+      "4+0": {
+        "civsA": 4,
+        "civsB": 0,
+        "split": 680,
+        "shareA": 760
+      },
+      "2+2": {
+        "civsA": 2,
+        "civsB": 2,
+        "split": 500,
+        "shareA": 500
+      }
+    }
+  },
+  {
+    "id": "maptype.pangaea",
+    "landShare": 420,
+    "layouts": {}
+  }
+]

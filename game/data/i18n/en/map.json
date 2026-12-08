@@ -1,0 +1,12 @@
+{
+  "MAPSIZE_SMALL_NAME": "Small",
+  "MAPSIZE_SMALL_DESC": "44x26 tiles; 2 to 3 civilizations (canonical ruling B8)",
+  "MAPSIZE_MEDIUM_NAME": "Medium",
+  "MAPSIZE_MEDIUM_DESC": "54x32 tiles; 2 to 4 civilizations",
+  "MAPSIZE_LARGE_NAME": "Large",
+  "MAPSIZE_LARGE_DESC": "60x38 tiles; 3 to 4 civilizations",
+  "MAPTYPE_CONTINENTS_NAME": "Continents",
+  "MAPTYPE_CONTINENTS_DESC": "Default. Two main landmasses; layouts 2+0, 3+0 and 2+2 (4+0 until the AI landing test passes)",
+  "MAPTYPE_PANGAEA_NAME": "Pangaea",
+  "MAPTYPE_PANGAEA_DESC": "One main landmass holding every civilization"
+}

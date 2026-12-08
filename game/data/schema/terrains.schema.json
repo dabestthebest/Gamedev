@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^ter\\.[a-z0-9_]+$"
+      },
+      "kind": {
+        "enum": ["land", "relief", "water"]
+      },
+      "yields": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "production": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "gold": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "science": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "culture": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "faith": {
+            "$ref": "common.schema.json#/$defs/amount"
+          }
+        },
+        "required": ["food", "production", "gold", "science", "culture", "faith"],
+        "additionalProperties": false
+      },
+      "moveCost": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/moves"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "workable": {
+        "type": "boolean"
+      },
+      "defence": {
+        "$ref": "common.schema.json#/$defs/int"
+      }
+    },
+    "required": ["id", "kind", "yields", "moveCost", "workable", "defence"],
+    "additionalProperties": false
+  }
+}
