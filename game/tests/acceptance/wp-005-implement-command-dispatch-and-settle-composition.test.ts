@@ -1,11 +1,16 @@
 import { expect, test } from 'vitest';
 import { canonicalJson } from '#core/hash.ts';
 import { nextU32, seedRng } from '#core/rng.ts';
+import { composeGame } from '#rules/create.ts';
 import { makeDispatch } from '#rules/engine/dispatch.ts';
 import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
 import { createContext, transact } from '#rules/engine/transaction.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { SLICE_KEYS } from '#rules/_generated/registry.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { GameEvent } from '#rules/_generated/registry.ts';
+import type { CoreState } from '#rules/state/types.ts';
+import { makeState } from '#tests/support/makeState.ts';
 
 function fixture() {
   const state = {
@@ -137,4 +142,77 @@ test('WP-005-AC4 ARCH-480 ARCH-490 E15: setup transactions run reactions without
   ).toEqual([]);
   expect(state.units[7]!.moves).toBe(8);
   expect(state.log).toEqual({ entries: [], nextSeq: 0 });
+});
+
+test('WP-005-AC4 ARCH-490 T20: spectator setup composes systems, reactions and visibility without publishing setup events', () => {
+  const { state: template } = makeState(['g.'], {
+    civs: [{ civType: 'civ.rome' }, { civType: 'civ.korea' }],
+    seed: 'arch-t20',
+  });
+  const calls: string[] = [];
+  const hooks = {
+    validateSetup: () => ({ ok: true as const }),
+    resolveSetup: () => template.meta.setup,
+    createMajors: () =>
+      template.civs.flatMap((civ) => (civ.civType ? [{ ...civ, civType: civ.civType }] : [])),
+    generateMap: () => ({
+      map: template.map,
+      cityStateSites: [],
+      naturalWonders: {},
+      villages: [],
+      log: {
+        landAttempts: 1,
+        landMaps: 1,
+        placementAttempts: 1,
+        fallback: false,
+        failedChecks: [],
+        relaxedStartDistance: null,
+        nwSpacingRelaxed: 0,
+        shortfalls: {},
+      },
+    }),
+    addMinorCivs: (state: GameState) => {
+      state.civs.push(...template.civs.slice(2));
+    },
+    createSlices: () =>
+      Object.fromEntries(SLICE_KEYS.map((key) => [key, template[key]])) as Omit<
+        GameState,
+        keyof CoreState<GameEvent>
+      >,
+    addStartingUnits: (_state: GameState, ctx: ReturnType<typeof createContext<object>>) => {
+      calls.push('start');
+      ctx.emit({ type: 'CivTurnStarted', civ: 0 }, { tiles: [], civs: [], global: true });
+    },
+    systems: [
+      {
+        id: 'units' as const,
+        order: 70,
+        commands: {},
+        invariants: [],
+        settle: null,
+        init: () => {
+          calls.push('init');
+        },
+        reactions: {
+          CivTurnStarted: () => {
+            calls.push('react');
+          },
+        },
+      },
+    ],
+    initialVisibility: () => {
+      calls.push('visibility');
+    },
+    schemaVersion: template.meta.schemaVersion,
+    rulesetVersion: template.meta.rulesetVersion,
+    rulesetHash: template.meta.rulesetHash,
+    reactionDepthMax: 8,
+  };
+  const { state } = composeGame(template.meta.setup, createContext({}), hooks);
+  expect(calls).toEqual(['start', 'init', 'react', 'visibility']);
+  expect(state.meta).toMatchObject({ phase: 'ai', activeCiv: 0, turn: 1 });
+  expect(state.log).toEqual({
+    nextSeq: 1,
+    entries: [{ type: 'GameCreated', seq: 0, turn: 1, seenBy: [0, 1], seed: 'arch-t20' }],
+  });
 });
