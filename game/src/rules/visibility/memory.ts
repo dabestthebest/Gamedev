@@ -17,7 +17,8 @@ const explored = (state: GameState, civ: Civ) =>
 function snapshot(state: GameState, ctx: RulesContext<Ruleset>, index: TileIndex): SeenTile {
   const tile = state.map.tiles[index]!;
   const { feature, resource, improvement, pillaged, road, owner, city } = tile;
-  const center = city === null ? undefined : state.cities[city];
+  const owningCity = city === null ? undefined : state.cities[city];
+  const center = owningCity?.tile === index ? owningCity : undefined;
   const cityOwner = center ? state.civs[center.owner] : undefined;
   const district = state.districts.byTile[index];
   const known = (cityOwner && state.tech.civs[cityOwner.id]?.known) || [];

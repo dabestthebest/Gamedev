@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkInvariants, hashState } from '#rules/api.ts';
+import { applyCommand, checkInvariants, hashState } from '#rules/api.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { initialVisibility, refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
@@ -12,6 +12,39 @@ import {
 } from '#rules/visibility/selectors.ts';
 import { lineOfSight } from '#rules/visibility/sight.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+test('WP-013-AC3 MAP-950 MAP-955: fog stores city marker fields only on the City Center', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgTg.'], {
+    units: { C: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = Object.values(state.cities)[0]!;
+  city.customName = 'Test Capital';
+  transact(state, ctx, SYSTEMS, (active) => revealTiles(state, active, 1, [tiles.C!, tiles.T!]), {
+    logged: new Set<never>(),
+    depthMax: 8,
+    deliver: true,
+  });
+  expect(fogState(state, ctx, 1, tiles.C!)).toBe('fogged');
+  expect(fogState(state, ctx, 1, tiles.T!)).toBe('fogged');
+  expect(seenTile(state, 1, tiles.C!)).toMatchObject({
+    city: city.id,
+    cityCustomName: 'Test Capital',
+    cityPopulation: 1,
+    cityCapital: true,
+  });
+  expect(seenTile(state, 1, tiles.T!)).toMatchObject({
+    city: city.id,
+    owner: 0,
+    cityNameKey: null,
+    cityCustomName: null,
+    cityPopulation: null,
+    cityCapital: false,
+    cityWalls: false,
+    cityIndustrial: false,
+  });
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
 
 test('WP-013-AC1 WP-013-AC2 MAP-910 MAP-920 MAP-930 MAP-940: woods block flat sight, a taller tile is visible beyond the normal radius', () => {
   const { state, ctx, tiles } = makeState(['gUgWgFgMg.'], {
