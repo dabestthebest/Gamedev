@@ -1,28 +1,12 @@
 import { seedRng } from '#core/rng.ts';
-import type { TileIndex } from '#core/types.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import type { EngineSystem, Refusal, RulesContext, Validation } from '#rules/engine/types.ts';
-import type { CivId, CivTypeId, NaturalWonderId } from '#rules/state/ids.ts';
-import type { Civ, CoreState, GameSetup, GameSetupInput, MapState } from '#rules/state/types.ts';
+import type { CivId, CivTypeId } from '#rules/state/ids.ts';
+import type { Civ, CoreState, GameSetup, GameSetupInput } from '#rules/state/types.ts';
+import type { MapGenResult } from '#rules/mapgen/types.ts';
 
-export interface MapGenLog {
-  landAttempts: number;
-  landMaps: number;
-  placementAttempts: number;
-  fallback: boolean;
-  failedChecks: string[];
-  relaxedStartDistance: number | null;
-  nwSpacingRelaxed: number;
-  shortfalls: Record<string, number>;
-}
-export interface MapGenResult {
-  map: MapState;
-  cityStateSites: TileIndex[];
-  naturalWonders: Record<NaturalWonderId, TileIndex[]>;
-  villages: TileIndex[];
-  log: MapGenLog;
-}
+export type { MapGenLog, MapGenResult } from '#rules/mapgen/types.ts';
 type Slices = Omit<GameState, keyof CoreState<GameEvent>>;
 export interface SetupHooks<R> {
   validateSetup(input: GameSetupInput, rules: R): Validation;

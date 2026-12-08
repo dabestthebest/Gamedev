@@ -30,6 +30,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses the documented resource geography and deterministic streams. Full start biases and share/expansion rejection remain open, as does integration with future resource catalog rows.
 
-**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-032 → WP-013. Implementation commits are prerequisites for this branch, not human sign-off.
+**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) adds the deterministic generation pipeline and diagnostics. The terrain tolerances, full land-attempt rejection rules and nightly calibration remain open.
+
+**Next coordinator action:** Continue with [WP-013](../workpackages/WP-013-track-explored-tiles-and-current-visibility.md). Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
