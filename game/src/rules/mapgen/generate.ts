@@ -288,7 +288,7 @@ export function generateMap(
       naturalWonders,
       spacing,
       villages: placedVillages,
-      shortfalls,
+      shortfalls: { ...land.shortfalls, ...shortfalls },
       failedChecks,
     };
   }

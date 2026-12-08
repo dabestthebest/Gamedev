@@ -127,6 +127,7 @@ export function addRivers(
   }
   for (const i of riverTiles) {
     const tile = map.tiles[i]!;
-    if (tile.terrain === 'ter.desert' && tile.relief === 'flat') tile.feature = 'feat.floodplains';
+    if (tile.terrain === 'ter.desert' && tile.relief === 'flat' && !tile.feature)
+      tile.feature = 'feat.floodplains';
   }
 }

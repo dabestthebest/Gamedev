@@ -270,18 +270,18 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
   );
   const mainA = bodies.find((part) => !layout || sideA(part[0]!))?.[0];
   const mainB = layout ? bodies.find((part) => !sideA(part[0]!))?.[0] : undefined;
-  components(map, (i) => isWater({ map }, i)).forEach((part, id) =>
+  components(map, (i) => isWater({ map }, i)).forEach((part, id) => {
+    const lake = part.length <= 9;
     part.forEach((i) => {
       const tile = map.tiles[i]!;
       tile.waterBody = id + 1;
-      tile.terrain =
-        part.length <= 9
-          ? 'ter.lake'
-          : neighbours({ map }, i).some((j) => isLand({ map }, j))
-            ? 'ter.coast'
-            : 'ter.ocean';
-    }),
-  );
+      tile.terrain = lake
+        ? 'ter.lake'
+        : neighbours({ map }, i).some((j) => isLand({ map }, j))
+          ? 'ter.coast'
+          : 'ter.ocean';
+    });
+  });
   const landElevations = land.map(elevation);
   const low = Math.min(...landElevations),
     spread = Math.max(...landElevations) - low;
@@ -301,11 +301,12 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
     if (row(i) === 0 || row(i) === height - 1 || iceNoise(i) >= 500)
       map.tiles[i]!.feature = 'feat.ice';
   const bands = new Map<number, number>();
+  const shortfalls: Record<string, number> = {};
   const planted = new Map<number, number>();
   const band = (i: number) => trunc(row(i) / 5);
   for (const i of remainingLand) bands.set(band(i), (bands.get(band(i)) ?? 0) + 1);
   function plant(
-    feature: Tile['feature'],
+    feature: NonNullable<Tile['feature']>,
     valid: (i: number) => boolean,
     score: (i: number) => number,
     share: number,
@@ -323,6 +324,7 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
       t.feature = feature;
       remaining--;
     }
+    if (remaining) shortfalls[feature] = remaining;
   }
   const grassPlains = (i: number) => grass(i) || map.tiles[i]!.terrain === 'ter.plains';
   plant(
@@ -354,12 +356,16 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
         )
       );
     });
-    if (!candidates.length) break;
+    if (!candidates.length) {
+      shortfalls['feat.oasis'] = n(remainingLand.length, 10) - placed;
+      break;
+    }
     map.tiles[candidates[int(rng, 0, candidates.length - 1)]!]!.feature = 'feat.oasis';
   }
   return {
     map,
     landMask,
+    shortfalls,
     mainlandA: mainA === undefined ? 0 : map.tiles[mainA]!.landmass,
     mainlandB: mainB === undefined ? 0 : map.tiles[mainB]!.landmass,
   };
