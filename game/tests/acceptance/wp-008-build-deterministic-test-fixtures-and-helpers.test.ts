@@ -48,7 +48,7 @@ test('WP-008-AC6 TEST-290: report every violated invariant even after a rejected
   ).toThrow(/Negative civilisation stockpile for 0\n.*Negative civilisation stockpile for 1/);
 });
 
-test('WP-008-AC4 TEST-210: the art calibration state is canonical and every probe is visible', () => {
+test('WP-008-AC5 TEST-210: the art calibration state is canonical and every probe is visible', () => {
   const { state, ctx } = loadMapFixture('art-calibration');
   const saved = readFileSync(
     new URL('../fixtures/states/art-calibration.json', import.meta.url),

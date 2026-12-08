@@ -1,4 +1,4 @@
-import { loadMapFixture } from '#tests/support/makeState.ts';
+import type { loadMapFixture } from '#tests/support/makeState.ts';
 
 type Fixture = ReturnType<typeof loadMapFixture>;
 const probes = new Map([
@@ -11,11 +11,12 @@ const probes = new Map([
 
 export const artCalibration = {
   name: 'art-calibration',
-  make: () => loadMapFixture('art-calibration'),
+  map: 'art-calibration',
+  steps: [],
   facts: [
     {
       text: 'probe tiles',
-      holds: ({ state }: Fixture) =>
+      holds: (state: Readonly<Fixture['state']>) =>
         state.map.width === 7 &&
         state.map.height === 5 &&
         state.map.tiles.every(
@@ -27,7 +28,8 @@ export const artCalibration = {
     },
     {
       text: 'all visible',
-      holds: ({ state, ctx }: Fixture) => ctx.cache.visible.get(0)?.size === state.map.tiles.length,
+      holds: (state: Readonly<Fixture['state']>, ctx: Fixture['ctx']) =>
+        ctx.cache.visible.get(0)?.size === state.map.tiles.length,
     },
   ],
 };
