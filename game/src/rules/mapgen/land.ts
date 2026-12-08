@@ -12,6 +12,25 @@ const trunc = Math.trunc;
 const indices = (map: MapState) => map.tiles.map((_, tile) => tile);
 const n = (tiles: number, share: number) => roundHalfUp(tiles * share, 1000);
 
+export function checkLandMask(map: MapState, split: number | null, twoPlusTwo: boolean) {
+  const parts = components(map, (tile) => isLand({ map }, tile));
+  const count = (items: number[][]) => items.reduce((total, part) => total + part.length, 0);
+  const a = split === null ? parts : parts.filter((part) => part[0]! % map.width < split);
+  const b = split === null ? [] : parts.filter((part) => part[0]! % map.width > split);
+  const share = (items: number[][]) =>
+    items.length ? trunc((1000 * items[0]!.length) / count(items)) : 0;
+  const aShare = share(a);
+  const bShare = share(b);
+  const islands = [...a.slice(1), ...b.slice(1)];
+  return {
+    mainlandShare: split === null ? aShare : Math.min(aShare, bShare),
+    accepted:
+      (split === null ? aShare >= 840 : aShare >= 850 && bShare >= (twoPlusTwo ? 850 : 700)) &&
+      count(islands) * 1000 <= 120 * count(parts) &&
+      islands.every((part) => part.length <= 24),
+  };
+}
+
 export function components(map: MapState, allowed: (tile: number) => boolean) {
   const seen = new Set<number>();
   const result: number[][] = [];
@@ -174,6 +193,7 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
   for (const part of components(map, (i) => isLand({ map }, i)))
     if (part.length <= 2) for (const i of part) map.tiles[i]!.terrain = 'ter.ocean';
   const land = all.filter((i) => isLand({ map }, i));
+  const landMask = checkLandMask(map, layout ? split : null, layout?.civsB === 2);
   const L = land.length;
   const ridge = field('relief', 4, 8, land);
   rank(land, (i) => 1000 - Math.abs(2 * ridge(i) - 1000)).forEach((i, j) => {
@@ -339,6 +359,7 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
   }
   return {
     map,
+    landMask,
     mainlandA: mainA === undefined ? 0 : map.tiles[mainA]!.landmass,
     mainlandB: mainB === undefined ? 0 : map.tiles[mainB]!.landmass,
   };

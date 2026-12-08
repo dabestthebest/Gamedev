@@ -7,7 +7,7 @@ import {
   neighbours,
   riverBetween,
 } from '#rules/map/selectors.ts';
-import { components, fbm, generateLand } from '#rules/mapgen/land.ts';
+import { checkLandMask, components, fbm, generateLand } from '#rules/mapgen/land.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-011-AC1 WP-011-AC2 WP-011-AC4 WP-011-AC6 MAP-145 MAP-200 MAP-310 MAP-410 MAP-480: integer noise, connected passes and classified water', () => {
@@ -40,4 +40,14 @@ test('WP-011-AC1 WP-011-AC2 WP-011-AC4 WP-011-AC6 MAP-145 MAP-200 MAP-310 MAP-41
       expect(neighbours({ map }, i).some((n) => isLand({ map }, n))).toBe(false);
     if (tile.feature === 'feat.ice') expect(tile.terrain).toBe('ter.ocean');
   });
+});
+
+test('WP-011-AC3 WP-011-AC5 MAP-250 MAP-430: reject a fragmented land mask and replay its river paths', () => {
+  const { state, ctx } = makeState(['g.g.g.g.~.~.g.g.']);
+  expect(checkLandMask(state.map, null, false)).toEqual({ mainlandShare: 666, accepted: false });
+  const setup = { ...state.meta.setup, seed: 'river-sink', mapSize: 'mapsize.small' as const };
+  const generate = () => generateLand(setup, ctx.rules, 0);
+  const first = generate();
+  expect(first.map.rivers.length).toBeGreaterThan(0);
+  expect(generate()).toEqual(first);
 });
