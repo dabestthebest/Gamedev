@@ -353,11 +353,44 @@ function effectSchema(root: string) {
   );
 }
 
+function effectKinds(root: string) {
+  const pairs = (codeGroup: string, schemaGroup: string) => {
+    const code = entries(join(root, 'src/rules/effects', codeGroup))
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => file.slice(0, -3));
+    const schemas = entries(join(root, 'data/schema', schemaGroup))
+      .filter((file) => file.endsWith('.schema.json'))
+      .map((file) => file.slice(0, -'.schema.json'.length));
+    for (const kind of code)
+      if (!schemas.includes(kind)) throw new Error(`${codeGroup}/${kind}: missing kind schema`);
+    for (const kind of schemas)
+      if (!code.includes(kind)) throw new Error(`${schemaGroup}/${kind}: missing kind module`);
+    return code;
+  };
+  const effects = pairs('kinds', 'effects');
+  const conditions = pairs('conditions', 'conditions');
+  const registry = (kinds: string[], group: string, name: string, fn: string) =>
+    kinds
+      .map((kind, i) => `import { ${fn} as ${name}${i} } from '../${group}/${kind}.ts';\n`)
+      .join('') +
+    `\nexport const ${name} = {\n` +
+    kinds.map((kind, i) => `  '${kind}': ${name}${i},\n`).join('') +
+    '} as const;\n';
+  return (
+    HEADER +
+    registry(effects, 'kinds', 'effectAppliers', 'apply') +
+    registry(conditions, 'conditions', 'conditionEvaluators', 'evaluate') +
+    '\nexport type EffectKindId = keyof typeof effectAppliers;\n' +
+    'export type ConditionKindId = keyof typeof conditionEvaluators;\n'
+  );
+}
+
 export async function generate(root: string, check = false): Promise<void> {
   const outputs = [
     ['src/rules/_generated/registry.ts', await registry(root)],
     ['src/data/_generated/constants.ts', constants(root)],
     ['src/data/_generated/effect-schema.ts', effectSchema(root)],
+    ['src/rules/effects/_generated/kinds.ts', effectKinds(root)],
     ['src/core/_generated/tables.ts', generateTables()],
   ] as const;
   for (const [file, source] of outputs) {

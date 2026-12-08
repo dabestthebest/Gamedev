@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { applyEffects, runItemGates } from '#rules/effects/apply.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { ActiveEffect, EffectSourceKind } from '#rules/effects/types.ts';
@@ -104,6 +105,11 @@ test('WP-043-AC2 WP-043-AC5 ARCH-470: generated kind schemas validate and conver
   expect(load(yieldEffect).records['bld.palace']?.effects).toEqual([
     { ...yieldEffect, params: { yield: 'food', amount: 12 } },
   ]);
+  const [converted] = load(yieldEffect).records['bld.palace']?.effects as [
+    { params: Parameters<(typeof effectAppliers)['yield.flat']>[0] },
+  ];
+  expect(effectAppliers['yield.flat'](converted.params, 'food')).toBe(12);
+  expect(effectAppliers['yield.flat'](converted.params, 'production')).toBeNull();
   expect(() => load({ ...yieldEffect, kind: 'yield.unknown' })).toThrow('/effects/0/kind');
   expect(() => load({ ...yieldEffect, params: { amount: 1.2 } })).toThrow('/effects/0/params');
   expect(() => load({ ...yieldEffect, when: [{ kind: 'unknown.test', params: {} }] })).toThrow(
