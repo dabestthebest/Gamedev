@@ -24,6 +24,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, and invariant-backed dispatch. Defer production city/district fixture construction, simulated fixture recipes and save replay to their owning gameplay and host packages; no earlier save version exists.
 
-**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-009–012 → WP-032 → WP-013. WP-006's remaining production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
+[WP-009](log/WP-009.md) records the round order, version baseline and checkpoint template. The end-to-end spectator round and migration replay still need gameplay and save support.
+
+**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-010–012 → WP-032 → WP-013. WP-006's remaining production per-category schemas and typed rows are still needed with the owning content packages. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

@@ -4,6 +4,7 @@ import { seedRng } from '#core/rng.ts';
 import { applyCommand, checkInvariants, createContext } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import type { Civ, Unit } from '#rules/state/types.ts';
+import { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 import { asciiMap, MakeStateError } from './asciiMap.ts';
 import type { MapOptions } from './asciiMap.ts';
 import { testRuleset } from './ruleset.ts';
@@ -68,7 +69,7 @@ export function makeState(rows: readonly string[], options: MakeStateOptions = {
   const activeCiv = options.activeCiv ?? 0;
   const state: GameState = {
     meta: {
-      schemaVersion: 1,
+      schemaVersion: CURRENT_SCHEMA_VERSION,
       rulesetVersion: rules.version,
       rulesetHash: rules.hash,
       activeCiv,
