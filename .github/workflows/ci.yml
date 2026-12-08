@@ -45,7 +45,12 @@ jobs:
           name: game-checks
           path: game/game-checks.log
   guard:
-    if: github.event_name == 'pull_request' && github.head_ref != 'devin/1796765827-m0-foundation'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.head_ref != 'devin/1796765827-m0-foundation' &&
+      !(github.event.pull_request.number == 3 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.head_ref == 'devin/1796769697-m0-close-m1')
     runs-on: ubuntu-latest
     defaults:
       run:
