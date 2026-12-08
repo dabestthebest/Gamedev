@@ -2798,11 +2798,6 @@
    "id": "POL-830",
    "section": "2.9 State, events and selectors",
    "text": "Invariants (ARCH-310): `policies` has no duplicates, prerequisites before dependants, and only unlocked trees; `treesCompleted` holds exactl"
-  },
-  {
-   "id": "ARCH-470",
-   "section": "3.6 Effect, grant and condition kinds used by this document",
-   "text": "allows one schema per kind; a kind marked \"defined here\" is added by this document's rules work package, every other kind is used with the o"
   }
  ],
  "diplomacy.md": [
@@ -4890,16 +4885,6 @@
    "id": "MAP-990",
    "section": "2.15 Sight and visibility",
    "text": "Invariants (registered by `visibility`, ARCH-310): for every major, every explored tile that is not visible has a `seen` entry, no visible o"
-  },
-  {
-   "id": "ARCH-310",
-   "section": "6. Interactions",
-   "text": "the core invariant \"every ID reference resolves\" exempts `Civ.seen` (MAP-955)"
-  },
-  {
-   "id": "ARCH-490",
-   "section": "6. Interactions",
-   "text": "`createGame` ends with `visibility`'s `initialVisibility(state, ctx)`, after every system's `init` and after the reactions and settle pass o"
   }
  ],
  "religion.md": [
@@ -7951,21 +7936,6 @@
    "id": "VIC-990",
    "section": "2.14 Ownership, state and invariants",
    "text": "Invariants** (ARCH-310): `winner`, `type` and `turn` are all null or all set; `warnings` is empty while `winner` is set; a non-null `resume`"
-  },
-  {
-   "id": "ARCH-230",
-   "section": "6. Interactions",
-   "text": ", ARCH-500, ARCH-520 and Table 3.11 step 25: in a spectator game CivId 0 is an AI-controlled major, step 25 sets `phase = 'ai'` and `activeC"
-  },
-  {
-   "id": "ARCH-350",
-   "section": "6. Interactions",
-   "text": "'s ended-game check refuses with `ERR_ENGINE_GAME_ENDED`"
-  },
-  {
-   "id": "ARCH-670",
-   "section": "6. Interactions",
-   "text": "and Table 3.11's autosave row: the interval and the kept count come from the settings `autosaveInterval` and `autosaveKeep` (VIC-910)"
   }
  ],
  "world.md": [
