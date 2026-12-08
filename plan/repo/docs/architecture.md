@@ -88,7 +88,7 @@ Example: `import { hexDistance } from '#core/hex.ts'`. Vite, Vitest, TypeScript 
 
 **ARCH-060** The repository layout is Table 2.2. A file belongs in exactly one of these places; a work package that needs a new top-level directory needs an ADR.
 
-**Table 2.2: repository layout**
+**Table 2.2: logical game repository layout** (source and npm tooling live under `game/`; canonical plans, specs and progress stay at `plan/repo/docs/`; GitHub configuration lives at the checkout root)
 
 ```
 /
