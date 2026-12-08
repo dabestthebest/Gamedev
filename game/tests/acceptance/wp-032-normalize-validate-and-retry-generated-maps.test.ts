@@ -25,6 +25,10 @@ test('WP-032-AC1 WP-032-AC2 WP-032-AC5 MAP-810 MAP-820 MAP-880: normalize a poor
   ).toBeGreaterThanOrEqual(2);
   map.starts.push(tiles.B!);
   expect(placementChecks(map, state.meta.setup, ctx.rules, [], [], 12)).toContain('F2');
+  expect(placementChecks(map, state.meta.setup, ctx.rules, [], [], 12)).toEqual(
+    expect.arrayContaining(['F1', 'F11']),
+  );
+  expect(placementChecks(map, state.meta.setup, ctx.rules, [], [], 12)).toContain('F13');
 });
 
 test('WP-032-AC3 WP-032-AC4 WP-032-AC6 MAP-890: generated maps and diagnostics replay with no clock dependence', () => {
@@ -36,6 +40,8 @@ test('WP-032-AC3 WP-032-AC4 WP-032-AC6 MAP-890: generated maps and diagnostics r
   expect(result.map.starts).toHaveLength(2);
   expect(result.log.placementAttempts).toBeGreaterThan(0);
   expect(result.log.landAttempts).toBeGreaterThan(0);
+  expect(result.log.landAttempts).toBeLessThanOrEqual(30);
+  expect(result.log.landMaps).toBeLessThanOrEqual(Math.min(result.log.landAttempts, 8));
   expect(Object.keys(result.naturalWonders)).toHaveLength(3);
   expect(hashState(result)).toBe(hashState(gen()));
 }, 15000);
