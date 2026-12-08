@@ -1,0 +1,77 @@
+name: Foundation checks
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+  push:
+    branches: [main, 'devin/*-m0-foundation']
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python3 plan/research/_work/wp/check_wp_plan.py
+      - run: python3 -m unittest discover -s plan/research/_work/wp -p 'test_*.py'
+  game:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - name: Verify game
+        run: |
+          if ! (npm run check:fast && npm run build) > game-checks.log 2>&1; then
+            tail -20 game-checks.log | sed 's/^/ERROR game: /'
+            exit 1
+          fi
+          tail -20 game-checks.log
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: game-checks
+          path: game/game-checks.log
+  guard:
+    if: github.event_name == 'pull_request' && github.head_ref != 'devin/1796765827-m0-foundation'
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - name: Verify work-package scope
+        env:
+          GAMEDEV_GUARD_BASE: ${{ github.event.pull_request.base.sha }}
+          GAMEDEV_PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          if ! npm run guard > guard.log 2>&1; then
+            awk '/^ERROR guard:/ && ++errors <= 20 { print }' guard.log
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: guard
+          path: game/guard.log
