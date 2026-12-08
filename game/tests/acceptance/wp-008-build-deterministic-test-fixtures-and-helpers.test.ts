@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest';
 import { checkInvariants, hashState } from '#rules/api.ts';
-import { dispatch, loadMapFixture, makeState } from '#tests/support/makeState.ts';
+import { dispatch, expectInvariants, loadMapFixture, makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
 test('WP-008-AC1 WP-008-AC2 WP-008-AC3 WP-008-AC4 WP-008-AC6 ARCH-940 TEST-150 TEST-180 TEST-200: load a repeatable odd-r map and dispatch through the API', () => {
@@ -30,4 +30,19 @@ test('WP-008-AC5 TEST-110 TEST-120 TEST-160: malformed grammar and rule override
   expect(rules.records['unit.scout']!.moves).toBe(12);
   expect(Object.isFrozen(rules.records['unit.scout'])).toBe(true);
   expect(() => withRules(rules, { 'units.json': { 'unit.scout': { moves: 2.1 } } })).toThrow();
+});
+
+test('WP-008-AC6 TEST-290: report every violated invariant even after a rejected fixture command', () => {
+  const fixture = loadMapFixture('odd-r');
+  expectInvariants(fixture.state, fixture.ctx);
+  fixture.state.civs[0]!.gold = -10;
+  fixture.state.civs[1]!.gold = -10;
+  expect(() =>
+    dispatch(fixture, {
+      type: 'MoveUnit',
+      civ: 1,
+      unit: fixture.units.A!,
+      path: [fixture.tiles.B!],
+    }),
+  ).toThrow(/Negative civilisation stockpile for 0\n.*Negative civilisation stockpile for 1/);
 });

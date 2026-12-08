@@ -216,5 +216,15 @@ export function loadMapFixture(name: string) {
 }
 
 export function dispatch(fixture: ReturnType<typeof makeState>, command: Command) {
-  return applyCommand(fixture.state, command, fixture.ctx);
+  const result = applyCommand(fixture.state, command, fixture.ctx);
+  expectInvariants(fixture.state, fixture.ctx);
+  return result;
+}
+
+export function expectInvariants(state: GameState, ctx: ReturnType<typeof makeState>['ctx']) {
+  const errors = checkInvariants(state, ctx);
+  if (errors.length)
+    throw new MakeStateError(
+      errors.map(({ system, code, message }) => `${system}/${code}: ${message}`).join('\n'),
+    );
 }
