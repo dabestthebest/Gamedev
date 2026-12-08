@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { Validation } from '#rules/engine/types.ts';
-import type { GameSetupInput } from '#rules/state/types.ts';
+import type { GameSetup } from '#rules/state/types.ts';
 import type { MapSizeId, MapTypeId } from '#rules/state/ids.ts';
 
 interface MapSize {
@@ -31,14 +31,19 @@ export function mapType(rules: Ruleset, id: MapTypeId): MapType | undefined {
 export function layoutKey(majors: number, twoPlusTwo: boolean) {
   return majors === 4 && twoPlusTwo ? '2+2' : majors + '+0';
 }
-export function validateMapSetup(setup: GameSetupInput, rules: Ruleset): Validation {
+export function validateMapSetup(setup: GameSetup, rules: Ruleset): Validation {
   const fail = (field: string): Validation => ({
     ok: false,
     reason: 'ERR_MAPGEN_SETUP',
     params: { field },
   });
   const size = mapSize(rules, setup.mapSize);
-  if (!size) return fail('mapSize');
+  if (
+    !Object.hasOwn(rules.order, 'mapsize') ||
+    !rules.order.mapsize!.includes(setup.mapSize) ||
+    !size
+  )
+    return fail('mapSize');
   if (setup.players.length < size.civsMin || setup.players.length > size.civsMax)
     return fail('players');
   if (
@@ -47,11 +52,7 @@ export function validateMapSetup(setup: GameSetupInput, rules: Ruleset): Validat
     setup.cityStateCount > size.cityStatesMax
   )
     return fail('cityStateCount');
-  if (
-    setup.mapType !== 'random' &&
-    setup.mapType !== 'maptype.continents' &&
-    setup.mapType !== 'maptype.pangaea'
-  )
+  if (setup.mapType !== 'maptype.continents' && setup.mapType !== 'maptype.pangaea')
     return fail('mapType');
   return { ok: true };
 }

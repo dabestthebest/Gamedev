@@ -38,4 +38,12 @@ test('WP-010-AC1 WP-010-AC2 WP-010-AC3 WP-010-AC4 WP-010-AC5 WP-010-AC6 MAP-100 
     params: { field: 'cityStateCount' },
   });
   expect(validateMapSetup({ ...setup, cityStateCount: 7 }, ctx.rules)).toEqual({ ok: true });
+  expect(validateMapSetup({ ...setup, mapType: 'maptype.random' }, ctx.rules)).toMatchObject({
+    ok: false,
+    params: { field: 'mapType' },
+  });
+  expect(validateMapSetup({ ...setup, mapSize: 'mapsize.invalid' }, ctx.rules)).toMatchObject({
+    ok: false,
+    params: { field: 'mapSize' },
+  });
 });
