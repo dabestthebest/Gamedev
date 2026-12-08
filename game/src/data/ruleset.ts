@@ -120,6 +120,21 @@ function checkUnlocks(
   }
 }
 
+function deriveBuildingEras(records: Record<string, RecordData>, buildings: readonly string[]) {
+  for (const id of buildings) {
+    const row = records[id]!;
+    if (row.era !== undefined) continue;
+    const prerequisite =
+      typeof row.belief === 'string' && typeof row.requires === 'string'
+        ? records[row.requires]
+        : row;
+    if (typeof prerequisite?.tech === 'string') {
+      const era = records[prerequisite.tech]?.era;
+      if (typeof era === 'string') row.era = era;
+    } else if (prerequisite?.tech === null) row.era = 'era.ancient';
+  }
+}
+
 export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): Ruleset {
   const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
   ajv.addKeyword({
@@ -279,6 +294,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   for (const { id, path } of references)
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
   checkUnlocks(records, order, problems);
+  deriveBuildingEras(records, order.bld ?? []);
   for (const file of Object.keys(raw).sort())
     if (file !== 'manifest.json' && !manifest.files.includes(file))
       problems.push(`ERROR data/rules/${file} /: not listed in manifest`);

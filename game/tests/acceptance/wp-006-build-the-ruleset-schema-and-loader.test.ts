@@ -136,3 +136,50 @@ test('WP-006-AC5 REG-110 REG-120: shipped items match their unique unlocking tec
     'must match the item it replaces, unit.swordsman',
   );
 });
+
+test('WP-006-AC5 REG-130: belief-unlocked buildings use their prerequisite technology era', () => {
+  const buildings = {
+    type: 'array',
+    items: {
+      type: 'object',
+      required: ['id', 'tech'],
+      additionalProperties: false,
+      properties: {
+        id: { type: 'string' },
+        tech: { anyOf: [{ type: 'string', idCategory: 'tech' }, { type: 'null' }] },
+        belief: { type: 'string' },
+        requires: { type: 'string', idCategory: 'bld' },
+      },
+    },
+  };
+  const rules = buildRuleset(
+    {
+      'manifest.json': { version: '0.1.0', files: ['buildings.json', 'techs.json', 'eras.json'] },
+      'buildings.json': [
+        { id: 'bld.wat', tech: null, belief: 'bel.wat', requires: 'bld.temple' },
+        { id: 'bld.temple', tech: 'tech.drama_poetry' },
+        { id: 'bld.palace', tech: null },
+      ],
+      'techs.json': [
+        {
+          id: 'tech.drama_poetry',
+          era: 'era.classical',
+          col: 3,
+          row: 2,
+          prerequisites: [],
+          cost: 50,
+          unlocks: ['bld.temple'],
+        },
+      ],
+      'eras.json': [{ id: 'era.classical', eraIndex: 1 }],
+    },
+    {
+      'buildings.schema.json': buildings,
+      'techs.schema.json': techSchema,
+      'eras.schema.json': eraSchema,
+    },
+  );
+  expect(rules.records['bld.wat']?.era).toBe('era.classical');
+  expect(rules.records['bld.temple']?.era).toBe('era.classical');
+  expect(rules.records['bld.palace']?.era).toBe('era.ancient');
+});
