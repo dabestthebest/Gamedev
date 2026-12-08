@@ -27,6 +27,7 @@ export {
 } from '#rules/visibility/selectors.ts';
 export { tileYield } from '#rules/tiles/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
+export { predict } from '#rules/combat/land.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;
 

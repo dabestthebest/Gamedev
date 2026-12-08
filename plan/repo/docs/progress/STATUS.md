@@ -48,4 +48,6 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.
 
+**WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
+
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

@@ -5,8 +5,9 @@ import system0 from '#rules/visibility/system.ts';
 import system1 from '#rules/tech/system.ts';
 import system2 from '#rules/movement/system.ts';
 import system3 from '#rules/units/system.ts';
-import system4 from '#rules/cities/system.ts';
-import system5 from '#rules/turn/system.ts';
+import system4 from '#rules/combat/system.ts';
+import system5 from '#rules/cities/system.ts';
+import system6 from '#rules/turn/system.ts';
 export const SYSTEM_IDS = [
   "map",
   "mapgen",
@@ -271,29 +272,31 @@ export interface GameState extends CoreState<GameEvent> {
   wonders: import('#rules/wonders/slice.ts').WondersSlice;
   world: import('#rules/world/slice.ts').WorldSlice;
 }
-export const SYSTEMS = [system0, system1, system2, system3, system4, system5] as const;
+export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6] as const;
 export const HANDLERS = {
-  FoundCity: system4.commands.FoundCity,
-  SetQueue: system4.commands.SetQueue,
-  PurchaseItem: system4.commands.PurchaseItem,
-  RenameCity: system4.commands.RenameCity,
+  FoundCity: system5.commands.FoundCity,
+  SetQueue: system5.commands.SetQueue,
+  PurchaseItem: system5.commands.PurchaseItem,
+  RenameCity: system5.commands.RenameCity,
+  MeleeAttack: system4.commands.MeleeAttack,
+  RangedAttack: system4.commands.RangedAttack,
   MoveUnit: system2.commands.MoveUnit,
   SwapUnits: system2.commands.SwapUnits,
   SetResearch: system1.commands.SetResearch,
-  EndTurn: system5.commands.EndTurn,
+  EndTurn: system6.commands.EndTurn,
 } as const;
 export const REACTIONS = {
-  BuildingCompleted: [system4.reactions.BuildingCompleted],
+  BuildingCompleted: [system5.reactions.BuildingCompleted],
   UnitCreated: [system0.reactions.UnitCreated],
 } as const;
 const noop = (): void => {};
 export const ROUND_STEPS = {
-  begin: system5.roundSteps.begin,
-  yields: system4.roundSteps.yields,
+  begin: system6.roundSteps.begin,
+  yields: system5.roundSteps.yields,
   deals: noop,
   gold: noop,
-  growth: system4.roundSteps.growth,
-  production: system4.roundSteps.production,
+  growth: system5.roundSteps.growth,
+  production: system5.roundSteps.production,
   research: system1.roundSteps.research,
   culture: noop,
   borders: noop,
@@ -312,15 +315,15 @@ export const ROUND_STEPS = {
   victory: noop,
   history: noop,
   log: noop,
-  advance: system5.roundSteps.advance,
+  advance: system6.roundSteps.advance,
 } as const;
 export const SETTLE_HOOKS = {
   movement: system2.settle,
-  cities: system4.settle,
+  cities: system5.settle,
   visibility: system0.settle,
   diplomacy: noop,
 } as const;
-export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants,] as const;
-export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders,] as const;
-export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates,] as const;
+export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants,] as const;
+export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders,] as const;
+export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates,] as const;
 export const BLOCKERS = [] as const;
