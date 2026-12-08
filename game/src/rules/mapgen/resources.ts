@@ -98,6 +98,17 @@ const bonuses: [Name, number][] = [
   ['stone', 10],
   ['copper', 10],
 ];
+
+export function resourceTotals(land: number, coast: number) {
+  return {
+    landLuxury: roundHalfUp(land * 58, 1000),
+    strategic: roundHalfUp(land * 55, 1000),
+    landBonus: roundHalfUp(land * 177, 1000),
+    seaLuxury: roundHalfUp(coast, 50),
+    seaBonus: roundHalfUp(coast, 10),
+  };
+}
+
 export function placeResources(
   map: MapState,
   rules: Ruleset,
@@ -116,6 +127,7 @@ export function placeResources(
       isLand({ map }, i) && map.tiles[i]!.relief !== 'mountain' && !map.tiles[i]!.naturalWonder,
   ).length;
   const coastCount = map.tiles.filter((t) => t.terrain === 'ter.coast').length;
+  const totals = resourceTotals(landCount, coastCount);
   const shortfalls: Record<string, number> = {};
   const miss = (name: Name, count = 1) => {
     shortfalls[resourceId(name)] = (shortfalls[resourceId(name)] ?? 0) + count;
@@ -244,8 +256,7 @@ export function placeResources(
   });
   const spaced = (i: number, n: number, match: (t: Tile) => boolean) =>
     all.every((j) => !match(map.tiles[j]!) || distance(map, i, j) >= n);
-  const luxRemaining =
-    roundHalfUp(landCount * 58, 1000) - lux.reduce((sum, name) => sum + copy(name), 0);
+  const luxRemaining = totals.landLuxury - lux.reduce((sum, name) => sum + copy(name), 0);
   for (let i = 0; i < luxRemaining; i++) {
     const name = worlds[i % worlds.length]!;
     placeOrMiss(
@@ -253,7 +264,7 @@ export function placeResources(
       (tile) => farFromStarts(tile) && spaced(tile, 2, (t) => t.resource === resourceId(name)),
     );
   }
-  for (let i = 0; i < roundHalfUp(coastCount, 50); i++)
+  for (let i = 0; i < totals.seaLuxury; i++)
     placeOrMiss(
       i % 2 ? 'whales' : 'pearls',
       (tile) =>
@@ -261,7 +272,7 @@ export function placeResources(
         spaced(tile, 3, (t) => t.resource === 'res.whales' || t.resource === 'res.pearls'),
     );
   const strategicPlaced = strategic.reduce((sum, name) => sum + copy(name), 0);
-  for (const { name, count } of strategicFill(roundHalfUp(landCount * 55, 1000), strategicPlaced)) {
+  for (const { name, count } of strategicFill(totals.strategic, strategicPlaced)) {
     for (let n = 0; n < count; n++)
       placeOrMiss(
         name,
@@ -287,7 +298,7 @@ export function placeResources(
       }
     }
   }
-  const landBonus = roundHalfUp(landCount * 177, 1000);
+  const { landBonus, seaBonus } = totals;
   const remainder =
     landBonus -
     bonuses.reduce((total, [, weight]) => total + Math.floor((landBonus * weight) / 100), 0);
@@ -295,8 +306,7 @@ export function placeResources(
     bonuses.map(([name]) => name),
     bonuses.map(([, weight], i) => Math.floor((landBonus * weight) / 100) + Number(i < remainder)),
   );
-  const seaBonus = roundHalfUp(coastCount, 10),
-    fish = roundHalfUp(seaBonus * 60, 100);
+  const fish = roundHalfUp(seaBonus * 60, 100);
   fillBonuses(['fish', 'crabs'], [fish, seaBonus - fish]);
   return shortfalls;
 }

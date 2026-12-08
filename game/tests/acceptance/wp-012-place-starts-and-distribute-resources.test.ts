@@ -12,7 +12,12 @@ import {
   startFairness,
 } from '#rules/mapgen/placement.ts';
 import { normalize } from '#rules/mapgen/normalize.ts';
-import { legalResource, placeResources, strategicFill } from '#rules/mapgen/resources.ts';
+import {
+  legalResource,
+  placeResources,
+  resourceTotals,
+  strategicFill,
+} from '#rules/mapgen/resources.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-012-AC1 WP-012-AC2 WP-012-AC4 WP-012-AC6 MAP-530 MAP-610 MAP-710: place separate starts and legal resources deterministically', () => {
@@ -124,6 +129,16 @@ test('WP-012-AC6 MAP-780: eight remaining strategic copies divide in registry or
     { name: 'coal', count: 1 },
     { name: 'oil', count: 1 },
   ]);
+});
+
+test('WP-012-AC4 MAP-700: land and coast counts produce the canonical resource budgets', () => {
+  expect(resourceTotals(636, 160)).toEqual({
+    landLuxury: 37,
+    strategic: 35,
+    landBonus: 113,
+    seaLuxury: 3,
+    seaBonus: 16,
+  });
 });
 
 test('WP-012-AC2 MAP-530: one mountain and two coast tiles pass, but two mountains or three coast tiles fail', () => {
