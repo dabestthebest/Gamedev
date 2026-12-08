@@ -3,7 +3,7 @@ import { hashState } from '#rules/api.ts';
 import { generateLand } from '#rules/mapgen/land.ts';
 import { assignStarts, distance, placeStarts, startFairness } from '#rules/mapgen/placement.ts';
 import { normalize } from '#rules/mapgen/normalize.ts';
-import { legalResource, placeResources } from '#rules/mapgen/resources.ts';
+import { legalResource, placeResources, strategicFill } from '#rules/mapgen/resources.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-012-AC1 WP-012-AC2 WP-012-AC4 WP-012-AC6 MAP-530 MAP-610 MAP-710: place separate starts and legal resources deterministically', () => {
@@ -95,8 +95,24 @@ test('WP-012-AC5 MAP-740 MAP-790: convert legal strategic sites and redistribute
     }
   }
   expect(errors['res.wheat']).toBeUndefined();
+  expect(
+    map.tiles.some(
+      ({ resource, terrain, relief }) =>
+        resource === 'res.iron' && terrain === 'ter.grassland' && relief === 'hills',
+    ),
+  ).toBe(true);
   const bonuses = ['res.rice', 'res.cattle', 'res.sheep', 'res.stone', 'res.copper'];
   expect(map.tiles.filter(({ resource }) => resource && bonuses.includes(resource))).toHaveLength(
     71,
   );
+});
+
+test('WP-012-AC6 MAP-780: eight remaining strategic copies divide in registry order', () => {
+  expect(strategicFill(23, 15)).toEqual([
+    { name: 'iron', count: 2 },
+    { name: 'horses', count: 2 },
+    { name: 'niter', count: 2 },
+    { name: 'coal', count: 1 },
+    { name: 'oil', count: 1 },
+  ]);
 });

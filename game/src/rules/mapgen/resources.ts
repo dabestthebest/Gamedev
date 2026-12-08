@@ -81,6 +81,13 @@ const lux: Name[] = [
   'marble',
 ];
 const strategic: Name[] = ['iron', 'horses', 'niter', 'coal', 'oil'];
+export function strategicFill(total: number, placed: number) {
+  const remaining = Math.max(0, total - placed);
+  return strategic.map((name, i) => ({
+    name,
+    count: Math.floor(remaining / strategic.length) + Number(i < remaining % strategic.length),
+  }));
+}
 const bonuses: [Name, number][] = [
   ['wheat', 15],
   ['rice', 10],
@@ -217,8 +224,10 @@ export function placeResources(
         continue;
       }
       const t = map.tiles[tile]!;
-      t.terrain = name === 'oil' ? 'ter.grassland' : 'ter.plains';
-      t.relief = name === 'iron' || name === 'coal' ? 'hills' : 'flat';
+      const hills = name === 'iron' || name === 'coal';
+      t.terrain =
+        name === 'oil' || (hills && t.terrain === 'ter.grassland') ? 'ter.grassland' : 'ter.plains';
+      t.relief = hills ? 'hills' : 'flat';
       t.feature = name === 'oil' ? 'feat.marsh' : null;
       placeOrMiss(name, legalRange);
     }
@@ -251,19 +260,14 @@ export function placeResources(
         farFromStarts(tile) &&
         spaced(tile, 3, (t) => t.resource === 'res.whales' || t.resource === 'res.pearls'),
     );
-  const strategicRemaining =
-    roundHalfUp(landCount * 55, 1000) - strategic.reduce((sum, name) => sum + copy(name), 0);
-  strategic.forEach((name, index) => {
-    for (
-      let n = 0;
-      n < Math.floor(strategicRemaining / 5) + Number(index < strategicRemaining % 5);
-      n++
-    )
+  const strategicPlaced = strategic.reduce((sum, name) => sum + copy(name), 0);
+  for (const { name, count } of strategicFill(roundHalfUp(landCount * 55, 1000), strategicPlaced)) {
+    for (let n = 0; n < count; n++)
       placeOrMiss(
         name,
         (tile) => farFromStarts(tile) && spaced(tile, 2, (t) => t.resource === resourceId(name)),
       );
-  });
+  }
   function fillBonuses(names: Name[], targets: number[]) {
     for (const [index, count] of targets.entries()) {
       let offset = 0;
