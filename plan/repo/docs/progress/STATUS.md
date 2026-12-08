@@ -5,7 +5,7 @@
 
 | Milestone | State | Human gate |
 |---|---|---|
-| M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)) and [registry generation](log/WP-042.md) implemented; engine pending | HC-0 setup pending, HC-1 review pending |
+| M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), and [engine composition](log/WP-005.md) implemented; production setup and round wiring pending | HC-0 setup pending, HC-1 review pending |
 | M1 | Not started | PT-1, AR-1 |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
@@ -20,6 +20,6 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. WP-043 still owns effect-kind registration and effect behavior.
 
-**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-005–006 → WP-043 → WP-007–012 → WP-032 → WP-013. Implementation commits are prerequisites for this branch, not human sign-off.
+**Next coordinator action:** Continue the [catalog](../workpackages/README.md) on this branch in dependency order: WP-006 → WP-043 → WP-007–012 → WP-032 → WP-013. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
