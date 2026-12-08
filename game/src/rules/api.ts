@@ -1,16 +1,21 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import { EFFECT_PROVIDERS, SYSTEMS, SLICE_KEYS } from '#rules/_generated/registry.ts';
-import type { GameState } from '#rules/_generated/registry.ts';
+import { EFFECT_PROVIDERS, ROUND_STEPS, SYSTEMS, SLICE_KEYS } from '#rules/_generated/registry.ts';
+import type { Command, GameState } from '#rules/_generated/registry.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import { checkCoreInvariants } from '#rules/state/invariants.ts';
 import { makeDispatch } from '#rules/engine/dispatch.ts';
 import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
 import { createContext as createEngineContext } from '#rules/engine/transaction.ts';
-import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import type { ApplyResult, EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { processRound } from '#rules/turn/order.ts';
+import { livingMajors } from '#rules/turn/system.ts';
 
 export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
+export type { GameSetup } from '#rules/state/types.ts';
+export { createGame } from '#rules/setup.ts';
+export { getBlockers } from '#rules/turn/system.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable } from '#rules/movement/move.ts';
 export {
@@ -40,7 +45,7 @@ export function checkInvariants(state: Readonly<GameState>, ctx: RulesContext<Ru
   ];
 }
 
-export const { applyCommand, validateCommand, legalCommands } = makeDispatch(systems, {
+const dispatch = makeDispatch(systems, {
   logged: LOGGED_EVENTS,
   depthMax: 8,
   check(state, ctx) {
@@ -48,3 +53,19 @@ export const { applyCommand, validateCommand, legalCommands } = makeDispatch(sys
     if (failures.length) throw new Error(failures.map(({ message }) => message).join('; '));
   },
 });
+
+export const { validateCommand, legalCommands } = dispatch;
+
+export function applyCommand(
+  state: GameState,
+  cmd: Command,
+  ctx: RulesContext<Ruleset>,
+): ApplyResult {
+  const endRound = cmd.type === 'EndTurn' && livingMajors(state).at(-1)?.id === cmd.civ;
+  const result = dispatch.applyCommand(state, cmd, ctx);
+  if (!result.ok || !endRound) return result;
+  return {
+    ok: true,
+    events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],
+  };
+}

@@ -1,0 +1,83 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import type { CivId } from '#rules/state/ids.ts';
+
+export function getBlockers(state: Readonly<GameState>, civ: CivId) {
+  if (!state.civs[civ]?.isHuman) return [];
+  const cities = Object.values(state.cities).filter((city) => city.owner === civ);
+  const blockers = [];
+  for (const { id, captureChoice } of cities)
+    if (captureChoice) blockers.push({ kind: 'captureChoice', city: id, hard: true });
+  if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });
+  for (const { id, queue } of cities)
+    if (!queue.length) blockers.push({ kind: 'chooseProduction', city: id, hard: false });
+  for (const unit of Object.values(state.units))
+    if (unit.owner === civ && unit.moves > 0 && !unit.order && !unit.movementLocked)
+      blockers.push({ kind: 'unitsNeedOrders', unit: unit.id, hard: false });
+  return blockers;
+}
+
+export function livingMajors(state: Readonly<GameState>) {
+  return state.civs.filter((civ) => civ.kind === 'major' && civ.alive);
+}
+
+const system = {
+  id: 'turn',
+  order: 230,
+  commands: {
+    EndTurn: {
+      validate(state, { civ, force }) {
+        const blocker = getBlockers(state, civ).find((entry) => !force || entry.hard);
+        return blocker
+          ? { ok: false, reason: 'ERR_TURN_BLOCKED', params: { kind: blocker.kind } }
+          : { ok: true };
+      },
+      apply(state, { civ }, ctx) {
+        ctx.emit({ type: 'CivTurnEnded', civ }, { tiles: [], civs: [civ], global: false });
+        const next = livingMajors(state).find(({ id }) => id > civ);
+        if (!next) return;
+        state.meta.activeCiv = next.id;
+        state.meta.phase = next.isHuman ? 'player' : 'ai';
+        ctx.emit(
+          { type: 'CivTurnStarted', civ: next.id },
+          { tiles: [], civs: [next.id], global: false },
+        );
+      },
+      legal: (_state, civ) => [{ type: 'EndTurn', civ, force: false }],
+    },
+  },
+  deferredCommands: ['Retire', 'ContinueAfterVictory', 'Debug'],
+  reactions: {},
+  settle: null,
+  invariants: [],
+  roundSteps: {
+    begin(_state: GameState, ctx: RulesContext<Ruleset>) {
+      ctx.emit({ type: 'RoundStarted' }, { tiles: [], civs: [], global: true });
+    },
+    advance(state: GameState, ctx: RulesContext<Ruleset>) {
+      const first = livingMajors(state)[0]!;
+      state.meta.turn++;
+      state.meta.activeCiv = first.id;
+      state.meta.phase = first.isHuman ? 'player' : 'ai';
+      ctx.emit({ type: 'TurnStarted' }, { tiles: [], civs: [], global: true });
+      ctx.emit(
+        { type: 'CivTurnStarted', civ: first.id },
+        { tiles: [], civs: [first.id], global: false },
+      );
+    },
+  },
+  effectProviders: [],
+  itemGates: [],
+  blockers: null,
+  init: null,
+} satisfies EngineSystem<Ruleset> & {
+  deferredCommands: string[];
+  roundSteps: object;
+  effectProviders: [];
+  itemGates: [];
+  blockers: null;
+  init: null;
+};
+
+export default system;

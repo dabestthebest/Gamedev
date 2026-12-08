@@ -23,7 +23,9 @@ function moduleOf(path: string): string {
   const [, area, part] = path.split('/');
   if (!path.startsWith('src/')) return path.split('/')[0] ?? '';
   if (area === 'rules')
-    return /^(api\.ts|create\.ts|_generated)$/.test(part ?? '') ? 'rules/api' : 'rules/' + part;
+    return /^(api\.ts|create\.ts|setup\.ts|_generated)$/.test(part ?? '')
+      ? 'rules/api'
+      : 'rules/' + part;
   if (area === 'client') return 'client/' + (part === 'main.tsx' ? 'boot' : part);
   return area ?? '';
 }

@@ -38,6 +38,6 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **M1 scope adjustments:** [WP-015](log/WP-015.md) supplies starting-unit placement; [WP-016](log/WP-016.md) wires founding and renaming and records unavailable later city actions explicitly in the system registry; [WP-033](log/WP-033.md) supplies land movement with per-step exploration. Each remains partial; the full acceptance gaps and later integrations are recorded in the package logs.
 
-**Next coordinator action:** Continue through WP-034 → WP-017/WP-019 and WP-018 → WP-035 before integrating production setup and EndTurn in WP-020. Implementation commits are prerequisites for this branch, not human sign-off.
+**M1 dependency adjustment:** [WP-034](log/WP-034.md) integrates citizen assignment and growth. The tested setup/forced-turn subset of [WP-020](log/WP-020.md) can run without WP-017, WP-019 or WP-035; only that subset was pulled forward for the browser loop. The full WP-020 brief still depends on all three. No human gates are signed off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
