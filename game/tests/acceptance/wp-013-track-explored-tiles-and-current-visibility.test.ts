@@ -3,7 +3,13 @@ import { checkInvariants, hashState } from '#rules/api.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { initialVisibility, refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
-import { fogState } from '#rules/visibility/selectors.ts';
+import {
+  fogState,
+  isExplored,
+  isVisible,
+  seenTile,
+  visibleTiles,
+} from '#rules/visibility/selectors.ts';
 import { lineOfSight } from '#rules/visibility/sight.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
@@ -89,6 +95,10 @@ test('WP-013-AC4 WP-013-AC5 WP-013-AC6 MAP-980 MAP-985 MAP-990: targeted reveal 
       expect.objectContaining({ type: 'TilesRevealed', unit: null, tiles: [0, 1, 2], seenBy: [0] }),
     ]);
     expect(ctx.cache.visible.get(0)?.size).toBe(0);
+    expect(visibleTiles(ctx, 0)).toEqual([]);
+    expect(isVisible(ctx, 0, 1)).toBe(false);
+    expect(isExplored(state, 0, 1)).toBe(true);
+    expect(seenTile(state, 0, 1)?.turn).toBe(10);
     expect(Object.values(state.civs[0]!.seen).map(({ turn }) => turn)).toEqual([10, 10, 10]);
     expect(
       transact(state, ctx, SYSTEMS, (active) => revealTiles(state, active, 0, [2, 0, 1]), options),
@@ -103,4 +113,37 @@ test('WP-013-AC4 WP-013-AC5 WP-013-AC6 MAP-980 MAP-985 MAP-990: targeted reveal 
     return hashState(state);
   }
   expect(run()).toBe(run());
+});
+
+test('WP-013-AC2 WP-013-AC3 MAP-940 MAP-970: full grants share direct sight without recursively sharing another grant', () => {
+  const { state, ctx, tiles } = makeState(['gAg.g.g.g.g.g.g.g.g.gZ'], {
+    civs: [{ civType: 'civ.rome' }, { civType: 'civ.korea' }, { civType: 'civ.egypt' }],
+    units: { A: { owner: 1, type: 'unit.warrior' }, Z: { owner: 2, type: 'unit.warrior' } },
+  });
+  const granted = {
+    ...ctx,
+    providedEffects: (
+      _state: unknown,
+      _ctx: unknown,
+      target: Parameters<NonNullable<typeof ctx.providedEffects>>[2],
+    ) =>
+      target.kind === 'civ' && target.civ < 2
+        ? [
+            {
+              effect: {
+                kind: 'vision.grant',
+                scope: 'civ' as const,
+                params: { giver: target.civ + 1, extent: 'full' },
+                when: [],
+              },
+              source: { kind: 'alliance' as const, id: 'fixture', civ: target.civ + 1, city: null },
+            },
+          ]
+        : [],
+  };
+  initialVisibility(state, granted);
+  expect(isVisible(granted, 0, tiles.A!)).toBe(true);
+  expect(isVisible(granted, 1, tiles.Z!)).toBe(true);
+  expect(isVisible(granted, 0, tiles.Z!)).toBe(false);
+  expect(checkInvariants(state, granted)).toEqual([]);
 });

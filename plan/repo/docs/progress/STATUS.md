@@ -1,7 +1,7 @@
 # Implementation status
 
 **Current milestone:** M0 — Foundation. **Implementation branch:** `devin/1796765827-m0-foundation`.
-**Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-007 vertical-slice ruleset](log/WP-007.md).
+**Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
 |---|---|---|
@@ -24,15 +24,15 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, and invariant-backed dispatch. Defer production city/district fixture construction, simulated fixture recipes and save replay to their owning gameplay and host packages; no earlier save version exists.
 
-[WP-009](log/WP-009.md) records the round order, version baseline and checkpoint template. The end-to-end spectator round and migration replay still need gameplay and save support.
+[WP-009](log/WP-009.md) provides an executable round-step order and settlement interface, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
 
 [WP-010](log/WP-010.md) and [WP-011](log/WP-011.md) provide map inputs, selectors and deterministic land, lakes, rivers and climate.
 
-**WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses the documented resource geography and deterministic streams. Full start biases and share/expansion rejection remain open, as does integration with future resource catalog rows.
+**WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses deterministic streams, land-share and expansion checks. Civilization bias data is deferred-to-WP-150; bias scoring and protection and exact resource behavior still remain.
 
-**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) adds the deterministic generation pipeline and diagnostics. The terrain tolerances, full land-attempt rejection rules and nightly calibration remain open.
+**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Exact normalization and last-resort parity remain open; nightly tooling is deferred-to-WP-126. The browser shows a generated match summary, not a playable round loop.
 
-**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) is wired into command settlement and unit creation. Production setup, per-step movement, conditional effects and the round runner still need to connect to it.
+**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Conditional effect integration remains open.
 
 **Next coordinator action:** Complete the open production integrations and acceptance gaps before closing M0 or treating WP-032/WP-013 as complete. Implementation commits are prerequisites for this branch, not human sign-off.
 
