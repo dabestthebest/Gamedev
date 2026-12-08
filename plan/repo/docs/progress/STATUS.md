@@ -24,7 +24,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, and invariant-backed dispatch. Defer production city/district fixture construction, simulated fixture recipes and save replay to their owning gameplay and host packages; no earlier save version exists.
 
-[WP-009](log/WP-009.md) provides an executable round-step order and settlement interface, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
+[WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
 
 [WP-010](log/WP-010.md) and [WP-011](log/WP-011.md) provide map inputs, selectors and deterministic land, lakes, rivers and climate.
 

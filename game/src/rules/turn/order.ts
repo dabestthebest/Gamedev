@@ -1,3 +1,8 @@
+import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
+import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+
 export const ROUND_OWNERS = {
   begin: 'turn',
   yields: 'cities',
@@ -29,9 +34,52 @@ export const ROUND_OWNERS = {
 export type RoundStep = keyof typeof ROUND_OWNERS;
 
 export function runRoundSteps(run: (step: RoundStep) => void, settle: () => void) {
+  visitRoundSteps(
+    (step) => {
+      run(step);
+      settle();
+    },
+    () => false,
+  );
+}
+
+function visitRoundSteps(run: (step: RoundStep) => void, ended: () => boolean) {
   const steps = Object.keys(ROUND_OWNERS) as RoundStep[];
+  let history = false;
   for (const step of steps) {
+    if (ended()) break;
     run(step);
-    settle();
+    if (step === 'history') history = true;
   }
+  if (ended() && !history) {
+    run('history');
+  }
+}
+
+export type RoundHandlers<R, Scratch> = Partial<
+  Record<RoundStep, (state: GameState, ctx: RulesContext<R>, scratch: Scratch) => void>
+>;
+
+export function processRound<R, Scratch>(
+  state: GameState,
+  ctx: RulesContext<R>,
+  systems: readonly EngineSystem<R>[],
+  handlers: RoundHandlers<R, Scratch>,
+  scratch: Scratch,
+): GameEvent[] {
+  if (state.meta.phase === 'ended') return [];
+  const events: GameEvent[] = [];
+  visitRoundSteps(
+    (step) => {
+      events.push(
+        ...transact(state, ctx, systems, (active) => handlers[step]?.(state, active, scratch), {
+          logged: LOGGED_EVENTS,
+          depthMax: 8,
+          deliver: true,
+        }),
+      );
+    },
+    () => state.meta.phase === 'ended',
+  );
+  return events;
 }
