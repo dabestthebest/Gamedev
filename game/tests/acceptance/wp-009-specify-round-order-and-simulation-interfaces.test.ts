@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
@@ -73,4 +74,23 @@ test('WP-009-AC2 ARCH-570: round steps deliver reactions and settle before the n
     'VisibilityChanged',
   ]);
   expect(processRound(state, ctx, SYSTEMS, {}, scratch)).toEqual([]);
+});
+
+test('WP-009-AC3 TEST-950 TEST-960 TEST-970: checkpoint template captures evidence, severities and verdict', () => {
+  const report = readFileSync(
+    new URL('../../../plan/repo/docs/playtest/README.md', import.meta.url),
+    'utf8',
+  );
+  expect(report).toContain('Date, build ID and tester');
+  expect(report).toContain('Setup, seed and wall time');
+  expect(report).toContain('one pass/fail and a note per item');
+  expect(report).toContain('attached saves and `__game.exportCommandLog()` output');
+  expect(report).toContain('follow-up issue or work package for each S1/S2');
+  expect(report).toContain('S1 is a crash, softlock, lost save, wrong victory or elimination');
+  expect(report).toContain('S2 is a rule deviation, misleading or missing number or tooltip');
+  expect(report).toContain('S3 is a minor issue with a workaround; S4 is cosmetic');
+  expect(report).toContain(
+    "all required items pass, S1 count is zero and S2 count meets the checkpoint's limit",
+  );
+  expect(report).toContain('Repeat a failed checkpoint after fixes merge');
 });
