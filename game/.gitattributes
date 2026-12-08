@@ -1,3 +1,4 @@
 * text=auto eol=lf
 **/_generated/** linguist-generated=true
 tests/golden/** linguist-generated=true
+/vendor/kenney/hexagon-kit-1.0/License.txt -diff -text

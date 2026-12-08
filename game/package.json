@@ -22,6 +22,7 @@
     "gen:check": "node tools/gen.ts --check",
     "data:check": "node tools/validate-data.ts",
     "content:check": "node tools/check-content.ts",
+    "vendor": "node tools/vendor-assets.ts",
     "fixtures:ruleset": "node tools/freeze-ruleset.ts",
     "fixtures:states": "node tools/fixtures.ts",
     "dev": "vite",
