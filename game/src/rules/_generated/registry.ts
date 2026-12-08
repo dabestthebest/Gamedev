@@ -284,7 +284,7 @@ export const ROUND_STEPS = {
   yields: noop,
   deals: noop,
   gold: noop,
-  growth: noop,
+  growth: system2.roundSteps.growth,
   production: noop,
   research: noop,
   culture: noop,

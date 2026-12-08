@@ -1,7 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import type { CommandType, GameState } from '#rules/_generated/registry.ts';
+import type { CommandType } from '#rules/_generated/registry.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
-import { isWorkable } from '#rules/map/selectors.ts';
+import { assignCitizens, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 
 const system = {
@@ -19,16 +19,11 @@ const system = {
     'ResolveCapture',
   ],
   reactions: {},
-  settle(state: GameState) {
-    for (const city of Object.values(state.cities)) {
-      const available = (tile: number) =>
-        state.map.tiles[tile]?.city === city.id && isWorkable(state, tile);
-      city.worked = city.worked.filter(available);
-      city.locked = city.locked.filter((tile) => city.worked.includes(tile));
-    }
+  settle(state, ctx) {
+    for (const city of Object.values(state.cities)) assignCitizens(state, ctx, city);
   },
   invariants: [],
-  roundSteps: {},
+  roundSteps: { growth: growCities },
   effectProviders: [],
   itemGates: [],
   blockers: null,
