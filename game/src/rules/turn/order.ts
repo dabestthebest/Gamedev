@@ -27,3 +27,11 @@ export const ROUND_OWNERS = {
 } as const;
 
 export type RoundStep = keyof typeof ROUND_OWNERS;
+
+export function runRoundSteps(run: (step: RoundStep) => void, settle: () => void) {
+  const steps = Object.keys(ROUND_OWNERS) as RoundStep[];
+  for (const step of steps) {
+    run(step);
+    settle();
+  }
+}
