@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "common.schema.json",
+  "$defs": {
+    "amount": { "type": "number", "multipleOf": 0.1 },
+    "moves": { "type": "number", "multipleOf": 0.25 },
+    "int": { "type": "integer" },
+    "pct": { "type": "integer" },
+    "id": { "type": "string", "pattern": "^[a-z]+\\.[a-z0-9_]+$" }
+  }
+}

@@ -9,6 +9,7 @@
   "imports": {
     "#core/*": "./src/core/*",
     "#data/*": "./src/data/*",
+    "#data-schema/*": "./data/schema/*",
     "#rules/*": "./src/rules/*",
     "#ai/*": "./src/ai/*",
     "#host/*": "./src/host/*",
@@ -19,6 +20,7 @@
   "scripts": {
     "gen": "node tools/gen.ts",
     "gen:check": "node tools/gen.ts --check",
+    "data:check": "node tools/validate-data.ts",
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview --port 4173",

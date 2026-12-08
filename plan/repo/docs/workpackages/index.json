@@ -513,6 +513,8 @@
         "data/schema/**",
         "data/rules/manifest.json",
         "tools/validate-data.ts",
+        "tools/check-imports.ts",
+        "package.json",
         "docs/architecture.md",
         "tests/unit/data/**",
         "tests/acceptance/wp-006-build-the-ruleset-schema-and-loader.test.ts",

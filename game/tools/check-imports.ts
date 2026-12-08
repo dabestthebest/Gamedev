@@ -72,7 +72,10 @@ export function checkImports(file: string, source: string): string[] {
     if (!specifier.startsWith('#') && !specifier.startsWith('.')) return;
     const target = specifier.startsWith('.')
       ? posix.normalize(posix.join(posix.dirname(file), specifier))
-      : specifier.replace(/^#(core|data|rules|ai|host|client)\//, 'src/$1/').replace(/^#/, '');
+      : specifier
+          .replace(/^#data-schema\//, 'src/data/schema/')
+          .replace(/^#(core|data|rules|ai|host|client)\//, 'src/$1/')
+          .replace(/^#/, '');
     const to = moduleOf(target);
     if (from === 'tests' && /^(vite|vitest|playwright)\.config\.ts$/.test(target)) return;
     const error = 'ERROR ' + file + ': ';
