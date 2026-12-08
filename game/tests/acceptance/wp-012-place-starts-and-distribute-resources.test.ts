@@ -1,7 +1,16 @@
 import { expect, test } from 'vitest';
 import { hashState } from '#rules/api.ts';
+import { neighbours } from '#rules/map/selectors.ts';
 import { generateLand } from '#rules/mapgen/land.ts';
-import { assignStarts, distance, placeStarts, startFairness } from '#rules/mapgen/placement.ts';
+import {
+  assignStarts,
+  distance,
+  isStartCandidate,
+  placeStarts,
+  ring,
+  siteScore,
+  startFairness,
+} from '#rules/mapgen/placement.ts';
 import { normalize } from '#rules/mapgen/normalize.ts';
 import { legalResource, placeResources, strategicFill } from '#rules/mapgen/resources.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -115,4 +124,38 @@ test('WP-012-AC6 MAP-780: eight remaining strategic copies divide in registry or
     { name: 'coal', count: 1 },
     { name: 'oil', count: 1 },
   ]);
+});
+
+test('WP-012-AC2 MAP-530: one mountain and two coast tiles pass, but two mountains or three coast tiles fail', () => {
+  const { state } = makeState(
+    Array.from({ length: 15 }, (_, row) => ' '.repeat(row % 2) + 'g.'.repeat(15)),
+  );
+  const center = 112;
+  const [east, southeast, southwest, west] = neighbours(state, center).map(
+    (i) => state.map.tiles[i]!,
+  );
+  east!.terrain = 'ter.coast';
+  southeast!.relief = 'mountain';
+  southwest!.relief = 'mountain';
+  expect(isStartCandidate(state.map, center)).toBe(false);
+  southwest!.relief = 'flat';
+  southwest!.terrain = 'ter.coast';
+  expect(isStartCandidate(state.map, center)).toBe(true);
+  west!.terrain = 'ter.coast';
+  expect(isStartCandidate(state.map, center)).toBe(false);
+});
+
+test('WP-012-AC2 MAP-540: exact unjittered ring score includes fresh water and hill bonuses', () => {
+  const { state, ctx } = makeState(
+    Array.from({ length: 9 }, (_, row) => ' '.repeat(row % 2) + 'g.'.repeat(9)),
+  );
+  const { map } = state;
+  const center = 40;
+  for (const i of ring(map, center, 2)) map.tiles[i]!.terrain = 'ter.plains';
+  for (const i of ring(map, center, 3)) map.tiles[i]!.relief = 'hills';
+  map.tiles[center]!.rivers = 1;
+  map.tiles[center + 1]!.rivers = 8;
+  expect(siteScore(map, ctx.rules, center)).toBe(444);
+  map.tiles[center]!.relief = 'hills';
+  expect(siteScore(map, ctx.rules, center)).toBe(454);
 });
