@@ -52,6 +52,6 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and capture remain open; the full WP-020 dependency is not closed.
 
-**WP-024 scope adjustment:** [Pinned art sources](log/WP-024.md) vendors and verifies the base renders and contributor metadata. The manifest, theme, atlas and licence gate remain open.
+**WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

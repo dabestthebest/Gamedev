@@ -1,0 +1,22 @@
+@import '@fontsource/cinzel/latin-600.css';
+@import '@fontsource-variable/inter';
+
+:root {
+  --bg: #1b2633;
+  --panel: #2a3a4c;
+  --text: #e8eef2;
+  --text-dim: #9fb0bf;
+  --font-heading: 'Cinzel', serif;
+  --font-body: 'Inter Variable', sans-serif;
+  --positive: #35dda4;
+  --negative: #d55e00;
+  --warning: #f99060;
+  --info: #56b4e9;
+  --active: #f0e442;
+  --done: #009e73;
+  --gold: #f2c14e;
+}
+
+:root[data-colour-blind='tritanopia'] {
+  --info: #cc79a7;
+}

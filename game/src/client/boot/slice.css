@@ -1,9 +1,9 @@
+@import '../ui/theme.css';
+
 :root {
-  color: #eef0ee;
-  background: #0f1824;
-  font:
-    15px/1.45 system-ui,
-    sans-serif;
+  color: var(--text);
+  background: var(--bg);
+  font: 14px/1.45 var(--font-body);
   color-scheme: dark;
 }
 body {
@@ -33,7 +33,8 @@ ul {
   margin: 0;
 }
 h1 {
-  font-family: Georgia, serif;
+  font-family: var(--font-heading);
+  font-weight: 600;
   font-size: clamp(2rem, 5vw, 3.2rem);
   line-height: 1;
 }
@@ -46,7 +47,7 @@ h2 {
 .legend,
 aside p,
 .roster span {
-  color: #adbdc9;
+  color: var(--text-dim);
 }
 .eyebrow {
   letter-spacing: 0.14em;
@@ -69,7 +70,7 @@ aside p,
 }
 .board-panel,
 aside {
-  background: #192635;
+  background: var(--panel);
   border: 1px solid #3b5265;
   border-radius: 12px;
   padding: 14px;

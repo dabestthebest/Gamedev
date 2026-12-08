@@ -1,6 +1,8 @@
 import { expect, test } from '@playwright/test';
 
-test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({ page }) => {
+test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({
+  page,
+}, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto('/?seed=42');
@@ -18,5 +20,17 @@ test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', as
   expect(await page.locator('[data-fog="unexplored"]').count()).toBeGreaterThan(0);
   await page.getByRole('button', { name: 'End Turn' }).click();
   await expect(page.getByText('Turn 2', { exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Browser 4X' })).toHaveCSS(
+    'font-family',
+    'Cinzel, serif',
+  );
+  await expect(page.getByRole('region', { name: 'World map' })).toHaveCSS(
+    'background-color',
+    'rgb(42, 58, 76)',
+  );
+  expect(
+    await page.evaluate(async () => (await document.fonts.load('600 32px Cinzel')).length),
+  ).toBeGreaterThan(0);
   expect(errors).toEqual([]);
+  await page.screenshot({ path: info.outputPath('playable-slice.png'), fullPage: true });
 });
