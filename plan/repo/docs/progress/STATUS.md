@@ -6,7 +6,7 @@
 | Milestone | State | Human gate |
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
-| M1 | Not started | PT-1, AR-1 |
+| M1 | Map generation and visibility prerequisites started on this branch; playable slice still pending | PT-1, AR-1 pending |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
@@ -32,6 +32,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) adds the deterministic generation pipeline and diagnostics. The terrain tolerances, full land-attempt rejection rules and nightly calibration remain open.
 
-**Next coordinator action:** Continue with [WP-013](../workpackages/WP-013-track-explored-tiles-and-current-visibility.md). Implementation commits are prerequisites for this branch, not human sign-off.
+**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) is wired into command settlement and unit creation. Production setup, per-step movement, conditional effects and the round runner still need to connect to it.
+
+**Next coordinator action:** Complete the open production integrations and acceptance gaps before closing M0 or treating WP-032/WP-013 as complete. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

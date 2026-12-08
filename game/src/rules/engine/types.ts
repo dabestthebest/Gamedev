@@ -7,6 +7,7 @@ import type {
   GameState,
   SystemId,
 } from '#rules/_generated/registry.ts';
+import type { ActiveEffect, EffectTarget } from '#rules/effects/types.ts';
 import type { CivId, I18nKey } from '#rules/state/ids.ts';
 import type { InvariantError } from '#rules/state/invariants.ts';
 
@@ -28,6 +29,11 @@ export interface DerivedCache {
 }
 export interface RulesContext<R = unknown> {
   readonly rules: R;
+  providedEffects?(
+    state: Readonly<GameState>,
+    ctx: RulesContext<R>,
+    target: EffectTarget,
+  ): readonly ActiveEffect[];
   readonly cache: DerivedCache;
   readonly options: { checkInvariants: boolean; allowDebug: boolean };
   emit(payload: EventPayload, scope: EmitScope): void;
