@@ -7,7 +7,8 @@ import {
   neighbours,
   riverBetween,
 } from '#rules/map/selectors.ts';
-import { checkLandMask, components, fbm, generateLand } from '#rules/mapgen/land.ts';
+import { checkLandMask, classifyWater, components, fbm, generateLand } from '#rules/mapgen/land.ts';
+import { nextRiverStep } from '#rules/mapgen/rivers.ts';
 import { generateMap } from '#rules/mapgen/generate.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
@@ -51,6 +52,31 @@ test('WP-011-AC3 WP-011-AC5 MAP-250 MAP-430: reject a fragmented land mask and r
   const first = generate();
   expect(first.map.rivers.length).toBeGreaterThan(0);
   expect(generate()).toEqual(first);
+});
+
+test('WP-011-AC3 MAP-240 MAP-410: nine water tiles form a lake, ten form a non-lake body', () => {
+  const interior = 'g.' + 'o.'.repeat(9) + 'g.' + 'o.'.repeat(10) + 'g.';
+  const land = 'g.'.repeat(interior.length / 2);
+  const { state } = makeState([land, ' ' + interior, land]);
+  const { map } = state;
+  classifyWater(map);
+  const middle = map.tiles.slice(map.width, 2 * map.width);
+  expect(middle.slice(1, 10).map(({ terrain }) => terrain)).toEqual(Array(9).fill('ter.lake'));
+  expect(middle.slice(11, 21).map(({ terrain }) => terrain)).toEqual(Array(10).fill('ter.coast'));
+  expect(middle[1]?.waterBody).not.toBe(middle[11]?.waterBody);
+});
+
+test('WP-011-AC5 MAP-430 MAP-440: river edges prefer mouths, lower elevation, nearer water, then lower edge key', () => {
+  const step = (edge: number, height: number, distance: number) => ({
+    edge,
+    far: { height, distance },
+  });
+  const choose = (a: ReturnType<typeof step>, b: ReturnType<typeof step>) =>
+    nextRiverStep([a, b], (left, right) => left - right)?.edge;
+  expect(choose(step(1, 1500, 1), step(2, -1, 0))).toBe(2);
+  expect(choose(step(1, 1500, 1), step(2, 1200, 2))).toBe(2);
+  expect(choose(step(1, 1200, 2), step(2, 1200, 1))).toBe(2);
+  expect(choose(step(2, 1200, 1), step(1, 1200, 1))).toBe(1);
 });
 
 test('WP-011-AC7 MAP-490 MAP-500: feature bands stay within the cap and feature shortfalls reach diagnostics', () => {

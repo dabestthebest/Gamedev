@@ -49,6 +49,22 @@ export function components(map: MapState, allowed: (tile: number) => boolean) {
   return result.sort((a, b) => b.length - a.length || a[0]! - b[0]!);
 }
 
+export function classifyWater(map: MapState) {
+  const state = { map };
+  components(map, (i) => isWater(state, i)).forEach((part, id) => {
+    const lake = part.length <= 9;
+    for (const i of part) {
+      const tile = map.tiles[i]!;
+      tile.waterBody = id + 1;
+      tile.terrain = lake
+        ? 'ter.lake'
+        : neighbours(state, i).some((j) => isLand(state, j))
+          ? 'ter.coast'
+          : 'ter.ocean';
+    }
+  });
+}
+
 function fmix(h: number) {
   h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
   h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
@@ -270,18 +286,7 @@ export function generateLand(setup: GameSetup, rules: Ruleset, attempt: number) 
   );
   const mainA = bodies.find((part) => !layout || sideA(part[0]!))?.[0];
   const mainB = layout ? bodies.find((part) => !sideA(part[0]!))?.[0] : undefined;
-  components(map, (i) => isWater({ map }, i)).forEach((part, id) => {
-    const lake = part.length <= 9;
-    part.forEach((i) => {
-      const tile = map.tiles[i]!;
-      tile.waterBody = id + 1;
-      tile.terrain = lake
-        ? 'ter.lake'
-        : neighbours({ map }, i).some((j) => isLand({ map }, j))
-          ? 'ter.coast'
-          : 'ter.ocean';
-    });
-  });
+  classifyWater(map);
   const landElevations = land.map(elevation);
   const low = Math.min(...landElevations),
     spread = Math.max(...landElevations) - low;
