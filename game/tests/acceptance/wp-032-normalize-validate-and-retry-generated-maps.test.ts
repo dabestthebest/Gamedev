@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { hashState } from '#rules/api.ts';
 import { generateMap, placementChecks } from '#rules/mapgen/generate.ts';
+import { generateLand } from '#rules/mapgen/land.ts';
 import { baseYield, isFood, normalize } from '#rules/mapgen/normalize.ts';
 import { placeStarts, ring } from '#rules/mapgen/placement.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -93,4 +94,33 @@ test('WP-032-AC4 MAP-890: regular placement abandons an empty candidate list, la
     starts: [expect.any(Number), expect.any(Number)],
   });
   expect(run(true)).toEqual(run(true));
+});
+
+test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and count both placements', () => {
+  const { state, ctx } = makeState(['g.'], {
+    civs: [
+      { civType: 'civ.rome', human: true },
+      { civType: 'civ.korea' },
+      { civType: 'civ.greece' },
+    ],
+  });
+  const setup = {
+    ...state.meta.setup,
+    seed: 'retry-114',
+    mapSize: 'mapsize.small' as const,
+    startQuality: 'standard' as const,
+    cityStateCount: 5,
+  };
+  const { map, mainlandA, mainlandB, landMask } = generateLand(setup, ctx.rules, 0);
+  expect(landMask.accepted).toBe(true);
+  expect(placeStarts(setup, ctx.rules, map, mainlandA, mainlandB, 0, 12)).toBeNull();
+  const majors = setup.players.map(({ civType }, civ) => ({ civ, civType }));
+  expect(generateMap(setup, majors, ctx.rules).log).toMatchObject({
+    landAttempts: 2,
+    landMaps: 2,
+    placementAttempts: 2,
+    fallback: false,
+    failedChecks: [],
+    relaxedStartDistance: null,
+  });
 });
