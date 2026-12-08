@@ -5,6 +5,7 @@ import { idiv, ipow, isqrt, mulDivFloor, pctOf, round5T10, roundHalfUp } from '#
 import { canonicalJson, hashState } from '#core/hash.ts';
 import { hexRing, hexSpiral, tileIndex, tileNeighbour, toAxial, toOffset } from '#core/hex.ts';
 import { int, nextU32, rngFor, seedRng, shuffle, weighted } from '#core/rng.ts';
+import { applyEffects } from '#rules/effects/apply.ts';
 import { generateTables } from '#tools/tables/generate.ts';
 
 test('WP-003-AC1 WP-003-AC2 ARCH-210 ARCH-220 ARCH-230: fixed-point floor and non-wrapping tile indices at boundaries', () => {
@@ -29,6 +30,19 @@ test('WP-003-AC3 ARCH-250 ARCH-260: exact percentage contributions and ordered o
   ] as const) {
     expect(pctOf(base, 10)).toBe(contribution);
     expect(base + contribution).toBe(total);
+    const breakdown = applyEffects(
+      [base],
+      [
+        {
+          source: { kind: 'system', id: 'fixture', civ: null, city: null },
+          effect: { kind: 'yield.percent', scope: 'allCities', params: { amount: 10 }, when: [] },
+        },
+      ],
+      () => ({ kind: 'percent', amount: 10 }),
+    );
+    expect(breakdown.total).toBe(total);
+    expect(breakdown.parts.map(({ amount }) => amount)).toEqual([base, contribution]);
+    expect(breakdown.parts.reduce((sum, { amount }) => sum + amount, 0)).toBe(total);
   }
   expect(toAxial({ col: 3, row: 3 })).toEqual({ q: 2, r: 3 });
   expect(toOffset({ q: 2, r: 3 })).toEqual({ col: 3, row: 3 });
