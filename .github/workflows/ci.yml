@@ -34,7 +34,7 @@ jobs:
       - run: npm ci
       - name: Verify game
         run: |
-          if ! (npm run check:fast && npm run build) > game-checks.log 2>&1; then
+          if ! (npm run check:fast && npm run test:property && node tools/tables/generate.ts --check && npm run build) > game-checks.log 2>&1; then
             tail -20 game-checks.log | sed 's/^/ERROR game: /'
             exit 1
           fi
