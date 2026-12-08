@@ -147,3 +147,39 @@ test('WP-013-AC2 WP-013-AC3 MAP-940 MAP-970: full grants share direct sight with
   expect(isVisible(granted, 0, tiles.Z!)).toBe(false);
   expect(checkInvariants(state, granted)).toEqual([]);
 });
+
+test('WP-013-AC2 MAP-910: conditional sight requires the matching class and filters and is ignored while embarked', () => {
+  const { state, ctx, tiles, units } = makeState(['gUg.g.gTg.g.'], {
+    units: { U: { owner: 0, type: 'unit.warrior' } },
+  });
+  function sees(unitClass: string, domain: string) {
+    const withSight = {
+      ...ctx,
+      providedEffects: (
+        _state: unknown,
+        _ctx: unknown,
+        target: Parameters<NonNullable<typeof ctx.providedEffects>>[2],
+      ) =>
+        target.kind === 'unit'
+          ? [
+              {
+                effect: {
+                  kind: 'sight.flat',
+                  scope: 'units' as const,
+                  params: { amount: 1, domain },
+                  when: [{ kind: 'self.class', params: { in: [unitClass] } }],
+                },
+                source: { kind: 'leaderAbility' as const, id: 'fixture', civ: 0, city: null },
+              },
+            ]
+          : [],
+    };
+    initialVisibility(state, withSight);
+    return isVisible(withSight, 0, tiles.T!);
+  }
+  expect(sees('uclass.recon', 'land')).toBe(false);
+  expect(sees('uclass.melee', 'naval')).toBe(false);
+  expect(sees('uclass.melee', 'land')).toBe(true);
+  state.units[units.U!]!.embarked = true;
+  expect(sees('uclass.melee', 'land')).toBe(false);
+});

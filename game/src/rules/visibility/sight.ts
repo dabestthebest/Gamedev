@@ -53,12 +53,19 @@ function activeEffects(
   ctx: RulesContext<Ruleset>,
   target: EffectTarget,
 ) {
+  const unit = target.kind === 'unit' ? state.units[target.unit] : undefined;
+  const definition = unit && ctx.rules.records[unit.type];
   return collectEffects(state, ctx, target, {
     providers: [(state, ctx, target) => ctx.providedEffects?.(state, ctx, target) ?? []],
-    testCondition: () => false,
+    testCondition: ({ kind, params }) => {
+      if (!unit) return false;
+      if (kind === 'self.class')
+        return Array.isArray(params.in) && params.in.some((id) => id === definition?.class);
+      if (kind === 'self.embarked') return unit.embarked;
+      return false;
+    },
     content: () => {
-      if (target.kind !== 'unit') return [];
-      const unit = state.units[target.unit]!;
+      if (!unit) return [];
       const sources = [
         { kind: 'uniqueUnit' as const, id: unit.type },
         ...unit.promotions.map((id) => ({ kind: 'promotion' as const, id })),
@@ -71,6 +78,18 @@ function activeEffects(
         }));
       });
     },
+  }).filter(({ effect }) => {
+    if (!unit || effect.kind !== 'sight.flat') return true;
+    const { classes, units, domain, military } = effect.params;
+    const unitClass = definition?.class;
+    return (
+      (!Array.isArray(classes) || classes.some((id) => id === unitClass)) &&
+      (!Array.isArray(units) ||
+        units.some((id) => id === unit.type || id === definition?.replaces)) &&
+      (domain === undefined || domain === definition?.domain) &&
+      (military === undefined ||
+        (typeof unitClass === 'string' && military === ctx.rules.records[unitClass]?.military))
+    );
   });
 }
 

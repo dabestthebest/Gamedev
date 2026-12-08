@@ -32,7 +32,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Food bonus selection prefers pairs reaching the food floor before taking a lower-yield fallback. The last resort supplements short candidate lists instead of replacing accepted candidates. Nightly tooling is deferred-to-WP-126. Exact full-pipeline retry and calibration scenarios are not verified. The browser shows a generated match summary, not a playable round loop.
 
-**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Conditional effect integration remains open.
+**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors, supports conditional unit sight bonuses, and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Production grant providers and other owners' conditions remain with their owning packages.
 
 **Next coordinator action:** Complete the open production integrations and acceptance gaps before closing M0 or treating WP-032/WP-013 as complete. Implementation commits are prerequisites for this branch, not human sign-off.
 
