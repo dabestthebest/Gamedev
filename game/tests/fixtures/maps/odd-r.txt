@@ -1,0 +1,6 @@
+# odd-r: terrain shorthand, river edges, and a seed unit
+---
+{"rivers":[["A","B"]],"units":{"A":{"owner":0,"type":"unit.scout"}}}
+---
+gAGBg.
+ p.m.~.
