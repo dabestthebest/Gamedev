@@ -1,13 +1,20 @@
 import { roundHalfUp } from '#core/fixed.ts';
 import { int, rngFor } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import { baseTileValue, isPassableLand, pathDistances } from '#rules/map/selectors.ts';
+import { isPassableLand } from '#rules/map/selectors.ts';
 import type { CivId, CivTypeId } from '#rules/state/ids.ts';
 import type { GameSetup, MapState } from '#rules/state/types.ts';
-import { mapSize, validateMapSetup } from './inputs.ts';
+import { mapSize, mapType, validateMapSetup } from './inputs.ts';
 import { components, generateLand } from './land.ts';
 import { isFood, isGood, normalize } from './normalize.ts';
-import { distance, placeStarts, ring, siteScore } from './placement.ts';
+import {
+  distance,
+  isStartCandidate,
+  placeStarts,
+  ring,
+  siteScore,
+  startFairness,
+} from './placement.ts';
 import { placeResources } from './resources.ts';
 import type { MapGenResult, MapGenLog } from './types.ts';
 import { placeWonders } from './wonders.ts';
@@ -54,7 +61,9 @@ export function placementChecks(
   test(
     'F1',
     new Set(map.starts).size === setup.players.length &&
-      map.starts.every((i) => isPassableLand({ map }, i)),
+      map.starts.every(
+        (i) => isStartCandidate(map, i) && !map.tiles[i]!.resource && !map.tiles[i]!.naturalWonder,
+      ),
   );
   test('F2', separated(map.starts, D));
   test(
@@ -63,37 +72,9 @@ export function placementChecks(
       map.starts.some((b) => a !== b && map.tiles[a]!.landmass === map.tiles[b]!.landmass),
     ),
   );
-  const shares = map.starts.map(() => [] as [number, number][]);
-  const paths = map.starts.map((start) => pathDistances({ map }, [start], map.tiles.length));
-  for (const i of map.tiles.keys()) {
-    let closest = -1,
-      d = Infinity;
-    paths.forEach((path, index) => {
-      const distance = path.get(i) ?? Infinity;
-      if (distance < d) {
-        closest = index;
-        d = distance;
-      }
-    });
-    if (closest >= 0) shares[closest]!.push([i, d]);
-  }
-  const shareSizes = shares.map(
-    (part) => part.filter(([i, d]) => d <= 10 && baseTileValue(rules, map.tiles[i]!) >= 3).length,
-  );
-  test('F4', 100 * Math.max(...shareSizes) <= 130 * Math.min(...shareSizes));
-  const room = shares.map((part, index) => {
-    const used = [map.starts[index]!];
-    for (const [i] of part.sort((a, b) => a[1] - b[1] || a[0] - b[0])) {
-      if (
-        map.tiles[i]!.terrain !== 'ter.snow' &&
-        used.every((s) => distance(map, i, s) >= 4) &&
-        pathDistances({ map }, [i], 2).size >= 8
-      )
-        used.push(i);
-    }
-    return used.length - 1;
-  });
-  test('F5', Math.min(...room) >= 5 && 100 * Math.max(...room) <= 140 * Math.min(...room));
+  const fairness = startFairness(map, rules, map.starts);
+  test('F4', fairness.land);
+  test('F5', fairness.expansion);
   const luxuries = new Set(
     [
       'wine',
@@ -164,10 +145,22 @@ export function placementChecks(
       separated(sites, 6) &&
       sites.every((s) => map.starts.every((a) => distance(map, s, a) >= 7)),
   );
+  const wonders = new Map<string, number[]>();
+  for (const [i, tile] of map.tiles.entries()) {
+    if (!tile.naturalWonder) continue;
+    const previous = wonders.get(tile.naturalWonder) ?? [];
+    previous.push(i);
+    wonders.set(tile.naturalWonder, previous);
+  }
+  const groups = [...wonders.values()];
   test(
     'F11',
-    new Set(map.tiles.flatMap((tile) => (tile.naturalWonder ? [tile.naturalWonder] : []))).size ===
-      setup.players.length + 1,
+    groups.length === setup.players.length + 1 &&
+      groups.every((group, index) =>
+        groups
+          .slice(index + 1)
+          .every((other) => group.every((a) => other.every((b) => distance(map, a, b) >= 6))),
+      ),
   );
   if (setup.villages)
     test(
@@ -177,6 +170,33 @@ export function placementChecks(
           huts.some((h) => distance(map, s, h) >= 3 && distance(map, s, h) <= 6),
         ),
     );
+  const land = map.tiles.filter((tile) => tile.landmass > 0);
+  const shareWithin = (count: number, total: number, target: number, tolerance: number) =>
+    total > 0 && Math.abs(Math.trunc((1000 * count) / total) - target) <= tolerance;
+  const landTarget = mapType(rules, setup.mapType)?.landShare;
+  test(
+    'F13',
+    landTarget !== undefined &&
+      shareWithin(land.length, map.tiles.length, landTarget, 20) &&
+      (
+        [
+          ['ter.grassland', 410, 40],
+          ['ter.plains', 330, 40],
+          ['ter.desert', 100, 30],
+          ['ter.tundra', 120, 30],
+          ['ter.snow', 40, 20],
+        ] as const
+      ).every(([terrain, target, tolerance]) =>
+        shareWithin(
+          land.filter((tile) => tile.terrain === terrain).length,
+          land.length,
+          target,
+          tolerance,
+        ),
+      ) &&
+      shareWithin(land.filter((tile) => tile.relief === 'hills').length, land.length, 180, 30) &&
+      shareWithin(land.filter((tile) => tile.relief === 'mountain').length, land.length, 80, 20),
+  );
   const masses = new Set(map.tiles.filter((t) => t.landmass > 0).map((t) => t.landmass));
   test(
     'F14',
@@ -217,13 +237,14 @@ export function generateMap(
   type Land = ReturnType<typeof generateLand>;
   let best: Attempt | undefined;
   let bestLand: { land: Land; index: number } | undefined;
+  let bestRejectedLand: { land: Land; index: number } | undefined;
   function place(
     land: Land,
     index: number,
     trial: number,
     min: number,
     relaxed = false,
-  ): Attempt | undefined {
+  ): Attempt | 'retry' | undefined {
     log.placementAttempts++;
     const map: MapState = {
       ...land.map,
@@ -241,6 +262,7 @@ export function generateMap(
       relaxed,
     );
     if (!sites) return;
+    if (sites.retry) return 'retry';
     map.starts = sites.starts;
     const { cityStateSites } = sites;
     const { naturalWonders, spacing } = placeWonders(map, cityStateSites, setup.seed, attempt);
@@ -253,6 +275,8 @@ export function generateMap(
     );
     normalize(map, rules, setup.startQuality, cityStateSites);
     const placedVillages = setup.villages ? villages(map, cityStateSites, setup.seed, attempt) : [];
+    const failedChecks = placementChecks(map, setup, rules, cityStateSites, placedVillages, min);
+    if (!land.landMask.accepted && !failedChecks.includes('F14')) failedChecks.push('F14');
     return {
       map,
       cityStateSites,
@@ -260,7 +284,7 @@ export function generateMap(
       spacing,
       villages: placedVillages,
       shortfalls,
-      failedChecks: placementChecks(map, setup, rules, cityStateSites, placedVillages, min),
+      failedChecks,
     };
   }
   function result(placement: Attempt): MapGenResult {
@@ -268,33 +292,51 @@ export function generateMap(
     Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing });
     return { ...placed, log };
   }
-  for (let index = 0; index < 8; index++) {
-    const land = generateLand(setup, rules, index);
-    log.landAttempts++;
+  function tryLand(land: Land, index: number) {
     log.landMaps++;
     bestLand ??= { land, index };
     for (let trial = 0; trial < 10; trial++) {
       const candidate = place(land, index, trial, D);
       if (!candidate) break;
-      if (!candidate.failedChecks.length) return result(candidate);
+      if (candidate === 'retry') continue;
+      if (!candidate.failedChecks.length) return candidate;
       if (!best || candidate.failedChecks.length < best.failedChecks.length) {
         best = candidate;
         bestLand = { land, index };
       }
     }
   }
+  for (let index = 0; index < 30 && log.landMaps < 8; index++) {
+    const land = generateLand(setup, rules, index);
+    log.landAttempts++;
+    if (!land.landMask.accepted) {
+      if (
+        !bestRejectedLand ||
+        land.landMask.mainlandShare > bestRejectedLand.land.landMask.mainlandShare
+      )
+        bestRejectedLand = { land, index };
+      continue;
+    }
+    const candidate = tryLand(land, index);
+    if (candidate) return result(candidate);
+  }
+  if (log.landMaps === 0 && bestRejectedLand)
+    tryLand(bestRejectedLand.land, bestRejectedLand.index);
   log.fallback = true;
   const { land, index } = bestLand!;
   for (let min = D - 1; min >= 9; min--) {
     const candidate = place(land, index, 10 + (D - 1 - min), min);
-    if (!candidate) continue;
+    if (!candidate || candidate === 'retry') continue;
     if (!candidate.failedChecks.length) {
       log.relaxedStartDistance = min;
       return result(candidate);
     }
     if (!best || candidate.failedChecks.length < best.failedChecks.length) best = candidate;
   }
-  best ??= place(land, index, 11 + (D - 9), D, true);
+  if (!best) {
+    const candidate = place(land, index, 10 + (D - 9), D, true);
+    if (candidate !== 'retry') best = candidate;
+  }
   if (!best) throw new Error('ERR_MAPGEN_SETUP: no eligible major starts');
   return result(best);
 }

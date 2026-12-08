@@ -162,7 +162,14 @@ export function placeResources(
         name === 'iron' || name === 'horses' ? 2 : 3,
         name === 'iron' || name === 'horses' ? 3 : 6,
       );
-      place(name, (i) => near(i) && map.tiles[i]!.landmass === map.tiles[site]!.landmass);
+      place(
+        name,
+        (i) =>
+          near(i) &&
+          (name === 'iron' ||
+            name === 'horses' ||
+            map.tiles[i]!.landmass === map.tiles[site]!.landmass),
+      );
     }
   }
   cityStates.forEach((site, i) => worldCopy(site, i, 1, 2));

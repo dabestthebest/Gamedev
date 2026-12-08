@@ -1,10 +1,11 @@
 import { hexDistance, hexRing, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
-import { int, rngFor, shuffle } from '#core/rng.ts';
+import { int, rngFor } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   baseTileValue,
   hasFreshWater,
   isCoastal,
+  isImpassable,
   isLand,
   isPassableLand,
   neighbours,
@@ -34,6 +35,78 @@ export function siteScore(map: MapState, rules: Ruleset, tile: number) {
     (map.tiles[tile]!.relief === 'hills' ? 10 : 0)
   );
 }
+
+export function startFairness(map: MapState, rules: Ruleset, starts: readonly number[]) {
+  const distances = starts.map((tile) => pathDistances({ map }, [tile], map.tiles.length));
+  const shares = starts.map(() => [] as { tile: number; steps: number }[]);
+  for (const tile of map.tiles.keys()) {
+    let owner = -1;
+    let steps = Infinity;
+    for (const [seat, paths] of distances.entries()) {
+      const d = paths.get(tile) ?? Infinity;
+      if (d < steps) {
+        steps = d;
+        owner = seat;
+      }
+    }
+    if (owner !== -1) shares[owner]!.push({ tile, steps });
+  }
+  const usableLand = shares.map(
+    (share) =>
+      share.filter(({ tile, steps }) => steps <= 10 && baseTileValue(rules, map.tiles[tile]!) >= 3)
+        .length,
+  );
+  const land =
+    usableLand.length > 0 && 100 * Math.max(...usableLand) <= 130 * Math.min(...usableLand);
+  const sites = shares.map((share, seat) => {
+    const marked = [starts[seat]!];
+    for (const { tile } of share.sort((a, b) => a.steps - b.steps || a.tile - b.tile)) {
+      if (
+        map.tiles[tile]!.terrain !== 'ter.snow' &&
+        marked.every((site) => distance(map, site, tile) >= 4) &&
+        pathDistances({ map }, [tile], 2).size >= 8
+      )
+        marked.push(tile);
+    }
+    return marked.length - 1;
+  });
+  const min = Math.min(...sites);
+  return { land, expansion: min >= 5 && 100 * Math.max(...sites) <= 140 * min };
+}
+
+const inStartRows = (map: MapState, tile: number) => {
+  const outside = Math.trunc((map.height * 150) / 1000);
+  const { row } = tileOffset(tile, map.width);
+  return row >= outside && row < map.height - outside;
+};
+
+export function isStartCandidate(map: MapState, tile: number) {
+  if (
+    !isPassableLand({ map }, tile) ||
+    map.tiles[tile]!.terrain === 'ter.snow' ||
+    !inStartRows(map, tile) ||
+    (!hasFreshWater({ map }, tile) && !isCoastal({ map }, tile))
+  )
+    return false;
+  const r1 = neighbours({ map }, tile);
+  const water = 6 - r1.filter((i) => isLand({ map }, i)).length;
+  const blocked = r1.filter((i) => isImpassable({ map }, i)).length;
+  const deserts = r1.filter(
+    (i) => map.tiles[i]!.terrain === 'ter.desert' && map.tiles[i]!.feature !== 'feat.floodplains',
+  ).length;
+  const cold = [...r1, ...ring(map, tile, 2)].filter((i) =>
+    ['ter.snow', 'ter.tundra'].includes(map.tiles[i]!.terrain),
+  ).length;
+  return (
+    water <= 2 &&
+    blocked <= 1 &&
+    water + blocked <= 3 &&
+    deserts <= 2 &&
+    cold <= 4 &&
+    !r1.some((i) => map.tiles[i]!.terrain === 'ter.snow') &&
+    pathDistances({ map }, [tile], 6).size >= 60
+  );
+}
 export function placeStarts(
   setup: GameSetup,
   rules: Ruleset,
@@ -49,40 +122,12 @@ export function placeStarts(
     setup.players.length === 4 &&
     setup.mapType === 'maptype.continents' &&
     setup.flags.continentsTwoPlusTwo;
-  const outside = Math.trunc((map.height * 150) / 1000);
-  const interior = (i: number) => {
-    const row = tileOffset(i, map.width).row;
-    return row >= outside && row < map.height - outside;
-  };
   function candidates(mainland: number) {
     const ranked: { tile: number; score: number; priority: number }[] = [];
     for (const [tile, t] of map.tiles.entries()) {
       if (t.landmass !== mainland || !isPassableLand({ map }, tile) || t.terrain === 'ter.snow')
         continue;
-      if (!relaxed) {
-        if (!interior(tile) || (!hasFreshWater({ map }, tile) && !isCoastal({ map }, tile)))
-          continue;
-        const r1 = neighbours({ map }, tile);
-        const water = 6 - r1.filter((i) => isLand({ map }, i)).length;
-        const blocked = r1.filter((i) => isLand({ map }, i) && !isPassableLand({ map }, i)).length;
-        const deserts = r1.filter(
-          (i) =>
-            map.tiles[i]!.terrain === 'ter.desert' && map.tiles[i]!.feature !== 'feat.floodplains',
-        ).length;
-        const cold = [...r1, ...ring(map, tile, 2)].filter((i) =>
-          ['ter.snow', 'ter.tundra'].includes(map.tiles[i]!.terrain),
-        );
-        if (
-          water > 2 ||
-          blocked > 1 ||
-          water + blocked > 3 ||
-          deserts > 2 ||
-          cold.length > 4 ||
-          r1.some((i) => map.tiles[i]!.terrain === 'ter.snow') ||
-          pathDistances({ map }, [tile], 6).size < 60
-        )
-          continue;
-      }
+      if (!relaxed && !isStartCandidate(map, tile)) continue;
       const score = siteScore(map, rules, tile);
       ranked.push({ tile, score, priority: score + (attempt % 100 ? int(rng, 0, 40) : 0) });
     }
@@ -95,24 +140,17 @@ export function placeStarts(
   }
   const lists = split ? [candidates(mainlandA), candidates(mainlandB)] : [candidates(mainlandA)];
   type Candidate = ReturnType<typeof candidates>[number];
-  let best: { points: number; tiles: number[]; minimum: number } | undefined;
+  type Combination = { points: number; tiles: number[]; minimum: number };
+  const combos: Combination[] = [];
   const chosen: Candidate[] = [];
   function visit(seat: number, from: number, minimum: number) {
     if (seat === setup.players.length) {
-      const scores = chosen.map(({ score }) => score);
+      const scores = chosen.map(({ priority }) => priority);
       const min = Math.min(...scores);
       const points =
         10 * Math.min(minimum, minDistance + 3) + min - 2 * (Math.max(...scores) - min);
       const tiles = chosen.map(({ tile }) => tile).sort((a, b) => a - b);
-      const tie = best?.tiles.findIndex((tile, i) => tile !== tiles[i]) ?? -1;
-      if (
-        !best ||
-        (relaxed && minimum > best.minimum) ||
-        ((!relaxed || minimum === best.minimum) &&
-          (points > best.points ||
-            (points === best.points && tie >= 0 && tiles[tie]! < best.tiles[tie]!)))
-      )
-        best = { points, tiles, minimum };
+      combos.push({ points, tiles, minimum });
       return;
     }
     const list = lists[split && seat >= 2 ? 1 : 0]!;
@@ -129,8 +167,24 @@ export function placeStarts(
     }
   }
   visit(0, 0, Infinity);
-  if (!best) return null;
-  const starts = shuffle(rngFor(setup.seed, 'map', 'assign', attempt), best.tiles);
+  combos.sort((a, b) => {
+    const tie = a.tiles.findIndex((tile, i) => tile !== b.tiles[i]);
+    return (
+      (relaxed ? b.minimum - a.minimum : 0) ||
+      b.points - a.points ||
+      (tie === -1 ? 0 : a.tiles[tie]! - b.tiles[tie]!)
+    );
+  });
+  const best = relaxed
+    ? combos[0]
+    : combos.slice(0, 400).find(({ tiles }) => {
+        const { land, expansion } = startFairness(map, rules, tiles);
+        return land && expansion;
+      });
+  if (!best) return combos.length ? { retry: true as const } : null;
+  const assign = rngFor(setup.seed, 'map', 'assign', attempt);
+  const free = [...best.tiles];
+  const starts = setup.players.map(() => free.splice(int(assign, 0, free.length - 1), 1)[0]!);
   const csRng = rngFor(setup.seed, 'map', 'citystates', attempt);
   const cityStateSites: number[] = [];
   const mainlandCounts = new Map<number, number>();
@@ -142,7 +196,7 @@ export function placeStarts(
     const legal = map.tiles.flatMap((t, i) => {
       if (
         !isPassableLand({ map }, i) ||
-        !interior(i) ||
+        !inStartRows(map, i) ||
         t.terrain === 'ter.snow' ||
         (mainlandCounts.get(t.landmass) ?? 0) < 10 ||
         starts.some((s) => distance(map, i, s) < 7) ||
@@ -171,5 +225,5 @@ export function placeStarts(
     if (!selected) break;
     cityStateSites.push(selected.tile);
   }
-  return { starts, cityStateSites };
+  return { starts, cityStateSites, retry: false as const };
 }
