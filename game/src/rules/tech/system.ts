@@ -4,11 +4,11 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { availableResearch, researchCost, techRow } from './selectors.ts';
 
-export interface ResearchScratch {
-  science?: Partial<Record<CivId, number>>;
-}
-
-function advanceResearch(state: GameState, ctx: RulesContext<Ruleset>, scratch: ResearchScratch) {
+function advanceResearch(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  scratch: { science?: Partial<Record<CivId, number>> },
+) {
   for (const { id: civ, alive, kind } of state.civs) {
     const research = state.tech.civs[civ];
     if (!alive || kind !== 'major' || !research) continue;

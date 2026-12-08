@@ -274,6 +274,8 @@ export interface GameState extends CoreState<GameEvent> {
 export const SYSTEMS = [system0, system1, system2, system3, system4, system5] as const;
 export const HANDLERS = {
   FoundCity: system4.commands.FoundCity,
+  SetQueue: system4.commands.SetQueue,
+  PurchaseItem: system4.commands.PurchaseItem,
   RenameCity: system4.commands.RenameCity,
   MoveUnit: system2.commands.MoveUnit,
   SwapUnits: system2.commands.SwapUnits,
@@ -281,6 +283,7 @@ export const HANDLERS = {
   EndTurn: system5.commands.EndTurn,
 } as const;
 export const REACTIONS = {
+  BuildingCompleted: [system4.reactions.BuildingCompleted],
   UnitCreated: [system0.reactions.UnitCreated],
 } as const;
 const noop = (): void => {};
@@ -290,7 +293,7 @@ export const ROUND_STEPS = {
   deals: noop,
   gold: noop,
   growth: system4.roundSteps.growth,
-  production: noop,
+  production: system4.roundSteps.production,
   research: system1.roundSteps.research,
   culture: noop,
   borders: noop,
