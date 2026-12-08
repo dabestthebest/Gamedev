@@ -37,11 +37,15 @@ export function checkDocumentation(docs: Readonly<Record<string, string>>) {
   const registry = docs['content-registry.md'];
   if (!registry) throw new Error('Missing content-registry.md');
   const prefixOwners = new Map<string, string>();
+  const prefixFiles = new Map<string, string>();
   for (const line of registry.split('\n')) {
     const [prefixes, , file, owner] = cells(line);
     if (!prefixes || !file?.endsWith('.json`')) continue;
     for (const prefix of inline(prefixes))
-      if (/^[a-z]+$/.test(prefix)) prefixOwners.set(prefix, owner ?? '');
+      if (/^[a-z]+$/.test(prefix)) {
+        prefixOwners.set(prefix, owner ?? '');
+        prefixFiles.set(prefix, file.slice(1, -1));
+      }
   }
   const registered = definitions(registry, new Set(prefixOwners.keys()));
   const local = new Set([
@@ -83,7 +87,7 @@ export function checkDocumentation(docs: Readonly<Record<string, string>>) {
       }
     }
   }
-  return { ids, registered, problems };
+  return { ids, registered, prefixFiles, problems };
 }
 
 export function checkContentRecords(
@@ -103,6 +107,9 @@ export function checkContentRecords(
       }
       if (seen.has(id)) problems.push(prefix + id + ': duplicate id');
       if (!catalog.ids.has(id)) problems.push(prefix + id + ': no documented ID row');
+      const expectedFile = catalog.prefixFiles.get(id.split('.')[0]!);
+      if (expectedFile && name !== expectedFile)
+        problems.push(prefix + id + ': expected in ' + expectedFile);
       seen.add(id);
     }
   }

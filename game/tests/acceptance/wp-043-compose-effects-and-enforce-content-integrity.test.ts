@@ -68,4 +68,7 @@ test('WP-043-AC3 WP-043-AC5 ARCH-745 REG-400 REG-420: invalid records and unknow
     'ERROR content data/rules/units.json: unit.Warrior: invalid id',
     'ERROR content data/rules: unit.warrior: missing record',
   ]);
+  expect(checkContentRecords({ 'terrains.json': [{ id: 'unit.warrior' }] }, catalog)).toEqual([
+    'ERROR content data/rules/terrains.json: unit.warrior: expected in units.json',
+  ]);
 });
