@@ -608,7 +608,7 @@
 - REG-410: A CI test fails if any reference field in `data/rules/*.json` (prerequisites, unlocks, replaces, required district, improvement, resource) n
 - REG-420: A documentation lint checks every file in `docs/design/`; it is run by `npm run content:check` (architecture.md ARCH-745). A content-ID toke
 
-## culture-policies.md (56 rules)
+## culture-policies.md (55 rules)
 ### 2.1 Culture and the culture pool
 - POL-010: Culture is a yield in tenths. Each city's culture `Breakdown` is built by cities.md (CITY-530, CITY-540) from the sources in table 3.1, whic
 - POL-020: A living major civilization's culture per turn `C` is the total of its empire culture `Breakdown` (`CivYieldSnapshot.culture`, CITY-550): th
@@ -673,8 +673,6 @@
 - POL-810: Events and `seenBy`: `PolicyAffordable` (the civilization); `PolicyAdopted` (the civilization); `PolicyTreeCompleted` and `GreatWorkCreated`
 - POL-820: Selectors (`rules/culture/selectors.ts`), used by the UI and the AI alike
 - POL-830: Invariants (ARCH-310): `policies` has no duplicates, prerequisites before dependants, and only unlocked trees; `treesCompleted` holds exactl
-### 3.6 Effect, grant and condition kinds used by this document
-- ARCH-470: allows one schema per kind; a kind marked "defined here" is added by this document's rules work package, every other kind is used with the o
 
 ## diplomacy.md (94 rules)
 ### 2.1 Parties, contact and status
@@ -1083,7 +1081,7 @@
 - LOY-910: Event scopes (ARCH-390): `LoyaltyWarning` civs [owner]; `CityRevolted` tiles [city tile], civs [former owner]; `FreeCityOffer` civs [T]; `Fr
 - LOY-920: Invariants (ARCH-310): exactly one record per city of a living major or the Free Cities civilization, none otherwise; `value` and `lastDelta
 
-## map.md (84 rules)
+## map.md (82 rules)
 ### 2.1 Conventions and definitions
 - MAP-010: Coordinates, directions, neighbours, distance, rings, `TileIndex` and the absence of wrap follow ARCH-260 exactly; this document never resta
 - MAP-020: Terms used in this document and exported as selectors by `rules/map` (ARCH Table 3.1b row 10)
@@ -1181,9 +1179,6 @@
 - MAP-980: `revealTiles(state, ctx, civ, tiles)` explores the given tiles for a major without vision (village map reward, world.md; debug `revealMap`; 
 - MAP-985: `refreshSeenTile(state, ctx, civ, tile)` updates a major's memory of one fogged tile without vision (culture-policies.md POL-560's `honorCam
 - MAP-990: Invariants (registered by `visibility`, ARCH-310): for every major, every explored tile that is not visible has a `seen` entry, no visible o
-### 6. Interactions
-- ARCH-310: the core invariant "every ID reference resolves" exempts `Civ.seen` (MAP-955)
-- ARCH-490: `createGame` ends with `visibility`'s `initialVisibility(state, ctx)`, after every system's `init` and after the reactions and settle pass o
 
 ## religion.md (72 rules)
 ### 2.1 Faith
@@ -1817,7 +1812,7 @@
 - UNIT-990: The `units` round step** (ARCH Table 3.11 step 17), units in ascending ID order: (1) healing (UNIT-780); (2) `fortifyTurns = 1` for non-emba
 - UNIT-995: Refusal keys** (ARCH-350; the engine's ownership, entity and turn checks come first). A refused command reports the first failing check of i
 
-## victory-flow.md (83 rules)
+## victory-flow.md (80 rules)
 ### 2.1 Game setup
 - VIC-010: A game is created from a `GameSetup` (architecture.md 3.6) with the fields, values and defaults of table 3.1, built by the setup screen (ui-
 - VIC-020: `validateSetup(setup, rules): SetupError[]` (exported by `rules/victory`; `SetupError = {key, params}`) applies the checks of table 3.2 in o
@@ -1912,10 +1907,6 @@
 - VIC-970: The `victory` system owns `state.victory`, `state.history`, steps 22 and 23, the events `VictoryWarning`, `CivEliminated`, `VictoryAchieved`
 - VIC-980: Victory step** (step 22), in order: elimination tests (VIC-360); domination tests (VIC-440); the warning test (VIC-630) with its re-arming (
 - VIC-990: Invariants** (ARCH-310): `winner`, `type` and `turn` are all null or all set; `warnings` is empty while `winner` is set; a non-null `resume`
-### 6. Interactions
-- ARCH-230: , ARCH-500, ARCH-520 and Table 3.11 step 25: in a spectator game CivId 0 is an AI-controlled major, step 25 sets `phase = 'ai'` and `activeC
-- ARCH-350: 's ended-game check refuses with `ERR_ENGINE_GAME_ENDED`
-- ARCH-670: and Table 3.11's autosave row: the interval and the kept count come from the settings `autosaveInterval` and `autosaveKeep` (VIC-910)
 
 ## world.md (45 rules)
 ### 2.1 General
