@@ -55,6 +55,8 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   });
   expect(rules.records['maptype.continents']?.landShare).toBe(400);
   expect(rules.records['unit.builder']).toMatchObject({ moves: 8, charges: 3, cost: 400 });
+  expect(rules.order.unit).toEqual(['unit.settler', 'unit.builder', 'unit.warrior', 'unit.scout']);
+  expect(rules.order.dist).toEqual(['dist.city_center']);
   expect(rules.records['bld.granary']).toMatchObject({ tech: 'tech.pottery', cost: 500 });
   expect(rules.records['bld.palace']).toMatchObject({ buildable: false, goldPurchase: false });
   expect(rules.order.tech).toEqual([
