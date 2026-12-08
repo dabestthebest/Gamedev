@@ -42,3 +42,43 @@ test('WP-006-AC3 WP-006-AC5 WP-006-AC6 ARCH-740 ARCH-750: invalid precision, unk
   );
   expect(() => buildRuleset(raw([unit, unit]), schemas)).toThrow('duplicate id unit.swordsman');
 });
+
+test('WP-006-AC2 WP-006-AC4 ARCH-740 ARCH-750: resolve schema-validated constants in nested arrays', () => {
+  const constants = {
+    'constants/units.json': {
+      COST: { kind: 'amount', value: 30 },
+      SPEED: { kind: 'moves', value: 2 },
+    },
+  };
+  const schema = structuredClone(schemas['units.schema.json']);
+  schema.items.properties.moves.items = { $ref: 'common.schema.json#/$defs/moves' };
+  const costOrConstant = { anyOf: [schema.items.properties.cost, { type: 'string' }] };
+  const movesOrConstant = {
+    type: 'array',
+    items: { anyOf: [schema.items.properties.moves.items, { type: 'string' }] },
+  };
+  const supplied = {
+    'units.schema.json': {
+      ...schema,
+      items: {
+        ...schema.items,
+        properties: {
+          ...schema.items.properties,
+          cost: costOrConstant,
+          moves: movesOrConstant,
+        },
+      },
+    },
+  };
+  const input = {
+    'manifest.json': { version: '0.1.0', files: ['units.json', 'constants/units.json'] },
+    'units.json': [{ ...unit, cost: 'UNITS.COST', moves: ['UNITS.SPEED'] }],
+    ...constants,
+  };
+  const loaded = buildRuleset(input, supplied);
+  expect(loaded.constants.UNITS).toEqual({ COST: 300, SPEED: 8 });
+  expect(loaded.records[unit.id]).toMatchObject({ cost: 300, moves: [8] });
+  expect(() => buildRuleset({ ...input, 'constants/units.json': {} }, supplied)).toThrow(
+    'unknown constant UNITS.COST',
+  );
+});
