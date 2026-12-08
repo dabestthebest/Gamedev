@@ -3,6 +3,7 @@ import type { AnySchemaObject, ErrorObject } from 'ajv';
 import { cyrb128 } from '#core/hash.ts';
 import common from '#data-schema/common.schema.json' with { type: 'json' };
 import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'json' };
+import effectSchema from './_generated/effect-schema.ts';
 
 type RecordData = Record<string, unknown>;
 type Schemas = Readonly<Record<string, AnySchemaObject>>;
@@ -128,6 +129,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     validate: (category: string, id: string) => idPattern.test(id) && id.startsWith(category + '.'),
   });
   ajv.addSchema(common);
+  ajv.addSchema(effectSchema);
   for (const file of Object.keys(schemas).sort()) ajv.addSchema(schemas[file]!, file);
   const validateManifest = ajv.compile<Manifest>(manifestSchema);
   const manifest = raw['manifest.json'];
@@ -161,7 +163,14 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
 
   function resolveSchema(ref: string, base: AnySchemaObject): AnySchemaObject | undefined {
     const [name, pointer] = ref.split('#');
-    let target: unknown = name === 'common.schema.json' ? common : name ? schemas[name] : base;
+    let target: unknown =
+      name === 'common.schema.json'
+        ? common
+        : name === 'effect.schema.json'
+          ? effectSchema
+          : name
+            ? schemas[name]
+            : base;
     if (pointer)
       for (const key of pointer.slice(1).split('/'))
         target = isRecord(target)

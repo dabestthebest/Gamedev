@@ -185,7 +185,7 @@
       "effects": {
         "type": "array",
         "items": {
-          "type": "object"
+          "$ref": "effect.schema.json"
         }
       },
       "plan": {
