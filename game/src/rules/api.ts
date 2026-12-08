@@ -11,6 +11,8 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
+export { stepCost } from '#rules/movement/selectors.ts';
+export { tileYield } from '#rules/tiles/selectors.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;
 

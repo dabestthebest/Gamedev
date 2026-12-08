@@ -1,6 +1,6 @@
 # Implementation status
 
-**Current milestone:** M0 — Foundation. **Implementation branch:** `devin/1796769697-m0-close-m1`.
+**Current milestone:** M1 — Vertical slice started; remaining M0 acceptance gaps tracked below. **Implementation branch:** `devin/1796769697-m0-close-m1`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
@@ -34,6 +34,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors, supports conditional unit sight bonuses, and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Production grant providers and other owners' conditions remain with their owning packages.
 
-**Next coordinator action:** Complete the open production integrations and acceptance gaps before closing M0 or treating WP-032/WP-013 as complete. Implementation commits are prerequisites for this branch, not human sign-off.
+**WP-014 scope adjustment:** [Tile yields and movement costs](log/WP-014.md) implement read-time yield and step breakdowns. The brief's file list omitted the movement selector and API re-exports mandated by TILE-280/TILE-370; the implementation uses those canonical paths. Improvement actions and harvest are deferred-to-WP-056, City Center yields to WP-034, and embarkation/path rules to WP-033.
+
+**Next coordinator action:** Continue the units and cities dependency chain while honoring the remaining M0 test and content gaps. Implementation commits are prerequisites for this branch, not human sign-off.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
