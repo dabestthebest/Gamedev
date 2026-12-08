@@ -38,6 +38,7 @@ export function normalize(
   rules: Ruleset,
   quality: GameSetup['startQuality'],
   cityStates: number[],
+  biasTiles: ReadonlySet<number> = new Set(),
 ) {
   const sites = new Set([...map.starts, ...cityStates]);
   function improveFood(site: number, radii: number[]) {
@@ -60,6 +61,7 @@ export function normalize(
       const t = map.tiles[i]!;
       return (
         !sites.has(i) &&
+        !biasTiles.has(i) &&
         isPassableLand({ map }, i) &&
         t.relief === 'flat' &&
         !t.resource &&
@@ -91,7 +93,7 @@ export function normalize(
           t.relief = 'hills';
       }
     const tile = map.tiles[start]!;
-    if (tile.feature !== 'feat.floodplains') tile.feature = null;
+    if (!biasTiles.has(start) && tile.feature !== 'feat.floodplains') tile.feature = null;
   }
   for (const site of map.starts) {
     const inner = ring(map, site, 1),

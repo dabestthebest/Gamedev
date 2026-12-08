@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import {
   baseTileValue,
   hasFreshWater,
+  hasRiver,
   isCoastal,
   isImpassable,
   isLand,
@@ -79,6 +80,73 @@ const inStartRows = (map: MapState, tile: number) => {
   const { row } = tileOffset(tile, map.width);
   return row >= outside && row < map.height - outside;
 };
+
+type StartBias = {
+  kind: 'coast' | 'river' | 'hills' | 'terrain' | 'feature';
+  target: string | null;
+  tier: 1 | 2 | 3;
+};
+
+export function assignStarts(
+  map: MapState,
+  rules: Ruleset,
+  setup: Pick<GameSetup, 'seed' | 'players'>,
+  attempt: number,
+  sites: readonly number[],
+) {
+  const free = [...sites].sort((a, b) => a - b);
+  const rng = rngFor(setup.seed, 'map', 'assign', attempt);
+  const starts: number[] = [];
+  const biasTiles = new Set<number>();
+  const seats = setup.players.map(({ civType }, civ) => {
+    const biases = (rules.records[civType]?.startBias ?? []) as readonly StartBias[];
+    return { civ, biases, tier: Math.min(4, ...biases.map(({ tier }) => tier)) };
+  });
+  function matches(site: number, { kind, target }: StartBias) {
+    if (kind === 'coast') {
+      const tiles = neighbours({ map }, site).filter((i) => map.tiles[i]!.terrain === 'ter.coast');
+      return { count: isCoastal({ map }, site) ? 6 : 0, tiles };
+    }
+    const tiles = [1, 2, 3]
+      .flatMap((radius) => ring(map, site, radius))
+      .filter((i) => {
+        const tile = map.tiles[i]!;
+        switch (kind) {
+          case 'river':
+            return hasRiver({ map }, i);
+          case 'hills':
+            return tile.relief === 'hills';
+          case 'terrain':
+            return tile.terrain === target;
+          case 'feature':
+            return tile.feature === target;
+        }
+      });
+    return { count: kind === 'river' ? (hasRiver({ map }, site) ? 6 : 0) : tiles.length, tiles };
+  }
+  for (const { civ, biases } of seats.sort((a, b) => a.tier - b.tier || a.civ - b.civ)) {
+    if (!biases.length) {
+      starts[civ] = free.splice(int(rng, 0, free.length - 1), 1)[0]!;
+      continue;
+    }
+    const candidates = free.map((site) => {
+      const tiles: number[] = [];
+      let score = 0;
+      for (const bias of biases) {
+        const matched = matches(site, bias);
+        if (!matched.count) continue;
+        score += (1 << (3 - bias.tier)) * matched.count;
+        tiles.push(...matched.tiles);
+      }
+      return { site, score, tiles };
+    });
+    const selected = candidates.sort((a, b) => b.score - a.score || a.site - b.site)[0]!;
+    starts[civ] = selected.site;
+    free.splice(free.indexOf(selected.site), 1);
+    for (const tile of selected.tiles) biasTiles.add(tile);
+  }
+  return { starts, biasTiles };
+}
 
 export function isStartCandidate(map: MapState, tile: number) {
   if (
@@ -182,9 +250,7 @@ export function placeStarts(
         return land && expansion;
       });
   if (!best) return combos.length ? { retry: true as const } : null;
-  const assign = rngFor(setup.seed, 'map', 'assign', attempt);
-  const free = [...best.tiles];
-  const starts = setup.players.map(() => free.splice(int(assign, 0, free.length - 1), 1)[0]!);
+  const { starts, biasTiles } = assignStarts(map, rules, setup, attempt, best.tiles);
   const csRng = rngFor(setup.seed, 'map', 'citystates', attempt);
   const cityStateSites: number[] = [];
   const mainlandCounts = new Map<number, number>();
@@ -225,5 +291,5 @@ export function placeStarts(
     if (!selected) break;
     cityStateSites.push(selected.tile);
   }
-  return { starts, cityStateSites, retry: false as const };
+  return { starts, biasTiles, cityStateSites, retry: false as const };
 }
