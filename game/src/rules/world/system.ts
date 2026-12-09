@@ -1,0 +1,61 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { EngineSystem } from '#rules/engine/types.ts';
+import { unitSlot } from '#rules/units/placement.ts';
+import { stepCamps } from './camps.ts';
+import { stepRebels } from './rebels.ts';
+
+const system = {
+  id: 'world',
+  order: 200,
+  commands: {},
+  deferredCommands: ['ChooseVillageReward'],
+  reactions: {
+    UnitRemoved(state, { unit }) {
+      delete state.world.homes[unit];
+      for (const camp of Object.values(state.world.camps))
+        if (camp.guard === unit) camp.guard = null;
+    },
+    UnitMoved(state, { unit, owner, path }, ctx) {
+      const tile = path.at(-1);
+      const moved = state.units[unit];
+      if (
+        tile === undefined ||
+        !moved ||
+        state.civs[owner]?.kind !== 'barbarian' ||
+        moved.embarked ||
+        unitSlot(ctx.rules, moved.type) !== 'military'
+      )
+        return;
+      const camp = state.world.camps[tile];
+      if (camp?.guard === null) {
+        camp.guard = unit;
+        delete state.world.homes[unit];
+      }
+    },
+    CityRemoved(state, { city }) {
+      for (const [unit, home] of Object.entries(state.world.homes))
+        if (home.kind === 'city' && home.city === city) delete state.world.homes[Number(unit)];
+    },
+  },
+  settle: null,
+  invariants: [],
+  effectProviders: [],
+  itemGates: [],
+  blockers: null,
+  init: null,
+  roundSteps: {
+    barbarians(state: Parameters<typeof stepCamps>[0], ctx: Parameters<typeof stepCamps>[1]) {
+      stepCamps(state, ctx);
+      stepRebels(state, ctx);
+    },
+  },
+} satisfies EngineSystem<Ruleset> & {
+  deferredCommands: string[];
+  roundSteps: object;
+  effectProviders: [];
+  itemGates: [];
+  blockers: null;
+  init: null;
+};
+
+export default system;

@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
+import { int } from '#core/rng.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { neighbours } from '#rules/map/selectors.ts';
 import { isLegalCampSite } from '#rules/visibility/selectors.ts';
+import world from '#rules/world/system.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-064-AC2 MAP-870: camp sites exclude unseen resources, visible land and active camp blocks', () => {
@@ -21,4 +25,42 @@ test('WP-064-AC2 MAP-870: camp sites exclude unseen resources, visible land and 
   expect(legal()).toBe(false);
   state.civs[1]!.alive = false;
   expect(legal()).toBe(true);
+});
+
+test('WP-064-AC1 WP-064-AC4 WP-064-AC5 WORLD-110 WORLD-130 WORLD-200: seeded guard and raider', () => {
+  const { state, ctx } = makeState(['g.'.repeat(40)], { seed: 'first-camp', turn: 9 });
+  state.world.nextCampTurn = 10;
+  const rng = structuredClone(state.meta.rng.barbarians);
+  const run = () =>
+    transact(state, ctx, [world], (tx) => world.roundSteps.barbarians(state, tx), {
+      logged: new Set(),
+      depthMax: 8,
+      deliver: true,
+    });
+  expect(run()).toEqual([]);
+  expect(state.meta.rng.barbarians).toEqual(rng);
+  state.meta.turn = 10;
+  const site = int(rng, 0, 39);
+  expect(run().map((e) => e.type)).toEqual(['UnitCreated', 'TileChanged', 'CampCreated']);
+  const camp = state.world.camps[site]!;
+  expect(camp).toMatchObject({ tile: site, created: 10, nextSpawnTurn: 14, spawns: 0 });
+  expect(state.units[camp.guard!]).toMatchObject({
+    order: { kind: 'fortify' },
+    type: 'unit.warrior',
+    moves: 0,
+  });
+  expect(state.map.tiles[site]?.improvement).toBeNull();
+  expect(state.world.nextCampTurn).toBe(18);
+  expect(state.world.homes).toEqual({});
+  state.meta.turn = 14;
+  const event = run().find((e) => e.type === 'UnitCreated');
+  expect(event).toMatchObject({
+    unitType: 'unit.warrior',
+    tile: Math.min(...neighbours(state, site)),
+    cause: 'spawned',
+  });
+  expect(state.world.homes[event!.unit]).toEqual({ kind: 'camp', tile: site });
+  expect(camp.nextSpawnTurn).toBe(24 + int(rng, 0, 2));
+  expect(state.meta.rng.barbarians).toEqual(rng);
+  expect(state.world.spawnCount).toBe(1);
 });
