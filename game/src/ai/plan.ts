@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { aiView } from './view.ts';
+import { settlePlanner } from './settle.ts';
 
 export function planCivTurn(
   state: GameState,
@@ -13,11 +14,36 @@ export function planCivTurn(
     if (command && applyCommand(state, command, ctx).ok) commands.push(command);
   }
   const view = () => aiView(state, civ, ctx);
+  const initial = view();
+  const settleTargets: number[] = [];
+  const numbers = Object.fromEntries(
+    Object.entries(initial.memory?.numbers ?? {}).filter(
+      ([key]) => !key.startsWith('settleTarget.'),
+    ),
+  );
   if (view().major) {
-    const found = view()
-      .legal()
-      .find(({ type }) => type === 'FoundCity');
-    attempt(found);
+    for (const { id } of initial.settlers) {
+      const current = view();
+      const plan = settlePlanner(
+        state,
+        civ,
+        ctx,
+        current.explored,
+      )(id, settleTargets, current.legal());
+      if (!plan) continue;
+      if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);
+      attempt(plan.move);
+      if (state.units[id]?.tile === plan.tile)
+        attempt(
+          view()
+            .legal()
+            .find((command) => command.type === 'FoundCity' && command.unit === id),
+        );
+      if (state.units[id]) {
+        settleTargets.push(plan.tile);
+        numbers[`settleTarget.${id}`] = plan.tile;
+      }
+    }
     if (!view().research.length)
       attempt(
         view()
@@ -67,6 +93,8 @@ export function planCivTurn(
         numbers: {},
       }),
       researchTarget: current.research[0] ?? null,
+      settleTargets,
+      numbers,
     },
   });
   attempt({ type: 'EndTurn', civ, force: false });

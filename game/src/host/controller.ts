@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   applyCommand,
+  cityYields,
   createContext,
   createGame,
   fogState,
@@ -87,6 +88,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
       return state;
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
+    cityYields: (id: number) => cityYields(state, ctx, state.cities[id]!),
     predict: (command: Extract<Command, { type: 'MeleeAttack' | 'RangedAttack' }>) =>
       predict(state, ctx, command),
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),

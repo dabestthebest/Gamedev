@@ -1,4 +1,66 @@
 import { expect, test } from '@playwright/test';
+import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+
+test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 11', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  const workers: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Quickload' })).toBeDisabled();
+  const { data, ...fixture } = await combatSmokeSave();
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const attack = page.getByRole('button', { name: /^Preview attack on tile / });
+  await expect(attack).toHaveCount(1);
+  await attack.press('Enter');
+  await expect(page.getByRole('region', { name: 'Combat preview' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('combat-preview.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Confirm attack' }).click();
+  await expect(page.getByRole('status')).toHaveText('Attack resolved.');
+  await expect(attack).toHaveCount(0);
+  for (let turn = 2; turn <= 11; turn++) {
+    await page.getByRole('button', { name: 'End Turn' }).click();
+    await expect(page.getByText(`Turn ${turn}`, { exact: true })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('New turn started.');
+  }
+  expect(workers.some((url) => url.includes('ai.worker'))).toBe(true);
+  await page.getByRole('button', { name: 'Quicksave' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 11.');
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByText('Turn 11', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 11.');
+  await expect(page.getByRole('button', { name: 'Colony' })).toBeVisible();
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
+});
 
 test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({
   page,
@@ -101,4 +163,142 @@ test('WP-029-AC4 VIC-920 VIC-940: quicksave survives a wall-clock rollback', asy
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 2.');
+});
+
+test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const board = page.locator('svg[aria-label^="Hex map"]');
+  const original = await board.getAttribute('viewBox');
+  const box = (await board.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -200);
+  await expect(board).not.toHaveAttribute('viewBox', original!);
+  const zoomed = await board.getAttribute('viewBox');
+  expect(Number(zoomed!.split(' ')[2])).toBeLessThan(Number(original!.split(' ')[2]));
+  await board.press('ArrowRight');
+  await expect(board).not.toHaveAttribute('viewBox', zoomed!);
+  const panned = await board.getAttribute('viewBox');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(board).not.toHaveAttribute('viewBox', panned!);
+  await expect(page.getByRole('status')).toHaveText('Select a unit to start exploring.');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await expect(board.locator('[data-tile][aria-label^="Select units"]').first()).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('camera.png'), fullPage: true });
+});
+
+test('WP-025-AC1 ARCH-820 UI-930: Tab reaches partially visible but not off-camera move targets', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /scout/i }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const target = board.getByRole('button', { name: /^Move to tile/ }).first();
+  await expect(target).toBeInViewport();
+  const tile = await target.getAttribute('data-tile');
+  const destination = board.locator(`[data-tile="${tile}"]`);
+  const box = (await board.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -200);
+  const edge = await board.evaluate((node) => {
+    const svg = node as SVGSVGElement;
+    return { scale: svg.getScreenCTM()!.a, left: svg.viewBox.baseVal.x };
+  });
+  const worldX = await destination.evaluate(
+    (node) => (node as SVGGElement).transform.baseVal.getItem(0).matrix.e,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    box.x + box.width / 2 - (worldX + 10 - edge.left) * edge.scale,
+    box.y + box.height / 2,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(async () => Number((await board.getAttribute('viewBox'))!.split(' ')[0]))
+    .toBeCloseTo(worldX + 10, 0);
+  await board.focus();
+  for (
+    let i = 0;
+    i < 10 && !(await destination.evaluate((node) => node === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(destination).toBeFocused();
+  await page.screenshot({ path: info.outputPath('camera-edge-focus.png'), fullPage: true });
+  for (let i = 0; i < 12; i++) await board.press('ArrowRight');
+  await expect(destination).not.toBeInViewport();
+  await board.press('Tab');
+  await expect(page.getByRole('button', { name: /settler/i })).toBeFocused();
+  for (let i = 0; i < 12; i++) await board.press('ArrowLeft');
+  await expect(target).toBeInViewport();
+  await target.press('Enter');
+  await expect(page.getByRole('status')).toHaveText(`Unit moved to tile ${tile}.`);
+});
+
+test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named saves', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByLabel('Map type').selectOption('maptype.pangaea');
+  await page.getByRole('button', { name: 'New Game' }).click();
+  await expect(page.getByRole('heading', { name: 'Pangaea' })).toBeVisible();
+  await page.getByText('Save browser', { exact: true }).click();
+  await page.getByLabel('Save name').fill('  ');
+  await page.getByRole('button', { name: 'Save game', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Enter a save name of 1–40 characters.');
+  await expect(page.getByText('No saved games')).toBeVisible();
+  await page.getByLabel('Save name').fill('Island journal');
+  await page.getByRole('button', { name: 'Save game', exact: true }).click();
+  await expect(page.getByRole('list', { name: 'Saved games' })).toContainText(
+    'Island journal · named · Turn 1',
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Continents' })).toBeVisible();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByText('Save browser', { exact: true }).click();
+  await page.getByRole('button', { name: 'Load Island journal' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await expect(page.getByRole('heading', { name: 'Pangaea' })).toBeVisible();
+  await expect(page.getByLabel('Map type')).toHaveValue('maptype.pangaea');
+  await page.screenshot({ path: info.outputPath('save-browser.png'), fullPage: true });
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Delete Island journal' }).click();
+  await expect(page.getByText('No saved games')).toBeVisible();
+});
+
+test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research path', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: /^Open city on tile/ }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await expect(city.getByRole('heading', { name: /Colony/ })).toBeVisible();
+  await city.getByText(/^Food:/).click();
+  await expect(city.locator('details[open]').getByText(/^City Center:/)).toBeVisible();
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await expect(city.getByText('Palace', { exact: true })).toBeVisible();
+  await city.getByLabel('City name').fill('Harbor');
+  await city.getByRole('button', { name: 'Rename' }).click();
+  await expect(city.getByRole('heading', { name: /Harbor/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('city-screen.png'), fullPage: true });
+  await city.getByRole('button', { name: 'Close city' }).click();
+  await expect(city).toHaveCount(0);
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const writing = page.getByRole('button', { name: 'Plan Writing' });
+  await expect(writing.locator('..')).toContainText('Path: Astrology → Pottery → Writing');
+  await writing.click();
+  await expect(page.getByText('Queue: Astrology, Pottery, Writing')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('research-tree.png'), fullPage: true });
 });

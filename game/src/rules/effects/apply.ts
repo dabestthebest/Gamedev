@@ -1,6 +1,6 @@
 import { clamp, pctOf } from '#core/fixed.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { Refusal, RulesContext } from '#rules/engine/types.ts';
+import type { ItemGate, ItemGateMode, Refusal, RulesContext } from '#rules/engine/types.ts';
 import type { CityId } from '#rules/state/ids.ts';
 import type { QueueItem } from '#rules/state/types.ts';
 import type { ActiveEffect, EffectSource } from './types.ts';
@@ -41,15 +41,6 @@ export function applyEffects(
   }
   return { total, parts };
 }
-
-export type ItemGateMode = 'queue' | 'purchase' | 'complete';
-export type ItemGate<R = unknown> = (
-  state: Readonly<GameState>,
-  ctx: RulesContext<R>,
-  city: CityId,
-  item: QueueItem,
-  mode: ItemGateMode,
-) => Refusal | 'blocked' | null;
 
 export function runItemGates<R>(
   gates: readonly ItemGate<R>[],

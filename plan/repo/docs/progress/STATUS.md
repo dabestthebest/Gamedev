@@ -1,6 +1,6 @@
 # Implementation status
 
-**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796777270-m1-complete`.
+**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796779147-m1-acceptance`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
@@ -20,9 +20,11 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
+**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates are deferred-to-WP-065, city-state gates deferred-to-WP-104, worship building gates deferred-to-WP-131, and missionary gates deferred-to-WP-132.
+
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 
-**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. The PR-budget stateful property now exercises legal commands from a turn-1 four-seat spectator setup. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipes are deferred-to-WP-125 and save replay is deferred-to-WP-029. Full TEST-280 coverage remains open.
+**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. The PR-budget stateful property exercises legal commands from a turn-1 four-seat spectator setup and verifies exact save round-trip hashes. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipe support is deferred-to-WP-125. Full TEST-280 coverage remains open.
 
 [WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is now exercised through two deterministic spectator rounds. The full spectator host is deferred-to-WP-125 and save loading deferred-to-WP-029.
 
@@ -42,19 +44,23 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
 
+**WP-025 camera follow-up:** The SVG board supports cursor-anchored wheel zoom, drag and keyboard pan, map-bound clamping, and visibility on unit selection. Zoom is relative to the fitted SVG view, not native Pixi world pixels. The Pixi layers, chunk attachment, sprite anchors and full ART-700 calibration remain open in WP-025/WP-038.
+
 [WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. Screenshot: `/home/ubuntu/gamedev-m1-five-turn-save-load.png`. PT-1 remains pending.
 
-**WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
+The longer WP-031 production smoke verifies a melee attack against a barbarian in a fixture match, ten rounds with worker AI, and reloading the Turn 11 quicksave. It does not verify city combat or a war against another major. Screenshot: `/home/ubuntu/gamedev-m1-ten-turn-combat-save-load.png`.
+
+**WP-022 scope adjustment:** [Early AI](log/WP-022.md) scores explored land for existing Settlers and moves toward spaced, reserved targets while avoiding visible hostile units. Full site terms, additional Settler production gates, escort and fallback behavior, full research and production utility, and scout frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
 
 **WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection, synchronous recovery and a per-turn AI memory command. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. Queued pins and T12 worker/CLI parity remain open.
 
 **WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, round-hash replay and the one-step undo guard. Full schema migrations, content-reference checks and browser debug export remain open; browser menus and triggering autosaves are integrated in WP-030.
 
-**WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed entry, quicksave/load, no-save messaging and the persistence warning, wired at the existing browser entry point. Full setup controls, save browser, welcome-back screen and hard-blocker dialogs remain open.
+**WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed and map type, named saves, a save browser, quicksave/load, empty-state messaging and the persistence warning. Remaining setup controls, loading stages, welcome-back screen and hard-blocker dialogs remain open.
 
 **WP-027 scope adjustment:** [Combat preview](log/WP-027.md) supports currently legal unit attacks with preview, cancellation and confirmation. Full action inventory, blocker explanations, and extended preview UI remain open. Later strike targets depend on their rules packages.
 
-**WP-028 scope adjustment:** [City and research controls](log/WP-028.md) expose legal queue, purchase and Ancient research choices in the HUD. The full city screen, research tree and blocker-jump precedence remain open.
+**WP-028 scope adjustment:** [City and research controls](log/WP-028.md) include a city panel with yield breakdowns, renaming, citizen assignments and buildings, plus Ancient technology prerequisite-path queuing. Citizen and specialist editing, full tab layouts and blocker-jump precedence remain open.
 
 **WP-036 scope adjustment:** [Asset tooling](log/WP-036.md) packs the original map frames deterministically and checks vendor pins and runtime software licences. Terrain remaps, icon rasterization, contact sheet and complete output/credit licence checks remain open. Audio binaries remain deferred-to-WP-164.
 
@@ -68,7 +74,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
 
-**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and capture remain open; the full WP-020 dependency is not closed.
+**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and the combat-side capture trigger and entry remain open. The city transfer transaction, population loss and keep/raze/liberate consequences belong to CITY-810–900 and are deferred-to-WP-100. The full WP-020 dependency is not closed.
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
