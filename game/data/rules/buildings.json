@@ -161,6 +161,36 @@
     "pillageable": false
   },
   {
+    "id": "bld.sewer",
+    "district": "dist.city_center",
+    "tier": 2,
+    "requires": null,
+    "requiresDistrict": "dist.aqueduct",
+    "tech": "tech.industrialization",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 160,
+    "maintenance": 2,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  },
+  {
     "id": "bld.ancient_walls",
     "district": "dist.city_center",
     "tier": 1,
@@ -258,6 +288,72 @@
         "when": []
       }
     ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.zoo",
+    "district": "dist.entertainment_complex",
+    "tier": 2,
+    "requires": "bld.arena",
+    "requiresDistrict": null,
+    "tech": "tech.scientific_theory",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 290,
+    "maintenance": 2,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": {
+      "range": 6,
+      "effects": [
+        {
+          "kind": "amenity.flat",
+          "scope": "citiesInRange",
+          "params": {
+            "amount": 1
+          },
+          "when": []
+        }
+      ]
+    },
+    "effects": [],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.stadium",
+    "district": "dist.entertainment_complex",
+    "tier": 3,
+    "requires": "bld.zoo",
+    "requiresDistrict": null,
+    "tech": "tech.steel",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 385,
+    "maintenance": 3,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": {
+      "range": 6,
+      "effects": [
+        {
+          "kind": "amenity.flat",
+          "scope": "citiesInRange",
+          "params": {
+            "amount": 2
+          },
+          "when": []
+        }
+      ]
+    },
+    "effects": [],
     "buildable": true,
     "goldPurchase": true,
     "pillageable": true

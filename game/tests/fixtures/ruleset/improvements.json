@@ -1,1 +1,310 @@
-[]
+[
+  {
+    "id": "imp.farm",
+    "tech": null,
+    "buildable": true,
+    "domain": "land",
+    "resources": ["res.wheat", "res.rice"],
+    "withoutResource": {
+      "tiles": [
+        {
+          "terrain": "ter.grassland",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.plains",
+          "relief": "flat"
+        }
+      ],
+      "features": ["feat.floodplains"]
+    },
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0.5,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.mine",
+    "tech": "tech.mining",
+    "buildable": true,
+    "domain": "land",
+    "resources": [
+      "res.copper",
+      "res.salt",
+      "res.silver",
+      "res.diamonds",
+      "res.iron",
+      "res.niter",
+      "res.coal"
+    ],
+    "withoutResource": {
+      "tiles": [
+        {
+          "terrain": "ter.grassland",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.plains",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.desert",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.tundra",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.snow",
+          "relief": "hills"
+        }
+      ],
+      "features": []
+    },
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.quarry",
+    "tech": "tech.mining",
+    "buildable": true,
+    "domain": "land",
+    "resources": ["res.stone", "res.marble"],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.pasture",
+    "tech": "tech.animal_husbandry",
+    "buildable": true,
+    "domain": "land",
+    "resources": ["res.cattle", "res.sheep", "res.horses"],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0.5,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.camp",
+    "tech": "tech.animal_husbandry",
+    "buildable": true,
+    "domain": "land",
+    "resources": ["res.deer", "res.furs", "res.ivory"],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0.5,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.plantation",
+    "tech": "tech.pottery",
+    "buildable": true,
+    "domain": "land",
+    "resources": [
+      "res.bananas",
+      "res.wine",
+      "res.silk",
+      "res.spices",
+      "res.incense",
+      "res.cotton",
+      "res.dyes"
+    ],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0.5,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.fishing_boats",
+    "tech": "tech.sailing",
+    "buildable": true,
+    "domain": "water",
+    "resources": ["res.fish", "res.crabs", "res.pearls", "res.whales"],
+    "withoutResource": null,
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0.5,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.lumber_mill",
+    "tech": "tech.iron_working",
+    "buildable": true,
+    "domain": "land",
+    "resources": [],
+    "withoutResource": {
+      "tiles": [],
+      "features": ["feat.woods"]
+    },
+    "yields": {
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.oil_well",
+    "tech": "tech.steel",
+    "buildable": true,
+    "domain": "land",
+    "resources": ["res.oil"],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.offshore_platform",
+    "tech": "tech.combustion",
+    "buildable": true,
+    "domain": "water",
+    "resources": ["res.oil"],
+    "withoutResource": null,
+    "yields": {
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": true,
+    "builtBy": ["unit.builder"]
+  },
+  {
+    "id": "imp.fort",
+    "tech": "tech.machinery",
+    "buildable": true,
+    "domain": "land",
+    "resources": [],
+    "withoutResource": {
+      "tiles": [
+        {
+          "terrain": "ter.grassland",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.grassland",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.plains",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.plains",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.desert",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.desert",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.tundra",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.tundra",
+          "relief": "hills"
+        },
+        {
+          "terrain": "ter.snow",
+          "relief": "flat"
+        },
+        {
+          "terrain": "ter.snow",
+          "relief": "hills"
+        }
+      ],
+      "features": ["feat.woods", "feat.rainforest", "feat.marsh", "feat.floodplains", "feat.oasis"]
+    },
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "housing": 0,
+    "loot": false,
+    "builtBy": ["unit.builder", "unit.legion"]
+  }
+]

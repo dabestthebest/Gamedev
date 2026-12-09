@@ -65,10 +65,26 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'bld.palace',
     'bld.monument',
     'bld.granary',
+    'bld.sewer',
     'bld.ancient_walls',
     'bld.medieval_walls',
     'bld.renaissance_walls',
     'bld.arena',
+    'bld.zoo',
+    'bld.stadium',
+  ]);
+  expect(rules.order.imp).toEqual([
+    'imp.farm',
+    'imp.mine',
+    'imp.quarry',
+    'imp.pasture',
+    'imp.camp',
+    'imp.plantation',
+    'imp.fishing_boats',
+    'imp.lumber_mill',
+    'imp.oil_well',
+    'imp.offshore_platform',
+    'imp.fort',
   ]);
   expect(rules.order.era).toEqual([
     'era.ancient',

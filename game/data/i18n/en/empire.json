@@ -80,5 +80,11 @@
   "DIST_AQUEDUCT_NAME": "Aqueduct",
   "DIST_AQUEDUCT_DESC": "Brings fresh water to the City Center.",
   "BLD_ARENA_NAME": "Arena",
-  "BLD_ARENA_DESC": "Provides 2 amenities and 1 culture."
+  "BLD_ARENA_DESC": "Provides 2 amenities and 1 culture.",
+  "BLD_SEWER_NAME": "Sewer",
+  "BLD_SEWER_DESC": "Adds 2 housing in a city with an Aqueduct.",
+  "BLD_ZOO_NAME": "Zoo",
+  "BLD_ZOO_DESC": "Provides 1 amenity to each of your nearby cities.",
+  "BLD_STADIUM_NAME": "Stadium",
+  "BLD_STADIUM_DESC": "Provides 2 amenities to each of your nearby cities."
 }
