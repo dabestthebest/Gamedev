@@ -559,6 +559,8 @@
         "src/rules/effects/apply.ts",
         "src/rules/effects/kinds/charges.flat.ts",
         "data/schema/effects/charges.flat.schema.json",
+        "src/rules/effects/kinds/resource.copy.ts",
+        "data/schema/effects/resource.copy.schema.json",
         "src/rules/effects/_generated/kinds.ts",
         "src/data/_generated/effect-schema.ts",
         "tools/check-content.ts",

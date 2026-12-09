@@ -143,6 +143,27 @@ test('WP-043-AC3 ARCH-470 TILE-610: Builder charge effects use whole charges and
   ).toBeNull();
 });
 
+test('WP-043-AC3 ARCH-470 TILE-450: resource copies are signed whole counts for a named resource', () => {
+  const effect = {
+    kind: 'resource.copy',
+    scope: 'civ',
+    params: { resource: 'res.silk', count: -1 },
+    when: [],
+  };
+  const load = (count: number) =>
+    withRules(testRuleset(), {
+      'buildings.json': {
+        'bld.palace': { effects: [{ ...effect, params: { resource: 'res.silk', count } }] },
+      },
+    });
+  expect(load(-1).records['bld.palace']?.effects).toEqual([effect]);
+  expect(() => load(0.5)).toThrow('/effects/0/params/count');
+  expect(effectAppliers['resource.copy']({ resource: 'res.silk', count: -1 }, 'res.silk')).toBe(-1);
+  expect(
+    effectAppliers['resource.copy']({ resource: 'res.silk', count: 1 }, 'res.horses'),
+  ).toBeNull();
+});
+
 test('WP-043-AC2 WP-043-AC6 ARCH-465 CITY-670 T19: production honors queue, purchase and completion gates', () => {
   const fixture = makeState(['gAg.g.g.g.'], {
     units: { A: { owner: 0, type: 'unit.settler' } },

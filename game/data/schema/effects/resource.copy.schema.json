@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["resource", "count"],
+  "additionalProperties": false,
+  "properties": {
+    "resource": { "type": "string", "pattern": "^res\\.[a-z0-9_]+$", "idCategory": "res" },
+    "count": { "$ref": "common.schema.json#/$defs/int" }
+  }
+}
