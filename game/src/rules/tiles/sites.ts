@@ -43,3 +43,20 @@ export function clearTileForSite(
   fields.push(...removeImprovement(state, tile));
   return fields;
 }
+
+export function clearRazedSite(state: GameState, tile: TileIndex) {
+  const target = state.map.tiles[tile]!;
+  const fields: ('feature' | 'resource' | 'improvement' | 'pillaged')[] = removeImprovement(
+    state,
+    tile,
+  );
+  if (target.feature !== null) {
+    target.feature = null;
+    fields.push('feature');
+  }
+  if (target.resource !== null) {
+    target.resource = null;
+    fields.push('resource');
+  }
+  return fields;
+}

@@ -19,6 +19,15 @@ export function setSiteProgress(state: GameState, tile: TileIndex, progress: num
   state.districts.byTile[tile]!.progress = progress;
 }
 
+export function completeDistrict(state: GameState, ctx: RulesContext<Ruleset>, tile: TileIndex) {
+  const site = state.districts.byTile[tile]!;
+  site.complete = true;
+  ctx.emit(
+    { type: 'DistrictCompleted', city: site.city, district: site.type, tile },
+    { tiles: [tile], civs: [state.cities[site.city]!.owner], global: false },
+  );
+}
+
 const baseType = (rules: Ruleset, id: DistrictTypeId) => {
   const replaces = rules.records[id]?.replaces;
   return typeof replaces === 'string' ? replaces : id;
@@ -277,6 +286,7 @@ export function placeDistrictSite(
   const scope = { tiles: [tile], civs: [city.owner], global: false };
   addRoad(state, ctx, tile, 'city');
   state.districts.byTile[tile] = district;
+  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
   ctx.emit({ type: 'TileChanged', tile, fields: [...fields, 'district'] }, scope);
   ctx.emit(
     { type: 'DistrictPlaced', city: city.id, district: id, tile, cost: district.cost },

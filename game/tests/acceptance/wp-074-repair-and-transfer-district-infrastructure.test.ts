@@ -1,8 +1,11 @@
 import { expect, test } from 'vitest';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import { produceItems } from '#rules/cities/production.ts';
+import { adjacency, districtActive } from '#rules/districts/selectors.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
 
 test('WP-074-AC2 DIST-660: a captured Encampment and its buildings are pillaged without changing ownership', () => {
   const { state, ctx, units, tiles } = makeState(['gSg.gE'], {
@@ -92,5 +95,208 @@ test('WP-074-AC2 DIST-630 UNIT-970 TILE-900 TILE-920: improvement pillage requir
   expect(applyCommand(state, cmd, ctx)).toMatchObject({
     ok: false,
     reason: 'ERR_DIST_NOTHING_TO_PILLAGE',
+  });
+});
+
+test('WP-074-AC2/AC3 DIST-630 DIST-640 DIST-650 DIST-670 DIST-680: sack a Holy Site from the last building down and repair in order', () => {
+  const { state, ctx, units, tiles } = makeState(['gWgS'], {
+    units: { W: { owner: 0, type: 'unit.warrior' }, S: { owner: 1, type: 'unit.settler' } },
+  });
+  state.meta.activeCiv = 1;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.S! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 0;
+  const city = state.cities[state.civs[1]!.capital!]!;
+  const tile = tiles.W!;
+  const district = (state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.holy_site',
+    builtAs: 'dist.holy_site',
+    complete: true,
+    progress: 750,
+    cost: 750,
+    hp: 0,
+    pillaged: false,
+    strikeTurn: null,
+    buildings: [
+      { id: 'bld.shrine', builtAs: 'bld.shrine', pillaged: false, turn: 1 },
+      { id: 'bld.temple', builtAs: 'bld.temple', pillaged: false, turn: 1 },
+    ],
+  });
+  state.diplomacy.pairs['0:1'] = {
+    met: 1,
+    status: 'war',
+    war: null,
+    peaceTreatyUntil: null,
+    lastPeaceTurn: null,
+    friendship: null,
+    defensivePact: null,
+    alliance: null,
+    treatyEndedTurn: null,
+    treatyEndedBy: null,
+  };
+  const warrior = state.units[units.W!]!;
+  const initialFaith = state.civs[0]!.faith;
+  for (const [target, id, faith] of [
+    ['building', 'bld.temple', 100],
+    ['building', 'bld.shrine', 100],
+    ['district', 'dist.holy_site', 200],
+  ] as const) {
+    warrior.moves = 8;
+    const result = applyCommand(state, { type: 'Pillage', civ: 0, tile, unit: warrior.id }, ctx);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.events.find(({ type }) => type === 'Pillaged')).toMatchObject({
+      target,
+      id,
+      loot: { faith },
+    });
+  }
+  expect(state.civs[0]!.faith - initialFaith).toBe(400);
+  expect(district.pillaged).toBe(true);
+  expect(district.buildings.every(({ pillaged }) => pillaged)).toBe(true);
+  state.meta.activeCiv = 1;
+  const repair = { kind: 'repair', tile, building: null } as const;
+  const shrine = { kind: 'repair', tile, building: 'bld.shrine' } as const;
+  const queue = { type: 'SetQueue', civ: 1, city: city.id, repeat: false } as const;
+  expect(applyCommand(state, { ...queue, items: [repair] }, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_NOT_BUILDABLE',
+  });
+  warrior.tile = city.tile;
+  expect(districtActive(state, ctx.rules, district)).toBe(false);
+  expect(applyCommand(state, { ...queue, items: [shrine] }, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_NOT_BUILDABLE',
+  });
+  expect(applyCommand(state, { ...queue, items: [repair, shrine] }, ctx).ok).toBe(true);
+  const purchase = { type: 'PurchaseItem', civ: 1, city: city.id, item: repair } as const;
+  expect(applyCommand(state, { ...purchase, currency: 'faith' }, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_PURCHASE_CURRENCY',
+  });
+  state.civs[1]!.gold = 1000;
+  const bought = applyCommand(state, { ...purchase, currency: 'gold' }, ctx);
+  if (!bought.ok) throw new Error(bought.reason);
+  expect(bought.events.find(({ type }) => type === 'ItemPurchased')).toMatchObject({ cost: 800 });
+  expect(district.pillaged).toBe(false);
+  expect(districtActive(state, ctx.rules, district)).toBe(true);
+  expect(city.queue).toEqual([shrine]);
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    {
+      production: (game, rules) => produceItems(game, rules, { production: { [city.id]: 250 } }),
+    },
+    {},
+  );
+  expect(district.buildings.map(({ pillaged }) => pillaged)).toEqual([false, true]);
+  expect(city.queue).toEqual([]);
+});
+
+test('WP-074-AC3/AC4 DIST-710 DIST-730: transfer converts a Seowon without changing locked cost, and razing clears the site but keeps its road', () => {
+  const rules = testRuleset();
+  const fixture = makeState(['gSgD'], {
+    units: { S: { owner: 1, type: 'unit.settler' } },
+    activeCiv: 1,
+    rules: {
+      ...rules,
+      records: {
+        ...rules.records,
+        'dist.seowon': {
+          ...rules.records['dist.campus']!,
+          id: 'dist.seowon',
+          replaces: 'dist.campus',
+          civ: 'civ.korea',
+          adjacency: [{ match: 'ownFlat', value: 40, ownTile: true }],
+        },
+      },
+    },
+  });
+  const { state, ctx, units, tiles } = fixture;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[1]!.capital!]!;
+  const tile = tiles.D!;
+  const district = (state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.seowon',
+    builtAs: 'dist.seowon',
+    complete: true,
+    cost: 350,
+    progress: 350,
+    hp: 0,
+    pillaged: true,
+    strikeTurn: null,
+    buildings: [{ id: 'bld.library', builtAs: 'bld.library', pillaged: false, turn: 1 }],
+  });
+  for (const [from, to, type] of [
+    [1, 0, 'dist.campus'],
+    [0, 1, 'dist.seowon'],
+  ] as const) {
+    city.owner = to;
+    for (const owned of state.map.tiles) if (owned.city === city.id) owned.owner = to;
+    processRound(
+      state,
+      ctx,
+      SYSTEMS,
+      {
+        production: (_state, active) =>
+          active.emit(
+            {
+              type: 'CityTransferred',
+              city: city.id,
+              from,
+              to,
+              how: 'captured',
+              originalCapital: true,
+            },
+            { tiles: [city.tile], civs: [from, to], global: false },
+          ),
+      },
+      {},
+    );
+    expect(district).toMatchObject({
+      type,
+      builtAs: 'dist.seowon',
+      cost: 350,
+      progress: 350,
+      pillaged: true,
+      buildings: [{ id: 'bld.library' }],
+    });
+    expect(adjacency(state, ctx, to, type, tile).total).toBe(to === 1 ? 40 : 5);
+  }
+  const ground = state.map.tiles[tile]!;
+  Object.assign(ground, {
+    road: true,
+    feature: 'feat.woods',
+    resource: 'res.iron',
+    improvement: 'imp.mine',
+  });
+  state.civs[1]!.capital = null;
+  delete state.cities[city.id];
+  for (const owned of state.map.tiles)
+    if (owned.city === city.id) Object.assign(owned, { city: null, owner: null });
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    {
+      production: (_state, active) =>
+        active.emit(
+          { type: 'CityRemoved', city: city.id, owner: 1, tile: city.tile },
+          { tiles: [city.tile], civs: [1], global: false },
+        ),
+    },
+    {},
+  );
+  expect(state.districts.byTile[tile]).toBeUndefined();
+  expect(state.districts.byTile[city.tile]).toBeUndefined();
+  expect(ground).toMatchObject({
+    terrain: 'ter.grassland',
+    road: true,
+    feature: null,
+    resource: null,
+    improvement: null,
   });
 });

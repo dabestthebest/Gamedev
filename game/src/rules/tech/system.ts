@@ -107,7 +107,17 @@ const system = {
     },
   },
   reactions: {
-    EffectGranted(state, { target, effect }, ctx) {
+    EffectGranted(state, { target, effect, source }, ctx) {
+      if (
+        target.kind === 'civ' &&
+        effect.kind === 'science' &&
+        source.kind === 'system' &&
+        source.id === 'pillage'
+      ) {
+        const research = state.tech.civs[target.civ];
+        const amount = effect.params.amount;
+        if (research && typeof amount === 'number') research.overflow += amount;
+      }
       const count = effect.params.freeTech;
       if (
         target.kind === 'civ' &&

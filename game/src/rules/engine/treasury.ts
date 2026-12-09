@@ -15,3 +15,16 @@ export function addGold(
   if (gold < 0) throw new RangeError(`Negative treasury for civ ${civ}: ${cause}`);
   seat.gold = gold;
 }
+
+export function addFaith(
+  state: GameState,
+  _ctx: RulesContext,
+  civ: CivId,
+  delta: T10,
+  cause: string,
+) {
+  const seat = state.civs[civ]!;
+  const faith = seat.faith + delta;
+  if (faith < 0) throw new RangeError(`Negative faith for civ ${civ}: ${cause}`);
+  seat.faith = faith;
+}

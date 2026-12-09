@@ -4,11 +4,10 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { grantPopulation } from '#rules/cities/economy.ts';
-import { addGold } from '#rules/engine/treasury.ts';
+import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
 import { canEnterTerritory } from '#rules/movement/move.ts';
-import { grantFaith } from '#rules/religion/grants.ts';
 import type { CivId, TechId, UnitTypeId, VillageRewardId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { grantVillageEureka, randomEurekaFallback, randomEurekaPool } from '#rules/tech/eurekas.ts';
@@ -279,7 +278,7 @@ function grant(
       addGold(state, ctx, civ, preview.amount, 'village');
       break;
     case 'faith':
-      grantFaith(state, civ, preview.amount);
+      addFaith(state, ctx, civ, preview.amount, 'village');
       break;
     case 'culture':
       ctx.emit(

@@ -17,12 +17,12 @@ export function contentLabel(id: string) {
     .join(' ');
 }
 
-export const queueLabel = (item: GameState['cities'][number]['queue'][number]) =>
-  item.kind === 'district'
-    ? `${contentLabel(item.id)} (tile ${item.tile})`
-    : 'id' in item
-      ? contentLabel(item.id)
-      : contentLabel(item.kind);
+export function queueLabel(item: GameState['cities'][number]['queue'][number]) {
+  if (item.kind === 'repair')
+    return `Repair ${item.building === null ? 'district' : contentLabel(item.building)} (tile ${item.tile})`;
+  if (item.kind === 'district') return `${contentLabel(item.id)} (tile ${item.tile})`;
+  return contentLabel(item.id);
+}
 
 export const researchChoices = (legal: readonly Command[]) =>
   legal.filter(
