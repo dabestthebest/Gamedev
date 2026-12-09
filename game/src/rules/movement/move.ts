@@ -249,6 +249,7 @@ export function moveUnitTo(
       Number(ctx.rules.records[unit.type]?.moves ?? unit.maxMoves) + unit.movesBonus * 4;
   }
   enter(state, ctx, unit, tile, Math.min(unit.maxMoves, Math.max(0, unit.moves - cost)));
+  refreshCiv(state, ctx, unit.owner, unit.id);
   ctx.emit(
     {
       type: 'UnitMoved',

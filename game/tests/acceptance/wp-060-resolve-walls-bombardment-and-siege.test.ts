@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { applyCommand, hashState, legalCommands, predict } from '#rules/api.ts';
+import { applyCommand, fogState, hashState, legalCommands, predict } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -423,7 +423,7 @@ test.each([false, true])(
 );
 
 test.each(['MoveUnit', 'MeleeAttack'] as const)(
-  'WP-060-AC2 UNIT-690 UNIT-760: %s entry into a defeated Encampment captures its Builder',
+  'WP-060-AC2 UNIT-690 UNIT-760 MAP-970: %s entry into a defeated Encampment captures its Builder',
   (command) => {
     const { state, ctx, tiles, units } = makeState(['gSg.gBgW'], {
       activeCiv: 1,
@@ -467,6 +467,7 @@ test.each(['MoveUnit', 'MeleeAttack'] as const)(
     });
     state.meta.activeCiv = 0;
     const unit = units.W!;
+    expect(fogState(state, ctx, 0, tiles.S!)).toBe('unexplored');
     const result = applyCommand(
       state,
       command === 'MoveUnit'
@@ -480,6 +481,9 @@ test.each(['MoveUnit', 'MeleeAttack'] as const)(
         expect.objectContaining({ type: 'DistrictCaptured', tile, by: 0 }),
       ]),
     );
+    expect(result.ok && result.events.filter(({ type }) => type === 'TilesRevealed')).toEqual([
+      expect.objectContaining({ type: 'TilesRevealed', civ: 0, tiles: [tiles.S], unit }),
+    ]);
     expect(builder).toMatchObject({ owner: 0, moves: 0, order: null, charges: 2, tile });
     expect(state.units[unit]!.tile).toBe(tile);
     expect(district).toMatchObject({ hp: 0, pillaged: true, buildings: [{ pillaged: true }] });
