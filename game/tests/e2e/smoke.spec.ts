@@ -102,3 +102,31 @@ test('WP-029-AC4 VIC-920 VIC-940: quicksave survives a wall-clock rollback', asy
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 2.');
 });
+
+test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const board = page.locator('svg[aria-label^="Hex map"]');
+  const original = await board.getAttribute('viewBox');
+  const box = (await board.boundingBox())!;
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.wheel(0, -200);
+  await expect(board).not.toHaveAttribute('viewBox', original!);
+  const zoomed = await board.getAttribute('viewBox');
+  expect(Number(zoomed!.split(' ')[2])).toBeLessThan(Number(original!.split(' ')[2]));
+  await board.press('ArrowRight');
+  await expect(board).not.toHaveAttribute('viewBox', zoomed!);
+  const panned = await board.getAttribute('viewBox');
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + 60, y + 30, { steps: 5 });
+  await page.mouse.up();
+  await expect(board).not.toHaveAttribute('viewBox', panned!);
+  await expect(page.getByRole('status')).toHaveText('Select a unit to start exploring.');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await expect(board.locator('[data-tile][aria-label^="Select units"]').first()).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('camera.png'), fullPage: true });
+});

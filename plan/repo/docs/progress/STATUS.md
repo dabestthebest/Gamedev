@@ -1,6 +1,6 @@
 # Implementation status
 
-**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796777270-m1-complete`.
+**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796779147-m1-acceptance`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
@@ -41,6 +41,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 **M1 dependency adjustment:** [WP-034](log/WP-034.md) integrates citizen assignment and growth. The tested setup/forced-turn subset of [WP-020](log/WP-020.md) can run without WP-017, WP-019 or WP-035; only that subset was pulled forward for the browser loop. The full WP-020 brief still depends on all three. No human gates are signed off.
 
 **M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
+
+**WP-025 camera follow-up:** The SVG board supports cursor-anchored wheel zoom, drag and keyboard pan, map-bound clamping, and visibility on unit selection. Zoom is relative to the fitted SVG view, not native Pixi world pixels. The Pixi layers, chunk attachment, sprite anchors and full ART-700 calibration remain open in WP-025/WP-038.
 
 [WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. Screenshot: `/home/ubuntu/gamedev-m1-five-turn-save-load.png`. PT-1 remains pending.
 

@@ -1,6 +1,7 @@
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
 import { hexagon, rowPitch, textureBounds, tileCenter } from './geometry.ts';
+import { useCamera } from './useCamera.ts';
 
 const terrain: Record<string, string> = {
   'ter.grassland': '#579863',
@@ -41,6 +42,11 @@ export function Board({
   choose(tile: number): void;
 }) {
   const { map } = state;
+  const camera = useCamera(
+    map.width * 40 + 24,
+    map.height * rowPitch + 18,
+    selected === null ? null : tileCenter(selected, map.width),
+  );
   const unitTiles = new Map<number, GameState['units'][number][]>();
   for (const unit of Object.values(state.units)) {
     if (fog(unit.tile) !== 'visible') continue;
@@ -52,7 +58,9 @@ export function Board({
   return (
     <svg
       aria-label={`Hex map, ${shown} explored tiles`}
-      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * rowPitch + 18}`}
+      tabindex={0}
+      style={{ touchAction: 'none' }}
+      {...camera}
     >
       {map.tiles.map((entry, tile) => {
         const visible = fog(tile);
@@ -88,7 +96,7 @@ export function Board({
             transform={`translate(${x} ${y})`}
             role={actionable ? 'button' : undefined}
             aria-label={actionable ? label : undefined}
-            tabIndex={actionable ? 0 : undefined}
+            tabindex={actionable ? 0 : undefined}
             onClick={() => choose(tile)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
