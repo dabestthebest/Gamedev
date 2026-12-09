@@ -62,6 +62,7 @@ function buildable(
   city: City,
   item: QueueItem,
   earlier: readonly QueueItem[] = [],
+  allowBlocked = false,
 ): item is SliceItem {
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
   if (obsoleteWall(state, city, item)) return false;
@@ -77,7 +78,7 @@ function buildable(
         city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
     );
   }
-  return canQueueBuilding(state, rules, city, item.id, earlier);
+  return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
 }
 
 function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
@@ -189,7 +190,13 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
         item.kind === 'unit' &&
         item.id === 'unit.settler' &&
         city.queue.some((old) => old.kind === 'unit' && old.id === item.id);
-      if (!buildable(state, ctx.rules, city, item, items.slice(0, index)) && !retainedSettler)
+      const retainedBuilding =
+        item.kind === 'building' &&
+        city.queue.some((old) => old.kind === 'building' && old.id === item.id);
+      if (
+        !buildable(state, ctx.rules, city, item, items.slice(0, index), retainedBuilding) &&
+        !retainedSettler
+      )
         return refuse('ERR_CITY_NOT_BUILDABLE');
       if (item.kind === 'building') {
         if (buildings.has(item.id)) return refuse('ERR_CITY_QUEUE_DUPLICATE');

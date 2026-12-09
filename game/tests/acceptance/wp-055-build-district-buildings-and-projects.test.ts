@@ -8,7 +8,7 @@ import { transact } from '#rules/engine/transaction.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
-test('WP-055-AC1 WP-055-AC2 DIST-480 DIST-490: queue an Arena after its district and complete in order', () => {
+test('WP-055-AC1 WP-055-AC2 CITY-580 CITY-670 DIST-310 DIST-480 DIST-490: queue an Arena after its district, pause the district, and complete in order', () => {
   const { state, ctx, units, tiles } = makeState(['gSgDg.'], {
     units: { S: { owner: 0, type: 'unit.settler' } },
   });
@@ -36,6 +36,16 @@ test('WP-055-AC1 WP-055-AC2 DIST-480 DIST-490: queue an Arena after its district
     for (const civ of [0, 1])
       expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx).ok).toBe(true);
   };
+  expect(queue([arena]).ok).toBe(true);
+  city.overflow = 2000;
+  round();
+  expect(city.progress['building:bld.arena']).toBe(ctx.rules.records[arena.id]!.cost);
+  expect(city.queue).toEqual([arena]);
+  expect(state.districts.byTile[district.tile]).toMatchObject({
+    complete: false,
+    buildings: [],
+  });
+  expect(queue([district, arena]).ok).toBe(true);
   city.overflow = 2000;
   round();
   expect(city.queue).toEqual([arena]);

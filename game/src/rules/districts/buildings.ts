@@ -70,6 +70,7 @@ export function canQueueBuilding(
   city: City,
   id: BuildingId,
   earlier: readonly QueueItem[],
+  allowBlocked = false,
 ) {
   const row = rules.records[id]!;
   const civ = state.civs[city.owner]?.civType;
@@ -86,13 +87,16 @@ export function canQueueBuilding(
     earlier.some((item) => item.kind === 'district' && baseDistrictType(rules, item.id) === type);
   return (
     !hasBuilding(state, rules, city, id) &&
-    foundedOrQueued(row.district) &&
-    (!row.requiresDistrict || foundedOrQueued(row.requiresDistrict)) &&
-    (!row.requires ||
-      buildingDistrict(state, rules, city, row.district)?.buildings.some(
-        (building) => family(rules, building.id) === row.requires,
-      ) ||
-      earlier.some((item) => item.kind === 'building' && family(rules, item.id) === row.requires))
+    (allowBlocked ||
+      (foundedOrQueued(row.district) &&
+        (!row.requiresDistrict || foundedOrQueued(row.requiresDistrict)) &&
+        (!row.requires ||
+          buildingDistrict(state, rules, city, row.district)?.buildings.some(
+            (building) => family(rules, building.id) === row.requires,
+          ) ||
+          earlier.some(
+            (item) => item.kind === 'building' && family(rules, item.id) === row.requires,
+          ))))
   );
 }
 
