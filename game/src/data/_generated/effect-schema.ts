@@ -99,6 +99,32 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.opponentOwner"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-018",
+              "type": "object",
+              "required": [
+                "is"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "is": {
+                  "const": "barbarian"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "hasDistrict"
             },
             "params": {
@@ -111,6 +137,33 @@ export default {
                 "district": {
                   "type": "string",
                   "idCategory": "dist"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "self.adjacentMilitary"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-018",
+              "type": "object",
+              "required": [
+                "min"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "min": {
+                  "type": "integer",
+                  "minimum": 1
                 }
               }
             }
@@ -243,6 +296,53 @@ export default {
               "pattern": "^unit\\.[a-z0-9_]+$",
               "idCategory": "unit"
             },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "combat.strength"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-018",
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
             "amount": {
               "$ref": "common.schema.json#/$defs/int"
             }

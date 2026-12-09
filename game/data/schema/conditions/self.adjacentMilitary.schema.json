@@ -1,0 +1,12 @@
+{
+  "$comment": "deferred-to-WP-018",
+  "type": "object",
+  "required": ["min"],
+  "additionalProperties": false,
+  "properties": {
+    "min": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

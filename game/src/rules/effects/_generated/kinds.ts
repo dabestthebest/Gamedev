@@ -30,6 +30,7 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "combat.strength": "deferred-to-WP-018",
   "cost.pct": "deferred-to-WP-017",
   "gpp.pct": "deferred-to-WP-116",
   "influence.pct": "deferred-to-WP-128",
@@ -45,7 +46,9 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
   "city.garrisoned": "deferred-to-WP-112",
-  "cityHasBuilding": "deferred-to-WP-117"
+  "cityHasBuilding": "deferred-to-WP-117",
+  "combat.opponentOwner": "deferred-to-WP-018",
+  "self.adjacentMilitary": "deferred-to-WP-018"
 };
 
 export type EffectKindId = keyof typeof effectAppliers;

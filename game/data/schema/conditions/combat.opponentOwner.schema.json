@@ -1,0 +1,11 @@
+{
+  "$comment": "deferred-to-WP-018",
+  "type": "object",
+  "required": ["is"],
+  "additionalProperties": false,
+  "properties": {
+    "is": {
+      "const": "barbarian"
+    }
+  }
+}
