@@ -401,12 +401,10 @@ test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the
   });
   const tooltip = page.locator('.number-tooltip');
   await expect(tooltip).toBeVisible();
-  await page.getByRole('button', { name: 'Social policies' }).evaluate((button) => button.click());
+  await page.getByRole('button', { name: 'Social policies' }).dispatchEvent('click');
   const policies = page.getByRole('dialog', { name: 'Policy trees' });
   await expect(policies).toBeVisible();
-  await policies
-    .getByRole('button', { name: 'Tradition', exact: true })
-    .evaluate((button) => button.click());
+  await policies.getByRole('button', { name: 'Tradition', exact: true }).dispatchEvent('click');
   const confirmation = page.getByRole('dialog', { name: 'Adopt Tradition?' });
   await expect(confirmation).toBeVisible();
   await expect(tooltip).toBeAttached();
