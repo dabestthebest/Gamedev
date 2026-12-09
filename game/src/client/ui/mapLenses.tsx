@@ -157,11 +157,12 @@ export function lensMarks(
     for (const route of Object.values(state.trade.routes))
       for (const tile of route.path)
         if (route.owner === civ || fog(tile) === 'visible') routeTiles.set(tile, route.owner);
-  const builder =
+  const builders =
     unit?.type === 'unit.builder'
-      ? unit
-      : Object.values(state.units).find(
-          ({ type, owner }) => type === 'unit.builder' && owner === civ,
+      ? [unit]
+      : Object.values(state.units).filter(
+          ({ type, owner, moves, charges }) =>
+            type === 'unit.builder' && owner === civ && moves > 0 && charges > 0,
         );
   for (const [tile, terrain] of state.map.tiles.entries()) {
     const visibility = fog(tile);
@@ -218,17 +219,13 @@ export function lensMarks(
           title: empireName(best.id),
         });
     } else if (active === 4 && visible && owner === civ) {
-      const available =
-        builder &&
-        (rules.order.imp ?? []).find(
-          (id) =>
-            canBuildImprovement(
-              state,
-              ctx,
-              { ...builder, tile, embarked: isWater(state, tile) },
-              id as Improvement,
-            ).ok,
-        );
+      const embarked = isWater(state, tile);
+      const available = (rules.order.imp ?? []).find((id) =>
+        builders.some(
+          (builder) =>
+            canBuildImprovement(state, ctx, { ...builder, tile, embarked }, id as Improvement).ok,
+        ),
+      );
       if (view?.pillaged) mark.label = '×';
       else if (available)
         Object.assign(mark, {
