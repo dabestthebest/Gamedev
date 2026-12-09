@@ -33,3 +33,27 @@ test('WP-068-AC1 WP-068-AC2 UI-800 MAP-540: explored previews use remembered til
   state.map.tiles[tiles.C!]!.feature = 'feat.woods';
   expect(marks()).toEqual(before);
 });
+
+test.each([
+  ['l', 'Fresh water', 30, 5],
+  ['~', 'Coastal', 15, 3],
+])(
+  'WP-068-AC2 UI-800: %s only contributes to site value after exploration',
+  (terrain, bonus, value, housing) => {
+    const { state, ctx, tiles } = makeState([`gA${terrain}W`]);
+    const mark = (explored: boolean) =>
+      lensMarks(
+        state,
+        ctx,
+        0,
+        (tile) => (tile === tiles.A || explored ? 'visible' : 'unexplored'),
+        1,
+        { yields: false, resources: false, grid: true, strategic: false },
+        '',
+      ).get(tiles.A!);
+    expect(mark(false)?.title).toContain('Water housing: 2');
+    expect(mark(false)?.title).not.toContain(`${bonus}: ${value}`);
+    expect(mark(true)?.title).toContain(`Water housing: ${housing}`);
+    expect(mark(true)?.title).toContain(`${bonus}: ${value}`);
+  },
+);

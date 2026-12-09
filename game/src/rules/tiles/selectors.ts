@@ -151,8 +151,8 @@ export function siteValue(
       score * weight,
     );
   });
-  if (hasFreshWater(state, tile)) parts.push(breakdownPart('Fresh water', 30));
-  if (isCoastal(state, tile)) parts.push(breakdownPart('Coastal', 15));
+  if (hasFreshWater(state, tile, view)) parts.push(breakdownPart('Fresh water', 30));
+  if (isCoastal(state, tile, view)) parts.push(breakdownPart('Coastal', 15));
   if (land.relief === 'hills') parts.push(breakdownPart('Hills', 10));
   return {
     unit: 'integer' as const,
