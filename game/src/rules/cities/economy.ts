@@ -52,9 +52,7 @@ export function centerYields(state: Readonly<GameState>, ctx: RulesContext<Rules
   };
 }
 
-export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  const center = centerYields(state, ctx, city);
-  const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
+function flatCityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const effects = collectEffects(
     state,
     ctx,
@@ -69,6 +67,20 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       testCondition: () => false,
     },
   );
+  const parts: Partial<Record<(typeof kinds)[number], ReturnType<typeof breakdownPart>[]>> = {};
+  for (const { effect, source } of effects) {
+    const { yield: kind, amount } = effect.params;
+    if (effect.kind !== 'yield.flat' || typeof amount !== 'number') continue;
+    const match = kinds.find((yieldKind) => yieldKind === kind);
+    if (match) (parts[match] ??= []).push(breakdownPart(source.id, amount, 'add', source));
+  }
+  return parts;
+}
+
+export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const center = centerYields(state, ctx, city);
+  const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
+  const flat = flatCityYields(state, ctx, city);
   const adjacency = cityAdjacency(state, ctx, city.id);
   const item = city.queue[0];
   const project =
@@ -105,13 +117,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       parts.push(
         breakdownPart('BD_CITY_POPULATION', city.population * count(ctx, 'SCIENCE_PER_CITIZEN', 5)),
       );
-    for (const { effect, source } of effects)
-      if (
-        effect.kind === 'yield.flat' &&
-        effect.params.yield === kind &&
-        typeof effect.params.amount === 'number'
-      )
-        parts.push(breakdownPart(source.id, effect.params.amount, 'add', source));
+    parts.push(...(flat[kind] ?? []));
     for (const { yieldKind, part } of adjacency) if (yieldKind === kind) parts.push(part);
     if (project?.yieldKind === kind)
       parts.push(breakdownPart(project.id, Math.floor((labor * project.yieldPct) / 100), 'add'));
@@ -286,6 +292,7 @@ export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, cit
   let food =
     centerYields(state, ctx, city).food -
     citizensEat(ctx, city) +
+    (flatCityYields(state, ctx, city).food ?? []).reduce((sum, part) => sum + part.value, 0) +
     [...locked, ...assigned].reduce((sum, entry) => sum + entry.food, 0);
   while (food < 0) {
     const swap = assigned

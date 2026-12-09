@@ -2,11 +2,35 @@ import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { borderCulture } from '#rules/cities/borders.ts';
-import { cityYields, foodToGrow } from '#rules/cities/economy.ts';
+import { assignCitizens, cityYields, foodToGrow } from '#rules/cities/economy.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-034 CITY-250: Landed Elite food keeps higher-scoring capital assignments', () => {
+  const { state, ctx, tiles, units } = makeState(['PFgBDH', ' gGg.g.'], {
+    units: { B: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.B! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.population = 2;
+  city.focus = 'production';
+  assignCitizens(state, ctx, city);
+  expect(city.worked).toContain(tiles.G);
+  state.culture.civs[0] = {
+    culture: 0,
+    lifetime: 0,
+    freePolicies: 2,
+    policies: [],
+    treesCompleted: [],
+  };
+  for (const policy of ['pol.tradition_opener', 'pol.tradition_landed_elite'] as const)
+    expect(applyCommand(state, { type: 'AdoptPolicy', civ: 0, policy }, ctx).ok).toBe(true);
+  expect(city.worked).toEqual([tiles.F, tiles.H]);
+  expect(cityYields(state, ctx, city).food.total).toBe(10);
+  expectInvariants(state, ctx);
+});
 
 test('WP-034-AC6 CITY-350 CITY-540 CITY-560: city providers affect yields, growth and border culture', () => {
   const { state, ctx, units } = makeState(['gAgBgC'], {
