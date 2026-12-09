@@ -20,6 +20,23 @@ export const policyRow = (rules: Ruleset, id: PolicyId) =>
 export const treeRow = (rules: Ruleset, id: PolicyTreeId) => rules.records[id] as Tree | undefined;
 const scope = (civ: CivId) => ({ civs: [civ], tiles: [], global: false });
 
+export function cultureAudience(state: Readonly<GameState>, civ: CivId) {
+  return {
+    ...scope(civ),
+    civs: [
+      civ,
+      ...state.civs
+        .filter(
+          ({ id, kind }) =>
+            kind === 'major' &&
+            id !== civ &&
+            state.diplomacy.pairs[`${Math.min(civ, id)}:${Math.max(civ, id)}`]?.met != null,
+        )
+        .map(({ id }) => id),
+    ],
+  };
+}
+
 function empireSize(state: Readonly<GameState>, civ: CivId) {
   return Object.values(state.cities).filter(({ owner }) => owner === civ).length;
 }
@@ -202,16 +219,7 @@ export const adoptPolicy: CommandHandler<
       tree.policies.every((entry) => pool.policies.includes(entry))
     ) {
       pool.treesCompleted.push(tree.id);
-      const met = state.civs.filter(
-        ({ id, kind }) =>
-          kind === 'major' &&
-          id !== civ &&
-          state.diplomacy.pairs[`${Math.min(civ, id)}:${Math.max(civ, id)}`]?.met != null,
-      );
-      ctx.emit(
-        { type: 'PolicyTreeCompleted', civ, tree: tree.id },
-        { ...scope(civ), civs: [civ, ...met.map(({ id }) => id)] },
-      );
+      ctx.emit({ type: 'PolicyTreeCompleted', civ, tree: tree.id }, cultureAudience(state, civ));
       grant('policyTree', tree.id, tree.finisher.grants);
     }
   },
@@ -237,19 +245,47 @@ export function policyCityLost(state: GameState, ctx: RulesContext<Ruleset>, civ
   announcePolicy(state, ctx, civ, canAdopt(state, ctx, civ, undefined, empireSize(state, civ) + 1));
 }
 
-export function civCultureEffects(
+export function empireCulture(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   civ: CivId,
+  cityCulture: number,
+  cityFaith: number,
 ) {
-  return civEffects(state, ctx, civ).reduce(
-    (sum, { effect }) =>
-      sum +
-      (effect.kind === 'yield.flat' &&
-      effect.params.yield === 'culture' &&
-      typeof effect.params.amount === 'number'
-        ? effect.params.amount
-        : 0),
+  const effects = civEffects(state, ctx, civ);
+  const faith = Math.max(
     0,
+    effects.reduce(
+      (total, { effect: { kind, params } }) =>
+        kind === 'yield.flat' && params.yield === 'faith' && typeof params.amount === 'number'
+          ? total + params.amount
+          : total,
+      cityFaith,
+    ),
   );
+  const parts = [breakdownPart('BD_CITY_CULTURE', cityCulture, 'base')];
+  for (const {
+    effect: { kind, params },
+    source,
+  } of effects) {
+    if (kind === 'yield.flat' && params.yield === 'culture' && typeof params.amount === 'number')
+      parts.push(breakdownPart(source.id, params.amount, 'add', source));
+    else if (
+      kind === 'yield.fromYield' &&
+      params.from === 'faith' &&
+      params.to === 'culture' &&
+      typeof params.pct === 'number'
+    )
+      parts.push(
+        breakdownPart(
+          source.id,
+          effectAppliers['yield.fromYield']({ pct: params.pct }, faith),
+          'add',
+          source,
+        ),
+      );
+  }
+  const total = breakdown('T10', parts).total;
+  if (total < 0) parts.push(breakdownPart('BD_CLAMP', -total, 'clamp'));
+  return breakdown('T10', parts);
 }

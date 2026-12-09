@@ -1282,7 +1282,6 @@ export default {
           "const": "special"
         },
         "params": {
-          "$comment": "deferred-to-WP-063",
           "oneOf": [
             {
               "type": "object",
@@ -1714,7 +1713,6 @@ export default {
           "const": "yield.fromYield"
         },
         "params": {
-          "$comment": "deferred-to-WP-063",
           "type": "object",
           "required": [
             "from",

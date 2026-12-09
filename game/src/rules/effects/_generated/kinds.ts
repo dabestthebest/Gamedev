@@ -10,10 +10,12 @@ import { apply as effectAppliers6 } from '../kinds/housing.flat.ts';
 import { apply as effectAppliers7 } from '../kinds/moves.flat.ts';
 import { apply as effectAppliers8 } from '../kinds/policy.cityPermille.ts';
 import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers10 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers11 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers12 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers13 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers10 } from '../kinds/special.ts';
+import { apply as effectAppliers11 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers12 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers13 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers14 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers15 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -26,10 +28,12 @@ export const effectAppliers = {
   'moves.flat': effectAppliers7,
   'policy.cityPermille': effectAppliers8,
   'resource.copy': effectAppliers9,
-  'specialist.yield': effectAppliers10,
-  'yield.flat': effectAppliers11,
-  'yield.perPopulation': effectAppliers12,
-  'yield.perWonder': effectAppliers13,
+  'special': effectAppliers10,
+  'specialist.yield': effectAppliers11,
+  'yield.flat': effectAppliers12,
+  'yield.fromYield': effectAppliers13,
+  'yield.perPopulation': effectAppliers14,
+  'yield.perWonder': effectAppliers15,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -47,12 +51,10 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "production.pct": "deferred-to-WP-017",
   "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
-  "special": "deferred-to-WP-063",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066",
   "xp.pct": "deferred-to-WP-059",
-  "yield.fromYield": "deferred-to-WP-063",
   "yield.perCityState": "deferred-to-WP-128"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {

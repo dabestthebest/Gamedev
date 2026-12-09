@@ -5,20 +5,21 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { policyEffects } from './effects.ts';
 import { cultureOf, grantCulture } from './grants.ts';
+import { createGreatWork, greatWorkEffects, greatWorksIn } from './greatWorks.ts';
 import { cultureInvariants } from './invariants.ts';
 import {
   adoptPolicy,
   announcePolicy,
   canAdopt,
-  civCultureEffects,
   civEraIndex,
+  empireCulture,
   policyCityLost,
 } from './policies.ts';
 
 function stepCulture(
   state: GameState,
   ctx: RulesContext<Ruleset>,
-  scratch: { culture?: Partial<Record<CivId, number>> },
+  scratch: { culture?: Partial<Record<CivId, number>>; faith?: Partial<Record<CivId, number>> },
 ) {
   for (const { id: civ, alive, kind } of state.civs) {
     if (!alive || kind !== 'major') continue;
@@ -26,7 +27,7 @@ function stepCulture(
     grantCulture(
       state,
       civ,
-      Math.max(0, (scratch.culture?.[civ] ?? 0) + civCultureEffects(state, ctx, civ)),
+      empireCulture(state, ctx, civ, scratch.culture?.[civ] ?? 0, scratch.faith?.[civ] ?? 0).total,
     );
     announcePolicy(state, ctx, civ, before);
   }
@@ -37,7 +38,11 @@ const system = {
   order: 130,
   commands: { AdoptPolicy: adoptPolicy },
   reactions: {
-    EffectGranted(state, { target, effect }, ctx) {
+    EffectGranted(state, { target, effect, source }, ctx) {
+      if (target.kind === 'city' && effect.kind === 'greatWork') {
+        createGreatWork(state, ctx, target.city, source);
+        return;
+      }
       if (target.kind !== 'civ') return;
       const { civ } = target;
       const amount =
@@ -69,17 +74,19 @@ const system = {
       )
         announcePolicy(state, ctx, civ, canAdopt(state, ctx, civ, index - 1));
     },
-    CityTransferred(state, { from }, ctx) {
+    CityTransferred(state, { city, from, to }, ctx) {
+      for (const work of greatWorksIn(state, city)) work.owner = to;
       policyCityLost(state, ctx, from);
     },
-    CityRemoved(state, { owner }, ctx) {
+    CityRemoved(state, { city, owner }, ctx) {
+      for (const work of greatWorksIn(state, city)) delete state.culture.greatWorks[work.id];
       policyCityLost(state, ctx, owner);
     },
   },
   settle: null,
   invariants: [cultureInvariants],
   roundSteps: { culture: stepCulture },
-  effectProviders: [policyEffects],
+  effectProviders: [policyEffects, greatWorkEffects],
   itemGates: [],
   blockers: null,
   init(state: GameState) {

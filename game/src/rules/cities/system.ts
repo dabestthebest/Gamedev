@@ -17,6 +17,7 @@ import type { TreasuryScratch } from './treasury.ts';
 interface BorderScratch {
   borderCulture?: Partial<Record<CityId, number>>;
   culture?: Partial<Record<CivId, number>>;
+  faith?: Partial<Record<CivId, number>>;
 }
 
 function applyTileGrant(
@@ -105,6 +106,7 @@ const system = {
     ) {
       const science: Partial<Record<CivId, number>> = {};
       const culture: Partial<Record<CivId, number>> = {};
+      const faith: Partial<Record<CivId, number>> = {};
       const goldIncome: Partial<Record<CivId, number>> = {};
       const production: NonNullable<ProductionScratch['production']> = {};
       const cultureByCity: NonNullable<BorderScratch['borderCulture']> = {};
@@ -112,6 +114,7 @@ const system = {
         const yields = cityYields(state, ctx, city);
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
         culture[city.owner] = (culture[city.owner] ?? 0) + yields.culture.total;
+        faith[city.owner] = (faith[city.owner] ?? 0) + yields.faith.total;
         goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
         const item = city.queue[0];
         production[city.id] =
@@ -122,6 +125,7 @@ const system = {
       }
       scratch.science = science;
       scratch.culture = culture;
+      scratch.faith = faith;
       scratch.goldIncome = goldIncome;
       scratch.production = production;
       scratch.borderCulture = cultureByCity;

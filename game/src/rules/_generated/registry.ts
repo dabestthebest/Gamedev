@@ -11,8 +11,9 @@ import system6 from '#rules/districts/system.ts';
 import system7 from '#rules/cities/system.ts';
 import system8 from '#rules/culture/system.ts';
 import system9 from '#rules/world/system.ts';
-import system10 from '#rules/turn/system.ts';
-import system11 from '#rules/memory/system.ts';
+import system10 from '#rules/abilities/system.ts';
+import system11 from '#rules/turn/system.ts';
+import system12 from '#rules/memory/system.ts';
 export const SYSTEM_IDS = [
   "map",
   "mapgen",
@@ -277,7 +278,7 @@ export interface GameState extends CoreState<GameEvent> {
   wonders: import('#rules/wonders/slice.ts').WondersSlice;
   world: import('#rules/world/slice.ts').WorldSlice;
 }
-export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6, system7, system8, system9, system10, system11] as const;
+export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6, system7, system8, system9, system10, system11, system12] as const;
 export const HANDLERS = {
   FoundCity: system7.commands.FoundCity,
   SetQueue: system7.commands.SetQueue,
@@ -292,7 +293,7 @@ export const HANDLERS = {
   EncampmentStrike: system5.commands.EncampmentStrike,
   AdoptPolicy: system8.commands.AdoptPolicy,
   Pillage: system6.commands.Pillage,
-  SetAIMemory: system11.commands.SetAIMemory,
+  SetAIMemory: system12.commands.SetAIMemory,
   MoveUnit: system3.commands.MoveUnit,
   SwapUnits: system3.commands.SwapUnits,
   SetResearch: system1.commands.SetResearch,
@@ -301,19 +302,19 @@ export const HANDLERS = {
   RemoveFeature: system2.commands.RemoveFeature,
   HarvestResource: system2.commands.HarvestResource,
   RepairImprovement: system2.commands.RepairImprovement,
-  EndTurn: system10.commands.EndTurn,
+  EndTurn: system11.commands.EndTurn,
   Promote: system4.commands.Promote,
   UpgradeUnit: system4.commands.UpgradeUnit,
   ChooseVillageReward: system9.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {
-  CityFounded: [system1.reactions.CityFounded],
+  CityFounded: [system1.reactions.CityFounded, system10.reactions.CityFounded],
   ProjectCompleted: [system6.reactions.ProjectCompleted],
   CityStateMet: [system1.reactions.CityStateMet],
-  CombatResolved: [system1.reactions.CombatResolved, system7.reactions.CombatResolved],
+  CombatResolved: [system1.reactions.CombatResolved, system7.reactions.CombatResolved, system10.reactions.CombatResolved],
   SackTriggered: [system9.reactions.SackTriggered],
   DistrictCaptured: [system6.reactions.DistrictCaptured],
-  PolicyAdopted: [system1.reactions.PolicyAdopted],
+  PolicyAdopted: [system1.reactions.PolicyAdopted, system10.reactions.PolicyAdopted],
   CivsMet: [system1.reactions.CivsMet],
   PeaceMade: [system7.reactions.PeaceMade],
   TreatySigned: [system1.reactions.TreatySigned],
@@ -338,11 +339,12 @@ export const REACTIONS = {
   CivEliminated: [system5.reactions.CivEliminated, system9.reactions.CivEliminated],
   TilesRevealed: [system1.reactions.TilesRevealed],
   WonderCompleted: [system1.reactions.WonderCompleted, system7.reactions.WonderCompleted],
+  CampCreated: [system10.reactions.CampCreated],
   NaturalWonderDiscovered: [system1.reactions.NaturalWonderDiscovered],
 } as const;
 const noop = (): void => {};
 export const ROUND_STEPS = {
-  begin: system10.roundSteps.begin,
+  begin: system11.roundSteps.begin,
   yields: system7.roundSteps.yields,
   deals: noop,
   gold: system7.roundSteps.gold,
@@ -366,7 +368,7 @@ export const ROUND_STEPS = {
   victory: noop,
   history: noop,
   log: noop,
-  advance: system10.roundSteps.advance,
+  advance: system11.roundSteps.advance,
 } as const;
 export const SETTLE_HOOKS = {
   movement: system3.settle,
@@ -374,7 +376,7 @@ export const SETTLE_HOOKS = {
   visibility: system0.settle,
   diplomacy: noop,
 } as const;
-export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants, ...system7.invariants, ...system8.invariants, ...system9.invariants, ...system10.invariants, ...system11.invariants,] as const;
-export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders, ...system7.effectProviders, ...system8.effectProviders, ...system9.effectProviders, ...system10.effectProviders, ...system11.effectProviders,] as const;
-export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates, ...system7.itemGates, ...system8.itemGates, ...system9.itemGates, ...system10.itemGates, ...system11.itemGates,] as const;
+export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants, ...system7.invariants, ...system8.invariants, ...system9.invariants, ...system10.invariants, ...system11.invariants, ...system12.invariants,] as const;
+export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders, ...system7.effectProviders, ...system8.effectProviders, ...system9.effectProviders, ...system10.effectProviders, ...system11.effectProviders, ...system12.effectProviders,] as const;
+export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates, ...system7.itemGates, ...system8.itemGates, ...system9.itemGates, ...system10.itemGates, ...system11.itemGates, ...system12.itemGates,] as const;
 export const BLOCKERS = [] as const;

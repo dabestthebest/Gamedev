@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-063",
   "type": "object",
   "required": ["from", "to", "pct"],
   "additionalProperties": false,

@@ -22,6 +22,10 @@ function wired(effect: Effect) {
       return (
         effect.kind === 'eureka.pct' ||
         effect.kind === 'policy.cityPermille' ||
+        effect.kind === 'special' ||
+        (effect.kind === 'yield.fromYield' &&
+          effect.params.from === 'faith' &&
+          effect.params.to === 'culture') ||
         (effect.kind === 'yield.flat' && effect.params.yield === 'culture')
       );
     default:

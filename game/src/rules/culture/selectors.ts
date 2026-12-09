@@ -6,8 +6,8 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, PolicyId } from '#rules/state/ids.ts';
 import {
   canAdopt,
-  civCultureEffects,
   civEraIndex,
+  empireCulture,
   eligibility,
   policyCost,
   validatePolicy,
@@ -46,10 +46,14 @@ export function turnsToNextPolicy(
   )
     return null;
   const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
-  const income = cities.reduce(
-    (sum, city) => sum + cityYields(state, ctx, city).culture.total,
-    civCultureEffects(state, ctx, civ),
-  );
+  let culture = 0;
+  let faith = 0;
+  for (const city of cities) {
+    const yields = cityYields(state, ctx, city);
+    culture += yields.culture.total;
+    faith += yields.faith.total;
+  }
+  const income = empireCulture(state, ctx, civ, culture, faith).total;
   if (income <= 0) return null;
   const remaining =
     policyCost(state, ctx, civ, cities.length).total - (state.culture.civs[civ]?.culture ?? 0);

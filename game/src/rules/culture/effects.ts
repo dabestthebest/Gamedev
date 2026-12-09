@@ -3,7 +3,7 @@ import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts
 import { conditionEvaluators } from '#rules/effects/_generated/kinds.ts';
 import type { Effect, EffectProvider, EffectSourceKind } from '#rules/effects/types.ts';
 
-function hasRuleset(rules: unknown): rules is Ruleset {
+export function hasRuleset(rules: unknown): rules is Ruleset {
   return (
     typeof rules === 'object' &&
     rules !== null &&
