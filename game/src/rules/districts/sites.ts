@@ -8,6 +8,7 @@ import { hasRiver, isLand, isPassableLand, neighbours } from '#rules/map/selecto
 import type { DistrictTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { resourceVisible } from '#rules/tiles/selectors.ts';
+import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import type { District } from './slice.ts';
@@ -273,13 +274,8 @@ export function placeDistrictSite(
   if (state.districts.byTile[tile]) return;
   const district = districtSite(state, ctx, city, item, state.districts.byTile);
   const fields = clearTileForSite(state, ctx, tile, false);
-  const target = state.map.tiles[tile]!;
   const scope = { tiles: [tile], civs: [city.owner], global: false };
-  if (isLand(state, tile) && !target.road) {
-    target.road = true;
-    ctx.emit({ type: 'RoadBuilt', tile, by: 'city' }, scope);
-    ctx.emit({ type: 'TileChanged', tile, fields: ['road'] }, scope);
-  }
+  addRoad(state, ctx, tile, 'city');
   state.districts.byTile[tile] = district;
   ctx.emit({ type: 'TileChanged', tile, fields: [...fields, 'district'] }, scope);
   ctx.emit(
