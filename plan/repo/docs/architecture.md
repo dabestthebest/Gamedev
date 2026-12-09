@@ -681,6 +681,8 @@ WP-053f registers `promotions.json`. Promotion rows reference a unit class and a
 
 WP-053g registers `village-rewards.json` in WORLD table 3.2 order. Unit grants and technology eligibility conditions use checked references; village choices consume the registered reward order.
 
+WP-053h registers `policies.json` as a mixed ordered array of `ptree.*` and `pol.*` rows (POL table 3.8). Tree slots, policy prerequisites and grant references are checked. Static effects use the generated effect schema; policy and finisher grants use the civ-scoped `grant` envelope with one of the policy grant parameters in POL table 3.6. See [ADR 0011](adr/0011-register-policy-trees-and-policies.md).
+
 WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed whole copies; deal delivery and Zanzibar supply remain with their M3 providers.
 
 **Table 3.4: outputs of `npm run gen`**

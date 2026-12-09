@@ -115,6 +115,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-051"></a>[WP-051: Add housing, specialists and amenities](WP-051-add-housing-specialists-and-amenities.md) | B | [WP-050](#wp-050) | `CITY-300..CITY-330`, `CITY-400..CITY-510` |
 | <a id="wp-052"></a>[WP-052: Account for gold, upkeep and bankruptcy](WP-052-account-for-gold-upkeep-and-bankruptcy.md) | B | [WP-051](#wp-051) | `CITY-740..CITY-790` |
 | <a id="wp-053"></a>[WP-053: Transcribe empire ruleset data](WP-053-transcribe-empire-ruleset-data.md) | G | [WP-007](#wp-007), [WP-019](#wp-019) | `TECH-010..TECH-050` |
+| <a id="wp-053h"></a>[WP-053h: Register policy trees and policies](WP-053h-register-policies.md) | H | [WP-053g](WP-053g-register-village-rewards.md) | — |
 | <a id="wp-054"></a>[WP-054: Place districts and lock construction costs](WP-054-place-districts-and-lock-construction-costs.md) | B | [WP-017](#wp-017), [WP-050](#wp-050), [WP-053](#wp-053), [WP-078](#wp-078) | `DIST-010..DIST-310` |
 | <a id="wp-055"></a>[WP-055: Build district buildings and projects](WP-055-build-district-buildings-and-projects.md) | B | [WP-051](#wp-051), [WP-072](#wp-072) | `DIST-470..DIST-610` |
 | <a id="wp-056"></a>[WP-056: Spend builder charges and place improvements](WP-056-spend-builder-charges-and-place-improvements.md) | A | [WP-014](#wp-014), [WP-053](#wp-053), [WP-054](#wp-054) | `TILE-500..TILE-690` |
@@ -123,7 +124,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-059"></a>[WP-059: Promote, upgrade and resupply units](WP-059-promote-upgrade-and-resupply-units.md) | A | [WP-057](#wp-057), [WP-058](#wp-058) | `UNIT-810..UNIT-995` |
 | <a id="wp-060"></a>[WP-060: Resolve walls, bombardment and siege](WP-060-resolve-walls-bombardment-and-siege.md) | A | [WP-018](#wp-018), [WP-055](#wp-055), [WP-058](#wp-058) | `UNIT-680..UNIT-735` |
 | <a id="wp-061"></a>[WP-061: Award eurekas and complete the tech tree](WP-061-award-eurekas-and-complete-the-tech-tree.md) | C | [WP-019](#wp-019), [WP-053](#wp-053), [WP-055](#wp-055), [WP-057](#wp-057) | `TECH-400..TECH-470`, `TECH-600`, `TECH-700..TECH-720`, `TECH-900..TECH-910` |
-| <a id="wp-062"></a>[WP-062: Buy and grant social policies](WP-062-buy-and-grant-social-policies.md) | C | [WP-051](#wp-051), [WP-053](#wp-053), [WP-061](#wp-061) | `POL-010..POL-350` |
+| <a id="wp-062"></a>[WP-062: Buy and grant social policies](WP-062-buy-and-grant-social-policies.md) | C | [WP-051](#wp-051), [WP-053](#wp-053), [WP-053h](#wp-053h), [WP-061](#wp-061) | `POL-010..POL-350` |
 | <a id="wp-063"></a>[WP-063: Apply policy effects and great-work slots](WP-063-apply-policy-effects-and-great-work-slots.md) | C | [WP-055](#wp-055), [WP-075](#wp-075) | `POL-500..POL-670` |
 | <a id="wp-064"></a>[WP-064: Place and spawn barbarian camps](WP-064-place-and-spawn-barbarian-camps.md) | A | [WP-017](#wp-017), [WP-059](#wp-059) | `MAP-860..MAP-870`, `WORLD-010..WORLD-290` |
 | <a id="wp-065"></a>[WP-065: Manage trader units and route legality](WP-065-manage-trader-units-and-route-legality.md) | C | [WP-057](#wp-057), [WP-058](#wp-058), [WP-062](#wp-062) | `TRADE-010..TRADE-350` |

@@ -16,6 +16,7 @@
     "great-people.json",
     "promotions.json",
     "village-rewards.json",
+    "policies.json",
     "constants/tile.json"
   ]
 }

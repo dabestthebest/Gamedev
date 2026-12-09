@@ -1,0 +1,124 @@
+{
+  "type": "array",
+  "$defs": {
+    "effects": { "type": "array", "items": { "$ref": "effect.schema.json" } },
+    "policyRef": { "type": "string", "idCategory": "pol" },
+    "count": { "type": "integer", "minimum": 1 },
+    "grants": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "scope", "params", "when"],
+        "properties": {
+          "kind": { "const": "grant" },
+          "scope": { "const": "civ" },
+          "when": { "type": "array", "maxItems": 0 },
+          "params": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["freeTech"],
+                "properties": { "freeTech": { "$ref": "#/$defs/count" } }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["eraScore"],
+                "properties": { "eraScore": { "$ref": "#/$defs/count" } }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["unit"],
+                "properties": {
+                  "unit": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["type", "promotionLevels"],
+                    "properties": {
+                      "type": { "type": "string", "idCategory": "unit" },
+                      "promotionLevels": { "type": "integer", "minimum": 0 }
+                    }
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["greatPerson"],
+                "properties": {
+                  "greatPerson": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": ["class"],
+                    "properties": {
+                      "class": {
+                        "oneOf": [
+                          { "const": "highestPoints" },
+                          { "type": "string", "idCategory": "gp" }
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  },
+  "items": {
+    "oneOf": [
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "era", "policies", "finisher", "aiFocus"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^ptree\\.[a-z0-9_]+$" },
+          "era": { "type": "integer", "minimum": 0 },
+          "policies": {
+            "type": "array",
+            "minItems": 5,
+            "maxItems": 5,
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/policyRef" }
+          },
+          "finisher": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["effects", "grants"],
+            "properties": {
+              "effects": { "$ref": "#/$defs/effects" },
+              "grants": { "$ref": "#/$defs/grants" }
+            }
+          },
+          "aiFocus": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "enum": ["domination", "science", "culture"] }
+          }
+        }
+      },
+      {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "tree", "slot", "requires", "effects", "grants"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^pol\\.[a-z0-9_]+$" },
+          "tree": { "type": "string", "idCategory": "ptree" },
+          "slot": { "enum": ["opener", "A", "B", "C", "D"] },
+          "requires": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "$ref": "#/$defs/policyRef" }
+          },
+          "effects": { "$ref": "#/$defs/effects" },
+          "grants": { "$ref": "#/$defs/grants" }
+        }
+      }
+    ]
+  }
+}

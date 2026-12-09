@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-053f](WP-053f-register-promotions.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md) |
-| Unblocks | [WP-076](WP-076-run-barbarian-units-and-village-choices.md) |
+| Unblocks | [WP-053h](WP-053h-register-policies.md), [WP-076](WP-076-run-barbarian-units-and-village-choices.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

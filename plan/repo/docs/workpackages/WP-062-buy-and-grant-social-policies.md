@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-051](WP-051-add-housing-specialists-and-amenities.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md) |
+| Depends on | [WP-051](WP-051-add-housing-specialists-and-amenities.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-053h](WP-053h-register-policies.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md) |
 | Unblocks | [WP-065](WP-065-manage-trader-units-and-route-legality.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-075](WP-075-grant-free-policies-and-publish-policy-state.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `POL-010..POL-350` |

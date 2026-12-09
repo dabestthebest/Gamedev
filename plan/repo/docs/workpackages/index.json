@@ -2316,7 +2316,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-053f", "WP-053"],
-      "unblocks": ["WP-076"],
+      "unblocks": ["WP-053h", "WP-076"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/village-rewards.json",
@@ -2334,6 +2334,37 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/world.md"],
       "specRefs": [],
       "goal": "Register the village reward category and its canonical rows before village choices.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053h",
+      "slug": "register-policies",
+      "title": "Register policy trees and policies",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053g"],
+      "unblocks": ["WP-062"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/policies.json",
+        "data/schema/policies.schema.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/policies.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053h-register-policies.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0011-register-policy-trees-and-policies.md",
+        "docs/progress/log/WP-053h.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/culture-policies.md"],
+      "specRefs": [],
+      "goal": "Register and validate policy tree and policy definitions before adoption.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2681,6 +2712,7 @@
       "deps": [
         "WP-051",
         "WP-053",
+        "WP-053h",
         "WP-061"
       ],
       "unblocks": [
