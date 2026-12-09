@@ -229,6 +229,55 @@ test('WP-053-AC4 ARCH-730 DIST-010 DIST-350: Campus ships with the canonical sci
   expect(records['tech.writing']?.unlocks).toContain('dist.campus');
 });
 
+test('WP-053-AC4 ARCH-730 DIST-010 DIST-400 DIST-410: policy prerequisites use canonical district and building profiles', () => {
+  const { records } = loadRuleset();
+  expect(records['dist.holy_site']).toMatchObject({
+    tech: 'tech.astrology',
+    gpClass: 'gp.great_prophet',
+    specialistYield: { faith: 20 },
+    adjacency: [
+      { match: 'naturalWonder:any', value: 20 },
+      { match: 'relief:mountain', value: 10 },
+      { match: 'feature:feat.woods', value: 5 },
+      { match: 'district', value: 5 },
+    ],
+  });
+  expect(records['dist.encampment']).toMatchObject({
+    tech: 'tech.bronze_working',
+    placement: { notAdjacentOwnCenter: true },
+    flags: { spawnsLand: true, pillageable: false },
+    specialistYield: { production: 10, gold: 20 },
+  });
+  expect(records['dist.theater_square']).toMatchObject({
+    tech: 'tech.drama_poetry',
+    adjacencyYield: 'culture',
+    specialistYield: { culture: 20 },
+    plan: { weights: { culture: 150 } },
+  });
+  expect(records['dist.commercial_hub']).toMatchObject({
+    tech: 'tech.currency',
+    adjacencyYield: 'gold',
+    specialistYield: { gold: 40 },
+    flags: { tradeCapacity: true },
+  });
+  for (const [id, district, requires, cost, maintenance, yieldKind, amount] of [
+    ['bld.shrine', 'dist.holy_site', null, 550, 10, 'faith', 20],
+    ['bld.temple', 'dist.holy_site', 'bld.shrine', 950, 20, 'faith', 40],
+    ['bld.market', 'dist.commercial_hub', null, 950, 0, 'gold', 30],
+    ['bld.bank', 'dist.commercial_hub', 'bld.market', 2300, 0, 'gold', 50],
+  ] as const) {
+    expect(records[id]).toMatchObject({
+      district,
+      requires,
+      cost,
+      maintenance,
+      specialistSlots: 1,
+      gpp: 10,
+      effects: [{ kind: 'yield.flat', params: { yield: yieldKind, amount } }],
+    });
+  }
+});
+
 test('WP-053-AC5: roster assertion edits require protected-test approval', () => {
   const catalog = new URL('plan/repo/docs/workpackages/index.json', root);
   const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {
