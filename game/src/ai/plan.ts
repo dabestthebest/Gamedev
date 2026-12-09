@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
+import { planBarbarians } from './barbarians.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 
@@ -11,10 +12,13 @@ export function planCivTurn(
 ) {
   const commands: Command[] = [];
   function attempt(command: Command | undefined) {
-    if (command && applyCommand(state, command, ctx).ok) commands.push(command);
+    if (!command || !applyCommand(state, command, ctx).ok) return false;
+    commands.push(command);
+    return true;
   }
   const view = () => aiView(state, civ, ctx);
   const initial = view();
+  if (initial.raids) planBarbarians(civ, view, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
     Object.entries(initial.memory?.numbers ?? {}).filter(
