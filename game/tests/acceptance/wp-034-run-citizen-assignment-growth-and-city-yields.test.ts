@@ -2,8 +2,42 @@ import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { cityYields, foodToGrow } from '#rules/cities/economy.ts';
+import { transact } from '#rules/engine/transaction.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-034-AC1 CITY-390 TILE-730: lump food is credited now and grows the city only in the next growth step', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgTg.'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const food = foodToGrow(ctx, city.population);
+  const events = transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (tx) => {
+      tx.emit(
+        {
+          type: 'ResourceHarvested',
+          tile: tiles.T!,
+          resource: 'res.wheat',
+          city: city.id,
+          gained: { food, production: 0, gold: 0, science: 0, culture: 0, faith: 0 },
+        },
+        { tiles: [tiles.T!], civs: [0], global: false },
+      );
+    },
+    { logged: new Set(), depthMax: 4, deliver: true },
+  );
+  expect(events.some(({ type }) => type === 'CityGrew')).toBe(false);
+  expect(city).toMatchObject({ food, population: 1 });
+  expect(processRound(state, ctx, SYSTEMS, { growth: ROUND_STEPS.growth }, {})).toContainEqual(
+    expect.objectContaining({ type: 'CityGrew', population: 2 }),
+  );
+  expectInvariants(state, ctx);
+});
 
 test('WP-034-AC1 CITY-160 CITY-180 CITY-370: natural growth claims the first tied frontier tile without spending culture', () => {
   const { state, ctx, tiles, units } = makeState(['gAg.gBg.gC'], {

@@ -26,6 +26,7 @@ function applyTileGrant(
   const city = id === null ? undefined : state.cities[id];
   if (!city) return;
   if (gained.production > 0) addLumpProduction(state, ctx, city, gained.production);
+  city.food += gained.food;
   if (gained.gold > 0) addGold(state, ctx, city.owner, gained.gold, 'tile');
 }
 
