@@ -90,7 +90,7 @@ export function planCivTurn(
         continue;
       const entries = planCity(state, ctx, city, {
         focus: initial.memory?.focus ?? null,
-        visible: explored,
+        explored,
         otherPlans: cityPlans,
         ...(acquired ? {} : { previous: cityPlans[city.id] }),
       });

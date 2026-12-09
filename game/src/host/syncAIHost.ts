@@ -1,6 +1,6 @@
 import { planCity, planCivTurn } from '#ai/plan.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import { createContext, hashState, isVisible, rebuildVisibility } from '#rules/api.ts';
+import { createContext, hashState, rebuildVisibility } from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
 import type { AIBatch } from './workerProtocol.ts';
 
@@ -23,5 +23,5 @@ export function suggestLayout(
   if (city?.owner !== civ) return [];
   const ctx = createContext(rules);
   rebuildVisibility(state, ctx);
-  return planCity(state, ctx, city, { visible: (tile) => isVisible(ctx, civ, tile) });
+  return planCity(state, ctx, city);
 }

@@ -1,9 +1,28 @@
 import { expect, test } from 'vitest';
 import { planCivTurn, planCity } from '#ai/plan.ts';
-import { applyCommand, districtCapacity, hashState } from '#rules/api.ts';
+import {
+  applyCommand,
+  districtCapacity,
+  hashState,
+  isExplored,
+  isVisible,
+  rebuildVisibility,
+} from '#rules/api.ts';
 import { suggestLayout } from '#host/syncAIHost.ts';
 import { neighbours } from '#rules/map/selectors.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+const research = (known: ('tech.astrology' | 'tech.writing')[]) => ({
+  known,
+  queue: [],
+  progress: {},
+  boosted: {},
+  overflow: 0,
+  futureTechs: 0,
+  lifetime: 0,
+  lastScience: 0,
+});
 
 function cityFixture(human: boolean) {
   const fixture = makeState(['g.g.g.g.', ' g.gSgAg.', 'g.gBg.g.'], {
@@ -12,16 +31,7 @@ function cityFixture(human: boolean) {
   });
   const { state, ctx, units } = fixture;
   expect(applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok).toBe(true);
-  state.tech.civs[0] = {
-    known: ['tech.astrology', 'tech.writing'],
-    queue: [],
-    progress: {},
-    boosted: {},
-    overflow: 0,
-    futureTechs: 0,
-    lifetime: 0,
-    lastScience: 0,
-  };
+  state.tech.civs[0] = research(['tech.astrology', 'tech.writing']);
   return { ...fixture, city: state.cities[state.civs[0]!.capital!]! };
 }
 
@@ -30,13 +40,13 @@ test('WP-069-AC2 WP-069-AC4 WP-069-AC5 WP-069-AC6 AI-350 AI-360 DIST-960: the sa
   expect(districtCapacity(state, ctx, city).max).toBe(1);
   const before = hashState(state);
   const acceptedTiles = new Set([tiles.A!, tiles.B!]);
-  const narrow = planCity(state, ctx, city, { visible: (tile) => acceptedTiles.has(tile) });
+  const narrow = planCity(state, ctx, city, { explored: (tile) => acceptedTiles.has(tile) });
   expect(narrow.map(({ tile }) => tile)).toEqual([...acceptedTiles].sort((a, b) => a - b));
   expect(narrow.map(({ kind }) => kind).sort()).toEqual(['dist.campus', 'dist.holy_site']);
   const hosted = suggestLayout(state, ctx.rules, 0, city.id);
   expect(hosted).toHaveLength(2);
   expect(hosted).toEqual(
-    planCity(state, ctx, city, { visible: (tile) => ctx.cache.visible.get(0)!.has(tile) }),
+    planCity(state, ctx, city, { explored: (tile) => isExplored(state, 0, tile) }),
   );
   expect(suggestLayout(state, ctx.rules, 1, city.id)).toEqual([]);
   expect(suggestLayout(state, ctx.rules, 0, city.id)).toEqual(hosted);
@@ -80,7 +90,7 @@ test('WP-069-AC2 AI-040 AI-360: unexplored mountains do not affect the choice be
   state.tech.civs[0]!.known = ['tech.writing'];
   const sites = [tiles.A!, tiles.B!];
   const explored = new Set([city.tile, ...sites]);
-  const plan = () => planCity(state, ctx, city, { visible: (tile) => explored.has(tile) });
+  const plan = () => planCity(state, ctx, city, { explored: (tile) => explored.has(tile) });
   const before = plan();
   expect(before).toHaveLength(1);
   const selected = before[0]!.tile;
@@ -93,4 +103,28 @@ test('WP-069-AC2 AI-040 AI-360: unexplored mountains do not affect the choice be
   expect(plan()).toEqual(before);
   explored.add(hidden);
   expect(plan()).toEqual([{ tile: other, kind: 'dist.campus' }]);
+});
+
+test('WP-069-AC2 AI-040 AI-360 DIST-960: a mapped mountain still informs both planners after the scout leaves', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgApBmMgRg.'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, R: { owner: 0, type: 'unit.scout' } },
+    tiles: { A: { relief: 'hills' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok).toBe(true);
+  state.tech.civs[0] = research(['tech.writing']);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const mountain = tiles.M!;
+  const suggests = () => suggestLayout(state, ctx.rules, 0, city.id);
+  expect(isVisible(ctx, 0, mountain)).toBe(true);
+  expect(suggests()).toEqual([{ tile: tiles.B, kind: 'dist.campus' }]);
+
+  delete state.units[units.R!];
+  initialVisibility(state, ctx);
+  rebuildVisibility(state, ctx);
+  expect(isVisible(ctx, 0, mountain)).toBe(false);
+  expect(isExplored(state, 0, mountain)).toBe(true);
+  expect(suggests()).toEqual([{ tile: tiles.B, kind: 'dist.campus' }]);
+  expect(planCity(state, ctx, city, { explored: (tile) => isExplored(state, 0, tile) })).toEqual(
+    suggests(),
+  );
 });

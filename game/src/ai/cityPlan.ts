@@ -1,3 +1,4 @@
+import { decodeBitset, hasBit } from '#core/bitset.ts';
 import { pctOf } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
@@ -25,7 +26,7 @@ type CityPlan = GameState['ai'][number]['cityPlans'][number];
 type Options = {
   focus?: Focus;
   wonders?: readonly WonderId[];
-  visible?: (tile: number) => boolean;
+  explored?: (tile: number) => boolean;
   previous?: Readonly<CityPlan>;
   otherPlans?: Readonly<Record<number, CityPlan>>;
 };
@@ -68,17 +69,23 @@ export function planCity(
   state: Readonly<GameState>,
   ctx: Context,
   city: City,
-  { focus = null, wonders = [], visible, previous, otherPlans }: Options = {},
+  { focus = null, wonders = [], explored, previous, otherPlans }: Options = {},
 ): AssumedSite[] {
   const { owner } = city;
   const constants = ctx.rules.constants.AI;
-  const known = visible ?? (() => true);
+  const civ = state.civs[owner];
+  const bits =
+    !explored && civ?.kind === 'major'
+      ? decodeBitset(civ.explored, state.map.tiles.length)
+      : undefined;
+  const known = explored ?? (bits ? (tile: number) => hasBit(bits, tile) : undefined);
+  const isKnown = (tile: number) => known?.(tile) ?? true;
   const assumed = Object.entries(otherPlans ?? state.ai[owner]?.cityPlans ?? {}).flatMap(
     ([id, sites]) =>
       Number(id) !== city.id && state.cities[Number(id)]?.owner === owner
         ? Object.entries(sites).flatMap(([key, kind]) => {
             const tile = Number(key);
-            return known(tile) &&
+            return isKnown(tile) &&
               !state.districts.byTile[tile] &&
               !state.wonders.sites[tile] &&
               !Object.values(state.wonders.built).some((wonder) => wonder.tile === tile)
@@ -94,7 +101,7 @@ export function planCity(
     candidates.set(
       id,
       districtPlanPlacements(state, ctx, city, id).flatMap(({ tile, valid }) =>
-        valid && known(tile) && !occupied.has(tile) ? [tile] : [],
+        valid && isKnown(tile) && !occupied.has(tile) ? [tile] : [],
       ),
     );
   for (const wonder of new Set(wonders))
@@ -102,7 +109,7 @@ export function planCity(
       wonder,
       wonderPlacements(state, ctx, city, wonder, { assumeOwned: true }).flatMap(
         ({ tile, valid }) =>
-          valid && known(tile) && !occupied.has(tile) && !state.wonders.sites[tile] ? [tile] : [],
+          valid && isKnown(tile) && !occupied.has(tile) && !state.wonders.sites[tile] ? [tile] : [],
       ),
     );
   const foreign = Object.values(state.cities).filter(
@@ -147,7 +154,7 @@ export function planCity(
         tile,
         context,
         cityPlanWeight(state, ctx, city, type, focus),
-        visible,
+        known,
       ) +
       (type === 'dist.encampment' && nearest(tile) < nearest(city.tile)
         ? (constants?.AI_PLAN_ENCAMP_FRONT ?? 20)
