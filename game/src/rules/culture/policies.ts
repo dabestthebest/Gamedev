@@ -2,16 +2,19 @@ import { POW15_X1000 } from '#core/_generated/tables.ts';
 import { roundHalfUp } from '#core/fixed.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import type { CivId, PolicyId, PolicyTreeId } from '#rules/state/ids.ts';
 import { techRow } from '#rules/tech/selectors.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
+import { deferredOwners } from './availability.ts';
 import { cultureOf } from './grants.ts';
 
-type Policy = { id: PolicyId; tree: PolicyTreeId; requires: PolicyId[]; grants: Effect[] };
-type Tree = { id: PolicyTreeId; era: number; policies: PolicyId[]; finisher: { grants: Effect[] } };
+type PolicyEffects = { effects: Effect[]; grants: Effect[] };
+type Policy = { id: PolicyId; tree: PolicyTreeId; requires: PolicyId[] } & PolicyEffects;
+type Tree = { id: PolicyTreeId; era: number; policies: PolicyId[]; finisher: PolicyEffects };
 const policyRow = (rules: Ruleset, id: PolicyId) => rules.records[id] as Policy | undefined;
 const treeRow = (rules: Ruleset, id: PolicyTreeId) => rules.records[id] as Tree | undefined;
 const scope = (civ: CivId) => ({ civs: [civ], tiles: [], global: false });
@@ -65,7 +68,7 @@ export function policyCost(
     if (effect.kind !== 'policy.cityPermille' || typeof effect.params.permille !== 'number')
       continue;
     const before = cityPart(m);
-    m += effect.params.permille;
+    m += effectAppliers['policy.cityPermille']({ permille: effect.params.permille });
     parts.push({
       ...breakdownPart('BD_POL_CITIES', cityPart(m) - before, 'add', source),
       params: { m, n },
@@ -99,7 +102,31 @@ function eligibility(
       (required) => policy.requires.includes(required) && !adopted.includes(required),
     ) ?? policy.requires.find((required) => !adopted.includes(required));
   if (missing) return { ok: false, reason: 'ERR_POL_REQUIRES', params: { policy: missing } };
+  const owners = policyDeferredOwners(state, rules, civ, id);
+  if (owners.length)
+    return { ok: false, reason: 'ERR_POL_DEFERRED', params: { owners: owners.join(', ') } };
   return { ok: true };
+}
+
+export function policyDeferredOwners(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  id: string,
+) {
+  const policy = policyRow(rules, id as PolicyId);
+  if (!policy) return [];
+  const tree = treeRow(rules, policy.tree)!;
+  const adopted = state.culture.civs[civ]?.policies ?? [];
+  const finisher =
+    !state.culture.civs[civ]?.treesCompleted.includes(tree.id) &&
+    tree.policies.every((entry) => entry === id || adopted.includes(entry))
+      ? tree.finisher
+      : undefined;
+  return deferredOwners(
+    [...policy.effects, ...(finisher?.effects ?? [])],
+    [...policy.grants, ...(finisher?.grants ?? [])],
+  );
 }
 
 export function canAdopt(

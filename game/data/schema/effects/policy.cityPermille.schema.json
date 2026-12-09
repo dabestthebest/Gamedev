@@ -1,0 +1,6 @@
+{
+  "type": "object",
+  "required": ["permille"],
+  "additionalProperties": false,
+  "properties": { "permille": { "$ref": "common.schema.json#/$defs/int" } }
+}

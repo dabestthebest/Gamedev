@@ -385,7 +385,7 @@ function effectKinds(root: string) {
         deferred[kind] = comment;
       else if (!code.includes(kind)) throw new Error(`${schemaGroup}/${kind}: missing kind module`);
     }
-    return { code, deferred };
+    return { code: code.filter((kind) => !Object.hasOwn(deferred, kind)), deferred };
   };
   const effects = pairs('kinds', 'effects');
   const conditions = pairs('conditions', 'conditions');

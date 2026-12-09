@@ -2,13 +2,83 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
-import { applyCommand } from '#rules/api.ts';
-import { policyCost } from '#rules/culture/policies.ts';
+import { applyCommand, legalCommands } from '#rules/api.ts';
+import { cityYields } from '#rules/cities/economy.ts';
+import { cultureOf } from '#rules/culture/grants.ts';
+import { policyCost, policyDeferredOwners } from '#rules/culture/policies.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import type { PolicyId } from '#rules/state/ids.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
+import { loadRuleset } from '#tools/validate-data.ts';
+
+test('WP-062-AC1 POL-300: the canonical roster exposes deferred policies and applies wired policies', () => {
+  const rules = loadRuleset();
+  const { state, ctx, units } = makeState(['gAg.g.g.gB'], {
+    rules,
+    units: { A: { owner: 0, type: 'unit.settler' }, B: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(rules.order.ptree).toEqual(
+    ['tradition', 'liberty', 'honor', 'piety', 'commerce', 'rationalism'].map(
+      (tree) => `ptree.${tree}`,
+    ),
+  );
+  expect(rules.order.pol).toHaveLength(30);
+  for (const unit of [units.A!, units.B!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const [capital, other] = Object.values(state.cities);
+  const baseline = [capital!, other!].map((city) => cityYields(state, ctx, city));
+  const culture = cultureOf(state, 0);
+  culture.freePolicies = 3;
+  for (const policy of [
+    'pol.tradition_opener',
+    'pol.tradition_landed_elite',
+    'pol.liberty_opener',
+  ] as const) {
+    const command = { type: 'AdoptPolicy', civ: 0, policy } as const;
+    expect(legalCommands(state, 0, ctx)).toContainEqual(command);
+    expect(applyCommand(state, command, ctx)).toMatchObject({ ok: true });
+  }
+  expect(cityYields(state, ctx, capital!).culture.total).toBe(baseline[0]!.culture.total + 30);
+  expect(cityYields(state, ctx, other!).culture.total).toBe(baseline[1]!.culture.total + 10);
+  expect(cityYields(state, ctx, capital!).food.total).toBe(baseline[0]!.food.total + 20);
+  expect(cityYields(state, ctx, other!).food.total).toBe(baseline[1]!.food.total);
+
+  state.tech.civs[0] = {
+    known: ['tech.printing_press'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    lastScience: 0,
+    lifetime: 0,
+    futureTechs: 0,
+  };
+  culture.freePolicies = 2;
+  for (const policy of ['pol.rationalism_opener', 'pol.rationalism_secularism'] as const) {
+    const command = { type: 'AdoptPolicy', civ: 0, policy } as const;
+    expect(legalCommands(state, 0, ctx)).toContainEqual(command);
+    expect(applyCommand(state, command, ctx)).toMatchObject({ ok: true });
+  }
+  culture.freePolicies = 1;
+  for (const [policy, owners] of [
+    ['pol.commerce_opener', 'deferred-to-WP-065'],
+    ['pol.rationalism_humanism', 'deferred-to-WP-116'],
+    ['pol.rationalism_free_thought', 'deferred-to-WP-066'],
+  ] as const) {
+    const command = { type: 'AdoptPolicy', civ: 0, policy } as const;
+    expect(rules.order.pol).toContain(policy);
+    expect(policyDeferredOwners(state, rules, 0, policy)).toEqual([owners]);
+    expect(legalCommands(state, 0, ctx)).not.toContainEqual(command);
+    expect(applyCommand(state, command, ctx)).toMatchObject({
+      ok: false,
+      reason: 'ERR_POL_DEFERRED',
+      params: { owners },
+    });
+  }
+  expect(culture.freePolicies).toBe(1);
+});
 
 const policies = ['opener', 'a', 'b', 'c', 'd'].map((slot): PolicyId => `pol.fixture_${slot}`);
 const tree = 'ptree.fixture';
@@ -17,9 +87,9 @@ const schema = JSON.parse(
   readFileSync(new URL('../../data/schema/policies.schema.json', import.meta.url), 'utf8'),
 );
 
-function fixture(era = 0) {
+function fixture(era = 0, finisher = { freeTech: 1 } as Record<string, unknown>) {
   const file = 'policies.json';
-  const grant = { kind: 'grant', scope: 'civ', params: { freeTech: 1 }, when: [] };
+  const grant = { kind: 'grant', scope: 'civ', params: finisher, when: [] };
   const registered = buildRuleset(
     {
       'manifest.json': { version: '0.1.0', files: [file] },
@@ -68,6 +138,29 @@ function fixture(era = 0) {
   const found = (unit: number) => applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx);
   return { state, ctx, units, culture, adopt, found };
 }
+
+test('WP-062-AC4 POL-320 POL-520: an unwired finisher blocks only the adoption that would fire it', () => {
+  const { state, ctx, culture, adopt } = fixture(0, { greatPerson: { class: 'highestPoints' } });
+  culture.freePolicies = 5;
+  for (const id of policies.slice(0, -1)) expect(adopt(id).ok).toBe(true);
+  const last = policies[4]!;
+  expect(policyDeferredOwners(state, ctx.rules, 0, last)).toEqual(['deferred-to-WP-134']);
+  expect(legalCommands(state, 0, ctx)).not.toContainEqual({
+    type: 'AdoptPolicy',
+    civ: 0,
+    policy: last,
+  });
+  expect(adopt(last)).toMatchObject({
+    ok: false,
+    reason: 'ERR_POL_DEFERRED',
+    params: { owners: 'deferred-to-WP-134' },
+  });
+  expect(culture).toMatchObject({
+    policies: policies.slice(0, -1),
+    treesCompleted: [],
+    freePolicies: 1,
+  });
+});
 
 test('WP-062-AC1 WP-062-AC5 WP-062-AC6 POL-200 POL-210 POL-230 POL-300 POL-310 POL-330: policy costs follow the current city and adoption counts', () => {
   const { state, ctx, units, culture, adopt, found } = fixture();

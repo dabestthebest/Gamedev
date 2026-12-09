@@ -7,8 +7,8 @@ import { apply as effectAppliers3 } from '../kinds/charges.flat.ts';
 import { apply as effectAppliers4 } from '../kinds/eureka.pct.ts';
 import { apply as effectAppliers5 } from '../kinds/growth.pct.ts';
 import { apply as effectAppliers6 } from '../kinds/housing.flat.ts';
-import { apply as effectAppliers7 } from '../kinds/loyalty.flat.ts';
-import { apply as effectAppliers8 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers7 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers8 } from '../kinds/policy.cityPermille.ts';
 import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
 import { apply as effectAppliers10 } from '../kinds/specialist.yield.ts';
 import { apply as effectAppliers11 } from '../kinds/yield.flat.ts';
@@ -21,8 +21,8 @@ export const effectAppliers = {
   'eureka.pct': effectAppliers4,
   'growth.pct': effectAppliers5,
   'housing.flat': effectAppliers6,
-  'loyalty.flat': effectAppliers7,
-  'moves.flat': effectAppliers8,
+  'moves.flat': effectAppliers7,
+  'policy.cityPermille': effectAppliers8,
   'resource.copy': effectAppliers9,
   'specialist.yield': effectAppliers10,
   'yield.flat': effectAppliers11,
