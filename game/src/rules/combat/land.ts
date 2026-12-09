@@ -25,6 +25,7 @@ import {
   strengthBreakdown,
   terrainDefense,
   woundPenalty,
+  unitDefender,
 } from './math.ts';
 import { predictStrike } from './strike.ts';
 import type { Strike } from './strike.ts';
@@ -75,15 +76,7 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
     district.hp > 0
       ? district
       : undefined;
-  const defender =
-    city ??
-    encampment ??
-    Object.values(state.units).find(
-      (unit) =>
-        unit.tile === cmd.target &&
-        unit.owner !== cmd.civ &&
-        (unitSlot(rules, unit.type) === 'military' || unitSlot(rules, unit.type) === 'ship'),
-    );
+  const defender = city ?? encampment ?? unitDefender(state, rules, cmd.target, cmd.civ);
   if (!defender) return fail('ERR_COMBAT_INVALID_TARGET');
   const a = cmd.civ;
   const b = 'owner' in defender ? defender.owner : state.cities[defender.city]?.owner;
@@ -134,7 +127,8 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
       add('BD_COMBAT_CLASS', number(rules, 'ANTICAV_VS_CAVALRY_BONUS', 10));
     if (defending) {
       terrainDefense(state, rules, unit, add);
-      if (acrossRiver) add('BD_COMBAT_RIVER', number(rules, 'RIVER_DEFENCE_BONUS', 5));
+      if (acrossRiver && !unit.embarked)
+        add('BD_COMBAT_RIVER', number(rules, 'RIVER_DEFENCE_BONUS', 5));
     }
     if (
       melee &&

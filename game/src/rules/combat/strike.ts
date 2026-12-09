@@ -13,6 +13,7 @@ import {
   strengthBreakdown,
   terrainDefense,
   woundPenalty,
+  unitDefender,
 } from './math.ts';
 
 export type Strike = CommandOf<'CityStrike'> | CommandOf<'EncampmentStrike'>;
@@ -51,12 +52,7 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
       targetDistrict.hp > 0)
   )
     return fail('ERR_COMBAT_INVALID_TARGET');
-  const defender = Object.values(state.units).find(
-    ({ owner, tile, type }) =>
-      tile === cmd.target &&
-      owner !== cmd.civ &&
-      ['military', 'ship'].includes(unitSlot(ctx.rules, type)),
-  );
+  const defender = unitDefender(state, ctx.rules, cmd.target, cmd.civ);
   if (!defender) return fail('ERR_COMBAT_INVALID_TARGET');
   if (!hostile(state, cmd.civ, defender.owner)) return fail('ERR_COMBAT_NOT_AT_WAR');
   return { ok: true as const, source, city, defender };

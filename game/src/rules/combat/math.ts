@@ -3,6 +3,7 @@ import { clamp, roundHalfUp } from '#core/fixed.ts';
 import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { CivId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -71,9 +72,27 @@ export function defenseBase(state: Readonly<GameState>, rules: Ruleset, unit: Un
         Math.max(era, Number(rules.records[String(rules.records[tech]?.era)]?.eraIndex ?? 0)),
       0,
     );
-  const era = state.civs[unit.owner]?.kind === 'major' ? playerEra(unit.owner) : 0;
+  const era =
+    state.civs[unit.owner]?.kind === 'major'
+      ? playerEra(unit.owner)
+      : Number(rules.records[state.eras.world]?.eraIndex ?? 0);
   if (era >= 5) return number(rules, 'EMBARKED_DEFENCE_MODERN', 60);
   if (era === 4) return number(rules, 'EMBARKED_DEFENCE_INDUSTRIAL', 50);
   if (era === 3) return number(rules, 'EMBARKED_DEFENCE_RENAISSANCE', 40);
   return number(rules, 'EMBARKED_DEFENCE_ANCIENT', 15);
+}
+
+export function unitDefender(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  tile: number,
+  attacker: CivId,
+) {
+  const enemies = Object.values(state.units).filter(
+    (unit) => unit.tile === tile && unit.owner !== attacker,
+  );
+  return (
+    enemies.find((unit) => unitSlot(rules, unit.type) === 'ship') ??
+    enemies.find((unit) => unit.embarked || unitSlot(rules, unit.type) === 'military')
+  );
 }
