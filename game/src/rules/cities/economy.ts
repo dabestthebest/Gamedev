@@ -40,8 +40,12 @@ function buildingEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>,
   );
 }
 
-export function centerYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  const source = tileYield(state, ctx, city.tile, city.owner);
+export function centerYields(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: Pick<City, 'tile' | 'owner'>,
+) {
+  const source = tileYield(state, ctx, city.tile, city.owner, 'cityCenter');
   return {
     food: Math.max(source.food.total, count(ctx, 'CITY_CENTER_MIN_FOOD', 20)),
     production: Math.max(source.production.total, count(ctx, 'CITY_CENTER_MIN_PRODUCTION', 10)),
@@ -157,16 +161,22 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   };
 }
 
+export function waterHousing(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  tile: City['tile'],
+) {
+  if (hasFreshWater(state, tile)) return count(ctx, 'HOUSING_FRESH_WATER', 5);
+  if (isCoastal(state, tile)) return count(ctx, 'HOUSING_COASTAL', 3);
+  return count(ctx, 'HOUSING_NO_WATER', 2);
+}
+
 export function housingMultiplier(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,
 ) {
-  const water = hasFreshWater(state, city.tile)
-    ? count(ctx, 'HOUSING_FRESH_WATER', 5)
-    : isCoastal(state, city.tile)
-      ? count(ctx, 'HOUSING_COASTAL', 3)
-      : count(ctx, 'HOUSING_NO_WATER', 2);
+  const water = waterHousing(state, ctx, city.tile);
   const aqueduct = activeDistricts(state, ctx.rules, city).some(
     ({ type }) => type === 'dist.aqueduct',
   );

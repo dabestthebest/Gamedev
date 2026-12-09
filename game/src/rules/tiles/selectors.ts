@@ -9,6 +9,7 @@ import { isPassable } from '#rules/map/selectors.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import { resourceVisible } from '#rules/tech/selectors.ts';
 import type { YieldAmounts } from './events.ts';
+import { removableFeatureAbility } from './sites.ts';
 
 type Yield = keyof YieldAmounts;
 const yields: readonly Yield[] = ['food', 'production', 'gold', 'science', 'culture', 'faith'];
@@ -42,19 +43,21 @@ export function tileYield(
   ctx: RulesContext<Ruleset>,
   tile: TileIndex,
   civ: CivId,
+  mode: 'worked' | 'cityCenter' = 'worked',
 ) {
   const t = state.map.tiles[tile];
   const rules = ctx.rules;
-  const improvement = t?.pillaged ? null : (t?.improvement ?? null);
+  const center = mode === 'cityCenter';
+  const improvement = center || t?.pillaged ? null : (t?.improvement ?? null);
   const known = state.tech.civs[civ]?.known ?? [];
   const district = state.districts.byTile[tile];
   const workable =
-    !!t && isPassable(state, tile) && (!district || district.type === 'dist.city_center');
+    !!t && isPassable(state, tile) && (center || !district || district.type === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,
         t.relief === 'hills' ? 'ter.hills' : null,
-        t.feature,
+        center && t.feature && Object.hasOwn(removableFeatureAbility, t.feature) ? null : t.feature,
         t.resource && resourceVisible(state, rules, t.resource, civ) ? t.resource : null,
         improvement,
         ...(improvement

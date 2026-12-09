@@ -8,12 +8,13 @@ import type {
   RulesContext,
   Validation,
 } from '#rules/engine/types.ts';
-import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
+import { hasFreshWater, isCoastal, isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite } from '#rules/tiles/sites.ts';
 import { requestClaimRelocation } from './borders.ts';
+import { centerYields, waterHousing } from './economy.ts';
 
 const refuse = (reason: string, params: Record<string, string | number> = {}): Validation => ({
   ok: false,
@@ -68,6 +69,37 @@ function chooseName(state: GameState, rules: Ruleset, owner: CivId) {
   return (
     (rules.order.civ ?? []).flatMap(names).find((key) => !used.has(key)) ?? 'CITY_NAME_GENERIC'
   );
+}
+
+function foundingClaims(
+  state: Readonly<GameState>,
+  tile: TileIndex,
+  extra: readonly TileIndex[] = [],
+) {
+  return [
+    ...new Set([
+      tile,
+      ...[...neighbours(state, tile), ...extra].filter((i) => state.map.tiles[i]?.owner === null),
+    ]),
+  ].sort((a, b) => a - b);
+}
+
+export function foundingPreview(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  tile: TileIndex,
+) {
+  const validation = site(state, ctx, civ, tile);
+  if (!validation.ok) return validation;
+  return {
+    ok: true as const,
+    yields: centerYields(state, ctx, { owner: civ, tile }),
+    claimed: foundingClaims(state, tile),
+    freshWater: hasFreshWater(state, tile),
+    coastal: isCoastal(state, tile),
+    housing: waterHousing(state, ctx, tile),
+  };
 }
 
 function placeCity(
@@ -135,12 +167,7 @@ function placeCity(
     prior.worked = prior.worked.filter((i) => i !== tile);
     prior.locked = prior.locked.filter((i) => i !== tile);
   }
-  const claimed = [
-    ...new Set([
-      tile,
-      ...[...neighbours(state, tile), ...extra].filter((i) => state.map.tiles[i]?.owner === null),
-    ]),
-  ].sort((a, b) => a - b);
+  const claimed = foundingClaims(state, tile, extra);
   for (const i of claimed) {
     state.map.tiles[i]!.owner = owner;
     state.map.tiles[i]!.city = id;

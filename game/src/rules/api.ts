@@ -37,6 +37,7 @@ export {
 export { tileYield } from '#rules/tiles/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
+export { foundingPreview } from '#rules/cities/founding.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
 export {
   canAdopt,
