@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { createController } from '#host/controller.ts';
+import { decodeSave, encodeSave } from '#host/persistence/codec.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { MemorySaveStore } from '#host/persistence/store.ts';
 import { hashState } from '#rules/api.ts';
@@ -56,4 +57,32 @@ test('WP-029-AC1 ARCH-660 ARCH-680 ARCH-700 ARCH-720: manual saves restore the e
   expect(await replay(fresh.commandLog('test'), rules)).toEqual({ turn: 2, hash: expected });
   await expect(fresh.load(new Uint8Array([1, 2, 3]))).rejects.toThrow('ERR_SAVE_CORRUPT');
   expect(hashState(fresh.state)).toBe(expected);
+});
+
+test('WP-029-AC4 WP-029-AC6 VIC-930: rejects invalid state and newer saves without replacing the match', async () => {
+  const rules = testRuleset();
+  const controller = createController(setup, rules);
+  const state = structuredClone(controller.state);
+  const before = hashState(state);
+  const options = { name: 'Match', gameId: 'test', buildId: 'test', playSeconds: 14 };
+  const record = await createSave(state, options, 'named');
+  const file = await decodeSave(new Uint8Array(await record.data.arrayBuffer()), rules);
+  const wrongFormat = await encodeSave({ ...file, format: 'wrong' as typeof file.format });
+  await expect(controller.load(wrongFormat)).rejects.toThrow('ERR_SAVE_CORRUPT');
+
+  const schemaVersion = file.schemaVersion + 1;
+  const newer = await encodeSave({
+    ...file,
+    schemaVersion,
+    state: { ...state, meta: { ...state.meta, schemaVersion } },
+  });
+  await expect(controller.load(newer)).rejects.toThrow('ERR_SAVE_NEWER');
+
+  const unit = Object.values(state.units)[0]!;
+  unit.tile = state.map.tiles.length;
+  const invalid = await encodeSave({ ...file, state });
+  await expect(controller.load(invalid)).rejects.toThrow(
+    /ERR_SAVE_INVALID: STATE_REFERENCE: Invalid unit placement, owner or order/,
+  );
+  expect(hashState(controller.state)).toBe(before);
 });

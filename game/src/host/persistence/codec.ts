@@ -56,8 +56,10 @@ export async function decodeSave(bytes: Uint8Array, rules: Ruleset): Promise<Sav
     const state = file.state;
     const ctx = createContext(rules);
     rebuildVisibility(state, ctx);
-    if (checkInvariants(state, ctx).length) throw new Error();
-    if (!['ai', 'player', 'ended'].includes(state.meta.phase)) throw new Error();
+    const invariant = checkInvariants(state, ctx)[0];
+    if (invariant) throw new Error(`ERR_SAVE_INVALID: ${invariant.code}: ${invariant.message}`);
+    if (!['ai', 'player', 'ended'].includes(state.meta.phase))
+      throw new Error('ERR_SAVE_INVALID: Invalid phase');
     for (const type of [
       ...Object.values(state.units).map(({ type }) => type),
       ...new Set(state.map.tiles.map(({ terrain }) => terrain)),
@@ -65,7 +67,7 @@ export async function decodeSave(bytes: Uint8Array, rules: Ruleset): Promise<Sav
       if (!Object.hasOwn(rules.records, type)) throw new Error(`ERR_SAVE_UNKNOWN_CONTENT: ${type}`);
     }
   } catch (error) {
-    if (error instanceof Error && error.message.startsWith('ERR_SAVE_UNKNOWN_CONTENT:'))
+    if (error instanceof Error && /^ERR_SAVE_(INVALID|UNKNOWN_CONTENT):/.test(error.message))
       throw error;
     throw new Error('ERR_SAVE_CORRUPT');
   }
