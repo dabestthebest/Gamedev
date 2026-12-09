@@ -1,10 +1,50 @@
 import { expect, test } from 'vitest';
 import { int } from '#core/rng.ts';
+import { applyCommand, predict } from '#rules/api.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import { isLegalCampSite } from '#rules/visibility/selectors.ts';
 import world from '#rules/world/system.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+test('WP-064-AC4 WORLD-130 UNIT-490 UNIT-990: a camp guard fortifies after a full turn', () => {
+  const { state, ctx, tiles, units } = makeState(['gAgBg.'], {
+    turn: 10,
+    activeCiv: 1,
+    units: {
+      A: { owner: 0, type: 'unit.warrior' },
+      B: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  const guard = state.units[units.B!]!;
+  guard.createdTurn = 10;
+  guard.order = { kind: 'fortify' };
+  state.world.nextCampTurn = 18;
+  state.world.camps[tiles.B!] = {
+    tile: tiles.B!,
+    created: 10,
+    nextSpawnTurn: 14,
+    spawns: 0,
+    guard: guard.id,
+  };
+  const end = (civ: number) => {
+    expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx).ok).toBe(true);
+  };
+  const defense = () =>
+    predict(state, ctx, {
+      type: 'MeleeAttack',
+      civ: 0,
+      unit: units.A!,
+      target: tiles.B!,
+    })?.strength.defender.total;
+  end(1);
+  expect(guard.fortifyTurns).toBe(0);
+  expect(defense()).toBe(20);
+  end(0);
+  end(1);
+  expect(defense()).toBe(24);
+  expect(guard.fortifyTurns).toBe(1);
+});
 
 test('WP-064-AC2 MAP-870: camp sites exclude unseen resources, visible land and active camp blocks', () => {
   const { state, ctx, tiles } = makeState(['gAg.g.g.gBg.g.g.g.gCg.~.~D'], { turn: 10 });

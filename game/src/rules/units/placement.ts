@@ -20,6 +20,19 @@ export function unitSlot(rules: Ruleset, type: UnitTypeId) {
     : 'civilian';
 }
 
+export function canFortify(rules: Ruleset, unit: Unit) {
+  if (unit.embarked || unitSlot(rules, unit.type) !== 'military') return false;
+  const cls = rules.records[unit.type]?.class;
+  return (
+    cls === 'uclass.melee' ||
+    cls === 'uclass.anti_cavalry' ||
+    cls === 'uclass.ranged' ||
+    cls === 'uclass.siege' ||
+    cls === 'uclass.recon' ||
+    cls === 'uclass.heavy_cavalry'
+  );
+}
+
 export function hasStackSlot(
   state: Readonly<GameState>,
   rules: Ruleset,

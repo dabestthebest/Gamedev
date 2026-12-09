@@ -6,7 +6,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
-import { unitSlot } from '#rules/units/placement.ts';
+import { canFortify, unitSlot } from '#rules/units/placement.ts';
 import { combatConstant as number } from './cityDefense.ts';
 
 export function damage(rules: Ruleset, hp: number, margin: number, roll: number) {
@@ -50,16 +50,7 @@ export function terrainDefense(
   if (tile.feature === 'feat.marsh' || tile.feature === 'feat.floodplains')
     add('BD_COMBAT_FEATURE', -2);
   const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
-  const cls = rules.records[unit.type]?.class;
-  if (
-    (fort || unit.fortifyTurns >= 1) &&
-    (cls === 'uclass.melee' ||
-      cls === 'uclass.anti_cavalry' ||
-      cls === 'uclass.ranged' ||
-      cls === 'uclass.siege' ||
-      cls === 'uclass.recon' ||
-      cls === 'uclass.heavy_cavalry')
-  )
+  if ((fort || unit.fortifyTurns >= 1) && canFortify(rules, unit))
     add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
   if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
 }
