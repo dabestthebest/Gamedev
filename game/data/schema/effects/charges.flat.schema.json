@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["unitType", "amount"],
+  "additionalProperties": false,
+  "properties": {
+    "unitType": { "type": "string", "pattern": "^unit\\.[a-z0-9_]+$", "idCategory": "unit" },
+    "amount": { "$ref": "common.schema.json#/$defs/int" }
+  }
+}

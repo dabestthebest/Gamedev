@@ -65,6 +65,58 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "charges.flat"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "unitType",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "unitType": {
+              "type": "string",
+              "pattern": "^unit\\.[a-z0-9_]+$",
+              "idCategory": "unit"
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "housing.flat"
         },
         "params": {
