@@ -2,26 +2,30 @@
 
 import { apply as effectAppliers0 } from '../kinds/adjacency.flat.ts';
 import { apply as effectAppliers1 } from '../kinds/amenity.flat.ts';
-import { apply as effectAppliers2 } from '../kinds/charges.flat.ts';
-import { apply as effectAppliers3 } from '../kinds/eureka.pct.ts';
-import { apply as effectAppliers4 } from '../kinds/housing.flat.ts';
-import { apply as effectAppliers5 } from '../kinds/loyalty.flat.ts';
-import { apply as effectAppliers6 } from '../kinds/moves.flat.ts';
-import { apply as effectAppliers7 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers8 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers9 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers2 } from '../kinds/border.pct.ts';
+import { apply as effectAppliers3 } from '../kinds/charges.flat.ts';
+import { apply as effectAppliers4 } from '../kinds/eureka.pct.ts';
+import { apply as effectAppliers5 } from '../kinds/growth.pct.ts';
+import { apply as effectAppliers6 } from '../kinds/housing.flat.ts';
+import { apply as effectAppliers7 } from '../kinds/loyalty.flat.ts';
+import { apply as effectAppliers8 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers10 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers11 } from '../kinds/yield.flat.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
   'amenity.flat': effectAppliers1,
-  'charges.flat': effectAppliers2,
-  'eureka.pct': effectAppliers3,
-  'housing.flat': effectAppliers4,
-  'loyalty.flat': effectAppliers5,
-  'moves.flat': effectAppliers6,
-  'resource.copy': effectAppliers7,
-  'specialist.yield': effectAppliers8,
-  'yield.flat': effectAppliers9,
+  'border.pct': effectAppliers2,
+  'charges.flat': effectAppliers3,
+  'eureka.pct': effectAppliers4,
+  'growth.pct': effectAppliers5,
+  'housing.flat': effectAppliers6,
+  'loyalty.flat': effectAppliers7,
+  'moves.flat': effectAppliers8,
+  'resource.copy': effectAppliers9,
+  'specialist.yield': effectAppliers10,
+  'yield.flat': effectAppliers11,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 

@@ -332,6 +332,52 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "border.pct"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "charges.flat"
         },
         "params": {
@@ -603,6 +649,52 @@ export default {
               "type": "string",
               "idCategory": "gp"
             },
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "growth.pct"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
             "pct": {
               "$ref": "common.schema.json#/$defs/pct"
             }

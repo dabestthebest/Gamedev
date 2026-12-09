@@ -2,6 +2,7 @@ import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { neighbours } from '#rules/map/selectors.ts';
@@ -133,7 +134,7 @@ export function borderCulture(
       effect.kind === 'border.pct' &&
       effect.when.length === 0 &&
       typeof effect.params.pct === 'number'
-        ? total + effect.params.pct
+        ? total + effectAppliers['border.pct']({ pct: effect.params.pct })
         : total,
     0,
   );
