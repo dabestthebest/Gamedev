@@ -4,7 +4,6 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { grantPopulation } from '#rules/cities/economy.ts';
-import { grantCulture } from '#rules/culture/grants.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
@@ -283,7 +282,15 @@ function grant(
       grantFaith(state, civ, preview.amount);
       break;
     case 'culture':
-      grantCulture(state, civ, preview.amount);
+      ctx.emit(
+        {
+          type: 'EffectGranted',
+          target: { kind: 'civ', civ },
+          effect: { kind: 'culture', scope: 'civ', params: { amount: preview.amount }, when: [] },
+          source: { kind: 'system', id: chosen, civ, city: null },
+        },
+        { tiles: [tile], civs: [civ], global: false },
+      );
       break;
     case 'population':
       grantPopulation(state, ctx, state.cities[preview.city]!);
