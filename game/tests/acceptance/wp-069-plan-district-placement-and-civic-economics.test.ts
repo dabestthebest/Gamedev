@@ -168,6 +168,32 @@ test('WP-069-AC3 AI-420 AI-430: capped growth prioritizes the Aqueduct and unhap
   expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.entertainment_complex', tile: b });
 });
 
+test('WP-069-AC3 AI-420: a Zoo serving two unhappy cities takes priority over a Granary', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgAgBgCgT'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, T: { owner: 0, type: 'unit.settler' } },
+  });
+  for (const unit of [units.S!, units.T!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.tech.civs[0] = research([
+    'tech.pottery',
+    'tech.horseback_riding',
+    'tech.scientific_theory',
+  ]);
+  for (const recipient of Object.values(state.cities)) recipient.population = 15;
+  const tile = tiles.A!;
+  state.districts.byTile[tile] = {
+    ...state.districts.byTile[city.tile]!,
+    tile,
+    type: 'dist.entertainment_complex',
+    builtAs: 'dist.entertainment_complex',
+    buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: false, turn: 1 }],
+  };
+  const { attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [city], {}, null, attempt);
+  expect(city.queue[0]).toEqual({ kind: 'building', id: 'bld.zoo' });
+});
+
 function cityFixture(human: boolean, foodPerCitizen = 20) {
   const base = testRuleset();
   const fixture = makeState(['g.g.g.g.', ' g.gSgAg.', 'g.gBg.g.'], {

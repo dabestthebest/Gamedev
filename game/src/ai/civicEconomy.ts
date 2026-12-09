@@ -1,3 +1,4 @@
+import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   adjacency,
@@ -20,6 +21,7 @@ import {
   waterHousing,
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
+import { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
 
@@ -27,6 +29,8 @@ type Context = ReturnType<typeof createContext<Ruleset>>;
 type City = GameState['cities'][number];
 type Memory = GameState['ai'][number];
 type Queue = Extract<Command, { type: 'SetQueue' }>;
+type Building = Extract<Queue['items'][number], { kind: 'building' }>['id'];
+type CivicEffect = { kind: string; scope: string; when: unknown[]; params: { amount?: number } };
 
 export function manageCity(
   state: Readonly<GameState>,
@@ -67,16 +71,10 @@ export function manageCity(
       attempt({ type: 'SetSpecialists', civ, city: city.id, district, count });
 }
 
-function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, id: string) {
+function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, id: Building) {
   const { AI } = ctx.rules.constants;
-  const effects = ctx.rules.records[id]?.effects as
-    | {
-        kind: string;
-        scope: string;
-        when: unknown[];
-        params: { amount?: number };
-      }[]
-    | undefined;
+  const row = ctx.rules.records[id];
+  const effects = row?.effects as CivicEffect[] | undefined;
   let housing = 0;
   let amenities = 0;
   for (const {
@@ -89,11 +87,36 @@ function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, i
     if (kind === 'housing.flat') housing += amount;
     if (kind === 'amenity.flat') amenities += amount;
   }
+  const aoe = row?.aoe as { range: number; effects: CivicEffect[] } | null | undefined;
+  const tile = aoe && buildingTarget(state, ctx.rules, city, id);
+  const needed = (recipient: City) => Math.max(0, -amenitySurplus(state, ctx, recipient));
+  let neededAmenities = Math.min(amenities, needed(city));
+  if (aoe && tile != null) {
+    const amount = aoe.effects.reduce(
+      (total, effect) =>
+        total +
+        (effect.kind === 'amenity.flat' && effect.scope === 'citiesInRange' && !effect.when.length
+          ? (effect.params.amount ?? 0)
+          : 0),
+      0,
+    );
+    const at = (index: number) => toAxial(tileOffset(index, state.map.width));
+    for (const recipient of Object.values(state.cities)) {
+      if (
+        recipient.owner !== city.owner ||
+        hexDistance(at(tile), at(recipient.tile)) > aoe.range ||
+        areaBuildingEffects(state, ctx.rules, recipient).some((effect) => effect.id === id)
+      )
+        continue;
+      neededAmenities += Math.min(
+        amount,
+        Math.max(0, needed(recipient) - (recipient.id === city.id ? amenities : 0)),
+      );
+    }
+  }
   const tight = city.population >= cityHousing(state, ctx, city) - 1;
   return (
-    10 *
-      Math.min(amenities, Math.max(0, -amenitySurplus(state, ctx, city))) *
-      (AI?.AMENITY_VALUE ?? 6) +
+    10 * neededAmenities * (AI?.AMENITY_VALUE ?? 6) +
     housing * (tight ? (AI?.HOUSING_VALUE_TIGHT ?? 4) : (AI?.HOUSING_VALUE_LOOSE ?? 1))
   );
 }
