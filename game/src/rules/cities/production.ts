@@ -1,6 +1,7 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
 import type { CityId, TechId, UnitTypeId } from '#rules/state/ids.ts';
@@ -202,7 +203,11 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     if (!buildable(state, ctx.rules, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     if (target(state, ctx.rules, city, item) === undefined)
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
-    if (currency !== 'gold' || ctx.rules.records[item.id]?.goldPurchase !== true)
+    if (
+      state.civs[civ]?.kind !== 'major' ||
+      currency !== 'gold' ||
+      ctx.rules.records[item.id]?.goldPurchase !== true
+    )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
     return state.civs[civ]!.gold < goldPrice(state, ctx.rules, city, item)
       ? refuse('ERR_CITY_PURCHASE_FUNDS')
@@ -212,7 +217,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     const city = state.cities[id]!;
     if (item.kind !== 'unit' && item.kind !== 'building') return;
     const price = goldPrice(state, ctx.rules, city, item);
-    state.civs[civ]!.gold -= price;
+    addGold(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
     const position = city.queue.findIndex(

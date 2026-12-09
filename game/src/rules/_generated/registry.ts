@@ -303,7 +303,7 @@ export const ROUND_STEPS = {
   begin: system6.roundSteps.begin,
   yields: system5.roundSteps.yields,
   deals: noop,
-  gold: noop,
+  gold: system5.roundSteps.gold,
   growth: system5.roundSteps.growth,
   production: system5.roundSteps.production,
   research: system1.roundSteps.research,

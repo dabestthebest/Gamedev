@@ -9,6 +9,8 @@ import { foundCity, renameCity } from './founding.ts';
 import { produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
+import { settleTreasury } from './treasury.ts';
+import type { TreasuryScratch } from './treasury.ts';
 
 const system = {
   id: 'cities',
@@ -69,18 +71,22 @@ const system = {
     yields(
       state: GameState,
       ctx: RulesContext<Ruleset>,
-      scratch: ProductionScratch & { science?: Partial<Record<CivId, number>> },
+      scratch: ProductionScratch & TreasuryScratch,
     ) {
       const science: Partial<Record<CivId, number>> = {};
+      const goldIncome: Partial<Record<CivId, number>> = {};
       const production: NonNullable<ProductionScratch['production']> = {};
       for (const city of Object.values(state.cities)) {
         const yields = cityYields(state, ctx, city);
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
+        goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
         production[city.id] = yields.production.total;
       }
       scratch.science = science;
+      scratch.goldIncome = goldIncome;
       scratch.production = production;
     },
+    gold: settleTreasury,
     growth: growCities,
     production: produceItems,
     warWeariness: settleWeariness,

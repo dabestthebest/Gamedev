@@ -2,6 +2,7 @@ import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import type { City } from '#rules/state/types.ts';
@@ -190,7 +191,8 @@ export const purchaseTile: CommandHandler<CommandOf<'PurchaseTile'>, Ruleset> = 
   validate(state, { civ, city: id, tile }, ctx) {
     const city = state.cities[id]!;
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
-    if (!claimable(state, ctx, city, tile)) return refuse('ERR_CITY_TILE_NOT_PURCHASABLE');
+    if (state.civs[civ]?.kind !== 'major' || !claimable(state, ctx, city, tile))
+      return refuse('ERR_CITY_TILE_NOT_PURCHASABLE');
     const price = tilePrice(state, ctx, city, tile);
     return state.civs[civ]!.gold < price
       ? refuse('ERR_CITY_NOT_ENOUGH_GOLD', { needed: price / 10 })
@@ -198,7 +200,7 @@ export const purchaseTile: CommandHandler<CommandOf<'PurchaseTile'>, Ruleset> = 
   },
   apply(state, { civ, city: id, tile }, ctx) {
     const city = state.cities[id]!;
-    state.civs[civ]!.gold -= tilePrice(state, ctx, city, tile);
+    addGold(state, ctx, civ, -tilePrice(state, ctx, city, tile), 'tile');
     claim(state, ctx, city, tile, 'purchase');
   },
   legal(state, civ) {

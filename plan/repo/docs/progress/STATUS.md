@@ -80,6 +80,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-051 scope adjustment:** [Specialists, housing and amenities](log/WP-051.md) add specialist assignment and locks, read housing from active buildings and improvements, and apply amenity levels and war weariness. Luxury allocation remains open until the resource-copy selector in WP-057; Unrest rebel spawning is deferred-to-WP-076.
 
+**WP-052 scope adjustment:** [Gold economy](log/WP-052.md) integrates the treasury and deficit loop, including science losses and unit disbanding. Gold from later systems follows their owning packages; the current balance includes all active city yield sources available in this slice.
+
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

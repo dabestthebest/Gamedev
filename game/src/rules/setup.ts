@@ -80,6 +80,7 @@ export function createGame(setup: GameSetup, ctx: RulesContext<Ruleset>) {
         ...seat(i, 'major', difficulty),
         civType,
         isHuman: human,
+        gold: 10 * (ctx.rules.constants.CITY?.STARTING_GOLD ?? 30),
       })),
     generateMap,
     addMinorCivs: placeMapFeatures,
