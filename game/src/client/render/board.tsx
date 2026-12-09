@@ -1,4 +1,5 @@
 import type { GameState } from '#rules/api.ts';
+import type { MapAtlas } from './mapAtlas.ts';
 
 const terrain: Record<string, string> = {
   'ter.grassland': '#579863',
@@ -11,10 +12,18 @@ const terrain: Record<string, string> = {
   'ter.lake': '#2b8194',
 };
 const hexagon = '0,-23 20,-11.5 20,11.5 0,23 -20,11.5 -20,-11.5';
+const terrains: Record<string, string> = {
+  'ter.grassland': 'grass',
+  'ter.desert': 'sand',
+  'ter.coast': 'water',
+  'ter.ocean': 'water_ocean',
+  'ter.lake': 'water_lake',
+};
 type Fog = 'visible' | 'fogged' | 'unexplored';
 
 export function Board({
   state,
+  atlas,
   human,
   selected,
   targets,
@@ -23,6 +32,7 @@ export function Board({
   choose,
 }: {
   state: Readonly<GameState>;
+  atlas?: MapAtlas | undefined;
   human: number;
   selected: number | null;
   targets: ReadonlySet<number>;
@@ -54,6 +64,8 @@ export function Board({
         const city =
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
+        const baseTerrain = visible === 'visible' ? entry.terrain : memory?.terrain;
+        const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
           city?.tile === tile
             ? (city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey))
@@ -88,7 +100,7 @@ export function Board({
           >
             <polygon
               points={hexagon}
-              fill={known ? (terrain[entry.terrain] ?? '#657061') : '#172331'}
+              fill={known ? (terrain[baseTerrain ?? ''] ?? '#657061') : '#172331'}
               stroke={
                 attackTarget
                   ? '#f99060'
@@ -101,6 +113,20 @@ export function Board({
               stroke-width={tile === selected || target || attackTarget ? 2.3 : 1}
               opacity={visible === 'fogged' ? 0.56 : 1}
             />
+            {texture && (
+              <svg
+                x="-17"
+                y="-17"
+                width="34"
+                height="34"
+                viewBox={`${texture.frame.x} ${texture.frame.y} ${texture.frame.w} ${texture.frame.h}`}
+                data-atlas-frame={terrains[baseTerrain!]}
+                pointer-events="none"
+                opacity={visible === 'fogged' ? 0.45 : 0.76}
+              >
+                <image href={texture.image} width="2048" height="2048" />
+              </svg>
+            )}
             {known && entry.relief !== 'flat' && (
               <path
                 d={entry.relief === 'mountain' ? 'M-14 8 0-16 14 8Z' : 'M-12 6 Q0-13 12 6Z'}

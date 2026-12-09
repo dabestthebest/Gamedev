@@ -1,0 +1,1188 @@
+{
+  "frames": {
+    "building_cabin": {
+      "frame": {
+        "x": 1,
+        "y": 1,
+        "w": 184,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 56,
+        "w": 184,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_castle": {
+      "frame": {
+        "x": 1,
+        "y": 201,
+        "w": 192,
+        "h": 196
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 0,
+        "y": 56,
+        "w": 192,
+        "h": 196
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_dock": {
+      "frame": {
+        "x": 189,
+        "y": 1,
+        "w": 184,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 94,
+        "w": 184,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_farm": {
+      "frame": {
+        "x": 377,
+        "y": 1,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_farm_plantation": {
+      "frame": {
+        "x": 565,
+        "y": 1,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_house": {
+      "frame": {
+        "x": 753,
+        "y": 1,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_market": {
+      "frame": {
+        "x": 377,
+        "y": 143,
+        "w": 184,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 84,
+        "w": 184,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_mine": {
+      "frame": {
+        "x": 565,
+        "y": 143,
+        "w": 184,
+        "h": 166
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 86,
+        "w": 184,
+        "h": 166
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_sheep": {
+      "frame": {
+        "x": 941,
+        "y": 1,
+        "w": 184,
+        "h": 158
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 94,
+        "w": 184,
+        "h": 158
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_smelter": {
+      "frame": {
+        "x": 1129,
+        "y": 1,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_village": {
+      "frame": {
+        "x": 941,
+        "y": 163,
+        "w": 184,
+        "h": 168
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 84,
+        "w": 184,
+        "h": 168
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_wall": {
+      "frame": {
+        "x": 753,
+        "y": 172,
+        "w": 184,
+        "h": 186
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 66,
+        "w": 184,
+        "h": 186
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "building_water": {
+      "frame": {
+        "x": 565,
+        "y": 313,
+        "w": 184,
+        "h": 165
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 87,
+        "w": 184,
+        "h": 165
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "dirt_lumber": {
+      "frame": {
+        "x": 197,
+        "y": 315,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "grass": {
+      "frame": {
+        "x": 1,
+        "y": 401,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "grass_forest": {
+      "frame": {
+        "x": 189,
+        "y": 457,
+        "w": 184,
+        "h": 165
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 87,
+        "w": 184,
+        "h": 165
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "grass_forest_rainforest": {
+      "frame": {
+        "x": 1,
+        "y": 543,
+        "w": 184,
+        "h": 165
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 87,
+        "w": 184,
+        "h": 165
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "grass_hill": {
+      "frame": {
+        "x": 377,
+        "y": 457,
+        "w": 184,
+        "h": 181
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 71,
+        "w": 184,
+        "h": 181
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "grass_marsh": {
+      "frame": {
+        "x": 189,
+        "y": 626,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "sand": {
+      "frame": {
+        "x": 1,
+        "y": 712,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "sand_floodplains": {
+      "frame": {
+        "x": 1317,
+        "y": 1,
+        "w": 184,
+        "h": 138
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 114,
+        "w": 184,
+        "h": 138
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_hill": {
+      "frame": {
+        "x": 1505,
+        "y": 1,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_hill_sandstone": {
+      "frame": {
+        "x": 1317,
+        "y": 143,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_hill_snowstone": {
+      "frame": {
+        "x": 1129,
+        "y": 172,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_hill_uluru": {
+      "frame": {
+        "x": 941,
+        "y": 335,
+        "w": 184,
+        "h": 167
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 85,
+        "w": 184,
+        "h": 167
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_mountain": {
+      "frame": {
+        "x": 753,
+        "y": 362,
+        "w": 184,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 184,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_mountain_kilimanjaro": {
+      "frame": {
+        "x": 565,
+        "y": 482,
+        "w": 184,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 184,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_mountain_matterhorn": {
+      "frame": {
+        "x": 377,
+        "y": 642,
+        "w": 184,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 184,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_mountain_paine": {
+      "frame": {
+        "x": 189,
+        "y": 768,
+        "w": 184,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 184,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_mountain_potosi": {
+      "frame": {
+        "x": 1,
+        "y": 854,
+        "w": 184,
+        "h": 237
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 15,
+        "w": 184,
+        "h": 237
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "stone_rocks": {
+      "frame": {
+        "x": 1693,
+        "y": 1,
+        "w": 184,
+        "h": 146
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 106,
+        "w": 184,
+        "h": 146
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_boat": {
+      "frame": {
+        "x": 1881,
+        "y": 1,
+        "w": 118,
+        "h": 48
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 37,
+        "y": 168,
+        "w": 118,
+        "h": 48
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_house": {
+      "frame": {
+        "x": 385,
+        "y": 315,
+        "w": 66,
+        "h": 75
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 63,
+        "y": 138,
+        "w": 66,
+        "h": 75
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_houseLarge": {
+      "frame": {
+        "x": 455,
+        "y": 315,
+        "w": 66,
+        "h": 98
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 63,
+        "y": 127,
+        "w": 66,
+        "h": 98
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tower": {
+      "frame": {
+        "x": 1881,
+        "y": 53,
+        "w": 68,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 66,
+        "w": 68,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tower_gilded": {
+      "frame": {
+        "x": 1953,
+        "y": 53,
+        "w": 68,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 66,
+        "w": 68,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tower_industrial": {
+      "frame": {
+        "x": 1693,
+        "y": 151,
+        "w": 68,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 66,
+        "w": 68,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tower_temple": {
+      "frame": {
+        "x": 1765,
+        "y": 151,
+        "w": 68,
+        "h": 149
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 62,
+        "y": 66,
+        "w": 68,
+        "h": 149
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tree": {
+      "frame": {
+        "x": 1837,
+        "y": 151,
+        "w": 38,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 77,
+        "y": 136,
+        "w": 38,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_tree_rainforest": {
+      "frame": {
+        "x": 197,
+        "y": 163,
+        "w": 38,
+        "h": 66
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 77,
+        "y": 136,
+        "w": 38,
+        "h": 66
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_wallTower": {
+      "frame": {
+        "x": 239,
+        "y": 163,
+        "w": 54,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 127,
+        "w": 54,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_wallTower_barbarian": {
+      "frame": {
+        "x": 297,
+        "y": 163,
+        "w": 54,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 127,
+        "w": 54,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "unit_wallTower_oil": {
+      "frame": {
+        "x": 1879,
+        "y": 206,
+        "w": 54,
+        "h": 85
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 69,
+        "y": 127,
+        "w": 54,
+        "h": 85
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water": {
+      "frame": {
+        "x": 1505,
+        "y": 172,
+        "w": 184,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 130,
+        "w": 184,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water_crater_lake": {
+      "frame": {
+        "x": 1505,
+        "y": 298,
+        "w": 184,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 130,
+        "w": 184,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water_ice": {
+      "frame": {
+        "x": 1317,
+        "y": 314,
+        "w": 184,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 130,
+        "w": 184,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water_lake": {
+      "frame": {
+        "x": 1129,
+        "y": 343,
+        "w": 184,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 130,
+        "w": 184,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water_ocean": {
+      "frame": {
+        "x": 1837,
+        "y": 295,
+        "w": 184,
+        "h": 122
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 130,
+        "w": 184,
+        "h": 122
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    },
+    "water_rocks_reef": {
+      "frame": {
+        "x": 1693,
+        "y": 421,
+        "w": 184,
+        "h": 124
+      },
+      "rotated": false,
+      "trimmed": true,
+      "spriteSourceSize": {
+        "x": 4,
+        "y": 128,
+        "w": 184,
+        "h": 124
+      },
+      "sourceSize": {
+        "w": 192,
+        "h": 256
+      },
+      "anchor": {
+        "x": 0.4973958333333333,
+        "y": 0.65234375
+      }
+    }
+  },
+  "meta": {
+    "image": "map-0.png",
+    "scale": "1",
+    "size": {
+      "w": 2048,
+      "h": 2048
+    }
+  }
+}

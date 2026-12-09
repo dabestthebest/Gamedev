@@ -1,4 +1,4 @@
-import type { Command } from '#rules/api.ts';
+import type { Command, GameState } from '#rules/api.ts';
 
 export function cityChoices(legal: readonly Command[], city: number) {
   return legal
@@ -16,3 +16,12 @@ export function contentLabel(id: string) {
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
     .join(' ');
 }
+
+export const queueLabel = (item: GameState['cities'][number]['queue'][number]) =>
+  'id' in item ? contentLabel(item.id) : contentLabel(item.kind);
+
+export const researchChoices = (legal: readonly Command[]) =>
+  legal.filter(
+    (command): command is Extract<Command, { type: 'SetResearch' }> =>
+      command.type === 'SetResearch',
+  );

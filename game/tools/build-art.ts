@@ -7,6 +7,43 @@ import { checkLicences } from './licence-check.ts';
 const root = new URL('../', import.meta.url);
 const output = new URL('public/assets/atlas/', root);
 const json = (value: unknown) => JSON.stringify(value, null, 2) + '\n';
+const mapCredit = {
+  text: 'Hexagon Kit by Kenney (kenney.nl), CC0',
+  licence: 'CC0-1.0',
+  licenceUrl: 'https://creativecommons.org/publicdomain/zero/1.0/',
+};
+const fontLicence = { licence: 'OFL-1.1', licenceUrl: 'https://openfontlicense.org/' };
+const credits = {
+  version: 1,
+  sections: [
+    { id: 'map', headingKey: 'Map art', lines: [mapCredit] },
+    {
+      id: 'fonts',
+      headingKey: 'Fonts',
+      lines: [
+        { text: 'Cinzel by Natanael Gama', ...fontLicence },
+        { text: 'Inter by Rasmus Andersson', ...fontLicence },
+      ],
+    },
+  ],
+};
+const creditOutputs = [
+  { path: 'src/generated/credits.json', text: json(credits) },
+  {
+    path: 'CREDITS.md',
+    text:
+      '# Credits\n\n' +
+      credits.sections
+        .map(
+          ({ headingKey, lines }) =>
+            `## ${headingKey}\n\n` +
+            lines
+              .map(({ text, licence, licenceUrl }) => `- ${text} ([${licence}](${licenceUrl}))\n`)
+              .join(''),
+        )
+        .join('\n'),
+  },
+];
 
 export async function artOutputs() {
   const errors = await checkLicences(root);
@@ -31,9 +68,14 @@ if (import.meta.main) {
     const names = new Set(outputs.map(({ name }) => name));
     for (const file of existing)
       if (!names.has(file)) throw new Error(`ERROR art:untracked: ${file}`);
+    for (const { path, text } of creditOutputs)
+      if ((await readFile(new URL(path, root), 'utf8')) !== text)
+        throw new Error(`ERROR art:stale: ${path}`);
   } else {
     await mkdir(output, { recursive: true });
     for (const { name, bytes } of outputs) await writeFile(new URL(name, output), bytes);
+    await mkdir(new URL('src/generated/', root), { recursive: true });
+    for (const { path, text } of creditOutputs) await writeFile(new URL(path, root), text);
   }
   console.log(`Verified ${outputs.length / 2} map atlas page(s).`);
 }

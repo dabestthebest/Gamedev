@@ -9,10 +9,17 @@ import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
+import { loadMapAtlas } from '#client/render/mapAtlas.ts';
+import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
-import { cityChoices, contentLabel } from '#client/ui/economyChoices.ts';
+import {
+  cityChoices,
+  contentLabel,
+  queueLabel,
+  researchChoices,
+} from '#client/ui/economyChoices.ts';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
@@ -68,6 +75,12 @@ const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
 function App() {
+  const [atlas, setAtlas] = useState<MapAtlas | undefined>();
+  useEffect(() => {
+    void loadMapAtlas(import.meta.env.BASE_URL)
+      .then(setAtlas)
+      .catch(() => undefined);
+  }, []);
   const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
   const [saveAvailable, setSaveAvailable] = useState(false);
   const [persistent, setPersistent] = useState(true);
@@ -196,6 +209,7 @@ function App() {
           </div>
           <Board
             state={state}
+            atlas={atlas}
             human={human}
             selected={unit?.tile ?? null}
             targets={new Set(moves.keys())}
@@ -295,19 +309,14 @@ function App() {
           {cities.map((city) => (
             <details key={city.id}>
               <summary>Production · {city.customName ?? 'Colony'}</summary>
-              <p>
-                Queue:{' '}
-                {city.queue.length
-                  ? city.queue.map(({ id }) => contentLabel(id)).join(', ')
-                  : 'Empty'}
-              </p>
+              <p>Queue: {city.queue.length ? city.queue.map(queueLabel).join(', ') : 'Empty'}</p>
               {cityChoices(legal, city.id).map((command) => {
                 const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
-                const label = contentLabel(item.id);
+                const label = queueLabel(item);
                 return (
                   <button
-                    key={`${verb}-${item.id}`}
+                    key={`${verb}-${label}`}
                     type="button"
                     disabled={thinking}
                     onClick={() =>
@@ -323,21 +332,19 @@ function App() {
           <details>
             <summary>Research</summary>
             <p>Queue: {state.tech.civs[human]?.queue.map(contentLabel).join(', ') || 'Empty'}</p>
-            {legal
-              .filter(({ type }) => type === 'SetResearch')
-              .map((command) => {
-                const label = contentLabel(command.queue[0]!);
-                return (
-                  <button
-                    key={label}
-                    type="button"
-                    disabled={thinking}
-                    onClick={() => void run(command, `Researching ${label}.`)}
-                  >
-                    Research {label}
-                  </button>
-                );
-              })}
+            {researchChoices(legal).map((command) => {
+              const label = contentLabel(command.queue[0]!);
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={thinking}
+                  onClick={() => void run(command, `Researching ${label}.`)}
+                >
+                  Research {label}
+                </button>
+              );
+            })}
           </details>
           <button
             type="button"
