@@ -209,6 +209,75 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "moves.flat"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "common.schema.json#/$defs/moves"
+            },
+            "classes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "uclass"
+              }
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "unit"
+              }
+            },
+            "domain": {
+              "enum": [
+                "land",
+                "naval"
+              ]
+            },
+            "military": {
+              "type": "boolean"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "resource.copy"
         },
         "params": {

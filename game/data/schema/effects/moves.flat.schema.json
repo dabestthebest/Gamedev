@@ -1,0 +1,12 @@
+{
+  "type": "object",
+  "required": ["amount"],
+  "additionalProperties": false,
+  "properties": {
+    "amount": { "$ref": "common.schema.json#/$defs/moves" },
+    "classes": { "type": "array", "items": { "type": "string", "idCategory": "uclass" } },
+    "units": { "type": "array", "items": { "type": "string", "idCategory": "unit" } },
+    "domain": { "enum": ["land", "naval"] },
+    "military": { "type": "boolean" }
+  }
+}

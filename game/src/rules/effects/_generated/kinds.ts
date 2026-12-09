@@ -4,16 +4,18 @@ import { apply as effectAppliers0 } from '../kinds/amenity.flat.ts';
 import { apply as effectAppliers1 } from '../kinds/charges.flat.ts';
 import { apply as effectAppliers2 } from '../kinds/housing.flat.ts';
 import { apply as effectAppliers3 } from '../kinds/loyalty.flat.ts';
-import { apply as effectAppliers4 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers5 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers4 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers5 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers6 } from '../kinds/yield.flat.ts';
 
 export const effectAppliers = {
   'amenity.flat': effectAppliers0,
   'charges.flat': effectAppliers1,
   'housing.flat': effectAppliers2,
   'loyalty.flat': effectAppliers3,
-  'resource.copy': effectAppliers4,
-  'yield.flat': effectAppliers5,
+  'moves.flat': effectAppliers4,
+  'resource.copy': effectAppliers5,
+  'yield.flat': effectAppliers6,
 } as const;
 
 export const conditionEvaluators = {
