@@ -38,7 +38,16 @@ function seat(id: number, kind: Civ['kind'], difficulty: Civ['difficulty']): Civ
   };
 }
 
-function placeMapFeatures(state: GameState, gen: MapGenResult) {
+function placeMapFeatures(state: GameState, gen: MapGenResult, rules: Ruleset) {
+  const strategicTiles = state.map.tiles.filter(
+    ({ resource }) => resource !== null && rules.records[resource]?.class === 'strategic',
+  ).length;
+  const unitConstants = rules.constants.UNIT;
+  const threshold = unitConstants?.STRATEGIC_SUPPLY_THRESHOLD_X10 ?? 20;
+  state.meta.strategicSlotsPerSource =
+    10 * strategicTiles < threshold * 5 * state.meta.setup.players.length
+      ? (unitConstants?.SLOTS_PER_SOURCE_LOW_SUPPLY ?? 4)
+      : (unitConstants?.SLOTS_PER_SOURCE ?? 3);
   for (const id of ['freeCities', 'barbarian'] as const)
     state.civs.push(seat(state.civs.length, id, state.meta.setup.difficulty));
   const empty = encodeBitset(createBitset(state.map.tiles.length));

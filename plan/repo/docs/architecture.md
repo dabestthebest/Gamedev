@@ -837,6 +837,7 @@ export interface GameState {
 
 // ---------- meta ----------
 export interface MetaState {
+  strategicSlotsPerSource?: number; // UNIT-930; set during map creation
   schemaVersion: number;                        // CURRENT_SCHEMA_VERSION at creation or after migration
   rulesetVersion: string;                       // data/rules/manifest.json version when created or last loaded
   rulesetHash: string;

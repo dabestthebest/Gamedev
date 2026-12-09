@@ -67,6 +67,10 @@ test('WP-020-AC1 WP-020-AC2 WP-020-AC6 VIC-110 VIC-250 VIC-270 T8: generated gam
   };
   const ctx = createContext(testRuleset(), { allowDebug: false, checkInvariants: true });
   const { state } = createGame(setup, ctx);
+  const strategicTiles = state.map.tiles.filter(
+    ({ resource }) => resource && ctx.rules.records[resource]?.class === 'strategic',
+  ).length;
+  expect(state.meta.strategicSlotsPerSource).toBe(strategicTiles < 20 ? 4 : 3);
   expect(hashState(state)).toBe(hashState(createGame(setup, createContext(ctx.rules)).state));
   expect(state.log.entries.map((event) => event.type)).toEqual(['GameCreated']);
   expect(state.world.villages.length).toBeGreaterThan(0);

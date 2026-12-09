@@ -1143,6 +1143,7 @@
       "owns": [
         "src/rules/create.ts",
         "src/rules/setup.ts",
+        "src/rules/state/types.ts",
         "src/rules/cities/founding.ts",
         "src/ai/settle.ts",
         "src/rules/engine/**",
