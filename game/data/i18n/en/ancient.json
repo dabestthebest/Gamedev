@@ -26,6 +26,8 @@
   "UNIT_WARRIOR_NAME": "Warrior",
   "UNIT_WARRIOR_DESC": "CS 20, move 2",
   "UNIT_SCOUT_NAME": "Scout",
+  "UNIT_TRADER_NAME": "Trader",
+  "UNIT_TRADER_DESC": "Establishes trade routes.",
   "UNIT_SCOUT_DESC": "CS 10, move 3, sight 3",
   "UCLASS_MELEE_NAME": "Melee",
   "UCLASS_MELEE_DESC": "Warrior line; captures cities",

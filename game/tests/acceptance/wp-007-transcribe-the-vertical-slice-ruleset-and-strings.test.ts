@@ -59,6 +59,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'unit.settler',
     'unit.builder',
     'unit.warrior',
+    'unit.trader',
     'unit.scout',
     'unit.archer',
     'unit.spearman',

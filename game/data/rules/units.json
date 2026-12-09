@@ -63,6 +63,28 @@
     "goldPurchase": true
   },
   {
+    "id": "unit.trader",
+    "class": "uclass.civilian",
+    "domain": "land",
+    "era": "era.ancient",
+    "tech": "tech.the_wheel",
+    "cs": null,
+    "rs": null,
+    "bombard": null,
+    "range": null,
+    "moves": 0,
+    "sight": 2,
+    "cost": 30,
+    "resource": null,
+    "upkeep": 0,
+    "upgradesTo": null,
+    "replaces": null,
+    "charges": 0,
+    "effects": [],
+    "goldPurchase": true,
+    "trader": true
+  },
+  {
     "id": "unit.scout",
     "class": "uclass.recon",
     "domain": "land",

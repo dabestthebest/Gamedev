@@ -125,6 +125,9 @@
       },
       "goldPurchase": {
         "type": "boolean"
+      },
+      "trader": {
+        "type": "boolean"
       }
     },
     "required": [

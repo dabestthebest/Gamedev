@@ -121,6 +121,7 @@ function buildable(
   if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
   if (item.kind === 'unit') {
     return (
+      row.trader !== true &&
       (row.domain === 'land' ||
         (row.domain === 'naval' &&
           (ownCoastalCenter(state, city.owner, city.tile) ||
