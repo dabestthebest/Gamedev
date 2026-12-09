@@ -168,6 +168,38 @@ export default {
               }
             }
           }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "self.class"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-013",
+              "type": "object",
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "idCategory": "uclass"
+                  }
+                }
+              }
+            }
+          }
         }
       ]
     }
@@ -1007,6 +1039,53 @@ export default {
               "idCategory": "res"
             },
             "count": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "sight.flat"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-013",
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
               "$ref": "common.schema.json#/$defs/int"
             }
           }

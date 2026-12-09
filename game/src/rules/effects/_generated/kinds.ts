@@ -38,6 +38,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "loyalty.occupationImmune": "deferred-to-WP-112",
   "production.pct": "deferred-to-WP-017",
   "religionPressure.pct": "deferred-to-WP-115",
+  "sight.flat": "deferred-to-WP-013",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066",
@@ -48,7 +49,8 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.garrisoned": "deferred-to-WP-112",
   "cityHasBuilding": "deferred-to-WP-117",
   "combat.opponentOwner": "deferred-to-WP-018",
-  "self.adjacentMilitary": "deferred-to-WP-018"
+  "self.adjacentMilitary": "deferred-to-WP-018",
+  "self.class": "deferred-to-WP-013"
 };
 
 export type EffectKindId = keyof typeof effectAppliers;
