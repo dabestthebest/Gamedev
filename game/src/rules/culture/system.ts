@@ -4,7 +4,7 @@ import type { EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { policyEffects } from './effects.ts';
-import { grantCulture } from './grants.ts';
+import { cultureOf, grantCulture } from './grants.ts';
 import {
   adoptPolicy,
   announcePolicy,
@@ -37,9 +37,14 @@ const system = {
   commands: { AdoptPolicy: adoptPolicy },
   reactions: {
     EffectGranted(state, { target, effect }, ctx) {
-      if (target.kind !== 'civ' || effect.kind !== 'culture') return;
+      if (target.kind !== 'civ') return;
       const { civ } = target;
-      const { amount } = effect.params;
+      const amount =
+        effect.kind === 'culture'
+          ? effect.params.amount
+          : effect.kind === 'grant'
+            ? effect.params.freePolicy
+            : undefined;
       if (
         state.civs[civ]?.kind !== 'major' ||
         !state.civs[civ]?.alive ||
@@ -49,7 +54,8 @@ const system = {
       )
         return;
       const before = canAdopt(state, ctx, civ);
-      grantCulture(state, civ, amount);
+      if (effect.kind === 'culture') grantCulture(state, civ, amount);
+      else cultureOf(state, civ).freePolicies += amount;
       announcePolicy(state, ctx, civ, before);
     },
     CivEraEntered(state, { civ, era }, ctx) {
