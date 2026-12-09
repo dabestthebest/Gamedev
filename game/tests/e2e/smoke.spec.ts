@@ -1,4 +1,66 @@
 import { expect, test } from '@playwright/test';
+import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+
+test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 11', async ({
+  page,
+}, info) => {
+  const errors: string[] = [];
+  const workers: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('worker', (worker) => workers.push(worker.url()));
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await expect(page.getByRole('button', { name: 'Quickload' })).toBeDisabled();
+  const { data, ...fixture } = await combatSmokeSave();
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const attack = page.getByRole('button', { name: /^Preview attack on tile / });
+  await expect(attack).toHaveCount(1);
+  await attack.press('Enter');
+  await expect(page.getByRole('region', { name: 'Combat preview' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('combat-preview.png'), fullPage: true });
+  await page.getByRole('button', { name: 'Confirm attack' }).click();
+  await expect(page.getByRole('status')).toHaveText('Attack resolved.');
+  await expect(attack).toHaveCount(0);
+  for (let turn = 2; turn <= 11; turn++) {
+    await page.getByRole('button', { name: 'End Turn' }).click();
+    await expect(page.getByText(`Turn ${turn}`, { exact: true })).toBeVisible();
+    await expect(page.getByRole('status')).toHaveText('New turn started.');
+  }
+  expect(workers.some((url) => url.includes('ai.worker'))).toBe(true);
+  await page.getByRole('button', { name: 'Quicksave' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 11.');
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByText('Turn 11', { exact: true })).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 11.');
+  await expect(page.getByRole('button', { name: 'Colony' })).toBeVisible();
+  expect(errors).toEqual([]);
+  await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
+});
 
 test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({
   page,
