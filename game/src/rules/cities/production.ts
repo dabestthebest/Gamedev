@@ -19,7 +19,8 @@ import {
 } from '#rules/districts/sites.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
-import { isPassableLand } from '#rules/map/selectors.ts';
+import { isPassableLand, isWater } from '#rules/map/selectors.ts';
+import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
@@ -81,6 +82,21 @@ function itemGate(
   return result;
 }
 
+function navalFlag(rules: Ruleset, type: DistrictTypeId, flag: 'navalProduction' | 'spawnsNaval') {
+  const flags = rules.records[type]?.flags as Record<string, boolean> | undefined;
+  return flags?.[flag] === true;
+}
+
+function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
+  return Object.values(state.districts.byTile).filter(
+    (district) =>
+      district.city === city.id &&
+      district.tile !== city.tile &&
+      district.complete &&
+      navalFlag(rules, district.type, 'navalProduction'),
+  );
+}
+
 function buildable(
   state: Readonly<GameState>,
   rules: Ruleset,
@@ -97,7 +113,10 @@ function buildable(
   if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
   if (item.kind === 'unit') {
     return (
-      row.domain === 'land' &&
+      (row.domain === 'land' ||
+        (row.domain === 'naval' &&
+          (ownCoastalCenter(state, city.owner, city.tile) ||
+            navalSites(state, rules, city).length > 0))) &&
       !row.resource &&
       (item.id !== 'unit.settler' ||
         city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
@@ -110,14 +129,30 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
   const { width } = state.map;
   const center = toAxial(tileOffset(city.tile, width));
   const radius = rules.constants.UNIT?.UNIT_PLACE_RADIUS ?? 3;
+  const ship = rules.records[type]?.domain === 'naval';
+  const ocean = state.tech.civs[city.owner]?.known.includes('tech.navigation');
+  const navalTile = (tile: TileIndex) =>
+    isWater(state, tile) && (ocean || state.map.tiles[tile]!.terrain !== 'ter.ocean');
+  const free = (tile: TileIndex) => hasStackSlot(state, rules, city.owner, type, tile);
+  if (ship) {
+    const harbor = navalSites(state, rules, city).find(
+      ({ tile, type }) => navalFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
+    );
+    if (harbor) return harbor.tile;
+    if (free(city.tile)) return city.tile;
+  }
   return state.map.tiles
     .flatMap(({ owner }, tile) => {
-      if ((owner !== null && owner !== city.owner) || !isPassableLand(state, tile)) return [];
+      if (
+        (owner !== null && owner !== city.owner) ||
+        !(ship ? navalTile(tile) : isPassableLand(state, tile))
+      )
+        return [];
       const distance = hexDistance(center, toAxial(tileOffset(tile, width)));
       return distance <= radius ? [{ tile, distance }] : [];
     })
     .sort((a, b) => a.distance - b.distance || a.tile - b.tile)
-    .find(({ tile }) => hasStackSlot(state, rules, city.owner, type, tile))?.tile;
+    .find(({ tile }) => free(tile))?.tile;
 }
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
