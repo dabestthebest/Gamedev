@@ -229,3 +229,179 @@ test('WP-060-AC1 UNIT-470 UNIT-540 UNIT-630: a badly wounded city retaliates wit
     ]),
   });
 });
+
+test('WP-060-AC1 WP-060-AC5 UNIT-650 UNIT-670 UNIT-590: a walled city strikes once per turn without retaliation', () => {
+  const { state, ctx, units, tiles } = makeState(['gSg.gW'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 3, type: 'unit.warrior' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const cmd = { type: 'CityStrike', civ: 0, city: city.id, target: tiles.W! } as const;
+  expect(applyCommand(state, cmd, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_COMBAT_CANNOT_STRIKE',
+  });
+  city.wallHp = 75;
+  expect(legalCommands(state, 0, ctx)).toContainEqual(cmd);
+  const before = hashState(state);
+  expect(predict(state, ctx, cmd)).toMatchObject({
+    strength: { attacker: { total: 15 } },
+    expected: { defender: { damage: 25, xp: 2 }, attacker: { damage: 0 } },
+  });
+  expect(hashState(state)).toBe(before);
+  expect(applyCommand(state, cmd, ctx)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        kind: 'cityStrike',
+        rolls: [expect.any(Number)],
+        attacker: expect.objectContaining({ kind: 'city', damage: 0 }),
+        defender: expect.objectContaining({ kind: 'unit', id: units.W }),
+      }),
+    ]),
+  });
+  expect(city.strikeTurn).toBe(state.meta.turn);
+  expect(state.units[units.W!]!.hp).toBeLessThan(100);
+  expect(applyCommand(state, cmd, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_COMBAT_STRIKE_USED',
+  });
+  state.meta.turn++;
+  expect(legalCommands(state, 0, ctx)).toContainEqual(cmd);
+  city.hp = 0;
+  expect(applyCommand(state, cmd, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_COMBAT_CANNOT_STRIKE',
+  });
+});
+
+test('WP-060-AC2 UNIT-440 UNIT-680 UNIT-710: Encampments initialize, strike, shield units, take damage and recover', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgGgW'], {
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      G: { owner: 0, type: 'unit.warrior' },
+      W: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.G!;
+  const district = (state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.encampment',
+    builtAs: 'dist.encampment',
+    complete: true,
+    progress: 0,
+    cost: 0,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  });
+  const scope = { tiles: [tile], civs: [0], global: false };
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    {
+      production: (_state, active) =>
+        active.emit(
+          { type: 'DistrictCompleted', district: district.type, city: city.id, tile },
+          scope,
+        ),
+    },
+    {},
+  );
+  expect(district.hp).toBe(100);
+  const strike = { type: 'EncampmentStrike', civ: 0, district: tile, target: tiles.W! } as const;
+  expect(applyCommand(state, strike, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_COMBAT_CANNOT_STRIKE',
+  });
+  city.wallHp = 75;
+  expect(legalCommands(state, 0, ctx)).toContainEqual(strike);
+  expect(applyCommand(state, strike, ctx)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        kind: 'encampmentStrike',
+        attacker: expect.objectContaining({ kind: 'district', tile }),
+      }),
+    ]),
+  });
+  expect(city.strikeTurn).toBeNull();
+  expect(district.strikeTurn).toBe(state.meta.turn);
+  state.meta.activeCiv = 3;
+  const attack = { type: 'MeleeAttack', civ: 3, unit: units.W!, target: tile } as const;
+  expect(legalCommands(state, 3, ctx)).toContainEqual(attack);
+  expect(applyCommand(state, attack, ctx)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        wallsDamage: 0,
+        defender: expect.objectContaining({ kind: 'district', tile }),
+      }),
+    ]),
+  });
+  expect(state.units[units.G!]!.hp).toBe(100);
+  expect(district.hp).toBeLessThan(100);
+  expect(city.wallHp).toBe(75);
+  delete state.units[units.W!];
+  district.hp = 40;
+  processRound(state, ctx, SYSTEMS, { cityDefense: ROUND_STEPS.cityDefense }, {});
+  expect(district.hp).toBe(60);
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    {
+      production: (_state, active) =>
+        active.emit({ type: 'DistrictRepaired', tile, building: null }, scope),
+    },
+    {},
+  );
+  expect(district.hp).toBe(100);
+});
+
+test('WP-060-AC1 UNIT-350 UNIT-400 UNIT-670: a naval melee unit can hit a coastal city and be struck from shore', () => {
+  const { state, ctx, units, tiles } = makeState(['gS~W'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 3, type: 'unit.warrior' } },
+  });
+  const rules = {
+    ...ctx.rules,
+    records: {
+      ...ctx.rules.records,
+      'unit.galley': {
+        ...ctx.rules.records['unit.warrior'],
+        class: 'uclass.naval_melee',
+        domain: 'naval',
+      },
+    },
+  };
+  const active = { ...ctx, rules };
+  state.units[units.W!]!.type = 'unit.galley';
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, active).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.wallHp = 75;
+  const strike = { type: 'CityStrike', civ: 0, city: city.id, target: tiles.W! } as const;
+  expect(predict(state, active, strike)?.strength.defender.total).toBe(20);
+  expect(applyCommand(state, strike, active).ok).toBe(true);
+  state.meta.activeCiv = 3;
+  const attack = { type: 'MeleeAttack', civ: 3, unit: units.W!, target: city.tile } as const;
+  expect(applyCommand(state, attack, active)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        defender: expect.objectContaining({ kind: 'city', damage: 0 }),
+        wallsDamage: expect.any(Number),
+      }),
+    ]),
+  });
+  expect(city.wallHp).toBeLessThan(75);
+  expect(state.units[units.W!]!.tile).toBe(tiles.W);
+});

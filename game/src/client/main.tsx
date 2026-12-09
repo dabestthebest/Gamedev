@@ -79,6 +79,8 @@ const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
+type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike' }>;
+
 function App() {
   const [atlas, setAtlas] = useState<MapAtlas | undefined>();
   useEffect(() => {
@@ -102,7 +104,7 @@ function App() {
   }, []);
   const [selected, select] = useState<number | null>(null);
   const [cityId, showCity] = useState<number | null>(null);
-  const [pendingAttack, setPendingAttack] = useState<UnitAttack | null>(null);
+  const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
@@ -111,9 +113,28 @@ function App() {
   const unit = own.find(({ id }) => id === selected);
   const legal = game.legal();
   const attacks = unitAttacks(legal, selected);
-  const targeting = attacks.find(
-    ({ target, type }) => target === pendingAttack?.target && type === pendingAttack.type,
+  const strikes = legal.filter(
+    (action): action is StructureStrike =>
+      (action.type === 'CityStrike' && action.city === cityId) ||
+      (action.type === 'EncampmentStrike' &&
+        state.districts.byTile[action.district]?.city === cityId),
   );
+  const targeting =
+    pendingAttack &&
+    [...attacks, ...strikes].find(
+      (action) =>
+        action.target === pendingAttack.target &&
+        ((action.type === 'CityStrike' &&
+          pendingAttack.type === 'CityStrike' &&
+          action.city === pendingAttack.city) ||
+          (action.type === 'EncampmentStrike' &&
+            pendingAttack.type === 'EncampmentStrike' &&
+            action.district === pendingAttack.district) ||
+          ('unit' in action &&
+            'unit' in pendingAttack &&
+            action.type === pendingAttack.type &&
+            action.unit === pendingAttack.unit)),
+    );
   const preview = targeting && game.predict(targeting);
   const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
   const moves = new Map(
@@ -248,10 +269,10 @@ function App() {
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
             targets={new Set(moves.keys())}
-            attackTargets={new Set(attacks.map(({ target }) => target))}
+            attackTargets={new Set((city ? strikes : attacks).map(({ target }) => target))}
             fog={game.fog}
             choose={(tile) => {
-              const attack = attacks.find(({ target }) => target === tile);
+              const attack = (city ? strikes : attacks).find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;
@@ -369,6 +390,19 @@ function App() {
               submit={(command, message) => void run(command, message)}
             />
           )}
+          {strikes.map((strike) => (
+            <button
+              type="button"
+              key={`${strike.type}:${strike.type === 'CityStrike' ? strike.city : strike.district}:${strike.target}`}
+              disabled={thinking}
+              onClick={() => setPendingAttack(strike)}
+            >
+              {strike.type === 'CityStrike'
+                ? 'City strike'
+                : `Encampment ${strike.district} strike`}{' '}
+              on tile {strike.target}
+            </button>
+          ))}
           {cities.map((city) => (
             <details key={city.id}>
               <summary>Production · {cityName(city)}</summary>

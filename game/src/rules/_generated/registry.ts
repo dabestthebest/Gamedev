@@ -284,6 +284,8 @@ export const HANDLERS = {
   RenameCity: system5.commands.RenameCity,
   MeleeAttack: system4.commands.MeleeAttack,
   RangedAttack: system4.commands.RangedAttack,
+  CityStrike: system4.commands.CityStrike,
+  EncampmentStrike: system4.commands.EncampmentStrike,
   SetAIMemory: system7.commands.SetAIMemory,
   MoveUnit: system2.commands.MoveUnit,
   SwapUnits: system2.commands.SwapUnits,
@@ -293,7 +295,9 @@ export const HANDLERS = {
 export const REACTIONS = {
   CombatResolved: [system5.reactions.CombatResolved],
   PeaceMade: [system5.reactions.PeaceMade],
+  DistrictCompleted: [system4.reactions.DistrictCompleted],
   BuildingCompleted: [system4.reactions.BuildingCompleted, system5.reactions.BuildingCompleted],
+  DistrictRepaired: [system4.reactions.DistrictRepaired],
   EffectGranted: [system5.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
   TechResearched: [system4.reactions.TechResearched],

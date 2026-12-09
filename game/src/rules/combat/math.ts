@@ -1,0 +1,79 @@
+import { COMBAT_BASE_X100 } from '#core/_generated/tables.ts';
+import { clamp, roundHalfUp } from '#core/fixed.ts';
+import { int } from '#core/rng.ts';
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { Unit } from '#rules/state/types.ts';
+import { breakdownPart } from '#rules/tiles/selectors.ts';
+import { unitSlot } from '#rules/units/placement.ts';
+import { combatConstant as number } from './cityDefense.ts';
+
+export function damage(rules: Ruleset, hp: number, margin: number, roll: number) {
+  const base = COMBAT_BASE_X100[clamp(margin, -100, 100) + 100]!;
+  return Math.min(
+    hp,
+    Math.max(number(rules, 'COMBAT_MIN_DAMAGE', 1), roundHalfUp(base * roll, 10000)),
+  );
+}
+
+export const drawCombat = (state: GameState, rules: Ruleset) =>
+  int(
+    state.meta.rng.combat,
+    number(rules, 'COMBAT_ROLL_MIN', 90),
+    number(rules, 'COMBAT_ROLL_MAX', 110),
+  );
+
+export function strengthBreakdown(parts: ReturnType<typeof breakdownPart>[]) {
+  const total = parts.reduce((sum, part) => sum + part.value, 0);
+  if (total < 1) parts.push(breakdownPart('clamp', 1 - total, 'clamp'));
+  return { unit: 'int' as const, parts, total: Math.max(1, total) };
+}
+
+export const woundPenalty = (rules: Ruleset, hp: number, maxHp: number) =>
+  Math.min(
+    number(rules, 'WOUND_PENALTY_MAX', 10),
+    Math.floor((105 - Math.floor((100 * hp) / maxHp)) / 10),
+  );
+
+export function terrainDefense(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  unit: Unit,
+  add: (label: string, value: number) => void,
+) {
+  if (unit.embarked || unitSlot(rules, unit.type) !== 'military') return;
+  const tile = state.map.tiles[unit.tile]!;
+  if (tile.relief === 'hills') add('BD_COMBAT_HILLS', 3);
+  if (tile.feature === 'feat.woods' || tile.feature === 'feat.rainforest')
+    add('BD_COMBAT_FEATURE', 3);
+  if (tile.feature === 'feat.marsh' || tile.feature === 'feat.floodplains')
+    add('BD_COMBAT_FEATURE', -2);
+  const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
+  const cls = rules.records[unit.type]?.class;
+  if (
+    (fort || unit.fortifyTurns >= 1) &&
+    (cls === 'uclass.melee' ||
+      cls === 'uclass.anti_cavalry' ||
+      cls === 'uclass.ranged' ||
+      cls === 'uclass.siege' ||
+      cls === 'uclass.recon' ||
+      cls === 'uclass.heavy_cavalry')
+  )
+    add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
+  if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
+}
+
+export function defenseBase(state: Readonly<GameState>, rules: Ruleset, unit: Unit) {
+  if (!unit.embarked) return Number(rules.records[unit.type]?.cs ?? 0);
+  const playerEra = (id: number) =>
+    (state.tech.civs[id]?.known ?? []).reduce(
+      (era, tech) =>
+        Math.max(era, Number(rules.records[String(rules.records[tech]?.era)]?.eraIndex ?? 0)),
+      0,
+    );
+  const era = state.civs[unit.owner]?.kind === 'major' ? playerEra(unit.owner) : 0;
+  if (era >= 5) return number(rules, 'EMBARKED_DEFENCE_MODERN', 60);
+  if (era === 4) return number(rules, 'EMBARKED_DEFENCE_INDUSTRIAL', 50);
+  if (era === 3) return number(rules, 'EMBARKED_DEFENCE_RENAISSANCE', 40);
+  return number(rules, 'EMBARKED_DEFENCE_ANCIENT', 15);
+}
