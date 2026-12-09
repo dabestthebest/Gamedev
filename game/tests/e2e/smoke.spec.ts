@@ -157,7 +157,9 @@ test('WP-067a-AC1 UI-520 POL-820: policy branches and culture victory progress s
 });
 
 for (const failure of ['access', 'write'] as const) {
-  test(`WP-067a-AC4 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
+  test(`WP-067a-AC4 UI-520: policy adoption survives denied storage ${failure}`, async ({
+    page,
+  }) => {
     await openPolicySmokeSave(page);
     await page.evaluate((failure) => {
       function deny() {
