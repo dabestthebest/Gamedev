@@ -1,10 +1,12 @@
 import fc from 'fast-check';
 import { expect, test } from 'vitest';
+import { decodeSave, encodeSave } from '#host/persistence/codec.ts';
 import {
   applyCommand,
   checkInvariants,
   createContext,
   createGame,
+  hashState,
   legalCommands,
   tileYield,
   validateCommand,
@@ -33,33 +35,49 @@ const setup: GameSetup = {
   flags: {},
 };
 
-test('WP-008-AC5 TEST-280: generated legal commands preserve the spectator state and tile breakdown totals', () => {
+test('WP-008-AC5 TEST-280: generated legal commands preserve invariants, save hashes and tile breakdown totals', async () => {
   const rules = testRuleset();
   const options = { allowDebug: false, checkInvariants: true };
   const initialContext = createContext(rules, options);
   const initial = createGame(setup, initialContext).state;
-  fc.assert(
-    fc.property(fc.array(fc.nat(), { minLength: 1, maxLength: nightly ? 200 : 100 }), (choices) => {
-      const ctx = createContext(rules, options);
-      const state = structuredClone(initial);
-      ctx.cache.rev = initialContext.cache.rev;
-      ctx.cache.visible = structuredClone(initialContext.cache.visible);
-      for (const index of choices) {
-        const civ = state.meta.activeCiv;
-        expect(state.meta.phase).toBe('ai');
-        const legal = legalCommands(state, civ, ctx);
-        expect(legal.length).toBeGreaterThan(0);
-        const command = legal[index % legal.length]!;
-        expect(validateCommand(state, command, ctx).ok).toBe(true);
-        expect(applyCommand(state, command, ctx).ok).toBe(true);
-        expect(checkInvariants(state, ctx)).toEqual([]);
-      }
-      for (const index of state.map.starts) {
-        const yields = tileYield(state, ctx, index, state.meta.activeCiv);
-        for (const { total, parts } of Object.values(yields))
-          expect(parts.reduce((sum, { value }) => sum + value, 0)).toBe(total);
-      }
-    }),
+  await fc.assert(
+    fc.asyncProperty(
+      fc.array(fc.nat(), { minLength: 1, maxLength: nightly ? 200 : 100 }),
+      async (choices) => {
+        const ctx = createContext(rules, options);
+        const state = structuredClone(initial);
+        ctx.cache.rev = initialContext.cache.rev;
+        ctx.cache.visible = structuredClone(initialContext.cache.visible);
+        for (const index of choices) {
+          const civ = state.meta.activeCiv;
+          expect(state.meta.phase).toBe('ai');
+          const legal = legalCommands(state, civ, ctx);
+          expect(legal.length).toBeGreaterThan(0);
+          const command = legal[index % legal.length]!;
+          expect(validateCommand(state, command, ctx).ok).toBe(true);
+          expect(applyCommand(state, command, ctx).ok).toBe(true);
+          expect(checkInvariants(state, ctx)).toEqual([]);
+        }
+        for (const index of state.map.starts) {
+          const yields = tileYield(state, ctx, index, state.meta.activeCiv);
+          for (const { total, parts } of Object.values(yields))
+            expect(parts.reduce((sum, { value }) => sum + value, 0)).toBe(total);
+        }
+        const bytes = await encodeSave({
+          format: 'game4x-save',
+          schemaVersion: state.meta.schemaVersion,
+          rulesetVersion: rules.version,
+          rulesetHash: rules.hash,
+          name: 'Property test',
+          gameId: 'fx-early',
+          buildId: 'test',
+          playSeconds: 0,
+          savedAt: '2026-01-01T00:00:00.000Z',
+          state,
+        });
+        expect(hashState((await decodeSave(bytes, rules)).state)).toBe(hashState(state));
+      },
+    ),
     { seed: 20261130, numRuns: nightly ? 50 : 20 },
   );
 });
