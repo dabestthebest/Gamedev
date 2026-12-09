@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
 
 const system = {
@@ -15,6 +16,7 @@ const system = {
     units(state: GameState, ctx: RulesContext<Ruleset>) {
       healUnits(state, ctx);
       for (const unit of Object.values(state.units)) {
+        unit.maxMoves = maxMovement(state, ctx, unit);
         unit.moves = unit.maxMoves;
         unit.attacksThisTurn = 0;
         unit.movementLocked = false;

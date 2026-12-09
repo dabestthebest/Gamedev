@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isPassableLand, isWater, neighbours } from '#rules/map/selectors.ts';
+import { maxMovement } from '#rules/movement/naval.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId, UnitTypeId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
@@ -71,19 +72,17 @@ export function createUnit(state: GameState, ctx: RulesContext<Ruleset>, spec: C
     return null;
   const id = allocateId(state.meta);
   const embarked = isWater(state, tile) && unitSlot(ctx.rules, type) !== 'ship';
-  const maxMoves =
-    (embarked ? (ctx.rules.constants.UNIT?.EMBARKED_MOVES ?? 8) : baseMoves) + movesBonus * 4;
   const ready =
     cause === 'start' ||
     (state.meta.activeCiv === owner && cause !== 'trained' && cause !== 'upgraded');
-  state.units[id] = {
+  const unit: Unit = {
     id,
     owner,
     type,
     tile,
     hp: ctx.rules.constants.UNIT?.UNIT_MAX_HP ?? 100,
-    moves: ready ? maxMoves : 0,
-    maxMoves,
+    moves: 0,
+    maxMoves: baseMoves,
     xp: 0,
     xpBonusPct,
     movesBonus,
@@ -100,6 +99,9 @@ export function createUnit(state: GameState, ctx: RulesContext<Ruleset>, spec: C
     movementLocked: false,
     fortifyTurns: 0,
   };
+  state.units[id] = unit;
+  unit.maxMoves = maxMovement(state, ctx, unit);
+  if (ready) unit.moves = unit.maxMoves;
   ctx.emit(
     { type: 'UnitCreated', owner, unit: id, tile, unitType: type, cause },
     {

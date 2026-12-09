@@ -7,6 +7,7 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import type { UnitId } from '#rules/state/ids.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
+import { ownCityCenter, ownHarbor } from './naval.ts';
 
 const rough = ['feat.woods', 'feat.rainforest', 'feat.marsh'];
 const eras = [
@@ -24,6 +25,7 @@ export function stepCost(
   id: UnitId,
   from: TileIndex,
   to: TileIndex,
+  moves?: number,
 ) {
   const unit = state.units[id];
   if (!unit || !isPassable(state, to) || !neighbours(state, from).includes(to)) return null;
@@ -31,9 +33,22 @@ export function stepCost(
   const a = map.tiles[from]!;
   const b = map.tiles[to]!;
   const water = isWater(state, to);
-  const landStep = !water && !isWater(state, from);
+  const fromWater = isWater(state, from);
+  const landStep = !water && !fromWater;
   const constants = ctx.rules.constants.TILE;
   const terrainCost = (terrain: string) => Number(ctx.rules.records[terrain]?.moveCost ?? 4);
+  if (ctx.rules.records[unit.type]?.domain === 'naval')
+    return breakdown('Q4', [
+      breakdownPart('move.base', water ? (constants?.MOVE_COST_WATER ?? 4) : 4),
+    ]);
+  if (water !== fromWater) {
+    const coast =
+      ownCityCenter(state, unit.owner, water ? from : to) ||
+      ownHarbor(state, unit.owner, water ? to : from);
+    const left = moves ?? unit.moves;
+    const cost = coast ? Math.min(left, ctx.rules.constants.UNIT?.EMBARK_PORT_COST ?? 4) : left;
+    return breakdown('Q4', [breakdownPart('move.base', cost)]);
+  }
   const base = breakdownPart(
     'move.base',
     water

@@ -7,6 +7,7 @@ import { isWater, neighbours } from '#rules/map/selectors.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
+import { canEmbark, canEnterOcean, maxMovement, ownCoastalCenter } from './naval.ts';
 import { stepCost } from './selectors.ts';
 import { atWar, zocEffect } from './zoc.ts';
 
@@ -95,14 +96,28 @@ function step(
   to: TileIndex,
   moves: number,
   ignore?: number,
+  maxMoves = unit.maxMoves,
 ) {
   const fail = (reason: string) => ({ ok: false as const, reason, params: {} });
   if (unit.movementLocked) return fail('ERR_MOVEMENT_LOCKED');
   if (!neighbours(state, from).includes(to)) return fail('ERR_MOVEMENT_INVALID_PATH');
   const layer = slot(ctx.rules, unit);
   if (layer === 'trader') return fail('ERR_UNITS_TRADER_NO_MOVE');
-  const cost = stepCost(state, ctx, unit.id, from, to);
-  if (!cost || isWater(state, to) || layer === 'ship') return fail('ERR_MOVEMENT_IMPASSABLE');
+  if (moves <= 0) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
+  const ship = layer === 'ship';
+  const water = isWater(state, to);
+  const embarking = !ship && water && !isWater(state, from);
+  if (embarking && state.civs[unit.owner]?.kind === 'cityState')
+    return fail('ERR_CS_UNIT_FORBIDDEN');
+  const cost = stepCost(state, ctx, unit.id, from, to, moves);
+  if (
+    !cost ||
+    (embarking && !canEmbark(state, unit)) ||
+    (ship && !water && !ownCoastalCenter(state, unit.owner, to))
+  )
+    return fail('ERR_MOVEMENT_IMPASSABLE');
+  if (state.map.tiles[to]!.terrain === 'ter.ocean' && !canEnterOcean(state, unit, ship))
+    return fail('ERR_MOVEMENT_OCEAN');
   const { owner, city, improvement } = state.map.tiles[to]!;
   const district = state.districts.byTile[to];
   const districtOwner = district && state.cities[district.city]?.owner;
@@ -127,21 +142,29 @@ function step(
   }
   if (improvement === 'imp.barbarian_camp' && layer !== 'military')
     return fail('ERR_WORLD_CAMP_CIVILIAN');
-  if (moves === 0 || (cost.total > moves && moves !== unit.maxMoves))
-    return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
+  if (cost.total > moves && moves !== maxMoves) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
   let stacked = false;
+  let friendly = 0;
   for (const other of Object.values(state.units)) {
     if (other.tile !== to || other.id === unit.id || other.id === ignore) continue;
     const otherLayer = slot(ctx.rules, other);
     if (otherLayer === 'trader') continue;
     if (other.owner !== unit.owner) {
       if (!canCapture(state, ctx.rules, unit, other)) return fail('ERR_MOVEMENT_OCCUPIED');
-    } else if (layer === otherLayer) stacked = true;
+    } else {
+      friendly++;
+      if (layer === otherLayer) stacked = true;
+    }
   }
+  if (water && friendly >= 2) stacked = true;
+  const embarked = !ship && water;
+  const changing = !ship && isWater(state, from) !== water;
+  const nextMax = changing ? maxMovement(state, ctx, { ...unit, tile: to, embarked }) : maxMoves;
   const zoc = zocEffect(state, ctx.rules, unit, to);
   return {
     ok: true as const,
-    left: zoc === 'stop' ? 0 : Math.max(0, moves - cost.total),
+    left: zoc === 'stop' ? 0 : Math.min(nextMax, Math.max(0, moves - cost.total)),
+    maxMoves: nextMax,
     lock: zoc === 'lock',
     stacked,
   };
@@ -155,15 +178,17 @@ function firstStep(
 ) {
   let from = unit.tile;
   let moves = unit.moves;
+  let maxMoves = unit.maxMoves;
   let first: ReturnType<typeof step> | undefined;
   for (const to of path) {
-    const result = step(state, ctx, unit, from, to, moves);
+    const result = step(state, ctx, unit, from, to, moves, undefined, maxMoves);
     first ??= result;
     if (!result.ok) break;
     if (!result.stacked) return first;
     if (result.lock) break;
     from = to;
     moves = result.left;
+    maxMoves = result.maxMoves;
   }
   if (first && !first.ok) return first;
   return {
@@ -186,19 +211,19 @@ export function reachablePaths(
   const unit = state.units[id];
   const ends = new Map<TileIndex, { left: number; path: TileIndex[] }>();
   if (!unit) return ends;
-  const best = new Map<TileIndex, { left: number; path: TileIndex[] }>([
-    [unit.tile, { left: unit.moves, path: [] }],
+  const best = new Map<TileIndex, { left: number; maxMoves: number; path: TileIndex[] }>([
+    [unit.tile, { left: unit.moves, maxMoves: unit.maxMoves, path: [] }],
   ]);
   const todo = [unit.tile];
   for (const from of todo) {
     const current = best.get(from)!;
     for (const to of neighbours(state, from)) {
       if (!canEnter(to)) continue;
-      const result = step(state, ctx, unit, from, to, current.left);
+      const result = step(state, ctx, unit, from, to, current.left, undefined, current.maxMoves);
       if (!result.ok || result.left <= (best.get(to)?.left ?? -1)) continue;
-      const next = { left: result.left, path: [...current.path, to] };
+      const next = { left: result.left, maxMoves: result.maxMoves, path: [...current.path, to] };
       best.set(to, next);
-      if (!result.stacked) ends.set(to, next);
+      if (!result.stacked) ends.set(to, { left: next.left, path: next.path });
       if (result.left > 0 && !result.lock) todo.push(to);
     }
   }
@@ -213,7 +238,12 @@ function enter(
   left: number,
 ) {
   unit.tile = tile;
-  unit.moves = left;
+  const embarked = slot(ctx.rules, unit) !== 'ship' && isWater(state, tile);
+  if (unit.embarked !== embarked) {
+    unit.embarked = embarked;
+    unit.maxMoves = maxMovement(state, ctx, unit);
+  }
+  unit.moves = Math.min(unit.maxMoves, left);
   unit.movedTurn = state.meta.turn;
   unit.fortifyTurns = 0;
   const zoc = zocEffect(state, ctx.rules, unit, tile);
@@ -243,12 +273,7 @@ export function moveUnitTo(
   cause: 'order' | 'advance',
 ) {
   const from = unit.tile;
-  if (unit.embarked && !isWater(state, tile)) {
-    unit.embarked = false;
-    unit.maxMoves =
-      Number(ctx.rules.records[unit.type]?.moves ?? unit.maxMoves) + unit.movesBonus * 4;
-  }
-  enter(state, ctx, unit, tile, Math.min(unit.maxMoves, Math.max(0, unit.moves - cost)));
+  enter(state, ctx, unit, tile, Math.max(0, unit.moves - cost));
   refreshCiv(state, ctx, unit.owner, unit.id);
   ctx.emit(
     {
@@ -279,7 +304,7 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
       const hidden = Object.values(state.units).filter(
         (u) =>
           u.owner !== unit.owner &&
-          slot(ctx.rules, u) === 'military' &&
+          ['military', 'ship'].includes(slot(ctx.rules, u)) &&
           !isVisible(ctx, unit.owner, u.tile),
       );
       const to = path[i]!;
