@@ -8,6 +8,7 @@ import { cultureOf } from '#rules/culture/grants.ts';
 import { policyCost, policyDeferredOwners } from '#rules/culture/policies.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import type { PolicyId } from '#rules/state/ids.ts';
+import { tradeCapacity } from '#rules/trade/capacity.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
@@ -46,7 +47,7 @@ test('WP-062-AC1 POL-300: the canonical roster exposes deferred policies and app
   expect(cityYields(state, ctx, other!).food.total).toBe(baseline[1]!.food.total);
 
   state.tech.civs[0] = {
-    known: ['tech.printing_press'],
+    known: ['tech.the_wheel', 'tech.printing_press'],
     queue: [],
     progress: {},
     boosted: {},
@@ -61,12 +62,21 @@ test('WP-062-AC1 POL-300: the canonical roster exposes deferred policies and app
     expect(legalCommands(state, 0, ctx)).toContainEqual(command);
     expect(applyCommand(state, command, ctx)).toMatchObject({ ok: true });
   }
-  culture.freePolicies = 1;
-  for (const [policy, owners] of [
-    ['pol.commerce_opener', 'deferred-to-WP-065'],
-    ['pol.rationalism_humanism', 'deferred-to-WP-116'],
-    ['pol.rationalism_free_thought', 'deferred-to-WP-066'],
-  ] as const) {
+  culture.freePolicies = 3;
+  const commerce = { type: 'AdoptPolicy', civ: 0, policy: 'pol.commerce_opener' } as const;
+  expect(policyDeferredOwners(state, rules, 0, commerce.policy)).toEqual([]);
+  expect(legalCommands(state, 0, ctx)).toContainEqual(commerce);
+  expect(applyCommand(state, commerce, ctx)).toMatchObject({ ok: true });
+  expect(tradeCapacity(state, ctx, 0)).toBe(2);
+  const freeThought = {
+    type: 'AdoptPolicy',
+    civ: 0,
+    policy: 'pol.rationalism_free_thought',
+  } as const;
+  expect(policyDeferredOwners(state, rules, 0, freeThought.policy)).toEqual([]);
+  expect(legalCommands(state, 0, ctx)).toContainEqual(freeThought);
+  expect(applyCommand(state, freeThought, ctx)).toMatchObject({ ok: true });
+  for (const [policy, owners] of [['pol.rationalism_humanism', 'deferred-to-WP-116']] as const) {
     const command = { type: 'AdoptPolicy', civ: 0, policy } as const;
     expect(rules.order.pol).toContain(policy);
     expect(policyDeferredOwners(state, rules, 0, policy)).toEqual([owners]);

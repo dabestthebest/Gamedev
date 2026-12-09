@@ -71,13 +71,13 @@ test('WP-062 POL-300: the canonical roster shows deferred policies without enabl
 }, info) => {
   await page.goto('/?seed=42');
   await page.getByText('Social policies', { exact: true }).click();
-  const commerce = page.getByRole('listitem').filter({
-    has: page.getByRole('button', { name: 'Commerce', exact: true }),
+  const humanism = page.getByRole('listitem').filter({
+    has: page.getByRole('button', { name: 'Humanism', exact: true }),
   });
-  await expect(commerce.getByRole('button')).toBeDisabled();
-  await expect(commerce).toContainText('deferred-to-WP-065');
+  await expect(humanism.getByRole('button')).toBeDisabled();
+  await expect(humanism).toContainText('deferred-to-WP-116');
   await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
-  await commerce.scrollIntoViewIfNeeded();
+  await humanism.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });
 });
 

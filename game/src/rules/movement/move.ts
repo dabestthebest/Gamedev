@@ -424,6 +424,8 @@ export const swapUnits: CommandHandler<CommandOf<'SwapUnits'>, Ruleset> = {
   validate(state, { unit, other }, ctx) {
     const a = state.units[unit]!;
     const b = state.units[other]!;
+    if (slot(ctx.rules, a) === 'trader' || slot(ctx.rules, b) === 'trader')
+      return { ok: false, reason: 'ERR_UNITS_TRADER_NO_MOVE', params: {} };
     const ab = step(state, ctx, a, a.tile, b.tile, a.moves, b.id);
     const ba = step(state, ctx, b, b.tile, a.tile, b.moves, a.id);
     if (!ab.ok && ab.reason === 'ERR_WORLD_VILLAGE_PENDING') return ab;

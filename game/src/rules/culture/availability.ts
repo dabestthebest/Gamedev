@@ -8,6 +8,7 @@ const cityKinds = new Set([
   'growth.pct',
   'housing.flat',
   'specialist.yield',
+  'tradeRoute.yield',
   'yield.flat',
   'yield.perPopulation',
   'yield.perWonder',
@@ -23,6 +24,8 @@ function wired(effect: Effect) {
         effect.kind === 'eureka.pct' ||
         effect.kind === 'policy.cityPermille' ||
         effect.kind === 'special' ||
+        effect.kind === 'tradeRoute.capacity' ||
+        effect.kind === 'tradeRoute.yield' ||
         (effect.kind === 'yield.fromYield' &&
           effect.params.from === 'faith' &&
           effect.params.to === 'culture') ||

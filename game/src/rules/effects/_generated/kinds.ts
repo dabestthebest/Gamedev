@@ -12,10 +12,12 @@ import { apply as effectAppliers8 } from '../kinds/policy.cityPermille.ts';
 import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
 import { apply as effectAppliers10 } from '../kinds/special.ts';
 import { apply as effectAppliers11 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers12 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers13 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers14 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers15 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers12 } from '../kinds/tradeRoute.capacity.ts';
+import { apply as effectAppliers13 } from '../kinds/tradeRoute.yield.ts';
+import { apply as effectAppliers14 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers15 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers16 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers17 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -30,10 +32,12 @@ export const effectAppliers = {
   'resource.copy': effectAppliers9,
   'special': effectAppliers10,
   'specialist.yield': effectAppliers11,
-  'yield.flat': effectAppliers12,
-  'yield.fromYield': effectAppliers13,
-  'yield.perPopulation': effectAppliers14,
-  'yield.perWonder': effectAppliers15,
+  'tradeRoute.capacity': effectAppliers12,
+  'tradeRoute.yield': effectAppliers13,
+  'yield.flat': effectAppliers14,
+  'yield.fromYield': effectAppliers15,
+  'yield.perPopulation': effectAppliers16,
+  'yield.perWonder': effectAppliers17,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -51,9 +55,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "production.pct": "deferred-to-WP-017",
   "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
-  "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
-  "tradeRoute.yield": "deferred-to-WP-066",
   "xp.pct": "deferred-to-WP-059",
   "yield.perCityState": "deferred-to-WP-128"
 };

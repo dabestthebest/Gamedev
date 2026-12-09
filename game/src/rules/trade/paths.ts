@@ -53,23 +53,13 @@ function chain(previous: ReadonlyMap<number, number>, destination: number) {
 const pair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
   state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
 
-function hostile(state: Readonly<GameState>, civ: CivId, other: CivId) {
+export function hostile(state: Readonly<GameState>, civ: CivId, other: CivId) {
   const kind = state.civs[other]?.kind;
   return kind === 'barbarian' || kind === 'freeCities' || pair(state, civ, other)?.status === 'war';
 }
 
-export function routePath(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  civ: CivId,
-  origin: CityId,
-  destination: CityId,
-) {
-  const seat = state.civs[civ];
-  const from = state.cities[origin];
-  const to = state.cities[destination];
-  const noPath = { ok: false, reason: 'ERR_TRADE_NO_PATH' } as const;
-  if (seat?.kind !== 'major' || !seat.alive || !from || !to) return noPath;
+function routeTerrain(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const seat = state.civs[civ]!;
   const explored = decodeBitset(seat.explored, state.map.tiles.length);
   const unlocks = new Set(
     (state.tech.civs[civ]?.known ?? []).flatMap((tech) =>
@@ -80,7 +70,6 @@ export function routePath(
   const range = constants?.ROUTE_RANGE ?? 20;
   const land = constants?.ROUTE_LAND_STEP ?? 2;
   const sea = constants?.ROUTE_WATER_STEP ?? 1;
-  const searchCap = constants?.ROUTE_SEARCH_CAP ?? 60;
   const centers = new Set(Object.values(state.cities).map(({ tile }) => tile));
   const allowed = (tile: TileIndex) => {
     const row = state.map.tiles[tile];
@@ -93,7 +82,6 @@ export function routePath(
         (unlocks.has('abl.sea_trade') && (row.terrain !== 'ter.ocean' || unlocks.has('abl.ocean'))))
     );
   };
-  if (!allowed(from.tile) || !allowed(to.tile)) return noPath;
   const harbor = (tile: TileIndex) => {
     const district = state.districts.byTile[tile];
     const city = district && state.cities[district.city];
@@ -114,6 +102,60 @@ export function routePath(
         : [];
     });
   };
+  return { allowed, tileEdges, range };
+}
+
+export function storedPathValid(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  origin: CityId,
+  destination: CityId,
+  path: readonly TileIndex[],
+) {
+  const from = state.cities[origin];
+  const to = state.cities[destination];
+  if (
+    !from ||
+    !to ||
+    hostile(state, civ, to.owner) ||
+    path[0] !== from.tile ||
+    path.at(-1) !== to.tile
+  )
+    return false;
+  const { allowed, tileEdges, range } = routeTerrain(state, rules, civ);
+  if (!allowed(from.tile)) return false;
+  const relays = new Set(
+    Object.values(state.cities)
+      .filter(
+        ({ id }) => id !== destination && (id === origin || state.trade.posts[id]?.includes(civ)),
+      )
+      .map(({ tile }) => tile),
+  );
+  let leg = 0;
+  for (let i = 1; i < path.length; i++) {
+    const tile = path[i]!;
+    const edge = tileEdges(path[i - 1]!).find(({ id }) => id === tile);
+    if (!edge || (leg += edge.cost) > range) return false;
+    if (relays.has(tile)) leg = 0;
+  }
+  return true;
+}
+
+export function routePath(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  origin: CityId,
+  destination: CityId,
+) {
+  const seat = state.civs[civ];
+  const from = state.cities[origin];
+  const to = state.cities[destination];
+  const noPath = { ok: false, reason: 'ERR_TRADE_NO_PATH' } as const;
+  if (seat?.kind !== 'major' || !seat.alive || !from || !to) return noPath;
+  const { allowed, tileEdges, range } = routeTerrain(state, rules, civ);
+  if (!allowed(from.tile) || !allowed(to.tile)) return noPath;
 
   const relays = Object.values(state.cities).filter(
     ({ id, tile }) =>
@@ -137,7 +179,12 @@ export function routePath(
   );
   const cost = routes.costs.get(destination);
   if (cost === undefined) {
-    const needed = shortest(from.tile, tileEdges, searchCap, to.tile).costs.get(to.tile);
+    const needed = shortest(
+      from.tile,
+      tileEdges,
+      rules.constants.TRADE?.ROUTE_SEARCH_CAP ?? 60,
+      to.tile,
+    ).costs.get(to.tile);
     return needed === undefined
       ? noPath
       : ({ ok: false, reason: 'ERR_TRADE_OUT_OF_RANGE', params: { needed, range } } as const);

@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-066",
   "type": "object",
   "required": ["routeKind", "yield", "amount"],
   "additionalProperties": false,

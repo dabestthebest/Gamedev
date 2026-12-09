@@ -125,7 +125,6 @@ function buildable(
   if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
   if (item.kind === 'unit') {
     return (
-      row.trader !== true &&
       (row.domain === 'land' ||
         (row.domain === 'naval' &&
           (ownCoastalCenter(state, city.owner, city.tile) ||
@@ -138,6 +137,7 @@ function buildable(
 }
 
 function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
+  if (type === 'unit.trader') return city.tile;
   const { width } = state.map;
   const center = toAxial(tileOffset(city.tile, width));
   const radius = rules.constants.UNIT?.UNIT_PLACE_RADIUS ?? 3;
@@ -180,6 +180,14 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
   const base = rules.records[item.id]!.cost as number;
+  if (item.id === 'unit.trader')
+    return (
+      (rules.constants.TRADE?.TRADER_BASE_COST ?? base) +
+      (rules.constants.TRADE?.TRADER_COST_STEP ?? 100) *
+        Object.values(state.units).filter(
+          ({ owner, type }) => owner === city.owner && type === item.id,
+        ).length
+    );
   if (item.id === 'unit.builder') {
     const { buildersTrained } = state.civs[city.owner]!;
     return Math.max(10, base + (rules.constants.TILE?.BUILDER_COST_STEP ?? 30) * buildersTrained);
@@ -222,7 +230,7 @@ function finish(
     ),
     xpBonusPct: 0,
     movesBonus: 0,
-    homeCity: null,
+    homeCity: item.id === 'unit.trader' ? city.id : null,
   });
   if (unit !== null && item.id === 'unit.builder') state.civs[city.owner]!.buildersTrained++;
   if (item.id === 'unit.settler') {

@@ -2,8 +2,9 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { traderNeedsOrders } from '#rules/trade/routes.ts';
 
-export function getBlockers(state: Readonly<GameState>, civ: CivId) {
+export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesContext<Ruleset>) {
   const blockers = [];
   if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
   if (!state.civs[civ]?.isHuman) return blockers;
@@ -13,8 +14,14 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId) {
   if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });
   for (const { id, queue } of cities)
     if (!queue.length) blockers.push({ kind: 'chooseProduction', city: id, hard: false });
+  const traders = new Set(traderNeedsOrders(state, ctx, civ));
   for (const unit of Object.values(state.units))
-    if (unit.owner === civ && unit.moves > 0 && !unit.order && !unit.movementLocked)
+    if (
+      unit.owner === civ &&
+      (unit.type === 'unit.trader'
+        ? traders.has(unit.id)
+        : unit.moves > 0 && !unit.order && !unit.movementLocked)
+    )
       blockers.push({ kind: 'unitsNeedOrders', unit: unit.id, hard: false });
   return blockers;
 }
@@ -28,8 +35,8 @@ const system = {
   order: 230,
   commands: {
     EndTurn: {
-      validate(state, { civ, force }) {
-        const blocker = getBlockers(state, civ).find((entry) => !force || entry.hard);
+      validate(state, { civ, force }, ctx) {
+        const blocker = getBlockers(state, civ, ctx).find((entry) => !force || entry.hard);
         return blocker
           ? { ok: false, reason: 'ERR_TURN_BLOCKED', params: { kind: blocker.kind } }
           : { ok: true };

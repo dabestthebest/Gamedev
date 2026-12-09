@@ -1422,7 +1422,6 @@ export default {
           "const": "tradeRoute.capacity"
         },
         "params": {
-          "$comment": "deferred-to-WP-065",
           "type": "object",
           "required": [
             "amount"
@@ -1516,7 +1515,6 @@ export default {
           "const": "tradeRoute.yield"
         },
         "params": {
-          "$comment": "deferred-to-WP-066",
           "type": "object",
           "required": [
             "routeKind",
