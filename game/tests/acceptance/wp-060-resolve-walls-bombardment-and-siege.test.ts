@@ -140,3 +140,26 @@ test('WP-060-AC1 UNIT-660 UNIT-700 UNIT-710 UNIT-720: walls absorb and discard e
   heal();
   expect(city).toMatchObject({ hp: 180, wallHp: 25 });
 });
+
+test('WP-060-AC1 UNIT-270 UNIT-280 UNIT-700 UNIT-710 UNIT-720: Scout ZOC closes an unoccupied siege approach', () => {
+  const { state, ctx, units } = makeState(['gSg.gR'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, R: { owner: 3, type: 'unit.scout' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.districts.byTile[city.tile]!.buildings.push({
+    id: 'bld.ancient_walls',
+    builtAs: 'bld.ancient_walls',
+    pillaged: false,
+    turn: 1,
+  });
+  city.hp = 140;
+  city.wallHp = 25;
+  const heal = () =>
+    processRound(state, ctx, SYSTEMS, { cityDefense: ROUND_STEPS.cityDefense }, {});
+  heal();
+  expect(city).toMatchObject({ hp: 140, wallHp: 25 });
+  delete state.units[units.R!];
+  heal();
+  expect(city).toMatchObject({ hp: 160, wallHp: 50 });
+});

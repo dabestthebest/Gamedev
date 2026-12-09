@@ -67,6 +67,7 @@ const zocClasses = new Set([
   'uclass.anti_cavalry',
   'uclass.light_cavalry',
   'uclass.heavy_cavalry',
+  'uclass.recon',
 ]);
 
 function besieged(state: Readonly<GameState>, rules: Ruleset, city: City) {
