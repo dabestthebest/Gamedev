@@ -160,7 +160,7 @@ export function settlePlanner(
         (owner(tile) === null || owner(tile) === civ) &&
         entry.naturalWonder === null &&
         feature !== 'feat.oasis' &&
-        improvement !== 'imp.tribal_village' &&
+        !(visible ? state.world.villages.includes(tile) : snapshot?.village) &&
         improvement !== 'imp.barbarian_camp' &&
         !(visible
           ? state.districts.byTile[tile] || state.wonders.sites[tile]

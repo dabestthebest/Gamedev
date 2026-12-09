@@ -69,6 +69,8 @@ test('WP-020-AC1 WP-020-AC2 WP-020-AC6 VIC-110 VIC-250 VIC-270 T8: generated gam
   const { state } = createGame(setup, ctx);
   expect(hashState(state)).toBe(hashState(createGame(setup, createContext(ctx.rules)).state));
   expect(state.log.entries.map((event) => event.type)).toEqual(['GameCreated']);
+  expect(state.world.villages.length).toBeGreaterThan(0);
+  for (const tile of state.world.villages) expect(state.map.tiles[tile]!.improvement).toBeNull();
   expect(fogState(state, ctx, 0, state.map.starts[0]!)).toBe('visible');
   expect(fogState(state, ctx, 0, state.map.starts[1]!)).toBe('unexplored');
   expect(applyCommand(state, { type: 'EndTurn', civ: 0, force: false }, ctx)).toEqual({
@@ -93,4 +95,18 @@ test('WP-020-AC1 WP-020-AC2 WP-020-AC6 VIC-110 VIC-250 VIC-270 T8: generated gam
   expect(state.meta).toMatchObject({ activeCiv: 0, phase: 'player', turn: 2 });
   expect(scout.moves).toBe(scout.maxMoves);
   expect(checkInvariants(state, ctx)).toEqual([]);
+});
+
+test('WP-020-AC1 WORLD-560 CITY-020: an unentered village blocks founding without an improvement marker', () => {
+  const { state, ctx, units, tiles } = makeState(['gS'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  const command = { type: 'FoundCity', civ: 0, unit: units.S! } as const;
+  state.world.villages.push(tiles.S!);
+  expect(applyCommand(state, command, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_FOUND_OBJECT',
+  });
+  state.world.villages.pop();
+  expect(applyCommand(state, command, ctx).ok).toBe(true);
 });

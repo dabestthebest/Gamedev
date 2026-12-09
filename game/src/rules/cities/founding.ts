@@ -35,7 +35,7 @@ function site(
     state.wonders.sites[tile] ||
     Object.values(state.wonders.built).some((wonder) => wonder.tile === tile) ||
     t.improvement === 'imp.barbarian_camp' ||
-    t.improvement === 'imp.tribal_village'
+    state.world.villages.includes(tile)
   )
     return refuse('ERR_CITY_FOUND_OBJECT');
   const axial = (i: TileIndex) => toAxial(tileOffset(i, state.map.width));
