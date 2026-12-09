@@ -9,6 +9,7 @@ import { createContext as createEngineContext } from '#rules/engine/transaction.
 import type { ApplyResult, EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { livingMajors } from '#rules/turn/system.ts';
+import { computeVisible } from '#rules/visibility/sight.ts';
 
 export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
@@ -45,6 +46,12 @@ export function checkInvariants(state: Readonly<GameState>, ctx: RulesContext<Ru
     ...checkCoreInvariants(state, { sliceKeys: SLICE_KEYS }),
     ...systems.flatMap((system) => system.invariants.flatMap((check) => check(state, ctx))),
   ];
+}
+
+export function rebuildVisibility(state: Readonly<GameState>, ctx: RulesContext<Ruleset>) {
+  ctx.cache.visible.clear();
+  for (const { id } of state.civs) ctx.cache.visible.set(id, computeVisible(state, ctx, id));
+  ctx.cache.rev++;
 }
 
 const dispatch = makeDispatch(systems, {

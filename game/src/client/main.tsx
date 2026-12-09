@@ -5,6 +5,7 @@ import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
+import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { Board } from '#client/render/board.tsx';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
@@ -47,7 +48,15 @@ const schemas = byFileName(
   ),
   '../../data/schema/',
 );
-const game = createController(setup, buildRuleset(raw, schemas));
+const rules = buildRuleset(raw, schemas);
+function workerHost() {
+  try {
+    return createWorkerAIHost(rules);
+  } catch {
+    return undefined;
+  }
+}
+const game = createController(setup, rules, workerHost());
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
@@ -56,6 +65,7 @@ function App() {
   const [selected, select] = useState<number | null>(null);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
+  const [thinking, setThinking] = useState(false);
   const { state, human } = game;
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
@@ -69,8 +79,15 @@ function App() {
     ),
   );
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
-  function run(command: Command, message: string) {
-    const result = game.dispatch(command);
+  async function run(command: Command, message: string) {
+    if (thinking) return;
+    if (command.type === 'EndTurn') setThinking(true);
+    let result;
+    try {
+      result = await game.dispatchAsync(command);
+    } finally {
+      setThinking(false);
+    }
     setNotice(result.ok ? message : result.reason);
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok) setRevision((n) => n + 1);
@@ -160,6 +177,7 @@ function App() {
           <button
             type="button"
             class="action end"
+            disabled={thinking}
             onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
           >
             End Turn
