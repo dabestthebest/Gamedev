@@ -389,6 +389,22 @@ test('WP-068-AC3 UI-840 review: Escape dismisses a hover tooltip without closing
   await expect(tooltip).toHaveCount(0);
 });
 
+test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await settler.click();
+  await expect(lens).toHaveValue('1');
+  await page.keyboard.press('Escape');
+  await expect(lens).toHaveValue('0');
+  await page.keyboard.press('Escape');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  await settler.click();
+  await expect(lens).toHaveValue('1');
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {

@@ -1,4 +1,5 @@
-import { useState } from 'preact/hooks';
+/** @jsxImportSource preact */
+import { useEffect, useState } from 'preact/hooks';
 import {
   adjacency,
   canBuildImprovement,
@@ -56,6 +57,11 @@ export function useMapLenses(settler: Unit | undefined) {
     choice?.id === 0 && choice.settler !== settler?.id
       ? Number(!!settler)
       : (choice?.id ?? Number(!!settler));
+  useEffect(() => {
+    setChoice((previous) =>
+      previous?.id === 0 && previous.settler !== settler?.id ? undefined : previous,
+    );
+  }, [settler?.id]);
   function choose(id: number) {
     setChoice({ id, ...(settler ? { settler: settler.id } : {}) });
   }
