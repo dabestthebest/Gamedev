@@ -21,11 +21,13 @@ test('WP-034-AC6 CITY-350 CITY-540 CITY-560: city providers affect yields, growt
   ];
   const withPolicy = {
     ...ctx,
-    providedEffects: () =>
-      effects.map((effect) => ({
-        effect,
-        source: { kind: 'policy' as const, id: 'pol.fixture', city: null, civ: 0 },
-      })),
+    providedEffects: (...[, , target]: Parameters<NonNullable<typeof ctx.providedEffects>>) =>
+      target.kind === 'city'
+        ? effects.map((effect) => ({
+            effect,
+            source: { kind: 'policy' as const, id: 'pol.fixture', city: null, civ: 0 },
+          }))
+        : [],
   };
   const yields = cityYields(state, withPolicy, city);
   expect(yields.culture.total).toBe(cityYields(state, ctx, city).culture.total + 20);
