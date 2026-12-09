@@ -221,9 +221,8 @@ export function planCityProduction(
       item.id === 'unit.settler' &&
       amenitySurplus(state, ctx, city) <= -3
     );
-  const expense = goldBalance(state, ctx, civ)
-    .parts.filter(({ value }) => value < 0)
-    .reduce((sum, { value }) => sum - value, 0);
+  const expense = () =>
+    goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
   const queueOptions = () =>
     legalCommands(state, civ, ctx).filter(
@@ -248,7 +247,8 @@ export function planCityProduction(
         if (
           bought >= max ||
           gold() <
-            tilePrice(state, ctx, city, item.tile) + (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense ||
+            tilePrice(state, ctx, city, item.tile) +
+              (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense() ||
           !attempt({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
         )
           continue;
