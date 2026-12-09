@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { completeTech } from './completion.ts';
 import { availableResearch, researchCost, techRow } from './selectors.ts';
 
 function advanceResearch(
@@ -39,16 +40,9 @@ function advanceResearch(
       research.progress[tech] = progress;
       continue;
     }
-    const firstInEra = !research.known.some((id) => techRow(ctx.rules, id)?.era === row.era);
-    research.known.push(tech);
-    research.queue = research.queue.filter((id) => !research.known.includes(id));
-    delete research.progress[tech];
     const turns = ctx.rules.constants.TECH?.OVERFLOW_TURNS ?? 5;
     research.overflow = Math.min(progress - cost, Math.max(turns * science, cost));
-    const scope = { tiles: [], civs: [civ], global: false };
-    ctx.emit({ type: 'TechResearched', civ, tech, cause: 'research' }, scope);
-    if (firstInEra) ctx.emit({ type: 'CivEraEntered', civ, era: row.era }, scope);
-    if (tech === 'tech.rocketry') ctx.emit({ type: 'TreeCompleted', civ }, scope);
+    completeTech(state, ctx, civ, row, 'research');
   }
 }
 

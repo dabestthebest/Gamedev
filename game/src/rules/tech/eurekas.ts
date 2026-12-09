@@ -4,7 +4,8 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
-import { techRow } from './selectors.ts';
+import { completeTech } from './completion.ts';
+import { researchCost, techRow } from './selectors.ts';
 
 const noEureka = new Set([
   'tech.pottery',
@@ -45,7 +46,8 @@ export function grantVillageEureka(
   const scope = { tiles: [], civs: [civ], global: false };
   const pool = randomEurekaPool(state, ctx.rules, civ, era);
   if (pool.length) {
-    const { id } = pool[int(rng, 0, pool.length - 1)]!;
+    const row = pool[int(rng, 0, pool.length - 1)]!;
+    const { id } = row;
     const bonus = (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
       (total, { effect }) =>
         total +
@@ -61,6 +63,13 @@ export function grantVillageEureka(
       (TECH?.EUREKA_PERCENT ?? 30) + bonus,
     );
     ctx.emit({ type: 'EurekaTriggered', civ, tech: id, cause: 'village' }, scope);
+    const cost = researchCost(state, ctx.rules, civ, id)!;
+    const progress = research.progress[id] ?? 0;
+    if (progress >= cost) {
+      const cap = Math.max((TECH?.OVERFLOW_TURNS ?? 5) * research.lastScience, cost);
+      research.overflow = Math.min(research.overflow + progress - cost, cap);
+      completeTech(state, ctx, civ, row, 'eureka');
+    }
     return;
   }
   const costs = ((ctx.rules.order.tech ?? []) as readonly TechId[]).flatMap((id) => {
