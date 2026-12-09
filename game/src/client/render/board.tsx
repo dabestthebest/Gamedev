@@ -69,6 +69,17 @@ export function Board({
       style={{ touchAction: 'none' }}
       {...camera}
     >
+      <defs>
+        <pattern id="lens-dots" width="6" height="6" patternUnits="userSpaceOnUse">
+          <circle cx="3" cy="3" r="1" fill="#172331" />
+        </pattern>
+        <pattern id="lens-waves" width="8" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 3Q2 0 4 3T8 3" fill="none" stroke="#172331" />
+        </pattern>
+        <pattern id="lens-hatch" width="6" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 6L6 0" stroke="#172331" />
+        </pattern>
+      </defs>
       {map.tiles.map((entry, tile) => {
         const visible = fog(tile);
         const known = visible !== 'unexplored';
@@ -161,6 +172,9 @@ export function Board({
             {mark && (
               <g class="lens-overlay" aria-hidden="true" pointer-events="none">
                 {mark.tint && <polygon points={hexagon} fill={mark.tint} opacity=".35" />}
+                {mark.pattern && mark.pattern !== 'emblem' && (
+                  <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
+                )}
                 <text x="-14" y="-6">
                   {mark.label}
                 </text>

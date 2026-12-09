@@ -44,8 +44,9 @@ export function centerYields(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: Pick<City, 'tile' | 'owner'>,
+  fog?: Parameters<typeof tileYield>[5],
 ) {
-  const source = tileYield(state, ctx, city.tile, city.owner, 'cityCenter');
+  const source = tileYield(state, ctx, city.tile, city.owner, 'cityCenter', fog);
   return {
     food: Math.max(source.food.total, count(ctx, 'CITY_CENTER_MIN_FOOD', 20)),
     production: Math.max(source.production.total, count(ctx, 'CITY_CENTER_MIN_PRODUCTION', 10)),
@@ -165,9 +166,10 @@ export function waterHousing(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   tile: City['tile'],
+  view?: Parameters<typeof hasFreshWater>[2],
 ) {
-  if (hasFreshWater(state, tile)) return count(ctx, 'HOUSING_FRESH_WATER', 5);
-  if (isCoastal(state, tile)) return count(ctx, 'HOUSING_COASTAL', 3);
+  if (hasFreshWater(state, tile, view)) return count(ctx, 'HOUSING_FRESH_WATER', 5);
+  if (isCoastal(state, tile, view)) return count(ctx, 'HOUSING_COASTAL', 3);
   return count(ctx, 'HOUSING_NO_WATER', 2);
 }
 

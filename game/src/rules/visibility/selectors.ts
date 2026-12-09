@@ -80,3 +80,16 @@ export function fogState(
   if (isVisible(ctx, civ, tile)) return 'visible';
   return isExplored(state, civ, tile) ? 'fogged' : 'unexplored';
 }
+
+export function observedTile(
+  state: Readonly<GameState>,
+  civ: CivId,
+  tile: TileIndex,
+  fog: ReturnType<typeof fogState>,
+) {
+  const terrain = state.map.tiles[tile];
+  if (!terrain || fog === 'unexplored') return undefined;
+  if (fog === 'visible') return terrain;
+  const seen = seenTile(state, civ, tile);
+  return seen && { ...terrain, ...seen };
+}

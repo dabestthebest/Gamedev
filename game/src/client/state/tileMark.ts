@@ -1,5 +1,6 @@
 export type TileMark = {
   tint?: string;
+  pattern?: 'dots' | 'waves' | 'hatch' | 'emblem';
   label?: string;
   title?: string;
   yieldLabel?: string;

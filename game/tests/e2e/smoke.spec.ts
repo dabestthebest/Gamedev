@@ -509,7 +509,22 @@ test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the 
   await expect(lens.locator('option[value="8"]')).toHaveText(/deferred-to-WP-113/);
   await expect(page.locator('[data-fog="unexplored"] .lens-overlay')).toHaveCount(0);
   await expect(page.locator('[data-fog="visible"] .lens-overlay').first()).toBeAttached();
+  await expect(
+    page
+      .locator('[data-fog="visible"] > title')
+      .filter({ hasText: /Site value: .*Ring 1/ })
+      .first(),
+  ).toBeAttached();
   await page.screenshot({ path: info.outputPath('settler-lens.png') });
+  const colourBlind = page.getByRole('combobox', { name: 'Colour-blind mode' });
+  const legend = page.locator('[aria-label="Lens legend"]');
+  await colourBlind.selectOption('Deuteranopia');
+  await expect(legend.locator('.hatch')).toHaveCSS('background-color', 'rgb(230, 159, 0)');
+  await expect(legend.locator('.dots')).toHaveCSS('background-color', 'rgb(90, 160, 255)');
+  await expect(
+    page.locator('.lens-overlay polygon[fill="url(#lens-hatch)"]').first(),
+  ).toBeAttached();
+  await page.screenshot({ path: info.outputPath('settler-lens-deuteranopia.png') });
   const targets = page.getByRole('button', { name: /^Move to tile / });
   const index = await targets.evaluateAll((tiles) =>
     tiles.findIndex((tile) => {

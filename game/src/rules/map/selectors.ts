@@ -70,17 +70,25 @@ export function riverBetween(state: MapView, a: TileIndex, b: TileIndex) {
     if (mask & (1 << dir) && neighbour(state, a, dir as Dir) === b) return true;
   return false;
 }
-export const hasFreshWater = (state: MapView, tile: TileIndex) =>
+export const hasFreshWater = (
+  state: MapView,
+  tile: TileIndex,
+  view = (at: TileIndex) => tileAt(state, at),
+) =>
   isLand(state, tile) &&
   (hasRiver(state, tile) ||
     neighbours(state, tile).some((n) => {
-      const value = tileAt(state, n)!;
-      return value.terrain === 'ter.lake' || value.feature === 'feat.oasis';
+      const value = view(n);
+      return value?.terrain === 'ter.lake' || value?.feature === 'feat.oasis';
     }));
-export const isCoastal = (state: MapView, tile: TileIndex) =>
+export const isCoastal = (
+  state: MapView,
+  tile: TileIndex,
+  view = (at: TileIndex) => tileAt(state, at),
+) =>
   isLand(state, tile) &&
   neighbours(state, tile).some((n) => {
-    const terrain = tileAt(state, n)!.terrain;
+    const terrain = view(n)?.terrain;
     return terrain === 'ter.coast' || terrain === 'ter.ocean';
   });
 

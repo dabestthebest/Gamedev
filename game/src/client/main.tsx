@@ -159,6 +159,7 @@ function App() {
     lens.toggles,
     districtFilter,
     unit,
+    lens.colourBlind,
   );
   const legal = game.legal();
   const villageOffer = state.world.villageOffers[human];
@@ -361,6 +362,7 @@ function App() {
           </div>
           <LensBar
             {...lens}
+            marks={marks}
             districts={rules.order.dist ?? []}
             district={districtFilter}
             selectDistrict={selectDistrict}

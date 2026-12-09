@@ -42,7 +42,7 @@ export {
   seenTile,
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
-export { tileYield } from '#rules/tiles/selectors.ts';
+export { siteValue, tileYield } from '#rules/tiles/selectors.ts';
 export { isSource } from '#rules/tiles/resources.ts';
 export { resourceVisible } from '#rules/tech/selectors.ts';
 export { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.ts';
