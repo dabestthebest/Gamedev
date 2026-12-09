@@ -5,6 +5,7 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { policyEffects } from './effects.ts';
 import { cultureOf, grantCulture } from './grants.ts';
+import { cultureInvariants } from './invariants.ts';
 import {
   adoptPolicy,
   announcePolicy,
@@ -76,18 +77,20 @@ const system = {
     },
   },
   settle: null,
-  invariants: [],
+  invariants: [cultureInvariants],
   roundSteps: { culture: stepCulture },
   effectProviders: [policyEffects],
   itemGates: [],
   blockers: null,
-  init: null,
+  init(state: GameState) {
+    for (const { id, kind } of state.civs) if (kind === 'major') cultureOf(state, id);
+  },
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
   effectProviders: EffectProvider[];
   itemGates: [];
   blockers: null;
-  init: null;
+  init: (state: GameState) => void;
 };
 
 export default system;

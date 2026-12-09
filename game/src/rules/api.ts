@@ -38,6 +38,16 @@ export { tileYield } from '#rules/tiles/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
+export {
+  canAdopt,
+  cultureVictoryProgress,
+  greatWorkSlotFor,
+  greatWorksIn,
+  policyCost,
+  policyStates,
+  slotsIn,
+  turnsToNextPolicy,
+} from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
 export { unitSlot } from '#rules/units/placement.ts';

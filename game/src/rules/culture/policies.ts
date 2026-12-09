@@ -15,8 +15,9 @@ import { cultureOf } from './grants.ts';
 type PolicyEffects = { effects: Effect[]; grants: Effect[] };
 type Policy = { id: PolicyId; tree: PolicyTreeId; requires: PolicyId[] } & PolicyEffects;
 type Tree = { id: PolicyTreeId; era: number; policies: PolicyId[]; finisher: PolicyEffects };
-const policyRow = (rules: Ruleset, id: PolicyId) => rules.records[id] as Policy | undefined;
-const treeRow = (rules: Ruleset, id: PolicyTreeId) => rules.records[id] as Tree | undefined;
+export const policyRow = (rules: Ruleset, id: PolicyId) =>
+  id.startsWith('pol.') ? (rules.records[id] as Policy | undefined) : undefined;
+export const treeRow = (rules: Ruleset, id: PolicyTreeId) => rules.records[id] as Tree | undefined;
 const scope = (civ: CivId) => ({ civs: [civ], tiles: [], global: false });
 
 function empireSize(state: Readonly<GameState>, civ: CivId) {
@@ -83,7 +84,7 @@ export function policyCost(
   return breakdown('T10', parts);
 }
 
-function eligibility(
+export function eligibility(
   state: Readonly<GameState>,
   rules: Ruleset,
   civ: CivId,
@@ -148,22 +149,31 @@ export function canAdopt(
   return ids.some((id) => eligibility(state, ctx.rules, civ, id, era).ok);
 }
 
+export function validatePolicy(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  policy: PolicyId,
+): Validation {
+  if (!state.civs[civ]?.alive || state.civs[civ]?.kind !== 'major')
+    return { ok: false, reason: 'ERR_POL_UNKNOWN', params: { policy } };
+  const allowed = eligibility(state, ctx.rules, civ, policy, civEraIndex(state, ctx.rules, civ));
+  if (!allowed.ok) return allowed;
+  const pool = state.culture.civs[civ];
+  if (pool?.freePolicies) return { ok: true };
+  const cost = policyCost(state, ctx, civ).total;
+  const culture = pool?.culture ?? 0;
+  return culture >= cost
+    ? { ok: true }
+    : { ok: false, reason: 'ERR_POL_CULTURE', params: { cost, culture } };
+}
+
 export const adoptPolicy: CommandHandler<
   { type: 'AdoptPolicy'; civ: CivId; policy: PolicyId },
   Ruleset
 > = {
   validate(state, { civ, policy }, ctx) {
-    if (state.civs[civ]?.kind !== 'major')
-      return { ok: false, reason: 'ERR_POL_UNKNOWN', params: { policy } };
-    const allowed = eligibility(state, ctx.rules, civ, policy, civEraIndex(state, ctx.rules, civ));
-    if (!allowed.ok) return allowed;
-    const pool = state.culture.civs[civ];
-    if (pool?.freePolicies) return { ok: true };
-    const cost = policyCost(state, ctx, civ).total;
-    const culture = pool?.culture ?? 0;
-    return culture >= cost
-      ? { ok: true }
-      : { ok: false, reason: 'ERR_POL_CULTURE', params: { cost, culture } };
+    return validatePolicy(state, ctx, civ, policy);
   },
   apply(state, { civ, policy: id }, ctx) {
     const pool = cultureOf(state, civ);
@@ -192,7 +202,16 @@ export const adoptPolicy: CommandHandler<
       tree.policies.every((entry) => pool.policies.includes(entry))
     ) {
       pool.treesCompleted.push(tree.id);
-      ctx.emit({ type: 'PolicyTreeCompleted', civ, tree: tree.id }, scope(civ));
+      const met = state.civs.filter(
+        ({ id, kind }) =>
+          kind === 'major' &&
+          id !== civ &&
+          state.diplomacy.pairs[`${Math.min(civ, id)}:${Math.max(civ, id)}`]?.met != null,
+      );
+      ctx.emit(
+        { type: 'PolicyTreeCompleted', civ, tree: tree.id },
+        { ...scope(civ), civs: [civ, ...met.map(({ id }) => id)] },
+      );
       grant('policyTree', tree.id, tree.finisher.grants);
     }
   },
