@@ -4,6 +4,7 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
 import { promote } from './promotions.ts';
+import { shortages } from './supply.ts';
 
 const system = {
   id: 'units',
@@ -16,6 +17,13 @@ const system = {
   roundSteps: {
     units(state: GameState, ctx: RulesContext<Ruleset>) {
       healUnits(state, ctx);
+      for (const civ of state.civs) {
+        for (const { resource, unsupplied } of shortages(state, ctx, civ.id))
+          ctx.emit(
+            { type: 'ResourceShortage', civ: civ.id, resource, missingSlots: unsupplied.length },
+            { tiles: [], civs: [civ.id], global: false },
+          );
+      }
       for (const unit of Object.values(state.units)) {
         unit.maxMoves = maxMovement(state, ctx, unit);
         unit.moves = unit.maxMoves;
