@@ -21,6 +21,11 @@ export interface ProductionScratch {
 }
 
 type SliceItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
+const unavailableWalls = (item: QueueItem) =>
+  item.kind === 'building' &&
+  (item.id === 'bld.ancient_walls' ||
+    item.id === 'bld.medieval_walls' ||
+    item.id === 'bld.renaissance_walls');
 const key = (item: SliceItem) => `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
@@ -54,6 +59,7 @@ function buildable(
   item: QueueItem,
 ): item is SliceItem {
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
+  if (unavailableWalls(item)) return false;
   const row = rules.records[item.id];
   if (typeof row?.cost !== 'number' || row.buildable === false) return false;
   const known = state.tech.civs[city.owner]?.known ?? [];
@@ -280,6 +286,7 @@ export function produceItems(
     const hadQueue = city.queue.length > 0;
     const blocked = new Set<QueueItem>();
     city.queue = city.queue.filter((item) => {
+      if (unavailableWalls(item)) return false;
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
         if (item.kind === 'building' || item.kind === 'unit') delete city.progress[key(item)];
