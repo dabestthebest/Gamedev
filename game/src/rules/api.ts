@@ -15,6 +15,7 @@ export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
 export type { GameSetup } from '#rules/state/types.ts';
+export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
 export { stepCost } from '#rules/movement/selectors.ts';

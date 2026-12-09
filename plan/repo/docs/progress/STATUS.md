@@ -48,6 +48,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection and synchronous recovery. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. AI memory, queued pins and T12 worker/CLI parity remain open; the CLI depends on WP-029.
 
+**WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, command-log capture and the one-step undo guard. Full schema migrations, content-reference checks and replay CLI remain open; browser menus and triggering autosaves are integrated in WP-030.
+
 **WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
 
 **WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.

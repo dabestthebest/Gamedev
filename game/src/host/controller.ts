@@ -10,13 +10,27 @@ import {
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
 import { planBatch } from './syncAIHost.ts';
+import { decodeSave } from './persistence/codec.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
 
 export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) {
   const newContext = () => createContext(rules, { checkInvariants: true, allowDebug: false });
   let ctx = newContext();
   let { state } = createGame(setup, ctx);
-  const human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+  let human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+  let replaySetup = structuredClone(setup);
+  let commands: Command[] = [];
+  let previous: typeof state | null = null;
+  const undoBlocked = new Set([
+    'TilesRevealed',
+    'CombatResolved',
+    'UnitCaptured',
+    'UnitRemoved',
+    'VillageEntered',
+    'CivsMet',
+    'CityStateMet',
+    'NaturalWonderDiscovered',
+  ]);
   const errors: string[] = [];
   let busy = false;
   const blocked = () => ({ ok: false, reason: 'ERR_TURN_AI_IN_PROGRESS', params: {} }) as const;
@@ -44,8 +58,24 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     return events;
   }
   const needsAI = () => state.meta.phase === 'ai' && state.meta.activeCiv !== human;
+  function applyHuman(command: Command) {
+    const snapshot = command.type === 'MoveUnit' ? structuredClone(state) : null;
+    const result = applyCommand(state, command, ctx);
+    if (result.ok) {
+      commands.push(structuredClone(command));
+      previous =
+        snapshot &&
+        !result.events.some(({ type }) => undoBlocked.has(type)) &&
+        hashState(snapshot.meta.rng) === hashState(state.meta.rng)
+          ? snapshot
+          : null;
+    }
+    return result;
+  }
   return {
-    human,
+    get human() {
+      return human;
+    },
     errors,
     get state(): Readonly<typeof state> {
       return state;
@@ -54,14 +84,14 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
       if (busy) return blocked();
-      const result = applyCommand(state, command, ctx);
+      const result = applyHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
       while (needsAI()) result.events.push(...syncBatch());
       return result;
     },
     async dispatchAsync(command: Command) {
       if (busy) return blocked();
-      const result = applyCommand(state, command, ctx);
+      const result = applyHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
       busy = true;
       try {
@@ -89,6 +119,39 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     },
     dispose() {
       ai?.dispose();
+    },
+    async load(bytes: Uint8Array) {
+      if (busy) throw new Error('ERR_TURN_AI_IN_PROGRESS');
+      busy = true;
+      try {
+        const save = await decodeSave(bytes, rules);
+        const loaded = structuredClone(save.state);
+        loaded.meta.rulesetVersion = rules.version;
+        loaded.meta.rulesetHash = rules.hash;
+        const loadedContext = newContext();
+        rebuildVisibility(loaded, loadedContext);
+        state = loaded;
+        ctx = loadedContext;
+        human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+        replaySetup = structuredClone(state.meta.setup);
+        commands = [];
+        previous = null;
+        while (needsAI()) syncBatch();
+        return save;
+      } finally {
+        busy = false;
+      }
+    },
+    commandLog(buildId: string) {
+      return structuredClone({ setup: replaySetup, rulesetHash: rules.hash, buildId, commands });
+    },
+    undo() {
+      if (busy || !previous) return false;
+      state = previous;
+      previous = null;
+      commands.pop();
+      rebuildVisibility(state, ctx);
+      return true;
     },
   };
 }
