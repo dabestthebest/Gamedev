@@ -82,7 +82,7 @@ test('WP-053-AC4 WP-053-AC5 WP-053-AC6: shipped empire records resolve costs, pr
   }
 });
 
-test('WP-053-AC5: explicit manifest ownership does not remove the protected-test approval gate', () => {
+test('WP-053-AC5: roster assertion edits require protected-test approval', () => {
   const catalog = new URL('plan/repo/docs/workpackages/index.json', root);
   const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {
     wps: Parameters<typeof validatePackage>[0][];
@@ -90,17 +90,16 @@ test('WP-053-AC5: explicit manifest ownership does not remove the protected-test
   const pkg = wps.find(({ id }) => id === 'WP-053')!;
   const testPath =
     'tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts';
-  const edits = ['data/rules/manifest.json', testPath].map((path) => ({
-    path: 'game/' + path,
-    addedFile: false,
-    addedLines: [],
-    lineCount: 1,
-  }));
+  const edits = [
+    {
+      path: 'game/' + testPath,
+      addedFile: false,
+      addedLines: [],
+      lineCount: 1,
+    },
+  ];
   expect(validatePackage(pkg, edits, [], [], true)).toEqual([]);
   expect(validatePackage(pkg, edits, [], [], false)).toEqual([
     `ERROR guard: ${testPath} requires test-change-approved`,
   ]);
-  expect(
-    validatePackage({ ...pkg, owns: ['data/rules/**'] }, edits.slice(0, 1), [], [], false),
-  ).toEqual(['ERROR guard: data/rules/manifest.json is a contract hotspot']);
 });

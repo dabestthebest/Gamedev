@@ -6,7 +6,7 @@
 | Lane | G |
 | Type / size | content / M |
 | Depends on | [WP-043](WP-043-compose-effects-and-enforce-content-integrity.md) |
-| Unblocks | [WP-008](WP-008-build-deterministic-test-fixtures-and-helpers.md), [WP-024](WP-024-vendor-the-base-tileset-and-attribution.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md) |
+| Unblocks | [WP-008](WP-008-build-deterministic-test-fixtures-and-helpers.md), [WP-024](WP-024-vendor-the-base-tileset-and-attribution.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-053a](WP-053a-ruleset-manifest-categories.md) |
 | Human checkpoint | HC-1 |
 | Owned rules | `ARCH-780` |
 

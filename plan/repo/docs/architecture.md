@@ -667,6 +667,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 ### 3.4 Generated registries
 
+The M2 ruleset manifest registers `constants/tile.json` after the existing categories. The serial contract change belongs to WP-053a; the data values belong to WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
+
 **Table 3.4: outputs of `npm run gen`**
 
 | Output | Inputs | Contents |

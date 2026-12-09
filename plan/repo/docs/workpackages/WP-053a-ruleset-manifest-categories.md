@@ -1,0 +1,19 @@
+# WP-053a: Ruleset manifest categories
+
+| Field | Value |
+|---|---|
+| Milestone | M2 |
+| Lane | H |
+| Type / size | contract / S |
+| Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md) |
+| Unblocks | [WP-053](WP-053-transcribe-empire-ruleset-data.md) |
+| Human checkpoint | PT-2 |
+| Owned rules | — |
+
+This serial package applies the existing ARCH-170 and ARCH-730 contracts without reassigning their rule IDs.
+
+**Owns in the game repo:** `data/rules/manifest.json`, `tools/guard.ts`, `docs/architecture.md`, `docs/adr/0009-empire-ruleset-manifest.md`, `tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts`, `docs/progress/log/WP-053a.md`.
+
+1. **WP-053a-AC1** Reject a content package's manifest edit even when it owns the exact path.
+2. **WP-053a-AC2** Accept the catalogued contract package's manifest edit and reject a contract package with no path ownership.
+3. **WP-053a-AC3** The manifest lists the tile constants file once, without changing the order of existing categories.
