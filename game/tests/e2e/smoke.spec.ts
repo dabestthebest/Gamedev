@@ -317,6 +317,49 @@ test('WP-026-AC4 UI-090 review: Escape opens the menu before any control receive
   await expect(page.getByRole('button', { name: 'Quicksave' })).toBeVisible({ timeout: 1500 });
 });
 
+async function openWalledCombatSave(page: Page) {
+  const { data, ...fixture } = await combatSmokeSave(true);
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  const menu = page.getByText('Game menu', { exact: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await menu.click();
+}
+
+test('WP-026-AC4 UI-090 review: closing a city with Escape drops its strike preview', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  const city = page.getByRole('button', { name: 'Colony' });
+  await city.click();
+  await page.getByRole('button', { name: /^City strike on tile/ }).click();
+  const preview = page.getByRole('region', { name: 'Combat preview' });
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'City screen' })).toHaveCount(0);
+  await city.click();
+  await expect(preview).toHaveCount(0, { timeout: 1500 });
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {

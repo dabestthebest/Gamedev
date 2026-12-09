@@ -123,8 +123,14 @@ function App() {
       .catch(() => setPersistent(false));
   }, []);
   const [selected, select] = useState<number | null>(null);
-  const [cityId, showCity] = useState<number | null>(null);
+  const [cityId, setCityId] = useState<number | null>(null);
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
+  function showCity(id: number | null) {
+    if (id !== cityId) {
+      setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
+      setCityId(id);
+    }
+  }
   const [pendingPolicy, setPendingPolicy] = useState<{
     command: PolicyAdoption;
     name: string;
