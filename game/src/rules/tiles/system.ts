@@ -3,7 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand, isWorkable } from '#rules/map/selectors.ts';
 import type { InvariantError } from '#rules/state/invariants.ts';
-import { buildImprovement } from './improvements.ts';
+import { buildImprovement, harvestResource, removeFeature } from './improvements.ts';
 
 function tileInvariants(state: Readonly<GameState>, ctx: RulesContext<Ruleset>): InvariantError[] {
   const errors: InvariantError[] = [];
@@ -34,8 +34,12 @@ function tileInvariants(state: Readonly<GameState>, ctx: RulesContext<Ruleset>):
 const system = {
   id: 'tiles',
   order: 50,
-  commands: { BuildImprovement: buildImprovement },
-  deferredCommands: ['BuildRoad', 'RemoveFeature', 'HarvestResource', 'RepairImprovement'],
+  commands: {
+    BuildImprovement: buildImprovement,
+    RemoveFeature: removeFeature,
+    HarvestResource: harvestResource,
+  },
+  deferredCommands: ['BuildRoad', 'RepairImprovement'],
   reactions: {
     EffectGranted(state, { target, effect }) {
       const { amount } = effect.params;

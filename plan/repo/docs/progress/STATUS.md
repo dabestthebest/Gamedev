@@ -84,7 +84,9 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration, the registered tile constants, and affected generated and frozen outputs as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
 
-**WP-056 scope adjustment:** [Builder improvements](log/WP-056.md) supports deterministic placement, scaling production and purchase costs, and initial and granted charges. Automation remains open under WP-070; feature removal and Fish harvesting remain with WP-073.
+**WP-056 scope adjustment:** [Builder improvements](log/WP-056.md) supports deterministic placement, scaling production and purchase costs, and initial and granted charges. Automation remains open under WP-070.
+
+**WP-073:** [Feature removal and resource harvesting](log/WP-073.md) use the shipped rosters and city-side lump yield consumers. Fish harvest is covered with an already embarked Builder; live embarking remains with WP-058.
 
 **WP-053b scope adjustment:** [Projects and improvements registrations](log/WP-053b.md) owns both schema-backed source files, their manifest entries and regenerated fixtures, as a serial prerequisite to the remaining WP-053 content.
 

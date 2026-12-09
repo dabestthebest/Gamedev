@@ -3030,6 +3030,8 @@
         "WP-057"
       ],
       "owns": [
+        "src/rules/api.ts",
+        "src/rules/_generated/registry.ts",
         "src/rules/tiles/**/!(slice|commands|events).ts",
         "tests/unit/rules/tiles/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-073-remove-features-and-harvest-resources.test.ts",

@@ -1,14 +1,15 @@
 import { pctOf, round5T10 } from '#core/fixed.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import type { CommandOf, CommandType, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { removeUnit } from '#rules/engine/units.ts';
 import { isWater, isWorkable } from '#rules/map/selectors.ts';
 import type { CivId, ImprovementId, TechId, UnitId } from '#rules/state/ids.ts';
 import type { Tile, Unit } from '#rules/state/types.ts';
+import type { YieldAmounts } from './events.ts';
 import { resourceVisible } from './selectors.ts';
-import { removableFeatureAbility } from './sites.ts';
+import { removableFeatureAbility, removeImprovement } from './sites.ts';
 
 type Build = CommandOf<'BuildImprovement'>;
 type Fields = ('feature' | 'improvement' | 'pillaged')[];
@@ -64,17 +65,22 @@ function terrainMatch(
   return { kind: 'invalid' } as const;
 }
 
-function chopYield(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+export function chopBase(ctx: RulesContext<Ruleset>, era: number) {
+  const dist = ctx.rules.constants.DIST;
+  const cost = round5T10(
+    pctOf(dist?.DIST_BASE_COST ?? 750, 100 + (dist?.DIST_ERA_STEP_PCT ?? 60) * era),
+  );
+  return round5T10(pctOf(cost, dist?.CHOP_PCT_OF_DISTRICT_COST ?? 28));
+}
+
+function chopYield(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+  const { rules } = ctx;
   const era = (state.tech.civs[civ]?.known ?? []).reduce((highest, tech) => {
     const id = rules.records[tech]?.era;
     const index = typeof id === 'string' ? rules.records[id]?.eraIndex : null;
     return typeof index === 'number' ? Math.max(highest, index) : highest;
   }, 0);
-  const dist = rules.constants.DIST;
-  const cost = round5T10(
-    pctOf(dist?.DIST_BASE_COST ?? 750, 100 + (dist?.DIST_ERA_STEP_PCT ?? 60) * era),
-  );
-  return round5T10(pctOf(cost, dist?.CHOP_PCT_OF_DISTRICT_COST ?? 28));
+  return chopBase(ctx, era);
 }
 
 function allowedDomain(
@@ -162,7 +168,7 @@ export function canBuildImprovement(
   if (match.kind === 'feature')
     return refuse('ERR_TILES_FEATURE_BLOCKS', {
       feature: match.feature,
-      yield: chopYield(state, rules, civ),
+      yield: chopYield(state, ctx, civ),
     });
   if (match.kind === 'invalid') return refuse('ERR_TILES_INVALID_TERRAIN');
   return { ok: true };
@@ -196,3 +202,143 @@ export const buildImprovement: CommandHandler<Build, Ruleset> = {
       );
   },
 };
+
+function removalTech(rules: Ruleset, feature: NonNullable<Tile['feature']>) {
+  const ability = rules.records[feature]?.removeAbility;
+  if (typeof ability !== 'string') return undefined;
+  return rules.order.tech?.find((tech) => {
+    const unlocks = rules.records[tech]?.unlocks;
+    return Array.isArray(unlocks) && unlocks.includes(ability);
+  }) as TechId | undefined;
+}
+
+function resourceHarvest(rules: Ruleset, resource: Tile['resource']) {
+  const row = resource && rules.records[resource];
+  return row && row.class === 'bonus'
+    ? (row.harvest as { tech: TechId | null; yield: 'food' | 'production' | 'gold' })
+    : null;
+}
+
+export function chopAmount(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  at: TileIndex,
+): YieldAmounts {
+  const gained: YieldAmounts = {
+    food: 0,
+    production: 0,
+    gold: 0,
+    science: 0,
+    culture: 0,
+    faith: 0,
+  };
+  const tile = state.map.tiles[at];
+  if (!tile) return gained;
+  const chop = chopYield(state, ctx, civ);
+  const harvest = resourceHarvest(ctx.rules, tile.resource);
+  if (harvest) {
+    gained[harvest.yield] =
+      harvest.yield === 'gold'
+        ? (ctx.rules.constants.TILE?.HARVEST_GOLD_MULTIPLIER ?? 2) * chop
+        : chop;
+  } else if (tile.feature) {
+    const removal = ctx.rules.records[tile.feature]?.removal;
+    if (removal === 'food' || removal === 'production') gained[removal] = chop;
+    if (removal === 'half') gained.food = gained.production = chop / 2;
+  }
+  return gained;
+}
+
+type RemovalAction = Extract<CommandType, 'RemoveFeature' | 'HarvestResource'>;
+
+function removal<A extends RemovalAction>(type: A) {
+  const feature = type === 'RemoveFeature';
+  function validate(
+    state: Readonly<GameState>,
+    ctx: RulesContext<Ruleset>,
+    unit: Readonly<Unit>,
+  ): Validation {
+    if (unit.type !== 'unit.builder' && (!feature || unit.type !== 'unit.legion'))
+      return refuse('ERR_TILES_UNIT_CANNOT');
+    if (unit.charges <= 0) return refuse('ERR_TILES_NO_CHARGES');
+    if (unit.moves <= 0) return refuse('ERR_TILES_NO_MOVES');
+    const tile = state.map.tiles[unit.tile]!;
+    const harvest = resourceHarvest(ctx.rules, tile.resource);
+    const removable =
+      tile.feature && Object.hasOwn(removableFeatureAbility, tile.feature) ? tile.feature : null;
+    const tech = feature ? (removable ? removalTech(ctx.rules, removable) : null) : harvest?.tech;
+    if (tech && !state.tech.civs[unit.owner]?.known.includes(tech))
+      return refuse('ERR_TILES_TECH_REQUIRED', { tech });
+    if (tile.owner !== unit.owner) return refuse('ERR_TILES_NOT_OWN_TILE');
+    if (!isWorkable(state, unit.tile) || tile.naturalWonder)
+      return refuse('ERR_TILES_TILE_UNAVAILABLE');
+    const water = isWater(state, unit.tile);
+    if (
+      unit.embarked !== water ||
+      (water &&
+        (feature || (harvest && tile.resource !== 'res.fish' && tile.resource !== 'res.crabs')))
+    )
+      return refuse('ERR_TILES_WRONG_DOMAIN');
+    if (!feature) return harvest ? { ok: true } : refuse('ERR_TILES_NOT_HARVESTABLE');
+    if (!tile.feature) return refuse('ERR_TILES_NO_FEATURE');
+    if (!removable || !tech) return refuse('ERR_TILES_NOT_REMOVABLE', { feature: tile.feature });
+    if (tile.resource && resourceVisible(state, ctx.rules, tile.resource, unit.owner))
+      return refuse('ERR_TILES_RESOURCE_PRESENT', { resource: tile.resource });
+    return { ok: true };
+  }
+  return {
+    validate(state: Readonly<GameState>, { unit }: { unit: UnitId }, ctx: RulesContext<Ruleset>) {
+      return validate(state, ctx, state.units[unit]!);
+    },
+    apply(
+      state: GameState,
+      { unit: id, civ }: { unit: UnitId; civ: CivId },
+      ctx: RulesContext<Ruleset>,
+    ) {
+      const unit = state.units[id]!;
+      const at = unit.tile;
+      const tile = state.map.tiles[at]!;
+      const scope = { tiles: [at], civs: [civ], global: false };
+      const field = feature ? 'feature' : 'resource';
+      const gained = chopAmount(state, ctx, civ, at);
+      if (feature) {
+        const removed = tile.feature!;
+        tile.feature = null;
+        ctx.emit(
+          { type: 'FeatureRemoved', tile: at, feature: removed, city: tile.city, gained },
+          scope,
+        );
+      } else {
+        const removed = tile.resource!;
+        tile.resource = null;
+        ctx.emit(
+          { type: 'ResourceHarvested', tile: at, resource: removed, city: tile.city, gained },
+          scope,
+        );
+      }
+      const fields: ('feature' | 'resource' | 'improvement' | 'pillaged')[] = [field];
+      if (
+        tile.improvement &&
+        (!improvementTileAvailable(state, at) ||
+          !allowedDomain(state, at, ctx.rules.records[tile.improvement]) ||
+          terrainMatch(state, ctx.rules, at, civ, tile.improvement).kind !== 'valid')
+      )
+        fields.push(...removeImprovement(state, at));
+      unit.charges--;
+      unit.moves = 0;
+      if (unit.order?.kind === 'goto') unit.order = null;
+      ctx.emit({ type: 'TileChanged', tile: at, fields }, scope);
+      if (unit.type === 'unit.builder' && unit.charges === 0)
+        removeUnit(state, ctx, unit, 'consumed', null);
+    },
+    legal(state: Readonly<GameState>, civ: CivId, ctx: RulesContext<Ruleset>) {
+      return Object.values(state.units)
+        .filter((unit) => unit.owner === civ && validate(state, ctx, unit).ok)
+        .map(({ id }) => ({ type, civ, unit: id }));
+    },
+  };
+}
+
+export const removeFeature = removal('RemoveFeature');
+export const harvestResource = removal('HarvestResource');
