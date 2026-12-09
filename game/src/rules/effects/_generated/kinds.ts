@@ -30,6 +30,7 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "gpp.pct": "deferred-to-WP-116",
   "loyalty.flat": "deferred-to-WP-112",
   "loyalty.occupationImmune": "deferred-to-WP-112",
   "religionPressure.pct": "deferred-to-WP-115",
