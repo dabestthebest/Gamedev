@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { planCivTurn, planCity } from '#ai/plan.ts';
 import { applyCommand, districtCapacity, hashState } from '#rules/api.ts';
 import { suggestLayout } from '#host/syncAIHost.ts';
+import { neighbours } from '#rules/map/selectors.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 function cityFixture(human: boolean) {
@@ -72,4 +73,24 @@ test('WP-069-AC2 AI-350: unlocking Writing adds a Campus even if its reservation
     'dist.campus',
     'dist.holy_site',
   ]);
+});
+
+test('WP-069-AC2 AI-040 AI-360: unexplored mountains do not affect the choice between Campus sites', () => {
+  const { state, ctx, city, tiles } = cityFixture(false);
+  state.tech.civs[0]!.known = ['tech.writing'];
+  const sites = [tiles.A!, tiles.B!];
+  const explored = new Set([city.tile, ...sites]);
+  const plan = () => planCity(state, ctx, city, { visible: (tile) => explored.has(tile) });
+  const before = plan();
+  expect(before).toHaveLength(1);
+  const selected = before[0]!.tile;
+  const other = sites.find((tile) => tile !== selected)!;
+  const hidden = neighbours(state, other).find(
+    (tile) => !explored.has(tile) && !neighbours(state, selected).includes(tile),
+  )!;
+  expect(hidden).toBeDefined();
+  state.map.tiles[hidden]!.relief = 'mountain';
+  expect(plan()).toEqual(before);
+  explored.add(hidden);
+  expect(plan()).toEqual([{ tile: other, kind: 'dist.campus' }]);
 });

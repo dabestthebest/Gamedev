@@ -68,16 +68,17 @@ export function planCity(
   state: Readonly<GameState>,
   ctx: Context,
   city: City,
-  { focus = null, wonders = [], visible = () => true, previous, otherPlans }: Options = {},
+  { focus = null, wonders = [], visible, previous, otherPlans }: Options = {},
 ): AssumedSite[] {
   const { owner } = city;
   const constants = ctx.rules.constants.AI;
+  const known = visible ?? (() => true);
   const assumed = Object.entries(otherPlans ?? state.ai[owner]?.cityPlans ?? {}).flatMap(
     ([id, sites]) =>
       Number(id) !== city.id && state.cities[Number(id)]?.owner === owner
         ? Object.entries(sites).flatMap(([key, kind]) => {
             const tile = Number(key);
-            return visible(tile) &&
+            return known(tile) &&
               !state.districts.byTile[tile] &&
               !state.wonders.sites[tile] &&
               !Object.values(state.wonders.built).some((wonder) => wonder.tile === tile)
@@ -93,7 +94,7 @@ export function planCity(
     candidates.set(
       id,
       districtPlanPlacements(state, ctx, city, id).flatMap(({ tile, valid }) =>
-        valid && visible(tile) && !occupied.has(tile) ? [tile] : [],
+        valid && known(tile) && !occupied.has(tile) ? [tile] : [],
       ),
     );
   for (const wonder of new Set(wonders))
@@ -101,7 +102,7 @@ export function planCity(
       wonder,
       wonderPlacements(state, ctx, city, wonder, { assumeOwned: true }).flatMap(
         ({ tile, valid }) =>
-          valid && visible(tile) && !occupied.has(tile) && !state.wonders.sites[tile] ? [tile] : [],
+          valid && known(tile) && !occupied.has(tile) && !state.wonders.sites[tile] ? [tile] : [],
       ),
     );
   const foreign = Object.values(state.cities).filter(
@@ -146,6 +147,7 @@ export function planCity(
         tile,
         context,
         cityPlanWeight(state, ctx, city, type, focus),
+        visible,
       ) +
       (type === 'dist.encampment' && nearest(tile) < nearest(city.tile)
         ? (constants?.AI_PLAN_ENCAMP_FRONT ?? 20)

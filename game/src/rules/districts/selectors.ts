@@ -11,6 +11,7 @@ import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.t
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
+import { isVisible, seenTile } from '#rules/visibility/selectors.ts';
 import { districtPlacement, districtSiteTerrain, militaryOccupies } from './sites.ts';
 import type { District } from './slice.ts';
 
@@ -153,6 +154,7 @@ export function siteScore(
   tile: TileIndex,
   assumed: readonly AssumedSite[],
   weightPct: number,
+  known?: (tile: TileIndex) => boolean,
 ) {
   const constants = ctx.rules.constants.DIST;
   const plan = ctx.rules.records[type]?.plan as { synergyPairs?: readonly string[] } | undefined;
@@ -174,7 +176,7 @@ export function siteScore(
     );
   }, 0);
   const value =
-    pctOf(adjacency(state, ctx, civ, type, tile, assumed).total, weightPct) +
+    pctOf(adjacency(state, ctx, civ, type, tile, assumed, known).total, weightPct) +
     synergy -
     tileLoss(state, ctx, civ, tile, assumed);
   return value > 0 &&
@@ -309,6 +311,7 @@ export function adjacency(
   type: DistrictTypeId,
   tile: TileIndex,
   assumed: readonly AssumedSite[] = [],
+  known?: (tile: TileIndex) => boolean,
 ) {
   const { rules } = ctx;
   const parts: ReturnType<typeof breakdownPart>[] = [];
@@ -338,7 +341,9 @@ export function adjacency(
       add(row, tile);
   }
   for (const source of neighbours(state, tile)) {
+    if (known && !known(source)) continue;
     const terrain = state.map.tiles[source]!;
+    const observed = !known || isVisible(ctx, civ, source) ? terrain : seenTile(state, civ, source);
     const district = state.districts.byTile[source];
     const plan = assumed.find((item) => item.tile === source)?.kind;
     const ownDistrict =
@@ -348,8 +353,8 @@ export function adjacency(
           ? plan
           : undefined;
     const wonder = built.find((record) => record.tile === source);
-    const visibleResource =
-      !!terrain.resource && resourceVisible(state, rules, terrain.resource, civ);
+    const resource = observed?.resource;
+    const visibleResource = !!resource && resourceVisible(state, rules, resource, civ);
     const row = rows.find(({ match, ownTile, requiresWonder }) => {
       if (ownTile || !allowed(requiresWonder)) return false;
       const [kind, value] = match.split(':', 2);
@@ -362,7 +367,7 @@ export function adjacency(
         case 'relief':
           return terrain.relief === value;
         case 'feature':
-          return terrain.feature === value;
+          return observed?.feature === value;
         case 'district':
           return (
             !!ownDistrict &&
@@ -375,14 +380,14 @@ export function adjacency(
         case 'strategicResource':
           return (
             visibleResource &&
-            rules.records[terrain.resource!]?.class === 'strategic' &&
+            rules.records[resource!]?.class === 'strategic' &&
             !district &&
             !wonder &&
             !plan &&
             !state.wonders.sites[source]
           );
         case 'improvement':
-          return terrain.improvement === value;
+          return observed?.improvement === value;
         default:
           return false;
       }
