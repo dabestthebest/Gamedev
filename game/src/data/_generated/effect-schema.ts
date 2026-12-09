@@ -570,6 +570,93 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "tradeRoute.yield"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-066",
+          "type": "object",
+          "required": [
+            "routeKind",
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "routeKind": {
+              "enum": [
+                "domestic",
+                "international",
+                "any"
+              ]
+            },
+            "partner": {
+              "enum": [
+                "major",
+                "cityState",
+                "any"
+              ]
+            },
+            "partnerCiv": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount",
+              "type": "integer"
+            },
+            "per": {
+              "enum": [
+                "route",
+                "destSpecialtyDistrict"
+              ]
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "yield.flat"
         },
         "params": {

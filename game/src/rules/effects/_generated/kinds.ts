@@ -30,7 +30,8 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
-  "tradeRoute.capacity": "deferred-to-WP-065"
+  "tradeRoute.capacity": "deferred-to-WP-065",
+  "tradeRoute.yield": "deferred-to-WP-066"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {};
 
