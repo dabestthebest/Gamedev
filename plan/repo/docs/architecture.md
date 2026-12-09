@@ -394,6 +394,8 @@ Culture and science credited by a system that does not own them (DIST-650 and TI
 
 **ARCH-470** Effect kinds and condition kinds are a closed, generated set: each kind is one file `src/rules/effects/kinds/<kind>.ts` (parameter type and application function; conditions in `conditions/<kind>.ts`) plus one schema file `data/schema/effects/<kind>.schema.json`; `gen` composes them (Table 3.4). A rules work package adds the kind its design document needs (add-only, ARCH-170). Behaviour that is not a number or a flag (for example "killing a unit spawns a Builder") is the kind `special` with a `handler` name, implemented as a reaction in the `abilities` system (`src/rules/abilities/handlers/<handler>.ts`). The `abilities` system of order 210 (civilisation special handlers) is unrelated to `Ruleset.abilities`, the tech-unlocked `abl.*` permissions (Table 3.7). Application order inside one `Breakdown` is fixed: (1) base values in the order the owning design document lists them; (2) flat additions in source order (Table 3.8 source kinds in table order, then content ID); (3) one percentage step: all applicable percentages are summed and applied once with `pctOf` to the running total; (4) caps and minimums as `clamp` parts. A design document that needs another order for one number states it in its rule, and the system builds that number with explicit parts.
 
+Condition schemas live in `data/schema/conditions/`. Kind names can be unqualified (such as `special` and `hasDistrict`) or namespaced (such as `yield.flat` and `city.garrisoned`).
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

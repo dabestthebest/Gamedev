@@ -313,7 +313,7 @@ function constants(root: string) {
 }
 
 function effectSchema(root: string) {
-  const definitions = (group: string) =>
+  const definitions = (group: 'effects' | 'conditions') =>
     entries(join(root, 'data/schema', group))
       .filter((file) => file.endsWith('.schema.json'))
       .map((file) => {
@@ -321,7 +321,7 @@ function effectSchema(root: string) {
         const schema: unknown = JSON.parse(
           readFileSync(join(root, 'data/schema', group, file), 'utf8'),
         );
-        if (!/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/.test(kind) || !isRecord(schema))
+        if (!/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/.test(kind) || !isRecord(schema))
           throw new Error(group + '/' + file + ': invalid kind or schema');
         return {
           type: 'object',

@@ -56,3 +56,23 @@ test('WP-042-AC4 ARCH-190 ARCH-430 ARCH-760: invalid constants, duplicate discri
     await expect(generate(root, true)).rejects.toThrow('invalid constant START_MOVES');
   });
 });
+
+test('WP-042-AC4 ARCH-190 ARCH-470: documented unqualified effect and condition kinds are generated', async () => {
+  await withGame(async (root, write) => {
+    write('data/schema/conditions/hasDistrict.schema.json', '{"type":"object"}');
+    write('src/rules/effects/conditions/hasDistrict.ts', 'export const evaluate = () => true;');
+    write('data/schema/effects/special.schema.json', '{"type":"object"}');
+    write('src/rules/effects/kinds/special.ts', 'export const apply = () => true;');
+    await generate(root);
+    expect(readFileSync(join(root, 'src/data/_generated/effect-schema.ts'), 'utf8')).toContain(
+      '"hasDistrict"',
+    );
+    expect(readFileSync(join(root, 'src/rules/effects/_generated/kinds.ts'), 'utf8')).toContain(
+      "'special'",
+    );
+    write('data/schema/effects/invalid_name.schema.json', '{"type":"object"}');
+    await expect(generate(root)).rejects.toThrow(
+      'effects/invalid_name.schema.json: invalid kind or schema',
+    );
+  });
+});
