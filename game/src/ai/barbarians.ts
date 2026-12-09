@@ -98,7 +98,13 @@ export function planBarbarians(
       if (!pillage()) back();
       continue;
     }
-    const enemies = raids.visibleUnits().filter(({ owner }) => owner !== civ);
+    const enemies = raids
+      .visibleUnits()
+      .filter(
+        (enemy) =>
+          enemy.owner !== civ &&
+          (!naval || enemy.type !== 'unit.trader' || raids.canPlunderTrader(enemy)),
+      );
     const cities = raids.visibleCities().filter(({ owner }) => owner !== civ);
     const threats = enemies.filter(({ type }) => {
       const row = raids.type(type);

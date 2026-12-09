@@ -2,6 +2,7 @@ import { createBitset, decodeBitset, hasBit } from '#core/bitset.ts';
 import { tileNeighbour } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
+  canPlunderTrader,
   isVisible,
   legalCommands,
   predict,
@@ -103,6 +104,8 @@ export function aiView(
             ownUnit: (id: number) => (state.units[id]?.owner === civ ? state.units[id] : undefined),
             ownUnits: () => Object.values(state.units).filter(({ owner }) => owner === civ),
             visibleUnits: () => Object.values(state.units).filter(({ tile }) => visible(tile)),
+            canPlunderTrader: (unit: GameState['units'][number]) =>
+              visible(unit.tile) && canPlunderTrader(state, ctx, unit, civ),
             visibleCities: () => Object.values(state.cities).filter(({ tile }) => visible(tile)),
             tile: (index: number) => (visible(index) ? tiles[index] : undefined),
             neighbours: (index: number) => neighbours(state, index),

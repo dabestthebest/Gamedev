@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { planCivTurn } from '#ai/plan.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, cityYields } from '#rules/api.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { routeYields } from '#rules/trade/yields.ts';
 import { processRound } from '#rules/turn/order.ts';
@@ -156,6 +157,50 @@ test('WP-066-AC3 AI-900 TRADE-710: a naval raider plunders a reachable lone Trad
   expect(state.units[trader.id]).toBeUndefined();
   expect(state.trade.routes[route.id]).toBeUndefined();
   expectInvariants(state, ctx);
+});
+
+test('WP-066-AC3 AI-900 TRADE-710 TRADE-730: a naval raider attacks instead of chasing a Trader immune in its own territory', () => {
+  const fixture = makeState(['gA' + '~.'.repeat(4) + '~G~W' + '~.'.repeat(3) + 'gB'], {
+    turn: 21,
+    gold: { 0: 200 },
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.settler' },
+      G: { owner: 3, type: 'unit.caravel' },
+      W: { owner: 0, type: 'unit.galley', hp: 40 },
+    },
+  });
+  const { state, ctx, units, tiles } = fixture;
+  const { trader, route } = runningTrade(fixture, 'B', true);
+  const effect = (ctx.rules.records['pol.commerce_caravan_guilds']!.effects as Effect[]).find(
+    ({ kind }) => kind === 'tradeRoute.plunderImmune',
+  )!;
+  state.map.tiles[trader.tile]!.owner = trader.owner;
+  const protectedContext: typeof ctx = {
+    ...ctx,
+    providedEffects: (state, context, target) => [
+      ...ctx.providedEffects!(state, context, target),
+      ...(target.kind === 'civ' && target.civ === trader.owner
+        ? [
+            {
+              effect,
+              source: {
+                kind: 'policy' as const,
+                id: 'pol.commerce_caravan_guilds',
+                civ: trader.owner,
+                city: null,
+              },
+            },
+          ]
+        : []),
+    ],
+  };
+  state.meta.activeCiv = 3;
+  const commands = planCivTurn(state, 3, protectedContext);
+  expect(state.units[trader.id]).toBe(trader);
+  expect(state.trade.routes[route.id]).toBe(route);
+  expect(commands[0]).toEqual({ type: 'MeleeAttack', civ: 3, unit: units.G!, target: tiles.W });
+  expectInvariants(state, protectedContext);
 });
 
 test('WP-066-AC1 WP-066-AC2 TRADE-410 TRADE-420 TRADE-500 TRADE-510 TRADE-600 TRADE-620 TRADE-650 TRADE-660: a route yields, shuttles, builds roads, establishes a post and changes after its lock', () => {

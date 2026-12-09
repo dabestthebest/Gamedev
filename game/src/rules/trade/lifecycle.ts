@@ -22,8 +22,21 @@ export function immune(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, u
   );
 }
 
+export function canPlunderTrader(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  by: CivId,
+) {
+  return (
+    unit.type === 'unit.trader' &&
+    unit.owner !== by &&
+    hostile(state, by, unit.owner) &&
+    !immune(state, ctx, unit)
+  );
+}
+
 function plunder(state: GameState, ctx: RulesContext<Ruleset>, unit: Unit, by: CivId) {
-  if (immune(state, ctx, unit)) return;
   const { id, owner, tile } = unit;
   removeUnit(state, ctx, unit, 'plundered', by);
   const route = Object.values(state.trade.routes).find(({ trader }) => trader === id);
@@ -53,11 +66,7 @@ export function plunderOnMove(
   if (!['military', 'ship'].includes(unitSlot(ctx.rules, mover.type))) return;
   for (const tile of path)
     for (const unit of Object.values(state.units))
-      if (
-        unit.type === 'unit.trader' &&
-        unit.tile === tile &&
-        hostile(state, mover.owner, unit.owner)
-      )
+      if (unit.tile === tile && canPlunderTrader(state, ctx, unit, mover.owner))
         plunder(state, ctx, unit, mover.owner);
 }
 
@@ -74,7 +83,8 @@ export function cityLost(
     (unit) => unit.type === 'unit.trader' && unit.owner === former,
   );
   if (plunderCenter && former !== other)
-    for (const unit of traders) if (unit.tile === tile) plunder(state, ctx, unit, other);
+    for (const unit of traders)
+      if (unit.tile === tile && !immune(state, ctx, unit)) plunder(state, ctx, unit, other);
   const center = toAxial(tileOffset(tile, state.map.width));
   const home = Object.values(state.cities)
     .filter(({ id, owner }) => id !== city && owner === former)

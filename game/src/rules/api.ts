@@ -50,6 +50,7 @@ export {
 } from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
+export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { unitSlot } from '#rules/units/placement.ts';
 export { villageOfferPreview } from '#rules/world/villages.ts';
 
