@@ -31,14 +31,15 @@ export function planBarbarians(
     const naval = raids.type(unit.type)?.domain === 'naval';
     const coastalRaid = raids.type(unit.type)?.class === 'uclass.naval_melee';
     const inRange = (tile: number) => distance(tile, homeTile ?? unit.tile) <= range;
-    const paths = [...raids.reachable(id)]
-      .filter(([tile]) => inRange(tile))
-      .sort(([a, x], [b, y]) => x.path.length - y.path.length || a - b);
+    const reachable = [...raids.reachable(id)].sort(
+      ([a, x], [b, y]) => x.path.length - y.path.length || a - b,
+    );
+    const paths = reachable.filter(([tile]) => inRange(tile));
     const move = (path: number[]) => attempt({ type: 'MoveUnit', civ, unit: id, path });
-    const toward = (target: number, radius: number) => {
+    const toward = (target: number, radius: number, candidates = paths) => {
       const from = distance(unit.tile, target);
       if (from <= radius) return false;
-      const best = paths
+      const best = candidates
         .filter(([tile]) => distance(tile, target) < from)
         .sort(
           ([a], [b]) =>
@@ -52,7 +53,7 @@ export function planBarbarians(
         const exact =
           home?.kind === 'camp' &&
           camps.some(({ tile, guard }) => tile === homeTile && guard === null);
-        return toward(homeTile, exact ? 0 : 1);
+        return toward(homeTile, exact ? 0 : 1, inRange(unit.tile) ? paths : reachable);
       }
       const camp = camps
         .filter(
