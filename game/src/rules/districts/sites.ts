@@ -7,7 +7,7 @@ import type { RulesContext, Validation } from '#rules/engine/types.ts';
 import { hasRiver, isLand, isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import type { DistrictTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
-import { resourceVisible } from '#rules/tiles/selectors.ts';
+import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selectors.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -110,8 +110,15 @@ export function districtCost(
     count * types.size < complete;
   const scale = (value: number, percent: number) => round5T10(Math.floor((value * percent) / 100));
   let cost = scale(row.baseCost as number, 100 + (constants?.DIST_ERA_STEP_PCT ?? 60) * era);
-  if (discounted) cost = scale(cost, 100 - (constants?.DIST_DISCOUNT_PCT ?? 40));
-  if (row.replaces) cost = scale(cost, constants?.UNIQUE_DISTRICT_COST_PCT ?? 50);
+  const parts = [breakdownPart('district.base', cost)];
+  const change = (label: string, amount: number) => {
+    if (amount !== cost) parts.push(breakdownPart(label, amount - cost, 'add'));
+    cost = amount;
+  };
+  if (discounted)
+    change('district.discount', scale(cost, 100 - (constants?.DIST_DISCOUNT_PCT ?? 40)));
+  if (row.replaces)
+    change('district.unique', scale(cost, constants?.UNIQUE_DISTRICT_COST_PCT ?? 50));
   const effects = (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? [])
     .map(({ effect }) => effect)
     .filter(
@@ -124,18 +131,45 @@ export function districtCost(
           (Array.isArray(params.district) && params.district.includes(base))),
     );
   if (effects.length)
-    cost = Math.max(
-      50,
-      scale(
-        cost,
-        100 +
-          effects.reduce(
-            (total, { params }) => total + (typeof params.pct === 'number' ? params.pct : 0),
-            0,
-          ),
+    change(
+      'district.effects',
+      Math.max(
+        50,
+        scale(
+          cost,
+          100 +
+            effects.reduce(
+              (total, { params }) => total + (typeof params.pct === 'number' ? params.pct : 0),
+              0,
+            ),
+        ),
       ),
     );
-  return cost;
+  return { ...breakdown('T10', parts), discounted };
+}
+
+export function districtCapacity(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  districts: readonly District[] = Object.values(state.districts.byTile),
+) {
+  const { rules } = ctx;
+  const used = districts.filter((d) => d.city === city.id && specialty(rules, d.type)).length;
+  const first = rules.constants.DIST?.DIST_CAP_FIRST ?? 1;
+  const step = rules.constants.DIST?.DIST_CAP_POP_STEP ?? 3;
+  const extra = (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).reduce(
+    (total, { effect }) =>
+      total +
+      (effect.kind === 'district.capacity' &&
+      effect.when.length === 0 &&
+      typeof effect.params.amount === 'number'
+        ? effect.params.amount
+        : 0),
+    0,
+  );
+  const max = first + Math.floor((city.population - 1) / step) + extra;
+  return { used, max, nextAtPop: step * (Math.max(used, max) - extra - first + 1) + 1 };
 }
 
 export function districtPlacement(
@@ -144,6 +178,7 @@ export function districtPlacement(
   city: City,
   { id, tile }: DistrictItem,
   districts: Readonly<Record<TileIndex, District>>,
+  { assumeOwned = false } = {},
 ): Validation {
   const { rules } = ctx;
   const existing = districts[tile];
@@ -154,29 +189,12 @@ export function districtPlacement(
   if (owned.some((d) => baseType(rules, d.type) === baseType(rules, id)))
     return refusal('ERR_DIST_TYPE_LIMIT');
   if (specialty(rules, id)) {
-    const used = owned.filter((d) => specialty(rules, d.type)).length;
-    const first = rules.constants.DIST?.DIST_CAP_FIRST ?? 1;
-    const step = rules.constants.DIST?.DIST_CAP_POP_STEP ?? 3;
-    const extra = (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).reduce(
-      (total, { effect }) =>
-        total +
-        (effect.kind === 'district.capacity' &&
-        effect.when.length === 0 &&
-        typeof effect.params.amount === 'number'
-          ? effect.params.amount
-          : 0),
-      0,
-    );
-    const max = first + Math.floor((city.population - 1) / step) + extra;
-    if (used >= max)
+    const capacity = districtCapacity(state, ctx, city, owned);
+    if (capacity.used >= capacity.max)
       return {
         ok: false,
         reason: 'ERR_DIST_CAPACITY',
-        params: {
-          used,
-          max,
-          nextAtPop: step * (used - extra - first + 1) + 1,
-        },
+        params: capacity,
       };
   }
 
@@ -187,7 +205,16 @@ export function districtPlacement(
     toAxial(tileOffset(tile, state.map.width)),
   );
   if (distance > (rules.constants.DIST?.DIST_PLACE_RADIUS ?? 3)) return refusal('ERR_DIST_RANGE');
-  if (t.city !== city.id) return refusal('ERR_DIST_NOT_OWNED');
+  if (
+    t.city !== city.id &&
+    !(
+      assumeOwned &&
+      t.owner === null &&
+      !state.world.camps[tile] &&
+      neighbours(state, tile).some((index) => state.map.tiles[index]!.city === city.id)
+    )
+  )
+    return refusal('ERR_DIST_NOT_OWNED');
   if (
     existing ||
     t.naturalWonder ||
@@ -265,7 +292,7 @@ export function districtSite(
     builtAs: id,
     complete: false,
     progress: 0,
-    cost: districtCost(state, ctx, city, id, Object.values(districts)),
+    cost: districtCost(state, ctx, city, id, Object.values(districts)).total,
     pillaged: false,
     hp: 0,
     strikeTurn: null,

@@ -1,11 +1,73 @@
 import { expect, test } from 'vitest';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
-import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import {
+  adjacencyDelta,
+  applyCommand,
+  districtCapacity,
+  districtCost,
+  districtPlacements,
+  hashState,
+  legalCommands,
+  siteScore,
+  tileLoss,
+} from '#rules/api.ts';
 import { produceItems } from '#rules/cities/production.ts';
 import { adjacency, districtActive } from '#rules/districts/selectors.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
+
+test('WP-074-AC4 DIST-930: planning prices an unowned frontier tile without permitting a real placement', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgAgXg.'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  state.tech.civs[0] = {
+    known: ['tech.writing'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.X!;
+  const type = 'dist.campus';
+  expect(districtCapacity(state, ctx, city)).toEqual({ used: 0, max: 1, nextAtPop: 4 });
+  expect(districtCost(state, ctx, city, type)).toMatchObject({ total: 750, discounted: false });
+  const before = hashState(state);
+  expect(districtPlacements(state, ctx, city, type)).toContainEqual({
+    tile,
+    valid: false,
+    reason: 'ERR_DIST_NOT_OWNED',
+  });
+  expect(districtPlacements(state, ctx, city, type, { assumeOwned: true })).toContainEqual({
+    tile,
+    valid: true,
+  });
+  expect(
+    applyCommand(
+      state,
+      {
+        type: 'SetQueue',
+        civ: 0,
+        city: city.id,
+        repeat: false,
+        items: [{ kind: 'district', id: type, tile }],
+      },
+      ctx,
+    ),
+  ).toMatchObject({ ok: false, reason: 'ERR_DIST_NOT_OWNED' });
+  const assumed = [{ tile: tiles.A!, kind: type }] as const;
+  expect(adjacencyDelta(state, ctx, 0, type, tile, assumed)).toEqual([
+    { tile: tiles.A, kind: type, before: 5, after: 10 },
+  ]);
+  expect(tileLoss(state, ctx, 0, tile, assumed)).toBe(30);
+  expect(siteScore(state, ctx, 0, type, tile, assumed, 500)).toBe(4);
+  expect(hashState(state)).toBe(before);
+});
 
 test('WP-074-AC2 DIST-660: a captured Encampment and its buildings are pillaged without changing ownership', () => {
   const { state, ctx, units, tiles } = makeState(['gSg.gE'], {

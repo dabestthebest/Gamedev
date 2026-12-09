@@ -37,7 +37,15 @@ export {
 export { tileYield } from '#rules/tiles/selectors.ts';
 export { isSource } from '#rules/tiles/resources.ts';
 export { resourceVisible } from '#rules/tech/selectors.ts';
-export { adjacency } from '#rules/districts/selectors.ts';
+export {
+  adjacency,
+  adjacencyDelta,
+  districtCapacity,
+  districtCost,
+  districtPlacements,
+  siteScore,
+  tileLoss,
+} from '#rules/districts/selectors.ts';
 export { districtPlacement } from '#rules/districts/sites.ts';
 export { canBuildImprovement } from '#rules/tiles/improvements.ts';
 export { isWater } from '#rules/map/selectors.ts';
