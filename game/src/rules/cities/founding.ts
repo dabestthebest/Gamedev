@@ -11,6 +11,7 @@ import type {
 import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite } from '#rules/tiles/sites.ts';
 import { requestClaimRelocation } from './borders.ts';
 
@@ -128,11 +129,7 @@ function placeCity(
     ctx.emit(payload, { tiles: [location], civs: [owner], global: false });
   const fields = clearTileForSite(state, ctx, tile, true);
   if (fields.length) emit({ type: 'TileChanged', tile, fields });
-  if (!t.road) {
-    t.road = true;
-    emit({ type: 'RoadBuilt', tile, by: 'city' });
-    emit({ type: 'TileChanged', tile, fields: ['road'] });
-  }
+  addRoad(state, ctx, tile, 'city');
   if (t.city !== null && state.cities[t.city]) {
     const prior = state.cities[t.city]!;
     prior.worked = prior.worked.filter((i) => i !== tile);
