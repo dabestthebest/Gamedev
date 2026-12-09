@@ -5,6 +5,33 @@ import { activeDistricts } from '#rules/cities/specialists.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
+test.each([
+  ['feat.woods', 'tech.mining'],
+  ['feat.rainforest', 'tech.bronze_working'],
+  ['feat.marsh', 'tech.pottery'],
+] as const)(
+  'WP-054-AC6 DIST-200 DIST-270: %s blocks construction until %s unlocks removal',
+  (feature, tech) => {
+    const { state, ctx, entertainment, queue } = capital();
+    const { tile } = entertainment;
+    state.map.tiles[tile]!.feature = feature;
+    const before = hashState(state);
+    expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
+      ok: false,
+      reason: 'ERR_DIST_FEATURE',
+    });
+    expect(hashState(state)).toBe(before);
+    state.tech.civs[0]!.known.push(tech);
+    expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
+      ok: true,
+      events: expect.arrayContaining([
+        expect.objectContaining({ type: 'TileChanged', tile, fields: ['feature', 'district'] }),
+      ]),
+    });
+    expect(state.map.tiles[tile]!.feature).toBeNull();
+  },
+);
+
 function capital() {
   const fixture = makeState(['gAgSgB'], { units: { S: { owner: 0, type: 'unit.settler' } } });
   const { state, ctx, units } = fixture;

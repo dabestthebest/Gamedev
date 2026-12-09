@@ -194,13 +194,14 @@ export function districtPlacement(
   )
     return refusal('ERR_DIST_RESOURCE');
   if (t.feature !== null && t.feature !== 'feat.floodplains') {
-    const ability = rules.records[removableFeatureAbility[t.feature] ?? ''];
-    if (
-      !ability ||
-      (ability.tech != null &&
-        !state.tech.civs[city.owner]?.known.some((tech) => tech === ability.tech))
-    )
-      return refusal('ERR_DIST_FEATURE');
+    const ability = removableFeatureAbility[t.feature];
+    const unlocked =
+      ability &&
+      state.tech.civs[city.owner]?.known.some((tech) => {
+        const unlocks = rules.records[tech]?.unlocks;
+        return Array.isArray(unlocks) && unlocks.includes(ability);
+      });
+    if (!unlocked) return refusal('ERR_DIST_FEATURE');
   }
   if (militaryOccupies(state, rules, city, tile)) return refusal('ERR_DIST_ENEMY_UNIT');
   const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;
