@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | A |
 | Type / size | rules / M |
-| Depends on | [WP-064](WP-064-place-and-spawn-barbarian-camps.md) |
+| Depends on | [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-053g](WP-053g-register-village-rewards.md) |
 | Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `WORLD-300..WORLD-560` |

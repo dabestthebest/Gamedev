@@ -679,6 +679,8 @@ WP-053e registers `great-people.json` with the seven `gp.*` class IDs in GP-010 
 
 WP-053f registers `promotions.json`. Promotion rows reference a unit class and any alternative prerequisite promotions and use the shared effect schema. Promotion data that requires new effect kinds lands after those kinds are registered.
 
+WP-053g registers `village-rewards.json` in WORLD table 3.2 order. Unit grants and technology eligibility conditions use checked references; village choices consume the registered reward order.
+
 WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed whole copies; deal delivery and Zanzibar supply remain with their M3 providers.
 
 **Table 3.4: outputs of `npm run gen`**

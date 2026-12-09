@@ -2131,6 +2131,7 @@
         "WP-061",
         "WP-062",
         "WP-071",
+        "WP-053g",
         "WP-078",
         "WP-053c"
       ],
@@ -2285,7 +2286,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-053e"],
-      "unblocks": ["WP-059"],
+      "unblocks": ["WP-059", "WP-053g"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/promotions.json",
@@ -2302,6 +2303,37 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/units-combat.md"],
       "specRefs": [],
       "goal": "Register a schema-backed promotion category before promotion effects and data ship.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053g",
+      "slug": "register-village-rewards",
+      "title": "Register village rewards",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053f", "WP-053"],
+      "unblocks": ["WP-076"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/village-rewards.json",
+        "data/schema/village-rewards.schema.json",
+        "data/i18n/en/village-rewards.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/village-rewards.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053g-register-village-rewards.test.ts",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/world.md"],
+      "specRefs": [],
+      "goal": "Register the village reward category and its canonical rows before village choices.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -3208,7 +3240,8 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-064"
+        "WP-064",
+        "WP-053g"
       ],
       "unblocks": [
         "WP-070"

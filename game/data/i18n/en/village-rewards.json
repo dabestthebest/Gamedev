@@ -1,0 +1,22 @@
+{
+  "REWARD_GOLD_NAME": "Gold cache",
+  "REWARD_GOLD_DESC": "Gain gold.",
+  "REWARD_FAITH_NAME": "Sacred site",
+  "REWARD_FAITH_DESC": "Gain faith.",
+  "REWARD_CULTURE_NAME": "Ancient carvings",
+  "REWARD_CULTURE_DESC": "Gain culture.",
+  "REWARD_EUREKA_NAME": "Old knowledge",
+  "REWARD_EUREKA_DESC": "Gain a random eureka.",
+  "REWARD_MAP_NAME": "Tribal maps",
+  "REWARD_MAP_DESC": "Reveal nearby unexplored territory.",
+  "REWARD_POPULATION_NAME": "Survivors join",
+  "REWARD_POPULATION_DESC": "Gain one population in the nearest city.",
+  "REWARD_BUILDER_NAME": "Survivors build",
+  "REWARD_BUILDER_DESC": "Gain a Builder at the nearest city.",
+  "REWARD_TRADER_NAME": "Survivors trade",
+  "REWARD_TRADER_DESC": "Gain a Trader at the nearest city.",
+  "REWARD_SCOUT_NAME": "Tribal guide",
+  "REWARD_SCOUT_DESC": "Gain a Scout near the village.",
+  "REWARD_EXPERIENCE_NAME": "Warrior training",
+  "REWARD_EXPERIENCE_DESC": "The entering unit gains experience."
+}

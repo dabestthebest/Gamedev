@@ -1,0 +1,61 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "pattern": "^reward\\.[a-z0-9_]+$" },
+      "weight": { "type": "integer", "minimum": 1 },
+      "kind": { "enum": ["gold", "faith", "culture", "eureka", "map", "population", "unit", "xp"] },
+      "unitType": { "type": ["string", "null"], "idCategory": "unit" },
+      "placement": { "enum": [null, "nearestCity", "village"] },
+      "conditions": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "ownsCity",
+                    "entererMilitary",
+                    "entererXpBelowMax",
+                    "eurekaPoolNotEmpty",
+                    "mapUnexplored"
+                  ]
+                }
+              },
+              "required": ["kind"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "const": "knowsTech" },
+                "tech": { "type": "string", "idCategory": "tech" }
+              },
+              "required": ["kind", "tech"],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": { "const": "eraAtMost" },
+                "eraIndex": { "type": "integer", "minimum": 0 }
+              },
+              "required": ["kind", "eraIndex"],
+              "additionalProperties": false
+            }
+          ]
+        }
+      }
+    },
+    "required": ["id", "weight", "kind", "unitType", "placement", "conditions"],
+    "additionalProperties": false,
+    "if": { "properties": { "kind": { "const": "unit" } } },
+    "then": {
+      "properties": { "unitType": { "type": "string" }, "placement": { "type": "string" } }
+    },
+    "else": { "properties": { "unitType": { "type": "null" }, "placement": { "type": "null" } } }
+  }
+}
