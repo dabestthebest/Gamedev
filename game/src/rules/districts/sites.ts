@@ -15,8 +15,29 @@ import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
 
+export function clearPins(state: GameState, tile: TileIndex) {
+  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+}
+
+export function createCityCenter(state: GameState, city: City, tile: TileIndex) {
+  state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.city_center',
+    builtAs: 'dist.city_center',
+    complete: true,
+    progress: 0,
+    cost: 0,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  clearPins(state, tile);
+}
+
 export function setSiteProgress(state: GameState, tile: TileIndex, progress: number) {
-  state.districts.byTile[tile]!.progress = progress;
+  state.districts.byTile[tile]!.progress = Math.max(0, progress);
 }
 
 export function completeDistrict(state: GameState, ctx: RulesContext<Ruleset>, tile: TileIndex) {
@@ -313,7 +334,7 @@ export function placeDistrictSite(
   const scope = { tiles: [tile], civs: [city.owner], global: false };
   addRoad(state, ctx, tile, 'city');
   state.districts.byTile[tile] = district;
-  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+  clearPins(state, tile);
   ctx.emit({ type: 'TileChanged', tile, fields: [...fields, 'district'] }, scope);
   ctx.emit(
     { type: 'DistrictPlaced', city: city.id, district: id, tile, cost: district.cost },

@@ -3053,11 +3053,12 @@
       "size": "M",
       "deps": [
         "WP-022",
-        "WP-074",
+        "WP-074a",
         "WP-062"
       ],
       "unblocks": [
-        "WP-070"
+        "WP-070",
+        "WP-077"
       ],
       "owns": [
         "src/ai/**",
@@ -3256,14 +3257,22 @@
         "WP-055"
       ],
       "unblocks": [
-        "WP-069",
-        "WP-077",
-        "WP-100"
+        "WP-074a"
       ],
       "owns": [
         "src/rules/districts/**/!(slice|commands|events).ts",
         "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-074-repair-and-transfer-district-infrastructure.test.ts",
+        "src/rules/api.ts",
+        "src/rules/cities/founding.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/engine/treasury.ts",
+        "src/rules/tech/system.ts",
+        "src/rules/tiles/improvements.ts",
+        "src/rules/tiles/sites.ts",
+        "src/rules/world/villages.ts",
+        "src/client/ui/economyChoices.ts",
+        "tests/unit/client/economyChoices.test.ts",
         "docs/progress/log/WP-074.md"
       ],
       "reads": [
@@ -3275,10 +3284,55 @@
         "docs/design/districts-buildings-wonders.md"
       ],
       "specRefs": [
-        "DIST-630..DIST-730",
-        "DIST-900..DIST-990"
+        "DIST-630..DIST-710",
+        "DIST-900..DIST-910",
+        "DIST-970..DIST-980"
       ],
-      "goal": "Test district pillage, repair, capture, project chop cap and planning selectors.",
+      "goal": "Resolve district pillage, repairs, unique district transfers and the chop cap.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-074a",
+      "slug": "complete-district-planning-and-wonder-site-lifecycle",
+      "title": "Complete district planning and wonder site lifecycle",
+      "milestone": "M2",
+      "lane": "B",
+      "type": "rules",
+      "size": "M",
+      "deps": [
+        "WP-074"
+      ],
+      "unblocks": [
+        "WP-069",
+        "WP-077",
+        "WP-100"
+      ],
+      "owns": [
+        "src/rules/districts/**/!(slice|commands|events).ts",
+        "src/rules/wonders/**/!(slice|commands|events).ts",
+        "src/rules/api.ts",
+        "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
+        "tests/unit/rules/wonders/**/!(slice|commands|events).test.ts",
+        "tests/unit/rules/api.test.ts",
+        "tests/acceptance/wp-074a-complete-district-planning-and-wonder-site-lifecycle.test.ts",
+        "docs/progress/log/WP-074a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/districts-buildings-wonders.md"
+      ],
+      "specRefs": [
+        "DIST-720..DIST-730",
+        "DIST-930..DIST-960",
+        "DIST-990"
+      ],
+      "goal": "Publish district and wonder planning selectors, maintain player pins and wonder sites, and connect layout suggestions to the shared planner.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -3367,7 +3421,8 @@
       "size": "M",
       "deps": [
         "WP-068",
-        "WP-074"
+        "WP-074a",
+        "WP-069"
       ],
       "unblocks": [
         "WP-121"
@@ -3445,7 +3500,7 @@
       "deps": [
         "WP-052",
         "WP-060",
-        "WP-074"
+        "WP-074a"
       ],
       "unblocks": [
         "WP-106",

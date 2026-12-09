@@ -2,6 +2,8 @@ import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { appendBuilding } from '#rules/districts/buildings.ts';
+import { createCityCenter } from '#rules/districts/sites.ts';
 import type {
   CommandHandler,
   EventPayload,
@@ -142,21 +144,7 @@ function placeCity(
     captureChoice: null,
   } satisfies GameState['cities'][number];
   state.cities[id] = city;
-  const district: GameState['districts']['byTile'][number] = {
-    tile,
-    city: id,
-    type: 'dist.city_center',
-    builtAs: 'dist.city_center',
-    complete: true,
-    progress: 0,
-    cost: 0,
-    pillaged: false,
-    hp: 0,
-    strikeTurn: null,
-    buildings: [],
-  };
-  state.districts.byTile[tile] = district;
-  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+  createCityCenter(state, city, tile);
   const emit = (payload: EventPayload, location = tile) =>
     ctx.emit(payload, { tiles: [location], civs: [owner], global: false });
   const fields = clearTileForSite(state, ctx, tile, true);
@@ -177,7 +165,7 @@ function placeCity(
   if (civ.kind === 'major' && civ.originalCapital === null) {
     civ.capital = id;
     civ.originalCapital = id;
-    district.buildings.push({ id: 'bld.palace', builtAs: 'bld.palace', pillaged: false, turn });
+    appendBuilding(state, ctx, city, 'bld.palace');
   }
   state.cities[id]!.nameKey = chooseName(state, ctx.rules, owner);
   if (civ.kind === 'major') {

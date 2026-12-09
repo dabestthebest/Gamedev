@@ -5,8 +5,8 @@
 | Milestone | M2 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-022](WP-022-plan-bounded-early-exploration-and-settling.md), [WP-074](WP-074-repair-and-transfer-district-infrastructure.md), [WP-062](WP-062-buy-and-grant-social-policies.md) |
-| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md) |
+| Depends on | [WP-022](WP-022-plan-bounded-early-exploration-and-settling.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-062](WP-062-buy-and-grant-social-policies.md) |
+| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-077](WP-077-expose-district-management-and-map-placement.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `AI-340..AI-370`, `AI-420..AI-430` |
 

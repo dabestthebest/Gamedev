@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md), [WP-074](WP-074-repair-and-transfer-district-infrastructure.md) |
+| Depends on | [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `UI-430..UI-440`, `UI-480..UI-490` |

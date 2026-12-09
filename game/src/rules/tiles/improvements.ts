@@ -68,7 +68,7 @@ function terrainMatch(
 export function chopBase(ctx: RulesContext<Ruleset>, era: number) {
   const dist = ctx.rules.constants.DIST;
   const cost = round5T10(
-    pctOf(dist?.DIST_BASE_COST ?? 750, 100 + (dist?.DIST_ERA_STEP_PCT ?? 60) * era),
+    pctOf(dist?.DIST_BASE_COST ?? 750, 100 + (dist?.DIST_ERA_STEP_PCT ?? 60) * Math.min(era, 5)),
   );
   return round5T10(pctOf(cost, dist?.CHOP_PCT_OF_DISTRICT_COST ?? 28));
 }

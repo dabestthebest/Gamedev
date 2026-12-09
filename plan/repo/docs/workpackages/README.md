@@ -103,7 +103,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-037"></a>[WP-037: Produce the first atlas for the renderer](WP-037-produce-the-first-atlas-for-the-renderer.md) | G | [WP-036](#wp-036) | — |
 | <a id="wp-038"></a>[WP-038: Calibrate the board and sprite geometry](WP-038-calibrate-the-board-and-sprite-geometry.md) | E | [WP-025](#wp-025) | `ART-700..ART-730` |
 
-## M2: Core empire (29 packages)
+## M2: Core empire (39 packages)
 
 Develop cities, technologies, policies and trade on land and sea.
 
@@ -132,15 +132,16 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-067"></a>[WP-067: Expose the technology tree](WP-067-expose-the-technology-tree.md) | F | [WP-028](#wp-028), [WP-061](#wp-061) | `UI-500..UI-510` |
 | <a id="wp-067a"></a>[WP-067a: Expose policy trees and culture progress](WP-067a-expose-policy-trees-and-culture-progress.md) | F | [WP-067](#wp-067), [WP-063](#wp-063) | `UI-520` |
 | <a id="wp-068"></a>[WP-068: Expose map lenses and numeric explanations](WP-068-expose-map-lenses-and-numeric-explanations.md) | F | [WP-026](#wp-026), [WP-055](#wp-055), [WP-057](#wp-057), [WP-066](#wp-066), [WP-067a](#wp-067a) | `ARCH-860`, `UI-790..UI-850` |
-| <a id="wp-069"></a>[WP-069: Plan district placement and civic economics](WP-069-plan-district-placement-and-civic-economics.md) | D | [WP-022](#wp-022), [WP-074](#wp-074), [WP-062](#wp-062) | `AI-340..AI-370`, `AI-420..AI-430` |
+| <a id="wp-069"></a>[WP-069: Plan district placement and civic economics](WP-069-plan-district-placement-and-civic-economics.md) | D | [WP-022](#wp-022), [WP-074a](#wp-074a), [WP-062](#wp-062) | `AI-340..AI-370`, `AI-420..AI-430` |
 | <a id="wp-070"></a>[WP-070: Automate builder, trader and unit upgrades](WP-070-automate-builder-trader-and-unit-upgrades.md) | D | [WP-076](#wp-076), [WP-066](#wp-066), [WP-069](#wp-069) | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
 | <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
 | <a id="wp-072"></a>[WP-072: Compute adjacency and active district effects](WP-072-compute-adjacency-and-active-district-effects.md) | B | [WP-054](#wp-054) | `DIST-330..DIST-440` |
 | <a id="wp-073"></a>[WP-073: Remove features and harvest resources](WP-073-remove-features-and-harvest-resources.md) | A | [WP-056](#wp-056) | `TILE-700..TILE-770` |
-| <a id="wp-074"></a>[WP-074: Repair and transfer district infrastructure](WP-074-repair-and-transfer-district-infrastructure.md) | B | [WP-055](#wp-055) | `DIST-630..DIST-730`, `DIST-900..DIST-990` |
+| <a id="wp-074"></a>[WP-074: Repair and transfer district infrastructure](WP-074-repair-and-transfer-district-infrastructure.md) | B | [WP-055](#wp-055) | `DIST-630..DIST-710`, `DIST-900..DIST-910`, `DIST-970..DIST-980` |
+| <a id="wp-074a"></a>[WP-074a: Complete district planning and wonder site lifecycle](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md) | B | [WP-074](#wp-074) | `DIST-720..DIST-730`, `DIST-930..DIST-960`, `DIST-990` |
 | <a id="wp-075"></a>[WP-075: Grant free policies and publish policy state](WP-075-grant-free-policies-and-publish-policy-state.md) | C | [WP-062](#wp-062) | `POL-400..POL-430`, `POL-800..POL-830` |
 | <a id="wp-076"></a>[WP-076: Run barbarian units and village choices](WP-076-run-barbarian-units-and-village-choices.md) | A | [WP-064](#wp-064) | `WORLD-300..WORLD-560` |
-| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068](#wp-068), [WP-074](#wp-074) | `UI-430..UI-440`, `UI-480..UI-490` |
+| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068](#wp-068), [WP-074a](#wp-074a), [WP-069](#wp-069) | `UI-430..UI-440`, `UI-480..UI-490` |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
 ## M3: World systems (35 packages)
@@ -151,7 +152,7 @@ Run all world systems and examine a seeded spectator report.
 
 | Package | Lane | Depends on | Owned rules |
 |---|---|---|---|
-| <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074](#wp-074) | `CITY-810..CITY-900` |
+| <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a) | `CITY-810..CITY-900` |
 | <a id="wp-101"></a>[WP-101: Place city-states and natural wonders](WP-101-place-city-states-and-natural-wonders.md) | A | [WP-012](#wp-012), [WP-071](#wp-071) | `MAP-630..MAP-690`, `WORLD-600..WORLD-680` |
 | <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071) | `ERA-010..ERA-290` |
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
