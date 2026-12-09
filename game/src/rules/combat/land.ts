@@ -200,12 +200,14 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
         'add',
       ),
     ];
+    const total = parts.reduce((sum, part) => sum + part.value, 0);
+    if (total < 1) parts.push(breakdownPart('clamp', 1 - total, 'clamp'));
     return {
       attacker: describe(attacker, defender, baseA, false),
       defender: {
         unit: 'int' as const,
         parts,
-        total: parts.reduce((sum, part) => sum + part.value, 0),
+        total: Math.max(1, total),
       },
     };
   }

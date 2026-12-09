@@ -198,3 +198,34 @@ test('WP-060-AC1 UNIT-500 UNIT-660: allies next to a city do not grant flanking 
     ]),
   });
 });
+
+test('WP-060-AC1 UNIT-470 UNIT-540 UNIT-630: a badly wounded city retaliates with at least 1 strength', () => {
+  const { state, ctx, units, tiles } = makeState(['gFg.g.g.gSgW'], {
+    units: {
+      F: { owner: 0, type: 'unit.settler' },
+      S: { owner: 0, type: 'unit.settler' },
+      W: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  for (const unit of [units.F!, units.S!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const city = state.cities[state.map.tiles[tiles.S!]!.city!]!;
+  city.hp = 10;
+  state.meta.activeCiv = 3;
+  const command = { type: 'MeleeAttack', civ: 3, unit: units.W!, target: city.tile } as const;
+  const preview = predict(state, ctx, command);
+  expect(preview?.strength.defender).toMatchObject({
+    total: 1,
+    parts: expect.arrayContaining([expect.objectContaining({ op: 'clamp', value: 1 })]),
+  });
+  expect(preview?.expected.attacker.damage).toBe(14);
+  expect(applyCommand(state, command, ctx)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        defender: expect.objectContaining({ kind: 'city', strength: 1 }),
+      }),
+    ]),
+  });
+});
