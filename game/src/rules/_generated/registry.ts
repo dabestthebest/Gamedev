@@ -293,9 +293,11 @@ export const HANDLERS = {
 export const REACTIONS = {
   CombatResolved: [system5.reactions.CombatResolved],
   PeaceMade: [system5.reactions.PeaceMade],
-  BuildingCompleted: [system5.reactions.BuildingCompleted],
+  BuildingCompleted: [system4.reactions.BuildingCompleted, system5.reactions.BuildingCompleted],
   EffectGranted: [system5.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
+  TechResearched: [system4.reactions.TechResearched],
+  CivEliminated: [system4.reactions.CivEliminated],
   WonderCompleted: [system5.reactions.WonderCompleted],
 } as const;
 const noop = (): void => {};
@@ -317,7 +319,7 @@ export const ROUND_STEPS = {
   cityStates: noop,
   barbarians: noop,
   units: system3.roundSteps.units,
-  cityDefense: noop,
+  cityDefense: system4.roundSteps.cityDefense,
   warWeariness: system5.roundSteps.warWeariness,
   diplomacy: noop,
   eras: noop,

@@ -90,7 +90,7 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-054 scope adjustment:** [District construction](log/WP-054.md) integrates the shipped Entertainment Complex and Aqueduct with the shared city queue and production controls. Full-roster placement acceptance remains open, and the placement lens is deferred-to-WP-077.
 
-**WP-060 scope adjustment:** [City defence](log/WP-060.md) remains open. Wall construction and purchase are disabled until wall HP and combat are implemented.
+**WP-060 scope adjustment:** [City defence](log/WP-060.md) re-enables wall construction and purchase with wall HP, attacks against city walls, siege, and healing. City and Encampment strikes, Encampment combat, and full-roster scenarios remain open. Ownership transfer is deferred-to-WP-100; major war declarations remain deferred-to-WP-107.
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 

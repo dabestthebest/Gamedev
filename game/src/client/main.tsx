@@ -313,6 +313,9 @@ function App() {
                 Expected damage {preview.expected.defender.damage}; retaliation{' '}
                 {preview.expected.attacker.damage}
               </p>
+              {preview.expected.wallsDamage > 0 && (
+                <p>Expected wall damage: {preview.expected.wallsDamage}</p>
+              )}
               <p>
                 Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
                 {preview.expected.defender.hpAfter}
