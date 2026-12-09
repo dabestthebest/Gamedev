@@ -74,7 +74,7 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
 
-**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and the combat-side capture trigger and entry remain open. The city transfer transaction, population loss and keep/raze/liberate consequences belong to CITY-810–900 and are deferred-to-WP-100. The full WP-020 dependency is not closed.
+**WP-035 scope adjustment:** [Unit healing and civilian capture](log/WP-035.md) are wired through UNIT-760 and the WP-020 engine helpers. City defence is integrated with WP-060; the combat-side city capture trigger and entry remain open. The city transfer transaction, population loss and keep/raze/liberate consequences belong to CITY-810–900 and are deferred-to-WP-100. The full WP-020 dependency is not closed.
 
 **WP-050 scope adjustment:** [City borders](log/WP-050.md) now support ranked culture and growth claims, gold tile purchases, and city-to-city swaps. The claims request relocation at settlement; the actual movement relocation hook is still open under WP-033. Wonder and great-person claim consumers are wired; their event producers are deferred-to-WP-118 and deferred-to-WP-117. PT-2 remains pending.
 

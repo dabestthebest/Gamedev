@@ -4,7 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
-import { canOccupyEncampment, moveUnitTo } from '#rules/movement/move.ts';
+import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement/move.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -447,6 +447,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
       !('wallHp' in defender) &&
       melee &&
       mayAdvance(defender.tile) &&
+      canAdvanceInto(state, rules, attacker, defender.tile) &&
       canOccupyEncampment(state, rules, attacker, defender.tile)
     ) {
       moveUnitTo(state, ctx, attacker, defender.tile, 0, 'advance');
@@ -491,9 +492,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
     melee &&
     defender.hp === 0 &&
     (unitSlot(rules, attacker.type) !== 'ship' || isWater(state, defender.tile)) &&
-    !Object.values(state.units).some(
-      (unit) => unit.tile === defender.tile && unit.owner !== attacker.owner,
-    ) &&
+    canAdvanceInto(state, rules, attacker, defender.tile) &&
     mayAdvance(defender.tile) &&
     (!foreignEncampment || canOccupyEncampment(state, rules, attacker, defender.tile))
   ) {
