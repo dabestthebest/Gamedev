@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { createContext } from '#rules/api.ts';
+import { createContext, validateCommand } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -15,6 +15,7 @@ import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
+import { ActionButton } from '#client/ui/actionButton.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
 import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
@@ -194,7 +195,10 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
-  const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
+  const validate = (action: Command) => validateCommand(state, action, displayContext);
+  const unavailable = thinking
+    ? 'Wait for the other civilizations to finish their turns.'
+    : undefined;
   const moves = new Map(
     legal.flatMap((action) =>
       action.type === 'MoveUnit' && action.unit === selected
@@ -432,16 +436,15 @@ function App() {
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            class="action"
-            disabled={thinking || !founding}
-            onClick={() => {
-              if (founding) run(founding, 'City founded.');
-            }}
+          <ActionButton
+            className="action"
+            action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
+            validate={validate}
+            unavailable={unavailable}
+            dispatch={(action) => void run(action, 'City founded.')}
           >
             Found City
-          </button>
+          </ActionButton>
           {preview && targeting && (
             <section aria-label="Combat preview">
               <h2>Combat preview</h2>
@@ -672,14 +675,15 @@ function App() {
               choose={(command, message) => void run(command, message)}
             />
           )}
-          <button
-            type="button"
-            class="action end"
-            disabled={thinking || Boolean(villageOffer)}
-            onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
+          <ActionButton
+            className="action end"
+            action={{ type: 'EndTurn', civ: human, force: true }}
+            validate={validate}
+            unavailable={unavailable}
+            dispatch={(action) => void run(action, 'New turn started.')}
           >
             End Turn
-          </button>
+          </ActionButton>
           <p role="status">{notice}</p>
         </aside>
       </div>

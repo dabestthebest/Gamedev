@@ -481,6 +481,25 @@ test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the
   await expect(city).toHaveCount(0);
 });
 
+test('WP-068a-AC2 ARCH-860 UI-840: a disabled action explains the command refusal on focus', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const found = page.getByRole('button', { name: 'Found City' });
+  await expect(found).toBeDisabled();
+  await found.focus();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toHaveText('Only a Settler can found a city.');
+  await page.screenshot({ path: info.outputPath('found-city-action-tooltip.png') });
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('No city founded yet.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await page.getByRole('button', { name: /settler/i }).click();
+  await expect(found).toBeEnabled();
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {

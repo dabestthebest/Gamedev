@@ -1,6 +1,6 @@
 /** @jsxImportSource preact */
-import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { contentLabel } from './economyChoices.ts';
+import { Tooltip } from './tooltip.tsx';
 
 type Part = {
   op: string;
@@ -11,8 +11,6 @@ type Part = {
   source: { id: string } | null;
 };
 export type Quantity = { unit: 'T10' | 'Q4' | 'integer'; total: number; parts: readonly Part[] };
-const delay = 300;
-const bridge = 300;
 
 export function formatNum(unit: Quantity['unit'], value: number) {
   const n = value / (unit === 'T10' ? 10 : unit === 'Q4' ? 4 : 1);
@@ -30,44 +28,6 @@ export function Num({
   explainCity?(id: number): Quantity | undefined;
   openSource?(id: string): void;
 }) {
-  const id = useId();
-  const timer = useRef<number>(0);
-  const panel = useRef<HTMLDivElement>(null);
-  const [anchor, setAnchor] = useState<{ x: number; y: number }>();
-  const clear = () => window.clearTimeout(timer.current);
-  const hide = () => {
-    clear();
-    setAnchor(undefined);
-  };
-  const later = () => {
-    clear();
-    timer.current = window.setTimeout(hide, bridge);
-  };
-  useEffect(() => {
-    window.addEventListener('scroll', hide, true);
-    return () => {
-      clear();
-      window.removeEventListener('scroll', hide, true);
-    };
-  }, []);
-  useEffect(() => {
-    if (!anchor) return;
-    function dismiss(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
-      event.preventDefault();
-      hide();
-    }
-    document.addEventListener('keydown', dismiss, true);
-    return () => document.removeEventListener('keydown', dismiss, true);
-  }, [anchor]);
-  useEffect(() => {
-    if (!anchor || !panel.current) return;
-    const { width, height } = panel.current.getBoundingClientRect();
-    const flip = (at: number, size: number, end: number) =>
-      Math.max(0, Math.min(end - size, at + size + 8 <= end ? at + 8 : at - size - 8));
-    panel.current.style.left = `${flip(anchor.x, width, window.innerWidth)}px`;
-    panel.current.style.top = `${flip(anchor.y, height, window.innerHeight)}px`;
-  }, [anchor]);
   const signed = (n: number, unit: Quantity['unit']) => `${n > 0 ? '+' : ''}${formatNum(unit, n)}`;
   function lines(quantity: Quantity, nested = false) {
     return (
@@ -112,47 +72,27 @@ export function Num({
   const total = formatNum(value.unit, value.total);
   const source = value.parts.find((part) => part.source)?.source;
   return (
-    <span
-      class="num-anchor"
-      onMouseLeave={later}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) later();
-      }}
-    >
-      <button
-        type="button"
-        class="num"
-        aria-describedby={anchor ? id : undefined}
-        onMouseEnter={(event) => {
-          if (anchor) {
-            clear();
-            return;
-          }
-          const { clientX: x, clientY: y } = event;
-          clear();
-          timer.current = window.setTimeout(() => setAnchor({ x, y }), delay);
-        }}
-        onFocus={(event) => {
-          const { left: x, bottom: y } = event.currentTarget.getBoundingClientRect();
-          clear();
-          setAnchor({ x, y });
-        }}
-        onClick={(event) => {
-          if (event.shiftKey && source) openSource?.(source.id);
-        }}
-      >
-        {label}: {total}
-      </button>
-      {anchor && (
-        <div id={id} ref={panel} class="number-tooltip" role="tooltip" onMouseEnter={clear}>
-          <strong>
-            {label}: {total}
-          </strong>
-          {lines(value)}
-          <hr />
-          <strong>Total: {total}</strong>
-        </div>
+    <Tooltip
+      className="number-tooltip"
+      trigger={(props) => (
+        <button
+          {...props}
+          type="button"
+          class="num"
+          onClick={(event) => {
+            if (event.shiftKey && source) openSource?.(source.id);
+          }}
+        >
+          {label}: {total}
+        </button>
       )}
-    </span>
+    >
+      <strong>
+        {label}: {total}
+      </strong>
+      {lines(value)}
+      <hr />
+      <strong>Total: {total}</strong>
+    </Tooltip>
   );
 }

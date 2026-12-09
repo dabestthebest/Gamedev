@@ -148,11 +148,12 @@ button {
   background: #243a4c;
   padding: 8px 11px;
 }
-button:hover:not(:disabled),
+button:hover:not(:disabled, [aria-disabled='true']),
 button[aria-pressed='true'] {
   border-color: #ffd17b;
 }
-button:disabled {
+button:disabled,
+button[aria-disabled='true'] {
   opacity: 0.45;
   cursor: not-allowed;
 }
