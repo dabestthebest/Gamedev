@@ -42,6 +42,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066",
+  "xp.pct": "deferred-to-WP-059",
   "yield.perCityState": "deferred-to-WP-128"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {

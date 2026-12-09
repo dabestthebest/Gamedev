@@ -1372,6 +1372,59 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "xp.pct"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-059",
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            },
+            "domain": {
+              "enum": [
+                "land",
+                "naval"
+              ]
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "yield.flat"
         },
         "params": {
