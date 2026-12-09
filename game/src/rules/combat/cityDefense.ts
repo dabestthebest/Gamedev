@@ -32,6 +32,9 @@ function tierMaximum(rules: Ruleset, tier: number) {
 }
 
 export const cityMaxHp = (rules: Ruleset) => combatConstant(rules, 'CITY_MAX_HP', 200);
+export function setCityHp(_state: GameState, ctx: RulesContext<Ruleset>, city: City, hp: number) {
+  city.hp = Math.max(0, Math.min(cityMaxHp(ctx.rules), hp));
+}
 export const standingWalls = (city: City) => city.hp > 0 && city.wallHp > 0;
 export const encampmentMaxHp = (rules: Ruleset) => combatConstant(rules, 'ENCAMPMENT_MAX_HP', 100);
 export function restoreEncampment(state: GameState, rules: Ruleset, tile: number) {
