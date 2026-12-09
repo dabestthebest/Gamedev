@@ -4,7 +4,34 @@ export default {
   "$id": "effect.schema.json",
   "$defs": {
     "condition": {
-      "not": {}
+      "oneOf": [
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "hasDistrict"
+            },
+            "params": {
+              "type": "object",
+              "required": [
+                "district"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "district": {
+                  "type": "string",
+                  "idCategory": "dist"
+                }
+              }
+            }
+          }
+        }
+      ]
     }
   },
   "oneOf": [

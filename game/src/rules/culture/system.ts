@@ -1,7 +1,9 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { policyEffects } from './effects.ts';
 import { grantCulture } from './grants.ts';
 import {
   adoptPolicy,
@@ -70,13 +72,13 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: { culture: stepCulture },
-  effectProviders: [],
+  effectProviders: [policyEffects],
   itemGates: [],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: EffectProvider[];
   itemGates: [];
   blockers: null;
   init: null;

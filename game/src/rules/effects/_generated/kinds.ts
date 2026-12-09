@@ -19,8 +19,10 @@ export const effectAppliers = {
   'resource.copy': effectAppliers6,
   'yield.flat': effectAppliers7,
 } as const;
+import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
 export const conditionEvaluators = {
+  'hasDistrict': conditionEvaluators0,
 } as const;
 
 export type EffectKindId = keyof typeof effectAppliers;
