@@ -104,12 +104,19 @@ export function planBarbarians(
       const row = raids.type(type);
       return typeof row?.class === 'string' && raids.type(row.class)?.military === true;
     });
-    const captures = paths.filter(
-      ([tile]) =>
-        enemies.some((enemy) => enemy.tile === tile && enemy.type !== 'unit.trader') &&
-        !threats.some((enemy) => enemy.tile === tile) &&
-        !cities.some((city) => city.tile === tile),
-    );
+    const navalPrize = (tile: number) =>
+      naval &&
+      enemies.some(
+        (enemy) => enemy.tile === tile && (enemy.embarked || enemy.type === 'unit.trader'),
+      );
+    const captures = paths
+      .filter(
+        ([tile]) =>
+          enemies.some((enemy) => enemy.tile === tile && (naval || enemy.type !== 'unit.trader')) &&
+          !threats.some((enemy) => enemy.tile === tile) &&
+          !cities.some((city) => city.tile === tile),
+      )
+      .sort(([a], [b]) => Number(navalPrize(b)) - Number(navalPrize(a)));
     if (captures.some(([, { path }]) => move(path))) continue;
     const attacks = legal
       .flatMap((command) => {
@@ -121,7 +128,9 @@ export function planBarbarians(
         )
           return [];
         const city = cities.find(({ tile }) => tile === command.target);
-        const target = enemies.find(({ tile }) => tile === command.target);
+        const target = enemies.find(
+          ({ tile, type }) => tile === command.target && type !== 'unit.trader',
+        );
         if (city?.hp === 0 && command.type === 'MeleeAttack')
           return [{ command, score: constants?.CAPTURE_SCORE ?? 10000 }];
         const preview = raids.predict(command)?.expected;
@@ -143,7 +152,7 @@ export function planBarbarians(
             preview.attacker.damage +
             (preview.defender.hpAfter === 0 ? 100 : 0) +
             (hitTiles.has(command.target) ? 30 : 0) +
-            (naval && (target?.embarked || target?.type === 'unit.trader') ? 10000 : 0);
+            (naval && target?.embarked ? 10000 : 0);
         return score > (constants?.ATTACK_MIN_SCORE ?? 30) ? [{ command, score }] : [];
       })
       .sort((a, b) => b.score - a.score || a.command.target - b.command.target);

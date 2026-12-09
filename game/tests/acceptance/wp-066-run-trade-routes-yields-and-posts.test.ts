@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { planCivTurn } from '#ai/plan.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, cityYields } from '#rules/api.ts';
 import { transact } from '#rules/engine/transaction.ts';
@@ -128,6 +129,30 @@ test('WP-066-AC3 TRADE-030 TRADE-440 TRADE-710 TRADE-720: a barbarian moving ont
       otherCiv: 3,
     }),
   );
+  expect(state.units[trader.id]).toBeUndefined();
+  expect(state.trade.routes[route.id]).toBeUndefined();
+  expectInvariants(state, ctx);
+});
+
+test('WP-066-AC3 AI-900 TRADE-710: a naval raider plunders a reachable lone Trader before attacking a combat target', () => {
+  const fixture = makeState(['gA' + '~.'.repeat(4) + '~G~W' + '~.'.repeat(3) + 'gB'], {
+    turn: 21,
+    gold: { 0: 200 },
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.settler' },
+      G: { owner: 3, type: 'unit.caravel' },
+      W: { owner: 0, type: 'unit.galley', hp: 40 },
+    },
+  });
+  const { state, ctx, units, tiles } = fixture;
+  const { trader, route } = runningTrade(fixture, 'B', true);
+  expect(trader.tile).toBe(4);
+  state.meta.activeCiv = 3;
+  const target = trader.tile;
+  const commands = planCivTurn(state, 3, ctx);
+  expect(commands[0]).toEqual({ type: 'MoveUnit', civ: 3, unit: units.G!, path: [target] });
+  expect(state.units[units.W!]?.tile).toBe(tiles.W);
   expect(state.units[trader.id]).toBeUndefined();
   expect(state.trade.routes[route.id]).toBeUndefined();
   expectInvariants(state, ctx);
