@@ -69,6 +69,25 @@ test('WP-067-AC2 UI-510 TECH-120: research queue appends, drops dependents, and 
   await expect(page.getByRole('button', { name: 'Clear queue', exact: true })).toBeDisabled();
 });
 
+test('WP-067-AC2 UI-510 TECH-120: queue gestures work on the tech name', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  await page.getByRole('button', { name: 'Plan Currency', exact: true }).click();
+  const queue = page.getByText(/^Queue: Sailing/);
+  await page
+    .locator('strong')
+    .getByText('Archery', { exact: true })
+    .click({ modifiers: ['Shift'] });
+  await expect(queue).toHaveText(
+    'Queue: Sailing, Astrology, Pottery, Writing, Currency, Animal Husbandry, Archery',
+  );
+  await page.locator('strong').getByText('Writing', { exact: true }).click({ button: 'right' });
+  await expect(queue).toHaveText('Queue: Sailing, Astrology, Pottery, Animal Husbandry, Archery');
+  await queue.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('tech-name-gestures.png') });
+});
+
 for (const failure of ['access', 'write'] as const) {
   test(`WP-067 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
     await openPolicySmokeSave(page);

@@ -44,39 +44,42 @@ export function ResearchTree({
         Clear queue
       </button>
       <ul>
-        {options.map(({ tech, cost, path }) => (
-          <li key={tech}>
-            <strong>{contentLabel(tech)}</strong> · {cost / 10} science
-            {research?.known.includes(tech) ? (
-              ' · Completed'
-            ) : (
-              <>
-                {queue.includes(tech) && ' · Queued'}
-                {path.length > 1 && ` · Path: ${path.map(contentLabel).join(' → ')}`}{' '}
-                <button
-                  type="button"
-                  disabled={disabled || locked || !path.length}
-                  onClick={(event) =>
-                    replaceQueue(
-                      event.shiftKey
-                        ? [...queue, ...path.filter((id) => !queue.includes(id))]
-                        : path,
-                    )
-                  }
-                  onContextMenu={(event) => {
-                    if (disabled || locked || !queue.includes(tech)) return;
-                    event.preventDefault();
-                    replaceQueue(
-                      queue.filter((id) => id !== tech && !pathByTech.get(id)?.includes(tech)),
-                    );
-                  }}
-                >
-                  Plan {contentLabel(tech)}
-                </button>
-              </>
-            )}
-          </li>
-        ))}
+        {options.map(({ tech, cost, path }) => {
+          const known = research?.known.includes(tech);
+          const canPlan = !disabled && !locked && !known && path.length > 0;
+          const queued = queue.includes(tech);
+          return (
+            <li
+              key={tech}
+              onClick={(event) => {
+                if (!canPlan) return;
+                replaceQueue(
+                  event.shiftKey ? [...queue, ...path.filter((id) => !queue.includes(id))] : path,
+                );
+              }}
+              onContextMenu={(event) => {
+                if (!canPlan || !queued) return;
+                event.preventDefault();
+                replaceQueue(
+                  queue.filter((id) => id !== tech && !pathByTech.get(id)?.includes(tech)),
+                );
+              }}
+            >
+              <strong>{contentLabel(tech)}</strong> · {cost / 10} science
+              {known ? (
+                ' · Completed'
+              ) : (
+                <>
+                  {queued && ' · Queued'}
+                  {path.length > 1 && ` · Path: ${path.map(contentLabel).join(' → ')}`}{' '}
+                  <button type="button" disabled={!canPlan}>
+                    Plan {contentLabel(tech)}
+                  </button>
+                </>
+              )}
+            </li>
+          );
+        })}
       </ul>
     </details>
   );
