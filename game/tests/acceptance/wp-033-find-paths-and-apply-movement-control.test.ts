@@ -99,7 +99,7 @@ test('WP-033-AC2 UNIT-220 UNIT-760: military movement captures lone enemy civili
     },
   });
   const builder = state.units[units.B!]!;
-  builder.order = { kind: 'sleep', turn: 1 };
+  builder.order = { kind: 'sleep' };
   builder.charges = 2;
   const path = [tiles.B!, tiles.D!];
   expect(reachable(state, ctx, units.W!).get(tiles.D!)).toBe(0);
