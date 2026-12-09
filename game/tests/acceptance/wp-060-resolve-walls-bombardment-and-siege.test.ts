@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { applyCommand, hashState, legalCommands, predict } from '#rules/api.ts';
+import { applyCommand, fogState, hashState, legalCommands, predict } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -366,6 +366,131 @@ test('WP-060-AC2 UNIT-440 UNIT-680 UNIT-710: Encampments initialize, strike, shi
   );
   expect(district.hp).toBe(100);
 });
+
+test.each([false, true])(
+  'WP-060-AC2 UNIT-440 UNIT-580 UNIT-690: melee advances into defeated Encampments when the garrison is gone (garrison: %s)',
+  (garrisoned) => {
+    const { state, ctx, tiles, units } = makeState(['gSg.gEgW'], {
+      units: {
+        S: { owner: 0, type: 'unit.settler' },
+        ...(garrisoned ? { E: { owner: 0, type: 'unit.warrior', hp: 1 } as const } : {}),
+        W: { owner: 3, type: 'unit.warrior' },
+      },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+    const city = state.civs[0]!.capital!;
+    const tile = tiles.E!;
+    state.map.tiles[tile]!.owner = 0;
+    const district = (state.districts.byTile[tile] = {
+      tile,
+      city,
+      type: 'dist.encampment',
+      builtAs: 'dist.encampment',
+      complete: true,
+      progress: 750,
+      cost: 750,
+      hp: 1,
+      pillaged: false,
+      strikeTurn: null,
+      buildings: [],
+    });
+    state.meta.activeCiv = 3;
+    const unit = state.units[units.W!]!;
+    const attack = () =>
+      applyCommand(state, { type: 'MeleeAttack', civ: 3, unit: unit.id, target: tile }, ctx);
+    let result = attack();
+    expect(result.ok).toBe(true);
+    expect(district.hp).toBe(0);
+    if (garrisoned) {
+      expect(unit.tile).toBe(tiles.W);
+      expect(district.pillaged).toBe(false);
+      expect(state.units[units.E!]!.hp).toBe(1);
+      unit.moves = unit.maxMoves;
+      unit.attacksThisTurn = 0;
+      result = attack();
+      expect(state.units[units.E!]).toBeUndefined();
+    }
+    expect(result.ok && result.events).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'UnitMoved', cause: 'advance', path: [tile] }),
+        expect.objectContaining({ type: 'DistrictCaptured', tile, by: 3 }),
+      ]),
+    );
+    expect(unit.tile).toBe(tile);
+    expect(district.pillaged).toBe(true);
+    expect(state.cities[city]!.owner).toBe(0);
+  },
+);
+
+test.each(['MoveUnit', 'MeleeAttack'] as const)(
+  'WP-060-AC2 UNIT-690 UNIT-760 MAP-970: %s entry into a defeated Encampment captures its Builder',
+  (command) => {
+    const { state, ctx, tiles, units } = makeState(['gSg.gBgW'], {
+      activeCiv: 1,
+      units: {
+        S: { owner: 1, type: 'unit.settler' },
+        B: { owner: 1, type: 'unit.builder' },
+        W: { owner: 0, type: 'unit.warrior' },
+      },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.S! }, ctx).ok).toBe(true);
+    const city = state.civs[1]!.capital!;
+    const tile = tiles.B!;
+    const builder = state.units[units.B!]!;
+    builder.charges = 2;
+    builder.order = { kind: 'sleep' };
+    state.diplomacy.pairs['0:1'] = {
+      met: 1,
+      status: 'war',
+      war: null,
+      peaceTreatyUntil: null,
+      lastPeaceTurn: null,
+      friendship: null,
+      defensivePact: null,
+      alliance: null,
+      treatyEndedTurn: null,
+      treatyEndedBy: null,
+    };
+    state.map.tiles[tile]!.owner = 1;
+    const district = (state.districts.byTile[tile] = {
+      tile,
+      city,
+      type: 'dist.encampment',
+      builtAs: 'dist.encampment',
+      complete: true,
+      progress: 750,
+      cost: 750,
+      hp: command === 'MoveUnit' ? 0 : 1,
+      pillaged: false,
+      strikeTurn: null,
+      buildings: [{ id: 'bld.barracks', builtAs: 'bld.barracks', pillaged: false, turn: 1 }],
+    });
+    state.meta.activeCiv = 0;
+    const unit = units.W!;
+    expect(fogState(state, ctx, 0, tiles.S!)).toBe('unexplored');
+    const result = applyCommand(
+      state,
+      command === 'MoveUnit'
+        ? { type: command, civ: 0, unit, path: [tile] }
+        : { type: command, civ: 0, unit, target: tile },
+      ctx,
+    );
+    expect(result.ok && result.events).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ type: 'UnitCaptured', unit: builder.id, from: 1, to: 0, tile }),
+        expect.objectContaining({ type: 'DistrictCaptured', tile, by: 0 }),
+      ]),
+    );
+    expect(result.ok && result.events.filter(({ type }) => type === 'TilesRevealed')).toEqual([
+      expect.objectContaining({ type: 'TilesRevealed', civ: 0, tiles: [tiles.S], unit }),
+    ]);
+    expect(builder).toMatchObject({ owner: 0, moves: 0, order: null, charges: 2, tile });
+    expect(state.units[unit]!.tile).toBe(tile);
+    expect(district).toMatchObject({ hp: 0, pillaged: true, buildings: [{ pillaged: true }] });
+    expect(state.cities[city]!.owner).toBe(1);
+    expect(state.map.tiles[tile]!.owner).toBe(1);
+  },
+);
 
 test('WP-060-AC1 UNIT-350 UNIT-400 UNIT-670: a naval melee unit can hit a coastal city and be struck from shore', () => {
   const { state, ctx, units, tiles } = makeState(['gS~W'], {

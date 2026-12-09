@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
+import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement/move.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -68,7 +69,10 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
   const city = center?.tile === cmd.target ? center : undefined;
   const district = state.districts.byTile[cmd.target];
   const encampment =
-    district?.type === 'dist.encampment' && district.complete && district.hp > 0
+    district?.type === 'dist.encampment' &&
+    district.complete &&
+    !district.pillaged &&
+    district.hp > 0
       ? district
       : undefined;
   const defender =
@@ -385,6 +389,8 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
       killed: result[side].hpAfter === 0,
     };
   }
+  const mayAdvance = (tile: number) =>
+    !(state.world.villages.includes(tile) && state.world.villageOffers[attacker.owner]);
   ctx.emit(
     {
       type: 'CombatResolved',
@@ -437,6 +443,14 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
         },
         scope,
       );
+    } else if (
+      !('wallHp' in defender) &&
+      melee &&
+      mayAdvance(defender.tile) &&
+      canAdvanceInto(state, rules, attacker, defender.tile) &&
+      canOccupyEncampment(state, rules, attacker, defender.tile)
+    ) {
+      moveUnitTo(state, ctx, attacker, defender.tile, 0, 'advance');
     }
     return;
   }
@@ -470,34 +484,19 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
       scope,
     );
   }
+  const encampment = state.districts.byTile[defender.tile];
+  const foreignEncampment =
+    encampment?.type === 'dist.encampment' &&
+    state.cities[encampment.city]?.owner !== attacker.owner;
   if (
     melee &&
     defender.hp === 0 &&
     (unitSlot(rules, attacker.type) !== 'ship' || isWater(state, defender.tile)) &&
-    !Object.values(state.units).some(
-      (unit) => unit.tile === defender.tile && unit.owner !== attacker.owner,
-    ) &&
-    !(state.world.villages.includes(defender.tile) && state.world.villageOffers[attacker.owner])
+    canAdvanceInto(state, rules, attacker, defender.tile) &&
+    mayAdvance(defender.tile) &&
+    (!foreignEncampment || canOccupyEncampment(state, rules, attacker, defender.tile))
   ) {
-    attacker.tile = defender.tile;
-    if (attacker.embarked) {
-      attacker.embarked = false;
-      attacker.maxMoves =
-        Number(rules.records[attacker.type]?.moves ?? attacker.maxMoves) + attacker.movesBonus * 4;
-      attacker.moves = Math.min(attacker.moves, attacker.maxMoves);
-    }
-    attacker.movedTurn = state.meta.turn;
-    ctx.emit(
-      {
-        type: 'UnitMoved',
-        unit: attacker.id,
-        owner: attacker.owner,
-        path: [defender.tile],
-        embarked: false,
-        cause: 'advance',
-      },
-      scope,
-    );
+    moveUnitTo(state, ctx, attacker, defender.tile, 0, 'advance');
   }
 }
 
