@@ -308,6 +308,31 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
 });
 
+test('WP-026-AC4 UI-090 ARCH-870: map right click moves and Escape clears the selection before opening the menu', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.click();
+  const targets = page.getByRole('button', { name: /^Move to tile / });
+  const index = await targets.evaluateAll((tiles) =>
+    tiles.findIndex((tile) => {
+      const { left, top, width, height } = tile.querySelector('polygon')!.getBoundingClientRect();
+      return tile.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    }),
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  const target = targets.nth(index);
+  const destination = (await target.getAttribute('aria-label'))!.replace('Move to ', '');
+  await target.locator('polygon').click({ button: 'right' });
+  await expect(page.getByText(`Unit moved to ${destination}.`)).toBeVisible();
+  await expect(settler).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Quicksave' })).toBeVisible();
+});
+
 test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({
   page,
 }, info) => {

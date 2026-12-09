@@ -31,6 +31,7 @@ export function Board({
   attackTargets,
   fog,
   choose,
+  contextAction,
 }: {
   state: Readonly<GameState>;
   atlas?: MapAtlas | undefined;
@@ -40,6 +41,7 @@ export function Board({
   attackTargets?: ReadonlySet<number>;
   fog(tile: number): Fog;
   choose(tile: number): void;
+  contextAction?(tile: number): void;
 }) {
   const { map } = state;
   const { bounds, ...camera } = useCamera(
@@ -102,6 +104,11 @@ export function Board({
             aria-label={actionable ? label : undefined}
             tabindex={actionable ? 0 : undefined}
             onClick={() => choose(tile)}
+            onContextMenu={(event) => {
+              if (!contextAction) return;
+              event.preventDefault();
+              contextAction(tile);
+            }}
             onKeyDown={(e) => {
               if (actionable && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();

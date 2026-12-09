@@ -233,7 +233,14 @@ function App() {
     <main
       data-revision={revision}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setPendingAttack(null);
+        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        if (event.currentTarget.querySelector('dialog[open]')) return;
+        const menu = event.currentTarget.querySelector<HTMLDetailsElement>('.match-menu');
+        if (menu?.open) menu.open = false;
+        else if (city) showCity(null);
+        else if (pendingAttack) setPendingAttack(null);
+        else if (selected !== null) select(null);
+        else if (menu) menu.open = true;
       }}
     >
       <header>
@@ -299,6 +306,19 @@ function App() {
             targets={new Set(moves.keys())}
             attackTargets={new Set((city ? strikes : attacks).map(({ target }) => target))}
             fog={game.fog}
+            contextAction={(tile) => {
+              if (pendingAttack) {
+                setPendingAttack(null);
+                return;
+              }
+              const attack = attacks.find(({ target }) => target === tile);
+              if (attack) {
+                setPendingAttack(attack);
+                return;
+              }
+              const move = moves.get(tile);
+              if (move) void run(move, `Unit moved to tile ${tile}.`);
+            }}
             choose={(tile) => {
               const attack = (city ? strikes : attacks).find(({ target }) => target === tile);
               if (attack) {
