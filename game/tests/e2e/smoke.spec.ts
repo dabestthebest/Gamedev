@@ -308,6 +308,15 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
 });
 
+test('WP-026-AC4 UI-090 review: Escape opens the menu before any control receives focus', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await expect(page.locator('body')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Quicksave' })).toBeVisible({ timeout: 1500 });
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {

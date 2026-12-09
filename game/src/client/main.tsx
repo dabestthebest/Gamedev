@@ -242,38 +242,42 @@ function App() {
     if (kind !== 'auto') setNotice(`Saved Turn ${record.meta.turn}.`);
   }
 
-  return (
-    <main
-      data-revision={revision}
-      onKeyDown={(event) => {
-        if (event.defaultPrevented) return;
-        if (event.currentTarget.querySelector('dialog[open]')) return;
-        if (event.key !== 'Escape') {
-          if (
-            event.altKey ||
-            event.ctrlKey ||
-            event.metaKey ||
-            (event.target instanceof Element &&
-              event.target.closest('input, textarea, select, [contenteditable]'))
-          )
-            return;
-          const key = event.key.toLowerCase();
-          if (/^[0-6]$/.test(key)) lens.choose(Number(key));
-          else if (key === 'y') lens.toggle('yields');
-          else if (key === 'q') lens.toggle('resources');
-          else if (key === 'g') lens.toggle('grid');
-          else if (key === '\\') lens.toggle('strategic');
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    function keydown(event: KeyboardEvent) {
+      if (event.defaultPrevented) return;
+      if (!main.current || main.current.querySelector('dialog[open]')) return;
+      if (event.key !== 'Escape') {
+        if (
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          (event.target instanceof Element &&
+            event.target.closest('input, textarea, select, [contenteditable]'))
+        )
           return;
-        }
-        const menu = event.currentTarget.querySelector<HTMLDetailsElement>('.match-menu');
-        if (menu?.open) menu.open = false;
-        else if (city) showCity(null);
-        else if (pendingAttack) setPendingAttack(null);
-        else if (lens.active) lens.choose(0);
-        else if (selected !== null) select(null);
-        else if (menu) menu.open = true;
-      }}
-    >
+        const key = event.key.toLowerCase();
+        if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+        else if (key === 'y') lens.toggle('yields');
+        else if (key === 'q') lens.toggle('resources');
+        else if (key === 'g') lens.toggle('grid');
+        else if (key === '\\') lens.toggle('strategic');
+        return;
+      }
+      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
+      if (menu?.open) menu.open = false;
+      else if (city) showCity(null);
+      else if (pendingAttack) setPendingAttack(null);
+      else if (lens.active) lens.choose(0);
+      else if (selected !== null) select(null);
+      else if (menu) menu.open = true;
+    }
+    document.addEventListener('keydown', keydown);
+    return () => document.removeEventListener('keydown', keydown);
+  });
+
+  return (
+    <main ref={main} data-revision={revision}>
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
