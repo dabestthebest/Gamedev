@@ -1,4 +1,4 @@
-import { decodeBitset, hasBit } from '#core/bitset.ts';
+import { createBitset, decodeBitset, hasBit } from '#core/bitset.ts';
 import { tileNeighbour } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { isVisible, legalCommands } from '#rules/api.ts';
@@ -10,7 +10,11 @@ export function aiView(
   ctx: ReturnType<typeof createContext<Ruleset>>,
 ) {
   const { width, height, tiles } = state.map;
-  const bits = decodeBitset(state.civs[civ]?.explored || '', width * height);
+  const own = state.civs[civ];
+  const bits =
+    own?.kind === 'major'
+      ? decodeBitset(own.explored, width * height)
+      : createBitset(width * height);
   const scoutScore = (tile: number) => {
     let reveals = 0;
     for (const dir of [0, 1, 2, 3, 4, 5] as const) {
@@ -21,7 +25,9 @@ export function aiView(
     return { reveals, hills: Number(hills) };
   };
   return {
-    major: state.civs[civ]?.kind === 'major',
+    major: own?.kind === 'major',
+    turn: state.meta.turn,
+    memory: state.ai[civ],
     research: state.tech.civs[civ]?.queue ?? [],
     cities: Object.values(state.cities).filter(({ owner }) => owner === civ),
     scouts: Object.values(state.units).filter(

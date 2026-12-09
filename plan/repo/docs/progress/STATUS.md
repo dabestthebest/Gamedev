@@ -46,7 +46,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
 
-**WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection and synchronous recovery. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. AI memory, queued pins and T12 worker/CLI parity remain open; the CLI depends on WP-029.
+**WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection, synchronous recovery and a per-turn AI memory command. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. Queued pins and T12 worker/CLI parity remain open.
 
 **WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, round-hash replay and the one-step undo guard. Full schema migrations, content-reference checks and browser debug export remain open; browser menus and triggering autosaves are integrated in WP-030.
 

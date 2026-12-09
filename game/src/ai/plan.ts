@@ -45,6 +45,30 @@ export function planCivTurn(
       attempt(best?.command);
     }
   }
+  const current = view();
+  attempt({
+    type: 'SetAIMemory',
+    civ,
+    memory: {
+      ...(current.memory ?? {
+        focus: null,
+        focusTurn: current.turn,
+        posture: 'peace',
+        postureSince: current.turn,
+        postureBeforeDefend: null,
+        warTarget: null,
+        plannedWar: null,
+        operation: null,
+        defensiveWars: [],
+        motivation: {},
+        cityPlans: {},
+        settleTargets: [],
+        timers: {},
+        numbers: {},
+      }),
+      researchTarget: current.research[0] ?? null,
+    },
+  });
   attempt({ type: 'EndTurn', civ, force: false });
   return commands;
 }

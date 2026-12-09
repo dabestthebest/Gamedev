@@ -25,10 +25,12 @@ test('WP-022-AC1 AI-010 AI-030 AI-230 AI-250 AI-280 AI-410: the bounded scout an
       'SetResearch',
       'SetQueue',
       'MoveUnit',
+      'SetAIMemory',
       'EndTurn',
     ]);
     expect(state.meta.activeCiv).toBe(1);
     expect(state.tech.civs[0]!.queue).toHaveLength(1);
+    expect(state.ai[0]?.researchTarget).toBe(state.tech.civs[0]!.queue[0]);
     expect(Object.values(state.cities)[0]!.queue).toHaveLength(1);
     expectInvariants(state, ctx);
     return { commands, hash: hashState(state) };
