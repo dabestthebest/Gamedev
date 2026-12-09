@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
+import { cityYields } from '#rules/cities/economy.ts';
 import { adjacency, districtActive } from '#rules/districts/selectors.ts';
 import type { District } from '#rules/districts/slice.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -87,4 +88,48 @@ test('WP-072-AC1 DIST-030: occupation, incomplete construction and pillage disab
   district.complete = false;
   expect(active()).toBe(false);
   expect(districtActive(state, ctx.rules, state.districts.byTile[city.tile]!)).toBe(true);
+});
+
+test('WP-072-AC1 WP-072-AC5 DIST-350 CITY-540: only an active Campus contributes adjacency to city science', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgW'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 3, type: 'unit.warrior' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.W!;
+  const district: District = {
+    city: city.id,
+    tile,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    complete: true,
+    pillaged: false,
+    cost: 750,
+    progress: 750,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  state.districts.byTile[tile] = district;
+  const rules = {
+    ...ctx.rules,
+    records: {
+      ...ctx.rules.records,
+      'dist.campus': { adjacencyYield: 'science', adjacency: [{ match: 'district', value: 5 }] },
+    },
+  };
+  const science = () => cityYields(state, { ...ctx, rules }, city).science;
+  const occupied = science();
+  delete state.units[units.W!];
+  const active = science();
+  expect(active.total).toBe(occupied.total + 5);
+  expect(active.parts).toContainEqual(
+    expect.objectContaining({ label: 'dist.campus', value: 5, params: { tile } }),
+  );
+  expect(science()).toEqual(active);
+  district.pillaged = true;
+  expect(science()).toEqual(occupied);
+  district.pillaged = false;
+  district.complete = false;
+  expect(science()).toEqual(occupied);
 });

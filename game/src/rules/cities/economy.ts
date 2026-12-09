@@ -3,6 +3,7 @@ import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { cityAdjacency } from '#rules/districts/selectors.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { hasFreshWater, isCoastal, isWorkable } from '#rules/map/selectors.ts';
@@ -50,6 +51,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   const center = centerYields(state, ctx, city);
   const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
   const effects = buildingEffects(state, ctx, city);
+  const adjacency = cityAdjacency(state, ctx, city.id);
   const amenity = amenities(state, ctx, city);
   const unemployed = Math.max(
     0,
@@ -91,6 +93,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
             city: city.id,
           }),
         );
+    for (const { yieldKind, part } of adjacency) if (yieldKind === kind) parts.push(part);
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
     else if (amenity.yield)
       parts.push(
