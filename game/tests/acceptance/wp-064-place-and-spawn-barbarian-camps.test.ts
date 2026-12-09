@@ -38,10 +38,14 @@ test('WP-064-AC4 WORLD-130 UNIT-490 UNIT-990: a camp guard fortifies after a ful
       target: tiles.B!,
     })?.strength.defender.total;
   end(1);
+  end(2);
+  end(3);
   expect(guard.fortifyTurns).toBe(0);
   expect(defense()).toBe(20);
   end(0);
   end(1);
+  end(2);
+  end(3);
   expect(defense()).toBe(24);
   expect(guard.fortifyTurns).toBe(1);
 });

@@ -33,7 +33,7 @@ test('WP-055-AC1 WP-055-AC2 CITY-580 CITY-670 DIST-310 DIST-480 DIST-490: queue 
   expect(hashState(state)).toBe(before);
   expect(queue([district, arena]).ok).toBe(true);
   const round = () => {
-    for (const civ of [0, 1])
+    for (const civ of [0, 1, 2, 3])
       expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx).ok).toBe(true);
   };
   expect(queue([arena]).ok).toBe(true);
@@ -118,7 +118,11 @@ test('WP-055-AC1 DIST-580 DIST-590 DIST-600 DIST-610: a Campus project produces 
   );
   const round = () => {
     expect(applyCommand(state, { type: 'EndTurn', civ: 0, force: true }, ctx).ok).toBe(true);
-    const result = applyCommand(state, { type: 'EndTurn', civ: 1, force: true }, ctx);
+    for (const civ of [1, 2])
+      expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx)).toMatchObject({
+        ok: true,
+      });
+    const result = applyCommand(state, { type: 'EndTurn', civ: 3, force: true }, ctx);
     if (!result.ok) throw new Error(result.reason);
     return result.events;
   };

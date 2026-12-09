@@ -103,7 +103,7 @@ test('WP-009-AC2 WP-009-AC4 ARCH-500 ARCH-570: repeated spectator rounds advance
     });
     const events = [];
     for (let turn = 1; turn <= 2; turn++) {
-      for (const civ of [0, 1]) {
+      for (const civ of [0, 1, 2, 3]) {
         expect(state.meta).toMatchObject({ phase: 'ai', turn, activeCiv: civ });
         const result = applyCommand(state, { type: 'EndTurn', civ, force: false }, ctx);
         if (!result.ok) throw new Error(result.reason);
@@ -113,7 +113,11 @@ test('WP-009-AC2 WP-009-AC4 ARCH-500 ARCH-570: repeated spectator rounds advance
     expect(state.meta).toMatchObject({ phase: 'ai', turn: 3, activeCiv: 0 });
     expect(events).toEqual([
       ['CivTurnEnded', 'CivTurnStarted'],
+      ['CivTurnEnded', 'CivTurnStarted'],
+      ['CivTurnEnded', 'CivTurnStarted'],
       ['CivTurnEnded', 'RoundStarted', 'TurnStarted', 'CivTurnStarted'],
+      ['CivTurnEnded', 'CivTurnStarted'],
+      ['CivTurnEnded', 'CivTurnStarted'],
       ['CivTurnEnded', 'CivTurnStarted'],
       ['CivTurnEnded', 'RoundStarted', 'TurnStarted', 'CivTurnStarted'],
     ]);

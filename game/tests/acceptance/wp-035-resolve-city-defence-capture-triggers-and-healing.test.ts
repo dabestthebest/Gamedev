@@ -47,7 +47,11 @@ test('WP-035-AC4 WP-035-AC5 UNIT-780 UNIT-790: healing is capped, ordered and sk
     });
     state.units[units.C!]!.movedTurn = state.meta.turn;
     expect(applyCommand(state, { type: 'EndTurn', civ: 0, force: true }, ctx).ok).toBe(true);
-    const result = applyCommand(state, { type: 'EndTurn', civ: 1, force: true }, ctx);
+    for (const civ of [1, 2])
+      expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx)).toMatchObject({
+        ok: true,
+      });
+    const result = applyCommand(state, { type: 'EndTurn', civ: 3, force: true }, ctx);
     if (!result.ok) throw new Error(result.reason);
     expect(result.events.filter(({ type }) => type === 'UnitHealed')).toMatchObject([
       { unit: units.B, amount: 5 },

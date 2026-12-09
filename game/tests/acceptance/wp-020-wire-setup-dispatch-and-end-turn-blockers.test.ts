@@ -92,7 +92,11 @@ test('WP-020-AC1 WP-020-AC2 WP-020-AC6 VIC-110 VIC-250 VIC-270 T8: generated gam
     (unit) => unit.owner === 0 && unit.type === 'unit.scout',
   )!;
   scout.moves = 0;
-  const result = applyCommand(state, { type: 'EndTurn', civ: 1, force: true }, ctx);
+  for (const civ of [1, 2])
+    expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx)).toMatchObject({
+      ok: true,
+    });
+  const result = applyCommand(state, { type: 'EndTurn', civ: 3, force: true }, ctx);
   expect(result.ok && result.events.map((event) => event.type)).toEqual(
     expect.arrayContaining(['CivTurnEnded', 'RoundStarted', 'TurnStarted', 'CivTurnStarted']),
   );
