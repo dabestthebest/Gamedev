@@ -85,7 +85,7 @@ function App() {
   const [saveAvailable, setSaveAvailable] = useState(false);
   const [persistent, setPersistent] = useState(true);
   const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
-  const [started, setStarted] = useState(Date.now);
+  const [started, setStarted] = useState(() => performance.now());
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     void saves
@@ -143,7 +143,7 @@ function App() {
         name: kind === 'auto' ? 'Autosave' : 'Quicksave',
         buildId: import.meta.env.VITE_BUILD_ID || 'local',
         gameId,
-        playSeconds: elapsed + Math.floor((Date.now() - started) / 1000),
+        playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
       },
       kind,
     );
@@ -183,7 +183,7 @@ function App() {
           select(null);
           setPendingAttack(null);
           setGameId(crypto.randomUUID());
-          setStarted(Date.now());
+          setStarted(performance.now());
           setElapsed(0);
           setNotice('New game started.');
         }}
@@ -191,7 +191,7 @@ function App() {
         load={async () => {
           const record = await game.load(await (await saves).read('quick'));
           setGameId(record.gameId);
-          setStarted(Date.now());
+          setStarted(performance.now());
           setElapsed(record.playSeconds);
           select(null);
           setPendingAttack(null);

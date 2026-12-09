@@ -83,3 +83,22 @@ test('WP-031-AC1 WP-030-AC1 ARCH-980 UI-140 UI-980: play five AI rounds and reco
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('five-turn-save-load.png'), fullPage: true });
 });
+
+test('WP-029-AC4 VIC-920 VIC-940: quicksave survives a wall-clock rollback', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quicksave' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 1.');
+  await page.evaluate(() => {
+    const now = Date.now();
+    Date.now = () => now - 60_000;
+  });
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  await expect(page.getByText('Turn 2', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Quicksave' }).click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 2.');
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 2.');
+});
