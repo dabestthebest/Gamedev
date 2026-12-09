@@ -102,10 +102,24 @@ function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, i
       0,
     );
     const at = (index: number) => toAxial(tileOffset(index, state.map.width));
+    const planned = Object.values(state.cities).flatMap((other) => {
+      if (
+        other.owner !== city.owner ||
+        other.id === city.id ||
+        !(
+          other.queue.some((item) => item.kind === 'building' && item.id === id) ||
+          (other.progress[`building:${id}`] ?? 0) > 0
+        )
+      )
+        return [];
+      const target = buildingTarget(state, ctx.rules, other, id);
+      return target === undefined ? [] : [at(target)];
+    });
     for (const recipient of Object.values(state.cities)) {
       if (
         recipient.owner !== city.owner ||
         hexDistance(at(tile), at(recipient.tile)) > aoe.range ||
+        planned.some((source) => hexDistance(source, at(recipient.tile)) <= aoe.range) ||
         areaBuildingEffects(state, ctx.rules, recipient).some((effect) => effect.id === id)
       )
         continue;
