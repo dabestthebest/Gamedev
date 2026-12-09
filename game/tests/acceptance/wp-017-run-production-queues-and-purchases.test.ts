@@ -94,6 +94,58 @@ test('WP-017-AC1 CITY-590 CITY-650 UNIT-060 UNIT-080 UNIT-090: coastal cities bu
   expect(checkInvariants(state, ctx)).toEqual([]);
 });
 
+test.each(['trained', 'purchased'] as const)(
+  'WP-017-AC3 CITY-650 UNIT-080: %s land military prefers a free standing Encampment',
+  (cause) => {
+    const { state, ctx, city, tiles, learn, queue, produce } = navalFixture(['gSg.gE']);
+    const tile = tiles.E!;
+    const warrior = { kind: 'unit', id: 'unit.warrior' } as const;
+    const buy = (item: typeof warrior | { kind: 'unit'; id: 'unit.builder' }) =>
+      applyCommand(
+        state,
+        { type: 'PurchaseItem', civ: 0, city: city.id, item, currency: 'gold' },
+        ctx,
+      );
+    learn('tech.bronze_working');
+    Object.assign(state.map.tiles[tile]!, { city: city.id, owner: 0 });
+    expect(queue({ kind: 'district', id: 'dist.encampment', tile }).ok).toBe(true);
+    expect(produce(5000)).toContainEqual(
+      expect.objectContaining({ type: 'DistrictCompleted', tile }),
+    );
+    const encampment = state.districts.byTile[tile]!;
+    expect(encampment.hp).toBeGreaterThan(0);
+    state.civs[0]!.gold = 10000;
+    if (cause === 'trained') {
+      expect(queue(warrior).ok).toBe(true);
+      produce(500);
+    } else {
+      expect(buy(warrior).ok).toBe(true);
+    }
+    const first = Object.values(state.units).find(({ type }) => type === warrior.id);
+    expect(first).toMatchObject({ tile });
+    if (cause === 'purchased') {
+      expect(buy(warrior).ok).toBe(true);
+      expect(
+        Object.values(state.units)
+          .filter(({ type }) => type === warrior.id)
+          .map(({ tile }) => tile),
+      ).toEqual([tile, city.tile]);
+      delete state.units[first!.id];
+      const atCenter = Object.values(state.units).find(({ type }) => type === warrior.id)!;
+      delete state.units[atCenter.id];
+      expect(buy({ kind: 'unit', id: 'unit.builder' }).ok).toBe(true);
+      expect(Object.values(state.units).find(({ type }) => type === 'unit.builder')?.tile).toBe(
+        city.tile,
+      );
+      encampment.hp = 0;
+      expect(buy(warrior).ok).toBe(true);
+      expect(Object.values(state.units).find(({ type }) => type === warrior.id)?.tile).toBe(
+        city.tile,
+      );
+    }
+  },
+);
+
 test('WP-017-AC1 UNIT-070 UNIT-940 CITY-580 CITY-670: a strategic unit waits at cost when its last slot is lost', () => {
   const rules = withRules(testRuleset(), {
     'units.json': { 'unit.galley': { resource: 'res.iron' } },

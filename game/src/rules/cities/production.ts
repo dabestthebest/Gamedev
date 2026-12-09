@@ -24,7 +24,7 @@ import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
-import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
+import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
 
@@ -90,7 +90,11 @@ function itemGate(
   return result;
 }
 
-function navalFlag(rules: Ruleset, type: DistrictTypeId, flag: 'navalProduction' | 'spawnsNaval') {
+function districtFlag(
+  rules: Ruleset,
+  type: DistrictTypeId,
+  flag: 'navalProduction' | 'spawnsNaval' | 'spawnsLand',
+) {
   const flags = rules.records[type]?.flags as Record<string, boolean> | undefined;
   return flags?.[flag] === true;
 }
@@ -101,7 +105,7 @@ function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
       district.city === city.id &&
       district.tile !== city.tile &&
       district.complete &&
-      navalFlag(rules, district.type, 'navalProduction'),
+      districtFlag(rules, district.type, 'navalProduction'),
   );
 }
 
@@ -144,10 +148,21 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
   const free = (tile: TileIndex) => hasStackSlot(state, rules, city.owner, type, tile);
   if (ship) {
     const harbor = navalSites(state, rules, city).find(
-      ({ tile, type }) => navalFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
+      ({ tile, type }) => districtFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
     );
     if (harbor) return harbor.tile;
     if (free(city.tile)) return city.tile;
+  } else if (unitSlot(rules, type) === 'military') {
+    const encampment = Object.values(state.districts.byTile).find(
+      ({ city: id, tile, type, complete, hp }) =>
+        id === city.id &&
+        complete &&
+        hp > 0 &&
+        districtFlag(rules, type, 'spawnsLand') &&
+        isPassableLand(state, tile) &&
+        free(tile),
+    );
+    if (encampment) return encampment.tile;
   }
   return state.map.tiles
     .flatMap(({ owner }, tile) => {
