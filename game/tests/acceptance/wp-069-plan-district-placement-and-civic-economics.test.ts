@@ -279,6 +279,43 @@ test.each(['queued', 'stored progress'])(
   },
 );
 
+test('WP-069-AC3 AI-290 AI-370 AI-420: an earlier Zoo frees a later city to buy and start its discounted Campus', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgAgBgCgDgT'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, T: { owner: 0, type: 'unit.settler' } },
+  });
+  for (const unit of [units.S!, units.T!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  state.tech.civs[0] = research([
+    'tech.horseback_riding',
+    'tech.scientific_theory',
+    'tech.writing',
+  ]);
+  const [first, second] = Object.values(state.cities);
+  for (const [city, tile] of [
+    [first!, tiles.A!],
+    [second!, tiles.D!],
+  ] as const) {
+    city.population = 15;
+    state.districts.byTile[tile] = {
+      ...state.districts.byTile[city.tile]!,
+      tile,
+      type: 'dist.entertainment_complex',
+      builtAs: 'dist.entertainment_complex',
+      buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: false, turn: 1 }],
+    };
+  }
+  state.civs[0]!.gold = 2000;
+  const tile = tiles.C!;
+  const plans = { [second!.id]: { [tile]: 'dist.campus' } } as const;
+  const { commands, attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [second!, first!], plans, null, attempt);
+  expect(first!.queue[0]).toEqual({ kind: 'building', id: 'bld.zoo' });
+  expect(second!.queue[0]).toEqual({ kind: 'district', id: 'dist.campus', tile });
+  expect(
+    commands.flatMap((command) => (command.type === 'PurchaseTile' ? [command.city] : [])),
+  ).toEqual([second!.id]);
+});
+
 test('WP-069-AC3 AI-150 AI-330: spend on higher queue-item utility rather than higher raw building value', () => {
   const base = testRuleset();
   const rules = {
