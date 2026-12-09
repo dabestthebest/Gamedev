@@ -185,6 +185,34 @@ test('WP-069-AC3 AI-290 AI-370 DIST-110: only one of two below-minimum Campus pl
   expect(state.map.tiles[tiles.D!]!.owner).toBeNull();
 });
 
+test('WP-069-AC3 AI-290 AI-420: a discounted district does not jump ahead of a needed Arena', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgAgBgCgDgEgT'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, T: { owner: 0, type: 'unit.settler' } },
+  });
+  for (const unit of [units.S!, units.T!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const [city, other] = Object.values(state.cities);
+  state.tech.civs[0] = research(['tech.horseback_riding', 'tech.writing']);
+  state.civs[0]!.gold = 1000;
+  city!.population = 15;
+  for (const [owner, tile] of [
+    [city!, tiles.A!],
+    [other!, tiles.E!],
+  ] as const) {
+    state.districts.byTile[tile] = {
+      ...state.districts.byTile[owner.tile]!,
+      tile,
+      type: 'dist.entertainment_complex',
+      builtAs: 'dist.entertainment_complex',
+    };
+  }
+  const plans = { [city!.id]: { [tiles.B!]: 'dist.campus' } } as const;
+  const { commands, attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [city!], plans, null, attempt);
+  expect(city!.queue[0]).toEqual({ kind: 'building', id: 'bld.arena' });
+  expect(commands.some(({ type }) => type === 'PurchaseTile')).toBe(false);
+});
+
 test('WP-069-AC3 AI-420 AI-430: capped growth prioritizes the Aqueduct and unhappiness replaces a queued Settler', () => {
   const { state, ctx, city, tiles } = cityFixture(false);
   state.tech.civs[0] = research(['tech.mathematics', 'tech.horseback_riding']);

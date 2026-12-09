@@ -221,6 +221,21 @@ export function planCityProduction(
       item.id === 'unit.settler' &&
       amenitySurplus(state, ctx, city) <= -3
     );
+  const queueOptions = () =>
+    legalCommands(state, civ, ctx).filter(
+      (command): command is Queue => command.type === 'SetQueue',
+    );
+  const bestBuilding = (city: City, options: Queue[]) =>
+    options
+      .flatMap((command) => {
+        const item = command.items[0];
+        return command.city === city.id && item?.kind === 'building'
+          ? [{ command, value: buildingUtility(state, ctx, city, item.id) }]
+          : [];
+      })
+      .sort((a, b) => b.value - a.value)[0];
+  const districtWins = (pick: { priority: boolean; value: number }, buildingValue = 0) =>
+    pick.priority || pick.value > buildingValue;
   const expense = goldBalance(state, ctx, civ)
     .parts.filter(({ value }) => value < 0)
     .reduce((sum, { value }) => sum - value, 0);
@@ -231,14 +246,17 @@ export function planCityProduction(
         .slice(0, 1)
         .map((pick) => ({ city, ...pick })),
     );
-  for (const { city, item, needsDiscount } of planned.sort(
+  for (const pick of planned.sort(
     (a, b) => Number(b.priority) - Number(a.priority) || b.value - a.value || a.city.id - b.city.id,
   )) {
     if (bought >= max) break;
+    const { city, item, needsDiscount } = pick;
     if (
       state.map.tiles[item.tile]?.owner === null &&
       !city.captureChoice &&
-      (!needsDiscount || districtCost(state, ctx, city, item.id).discounted) &&
+      (!needsDiscount ||
+        (districtCost(state, ctx, city, item.id).discounted &&
+          districtWins(pick, bestBuilding(city, queueOptions())?.value))) &&
       gold() >=
         tilePrice(state, ctx, city, item.tile) + (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense &&
       attempt({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
@@ -288,29 +306,22 @@ export function planCityProduction(
       bought++;
     }
   }
-  const queues = legalCommands(state, civ, ctx).filter((command) => command.type === 'SetQueue');
+  const queues = queueOptions();
   for (const city of cities) {
     if (city.queue[0] && clean(city, city.queue[0])) continue;
     const options = queues.filter(({ city: id, items }) => id === city.id && clean(city, items[0]));
-    const buildings = options
-      .flatMap((command) => {
-        const item = command.items[0];
-        return item?.kind === 'building'
-          ? [{ command, value: buildingUtility(state, ctx, city, item.id) }]
-          : [];
-      })
-      .sort((a, b) => b.value - a.value);
+    const building = bestBuilding(city, options);
     const district = districtChoices(state, ctx, city, plans, focus).find(
       ({ item }) => state.map.tiles[item.tile]?.city === city.id,
     );
     if (
       district &&
-      (district.priority || district.value > (buildings[0]?.value ?? 0)) &&
+      districtWins(district, building?.value) &&
       attempt({ type: 'SetQueue', civ, city: city.id, items: [district.item], repeat: false })
     )
       continue;
     attempt(
-      buildings[0]?.command ??
+      building?.command ??
         options[0] ??
         (city.queue.length
           ? { type: 'SetQueue', civ, city: city.id, items: [], repeat: false }
