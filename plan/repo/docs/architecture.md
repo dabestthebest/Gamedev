@@ -396,6 +396,8 @@ Culture and science credited by a system that does not own them (DIST-650 and TI
 
 Condition schemas live in `data/schema/conditions/`. Kind names can be unqualified (such as `special` and `hasDistrict`) or namespaced (such as `yield.flat` and `city.garrisoned`).
 
+A kind whose runtime is deferred may register only its validation schema with a top-level `$comment` of `deferred-to-WP-NNN`. The generator publishes those owners separately from the runtime registries. Policy adoption checks the deferred owners before spending culture or a free policy, including the finisher if this adoption would complete the tree.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

@@ -29,5 +29,8 @@ export const conditionEvaluators = {
   'hasDistrict': conditionEvaluators0,
 } as const;
 
+export const deferredEffects: Readonly<Partial<Record<string, string>>> = {};
+export const deferredConditions: Readonly<Partial<Record<string, string>>> = {};
+
 export type EffectKindId = keyof typeof effectAppliers;
 export type ConditionKindId = keyof typeof conditionEvaluators;
