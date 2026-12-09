@@ -159,5 +159,107 @@
     "buildable": true,
     "goldPurchase": true,
     "pillageable": false
+  },
+  {
+    "id": "bld.ancient_walls",
+    "district": "dist.city_center",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.masonry",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 80,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  },
+  {
+    "id": "bld.medieval_walls",
+    "district": "dist.city_center",
+    "tier": 2,
+    "requires": "bld.ancient_walls",
+    "requiresDistrict": null,
+    "tech": "tech.castles",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 160,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  },
+  {
+    "id": "bld.renaissance_walls",
+    "district": "dist.city_center",
+    "tier": 3,
+    "requires": "bld.medieval_walls",
+    "requiresDistrict": null,
+    "tech": "tech.metallurgy",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 240,
+    "maintenance": 0,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": false
+  },
+  {
+    "id": "bld.arena",
+    "district": "dist.entertainment_complex",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.horseback_riding",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 120,
+    "maintenance": 1,
+    "specialistSlots": 0,
+    "gpp": 0,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "amenity.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
   }
 ]

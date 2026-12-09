@@ -1,20 +1,40 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
+import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { wallBuilding } from '#rules/combat/cityDefense.ts';
+import {
+  districtPlacement,
+  districtSite,
+  militaryOccupies,
+  placeDistrictSite,
+} from '#rules/districts/sites.ts';
+import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
-import type { CityId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type { CityId, DistrictTypeId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
+import { amenities } from './amenities.ts';
 
 export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
 }
 
 type SliceItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
+const obsoleteWall = (state: Readonly<GameState>, city: City, item: QueueItem) =>
+  item.kind === 'building' &&
+  wallBuilding(item.id) &&
+  state.tech.civs[city.owner]?.known.includes('tech.steel');
 const key = (item: SliceItem) => `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+const unrestBlocks = (
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: QueueItem,
+) => item.kind === 'unit' && item.id === 'unit.settler' && amenities(state, ctx, city).unrest;
 
 function itemGate(
   state: Readonly<GameState>,
@@ -39,6 +59,7 @@ function buildable(
   item: QueueItem,
 ): item is SliceItem {
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
+  if (obsoleteWall(state, city, item)) return false;
   const row = rules.records[item.id];
   if (typeof row?.cost !== 'number' || row.buildable === false) return false;
   const known = state.tech.civs[city.owner]?.known ?? [];
@@ -53,7 +74,7 @@ function buildable(
   }
   const district = buildingDistrict(state, city, row.district);
   return (
-    !!district &&
+    !!district?.complete &&
     !district.buildings.some(({ id }) => id === item.id) &&
     (!row.requires || district.buildings.some(({ id }) => id === row.requires))
   );
@@ -145,9 +166,20 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     if (items.length > (ctx.rules.constants.ARCH?.MAX_QUEUE_ITEMS ?? 5))
       return refuse('ERR_CITY_QUEUE_LENGTH');
     const buildings = new Set();
+    const districts = { ...state.districts.byTile };
+    const districtTiles = new Set<TileIndex>();
     for (const item of items) {
+      if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
+      if (item.kind === 'district') {
+        const placement = districtPlacement(state, ctx, city, item, districts);
+        if (!placement.ok) return placement;
+        if (districtTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        districtTiles.add(item.tile);
+        districts[item.tile] ??= districtSite(state, ctx, city, item, districts);
+        continue;
+      }
       const retainedSettler =
         item.kind === 'unit' &&
         item.id === 'unit.settler' &&
@@ -161,15 +193,27 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     }
     return { ok: true };
   },
-  apply(state, { city, items, repeat }) {
-    state.cities[city]!.queue = items.map((item) => ({ ...item }));
-    state.cities[city]!.repeat = repeat;
+  apply(state, { city: id, items, repeat }, ctx) {
+    const city = state.cities[id]!;
+    for (const item of items)
+      if (item.kind === 'district') placeDistrictSite(state, ctx, city, item);
+    city.queue = items.map((item) => ({ ...item }));
+    city.repeat = repeat;
   },
   legal: (state, civ, ctx) =>
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        candidates(state, ctx.rules, city).map((item) => ({
+        [
+          ...candidates(state, ctx.rules, city),
+          ...(ctx.rules.order.dist ?? []).flatMap((id) =>
+            state.map.tiles.flatMap(({ city: owner }, tile) =>
+              owner === city.id && tile !== city.tile
+                ? [{ kind: 'district' as const, id: id as DistrictTypeId, tile }]
+                : [],
+            ),
+          ),
+        ].map((item) => ({
           type: 'SetQueue',
           civ,
           city: city.id,
@@ -188,12 +232,17 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
   validate(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
+    if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
     if (!buildable(state, ctx.rules, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     if (target(state, ctx.rules, city, item) === undefined)
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
-    if (currency !== 'gold' || ctx.rules.records[item.id]?.goldPurchase !== true)
+    if (
+      state.civs[civ]?.kind !== 'major' ||
+      currency !== 'gold' ||
+      ctx.rules.records[item.id]?.goldPurchase !== true
+    )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
     return state.civs[civ]!.gold < goldPrice(state, ctx.rules, city, item)
       ? refuse('ERR_CITY_PURCHASE_FUNDS')
@@ -203,7 +252,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     const city = state.cities[id]!;
     if (item.kind !== 'unit' && item.kind !== 'building') return;
     const price = goldPrice(state, ctx.rules, city, item);
-    state.civs[civ]!.gold -= price;
+    addGold(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
     const position = city.queue.findIndex(
@@ -237,6 +286,7 @@ export function produceItems(
     const hadQueue = city.queue.length > 0;
     const blocked = new Set<QueueItem>();
     city.queue = city.queue.filter((item) => {
+      if (obsoleteWall(state, city, item)) return false;
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
         if (item.kind === 'building' || item.kind === 'unit') delete city.progress[key(item)];
@@ -250,6 +300,35 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
+    if (item?.kind === 'district') {
+      const site = state.districts.byTile[item.tile];
+      if (!site || site.complete || site.type !== item.id || site.city !== city.id) {
+        city.queue.shift();
+        if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
+      } else {
+        const progress = site.progress + production + city.overflow;
+        site.progress = Math.min(progress, site.cost);
+        city.overflow = Math.min(
+          Math.max(0, progress - site.cost),
+          Math.max(site.cost, production),
+        );
+        if (
+          site.progress === site.cost &&
+          !blocked.has(item) &&
+          !militaryOccupies(state, ctx.rules, city, site.tile)
+        ) {
+          site.complete = true;
+          city.queue.shift();
+          ctx.emit(
+            { type: 'DistrictCompleted', city: city.id, district: site.type, tile: site.tile },
+            { ...scope(city), tiles: [site.tile] },
+          );
+          ctx.emit({ type: 'ItemProduced', city: city.id, item, unit: null }, scope(city));
+          if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
+        }
+      }
+      continue;
+    }
     if (!item || (item.kind !== 'unit' && item.kind !== 'building')) {
       city.overflow = Math.min(city.overflow + production, Math.max(city.overflow, production));
       if (hadQueue && !item) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
@@ -257,7 +336,9 @@ export function produceItems(
     }
     const price = cost(state, ctx.rules, city, item);
     const tile =
-      !blocked.has(item) && buildable(state, ctx.rules, city, item)
+      !blocked.has(item) &&
+      !unrestBlocks(state, ctx, city, item) &&
+      buildable(state, ctx.rules, city, item)
         ? target(state, ctx.rules, city, item)
         : undefined;
     const stored = city.progress[key(item)] ?? 0;
@@ -280,6 +361,7 @@ export function produceItems(
     if (
       city.repeat &&
       item.kind === 'unit' &&
+      !unrestBlocks(state, ctx, city, item) &&
       buildable(state, ctx.rules, city, item) &&
       !itemGate(state, ctx, city.id, item, 'queue')
     )

@@ -11,8 +11,9 @@ import type {
 import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { clearTileForSite } from '#rules/tiles/sites.ts';
+import { requestClaimRelocation } from './borders.ts';
 
-const clearFeatures = new Set(['feat.woods', 'feat.rainforest', 'feat.marsh']);
 const refuse = (reason: string, params: Record<string, string | number> = {}): Validation => ({
   ok: false,
   reason,
@@ -125,19 +126,7 @@ function placeCity(
   for (const pins of Object.values(state.districts.pins)) delete pins[tile];
   const emit = (payload: EventPayload, location = tile) =>
     ctx.emit(payload, { tiles: [location], civs: [owner], global: false });
-  const fields: Extract<EventPayload, { type: 'TileChanged' }>['fields'] = [];
-  if (t.feature !== null && clearFeatures.has(t.feature)) {
-    t.feature = null;
-    fields.push('feature');
-  }
-  if (t.improvement !== null) {
-    t.improvement = null;
-    fields.push('improvement');
-  }
-  if (t.pillaged) {
-    t.pillaged = false;
-    fields.push('pillaged');
-  }
+  const fields = clearTileForSite(state, ctx, tile, true);
   if (fields.length) emit({ type: 'TileChanged', tile, fields });
   if (!t.road) {
     t.road = true;
@@ -159,6 +148,7 @@ function placeCity(
     state.map.tiles[i]!.owner = owner;
     state.map.tiles[i]!.city = id;
   }
+  requestClaimRelocation(state, ctx, new Set(claimed));
   if (civ.kind === 'cityState') civ.capital = id;
   if (civ.kind === 'major' && civ.originalCapital === null) {
     civ.capital = id;

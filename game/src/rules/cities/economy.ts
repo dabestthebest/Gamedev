@@ -5,9 +5,17 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { hasFreshWater, isCoastal, isWorkable, neighbours } from '#rules/map/selectors.ts';
+import { hasFreshWater, isCoastal, isWorkable } from '#rules/map/selectors.ts';
 import type { City } from '#rules/state/types.ts';
-import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
+import { breakdown, breakdownPart, tileYield } from '#rules/tiles/selectors.ts';
+import { amenities } from './amenities.ts';
+import { claimTiles } from './borders.ts';
+import {
+  activeBuildings,
+  activeDistricts,
+  specialistOptions,
+  specialistYield,
+} from './specialists.ts';
 
 const kinds = ['food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
 const balancedGrowing = [6, 6, 3, 4, 4, 3] as const;
@@ -17,10 +25,7 @@ const citizensEat = (ctx: RulesContext<Ruleset>, city: City) =>
   city.population * count(ctx, 'FOOD_PER_CITIZEN', 20);
 
 function buildingEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  return Object.values(state.districts.byTile)
-    .filter((district) => district.city === city.id && district.complete && !district.pillaged)
-    .flatMap((district) => district.buildings)
-    .filter((bld) => !bld.pillaged)
+  return activeBuildings(state, ctx.rules, city)
     .sort((a, b) => (a.id < b.id ? -1 : Number(a.id !== b.id)))
     .flatMap(({ id }) =>
       ((ctx.rules.records[id]?.effects ?? []) as Effect[])
@@ -45,6 +50,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   const center = centerYields(state, ctx, city);
   const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
   const effects = buildingEffects(state, ctx, city);
+  const amenity = amenities(state, ctx, city);
   const unemployed = Math.max(
     0,
     city.population -
@@ -63,6 +69,10 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       parts.push(
         breakdownPart('BD_CITY_UNEMPLOYED', unemployed * count(ctx, 'UNEMPLOYED_PRODUCTION', 10)),
       );
+    for (const [tile, n] of Object.entries(city.specialists)) {
+      const value = n * specialistYield(state, ctx, city, Number(tile), kind);
+      if (value) parts.push(breakdownPart('BD_CITY_SPECIALISTS', value));
+    }
     if (kind === 'science')
       parts.push(
         breakdownPart('BD_CITY_POPULATION', city.population * count(ctx, 'SCIENCE_PER_CITIZEN', 5)),
@@ -82,6 +92,15 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
           }),
         );
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
+    else if (amenity.yield)
+      parts.push(
+        breakdownPart(
+          'BD_CITY_AMENITIES',
+          Math.floor((breakdown('T10', parts).total * amenity.yield) / 100),
+          'add',
+          { kind: 'amenities', id: 'amenities', civ: city.owner, city: city.id },
+        ),
+      );
     return breakdown('T10', parts);
   }
   return {
@@ -94,24 +113,42 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   };
 }
 
-function housingMultiplier(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+export function housingMultiplier(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+) {
   const water = hasFreshWater(state, city.tile)
     ? count(ctx, 'HOUSING_FRESH_WATER', 5)
     : isCoastal(state, city.tile)
       ? count(ctx, 'HOUSING_COASTAL', 3)
       : count(ctx, 'HOUSING_NO_WATER', 2);
+  const aqueduct = activeDistricts(state, ctx.rules, city).some(
+    ({ type }) => type === 'dist.aqueduct',
+  );
+  const improvements = state.map.tiles.reduce((sum, tile) => {
+    const housing =
+      tile.city === city.id &&
+      !tile.pillaged &&
+      tile.improvement &&
+      ctx.rules.records[tile.improvement]?.housing;
+    return typeof housing === 'number' ? sum + housing : sum;
+  }, 0);
+  const effects = [
+    ...buildingEffects(state, ctx, city),
+    ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
+  ];
+  const flat = effects.reduce(
+    (sum, { effect }) =>
+      effect.kind === 'housing.flat' &&
+      !effect.when.length &&
+      typeof effect.params.amount === 'number'
+        ? sum + effect.params.amount
+        : sum,
+    0,
+  );
   const housing =
-    water +
-    Math.floor(
-      buildingEffects(state, ctx, city).reduce(
-        (sum, { effect }) =>
-          sum +
-          (effect.kind === 'housing.flat' && typeof effect.params.amount === 'number'
-            ? effect.params.amount
-            : 0),
-        0,
-      ) / 10,
-    );
+    (aqueduct ? Math.max(water + 2, 6) : water) + Math.floor((improvements + flat) / 10);
   return city.population < housing
     ? 100
     : city.population <= housing + count(ctx, 'HOUSING_CAPPED_BAND', 3)
@@ -129,7 +166,7 @@ export function canWork(state: Readonly<GameState>, city: City, tile: number) {
 }
 
 export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
-  const h = housingMultiplier(state, ctx, city);
+  const h = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
   const weights =
     city.focus === 'balanced'
       ? [h === 100 ? balancedGrowing[0] : h === 25 ? 3 : 1, ...balancedGrowing.slice(1)]
@@ -148,14 +185,18 @@ export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, cit
                   ? 4
                   : 2,
           );
-  const defined = (tile: number, values: number[]) => ({
+  const defined = (tile: number, values: number[], kind: 'tile' | 'specialist' | 'unemployed') => ({
     tile,
+    kind,
     food: values[0]!,
     total: values.reduce((sum, n) => sum + n, 0),
     score: values.reduce((sum, n, i) => sum + n * weights[i]!, 0),
   });
   const rank = (a: ReturnType<typeof defined>, b: ReturnType<typeof defined>) =>
-    b.score - a.score || b.total - a.total || a.tile - b.tile;
+    b.score - a.score ||
+    b.total - a.total ||
+    Number(a.kind === 'specialist') - Number(b.kind === 'specialist') ||
+    a.tile - b.tile;
   const tiles = state.map.tiles
     .flatMap((_, tile) => {
       if (!canWork(state, city, tile)) return [];
@@ -164,20 +205,55 @@ export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, cit
         defined(
           tile,
           kinds.map((kind) => yields[kind].total),
+          'tile',
         ),
       ];
     })
     .sort(rank);
-  const locked = tiles.filter(({ tile }) => city.locked.includes(tile)).slice(0, city.population);
+  const locked = tiles.filter(({ tile }) => city.locked.includes(tile));
+  const districts = specialistOptions(state, ctx, city);
+  const lockedCounts = Object.fromEntries(
+    city.specialistLocks.map((tile) => [
+      tile,
+      Math.min(
+        city.specialists[tile] ?? 0,
+        districts.find((district) => district.tile === tile)?.slots ?? 0,
+      ),
+    ]),
+  );
+  let excess =
+    locked.length + Object.values(lockedCounts).reduce((sum, n) => sum + n, 0) - city.population;
+  for (const tile of [...city.specialistLocks].reverse()) {
+    if (excess <= 0) break;
+    const remove = Math.min(excess, lockedCounts[tile]!);
+    lockedCounts[tile]! -= remove;
+    excess -= remove;
+  }
+  while (excess > 0) {
+    const worst = [...locked].sort((a, b) => b.score - a.score || a.tile - b.tile).at(-1)!;
+    locked.splice(locked.indexOf(worst), 1);
+    excess--;
+  }
   const options = tiles.filter((entry) => !locked.includes(entry));
-  const unemployed = defined(Number.MAX_SAFE_INTEGER, [
-    0,
-    count(ctx, 'UNEMPLOYED_PRODUCTION', 10),
-    0,
-    0,
-    0,
-    0,
-  ]);
+  const lockedTiles = locked.map(({ tile }) => tile);
+  for (const { tile, slots } of districts) {
+    const entry = defined(
+      tile,
+      kinds.map((kind) => specialistYield(state, ctx, city, tile, kind)),
+      'specialist',
+    );
+    if (Object.hasOwn(lockedCounts, tile)) {
+      for (let i = 0; i < lockedCounts[tile]!; i++) locked.push(entry);
+    } else {
+      for (let i = 0; i < slots; i++) options.push(entry);
+    }
+  }
+  options.sort(rank);
+  const unemployed = defined(
+    Number.MAX_SAFE_INTEGER,
+    [0, count(ctx, 'UNEMPLOYED_PRODUCTION', 10), 0, 0, 0, 0],
+    'unemployed',
+  );
   const assigned = Array.from({ length: city.population - locked.length }, () =>
     options[0] && options[0].score >= unemployed.score ? options.shift()! : unemployed,
   );
@@ -201,11 +277,16 @@ export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, cit
     if (swap.a !== unemployed) options.push(swap.a);
     food += swap.gain;
   }
-  city.locked = locked.map(({ tile }) => tile).sort((a, b) => a - b);
-  city.worked = [...locked, ...assigned]
-    .filter((entry) => entry !== unemployed)
+  city.locked = lockedTiles.sort((a, b) => a - b);
+  const chosen = [...locked, ...assigned];
+  city.worked = chosen
+    .filter((entry) => entry.kind === 'tile')
     .map(({ tile }) => tile)
     .sort((a, b) => a - b);
+  city.specialists = chosen.reduce<City['specialists']>((out, entry) => {
+    if (entry.kind === 'specialist') out[entry.tile] = (out[entry.tile] ?? 0) + 1;
+    return out;
+  }, {});
 }
 
 export function foodToGrow(ctx: RulesContext<Ruleset>, population: number) {
@@ -221,59 +302,16 @@ export function foodToGrow(ctx: RulesContext<Ruleset>, population: number) {
   );
 }
 
-function claimGrowthTiles(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
-  const at = (tile: number) => toAxial(tileOffset(tile, state.map.width));
-  const center = at(city.tile);
-  const radius = count(ctx, 'CLAIM_RADIUS', 4);
-  const numClaims = count(ctx, 'GROWTH_CLAIM_TILES', 1);
-  for (let claimed = 0; claimed < numClaims; claimed++) {
-    const frontier = new Set<number>();
-    for (const [tile, entry] of state.map.tiles.entries())
-      if (entry.city === city.id)
-        for (const adjacent of neighbours(state, tile)) frontier.add(adjacent);
-    const candidate = [...frontier]
-      .flatMap((tile) => {
-        const entry = state.map.tiles[tile]!;
-        const distance = hexDistance(center, at(tile));
-        if (entry.owner !== null || distance > radius || state.world.camps[tile]) return [];
-        const resource =
-          entry.resource !== null && resourceVisible(state, ctx.rules, entry.resource, city.owner);
-        const yields = tileYield(state, ctx, tile, city.owner);
-        const score = kinds.reduce(
-          (sum, kind, index) => sum + yields[kind].total * balancedGrowing[index]!,
-          0,
-        );
-        return [{ tile, distance, resource, score }];
-      })
-      .sort(
-        (a, b) =>
-          a.distance - b.distance ||
-          Number(b.resource) - Number(a.resource) ||
-          b.score - a.score ||
-          a.tile - b.tile,
-      )[0];
-    if (!candidate) break;
-    const { tile } = candidate;
-    state.map.tiles[tile]!.owner = city.owner;
-    state.map.tiles[tile]!.city = city.id;
-    ctx.requestRelocation(
-      Object.values(state.units)
-        .filter((unit) => unit.tile === tile)
-        .map((unit) => unit.owner),
-    );
-    ctx.emit(
-      { type: 'TileClaimed', city: city.id, tile, cause: 'growth' },
-      { tiles: [tile], civs: [city.owner], global: false },
-    );
-  }
-}
-
 export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const city of Object.values(state.cities).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
     const { food } = cityYields(state, ctx, city);
-    const h = housingMultiplier(state, ctx, city);
+    const amenity = amenities(state, ctx, city);
+    const h = amenity.unrest ? 0 : housingMultiplier(state, ctx, city);
     const cap = foodToGrow(ctx, city.population);
-    city.food += food.total <= 0 ? food.total : Math.floor((food.total * h) / 100);
+    city.food +=
+      food.total <= 0
+        ? food.total
+        : Math.floor((Math.floor((food.total * (100 + amenity.growth)) / 100) * h) / 100);
     const from = city.population;
     const scope = { tiles: [city.tile], civs: [city.owner], global: false };
     if (city.food < 0) {
@@ -301,7 +339,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
         scope,
       );
       ctx.emit({ type: 'CityGrew', city: city.id, population: city.population }, scope);
-      claimGrowthTiles(state, ctx, city);
+      claimTiles(state, ctx, city, count(ctx, 'GROWTH_CLAIM_TILES', 1), 'growth');
     }
   }
 }

@@ -599,7 +599,8 @@
       "unblocks": [
         "WP-008",
         "WP-024",
-        "WP-053"
+        "WP-053",
+        "WP-053a"
       ],
       "owns": [
         "data/rules/**/!(manifest).json",
@@ -2029,6 +2030,37 @@
       "pr": null
     },
     {
+      "id": "WP-053a",
+      "slug": "ruleset-manifest-categories",
+      "title": "Ruleset manifest categories",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-007"],
+      "unblocks": ["WP-053"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/constants/tile.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/tile.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tools/guard.ts",
+        "docs/architecture.md",
+        "docs/adr/0009-empire-ruleset-manifest.md",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "docs/progress/log/WP-053a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
+      "specRefs": [],
+      "goal": "Land tile constants and their manifest registration together and enforce serial contract ownership.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-053",
       "slug": "transcribe-empire-ruleset-data",
       "title": "Transcribe empire ruleset data",
@@ -2038,7 +2070,8 @@
       "size": "M",
       "deps": [
         "WP-007",
-        "WP-019"
+        "WP-019",
+        "WP-053a"
       ],
       "unblocks": [
         "WP-054",
@@ -2052,6 +2085,7 @@
         "data/rules/**/!(manifest).json",
         "data/i18n/en/**",
         "tests/fixtures/ruleset/**",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
         "tests/acceptance/wp-053-transcribe-empire-ruleset-data.test.ts",
         "docs/progress/log/WP-053.md"
       ],

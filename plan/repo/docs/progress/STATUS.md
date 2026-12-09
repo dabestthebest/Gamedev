@@ -7,7 +7,7 @@
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
 | M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
-| M2 | Not started | PT-2 |
+| M2 | In progress | PT-2 pending |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
 | M5 | Not started | RC |
@@ -75,6 +75,22 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 **WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
 
 **WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and the combat-side capture trigger and entry remain open. The city transfer transaction, population loss and keep/raze/liberate consequences belong to CITY-810–900 and are deferred-to-WP-100. The full WP-020 dependency is not closed.
+
+**WP-050 scope adjustment:** [City borders](log/WP-050.md) now support ranked culture and growth claims, gold tile purchases, and city-to-city swaps. The claims request relocation at settlement; the actual movement relocation hook is still open under WP-033. Wonder and great-person claim consumers are wired; their event producers are deferred-to-WP-118 and deferred-to-WP-117. PT-2 remains pending.
+
+**WP-051 scope adjustment:** [Specialists, housing and amenities](log/WP-051.md) add specialist assignment and locks, read housing from active buildings and improvements, and apply amenity levels and war weariness. Luxury allocation remains open until the resource-copy selector in WP-057; Unrest rebel spawning is deferred-to-WP-076.
+
+**WP-052 scope adjustment:** [Gold economy](log/WP-052.md) integrates the treasury and deficit loop, including science losses and unit disbanding. Gold from later systems follows their owning packages; the current balance includes all active city yield sources available in this slice.
+
+**WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration, the registered tile constants, and affected generated and frozen outputs as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
+
+**WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex and Arena are transcribed; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
+
+**WP-078 scope adjustment:** [Site clearing](log/WP-078.md) shares the tile mutation with the existing founding consumer. The district-site caller belongs to WP-054, and the wonder-site caller is deferred-to-WP-118.
+
+**WP-054 scope adjustment:** [District construction](log/WP-054.md) integrates the shipped Entertainment Complex and Aqueduct with the shared city queue and production controls. Full-roster placement acceptance remains open, and the placement lens is deferred-to-WP-077.
+
+**WP-060 scope adjustment:** [City defence](log/WP-060.md) re-enables wall construction and purchase with wall HP, attacks against city walls, siege, and healing. City and Encampment strikes, Encampment combat, and full-roster scenarios remain open. Ownership transfer is deferred-to-WP-100; major war declarations remain deferred-to-WP-107.
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 

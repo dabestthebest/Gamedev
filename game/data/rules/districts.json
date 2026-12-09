@@ -36,5 +36,99 @@
     },
     "effects": [],
     "plan": null
+  },
+  {
+    "id": "dist.entertainment_complex",
+    "tech": "tech.horseback_riding",
+    "replaces": null,
+    "civ": null,
+    "specialty": true,
+    "baseCost": 75,
+    "maintenance": 1,
+    "placement": {
+      "domain": "land",
+      "waterTerrains": [],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": false,
+      "freshWater": false
+    },
+    "adjacencyYield": null,
+    "adjacency": [],
+    "gpClass": null,
+    "specialistYield": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": null,
+    "flags": {
+      "spawnsLand": false,
+      "spawnsNaval": false,
+      "navalProduction": false,
+      "tradeCapacity": false,
+      "pillageable": true
+    },
+    "effects": [
+      {
+        "kind": "amenity.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "plan": {
+      "weights": {
+        "science": 100,
+        "culture": 100,
+        "domination": 100,
+        "none": 100
+      },
+      "minAdjacency": null,
+      "synergyPairs": []
+    }
+  },
+  {
+    "id": "dist.aqueduct",
+    "tech": "tech.mathematics",
+    "replaces": null,
+    "civ": null,
+    "specialty": false,
+    "baseCost": 40,
+    "maintenance": 0,
+    "placement": {
+      "domain": "land",
+      "waterTerrains": [],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": true,
+      "freshWater": true
+    },
+    "adjacencyYield": null,
+    "adjacency": [],
+    "gpClass": null,
+    "specialistYield": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": "gold",
+    "flags": {
+      "spawnsLand": false,
+      "spawnsNaval": false,
+      "navalProduction": false,
+      "tradeCapacity": false,
+      "pillageable": true
+    },
+    "effects": [],
+    "plan": null
   }
 ]

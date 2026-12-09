@@ -2,5 +2,25 @@
   {
     "id": "era.ancient",
     "eraIndex": 0
+  },
+  {
+    "id": "era.classical",
+    "eraIndex": 1
+  },
+  {
+    "id": "era.medieval",
+    "eraIndex": 2
+  },
+  {
+    "id": "era.renaissance",
+    "eraIndex": 3
+  },
+  {
+    "id": "era.industrial",
+    "eraIndex": 4
+  },
+  {
+    "id": "era.modern",
+    "eraIndex": 5
   }
 ]

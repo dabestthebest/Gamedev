@@ -313,6 +313,9 @@ function App() {
                 Expected damage {preview.expected.defender.damage}; retaliation{' '}
                 {preview.expected.attacker.damage}
               </p>
+              {preview.expected.wallsDamage > 0 && (
+                <p>Expected wall damage: {preview.expected.wallsDamage}</p>
+              )}
               <p>
                 Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
                 {preview.expected.defender.hpAfter}
@@ -379,9 +382,20 @@ function App() {
                     key={`${verb}-${label}`}
                     type="button"
                     disabled={thinking}
-                    onClick={() =>
-                      void run(command, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
-                    }
+                    onClick={() => {
+                      if (
+                        item.kind === 'district' &&
+                        !state.districts.byTile[item.tile] &&
+                        !window.confirm(
+                          `Place ${label}? The site is permanent and clears eligible features, improvements, and bonus resources.`,
+                        )
+                      )
+                        return;
+                      void run(
+                        command,
+                        `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`,
+                      );
+                    }}
                   >
                     {verb} {label}
                   </button>
