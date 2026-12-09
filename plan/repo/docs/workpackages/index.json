@@ -2352,6 +2352,7 @@
         "data/rules/manifest.json",
         "data/rules/policies.json",
         "data/schema/policies.schema.json",
+        "src/data/ruleset.ts",
         "tests/fixtures/ruleset/FROZEN.json",
         "tests/fixtures/ruleset/manifest.json",
         "tests/fixtures/ruleset/policies.json",

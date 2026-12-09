@@ -60,6 +60,26 @@ test('WP-053h-AC3 POL-100: a policy tree has five distinct slots and policies us
   );
 });
 
+test('WP-053h-AC3 POL-100 POL-150: each roster contains policies in slot order', () => {
+  expect(() => build([tree, rows[0], { ...rows[1], slot: 'opener' }, ...rows.slice(2)])).toThrow(
+    /pol.fixture_a.*slot A/,
+  );
+});
+
+test('WP-053h-AC3 POL-100 POL-150: each roster contains policies from its own tree', () => {
+  const otherPolicies = rows.map(({ id }) => id + '_other');
+  const otherTree = { ...tree, id: 'ptree.other', policies: otherPolicies };
+  const otherRows = rows.map((row, i) => ({ ...row, id: otherPolicies[i], tree: otherTree.id }));
+  expect(() =>
+    build([
+      { ...tree, policies: [otherPolicies[0], ...policies.slice(1)] },
+      otherTree,
+      ...rows,
+      ...otherRows,
+    ]),
+  ).toThrow(/pol.fixture_opener_other.*ptree.fixture/);
+});
+
 test('WP-053h-AC2 ARCH-730: references, grant counts and effect kinds fail closed', () => {
   expect(() => build([tree, ...rows.slice(1)])).toThrow(/unknown reference pol.fixture_opener/);
   expect(() =>
