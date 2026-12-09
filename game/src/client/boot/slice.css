@@ -181,7 +181,8 @@ button:disabled {
   border-color: #b68d54;
   font-weight: 700;
 }
-.village-dialog {
+.village-dialog,
+.policy-dialog {
   max-width: min(32rem, calc(100vw - 4rem));
   border: 1px solid #b68d54;
   border-radius: 8px;
@@ -189,7 +190,8 @@ button:disabled {
   background: #192326;
   color: #fff;
 }
-.village-dialog::backdrop {
+.village-dialog::backdrop,
+.policy-dialog::backdrop {
   background: rgb(0 0 0 / 65%);
 }
 .village-cards {

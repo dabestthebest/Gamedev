@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import { policyDeferredOwners, researchCost, researchPath } from '#rules/api.ts';
@@ -86,6 +86,7 @@ const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
 type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike' }>;
+type PolicyAdoption = Extract<Command, { type: 'AdoptPolicy' }>;
 
 function App() {
   const [atlas, setAtlas] = useState<MapAtlas | undefined>();
@@ -111,6 +112,14 @@ function App() {
   const [selected, select] = useState<number | null>(null);
   const [cityId, showCity] = useState<number | null>(null);
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
+  const [pendingPolicy, setPendingPolicy] = useState<{
+    command: PolicyAdoption;
+    name: string;
+  } | null>(null);
+  const policyDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
+  }, [pendingPolicy]);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
@@ -495,7 +504,10 @@ function App() {
                           type="button"
                           disabled={thinking || !command}
                           onClick={() => {
-                            if (command) void run(command, `Adopted ${name}.`);
+                            if (!command || command.type !== 'AdoptPolicy') return;
+                            if (localStorage.getItem('confirmPolicy') === 'off')
+                              void run(command, `Adopted ${name}.`);
+                            else setPendingPolicy({ command, name });
                           }}
                         >
                           {name}
@@ -512,6 +524,37 @@ function App() {
               </section>
             ))}
           </details>
+          {pendingPolicy && (
+            <dialog
+              ref={policyDialog}
+              class="policy-dialog"
+              aria-labelledby="policy-confirmation"
+              onClose={() => setPendingPolicy(null)}
+            >
+              <h2 id="policy-confirmation">Adopt {pendingPolicy.name}?</h2>
+              <p>Policies are permanent.</p>
+              <form
+                method="dialog"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const skip = new FormData(event.currentTarget).has('skip');
+                  policyDialog.current?.close();
+                  if (skip) localStorage.setItem('confirmPolicy', 'off');
+                  void run(pendingPolicy.command, `Adopted ${pendingPolicy.name}.`);
+                }}
+              >
+                <p>
+                  <label>
+                    <input type="checkbox" name="skip" /> Don't ask again
+                  </label>
+                </p>
+                <button type="button" onClick={() => policyDialog.current?.close()}>
+                  Cancel
+                </button>{' '}
+                <button type="submit">Confirm</button>
+              </form>
+            </dialog>
+          )}
           {!thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward
               key={villageOffer.tile}
