@@ -1,6 +1,7 @@
-import { expect, test } from 'vitest';
+import { expect, test, vi } from 'vitest';
 import { createController } from '#host/controller.ts';
 import { planBatch } from '#host/syncAIHost.ts';
+import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { hashState } from '#rules/api.ts';
 import type { GameSetup } from '#rules/api.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
@@ -42,4 +43,33 @@ test('WP-023-AC1 ARCH-520 ARCH-530: rejects a divergent batch without keeping it
   expect(disposed).toBe(true);
   expect(controller.errors).toEqual(['divergence: AI batch for civ 1']);
   expect(hashState(controller.state)).toBe(hashState(sync.state));
+});
+
+test('WP-023-AC1 ARCH-530: falls back when the worker fails before the first request', async () => {
+  const postMessage = vi.fn();
+  let failStartup: () => void = () => {};
+  class FailedWorker {
+    onerror?: (event: { message: string }) => void;
+    postMessage = postMessage;
+    terminate() {}
+
+    constructor() {
+      failStartup = () => this.onerror?.({ message: 'Worker module failed to load' });
+    }
+  }
+  vi.stubGlobal('Worker', FailedWorker);
+  try {
+    const rules = testRuleset();
+    const sync = createController(setup, rules);
+    const controller = createController(setup, rules, createWorkerAIHost(rules));
+    failStartup();
+    const turn = { type: 'EndTurn', civ: 0, force: true } as const;
+    const result = controller.dispatchAsync(turn);
+    expect(postMessage).not.toHaveBeenCalled();
+    expect(await result).toEqual(sync.dispatch(turn));
+    expect(controller.errors).toEqual(['Error: Worker module failed to load']);
+    expect(hashState(controller.state)).toBe(hashState(sync.state));
+  } finally {
+    vi.unstubAllGlobals();
+  }
 });
