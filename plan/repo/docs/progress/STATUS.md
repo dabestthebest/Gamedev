@@ -56,6 +56,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-028 scope adjustment:** [City and research controls](log/WP-028.md) expose legal queue, purchase and Ancient research choices in the HUD. The full city screen, research tree and blocker-jump precedence remain open.
 
+**WP-036 scope adjustment:** [Asset tooling](log/WP-036.md) packs the original map frames deterministically and checks vendor pins and runtime software licences. Terrain remaps, icon rasterization, contact sheet and complete output/credit licence checks remain open. Audio binaries remain deferred-to-WP-164.
+
 **WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
 
 **WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.
