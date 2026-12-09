@@ -4,6 +4,7 @@ import type { T10, Q4, Pct } from '#core/types.ts';
 
 export interface Constants {
   TILE: {
+    BUILDER_COST_STEP: T10;
     ROAD_COST_TIER1: Q4;
     ROAD_COST_TIER2: Q4;
     ROAD_COST_TIER3: Q4;

@@ -1011,6 +1011,11 @@
         "src/rules/cities/**/!(slice|commands|events).ts",
         "tests/unit/rules/cities/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-017-run-production-queues-and-purchases.test.ts",
+        "data/rules/constants/tile.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/constants/tile.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/states/art-calibration.json",
         "docs/progress/log/WP-017.md"
       ],
       "reads": [

@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
 import { applyCommand, checkInvariants, createContext, createGame, hashState } from '#rules/api.ts';
+import { SYSTEMS } from '#rules/_generated/registry.ts';
+import { produceItems } from '#rules/cities/production.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
 test('WP-017-AC1 CITY-580 CITY-620 CITY-640 CITY-680 CITY-690: switch, cancel and complete a slice queue', () => {
@@ -83,4 +87,48 @@ test('WP-017-AC1 CITY-580 CITY-620 CITY-640 CITY-680 CITY-690: switch, cancel an
     return hashState(state);
   }
   expect(play()).toBe(play());
+});
+
+test('WP-017-AC1 TILE-600 CITY-630 CITY-720: Builder purchases and training share the escalating cost', () => {
+  const { state, ctx, units } = makeState(['gSg.g.'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+    gold: { 0: 160 },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const civ = state.civs[0]!;
+  const city = state.cities[civ.capital!]!;
+  const item = { kind: 'unit', id: 'unit.builder' } as const;
+  const buy = { type: 'PurchaseItem', civ: 0, city: city.id, item, currency: 'gold' } as const;
+  expect(applyCommand(state, buy, ctx).ok).toBe(true);
+  expect(civ).toMatchObject({ gold: 0, buildersTrained: 1 });
+  expect(
+    applyCommand(
+      state,
+      { type: 'SetQueue', civ: 0, city: city.id, items: [item], repeat: false },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  const produce = (amount: number) =>
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (active) => produceItems(state, active, { production: { [city.id]: amount } }),
+      { depthMax: 4, deliver: true, logged: new Set() },
+    );
+  expect(produce(429).some(({ type }) => type === 'UnitCreated')).toBe(false);
+  expect(civ.buildersTrained).toBe(1);
+  expect(produce(1)).toContainEqual(
+    expect.objectContaining({ type: 'UnitCreated', cause: 'trained' }),
+  );
+  expect(civ.buildersTrained).toBe(2);
+  civ.gold = 1839;
+  expect(applyCommand(state, buy, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_PURCHASE_FUNDS',
+  });
+  civ.gold++;
+  expect(applyCommand(state, buy, ctx).ok).toBe(true);
+  expect(civ).toMatchObject({ gold: 0, buildersTrained: 3 });
+  expect(checkInvariants(state, ctx)).toEqual([]);
 });

@@ -97,6 +97,10 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
   const base = rules.records[item.id]!.cost as number;
+  if (item.id === 'unit.builder') {
+    const { buildersTrained } = state.civs[city.owner]!;
+    return Math.max(10, base + (rules.constants.TILE?.BUILDER_COST_STEP ?? 30) * buildersTrained);
+  }
   const extra =
     item.id === 'unit.settler'
       ? (rules.constants.CITY?.SETTLER_COST_STEP ?? 250) * state.civs[city.owner]!.settlersTrained
@@ -131,6 +135,7 @@ function finish(
     movesBonus: 0,
     homeCity: null,
   });
+  if (unit !== null && item.id === 'unit.builder') state.civs[city.owner]!.buildersTrained++;
   if (item.id === 'unit.settler') {
     const from = city.population--;
     state.civs[city.owner]!.settlersTrained++;
