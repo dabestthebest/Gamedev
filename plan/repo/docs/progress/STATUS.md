@@ -74,7 +74,7 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
 
-**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and capture remain open; the full WP-020 dependency is not closed.
+**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and the combat-side capture trigger and entry remain open. The city transfer transaction, population loss and keep/raze/liberate consequences belong to CITY-810–900 and are deferred-to-WP-100. The full WP-020 dependency is not closed.
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
