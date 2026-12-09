@@ -1,5 +1,6 @@
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
+import { containsPoint } from './camera.ts';
 import { hexagon, rowPitch, textureBounds, tileCenter } from './geometry.ts';
 import { useCamera } from './useCamera.ts';
 
@@ -42,7 +43,7 @@ export function Board({
   choose(tile: number): void;
 }) {
   const { map } = state;
-  const camera = useCamera(
+  const { bounds, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
@@ -80,7 +81,8 @@ export function Board({
         const target = targets.has(tile);
         const attackTarget = attackTargets?.has(tile) ?? false;
         const ownCity = city?.owner === human && city.tile === tile;
-        const actionable = target || attackTarget || own || ownCity;
+        const actionable =
+          (target || attackTarget || own || ownCity) && containsPoint(bounds, { x, y });
         const label = attackTarget
           ? `Preview attack on tile ${tile}`
           : target
@@ -102,7 +104,7 @@ export function Board({
             tabindex={actionable ? 0 : undefined}
             onClick={() => choose(tile)}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
+              if (actionable && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 choose(tile);
               }

@@ -193,6 +193,27 @@ test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', a
   await page.screenshot({ path: info.outputPath('camera.png'), fullPage: true });
 });
 
+test('WP-025-AC1 ARCH-820 UI-930: Tab skips off-camera move targets', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /scout/i }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const target = board.getByRole('button', { name: /^Move to tile/ }).first();
+  await expect(target).toBeInViewport();
+  const tile = await target.getAttribute('data-tile');
+  const destination = board.locator(`[data-tile="${tile}"]`);
+  const box = (await board.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -200);
+  for (let i = 0; i < 12; i++) await board.press('ArrowRight');
+  await expect(destination).not.toBeInViewport();
+  await board.press('Tab');
+  await expect(page.getByRole('button', { name: /settler/i })).toBeFocused();
+  for (let i = 0; i < 12; i++) await board.press('ArrowLeft');
+  await expect(target).toBeInViewport();
+  await target.press('Enter');
+  await expect(page.getByRole('status')).toHaveText(`Unit moved to tile ${tile}.`);
+});
+
 test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named saves', async ({
   page,
 }, info) => {

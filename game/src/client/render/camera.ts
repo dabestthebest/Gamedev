@@ -50,8 +50,9 @@ export function zoomCamera(camera: Camera, map: Extent, anchor: Point, factor: n
 }
 
 export function revealPoint(camera: Camera, map: Extent, point: Point) {
-  const { x, y, width, height } = cameraBounds(camera, map);
-  return point.x >= x && point.y >= y && point.x <= x + width && point.y <= y + height
-    ? camera
-    : panCamera(camera, map, point);
+  return containsPoint(cameraBounds(camera, map), point) ? camera : panCamera(camera, map, point);
+}
+
+export function containsPoint({ x, y, width, height }: Point & Extent, point: Point) {
+  return point.x >= x && point.y >= y && point.x <= x + width && point.y <= y + height;
 }
