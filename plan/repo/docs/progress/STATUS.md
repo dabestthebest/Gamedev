@@ -48,7 +48,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 The longer WP-031 production smoke verifies a melee attack against a barbarian in a fixture match, ten rounds with worker AI, and reloading the Turn 11 quicksave. It does not verify city combat or a war against another major. Screenshot: `/home/ubuntu/gamedev-m1-ten-turn-combat-save-load.png`.
 
-**WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
+**WP-022 scope adjustment:** [Early AI](log/WP-022.md) scores explored land for existing Settlers and moves toward spaced, reserved targets while avoiding visible hostile units. Full site terms, additional Settler production gates, escort and fallback behavior, full research and production utility, and scout frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
 
 **WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection, synchronous recovery and a per-turn AI memory command. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. Queued pins and T12 worker/CLI parity remain open.
 

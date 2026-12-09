@@ -30,6 +30,10 @@ export function aiView(
     memory: state.ai[civ],
     research: state.tech.civs[civ]?.queue ?? [],
     cities: Object.values(state.cities).filter(({ owner }) => owner === civ),
+    settlers: Object.values(state.units).filter(
+      ({ owner, type }) => owner === civ && type === 'unit.settler',
+    ),
+    explored: (tile: number) => hasBit(bits, tile),
     scouts: Object.values(state.units).filter(
       ({ owner, type }) => owner === civ && type === 'unit.scout',
     ),
