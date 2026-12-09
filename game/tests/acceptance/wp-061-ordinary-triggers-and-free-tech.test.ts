@@ -6,6 +6,7 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { TechId } from '#rules/state/ids.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
 function fixture() {
   const { state, ctx, units } = makeState(['gS~.g.'], {
@@ -55,6 +56,40 @@ test('WP-061-AC2 TECH-400 TECH-410 TECH-420 TECH-430: a coastal capital boosts a
   expect(
     run((tx) => tx.emit({ type: 'CityFounded', civ: 0, city: city.id, tile: city.tile }, scope)),
   ).not.toContainEqual(expect.objectContaining({ type: 'EurekaTriggered' }));
+});
+
+test('WP-061-AC2 TECH-410: a validated policy eureka modifier is locked when the boost triggers', () => {
+  const { state, ctx, units, research } = fixture();
+  const policies = ['opener', 'a', 'b', 'c', 'd'].map((slot) => 'pol.fixture_' + slot);
+  const tree = 'ptree.fixture';
+  const bonus = { kind: 'eureka.pct', scope: 'civ', params: { pct: 10 }, when: [] };
+  const rules = withRules(testRuleset(), {
+    'policies.json': {
+      [tree]: { policies, era: 3, finisher: { effects: [], grants: [] }, aiFocus: ['science'] },
+      ...Object.fromEntries(
+        policies.map((id, i) => [
+          id,
+          {
+            tree,
+            slot: ['opener', 'A', 'B', 'C', 'D'][i],
+            requires: [],
+            grants: [],
+            effects: i === 4 ? [bonus] : [],
+          },
+        ]),
+      ),
+    },
+  });
+  const effects = rules.records[policies[4]!]!.effects as (typeof bonus)[];
+  ctx.providedEffects = () =>
+    effects.map((effect) => ({
+      effect: { ...effect, scope: 'civ' },
+      source: { kind: 'policy', id: policies[4]!, civ: 0, city: null },
+    }));
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  expect(research.boosted['tech.sailing']).toBe(40);
+  ctx.providedEffects = () => [];
+  expect(research.boosted['tech.sailing']).toBe(40);
 });
 
 test('WP-061-AC4 TECH-600: free-tech grants prefer the queue, break cost ties by tree position, and never repeat Future Tech', () => {

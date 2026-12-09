@@ -2,6 +2,7 @@ import { int } from '#core/rng.ts';
 import type { RngState } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
@@ -73,8 +74,10 @@ export function boostTech(
   ).reduce(
     (total, { effect }) =>
       total +
-      (effect.kind === 'eureka.pct' && typeof effect.params.pct === 'number'
-        ? effect.params.pct
+      (effect.kind === 'eureka.pct' &&
+      effect.scope === 'civ' &&
+      typeof effect.params.pct === 'number'
+        ? effectAppliers['eureka.pct']({ pct: effect.params.pct })
         : 0),
     0,
   );
