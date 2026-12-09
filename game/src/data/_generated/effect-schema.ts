@@ -14,6 +14,64 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "city.acquired"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-112",
+              "type": "object",
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "founded",
+                      "captured",
+                      "liberated",
+                      "revolted",
+                      "joined",
+                      "ceded",
+                      "returned"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "city.garrisoned"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-112",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "hasDistrict"
             },
             "params": {
@@ -290,6 +348,7 @@ export default {
           "const": "loyalty.flat"
         },
         "params": {
+          "$comment": "deferred-to-WP-112",
           "type": "object",
           "required": [
             "amount"
@@ -300,6 +359,46 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "loyalty.occupationImmune"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-112",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {}
         },
         "scope": {
           "enum": [

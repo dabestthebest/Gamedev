@@ -30,11 +30,16 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "loyalty.flat": "deferred-to-WP-112",
+  "loyalty.occupationImmune": "deferred-to-WP-112",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066"
 };
-export const deferredConditions: Readonly<Partial<Record<string, string>>> = {};
+export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
+  "city.acquired": "deferred-to-WP-112",
+  "city.garrisoned": "deferred-to-WP-112"
+};
 
 export type EffectKindId = keyof typeof effectAppliers;
 export type ConditionKindId = keyof typeof conditionEvaluators;
