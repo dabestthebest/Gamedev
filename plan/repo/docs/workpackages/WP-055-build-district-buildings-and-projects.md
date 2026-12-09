@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-051](WP-051-add-housing-specialists-and-amenities.md), [WP-072](WP-072-compute-adjacency-and-active-district-effects.md) |
-| Unblocks | [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md), [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md), [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md), [WP-074](WP-074-repair-and-transfer-district-infrastructure.md), [WP-118](WP-118-race-for-world-wonders.md) |
+| Unblocks | [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md), [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md), [WP-068](WP-068-expose-map-lenses.md), [WP-074](WP-074-repair-and-transfer-district-infrastructure.md), [WP-118](WP-118-race-for-world-wonders.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `DIST-470..DIST-610` |
 

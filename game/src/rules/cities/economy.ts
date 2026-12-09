@@ -44,8 +44,9 @@ export function centerYields(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: Pick<City, 'tile' | 'owner'>,
+  fog?: Parameters<typeof tileYield>[5],
 ) {
-  const source = tileYield(state, ctx, city.tile, city.owner, 'cityCenter');
+  const source = tileYield(state, ctx, city.tile, city.owner, 'cityCenter', fog);
   return {
     food: Math.max(source.food.total, count(ctx, 'CITY_CENTER_MIN_FOOD', 20)),
     production: Math.max(source.production.total, count(ctx, 'CITY_CENTER_MIN_PRODUCTION', 10)),
@@ -165,17 +166,14 @@ export function waterHousing(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   tile: City['tile'],
+  view?: Parameters<typeof hasFreshWater>[2],
 ) {
-  if (hasFreshWater(state, tile)) return count(ctx, 'HOUSING_FRESH_WATER', 5);
-  if (isCoastal(state, tile)) return count(ctx, 'HOUSING_COASTAL', 3);
+  if (hasFreshWater(state, tile, view)) return count(ctx, 'HOUSING_FRESH_WATER', 5);
+  if (isCoastal(state, tile, view)) return count(ctx, 'HOUSING_COASTAL', 3);
   return count(ctx, 'HOUSING_NO_WATER', 2);
 }
 
-export function housingMultiplier(
-  state: Readonly<GameState>,
-  ctx: RulesContext<Ruleset>,
-  city: City,
-) {
+export function cityHousing(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const water = waterHousing(state, ctx, city.tile);
   const aqueduct = activeDistricts(state, ctx.rules, city).some(
     ({ type }) => type === 'dist.aqueduct',
@@ -201,13 +199,27 @@ export function housingMultiplier(
         : sum,
     0,
   );
-  const housing =
-    (aqueduct ? Math.max(water + 2, 6) : water) + Math.floor((improvements + flat) / 10);
+  return (aqueduct ? aqueductHousing(water) : water) + Math.floor((improvements + flat) / 10);
+}
+
+export const aqueductHousing = (water: number) => Math.max(water + 2, 6);
+
+export function housingMultiplier(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+) {
+  const housing = cityHousing(state, ctx, city);
   return city.population < housing
     ? 100
     : city.population <= housing + count(ctx, 'HOUSING_CAPPED_BAND', 3)
       ? 25
       : 0;
+}
+
+export function growthState(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const housing = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  return housing === 0 ? 'stopped' : housing === 25 ? 'capped' : 'growing';
 }
 
 export function canWork(state: Readonly<GameState>, city: City, tile: number) {

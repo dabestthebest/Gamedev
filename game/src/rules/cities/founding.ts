@@ -2,17 +2,26 @@ import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { appendBuilding } from '#rules/districts/buildings.ts';
+import { createCityCenter } from '#rules/districts/sites.ts';
 import type {
   CommandHandler,
   EventPayload,
   RulesContext,
   Validation,
 } from '#rules/engine/types.ts';
-import { hasFreshWater, isCoastal, isPassableLand, neighbours } from '#rules/map/selectors.ts';
+import {
+  hasFreshWater,
+  isCoastal,
+  isImpassableTerrain,
+  isWater,
+  neighbours,
+} from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite } from '#rules/tiles/sites.ts';
+import { observedTile, seenTile } from '#rules/visibility/selectors.ts';
 import { requestClaimRelocation } from './borders.ts';
 import { centerYields, waterHousing } from './economy.ts';
 
@@ -21,29 +30,50 @@ const refuse = (reason: string, params: Record<string, string | number> = {}): V
   reason,
   params,
 });
+type TileFog = (tile: TileIndex) => Parameters<typeof observedTile>[3];
 
 function site(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   tile: TileIndex,
+  fog?: TileFog,
 ): Validation {
-  const t = state.map.tiles[tile];
-  if (!t || !isPassableLand(state, tile) || t.naturalWonder !== null || t.feature === 'feat.oasis')
+  const visibility = fog?.(tile) ?? 'visible';
+  const t = observedTile(state, civ, tile, visibility);
+  if (
+    !t ||
+    isWater(state, tile) ||
+    isImpassableTerrain(t) ||
+    t.naturalWonder !== null ||
+    t.feature === 'feat.oasis'
+  )
     return refuse('ERR_CITY_FOUND_TERRAIN');
   if (t.owner !== null && t.owner !== civ) return refuse('ERR_CITY_FOUND_FOREIGN');
-  if (
-    state.districts.byTile[tile] ||
-    state.wonders.sites[tile] ||
-    Object.values(state.wonders.built).some((wonder) => wonder.tile === tile) ||
-    state.world.camps[tile] ||
-    state.world.villages.includes(tile)
-  )
-    return refuse('ERR_CITY_FOUND_OBJECT');
+  const seen = visibility === 'fogged' ? seenTile(state, civ, tile) : undefined;
+  const occupied = seen
+    ? seen.district || seen.wonder || seen.camp || seen.village
+    : state.districts.byTile[tile] ||
+      state.wonders.sites[tile] ||
+      Object.values(state.wonders.built).some((wonder) => wonder.tile === tile) ||
+      state.world.camps[tile] ||
+      state.world.villages.includes(tile);
+  if (occupied) return refuse('ERR_CITY_FOUND_OBJECT');
   const axial = (i: TileIndex) => toAxial(tileOffset(i, state.map.width));
   const center = axial(tile);
-  const nearest = Object.values(state.cities)
-    .map((city) => ({ city: city.id, distance: hexDistance(center, axial(city.tile)) }))
+  const centers = Object.values(state.cities)
+    .filter((city) => !fog || fog(city.tile) === 'visible')
+    .map((city) => ({ city: city.id, tile: city.tile }));
+  if (fog)
+    for (const [at, snapshot] of Object.entries(state.civs[civ]?.seen ?? {}))
+      if (
+        snapshot.city !== null &&
+        snapshot.cityPopulation !== null &&
+        fog(Number(at)) === 'fogged'
+      )
+        centers.push({ city: snapshot.city, tile: Number(at) });
+  const nearest = centers
+    .map(({ city, tile: at }) => ({ city, distance: hexDistance(center, axial(at)) }))
     .sort((a, b) => a.distance - b.distance || a.city - b.city)[0];
   if (nearest && nearest.distance < (ctx.rules.constants.CITY?.CITY_MIN_DISTANCE ?? 4))
     return refuse('ERR_CITY_FOUND_TOO_CLOSE', nearest);
@@ -75,11 +105,12 @@ function foundingClaims(
   state: Readonly<GameState>,
   tile: TileIndex,
   extra: readonly TileIndex[] = [],
+  view = (at: TileIndex) => state.map.tiles[at],
 ) {
   return [
     ...new Set([
       tile,
-      ...[...neighbours(state, tile), ...extra].filter((i) => state.map.tiles[i]?.owner === null),
+      ...[...neighbours(state, tile), ...extra].filter((i) => view(i)?.owner === null),
     ]),
   ].sort((a, b) => a - b);
 }
@@ -89,16 +120,18 @@ export function foundingPreview(
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   tile: TileIndex,
+  fog?: TileFog,
 ) {
-  const validation = site(state, ctx, civ, tile);
+  const validation = site(state, ctx, civ, tile, fog);
   if (!validation.ok) return validation;
+  const view = (at: TileIndex) => observedTile(state, civ, at, fog?.(at) ?? 'visible');
   return {
     ok: true as const,
-    yields: centerYields(state, ctx, { owner: civ, tile }),
-    claimed: foundingClaims(state, tile),
-    freshWater: hasFreshWater(state, tile),
-    coastal: isCoastal(state, tile),
-    housing: waterHousing(state, ctx, tile),
+    yields: centerYields(state, ctx, { owner: civ, tile }, fog?.(tile)),
+    claimed: foundingClaims(state, tile, [], view),
+    freshWater: hasFreshWater(state, tile, view),
+    coastal: isCoastal(state, tile, view),
+    housing: waterHousing(state, ctx, tile, view),
   };
 }
 
@@ -142,21 +175,7 @@ function placeCity(
     captureChoice: null,
   } satisfies GameState['cities'][number];
   state.cities[id] = city;
-  const district: GameState['districts']['byTile'][number] = {
-    tile,
-    city: id,
-    type: 'dist.city_center',
-    builtAs: 'dist.city_center',
-    complete: true,
-    progress: 0,
-    cost: 0,
-    pillaged: false,
-    hp: 0,
-    strikeTurn: null,
-    buildings: [],
-  };
-  state.districts.byTile[tile] = district;
-  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+  createCityCenter(state, city, tile);
   const emit = (payload: EventPayload, location = tile) =>
     ctx.emit(payload, { tiles: [location], civs: [owner], global: false });
   const fields = clearTileForSite(state, ctx, tile, true);
@@ -177,7 +196,7 @@ function placeCity(
   if (civ.kind === 'major' && civ.originalCapital === null) {
     civ.capital = id;
     civ.originalCapital = id;
-    district.buildings.push({ id: 'bld.palace', builtAs: 'bld.palace', pillaged: false, turn });
+    appendBuilding(state, ctx, city, 'bld.palace');
   }
   state.cities[id]!.nameKey = chooseName(state, ctx.rules, owner);
   if (civ.kind === 'major') {

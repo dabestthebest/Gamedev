@@ -3,6 +3,7 @@ import { SYSTEMS } from '#rules/_generated/registry.ts';
 import {
   adjacencyDelta,
   applyCommand,
+  chopBase,
   districtCapacity,
   districtCost,
   districtPlacements,
@@ -11,11 +12,106 @@ import {
   siteScore,
   tileLoss,
 } from '#rules/api.ts';
-import { produceItems } from '#rules/cities/production.ts';
+import { addLumpProduction, produceItems } from '#rules/cities/production.ts';
+import { appendBuilding } from '#rules/districts/buildings.ts';
+import { completeDistrict, setSiteProgress } from '#rules/districts/sites.ts';
 import { adjacency, districtActive } from '#rules/districts/selectors.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
+
+test('WP-074-AC4 DIST-900 DIST-910: chop follows the era table, caps at Modern, and enters district progress without modification', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgA'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect([0, 1, 2, 3, 4, 5, 6].map((era) => chopBase(ctx, era))).toEqual([
+    200, 350, 450, 600, 700, 850, 850,
+  ]);
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.A!;
+  city.queue = [{ kind: 'district', id: 'dist.campus', tile }];
+  state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    complete: false,
+    progress: 700,
+    cost: 750,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  addLumpProduction(state, ctx, city, chopBase(ctx, 0));
+  expect(state.districts.byTile[tile]).toMatchObject({ complete: false, progress: 900 });
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    { production: (game, active) => produceItems(game, active, {}) },
+    {},
+  );
+  expect(state.districts.byTile[tile]).toMatchObject({ complete: true, progress: 750 });
+  expect(city.overflow).toBe(150);
+});
+
+test('WP-074-AC4 DIST-970 DIST-980: free append and site completion do not mutate the city production records', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgA'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.A!;
+  city.queue = [{ kind: 'district', id: 'dist.campus', tile }];
+  city.overflow = 25;
+  state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    complete: false,
+    progress: 700,
+    cost: 750,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  const center = state.districts.byTile[city.tile]!;
+  center.buildings = [];
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    {
+      production(game, active) {
+        const before = structuredClone(city);
+        const emit = active.emit;
+        const events: string[] = [];
+        const checked = {
+          ...active,
+          emit: (...args: Parameters<typeof emit>) => {
+            events.push(args[0].type);
+            emit(...args);
+          },
+        };
+        appendBuilding(game, checked, city, 'bld.ancient_walls');
+        setSiteProgress(game, tile, 750);
+        expect(game.districts.byTile[tile]).toMatchObject({ complete: false, progress: 750 });
+        expect(events).toEqual([]);
+        completeDistrict(game, checked, tile);
+        expect(events).toEqual(['DistrictCompleted']);
+        expect(city).toEqual(before);
+      },
+    },
+    {},
+  );
+  expect(center.buildings).toEqual([
+    { id: 'bld.ancient_walls', builtAs: 'bld.ancient_walls', pillaged: false, turn: 1 },
+  ]);
+});
 
 test('WP-074-AC4 DIST-930: planning prices an unowned frontier tile without permitting a real placement', () => {
   const { state, ctx, units, tiles } = makeState(['gSgAgXg.'], {

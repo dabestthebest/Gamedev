@@ -1,8 +1,8 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import type { CommandType, GameEvent, GameState } from '#rules/_generated/registry.ts';
+import type { CommandOf, CommandType, GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { projectProduction } from '#rules/districts/projects.ts';
 import { addGold } from '#rules/engine/treasury.ts';
-import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import type { CommandHandler, EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CityId, CivId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
@@ -32,6 +32,32 @@ function applyTileGrant(
   if (gained.gold > 0) addGold(state, ctx, city.owner, gained.gold, 'tile');
 }
 
+const focuses = ['balanced', 'food', 'production', 'gold', 'science', 'culture', 'faith'] as const;
+const setCityFocus: CommandHandler<CommandOf<'SetCityFocus'>, Ruleset> = {
+  validate(state, { city, focus }) {
+    if (state.cities[city]!.focus === focus || !focuses.includes(focus))
+      return { ok: false, reason: 'ERR_CITY_FOCUS_UNCHANGED', params: {} };
+    return { ok: true };
+  },
+  apply(state, { city, focus }) {
+    state.cities[city]!.focus = focus;
+  },
+  legal(state, civ) {
+    return Object.values(state.cities)
+      .filter(({ owner }) => owner === civ)
+      .flatMap((city) =>
+        focuses
+          .filter((focus) => focus !== city.focus)
+          .map((focus) => ({
+            type: 'SetCityFocus',
+            civ,
+            city: city.id,
+            focus,
+          })),
+      );
+  },
+};
+
 const system = {
   id: 'cities',
   order: 110,
@@ -43,8 +69,9 @@ const system = {
     PurchaseTile: purchaseTile,
     SwapTile: swapTile,
     SetSpecialists: setSpecialists,
+    SetCityFocus: setCityFocus,
   },
-  deferredCommands: ['LockTile', 'SetCityFocus', 'ResolveCapture'],
+  deferredCommands: ['LockTile', 'ResolveCapture'],
   reactions: {
     FeatureRemoved: applyTileGrant,
     ResourceHarvested: applyTileGrant,

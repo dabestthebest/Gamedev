@@ -1,4 +1,10 @@
 import type { Ruleset } from '#data/ruleset.ts';
+import type { TileIndex } from '#core/types.ts';
+import { amenitySurplus } from '#rules/cities/amenities.ts';
+import { buildValue as districtBuildValue } from '#rules/districts/selectors.ts';
+import type { AssumedSite } from '#rules/districts/selectors.ts';
+import type { DistrictTypeId } from '#rules/state/ids.ts';
+import type { City } from '#rules/state/types.ts';
 import {
   EFFECT_PROVIDERS,
   ITEM_GATES,
@@ -22,6 +28,8 @@ export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
 export type { GameSetup } from '#rules/state/types.ts';
+export type { AssumedSite } from '#rules/districts/selectors.ts';
+export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
@@ -34,9 +42,10 @@ export {
   seenTile,
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
-export { tileYield } from '#rules/tiles/selectors.ts';
+export { siteValue, tileYield } from '#rules/tiles/selectors.ts';
 export { isSource } from '#rules/tiles/resources.ts';
 export { resourceVisible } from '#rules/tech/selectors.ts';
+export { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.ts';
 export {
   adjacency,
   adjacencyDelta,
@@ -46,11 +55,45 @@ export {
   siteScore,
   tileLoss,
 } from '#rules/districts/selectors.ts';
-export { districtPlacement } from '#rules/districts/sites.ts';
+export { districtEra, districtPlacement } from '#rules/districts/sites.ts';
+export { wonderPlacements } from '#rules/wonders/selectors.ts';
+export function buildValue(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  type: DistrictTypeId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[],
+  weightPct: number,
+  known?: (tile: TileIndex) => boolean,
+) {
+  return districtBuildValue(
+    state,
+    ctx,
+    city,
+    type,
+    tile,
+    assumed,
+    weightPct,
+    amenitySurplus(state, ctx, city),
+    known,
+  );
+}
 export { canBuildImprovement } from '#rules/tiles/improvements.ts';
 export { isWater } from '#rules/map/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
-export { cityYields } from '#rules/cities/economy.ts';
+export {
+  aqueductHousing,
+  cityHousing,
+  cityYields,
+  growthState,
+  waterHousing,
+} from '#rules/cities/economy.ts';
+export { amenitySurplus } from '#rules/cities/amenities.ts';
+export { specialistOptions } from '#rules/cities/specialists.ts';
+export { goldBalance } from '#rules/cities/treasury.ts';
+export { goldPrice, productionRemaining } from '#rules/cities/production.ts';
+export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
 export {

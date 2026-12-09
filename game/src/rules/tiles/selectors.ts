@@ -1,3 +1,4 @@
+import { hexRing, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
@@ -5,9 +6,15 @@ import { collectEffects } from '#rules/effects/collect.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { EffectSource } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { isPassable } from '#rules/map/selectors.ts';
+import {
+  baseTileValue,
+  hasFreshWater,
+  isCoastal,
+  isImpassableTerrain,
+} from '#rules/map/selectors.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import { resourceVisible } from '#rules/tech/selectors.ts';
+import { fogState, observedTile, seenTile } from '#rules/visibility/selectors.ts';
 import type { YieldAmounts } from './events.ts';
 import { removableFeatureAbility } from './sites.ts';
 
@@ -44,15 +51,17 @@ export function tileYield(
   tile: TileIndex,
   civ: CivId,
   mode: 'worked' | 'cityCenter' = 'worked',
+  fog: 'visible' | 'fogged' | 'unexplored' = 'visible',
 ) {
-  const t = state.map.tiles[tile];
+  const t = observedTile(state, civ, tile, fog);
   const rules = ctx.rules;
   const center = mode === 'cityCenter';
   const improvement = center || t?.pillaged ? null : (t?.improvement ?? null);
   const known = state.tech.civs[civ]?.known ?? [];
-  const district = state.districts.byTile[tile];
+  const district =
+    fog === 'visible' ? state.districts.byTile[tile]?.type : seenTile(state, civ, tile)?.district;
   const workable =
-    !!t && isPassable(state, tile) && (center || !district || district.type === 'dist.city_center');
+    !!t && !isImpassableTerrain(t) && (center || !district || district === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,
@@ -69,21 +78,22 @@ export function tileYield(
           : []),
       ].filter((id): id is NonNullable<typeof id> => id !== null)
     : [];
-  const effects = workable
-    ? collectEffects(
-        state,
-        ctx,
-        { kind: 'tile', tile, civ },
-        {
-          content: () => [],
-          providers: [(s, c, target) => c.providedEffects?.(s, c, target) ?? []],
-          testCondition: ({ kind, params }) =>
-            kind === 'tile.improvement' &&
-            improvement !== null &&
-            params.improvement === improvement,
-        },
-      )
-    : [];
+  const effects =
+    workable && fog === 'visible'
+      ? collectEffects(
+          state,
+          ctx,
+          { kind: 'tile', tile, civ },
+          {
+            content: () => [],
+            providers: [(s, c, target) => c.providedEffects?.(s, c, target) ?? []],
+            testCondition: ({ kind, params }) =>
+              kind === 'tile.improvement' &&
+              improvement !== null &&
+              params.improvement === improvement,
+          },
+        )
+      : [];
   const forYield = (kind: Yield) => {
     const values = parts.flatMap((id) => {
       const amount = (rules.records[id]?.yields as Partial<YieldAmounts> | undefined)?.[kind];
@@ -107,4 +117,46 @@ export function tileYield(
     Yield,
     ReturnType<typeof forYield>
   >;
+}
+
+export function siteValue(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  tile: TileIndex,
+  fog = (at: TileIndex) => fogState(state, ctx, civ, at),
+) {
+  const { width, height } = state.map;
+  const view = (at: TileIndex) => observedTile(state, civ, at, fog(at));
+  const land = view(tile);
+  if (!land) return { unit: 'integer' as const, total: 0, parts: [] };
+  const origin = toAxial(tileOffset(tile, width));
+  const parts = [1, 2, 3].map((radius) => {
+    const weight = 4 - radius;
+    const tiles = hexRing(origin, radius).flatMap((hex) => {
+      const at = tileIndex(toOffset(hex), width, height);
+      return at === null ? [] : [view(at)];
+    });
+    const score = tiles.reduce((sum, known) => {
+      if (!known) return sum;
+      const resource =
+        known.resource && resourceVisible(state, ctx.rules, known.resource, civ)
+          ? known.resource
+          : null;
+      return sum + baseTileValue(ctx.rules, { ...known, resource });
+    }, 0);
+    const unknown = tiles.filter((known) => !known).length;
+    return breakdownPart(
+      `Ring ${radius} tiles ×${weight}${unknown ? ` · ${unknown} unknown (0)` : ''}`,
+      score * weight,
+    );
+  });
+  if (hasFreshWater(state, tile, view)) parts.push(breakdownPart('Fresh water', 30));
+  if (isCoastal(state, tile, view)) parts.push(breakdownPart('Coastal', 15));
+  if (land.relief === 'hills') parts.push(breakdownPart('Hills', 10));
+  return {
+    unit: 'integer' as const,
+    total: parts.reduce((sum, part) => sum + part.value, 0),
+    parts,
+  };
 }

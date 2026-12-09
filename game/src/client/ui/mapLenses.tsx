@@ -8,6 +8,7 @@ import {
   isSource,
   isWater,
   resourceVisible,
+  siteValue,
   tileYield,
   traderRange,
 } from '#rules/api.ts';
@@ -29,7 +30,7 @@ const lenses = [
 ] as const;
 const deferred = { 7: 'deferred-to-WP-115', 8: 'deferred-to-WP-113' } as const;
 const legends = [
-  'Fresh water + · Coast ≈ · Invalid ×',
+  'No tint: inland without fresh water',
   'Best placeable district and its adjacency bonus',
   '◇ Bonus · ◆ Luxury · ▲ Strategic · ✓ Owned source',
   '⚒ Available improvement · ◇ Unimproved resource · × Pillaged',
@@ -37,6 +38,18 @@ const legends = [
   'Route tint and owner number · ◆ Trading post · · Trader range',
 ];
 const palette = ['#56b4e9', '#e69f00', '#009e73', '#cc79a7', '#f0e442', '#d55e00'];
+const ramps = {
+  Off: ['#009e73', '#f0e442', '#d55e00'],
+  Deuteranopia: ['#5aa0ff', '#cccccc', '#e69f00'],
+  Protanopia: ['#5aa0ff', '#cccccc', '#e69f00'],
+  Tritanopia: ['#009e73', '#cccccc', '#d55e00'],
+} as const;
+type ColourBlind = keyof typeof ramps;
+const foundingStyles = [
+  ['Fresh water', '+', 'dots'],
+  ['Coast', '≈', 'waves'],
+  ['Invalid', '×', 'hatch'],
+] as const;
 const settingsKey = 'map-lens-toggles';
 const defaults = { yields: false, resources: true, grid: true, strategic: false };
 type Toggles = typeof defaults;
@@ -53,6 +66,23 @@ export function useMapLenses(settler: Unit | undefined) {
       return defaults;
     }
   });
+  const [colourBlind, setColourBlind] = useState<ColourBlind>(() => {
+    try {
+      const saved = localStorage.getItem('map-colour-blind');
+      if (saved && Object.hasOwn(ramps, saved)) return saved as ColourBlind;
+    } catch {
+      return 'Off';
+    }
+    return 'Off';
+  });
+  useEffect(() => {
+    document.documentElement.dataset.colourBlind = colourBlind.toLowerCase();
+    try {
+      localStorage.setItem('map-colour-blind', colourBlind);
+    } catch {
+      return;
+    }
+  }, [colourBlind]);
   const active =
     choice?.id === 0 && choice.settler !== settler?.id
       ? Number(!!settler)
@@ -74,7 +104,7 @@ export function useMapLenses(settler: Unit | undefined) {
       return;
     }
   }
-  return { active, choose, toggles, toggle };
+  return { active, choose, toggles, toggle, colourBlind, setColourBlind };
 }
 
 export function LensBar({
@@ -82,6 +112,9 @@ export function LensBar({
   choose,
   toggles,
   toggle,
+  colourBlind,
+  setColourBlind,
+  marks,
   districts,
   district,
   selectDistrict,
@@ -89,7 +122,13 @@ export function LensBar({
   districts: readonly string[];
   district: string;
   selectDistrict(id: string): void;
+  marks: ReadonlyMap<number, TileMark>;
 }) {
+  const ownerStyles = new Map(
+    [...marks.values()].flatMap(({ pattern, label, tint }) =>
+      pattern === 'emblem' && label && tint ? [[label.split(' ')[0]!, tint] as const] : [],
+    ),
+  );
   return (
     <div class="lens-bar" aria-label="Map lenses">
       <label>
@@ -104,6 +143,17 @@ export function LensBar({
               </option>
             );
           })}
+        </select>
+      </label>
+      <label>
+        Colour-blind mode{' '}
+        <select
+          value={colourBlind}
+          onChange={(event) => setColourBlind(event.currentTarget.value as ColourBlind)}
+        >
+          {Object.keys(ramps).map((mode) => (
+            <option key={mode}>{mode}</option>
+          ))}
         </select>
       </label>
       {active === 2 && (
@@ -131,7 +181,31 @@ export function LensBar({
           {name}
         </button>
       ))}
-      {active > 0 && <span aria-label="Lens legend">{legends[active - 1]}</span>}
+      {active > 0 && (
+        <div class="lens-legend" aria-label="Lens legend">
+          {active === 1 &&
+            foundingStyles.map(([name, glyph, pattern], i) => (
+              <span key={name}>
+                <i
+                  class={`lens-swatch ${pattern}`}
+                  style={{ backgroundColor: ramps[colourBlind][i] }}
+                >
+                  {glyph}
+                </i>
+                {name}
+              </span>
+            ))}
+          {[...ownerStyles].map(([glyph, tint]) => (
+            <span key={glyph}>
+              <i class="lens-swatch emblem" style={{ backgroundColor: tint }}>
+                {glyph}
+              </i>
+              Owner {glyph}
+            </span>
+          ))}
+          <span>{legends[active - 1]}</span>
+        </div>
+      )}
     </div>
   );
 }
@@ -145,6 +219,7 @@ export function lensMarks(
   toggles: Toggles,
   districtFilter: string,
   unit?: Unit,
+  colourBlind: ColourBlind = 'Off',
 ) {
   const { rules } = ctx;
   const marks = new Map<number, TileMark>();
@@ -180,19 +255,31 @@ export function lensMarks(
         (visible && isSource(state, ctx, tile, civ) ? '✓' : '');
       mark.title = empireName(resource);
     }
-    if (visible && toggles.yields) {
-      const amounts = tileYield(state, ctx, tile, civ);
+    if (toggles.yields) {
+      const amounts = tileYield(state, ctx, tile, civ, 'worked', visibility);
       mark.yieldLabel = Object.entries(amounts)
         .flatMap(([kind, n]) => (n.total ? [`${formatNum(n.unit, n.total)}${kind[0]}`] : []))
         .join(' ');
     }
-    if (active === 1 && visible && !isWater(state, tile)) {
-      const site = foundingPreview(state, ctx, civ, tile);
-      if (!site.ok) Object.assign(mark, { tint: '#d55e00', label: '×', title: site.reason });
+    if (active === 1 && !isWater(state, tile)) {
+      const site = foundingPreview(state, ctx, civ, tile, fog);
+      const style = !site.ok ? 2 : site.freshWater ? 0 : site.coastal ? 1 : null;
+      if (style !== null)
+        Object.assign(mark, {
+          tint: ramps[colourBlind][style],
+          label: foundingStyles[style][1],
+          pattern: foundingStyles[style][2],
+        });
+      if (!site.ok) mark.title = site.reason;
       else {
-        if (site.freshWater) Object.assign(mark, { tint: '#009e73', label: '+' });
-        else if (site.coastal) Object.assign(mark, { tint: '#e69f00', label: '≈' });
-        mark.title = `Water housing: ${site.housing} · Claims ${site.claimed.length} tiles`;
+        const score = siteValue(state, ctx, civ, tile, fog);
+        const parts = score.parts.map(({ label, value }) => `${label}: ${value}`);
+        mark.title = [
+          `Site value: ${score.total}`,
+          ...parts,
+          `Water housing: ${site.housing}`,
+          `Known claims: ${site.claimed.length} tiles`,
+        ].join(' · ');
       }
     } else if (active === 2 && visible && owner === civ && terrain.city !== null) {
       const city = state.cities[terrain.city];
@@ -239,7 +326,11 @@ export function lensMarks(
       (owner === civ ||
         state.diplomacy.pairs[`${Math.min(owner, civ)}:${Math.max(owner, civ)}`]?.met != null)
     ) {
-      Object.assign(mark, { tint: palette[owner % palette.length], label: String(owner + 1) });
+      Object.assign(mark, {
+        tint: palette[owner % palette.length],
+        label: String(owner + 1),
+        pattern: 'emblem',
+      });
     } else if (active === 6) {
       const route = routeTiles.get(tile);
       const post =
@@ -247,8 +338,12 @@ export function lensMarks(
         state.cities[view.city]?.tile === tile &&
         state.trade.posts[view.city]?.includes(civ);
       if (route !== undefined)
-        Object.assign(mark, { tint: palette[route % palette.length], label: String(route + 1) });
-      if (post) mark.label = '◆';
+        Object.assign(mark, {
+          tint: palette[route % palette.length],
+          label: String(route + 1),
+          pattern: 'emblem',
+        });
+      if (post) mark.label = mark.label ? `${mark.label} ◆` : '◆';
       else if (range?.has(tile) && !mark.label) mark.label = '·';
     }
     if (Object.keys(mark).length) marks.set(tile, mark);

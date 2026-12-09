@@ -15,8 +15,29 @@ import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
 
+export function clearPins(state: GameState, tile: TileIndex) {
+  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+}
+
+export function createCityCenter(state: GameState, city: City, tile: TileIndex) {
+  state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.city_center',
+    builtAs: 'dist.city_center',
+    complete: true,
+    progress: 0,
+    cost: 0,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  clearPins(state, tile);
+}
+
 export function setSiteProgress(state: GameState, tile: TileIndex, progress: number) {
-  state.districts.byTile[tile]!.progress = progress;
+  state.districts.byTile[tile]!.progress = Math.max(0, progress);
 }
 
 export function completeDistrict(state: GameState, ctx: RulesContext<Ruleset>, tile: TileIndex) {
@@ -33,13 +54,19 @@ const baseType = (rules: Ruleset, id: DistrictTypeId) => {
   return typeof replaces === 'string' ? replaces : id;
 };
 const specialty = (rules: Ruleset, id: DistrictTypeId) => rules.records[id]?.specialty === true;
-const refusal = (reason: string): Validation => ({ ok: false, reason, params: {} });
-const available = (state: Readonly<GameState>, rules: Ruleset, city: City, id: DistrictTypeId) => {
+const refusal = (reason: string) => ({ ok: false as const, reason, params: {} });
+export function districtAvailable(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  id: DistrictTypeId,
+  planning = false,
+) {
   const row = rules.records[id];
   if (
     !row ||
     id === 'dist.city_center' ||
-    state.civs[city.owner]?.kind !== 'major' ||
+    (!planning && state.civs[city.owner]?.kind !== 'major') ||
     (row.civ != null && row.civ !== state.civs[city.owner]?.civType)
   )
     return false;
@@ -50,7 +77,7 @@ const available = (state: Readonly<GameState>, rules: Ruleset, city: City, id: D
       return replacement?.replaces === id && replacement.civ === state.civs[city.owner]?.civType;
     })
   );
-};
+}
 
 export function militaryOccupies(
   state: Readonly<GameState>,
@@ -94,7 +121,7 @@ export function districtCost(
   const types = new Set(
     (rules.order.dist ?? [])
       .map((type) => type as DistrictTypeId)
-      .filter((type) => specialty(rules, type) && available(state, rules, city, type))
+      .filter((type) => specialty(rules, type) && districtAvailable(state, rules, city, type))
       .map((type) => baseType(rules, type)),
   );
   const owned = districts.filter(
@@ -184,7 +211,7 @@ export function districtPlacement(
   const existing = districts[tile];
   if (existing?.city === city.id && existing.type === id)
     return existing.complete ? refusal('ERR_DIST_ALREADY_COMPLETE') : { ok: true };
-  if (!available(state, rules, city, id)) return refusal('ERR_DIST_NOT_UNLOCKED');
+  if (!districtAvailable(state, rules, city, id)) return refusal('ERR_DIST_NOT_UNLOCKED');
   const owned = Object.values(districts).filter((d) => d.city === city.id);
   if (owned.some((d) => baseType(rules, d.type) === baseType(rules, id)))
     return refusal('ERR_DIST_TYPE_LIMIT');
@@ -198,6 +225,57 @@ export function districtPlacement(
       };
   }
 
+  return districtSiteTerrain(state, ctx, city, { id, tile }, districts, { assumeOwned });
+}
+
+export function districtSiteTerrain(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  { id, tile }: Pick<DistrictItem, 'id' | 'tile'>,
+  districts: Readonly<Record<TileIndex, District>>,
+  opts?: { assumeOwned: boolean },
+): Validation {
+  const { rules } = ctx;
+  const ground = siteTile(state, ctx, city, tile, districts, opts);
+  if (!ground.ok) return ground;
+  const { tile: t, distance, adjacent } = ground;
+  const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;
+  const terrain =
+    placement?.domain === 'water'
+      ? Array.isArray(placement.waterTerrains) &&
+        placement.waterTerrains.includes(t.terrain) &&
+        adjacent.some((n) => isLand(state, n))
+      : isPassableLand(state, tile);
+  if (!terrain || (placement?.hillsOnly === true && t.relief !== 'hills'))
+    return refusal('ERR_DIST_TERRAIN');
+  if (placement?.notAdjacentOwnCenter === true && distance === 1)
+    return refusal('ERR_DIST_ENCAMPMENT_ADJACENT');
+  if (
+    (placement?.adjacentOwnCenter === true && distance !== 1) ||
+    (placement?.freshWater === true &&
+      !hasRiver(state, tile) &&
+      !adjacent.some((n) => {
+        const neighbour = state.map.tiles[n]!;
+        return (
+          neighbour.terrain === 'ter.lake' ||
+          neighbour.feature === 'feat.oasis' ||
+          neighbour.relief === 'mountain'
+        );
+      }))
+  )
+    return refusal('ERR_DIST_AQUEDUCT_SITE');
+  return { ok: true };
+}
+
+export function siteTile(
+  state: Readonly<GameState>,
+  { rules }: RulesContext<Ruleset>,
+  city: City,
+  tile: TileIndex,
+  districts: Readonly<Record<TileIndex, District>>,
+  { assumeOwned = false } = {},
+) {
   const t = state.map.tiles[tile];
   if (!t || tile === city.tile) return refusal('ERR_DIST_RANGE');
   const distance = hexDistance(
@@ -216,7 +294,7 @@ export function districtPlacement(
   )
     return refusal('ERR_DIST_NOT_OWNED');
   if (
-    existing ||
+    districts[tile] ||
     t.naturalWonder ||
     state.world.villages.includes(tile) ||
     state.wonders.sites[tile] ||
@@ -250,32 +328,7 @@ export function districtPlacement(
     if (!unlocked) return refusal('ERR_DIST_FEATURE');
   }
   if (militaryOccupies(state, rules, city, tile)) return refusal('ERR_DIST_ENEMY_UNIT');
-  const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;
-  const terrain =
-    placement?.domain === 'water'
-      ? Array.isArray(placement.waterTerrains) &&
-        placement.waterTerrains.includes(t.terrain) &&
-        adjacent.some((n) => isLand(state, n))
-      : isPassableLand(state, tile);
-  if (!terrain || (placement?.hillsOnly === true && t.relief !== 'hills'))
-    return refusal('ERR_DIST_TERRAIN');
-  if (placement?.notAdjacentOwnCenter === true && distance === 1)
-    return refusal('ERR_DIST_ENCAMPMENT_ADJACENT');
-  if (
-    (placement?.adjacentOwnCenter === true && distance !== 1) ||
-    (placement?.freshWater === true &&
-      !hasRiver(state, tile) &&
-      !adjacent.some((n) => {
-        const neighbour = state.map.tiles[n]!;
-        return (
-          neighbour.terrain === 'ter.lake' ||
-          neighbour.feature === 'feat.oasis' ||
-          neighbour.relief === 'mountain'
-        );
-      }))
-  )
-    return refusal('ERR_DIST_AQUEDUCT_SITE');
-  return { ok: true };
+  return { ok: true as const, tile: t, distance, adjacent };
 }
 
 export function districtSite(
@@ -313,7 +366,7 @@ export function placeDistrictSite(
   const scope = { tiles: [tile], civs: [city.owner], global: false };
   addRoad(state, ctx, tile, 'city');
   state.districts.byTile[tile] = district;
-  for (const pins of Object.values(state.districts.pins)) delete pins[tile];
+  clearPins(state, tile);
   ctx.emit({ type: 'TileChanged', tile, fields: [...fields, 'district'] }, scope);
   ctx.emit(
     { type: 'DistrictPlaced', city: city.id, district: id, tile, cost: district.cost },

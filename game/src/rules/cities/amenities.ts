@@ -43,8 +43,8 @@ function fatigue(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: C
   return lost;
 }
 
-export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  if (state.civs[city.owner]?.kind !== 'major') return { yield: 0, growth: 0, unrest: false };
+export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  if (state.civs[city.owner]?.kind !== 'major') return 0;
   const effects = [
     ...activeBuildings(state, ctx.rules, city).flatMap(
       ({ id }) => (ctx.rules.records[id]?.effects ?? []) as Effect[],
@@ -68,7 +68,11 @@ export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
         : sum,
     0,
   );
-  const surplus = flat - fatigue(state, ctx, city) - need(ctx, city);
+  return flat - fatigue(state, ctx, city) - need(ctx, city);
+}
+
+export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const surplus = amenitySurplus(state, ctx, city);
   if (surplus >= 4) return { yield: 20, growth: 20, unrest: false };
   if (surplus >= 2) return { yield: 10, growth: 10, unrest: false };
   if (surplus >= 0) return { yield: 0, growth: 0, unrest: false };

@@ -1,7 +1,65 @@
 import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { villageSmokeSave } from '../support/villageSmokeSave.ts';
+
+test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost until explicitly accepted', async ({
+  page,
+}, info) => {
+  const { data, ...fixture } = await layoutSmokeSave();
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  const menu = page.getByText('Game menu', { exact: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await menu.click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const map = page.getByRole('region', { name: 'World map' });
+  const panel = page.getByRole('region', { name: 'City layout suggestions' });
+  const ghost = map.locator('title').filter({ hasText: 'Suggested pin: Campus' });
+  const pin = map.locator('title').filter({ hasText: /^Pin: Campus$/ });
+  const tileFor = (marker: typeof ghost) => marker.locator('xpath=ancestor::*[@data-tile][1]');
+  await page.getByRole('combobox', { name: 'Map lens', exact: true }).selectOption('2');
+  await page.getByRole('combobox', { name: 'District', exact: true }).selectOption('dist.campus');
+  await panel.getByRole('button', { name: 'Suggest layout' }).click();
+  await expect(panel.getByText(/Campus · tile/)).toBeVisible();
+  await expect(ghost).toHaveCount(1);
+  await expect(pin).toHaveCount(0);
+  const markedTile = map.locator(`[data-tile="${await tileFor(ghost).getAttribute('data-tile')}"]`);
+  await page.screenshot({ path: info.outputPath('layout-ghost.png'), fullPage: true });
+  await page.keyboard.press('Escape');
+  await expect(ghost).toHaveCount(0);
+  await expect(pin).toHaveCount(0);
+  await expect(markedTile.locator('.lens-overlay text').filter({ hasText: /▦/ })).toHaveCount(1);
+  await panel.getByRole('button', { name: 'Suggest layout' }).click();
+  const suggestedTile = await tileFor(ghost).getAttribute('data-tile');
+  await panel.getByRole('button', { name: 'Accept all' }).click();
+  await expect(ghost).toHaveCount(0);
+  await expect(tileFor(pin)).toHaveAttribute('data-tile', suggestedTile!);
+  await page.getByRole('button', { name: 'Close city' }).click();
+  await expect(markedTile.locator('.lens-overlay text').filter({ hasText: /▦/ })).toHaveCount(1);
+  await expect(markedTile.locator('title').filter({ hasText: /^Campus$/ })).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('layout-accepted.png'), fullPage: true });
+});
 
 async function openPolicySmokeSave(page: Page) {
   const { data, ...fixture } = await policySmokeSave();
@@ -451,7 +509,22 @@ test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the 
   await expect(lens.locator('option[value="8"]')).toHaveText(/deferred-to-WP-113/);
   await expect(page.locator('[data-fog="unexplored"] .lens-overlay')).toHaveCount(0);
   await expect(page.locator('[data-fog="visible"] .lens-overlay').first()).toBeAttached();
+  await expect(
+    page
+      .locator('[data-fog="visible"] > title')
+      .filter({ hasText: /Site value: .*Ring 1/ })
+      .first(),
+  ).toBeAttached();
   await page.screenshot({ path: info.outputPath('settler-lens.png') });
+  const colourBlind = page.getByRole('combobox', { name: 'Colour-blind mode' });
+  const legend = page.locator('[aria-label="Lens legend"]');
+  await colourBlind.selectOption('Deuteranopia');
+  await expect(legend.locator('.hatch')).toHaveCSS('background-color', 'rgb(230, 159, 0)');
+  await expect(legend.locator('.dots')).toHaveCSS('background-color', 'rgb(90, 160, 255)');
+  await expect(
+    page.locator('.lens-overlay polygon[fill="url(#lens-hatch)"]').first(),
+  ).toBeAttached();
+  await page.screenshot({ path: info.outputPath('settler-lens-deuteranopia.png') });
   const targets = page.getByRole('button', { name: /^Move to tile / });
   const index = await targets.evaluateAll((tiles) =>
     tiles.findIndex((tile) => {

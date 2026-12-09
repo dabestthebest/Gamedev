@@ -6,7 +6,7 @@
 | Lane | A |
 | Type / size | rules / M |
 | Depends on | [WP-073](WP-073-remove-features-and-harvest-resources.md) |
-| Unblocks | [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md), [WP-059](WP-059-promote-upgrade-and-resupply-units.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-065](WP-065-manage-trader-units-and-route-legality.md), [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md) |
+| Unblocks | [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md), [WP-059](WP-059-promote-upgrade-and-resupply-units.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-065](WP-065-manage-trader-units-and-route-legality.md), [WP-068](WP-068-expose-map-lenses.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TILE-400..TILE-480`, `TILE-800..TILE-950` |
 
