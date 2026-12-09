@@ -1,0 +1,18 @@
+{
+  "$comment": "deferred-to-WP-128",
+  "type": "object",
+  "required": ["yield", "amount", "minEnvoys"],
+  "additionalProperties": false,
+  "properties": {
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/amount"
+    },
+    "minEnvoys": {
+      "type": "integer",
+      "minimum": 0
+    }
+  }
+}

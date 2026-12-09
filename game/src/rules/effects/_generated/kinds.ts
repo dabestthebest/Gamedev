@@ -31,12 +31,14 @@ export const conditionEvaluators = {
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "gpp.pct": "deferred-to-WP-116",
+  "influence.pct": "deferred-to-WP-128",
   "loyalty.flat": "deferred-to-WP-112",
   "loyalty.occupationImmune": "deferred-to-WP-112",
   "religionPressure.pct": "deferred-to-WP-115",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
-  "tradeRoute.yield": "deferred-to-WP-066"
+  "tradeRoute.yield": "deferred-to-WP-066",
+  "yield.perCityState": "deferred-to-WP-128"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
