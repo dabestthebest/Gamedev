@@ -2,6 +2,7 @@ import { int } from '#core/rng.ts';
 import type { RngState } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
@@ -37,39 +38,61 @@ export function grantVillageEureka(
   rng: RngState,
 ) {
   const research = state.tech.civs[civ]!;
-  const { TECH } = ctx.rules.constants;
   const scope = { tiles: [], civs: [civ], global: false };
   const pool = randomEurekaPool(state, ctx.rules, civ, era);
   if (pool.length) {
     const row = pool[int(rng, 0, pool.length - 1)]!;
-    const { id } = row;
-    const bonus = (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
-      (total, { effect }) =>
-        total +
-        (effect.kind === 'eureka.pct' &&
-        !effect.when.length &&
-        typeof effect.params.pct === 'number'
-          ? effect.params.pct
-          : 0),
-      0,
-    );
-    research.boosted[id] = Math.min(
-      TECH?.EUREKA_PERCENT_MAX ?? 50,
-      (TECH?.EUREKA_PERCENT ?? 30) + bonus,
-    );
-    ctx.emit({ type: 'EurekaTriggered', civ, tech: id, cause: 'village' }, scope);
-    const cost = researchCost(state, ctx.rules, civ, id)!;
-    const progress = research.progress[id] ?? 0;
-    if (progress >= cost) {
-      const cap = Math.max((TECH?.OVERFLOW_TURNS ?? 5) * research.lastScience, cost);
-      research.overflow = Math.min(research.overflow + progress - cost, cap);
-      completeTech(state, ctx, civ, row, 'eureka');
-    }
+    boostTech(state, ctx, civ, row, 'village');
     return;
   }
   const amount = randomEurekaFallback(state, ctx.rules, civ);
   research.overflow += amount;
   ctx.emit({ type: 'ResearchGranted', civ, amount, cause: 'village' }, scope);
+}
+
+export function boostTech(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  row: NonNullable<ReturnType<typeof techRow>>,
+  cause: 'trigger' | 'village',
+) {
+  const research = state.tech.civs[civ]!;
+  const { TECH } = ctx.rules.constants;
+  const { id } = row;
+  if (noEureka.has(id) || research.known.includes(id) || id in research.boosted) return;
+  const bonus = collectEffects(
+    state,
+    ctx,
+    { kind: 'civ', civ },
+    {
+      content: () => [],
+      providers: ctx.providedEffects ? [ctx.providedEffects] : [],
+      testCondition: () => false,
+    },
+  ).reduce(
+    (total, { effect }) =>
+      total +
+      (effect.kind === 'eureka.pct' && typeof effect.params.pct === 'number'
+        ? effect.params.pct
+        : 0),
+    0,
+  );
+  research.boosted[id] = Math.min(
+    TECH?.EUREKA_PERCENT_MAX ?? 50,
+    (TECH?.EUREKA_PERCENT ?? 30) + bonus,
+  );
+  ctx.emit(
+    { type: 'EurekaTriggered', civ, tech: id, cause },
+    { tiles: [], civs: [civ], global: false },
+  );
+  const cost = researchCost(state, ctx.rules, civ, id)!;
+  const progress = research.progress[id] ?? 0;
+  if (progress >= cost) {
+    const cap = Math.max((TECH?.OVERFLOW_TURNS ?? 5) * research.lastScience, cost);
+    research.overflow = Math.min(research.overflow + progress - cost, cap);
+    completeTech(state, ctx, civ, row, 'eureka');
+  }
 }
 
 export function randomEurekaFallback(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {

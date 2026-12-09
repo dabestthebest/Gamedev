@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
+import { grantFreeTechs } from './freeTech.ts';
 import {
   availableResearch,
   futureTech,
@@ -10,6 +11,7 @@ import {
   researchCost,
   techRow,
 } from './selectors.ts';
+import { evaluateEurekas } from './triggers.ts';
 
 function advanceResearch(
   state: GameState,
@@ -104,7 +106,54 @@ const system = {
           })),
     },
   },
-  reactions: {},
+  reactions: {
+    EffectGranted(state, { target, effect }, ctx) {
+      const count = effect.params.freeTech;
+      if (
+        target.kind === 'civ' &&
+        effect.kind === 'grant' &&
+        typeof count === 'number' &&
+        Number.isSafeInteger(count) &&
+        count > 0
+      )
+        grantFreeTechs(state, ctx, target.civ, count);
+    },
+    CityFounded: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    NaturalWonderDiscovered: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    CivsMet(state, event, ctx) {
+      for (const civ of [event.a, event.b].sort((a, b) => a - b))
+        evaluateEurekas(state, ctx, civ, event);
+    },
+    CityStateMet: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    ImprovementBuilt: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    CombatResolved(state, event, ctx) {
+      const { attacker, defender } = event;
+      if (attacker.kind !== 'unit' || defender.kind !== 'unit') return;
+      for (const civ of [attacker.civ, defender.civ].sort((a, b) => a - b))
+        evaluateEurekas(state, ctx, civ, event);
+    },
+    TradeRouteStarted: (state, event, ctx) => evaluateEurekas(state, ctx, event.owner, event),
+    WonderCompleted: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    BuildingCompleted(state, event, ctx) {
+      const city = state.cities[event.city];
+      if (city) evaluateEurekas(state, ctx, city.owner, event);
+    },
+    DistrictCompleted(state, event, ctx) {
+      const city = state.cities[event.city];
+      if (city) evaluateEurekas(state, ctx, city.owner, event);
+    },
+    UnitCreated: (state, event, ctx) => evaluateEurekas(state, ctx, event.owner, event),
+    ReligionFounded: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    GreatPersonRecruited: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    PolicyAdopted: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    TilesRevealed: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    TreatySigned(state, event, ctx) {
+      for (const civ of [event.a, event.b].sort((a, b) => a - b))
+        evaluateEurekas(state, ctx, civ, event);
+    },
+    TechResearched: (state, event, ctx) => evaluateEurekas(state, ctx, event.civ, event),
+    CityTransferred: (state, event, ctx) => evaluateEurekas(state, ctx, event.to, event),
+  },
   settle: null,
   invariants: [],
   roundSteps: { research: advanceResearch },
