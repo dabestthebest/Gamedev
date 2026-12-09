@@ -376,8 +376,17 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       ),
 };
 
-function goldPrice(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
-  const remaining = Math.max(0, cost(state, rules, city, item) - (city.progress[key(item)] ?? 0));
+export function productionRemaining(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: TrainableItem | RepairItem,
+) {
+  return Math.max(0, cost(state, rules, city, item) - (city.progress[key(item)] ?? 0));
+}
+
+export function goldPrice(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+  const remaining = productionRemaining(state, rules, city, item);
   return (rules.constants.CITY?.GOLD_PER_PRODUCTION ?? 4) * Math.ceil(remaining / 10) * 10;
 }
 

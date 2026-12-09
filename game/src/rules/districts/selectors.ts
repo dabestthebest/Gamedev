@@ -204,6 +204,7 @@ export function buildValue(
   assumed: readonly AssumedSite[],
   weightPct: number,
   amenitySurplus: number,
+  known?: (tile: TileIndex) => boolean,
 ) {
   const { owner } = city;
   const constants = ctx.rules.constants.DIST;
@@ -226,6 +227,7 @@ export function buildValue(
           (ground, index) =>
             ground.city === city.id &&
             neighbours(state, index).some((n) => {
+              if (known && !known(n)) return false;
               const other = state.map.tiles[n]!.owner;
               return (
                 other !== null &&
@@ -251,7 +253,8 @@ export function buildValue(
   }
   return (
     pctOf(
-      adjacency(state, ctx, owner, type, tile, assumed).total + (constants?.PLAN_BUILD_BONUS ?? 20),
+      adjacency(state, ctx, owner, type, tile, assumed, known).total +
+        (constants?.PLAN_BUILD_BONUS ?? 20),
       weightPct,
     ) + need
   );

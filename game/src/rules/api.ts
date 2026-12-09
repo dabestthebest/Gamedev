@@ -54,7 +54,7 @@ export {
   siteScore,
   tileLoss,
 } from '#rules/districts/selectors.ts';
-export { districtPlacement } from '#rules/districts/sites.ts';
+export { districtEra, districtPlacement } from '#rules/districts/sites.ts';
 export { wonderPlacements } from '#rules/wonders/selectors.ts';
 export function buildValue(
   state: Readonly<GameState>,
@@ -64,6 +64,7 @@ export function buildValue(
   tile: TileIndex,
   assumed: readonly AssumedSite[],
   weightPct: number,
+  known?: (tile: TileIndex) => boolean,
 ) {
   return districtBuildValue(
     state,
@@ -74,12 +75,24 @@ export function buildValue(
     assumed,
     weightPct,
     amenitySurplus(state, ctx, city),
+    known,
   );
 }
 export { canBuildImprovement } from '#rules/tiles/improvements.ts';
 export { isWater } from '#rules/map/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
-export { cityYields } from '#rules/cities/economy.ts';
+export {
+  aqueductHousing,
+  cityHousing,
+  cityYields,
+  growthState,
+  waterHousing,
+} from '#rules/cities/economy.ts';
+export { amenitySurplus } from '#rules/cities/amenities.ts';
+export { specialistOptions } from '#rules/cities/specialists.ts';
+export { goldBalance } from '#rules/cities/treasury.ts';
+export { goldPrice, productionRemaining } from '#rules/cities/production.ts';
+export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
 export {

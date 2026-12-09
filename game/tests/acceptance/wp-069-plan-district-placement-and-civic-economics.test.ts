@@ -1,19 +1,26 @@
 import { expect, test } from 'vitest';
+import { manageCity, planCityProduction } from '#ai/civicEconomy.ts';
 import { planCivTurn, planCity } from '#ai/plan.ts';
 import {
   applyCommand,
+  cityHousing,
   districtCapacity,
   hashState,
   isExplored,
   isVisible,
   rebuildVisibility,
+  tilePrice,
 } from '#rules/api.ts';
+import type { Command } from '#rules/api.ts';
 import { suggestLayout } from '#host/syncAIHost.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
 
-const research = (known: ('tech.astrology' | 'tech.writing')[]) => ({
+const research = (
+  known: NonNullable<ReturnType<typeof makeState>['state']['tech']['civs'][number]>['known'],
+) => ({
   known,
   queue: [],
   progress: {},
@@ -24,8 +31,141 @@ const research = (known: ('tech.astrology' | 'tech.writing')[]) => ({
   lastScience: 0,
 });
 
-function cityFixture(human: boolean) {
+function recorder(
+  state: ReturnType<typeof makeState>['state'],
+  ctx: ReturnType<typeof makeState>['ctx'],
+) {
+  const commands: Command[] = [];
+  return {
+    commands,
+    attempt(command: Command | undefined) {
+      if (!command || !applyCommand(state, command, ctx).ok) return false;
+      commands.push(command);
+      return true;
+    },
+  };
+}
+
+test('WP-069-AC2 AI-340 CITY-270: focus reacts to capped growth and food deficits without redundant commands', () => {
+  const { state, ctx, city } = cityFixture(false, 10);
+  const { commands, attempt } = recorder(state, ctx);
+  city.population = cityHousing(state, ctx, city);
+  for (const tile of city.worked) state.map.tiles[tile]!.terrain = 'ter.grassland';
+  manageCity(state, ctx, city, null, attempt);
+  expect(city.focus).toBe('production');
+  manageCity(state, ctx, city, null, attempt);
+  expect(commands).toHaveLength(1);
+  city.population = 1;
+  manageCity(state, ctx, city, null, attempt);
+  expect(city.focus).toBe('balanced');
+  city.population = cityHousing(state, ctx, city) + 3;
+  city.worked = [];
+  manageCity(state, ctx, city, null, attempt);
+  expect(city.focus).toBe('food');
+  expect(commands.map((cmd) => cmd.type === 'SetCityFocus' && cmd.focus)).toEqual([
+    'production',
+    'balanced',
+    'food',
+  ]);
+});
+
+test('WP-069-AC2 AI-345: science specialists unlock and relock when slots shrink, then unlock when growth recovers', () => {
+  const { state, ctx, city, tiles } = cityFixture(false);
+  const tile = tiles.A!;
+  city.population = 7;
+  const library = { id: 'bld.library', builtAs: 'bld.library', pillaged: false, turn: 1 } as const;
+  const district = {
+    ...state.districts.byTile[city.tile]!,
+    tile,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    buildings: [{ ...library }, { ...library, id: 'bld.university', builtAs: 'bld.university' }],
+  } as const;
+  state.districts.byTile[tile] = { ...district, buildings: [...district.buildings] };
+  const { commands, attempt } = recorder(state, ctx);
+  const manage = () => manageCity(state, ctx, city, 'science', attempt);
+  const locks = () => commands.flatMap((cmd) => (cmd.type === 'SetSpecialists' ? [cmd.count] : []));
+  manage();
+  expect(locks()).toEqual([2]);
+  manage();
+  expect(locks()).toEqual([2]);
+  state.districts.byTile[tile]!.buildings[1]!.pillaged = true;
+  manage();
+  expect(locks()).toEqual([2, -1, 1]);
+  city.population = 1;
+  manage();
+  expect(locks()).toEqual([2, -1, 1, -1]);
+  expect(city.specialistLocks).toEqual([]);
+});
+
+test('WP-069-AC1 WP-069-AC3 AI-330 AI-370: planned district tiles are purchased only with upkeep covered', () => {
+  const base = testRuleset();
+  const rules = {
+    ...base,
+    records: { ...base.records, 'unit.warrior': { ...base.records['unit.warrior'], upkeep: 10 } },
+  };
+  const { state, ctx, tiles, units } = makeState(['gSgAgBgC'], {
+    rules,
+    units: {
+      S: [
+        { owner: 0, type: 'unit.settler' },
+        { owner: 0, type: 'unit.warrior' },
+      ],
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.tech.civs[0] = research(['tech.writing']);
+  const tile = tiles.B!;
+  const plans = { [city.id]: { [tile]: 'dist.campus' as const } };
+  const price = tilePrice(state, ctx, city, tile);
+  for (const surplus of [-1, 0]) {
+    city.queue = [];
+    state.civs[0]!.gold = price + 100 + surplus;
+    const { commands, attempt } = recorder(state, ctx);
+    planCityProduction(state, ctx, [city], plans, null, attempt);
+    expect(commands.some(({ type }) => type === 'PurchaseTile')).toBe(surplus === 0);
+    if (surplus === 0) {
+      expect(state.civs[0]!.gold).toBe(100);
+      expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.campus', tile });
+    }
+  }
+});
+
+test('WP-069-AC3 AI-420 AI-430: capped growth prioritizes the Aqueduct and unhappiness replaces a queued Settler', () => {
+  const { state, ctx, city, tiles } = cityFixture(false);
+  state.tech.civs[0] = research(['tech.mathematics', 'tech.horseback_riding']);
+  const a = tiles.A!;
+  const b = tiles.B!;
+  const water = neighbours(state, a).find((tile) => tile !== city.tile && tile !== b)!;
+  state.map.tiles[water]!.relief = 'mountain';
+  const plans = { [city.id]: { [a]: 'dist.aqueduct', [b]: 'dist.entertainment_complex' } } as const;
+  const { attempt } = recorder(state, ctx);
+  const produce = () => planCityProduction(state, ctx, [city], plans, null, attempt);
+  city.population = cityHousing(state, ctx, city);
+  produce();
+  expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.aqueduct', tile: a });
+  city.population = 9;
+  city.queue = [{ kind: 'unit', id: 'unit.settler' }];
+  produce();
+  expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.entertainment_complex', tile: b });
+});
+
+function cityFixture(human: boolean, foodPerCitizen = 20) {
+  const base = testRuleset();
   const fixture = makeState(['g.g.g.g.', ' g.gSgAg.', 'g.gBg.g.'], {
+    rules: {
+      ...base,
+      constants: {
+        ...base.constants,
+        CITY: { ...base.constants.CITY, FOOD_PER_CITIZEN: foodPerCitizen },
+      },
+      records: {
+        ...base.records,
+        'bld.library': { ...base.records['bld.library'], specialistSlots: 1 },
+        'bld.university': { ...base.records['bld.university'], specialistSlots: 1 },
+      },
+    },
     civs: [{ civType: 'civ.rome', human }, { civType: 'civ.korea' }],
     units: { S: { owner: 0, type: 'unit.settler' } },
   });
@@ -70,6 +210,19 @@ test('WP-069-AC2 AI-350 AI-360: the AI records its plan and planning turn in its
 
 test('WP-069-AC2 AI-350: unlocking Writing adds a Campus even if its reservation lowers the score', () => {
   const { state, ctx, city } = cityFixture(false);
+  expect(
+    applyCommand(
+      state,
+      {
+        type: 'SetQueue',
+        city: city.id,
+        civ: 0,
+        items: [{ kind: 'unit', id: 'unit.warrior' }],
+        repeat: false,
+      },
+      ctx,
+    ).ok,
+  ).toBe(true);
   state.tech.civs[0]!.known = ['tech.astrology'];
   planCivTurn(state, 0, ctx);
   expect(Object.values(state.ai[0]!.cityPlans[city.id]!)).toEqual(['dist.holy_site']);

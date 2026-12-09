@@ -287,6 +287,7 @@ export const HANDLERS = {
   PurchaseItem: system8.commands.PurchaseItem,
   PurchaseTile: system8.commands.PurchaseTile,
   SetSpecialists: system8.commands.SetSpecialists,
+  SetCityFocus: system8.commands.SetCityFocus,
   SwapTile: system8.commands.SwapTile,
   RenameCity: system8.commands.RenameCity,
   MeleeAttack: system5.commands.MeleeAttack,

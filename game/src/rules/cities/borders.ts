@@ -168,7 +168,7 @@ export function growBorders(
   }
 }
 
-function tilePrice(
+export function tilePrice(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,

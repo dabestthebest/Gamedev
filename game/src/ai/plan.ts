@@ -3,6 +3,7 @@ import { applyCommand } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
+import { manageCity, planCityProduction } from './civicEconomy.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 
@@ -100,13 +101,9 @@ export function planCivTurn(
       numbers[`plan.types.${city.id}`] = types;
       numbers[`plan.acquired.${city.id}`] = city.acquired.turn;
     }
-    for (const { id } of view().cities.filter(({ queue }) => !queue.length)) {
-      const queues = view()
-        .legal()
-        .filter((command) => command.type === 'SetQueue')
-        .filter((command) => command.city === id);
-      attempt(queues.find(({ items }) => items[0]?.kind === 'building') ?? queues[0]);
-    }
+    const focus = initial.memory?.focus ?? null;
+    for (const city of cities) manageCity(state, ctx, city, focus, attempt);
+    planCityProduction(state, ctx, cities, cityPlans, focus, attempt);
     for (const { id } of view().scouts) {
       const current = view();
       const best = current

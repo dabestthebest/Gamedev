@@ -171,11 +171,7 @@ export function waterHousing(
   return count(ctx, 'HOUSING_NO_WATER', 2);
 }
 
-export function housingMultiplier(
-  state: Readonly<GameState>,
-  ctx: RulesContext<Ruleset>,
-  city: City,
-) {
+export function cityHousing(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const water = waterHousing(state, ctx, city.tile);
   const aqueduct = activeDistricts(state, ctx.rules, city).some(
     ({ type }) => type === 'dist.aqueduct',
@@ -201,13 +197,27 @@ export function housingMultiplier(
         : sum,
     0,
   );
-  const housing =
-    (aqueduct ? Math.max(water + 2, 6) : water) + Math.floor((improvements + flat) / 10);
+  return (aqueduct ? aqueductHousing(water) : water) + Math.floor((improvements + flat) / 10);
+}
+
+export const aqueductHousing = (water: number) => Math.max(water + 2, 6);
+
+export function housingMultiplier(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+) {
+  const housing = cityHousing(state, ctx, city);
   return city.population < housing
     ? 100
     : city.population <= housing + count(ctx, 'HOUSING_CAPPED_BAND', 3)
       ? 25
       : 0;
+}
+
+export function growthState(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const housing = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  return housing === 0 ? 'stopped' : housing === 25 ? 'capped' : 'growing';
 }
 
 export function canWork(state: Readonly<GameState>, city: City, tile: number) {
