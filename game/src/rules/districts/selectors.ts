@@ -1,6 +1,7 @@
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { hasRiver, isWater, neighbours } from '#rules/map/selectors.ts';
@@ -167,14 +168,18 @@ export function adjacency(
     providers: [(s, c, t) => c.providedEffects?.(s, c, t) ?? []],
     testCondition: () => false,
   });
-  for (const { effect, source } of effects)
+  const base = baseDistrictType(rules, type);
+  for (const { effect, source } of effects) {
+    const { district, amount } = effect.params;
     if (
-      effect.kind === 'adjacency.flat' &&
-      (effect.params.district === type ||
-        effect.params.district === baseDistrictType(rules, type)) &&
-      typeof effect.params.amount === 'number'
+      effect.kind !== 'adjacency.flat' ||
+      typeof district !== 'string' ||
+      typeof amount !== 'number'
     )
-      parts.push(breakdownPart(source.id, effect.params.amount, 'add', source));
+      continue;
+    const value = effectAppliers['adjacency.flat']({ district, amount }, type, base);
+    if (value !== null) parts.push(breakdownPart(source.id, value, 'add', source));
+  }
   const total = breakdown('T10', parts).total;
   if (total < 0) parts.push(breakdownPart('clamp', -total, 'clamp'));
   return breakdown('T10', parts);

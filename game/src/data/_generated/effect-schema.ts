@@ -46,6 +46,57 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "adjacency.flat"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "district",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "district": {
+              "type": "string",
+              "idCategory": "dist"
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "amenity.flat"
         },
         "params": {
