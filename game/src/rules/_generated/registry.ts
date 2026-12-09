@@ -294,8 +294,10 @@ export const HANDLERS = {
   SwapUnits: system3.commands.SwapUnits,
   SetResearch: system1.commands.SetResearch,
   BuildImprovement: system2.commands.BuildImprovement,
+  BuildRoad: system2.commands.BuildRoad,
   RemoveFeature: system2.commands.RemoveFeature,
   HarvestResource: system2.commands.HarvestResource,
+  RepairImprovement: system2.commands.RepairImprovement,
   EndTurn: system8.commands.EndTurn,
 } as const;
 export const REACTIONS = {
