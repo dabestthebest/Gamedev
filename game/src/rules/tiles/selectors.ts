@@ -56,7 +56,9 @@ export function tileYield(
   const rules = ctx.rules;
   const improvement = t?.pillaged ? null : (t?.improvement ?? null);
   const known = state.tech.civs[civ]?.known ?? [];
-  const workable = !!t && isPassable(state, tile);
+  const district = state.districts.byTile[tile];
+  const workable =
+    !!t && isPassable(state, tile) && (!district || district.type === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,

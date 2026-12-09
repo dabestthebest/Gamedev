@@ -1,10 +1,17 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
+import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import {
+  districtPlacement,
+  districtSite,
+  militaryOccupies,
+  placeDistrictSite,
+} from '#rules/districts/sites.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
-import type { CityId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type { CityId, DistrictTypeId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
 import { amenities } from './amenities.ts';
@@ -61,7 +68,7 @@ function buildable(
   }
   const district = buildingDistrict(state, city, row.district);
   return (
-    !!district &&
+    !!district?.complete &&
     !district.buildings.some(({ id }) => id === item.id) &&
     (!row.requires || district.buildings.some(({ id }) => id === row.requires))
   );
@@ -153,10 +160,20 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     if (items.length > (ctx.rules.constants.ARCH?.MAX_QUEUE_ITEMS ?? 5))
       return refuse('ERR_CITY_QUEUE_LENGTH');
     const buildings = new Set();
+    const districts = { ...state.districts.byTile };
+    const districtTiles = new Set<TileIndex>();
     for (const item of items) {
       if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
+      if (item.kind === 'district') {
+        const placement = districtPlacement(state, ctx, city, item, districts);
+        if (!placement.ok) return placement;
+        if (districtTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        districtTiles.add(item.tile);
+        districts[item.tile] ??= districtSite(state, ctx, city, item, districts);
+        continue;
+      }
       const retainedSettler =
         item.kind === 'unit' &&
         item.id === 'unit.settler' &&
@@ -170,15 +187,27 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     }
     return { ok: true };
   },
-  apply(state, { city, items, repeat }) {
-    state.cities[city]!.queue = items.map((item) => ({ ...item }));
-    state.cities[city]!.repeat = repeat;
+  apply(state, { city: id, items, repeat }, ctx) {
+    const city = state.cities[id]!;
+    for (const item of items)
+      if (item.kind === 'district') placeDistrictSite(state, ctx, city, item);
+    city.queue = items.map((item) => ({ ...item }));
+    city.repeat = repeat;
   },
   legal: (state, civ, ctx) =>
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        candidates(state, ctx.rules, city).map((item) => ({
+        [
+          ...candidates(state, ctx.rules, city),
+          ...(ctx.rules.order.dist ?? []).flatMap((id) =>
+            state.map.tiles.flatMap(({ city: owner }, tile) =>
+              owner === city.id && tile !== city.tile
+                ? [{ kind: 'district' as const, id: id as DistrictTypeId, tile }]
+                : [],
+            ),
+          ),
+        ].map((item) => ({
           type: 'SetQueue',
           civ,
           city: city.id,
@@ -264,6 +293,35 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
+    if (item?.kind === 'district') {
+      const site = state.districts.byTile[item.tile];
+      if (!site || site.complete || site.type !== item.id || site.city !== city.id) {
+        city.queue.shift();
+        if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
+      } else {
+        const progress = site.progress + production + city.overflow;
+        site.progress = Math.min(progress, site.cost);
+        city.overflow = Math.min(
+          Math.max(0, progress - site.cost),
+          Math.max(site.cost, production),
+        );
+        if (
+          site.progress === site.cost &&
+          !blocked.has(item) &&
+          !militaryOccupies(state, ctx.rules, city, site.tile)
+        ) {
+          site.complete = true;
+          city.queue.shift();
+          ctx.emit(
+            { type: 'DistrictCompleted', city: city.id, district: site.type, tile: site.tile },
+            { ...scope(city), tiles: [site.tile] },
+          );
+          ctx.emit({ type: 'ItemProduced', city: city.id, item, unit: null }, scope(city));
+          if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
+        }
+      }
+      continue;
+    }
     if (!item || (item.kind !== 'unit' && item.kind !== 'building')) {
       city.overflow = Math.min(city.overflow + production, Math.max(city.overflow, production));
       if (hadQueue && !item) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));

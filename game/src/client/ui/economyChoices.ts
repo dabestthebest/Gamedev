@@ -18,7 +18,11 @@ export function contentLabel(id: string) {
 }
 
 export const queueLabel = (item: GameState['cities'][number]['queue'][number]) =>
-  'id' in item ? contentLabel(item.id) : contentLabel(item.kind);
+  item.kind === 'district'
+    ? `${contentLabel(item.id)} (tile ${item.tile})`
+    : 'id' in item
+      ? contentLabel(item.id)
+      : contentLabel(item.kind);
 
 export const researchChoices = (legal: readonly Command[]) =>
   legal.filter(

@@ -3,25 +3,15 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
-import { unitSlot } from '#rules/units/placement.ts';
+import { militaryOccupies } from '#rules/districts/sites.ts';
 
 export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city: City) {
   return Object.values(state.districts.byTile).filter(
     (district) =>
       district.city === city.id &&
       district.complete &&
-      !district.pillaged &&
-      !Object.values(state.units).some(
-        (unit) =>
-          unit.tile === district.tile &&
-          unit.owner !== city.owner &&
-          ['military', 'ship'].includes(unitSlot(rules, unit.type)) &&
-          (state.civs[unit.owner]?.kind === 'barbarian' ||
-            state.civs[unit.owner]?.kind === 'freeCities' ||
-            state.diplomacy.pairs[
-              `${Math.min(unit.owner, city.owner)}:${Math.max(unit.owner, city.owner)}`
-            ]?.status === 'war'),
-      ),
+      (district.type === 'dist.city_center' ||
+        (!district.pillaged && !militaryOccupies(state, rules, city, district.tile))),
   );
 }
 
