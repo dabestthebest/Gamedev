@@ -570,6 +570,53 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "tradeRoute.plunderImmune"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-119",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "where": {
+              "enum": [
+                "everywhere",
+                "ownTerritory"
+              ]
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "tradeRoute.yield"
         },
         "params": {
