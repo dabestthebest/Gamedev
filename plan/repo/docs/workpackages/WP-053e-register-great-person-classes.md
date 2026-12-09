@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-053d](WP-053d-register-features.md) |
-| Unblocks | — |
+| Unblocks | [WP-053f](WP-053f-register-promotions.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

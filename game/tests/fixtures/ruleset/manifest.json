@@ -14,6 +14,7 @@
     "improvements.json",
     "resources.json",
     "great-people.json",
+    "promotions.json",
     "constants/tile.json"
   ]
 }

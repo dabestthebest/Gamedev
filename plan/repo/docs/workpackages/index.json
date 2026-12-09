@@ -2249,7 +2249,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-053d"],
-      "unblocks": [],
+      "unblocks": ["WP-053f"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/great-people.json",
@@ -2271,6 +2271,36 @@
       ],
       "specRefs": [],
       "goal": "Register the schema-backed great-person classes required by districts.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053f",
+      "slug": "register-promotions",
+      "title": "Register promotions",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053e"],
+      "unblocks": ["WP-059"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/promotions.json",
+        "data/schema/promotions.schema.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/promotions.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053f-register-promotions.test.ts",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/units-combat.md"],
+      "specRefs": [],
+      "goal": "Register a schema-backed promotion category before promotion effects and data ship.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2492,6 +2522,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
+        "WP-053f",
         "WP-057",
         "WP-058"
       ],
