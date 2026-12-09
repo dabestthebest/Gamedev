@@ -2041,6 +2041,12 @@
       "unblocks": ["WP-053"],
       "owns": [
         "data/rules/manifest.json",
+        "data/rules/constants/tile.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/tile.json",
+        "tests/fixtures/states/art-calibration.json",
         "tools/guard.ts",
         "docs/architecture.md",
         "docs/adr/0009-empire-ruleset-manifest.md",
@@ -2049,7 +2055,7 @@
       ],
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
       "specRefs": [],
-      "goal": "Register tile constants in the ruleset manifest and enforce serial contract ownership.",
+      "goal": "Land tile constants and their manifest registration together and enforce serial contract ownership.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

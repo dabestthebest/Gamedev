@@ -82,7 +82,7 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-052 scope adjustment:** [Gold economy](log/WP-052.md) integrates the treasury and deficit loop, including science losses and unit disbanding. Gold from later systems follows their owning packages; the current balance includes all active city yield sources available in this slice.
 
-**WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
+**WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration, the registered tile constants, and affected generated and frozen outputs as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
 
 **WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex and Arena are transcribed; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
 

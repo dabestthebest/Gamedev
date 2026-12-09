@@ -14,6 +14,8 @@
 
 Transcribe all 40 technologies, district/building/unit/road and policy entries, verifying registry order and all prerequisite cross-links.
 
+WP-053a lands `data/rules/constants/tile.json` with its manifest registration before this package. Keep that file and its frozen copy unchanged when refreshing the fixture for the expanded roster.
+
 - **Owns in the game repo:** `data/rules/**/!(manifest).json`, `data/i18n/en/**`, `tests/fixtures/ruleset/**`, `tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts`, `tests/acceptance/wp-053-transcribe-empire-ruleset-data.test.ts`, `docs/progress/log/WP-053.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/technology.md](../design/technology.md), [docs/design/content-registry.md](../design/content-registry.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md), [docs/design/units-combat.md](../design/units-combat.md), [docs/design/tiles-improvements.md](../design/tiles-improvements.md), [docs/design/culture-policies.md](../design/culture-policies.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
