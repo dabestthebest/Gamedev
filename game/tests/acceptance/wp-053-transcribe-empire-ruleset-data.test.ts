@@ -206,6 +206,29 @@ test('WP-053-AC4 WP-053-AC5 WP-053-AC6 UNIT-010 UNIT-020 DIST-010 DIST-330: ship
   );
 });
 
+test('WP-053-AC4 ARCH-730 DIST-010 DIST-350: Campus ships with the canonical science profile', () => {
+  const { records } = loadRuleset();
+  expect(records['dist.campus']).toMatchObject({
+    tech: 'tech.writing',
+    specialty: true,
+    baseCost: 750,
+    maintenance: 10,
+    placement: { domain: 'land' },
+    adjacencyYield: 'science',
+    gpClass: 'gp.great_scientist',
+    specialistYield: { science: 20 },
+    lootYield: 'science',
+    plan: { weights: { science: 150 }, minAdjacency: 10 },
+  });
+  expect(records['dist.campus']?.adjacency).toEqual([
+    { match: 'naturalWonder:nw.great_barrier_reef', value: 20 },
+    { match: 'relief:mountain', value: 10 },
+    { match: 'feature:feat.rainforest', value: 5 },
+    { match: 'district', value: 5 },
+  ]);
+  expect(records['tech.writing']?.unlocks).toContain('dist.campus');
+});
+
 test('WP-053-AC5: roster assertion edits require protected-test approval', () => {
   const catalog = new URL('plan/repo/docs/workpackages/index.json', root);
   const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {

@@ -38,6 +38,58 @@
     "plan": null
   },
   {
+    "id": "dist.campus",
+    "tech": "tech.writing",
+    "replaces": null,
+    "civ": null,
+    "specialty": true,
+    "baseCost": 75,
+    "maintenance": 1,
+    "placement": {
+      "domain": "land",
+      "waterTerrains": [],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": false,
+      "freshWater": false
+    },
+    "adjacencyYield": "science",
+    "adjacency": [
+      { "match": "naturalWonder:nw.great_barrier_reef", "value": 20 },
+      { "match": "relief:mountain", "value": 10 },
+      { "match": "feature:feat.rainforest", "value": 5 },
+      { "match": "district", "value": 5 }
+    ],
+    "gpClass": "gp.great_scientist",
+    "specialistYield": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": "science",
+    "flags": {
+      "spawnsLand": false,
+      "spawnsNaval": false,
+      "navalProduction": false,
+      "tradeCapacity": false,
+      "pillageable": true
+    },
+    "effects": [],
+    "plan": {
+      "weights": {
+        "science": 150,
+        "culture": 100,
+        "domination": 100,
+        "none": 100
+      },
+      "minAdjacency": 10,
+      "synergyPairs": []
+    }
+  },
+  {
     "id": "dist.harbor",
     "tech": "tech.shipbuilding",
     "replaces": null,

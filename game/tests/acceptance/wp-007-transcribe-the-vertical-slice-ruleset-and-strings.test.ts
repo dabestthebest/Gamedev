@@ -82,6 +82,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   ]);
   expect(rules.order.dist).toEqual([
     'dist.city_center',
+    'dist.campus',
     'dist.harbor',
     'dist.entertainment_complex',
     'dist.aqueduct',
