@@ -280,6 +280,117 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "cost.pct"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-017",
+          "type": "object",
+          "required": [
+            "class",
+            "currency",
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "class": {
+              "enum": [
+                "unitLand",
+                "unitNaval",
+                "unitCivilian",
+                "unitReligious",
+                "building",
+                "district",
+                "project",
+                "repair",
+                "tile",
+                "unitUpkeep",
+                "upgrade",
+                "inquisition",
+                "patronage"
+              ]
+            },
+            "currency": {
+              "enum": [
+                "production",
+                "gold",
+                "faith"
+              ]
+            },
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            },
+            "item": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "idCategory": "unit"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "bld"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "dist"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "proj"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "won"
+                  }
+                ]
+              }
+            },
+            "district": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "idCategory": "dist"
+              }
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "eureka.pct"
         },
         "params": {
@@ -592,6 +703,105 @@ export default {
             },
             "military": {
               "type": "boolean"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "production.pct"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-017",
+          "type": "object",
+          "required": [
+            "class",
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "class": {
+              "enum": [
+                "unitLand",
+                "unitNaval",
+                "unitCivilian",
+                "unitReligious",
+                "building",
+                "district",
+                "project",
+                "repair",
+                "wonder"
+              ]
+            },
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            },
+            "item": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string",
+                    "idCategory": "unit"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "bld"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "dist"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "proj"
+                  },
+                  {
+                    "type": "string",
+                    "idCategory": "won"
+                  }
+                ]
+              }
+            },
+            "district": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "idCategory": "dist"
+              }
             }
           }
         },
