@@ -3,12 +3,13 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
+import { promote } from './promotions.ts';
 
 const system = {
   id: 'units',
   order: 70,
-  commands: {},
-  deferredCommands: ['SetUnitOrder', 'DisbandUnit', 'Promote', 'UpgradeUnit'],
+  commands: { Promote: promote },
+  deferredCommands: ['SetUnitOrder', 'DisbandUnit', 'UpgradeUnit'],
   reactions: {},
   settle: null,
   invariants: [],

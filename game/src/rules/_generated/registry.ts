@@ -299,6 +299,7 @@ export const HANDLERS = {
   HarvestResource: system2.commands.HarvestResource,
   RepairImprovement: system2.commands.RepairImprovement,
   EndTurn: system8.commands.EndTurn,
+  Promote: system4.commands.Promote,
 } as const;
 export const REACTIONS = {
   ProjectCompleted: [system6.reactions.ProjectCompleted],
