@@ -10,6 +10,8 @@ import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
+import { unitAttacks } from '#client/ui/combatPreview.ts';
+import type { UnitAttack } from '#client/ui/combatPreview.ts';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
@@ -80,6 +82,7 @@ function App() {
       .catch(() => setPersistent(false));
   }, []);
   const [selected, select] = useState<number | null>(null);
+  const [pendingAttack, setPendingAttack] = useState<UnitAttack | null>(null);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
@@ -87,6 +90,11 @@ function App() {
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const legal = game.legal();
+  const attacks = unitAttacks(legal, selected);
+  const targeting = attacks.find(
+    ({ target, type }) => target === pendingAttack?.target && type === pendingAttack.type,
+  );
+  const preview = targeting && game.predict(targeting);
   const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
   const moves = new Map(
     legal.flatMap((action) =>
@@ -98,6 +106,7 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   async function run(command: Command, message: string) {
     if (thinking) return;
+    setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
     let result;
     try {
@@ -132,7 +141,12 @@ function App() {
   }
 
   return (
-    <main data-revision={revision}>
+    <main
+      data-revision={revision}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setPendingAttack(null);
+      }}
+    >
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
@@ -153,6 +167,7 @@ function App() {
           game.dispose();
           setGame(next);
           select(null);
+          setPendingAttack(null);
           setGameId(crypto.randomUUID());
           setStarted(Date.now());
           setElapsed(0);
@@ -165,6 +180,7 @@ function App() {
           setStarted(Date.now());
           setElapsed(record.playSeconds);
           select(null);
+          setPendingAttack(null);
           setNotice(`Loaded Turn ${game.state.meta.turn}.`);
           setRevision((n) => n + 1);
         }}
@@ -182,8 +198,15 @@ function App() {
             human={human}
             selected={unit?.tile ?? null}
             targets={new Set(moves.keys())}
+            attackTargets={new Set(attacks.map(({ target }) => target))}
             fog={game.fog}
             choose={(tile) => {
+              const attack = attacks.find(({ target }) => target === tile);
+              if (attack) {
+                setPendingAttack(attack);
+                return;
+              }
+              setPendingAttack(null);
               const move = moves.get(tile);
               if (move) run(move, `Unit moved to tile ${tile}.`);
               else select(own.find((entry) => entry.tile === tile)?.id ?? null);
@@ -203,7 +226,10 @@ function App() {
                 type="button"
                 key={entry.id}
                 aria-pressed={entry.id === selected}
-                onClick={() => select(entry.id)}
+                onClick={() => {
+                  select(entry.id);
+                  setPendingAttack(null);
+                }}
               >
                 <strong>{entry.type.split('.')[1]}</strong>
                 <span>
@@ -222,6 +248,33 @@ function App() {
           >
             Found City
           </button>
+          {preview && targeting && (
+            <section aria-label="Combat preview">
+              <h2>Combat preview</h2>
+              <p>
+                Attack {preview.strength.attacker.total} vs defence{' '}
+                {preview.strength.defender.total}
+              </p>
+              <p>
+                Expected damage {preview.expected.defender.damage}; retaliation{' '}
+                {preview.expected.attacker.damage}
+              </p>
+              <p>
+                Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
+                {preview.expected.defender.hpAfter}
+              </p>
+              <button type="button" onClick={() => setPendingAttack(null)}>
+                Cancel attack
+              </button>
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => void run(targeting, 'Attack resolved.')}
+              >
+                Confirm attack
+              </button>
+            </section>
+          )}
           <h2>
             Cities <small>{cities.length}</small>
           </h2>

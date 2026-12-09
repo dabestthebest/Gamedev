@@ -52,6 +52,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed entry, quicksave/load, no-save messaging and the persistence warning, wired at the existing browser entry point. Full setup controls, save browser, welcome-back screen and hard-blocker dialogs remain open.
 
+**WP-027 scope adjustment:** [Combat preview](log/WP-027.md) supports currently legal unit attacks with preview, cancellation and confirmation. Full action inventory, blocker explanations, and extended preview UI remain open. Later strike targets depend on their rules packages.
+
 **WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
 
 **WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.

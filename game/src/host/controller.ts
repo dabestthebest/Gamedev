@@ -6,6 +6,7 @@ import {
   fogState,
   hashState,
   legalCommands,
+  predict,
   rebuildVisibility,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
@@ -81,6 +82,8 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
       return state;
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
+    predict: (command: Extract<Command, { type: 'MeleeAttack' | 'RangedAttack' }>) =>
+      predict(state, ctx, command),
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
       if (busy) return blocked();
