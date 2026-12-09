@@ -72,6 +72,33 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "cityHasBuilding"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-117",
+              "type": "object",
+              "required": [
+                "building"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "building": {
+                  "type": "string",
+                  "idCategory": "bld"
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "hasDistrict"
             },
             "params": {
