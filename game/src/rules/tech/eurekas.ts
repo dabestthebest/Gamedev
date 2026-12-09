@@ -5,14 +5,9 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
-import { researchCost, techRow } from './selectors.ts';
+import { futureTech, futureTechCost, researchCost, techRow } from './selectors.ts';
 
-const noEureka = new Set([
-  'tech.pottery',
-  'tech.mining',
-  'tech.animal_husbandry',
-  'tech.future_tech',
-]);
+const noEureka = new Set(['tech.pottery', 'tech.mining', 'tech.animal_husbandry', futureTech]);
 
 export function randomEurekaPool(
   state: Readonly<GameState>,
@@ -82,15 +77,8 @@ export function randomEurekaFallback(state: Readonly<GameState>, rules: Ruleset,
   const { TECH } = rules.constants;
   const costs = ((rules.order.tech ?? []) as readonly TechId[]).flatMap((id) => {
     const tech = techRow(rules, id);
-    return tech && !research.known.includes(id) ? [tech.cost] : [];
+    return tech && id !== futureTech && !research.known.includes(id) ? [tech.cost] : [];
   });
-  const base = costs.length
-    ? Math.min(...costs)
-    : Math.floor(
-        ((TECH?.FUTURE_TECH_BASE_COST ?? 1110) *
-          10 *
-          (100 + (TECH?.FUTURE_TECH_STEP_PERCENT ?? 10) * research.futureTechs)) /
-          100,
-      );
+  const base = costs.length ? Math.min(...costs) : futureTechCost(rules, research.futureTechs);
   return Math.floor((base * (TECH?.EUREKA_FALLBACK_PERCENT ?? 30)) / 100);
 }
