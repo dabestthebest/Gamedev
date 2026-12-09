@@ -88,6 +88,44 @@ test('WP-067-AC2 UI-510 TECH-120: queue gestures work on the tech name', async (
   await page.screenshot({ path: info.outputPath('tech-name-gestures.png') });
 });
 
+test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlock', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const screen = page.getByRole('dialog', { name: 'Technology' });
+  const sailing = screen.locator('[data-tech="tech.sailing"]');
+  const astrology = screen.locator('[data-tech="tech.astrology"]');
+  const writing = screen.locator('[data-tech="tech.writing"]');
+  const future = screen.locator('[data-tech="tech.future_tech"]');
+  const [first, below, next, last] = await Promise.all(
+    [sailing, astrology, writing, future].map((card) => card.boundingBox()),
+  );
+  expect(first).toMatchObject({ width: 180, height: 72 });
+  expect(below!.y - first!.y).toBe(96);
+  expect(next!.x - first!.x).toBe(220);
+  expect(last!.x - first!.x).toBe(13 * 220);
+  await expect(screen.locator('svg line').first()).toBeAttached();
+  const search = screen.getByRole('searchbox', { name: 'Search technologies' });
+  await search.fill('WRITING');
+  await expect(writing).toHaveAttribute('data-match', 'true');
+  await search.fill('cAmPuS');
+  await expect(writing).toHaveAttribute('data-match', 'true');
+  await expect(sailing).toHaveAttribute('data-match', 'false');
+  await page.screenshot({ path: info.outputPath('technology-search.png') });
+  const campus = writing.getByRole('button', { name: 'Civilopedia: Campus', exact: true });
+  await campus.click({ modifiers: ['Shift'] });
+  const entry = page.getByRole('dialog', { name: 'Civilopedia' });
+  await expect(entry.getByRole('heading', { name: 'Campus', exact: true })).toBeVisible();
+  await expect(entry.getByText('Unlocked by: Writing')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('technology-unlock.png') });
+  await entry.getByRole('button', { name: 'Back to technology' }).click();
+  await expect(screen.getByText('Queue: Empty')).toBeVisible();
+  await search.fill('no such unlock');
+  await expect(screen.getByText('No matching technologies or unlocks.')).toBeVisible();
+});
+
 for (const failure of ['access', 'write'] as const) {
   test(`WP-067 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
     await openPolicySmokeSave(page);

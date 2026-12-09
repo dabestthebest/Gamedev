@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-026](WP-026-build-screens-map-hud-and-input-routing.md), [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-057](WP-057-connect-roads-and-read-resource-stocks.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-067](WP-067-expose-empire-research-and-policies.md) |
+| Depends on | [WP-026](WP-026-build-screens-map-hud-and-input-routing.md), [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-057](WP-057-connect-roads-and-read-resource-stocks.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-067a](WP-067a-expose-policy-trees-and-culture-progress.md) |
 | Unblocks | [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `ARCH-860`, `UI-790..UI-850` |

@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { policyDeferredOwners, researchCost, researchPath } from '#rules/api.ts';
+import { policyDeferredOwners } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -16,7 +16,6 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
-import type { TechChoice } from '#client/ui/researchTree.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
@@ -186,13 +185,6 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
-  const technology = (rules.order.tech ?? []).flatMap((id): TechChoice[] => {
-    const tech = id as TechChoice['tech'];
-    const cost = researchCost(state, rules, human, tech);
-    return cost === undefined
-      ? []
-      : [{ tech, cost, path: researchPath(state, rules, human, tech) }];
-  });
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
@@ -478,7 +470,6 @@ function App() {
           ))}
           <details>
             <summary>Research</summary>
-            <p>Queue: {state.tech.civs[human]?.queue.map(contentLabel).join(', ') || 'Empty'}</p>
             {researchChoices(legal).map((command) => {
               const label = contentLabel(command.queue[0]!);
               return (
@@ -493,8 +484,8 @@ function App() {
               );
             })}
             <ResearchTree
-              options={technology}
-              research={state.tech.civs[human]}
+              state={state}
+              rules={rules}
               civ={human}
               disabled={thinking}
               submit={(command, message) => void run(command, message)}

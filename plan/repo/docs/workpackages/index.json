@@ -2756,7 +2756,7 @@
         "WP-075"
       ],
       "unblocks": [
-        "WP-067",
+        "WP-067a",
         "WP-117",
         "WP-155"
       ],
@@ -2907,24 +2907,32 @@
     },
     {
       "id": "WP-067",
-      "slug": "expose-empire-research-and-policies",
-      "title": "Expose empire research and policies",
+      "slug": "expose-the-technology-tree",
+      "title": "Expose the technology tree",
       "milestone": "M2",
       "lane": "F",
       "type": "ui",
       "size": "M",
       "deps": [
         "WP-028",
-        "WP-061",
-        "WP-063"
+        "WP-061"
       ],
       "unblocks": [
-        "WP-068"
+        "WP-067a"
       ],
       "owns": [
-        "src/client/ui/**",
-        "tests/unit/client/ui/**",
-        "tests/acceptance/wp-067-expose-empire-research-and-policies.test.ts",
+        "src/client/ui/researchTree.tsx",
+        "src/client/ui/empireContent.ts",
+        "src/client/ui/empire.css",
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "tests/e2e/smoke.spec.ts",
+        "tests/unit/client/ui/researchTree.tsx",
+        "tests/unit/client/ui/empireContent.test.ts",
+        "tests/unit/client/ui/empire.css",
+        "tests/unit/client/main.tsx",
+        "tests/unit/client/boot/slice.css",
+        "tests/acceptance/wp-067-expose-the-technology-tree.test.ts",
         "docs/progress/log/WP-067.md"
       ],
       "reads": [
@@ -2936,9 +2944,57 @@
         "docs/design/ui-ux.md"
       ],
       "specRefs": [
-        "UI-500..UI-520"
+        "UI-500..UI-510"
       ],
-      "goal": "Navigate tech and policy prerequisites from map HUD, inspect enabled states and select valid entries.",
+      "goal": "Navigate technology prerequisites, search by tech or unlock, and open unlock entries without changing the queue.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-067a",
+      "slug": "expose-policy-trees-and-culture-progress",
+      "title": "Expose policy trees and culture progress",
+      "milestone": "M2",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": [
+        "WP-067",
+        "WP-063"
+      ],
+      "unblocks": [
+        "WP-068"
+      ],
+      "owns": [
+        "src/client/ui/policyTrees.tsx",
+        "src/client/ui/policyTrees.css",
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "src/rules/culture/selectors.ts",
+        "src/rules/api.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/unit/client/ui/policyTrees.tsx",
+        "tests/unit/client/ui/policyTrees.css",
+        "tests/unit/client/main.tsx",
+        "tests/unit/client/boot/slice.css",
+        "tests/unit/rules/culture/selectors.test.ts",
+        "tests/unit/rules/api.test.ts",
+        "tests/acceptance/wp-067a-expose-policy-trees-and-culture-progress.test.ts",
+        "docs/progress/log/WP-067a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [
+        "UI-520"
+      ],
+      "goal": "Inspect policy branches and adoption states, follow culture and victory progress, and confirm adoption of eligible policies.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2956,7 +3012,7 @@
         "WP-055",
         "WP-057",
         "WP-066",
-        "WP-067"
+        "WP-067a"
       ],
       "unblocks": [
         "WP-077",

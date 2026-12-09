@@ -1,86 +1,314 @@
+import { useRef, useState } from 'preact/hooks';
+import type { Ruleset } from '#data/ruleset.ts';
+import { researchCost, researchPath } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
-import { contentLabel } from './economyChoices.ts';
+import { contentEntry, empireName, eurekaDescriptions } from './empireContent.ts';
 
 type Research = Extract<Command, { type: 'SetResearch' }>;
 type Tech = Research['queue'][number];
-export interface TechChoice {
-  tech: Tech;
-  cost: number;
-  path: Tech[];
+const future = 'tech.future_tech';
+const pitchX = 220;
+const pitchY = 96;
+const cardWidth = 180;
+const cardHeight = 72;
+const inset = 12;
+const x = (col: number) => inset + (col - 1) * pitchX;
+const y = (row: number) => inset + (row - 1) * pitchY;
+const px = (value: number) => `${value}px`;
+const unlockIcon: Readonly<Record<string, string>> = {
+  abl: '✦',
+  bld: '▣',
+  dist: '▦',
+  imp: '⚒',
+  proj: '◈',
+  res: '◆',
+  unit: '⚑',
+  won: '★',
+};
+
+function choices(state: Readonly<GameState>, rules: Ruleset, civ: number) {
+  return [...(rules.order.tech ?? []).filter((id) => id !== future), future]
+    .map((id) => {
+      const tech = id as Tech;
+      const row = rules.records[id];
+      return {
+        tech,
+        name: empireName(id),
+        col: id === future ? 14 : Number(row?.col),
+        row: id === future ? 3 : Number(row?.row),
+        era: id === future ? 'Repeatable' : empireName(String(row?.era)),
+        prerequisites: (row?.prerequisites ?? []) as Tech[],
+        unlocks: ((row?.unlocks ?? []) as string[]).map((unlock) => ({
+          id: unlock,
+          name: empireName(unlock),
+        })),
+        cost: researchCost(state, rules, civ, tech),
+        path: researchPath(state, rules, civ, tech),
+      };
+    })
+    .sort((a, b) => a.col - b.col || a.row - b.row);
 }
 
 export function ResearchTree({
-  options,
-  research,
+  state,
+  rules,
   civ,
   disabled,
   submit,
 }: {
-  options: TechChoice[];
-  research: GameState['tech']['civs'][number] | undefined;
+  state: Readonly<GameState>;
+  rules: Ruleset;
   civ: number;
   disabled: boolean;
   submit(command: Research, message: string): void;
 }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const viewport = useRef<HTMLDivElement>(null);
+  const entryDialog = useRef<HTMLDialogElement>(null);
+  const [search, setSearch] = useState('');
+  const [entryId, setEntryId] = useState<string>();
+  const entry = entryId && contentEntry(rules, entryId);
+  const research = state.tech.civs[civ];
   const queue = research?.queue ?? [];
   const current = queue[0];
-  const locked = current === 'tech.future_tech';
-  const pathByTech = new Map(options.map(({ tech, path }) => [tech, path]));
+  const locked = current === future;
+  const options = choices(state, rules, civ);
+  const byTech = new Map(options.map((choice) => [choice.tech, choice]));
+  const currentChoice = current ? byTech.get(current) : undefined;
+  const known = new Set(research?.known);
+  const eraBands = new Map<string, { first: number; last: number }>();
+  for (const { era, col } of options) {
+    const band = eraBands.get(era);
+    if (band) band.last = Math.max(band.last, col);
+    else eraBands.set(era, { first: col, last: col });
+  }
+  const query = search.trim().toLowerCase();
+  const matches = ({ name, unlocks }: (typeof options)[number]) =>
+    [name, ...unlocks.map((unlock) => unlock.name)].some((label) =>
+      label.toLowerCase().includes(query),
+    );
+  const turns = (choice: (typeof options)[number]) =>
+    choice.cost !== undefined && research && research.lastScience > 0
+      ? Math.max(
+          0,
+          Math.ceil((choice.cost - (research.progress[choice.tech] ?? 0)) / research.lastScience),
+        )
+      : null;
+
+  function open() {
+    dialog.current?.showModal();
+    const target =
+      currentChoice ?? options.find(({ tech, path }) => !known.has(tech) && path.length === 1);
+    if (!target || !viewport.current) return;
+    viewport.current.scrollTo(
+      x(target.col) + cardWidth / 2 - viewport.current.clientWidth / 2,
+      y(target.row) + cardHeight / 2 - viewport.current.clientHeight / 2,
+    );
+  }
   function replaceQueue(next: Tech[]) {
     submit(
       { type: 'SetResearch', civ, queue: next },
-      next[0] ? `Researching ${contentLabel(next[0])}.` : 'Research queue emptied.',
+      next[0] ? `Researching ${empireName(next[0])}.` : 'Research queue emptied.',
     );
   }
   return (
-    <details>
-      <summary>Research tree</summary>
-      {locked && <p>Future Tech is automatic. The research queue cannot be changed.</p>}
-      <button
-        type="button"
-        disabled={disabled || locked || !current || queue.length < 2}
-        onClick={() => current && replaceQueue([current])}
-      >
-        Clear queue
+    <>
+      <button type="button" onClick={open}>
+        Research tree
       </button>
-      <ul>
-        {options.map(({ tech, cost, path }) => {
-          const known = research?.known.includes(tech);
-          const canPlan = !disabled && !locked && !known && path.length > 0;
-          const queued = queue.includes(tech);
-          return (
-            <li
-              key={tech}
-              onClick={(event) => {
-                if (!canPlan) return;
-                replaceQueue(
-                  event.shiftKey ? [...queue, ...path.filter((id) => !queue.includes(id))] : path,
-                );
-              }}
-              onContextMenu={(event) => {
-                if (!canPlan || !queued) return;
-                event.preventDefault();
-                replaceQueue(
-                  queue.filter((id) => id !== tech && !pathByTech.get(id)?.includes(tech)),
-                );
-              }}
-            >
-              <strong>{contentLabel(tech)}</strong> · {cost / 10} science
-              {known ? (
-                ' · Completed'
-              ) : (
-                <>
-                  {queued && ' · Queued'}
-                  {path.length > 1 && ` · Path: ${path.map(contentLabel).join(' → ')}`}{' '}
-                  <button type="button" disabled={!canPlan}>
-                    Plan {contentLabel(tech)}
-                  </button>
-                </>
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </details>
+      <dialog
+        ref={dialog}
+        class="empire-dialog"
+        aria-labelledby="technology-title"
+        data-ui-id="techTree"
+      >
+        <div class="empire-heading">
+          <h2 id="technology-title">Technology</h2>
+          <button type="button" onClick={() => dialog.current?.close()}>
+            Close technology
+          </button>
+        </div>
+        <div class="empire-toolbar">
+          <div>
+            <p>
+              Current research: {currentChoice?.name ?? 'None'}
+              {currentChoice && ` · Turns left: ${turns(currentChoice) ?? '—'}`}
+            </p>
+            {current && eurekaDescriptions[current] && <p>Eureka: {eurekaDescriptions[current]}</p>}
+            <p>Queue: {queue.map(empireName).join(', ') || 'Empty'}</p>
+            {locked && <p>Future Tech is automatic. The research queue cannot be changed.</p>}
+          </div>
+          <label>
+            Search technologies{' '}
+            <input
+              type="search"
+              value={search}
+              onInput={(event) => setSearch(event.currentTarget.value)}
+            />
+          </label>
+          <button
+            type="button"
+            disabled={disabled || locked || queue.length < 2}
+            onClick={() => current && replaceQueue([current])}
+          >
+            Clear queue
+          </button>
+        </div>
+        {query && !options.some(matches) && <p>No matching technologies or unlocks.</p>}
+        <div class="tech-viewport" ref={viewport} tabIndex={0} aria-label="Technology grid">
+          <div class="tech-canvas" style={{ width: px(x(14) + cardWidth + inset) }}>
+            <div class="tech-era-bands">
+              {[...eraBands].map(([era, { first, last }]) => (
+                <span
+                  key={era}
+                  style={{ left: px(x(first)), width: px(x(last) - x(first) + cardWidth) }}
+                >
+                  {era}
+                </span>
+              ))}
+            </div>
+            <div class="tech-grid" style={{ height: px(y(7) + cardHeight + inset) }}>
+              <svg class="tech-edges" aria-hidden="true" width="100%" height="100%">
+                {options.flatMap((choice) =>
+                  choice.prerequisites.map((id) => {
+                    const prerequisite = byTech.get(id);
+                    return (
+                      prerequisite && (
+                        <line
+                          key={`${id}:${choice.tech}`}
+                          x1={x(prerequisite.col) + cardWidth}
+                          y1={y(prerequisite.row) + cardHeight / 2}
+                          x2={x(choice.col)}
+                          y2={y(choice.row) + cardHeight / 2}
+                        />
+                      )
+                    );
+                  }),
+                )}
+              </svg>
+              <ul class="tech-nodes">
+                {options.map((choice) => {
+                  const { tech, name, col, row, path, unlocks, cost } = choice;
+                  const completed = known.has(tech);
+                  const position = queue.indexOf(tech);
+                  const canPlan = !disabled && !locked && !completed && path.length > 0;
+                  const status = completed
+                    ? 'Completed'
+                    : position === 0
+                      ? 'Current'
+                      : position > 0
+                        ? `Queued #${position + 1}`
+                        : path.length === 1
+                          ? 'Available'
+                          : 'Locked';
+                  const condition = eurekaDescriptions[tech];
+                  const boost = research?.boosted[tech];
+                  const turnCount = completed ? null : turns(choice);
+                  const dim = !!query && !matches(choice);
+                  return (
+                    <li
+                      key={tech}
+                      class="tech-node"
+                      style={{
+                        left: px(x(col)),
+                        top: px(y(row)),
+                        width: px(cardWidth),
+                        height: px(cardHeight),
+                      }}
+                      data-tech={tech}
+                      data-state={status.split(' ')[0]}
+                      data-match={query ? !dim : undefined}
+                      onMouseDown={(event) => {
+                        if (canPlan && event.shiftKey && event.button === 0) event.preventDefault();
+                      }}
+                      onClick={(event) => {
+                        if (!canPlan) return;
+                        replaceQueue(
+                          event.shiftKey
+                            ? [...queue, ...path.filter((id) => !queue.includes(id))]
+                            : path,
+                        );
+                      }}
+                      onContextMenu={(event) => {
+                        if (!canPlan || position < 0) return;
+                        event.preventDefault();
+                        replaceQueue(
+                          queue.filter((id) => id !== tech && !byTech.get(id)?.path.includes(tech)),
+                        );
+                      }}
+                    >
+                      <strong title={name}>{name}</strong>
+                      <span class="tech-meta">
+                        {cost === undefined ? '—' : `${cost / 10} science`} · {turnCount ?? '—'}{' '}
+                        turns · {status}
+                      </span>
+                      {canPlan && (
+                        <button type="button" class="tech-plan" aria-label={`Plan ${name}`}>
+                          ↵
+                        </button>
+                      )}
+                      {path.length > 1 && (
+                        <span class="empire-reader">Path: {path.map(empireName).join(' → ')}</span>
+                      )}
+                      {unlocks.length > 0 && (
+                        <span
+                          class="tech-unlocks"
+                          onClick={(event) => event.stopPropagation()}
+                          onContextMenu={(event) => event.stopPropagation()}
+                        >
+                          {unlocks.map(({ id, name: unlockName }) => (
+                            <button
+                              type="button"
+                              key={id}
+                              title={unlockName}
+                              aria-label={`Civilopedia: ${unlockName}`}
+                              onClick={(event) => {
+                                if (event.shiftKey || event.detail === 0) {
+                                  setEntryId(id);
+                                  entryDialog.current?.showModal();
+                                }
+                              }}
+                            >
+                              {unlockIcon[id.split('.')[0]!] ?? '✦'}
+                            </button>
+                          ))}
+                        </span>
+                      )}
+                      {condition && (
+                        <div class="tech-eureka" title={condition}>
+                          <span
+                            style={{
+                              width: `${boost ?? rules.constants.TECH?.EUREKA_PERCENT ?? 30}%`,
+                            }}
+                            data-boosted={boost !== undefined}
+                          />
+                          <span>
+                            {boost === undefined ? 'Eureka' : `Boosted ${boost}%`}: {condition}
+                          </span>
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </div>
+        </div>
+      </dialog>
+      <dialog ref={entryDialog} class="empire-entry" aria-label="Civilopedia">
+        {entry && (
+          <>
+            <p>Civilopedia</p>
+            <h2>{entry.name}</h2>
+            {entry.era && <p>Era: {entry.era}</p>}
+            {entry.description && <p>{entry.description}</p>}
+            <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>
+          </>
+        )}
+        <button type="button" onClick={() => entryDialog.current?.close()}>
+          Back to technology
+        </button>
+      </dialog>
+    </>
   );
 }

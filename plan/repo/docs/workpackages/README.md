@@ -129,8 +129,9 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-064"></a>[WP-064: Place and spawn barbarian camps](WP-064-place-and-spawn-barbarian-camps.md) | A | [WP-017](#wp-017), [WP-059](#wp-059) | `MAP-860..MAP-870`, `WORLD-010..WORLD-290` |
 | <a id="wp-065"></a>[WP-065: Manage trader units and route legality](WP-065-manage-trader-units-and-route-legality.md) | C | [WP-057](#wp-057), [WP-058](#wp-058), [WP-062](#wp-062) | `TRADE-010..TRADE-350` |
 | <a id="wp-066"></a>[WP-066: Run trade routes, yields and posts](WP-066-run-trade-routes-yields-and-posts.md) | C | [WP-065](#wp-065) | `TRADE-400..TRADE-680` |
-| <a id="wp-067"></a>[WP-067: Expose empire research and policies](WP-067-expose-empire-research-and-policies.md) | F | [WP-028](#wp-028), [WP-061](#wp-061), [WP-063](#wp-063) | `UI-500..UI-520` |
-| <a id="wp-068"></a>[WP-068: Expose map lenses and numeric explanations](WP-068-expose-map-lenses-and-numeric-explanations.md) | F | [WP-026](#wp-026), [WP-055](#wp-055), [WP-057](#wp-057), [WP-066](#wp-066), [WP-067](#wp-067) | `ARCH-860`, `UI-790..UI-850` |
+| <a id="wp-067"></a>[WP-067: Expose the technology tree](WP-067-expose-the-technology-tree.md) | F | [WP-028](#wp-028), [WP-061](#wp-061) | `UI-500..UI-510` |
+| <a id="wp-067a"></a>[WP-067a: Expose policy trees and culture progress](WP-067a-expose-policy-trees-and-culture-progress.md) | F | [WP-067](#wp-067), [WP-063](#wp-063) | `UI-520` |
+| <a id="wp-068"></a>[WP-068: Expose map lenses and numeric explanations](WP-068-expose-map-lenses-and-numeric-explanations.md) | F | [WP-026](#wp-026), [WP-055](#wp-055), [WP-057](#wp-057), [WP-066](#wp-066), [WP-067a](#wp-067a) | `ARCH-860`, `UI-790..UI-850` |
 | <a id="wp-069"></a>[WP-069: Plan district placement and civic economics](WP-069-plan-district-placement-and-civic-economics.md) | D | [WP-022](#wp-022), [WP-074](#wp-074), [WP-062](#wp-062) | `AI-340..AI-370`, `AI-420..AI-430` |
 | <a id="wp-070"></a>[WP-070: Automate builder, trader and unit upgrades](WP-070-automate-builder-trader-and-unit-upgrades.md) | D | [WP-076](#wp-076), [WP-066](#wp-066), [WP-069](#wp-069) | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
 | <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
