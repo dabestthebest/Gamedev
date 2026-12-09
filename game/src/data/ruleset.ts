@@ -221,6 +221,11 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     return isRecord(target) ? target : undefined;
   }
 
+  const alternativesBySchema = new WeakMap<
+    AnySchemaObject,
+    WeakMap<AnySchemaObject, AnySchemaObject[]>
+  >();
+
   function walk(
     value: unknown,
     schema: AnySchemaObject,
@@ -242,16 +247,21 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     }
     if (Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf)) {
       const alternatives = (schema.oneOf ?? schema.anyOf) as AnySchemaObject[];
-      const selected = alternatives.find((entry) =>
-        ajv.validate(
-          {
-            ...entry,
-            ...(base.$defs ? { $defs: base.$defs } : {}),
-          },
-          value,
-        ),
-      );
-      if (selected) return walk(value, selected, base, path);
+      let byBase = alternativesBySchema.get(schema);
+      if (!byBase) {
+        byBase = new WeakMap();
+        alternativesBySchema.set(schema, byBase);
+      }
+      let candidates = byBase.get(base);
+      if (!candidates) {
+        candidates = alternatives.map((entry) => ({
+          ...entry,
+          ...(base.$defs ? { $defs: base.$defs } : {}),
+        }));
+        byBase.set(base, candidates);
+      }
+      const selected = candidates.findIndex((entry) => ajv.validate(entry, value));
+      if (selected !== -1) return walk(value, alternatives[selected]!, base, path);
     }
     if (typeof value === 'string' && typeof schema.idCategory === 'string')
       references.push({ id: value, path });
