@@ -7,6 +7,8 @@ import type { ActiveEffect, EffectSourceKind } from '#rules/effects/types.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { createContext } from '#rules/engine/transaction.ts';
 import { checkContentRecords, checkDocumentation } from '#tools/check-content.ts';
+import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import { dispatch, expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 const state = Object.freeze({}) as GameState;
 const ctx = createContext({});
@@ -115,4 +117,54 @@ test('WP-043-AC2 WP-043-AC5 ARCH-470: generated kind schemas validate and conver
   expect(() => load({ ...yieldEffect, when: [{ kind: 'unknown.test', params: {} }] })).toThrow(
     '/effects/0/when/0',
   );
+});
+
+test('WP-043-AC2 WP-043-AC6 ARCH-465 CITY-670 T19: production honors queue, purchase and completion gates', () => {
+  const fixture = makeState(['gAg.g.g.g.'], {
+    units: { A: { owner: 0, type: 'unit.settler' } },
+  });
+  dispatch(fixture, { type: 'FoundCity', civ: 0, unit: fixture.units.A! });
+  const { state, ctx } = fixture;
+  const city = Object.values(state.cities)[0]!;
+  const item = { kind: 'unit', id: 'unit.warrior' } as const;
+  const queue = { type: 'SetQueue', civ: 0, city: city.id, items: [item], repeat: false } as const;
+  const refusal = {
+    ok: false,
+    reason: 'ERR_CITY_NOT_BUILDABLE',
+    params: { city: city.id },
+  } as const;
+  let gated = true;
+  ctx.itemGate = (_state, _ctx, _city, candidate, mode) =>
+    !gated || candidate.kind !== item.kind || candidate.id !== item.id
+      ? null
+      : mode === 'complete'
+        ? 'blocked'
+        : refusal;
+  const before = hashState(state);
+  expect(applyCommand(state, { ...queue, items: [item] }, ctx)).toEqual(refusal);
+  expect(
+    applyCommand(
+      state,
+      { type: 'PurchaseItem', civ: 0, city: city.id, item, currency: 'gold' },
+      ctx,
+    ),
+  ).toEqual(refusal);
+  expect(legalCommands(state, 0, ctx)).not.toContainEqual(queue);
+  expect(hashState(state)).toBe(before);
+  gated = false;
+  dispatch(fixture, { ...queue, items: [item] });
+  state.cities[city.id]!.progress['unit:unit.warrior'] = ctx.rules.records[item.id]!.cost as number;
+  gated = true;
+  const round = () => {
+    dispatch(fixture, { type: 'EndTurn', civ: 0, force: true });
+    dispatch(fixture, { type: 'EndTurn', civ: 1, force: true });
+  };
+  round();
+  expect(state.cities[city.id]!.queue).toEqual([item]);
+  expect(Object.values(state.units)).toHaveLength(0);
+  gated = false;
+  round();
+  expect(state.cities[city.id]!.queue).toEqual([]);
+  expect(Object.values(state.units)).toHaveLength(1);
+  expectInvariants(state, ctx);
 });

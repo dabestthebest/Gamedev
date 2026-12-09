@@ -21,7 +21,14 @@ export function createContext<R>(
   function outside(): never {
     throw new Error('Events and relocation requests require a rules transaction');
   }
-  return { rules, options, cache: createDerivedCache(), emit: outside, requestRelocation: outside };
+  return {
+    rules,
+    options,
+    cache: createDerivedCache(),
+    emit: outside,
+    requestRelocation: outside,
+    itemGate: () => null,
+  };
 }
 
 export function transact<R>(

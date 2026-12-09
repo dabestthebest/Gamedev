@@ -1,7 +1,14 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import { EFFECT_PROVIDERS, ROUND_STEPS, SYSTEMS, SLICE_KEYS } from '#rules/_generated/registry.ts';
+import {
+  EFFECT_PROVIDERS,
+  ITEM_GATES,
+  ROUND_STEPS,
+  SYSTEMS,
+  SLICE_KEYS,
+} from '#rules/_generated/registry.ts';
 import type { Command, GameState } from '#rules/_generated/registry.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
+import { runItemGates } from '#rules/effects/apply.ts';
 import { checkCoreInvariants } from '#rules/state/invariants.ts';
 import { makeDispatch } from '#rules/engine/dispatch.ts';
 import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
@@ -40,6 +47,7 @@ export function createContext<R>(rules: R, options?: RulesContext<R>['options'])
     ...createEngineContext(rules, options),
     providedEffects: (state, ctx, target) =>
       providers.flatMap((provide) => provide(state, ctx, target)),
+    itemGate: (...args) => runItemGates(ITEM_GATES, ...args),
   };
 }
 

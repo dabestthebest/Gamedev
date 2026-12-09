@@ -20,6 +20,8 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
+**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates are deferred-to-WP-065, city-state gates deferred-to-WP-104, worship building gates deferred-to-WP-131, and missionary gates deferred-to-WP-132.
+
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 
 **WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. The PR-budget stateful property exercises legal commands from a turn-1 four-seat spectator setup and verifies exact save round-trip hashes. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipe support is deferred-to-WP-125. Full TEST-280 coverage remains open.

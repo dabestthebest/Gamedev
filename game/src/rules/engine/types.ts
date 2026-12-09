@@ -8,11 +8,20 @@ import type {
   SystemId,
 } from '#rules/_generated/registry.ts';
 import type { ActiveEffect, EffectTarget } from '#rules/effects/types.ts';
-import type { CivId, I18nKey } from '#rules/state/ids.ts';
+import type { CityId, CivId, I18nKey } from '#rules/state/ids.ts';
+import type { QueueItem } from '#rules/state/types.ts';
 import type { InvariantError } from '#rules/state/invariants.ts';
 
 export type Refusal = { ok: false; reason: I18nKey; params: Record<string, string | number> };
 export type Validation = { ok: true } | Refusal;
+export type ItemGateMode = 'queue' | 'purchase' | 'complete';
+export type ItemGate<R = unknown> = (
+  state: Readonly<GameState>,
+  ctx: RulesContext<R>,
+  city: CityId,
+  item: QueueItem,
+  mode: ItemGateMode,
+) => Refusal | 'blocked' | null;
 export type ApplyResult = { ok: true; events: GameEvent[] } | Refusal;
 export type EventPayload = {
   [K in GameEvent['type']]: Omit<Extract<GameEvent, { type: K }>, 'seq' | 'turn' | 'seenBy'>;
@@ -34,6 +43,13 @@ export interface RulesContext<R = unknown> {
     ctx: RulesContext<R>,
     target: EffectTarget,
   ): readonly ActiveEffect[];
+  itemGate(
+    state: Readonly<GameState>,
+    ctx: RulesContext<R>,
+    city: CityId,
+    item: QueueItem,
+    mode: ItemGateMode,
+  ): Refusal | 'blocked' | null;
   readonly cache: DerivedCache;
   readonly options: { checkInvariants: boolean; allowDebug: boolean };
   emit(payload: EventPayload, scope: EmitScope): void;
