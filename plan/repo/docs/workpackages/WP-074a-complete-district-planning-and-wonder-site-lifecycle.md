@@ -17,6 +17,7 @@ Publish district and wonder planning selectors, maintain player pins and wonder 
 Land the independent planning selectors before WP-069. Integrate DIST-960 once WP-069 supplies `planCity`; the planner implementation remains in WP-069 and WP-077 waits for both packages.
 
 - **Owns in the game repo:** `src/rules/districts/**/!(slice|commands|events).ts`, `src/rules/wonders/**/!(slice|commands|events).ts`, `src/rules/api.ts`, `tests/unit/rules/districts/**/!(slice|commands|events).test.ts`, `tests/unit/rules/wonders/**/!(slice|commands|events).test.ts`, `tests/unit/rules/api.test.ts`, `tests/acceptance/wp-074a-complete-district-planning-and-wonder-site-lifecycle.test.ts`, `docs/progress/log/WP-074a.md`.
+- **Contract integration:** `src/rules/cities/amenities.ts` supplies the existing amenity surplus calculation to the DIST-930 public selector without reversing the rules import order.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

@@ -3313,6 +3313,7 @@
         "src/rules/districts/**/!(slice|commands|events).ts",
         "src/rules/wonders/**/!(slice|commands|events).ts",
         "src/rules/api.ts",
+        "src/rules/cities/amenities.ts",
         "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/wonders/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/api.test.ts",

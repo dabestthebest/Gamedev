@@ -5,8 +5,8 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
-import type { RulesContext } from '#rules/engine/types.ts';
-import { hasRiver, isWater, neighbours } from '#rules/map/selectors.ts';
+import type { RulesContext, Validation } from '#rules/engine/types.ts';
+import { hasRiver, isCoastal, isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
@@ -35,6 +35,24 @@ export function districtPlacements(
   id: DistrictTypeId,
   opts?: { assumeOwned: boolean },
 ) {
+  return sitePlacements(state, ctx, city, (tile) =>
+    districtPlacement(
+      state,
+      ctx,
+      city,
+      { kind: 'district', id, tile },
+      state.districts.byTile,
+      opts,
+    ),
+  );
+}
+
+export function sitePlacements(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  validate: (tile: TileIndex) => Validation,
+) {
   const { width, height } = state.map;
   const center = toAxial(tileOffset(city.tile, width));
   return hexRange(center, ctx.rules.constants.DIST?.DIST_PLACE_RADIUS ?? 3)
@@ -42,14 +60,7 @@ export function districtPlacements(
     .filter((tile): tile is TileIndex => tile !== null)
     .sort((a, b) => a - b)
     .map((tile) => {
-      const result = districtPlacement(
-        state,
-        ctx,
-        city,
-        { kind: 'district', id, tile },
-        state.districts.byTile,
-        opts,
-      );
+      const result = validate(tile);
       return result.ok
         ? { tile, valid: true as const }
         : { tile, valid: false as const, reason: result.reason };
@@ -167,6 +178,68 @@ export function siteScore(
 export function baseDistrictType(rules: Ruleset, type: string) {
   const replacement = rules.records[type]?.replaces;
   return typeof replacement === 'string' ? replacement : type;
+}
+
+export function buildValue(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  type: DistrictTypeId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[],
+  weightPct: number,
+  amenitySurplus: number,
+) {
+  const { owner } = city;
+  const constants = ctx.rules.constants.DIST;
+  const major = (id: CivId) => state.civs[id]?.kind === 'major';
+  let need = 0;
+  switch (baseDistrictType(ctx.rules, type)) {
+    case 'dist.entertainment_complex':
+      need = Math.max(0, -amenitySurplus) * (constants?.PLAN_NEED_EC_PER_AMENITY ?? 30);
+      break;
+    case 'dist.encampment':
+      if (
+        state.civs.some(
+          ({ id }) =>
+            id !== owner &&
+            major(id) &&
+            state.diplomacy.pairs[`${Math.min(id, owner)}:${Math.max(id, owner)}`]?.status ===
+              'war',
+        ) ||
+        state.map.tiles.some(
+          (ground, index) =>
+            ground.city === city.id &&
+            neighbours(state, index).some((n) => {
+              const other = state.map.tiles[n]!.owner;
+              return (
+                other !== null &&
+                other !== owner &&
+                (major(other) || state.civs[other]?.kind === 'freeCities')
+              );
+            }),
+        )
+      )
+        need = constants?.PLAN_NEED_ENCAMPMENT ?? 40;
+      break;
+    case 'dist.harbor':
+      if (
+        isCoastal(state, city.tile) &&
+        !Object.values(state.districts.byTile).some(
+          ({ city: id, type: kind }) =>
+            state.cities[id]?.owner === owner &&
+            baseDistrictType(ctx.rules, kind) === 'dist.harbor',
+        )
+      )
+        need = constants?.PLAN_NEED_HARBOR ?? 40;
+      break;
+  }
+  return (
+    pctOf(
+      adjacency(state, ctx, owner, type, tile, assumed).total + (constants?.PLAN_BUILD_BONUS ?? 20),
+      weightPct,
+    ) + need
+  );
 }
 
 export function districtActive(state: Readonly<GameState>, rules: Ruleset, district: District) {

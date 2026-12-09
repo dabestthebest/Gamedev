@@ -54,7 +54,7 @@ const baseType = (rules: Ruleset, id: DistrictTypeId) => {
   return typeof replaces === 'string' ? replaces : id;
 };
 const specialty = (rules: Ruleset, id: DistrictTypeId) => rules.records[id]?.specialty === true;
-const refusal = (reason: string): Validation => ({ ok: false, reason, params: {} });
+const refusal = (reason: string) => ({ ok: false as const, reason, params: {} });
 const available = (state: Readonly<GameState>, rules: Ruleset, city: City, id: DistrictTypeId) => {
   const row = rules.records[id];
   if (
@@ -219,6 +219,45 @@ export function districtPlacement(
       };
   }
 
+  const ground = siteTile(state, ctx, city, tile, districts, { assumeOwned });
+  if (!ground.ok) return ground;
+  const { tile: t, distance, adjacent } = ground;
+  const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;
+  const terrain =
+    placement?.domain === 'water'
+      ? Array.isArray(placement.waterTerrains) &&
+        placement.waterTerrains.includes(t.terrain) &&
+        adjacent.some((n) => isLand(state, n))
+      : isPassableLand(state, tile);
+  if (!terrain || (placement?.hillsOnly === true && t.relief !== 'hills'))
+    return refusal('ERR_DIST_TERRAIN');
+  if (placement?.notAdjacentOwnCenter === true && distance === 1)
+    return refusal('ERR_DIST_ENCAMPMENT_ADJACENT');
+  if (
+    (placement?.adjacentOwnCenter === true && distance !== 1) ||
+    (placement?.freshWater === true &&
+      !hasRiver(state, tile) &&
+      !adjacent.some((n) => {
+        const neighbour = state.map.tiles[n]!;
+        return (
+          neighbour.terrain === 'ter.lake' ||
+          neighbour.feature === 'feat.oasis' ||
+          neighbour.relief === 'mountain'
+        );
+      }))
+  )
+    return refusal('ERR_DIST_AQUEDUCT_SITE');
+  return { ok: true };
+}
+
+export function siteTile(
+  state: Readonly<GameState>,
+  { rules }: RulesContext<Ruleset>,
+  city: City,
+  tile: TileIndex,
+  districts: Readonly<Record<TileIndex, District>>,
+  { assumeOwned = false } = {},
+) {
   const t = state.map.tiles[tile];
   if (!t || tile === city.tile) return refusal('ERR_DIST_RANGE');
   const distance = hexDistance(
@@ -237,7 +276,7 @@ export function districtPlacement(
   )
     return refusal('ERR_DIST_NOT_OWNED');
   if (
-    existing ||
+    districts[tile] ||
     t.naturalWonder ||
     state.world.villages.includes(tile) ||
     state.wonders.sites[tile] ||
@@ -271,32 +310,7 @@ export function districtPlacement(
     if (!unlocked) return refusal('ERR_DIST_FEATURE');
   }
   if (militaryOccupies(state, rules, city, tile)) return refusal('ERR_DIST_ENEMY_UNIT');
-  const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;
-  const terrain =
-    placement?.domain === 'water'
-      ? Array.isArray(placement.waterTerrains) &&
-        placement.waterTerrains.includes(t.terrain) &&
-        adjacent.some((n) => isLand(state, n))
-      : isPassableLand(state, tile);
-  if (!terrain || (placement?.hillsOnly === true && t.relief !== 'hills'))
-    return refusal('ERR_DIST_TERRAIN');
-  if (placement?.notAdjacentOwnCenter === true && distance === 1)
-    return refusal('ERR_DIST_ENCAMPMENT_ADJACENT');
-  if (
-    (placement?.adjacentOwnCenter === true && distance !== 1) ||
-    (placement?.freshWater === true &&
-      !hasRiver(state, tile) &&
-      !adjacent.some((n) => {
-        const neighbour = state.map.tiles[n]!;
-        return (
-          neighbour.terrain === 'ter.lake' ||
-          neighbour.feature === 'feat.oasis' ||
-          neighbour.relief === 'mountain'
-        );
-      }))
-  )
-    return refusal('ERR_DIST_AQUEDUCT_SITE');
-  return { ok: true };
+  return { ok: true as const, tile: t, distance, adjacent };
 }
 
 export function districtSite(

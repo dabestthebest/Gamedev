@@ -1,4 +1,10 @@
 import type { Ruleset } from '#data/ruleset.ts';
+import type { TileIndex } from '#core/types.ts';
+import { amenitySurplus } from '#rules/cities/amenities.ts';
+import { buildValue as districtBuildValue } from '#rules/districts/selectors.ts';
+import type { AssumedSite } from '#rules/districts/selectors.ts';
+import type { DistrictTypeId } from '#rules/state/ids.ts';
+import type { City } from '#rules/state/types.ts';
 import {
   EFFECT_PROVIDERS,
   ITEM_GATES,
@@ -47,6 +53,27 @@ export {
   tileLoss,
 } from '#rules/districts/selectors.ts';
 export { districtPlacement } from '#rules/districts/sites.ts';
+export { wonderPlacements } from '#rules/wonders/selectors.ts';
+export function buildValue(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  type: DistrictTypeId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[],
+  weightPct: number,
+) {
+  return districtBuildValue(
+    state,
+    ctx,
+    city,
+    type,
+    tile,
+    assumed,
+    weightPct,
+    amenitySurplus(state, ctx, city),
+  );
+}
 export { canBuildImprovement } from '#rules/tiles/improvements.ts';
 export { isWater } from '#rules/map/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';

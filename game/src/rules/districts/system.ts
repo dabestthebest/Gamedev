@@ -3,13 +3,13 @@ import type { EngineSystem } from '#rules/engine/types.ts';
 import { clearRazedSite } from '#rules/tiles/sites.ts';
 import { grantBuildings } from './buildings.ts';
 import { pillage } from './pillage.ts';
+import { setPin } from './pins.ts';
 import { districtProject, projectCost } from './projects.ts';
 
 const system = {
   id: 'districts',
   order: 90,
-  commands: { Pillage: pillage },
-  deferredCommands: ['SetPin'],
+  commands: { Pillage: pillage, SetPin: setPin },
   reactions: {
     EffectGranted(state, { target, effect, source }, ctx) {
       if (target.kind !== 'city' || effect.kind !== 'building') return;
@@ -81,7 +81,6 @@ const system = {
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: string[];
   roundSteps: object;
   effectProviders: [];
   itemGates: [];
