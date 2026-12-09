@@ -1,9 +1,9 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { villageSmokeSave } from '../support/villageSmokeSave.ts';
 
-test('WP-067 UI-520: policy adoption waits for confirmation', async ({ page }, info) => {
+async function openPolicySmokeSave(page: Page) {
   const { data, ...fixture } = await policySmokeSave();
   await page.goto('/?seed=42');
   await page.evaluate(
@@ -27,6 +27,10 @@ test('WP-067 UI-520: policy adoption waits for confirmation', async ({ page }, i
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
   await page.getByText('Social policies', { exact: true }).click();
+}
+
+test('WP-067 UI-520: policy adoption waits for confirmation', async ({ page }, info) => {
+  await openPolicySmokeSave(page);
   const tradition = page.getByRole('button', { name: 'Tradition', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Adopt Tradition?' });
   await tradition.click();
@@ -40,6 +44,27 @@ test('WP-067 UI-520: policy adoption waits for confirmation', async ({ page }, i
   await expect(page.getByRole('status')).toHaveText('Adopted Tradition.');
   await expect(page.getByRole('button', { name: 'Liberty', exact: true })).toBeDisabled();
 });
+
+for (const failure of ['access', 'write'] as const) {
+  test(`WP-067 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
+    await openPolicySmokeSave(page);
+    await page.evaluate((failure) => {
+      function deny() {
+        throw new DOMException('Storage access denied', 'SecurityError');
+      }
+      if (failure === 'access') Object.defineProperty(window, 'localStorage', { get: deny });
+      else Storage.prototype.setItem = deny;
+    }, failure);
+
+    await page.getByRole('button', { name: 'Tradition', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Adopt Tradition?' });
+    await expect(dialog).toBeVisible();
+    if (failure === 'write')
+      await dialog.getByRole('checkbox', { name: "Don't ask again" }).check();
+    await dialog.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('status')).toHaveText('Adopted Tradition.');
+  });
+}
 
 test('WP-062 POL-300: the canonical roster shows deferred policies without enabling adoption', async ({
   page,

@@ -82,6 +82,22 @@ function workerHost() {
 }
 const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
 
+function shouldConfirmPolicy() {
+  try {
+    return localStorage.getItem('confirmPolicy') !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+function rememberPolicyConfirmationOptOut() {
+  try {
+    localStorage.setItem('confirmPolicy', 'off');
+  } catch {
+    // Keep asking when the preference cannot be saved.
+  }
+}
+
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
@@ -505,9 +521,8 @@ function App() {
                           disabled={thinking || !command}
                           onClick={() => {
                             if (!command || command.type !== 'AdoptPolicy') return;
-                            if (localStorage.getItem('confirmPolicy') === 'off')
-                              void run(command, `Adopted ${name}.`);
-                            else setPendingPolicy({ command, name });
+                            if (shouldConfirmPolicy()) setPendingPolicy({ command, name });
+                            else void run(command, `Adopted ${name}.`);
                           }}
                         >
                           {name}
@@ -539,7 +554,7 @@ function App() {
                   event.preventDefault();
                   const skip = new FormData(event.currentTarget).has('skip');
                   policyDialog.current?.close();
-                  if (skip) localStorage.setItem('confirmPolicy', 'off');
+                  if (skip) rememberPolicyConfirmationOptOut();
                   void run(pendingPolicy.command, `Adopted ${pendingPolicy.name}.`);
                 }}
               >
