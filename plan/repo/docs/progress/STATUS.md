@@ -78,6 +78,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-050 scope adjustment:** [City borders](log/WP-050.md) now support ranked culture and growth claims, gold tile purchases, and city-to-city swaps. The claims request relocation at settlement; the actual movement relocation hook is still open under WP-033. Wonder and great-person claim consumers are wired; their event producers are deferred-to-WP-118 and deferred-to-WP-117. PT-2 remains pending.
 
+**WP-051 scope adjustment:** [Specialists, housing and amenities](log/WP-051.md) add specialist assignment and locks, read housing from active buildings and improvements, and apply amenity levels and war weariness. Luxury allocation remains open until the resource-copy selector in WP-057; Unrest rebel spawning is deferred-to-WP-076.
+
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

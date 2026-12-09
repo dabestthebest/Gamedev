@@ -279,6 +279,7 @@ export const HANDLERS = {
   SetQueue: system5.commands.SetQueue,
   PurchaseItem: system5.commands.PurchaseItem,
   PurchaseTile: system5.commands.PurchaseTile,
+  SetSpecialists: system5.commands.SetSpecialists,
   SwapTile: system5.commands.SwapTile,
   RenameCity: system5.commands.RenameCity,
   MeleeAttack: system4.commands.MeleeAttack,
@@ -290,6 +291,8 @@ export const HANDLERS = {
   EndTurn: system6.commands.EndTurn,
 } as const;
 export const REACTIONS = {
+  CombatResolved: [system5.reactions.CombatResolved],
+  PeaceMade: [system5.reactions.PeaceMade],
   BuildingCompleted: [system5.reactions.BuildingCompleted],
   EffectGranted: [system5.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
@@ -315,7 +318,7 @@ export const ROUND_STEPS = {
   barbarians: noop,
   units: system3.roundSteps.units,
   cityDefense: noop,
-  warWeariness: noop,
+  warWeariness: system5.roundSteps.warWeariness,
   diplomacy: noop,
   eras: noop,
   victory: noop,

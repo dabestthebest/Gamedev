@@ -6,6 +6,7 @@ import { isPassableLand } from '#rules/map/selectors.ts';
 import type { CityId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
+import { amenities } from './amenities.ts';
 
 export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
@@ -15,6 +16,12 @@ type SliceItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
 const key = (item: SliceItem) => `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+const unrestBlocks = (
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: QueueItem,
+) => item.kind === 'unit' && item.id === 'unit.settler' && amenities(state, ctx, city).unrest;
 
 function itemGate(
   state: Readonly<GameState>,
@@ -146,6 +153,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       return refuse('ERR_CITY_QUEUE_LENGTH');
     const buildings = new Set();
     for (const item of items) {
+      if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
       const retainedSettler =
@@ -188,6 +196,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
   validate(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
+    if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
     if (!buildable(state, ctx.rules, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
@@ -257,7 +266,9 @@ export function produceItems(
     }
     const price = cost(state, ctx.rules, city, item);
     const tile =
-      !blocked.has(item) && buildable(state, ctx.rules, city, item)
+      !blocked.has(item) &&
+      !unrestBlocks(state, ctx, city, item) &&
+      buildable(state, ctx.rules, city, item)
         ? target(state, ctx.rules, city, item)
         : undefined;
     const stored = city.progress[key(item)] ?? 0;
@@ -280,6 +291,7 @@ export function produceItems(
     if (
       city.repeat &&
       item.kind === 'unit' &&
+      !unrestBlocks(state, ctx, city, item) &&
       buildable(state, ctx.rules, city, item) &&
       !itemGate(state, ctx, city.id, item, 'queue')
     )

@@ -2,11 +2,13 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandType, GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 import { produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
+import { setSpecialists } from './specialists.ts';
 
 const system = {
   id: 'cities',
@@ -18,9 +20,23 @@ const system = {
     PurchaseItem: purchaseItem,
     PurchaseTile: purchaseTile,
     SwapTile: swapTile,
+    SetSpecialists: setSpecialists,
   },
-  deferredCommands: ['LockTile', 'SetSpecialists', 'SetCityFocus', 'ResolveCapture'],
+  deferredCommands: ['LockTile', 'SetCityFocus', 'ResolveCapture'],
   reactions: {
+    CombatResolved(state, { attacker, defender }, ctx) {
+      applyCombatWeariness(state, ctx, attacker, defender);
+    },
+    PeaceMade(state, { a, b }, ctx) {
+      for (const id of [a, b]) {
+        const civ = state.civs[id];
+        if (civ?.kind === 'major')
+          civ.warWeariness = Math.max(
+            0,
+            civ.warWeariness - (ctx.rules.constants.CITY?.WAR_WEARINESS_PEACE_DROP ?? 250),
+          );
+      }
+    },
     WonderCompleted(state, { city: id }, ctx) {
       const city = state.cities[id];
       if (city)
@@ -67,6 +83,7 @@ const system = {
     },
     growth: growCities,
     production: produceItems,
+    warWeariness: settleWeariness,
     borders(state: GameState, ctx: RulesContext<Ruleset>) {
       for (const city of Object.values(state.cities).sort(
         (a, b) => a.owner - b.owner || a.id - b.id,
