@@ -189,7 +189,11 @@ export function planCity(
   }
   if (previous) {
     const prior = Object.entries(previous).map(([tile, kind]) => ({ tile: Number(tile), kind }));
-    if (prior.length && prior.every(({ tile, kind }) => candidates.get(kind)?.includes(tile))) {
+    if (
+      prior.length &&
+      plan.every(({ kind }) => prior.some((site) => site.kind === kind)) &&
+      prior.every(({ tile, kind }) => candidates.get(kind)?.includes(tile))
+    ) {
       const total = (entries: AssumedSite[]) =>
         entries.reduce((sum, entry) => sum + score(entry, entries), 0);
       const old = total(prior);

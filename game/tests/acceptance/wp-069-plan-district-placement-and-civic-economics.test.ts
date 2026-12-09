@@ -56,3 +56,20 @@ test('WP-069-AC2 AI-350 AI-360: the AI records its plan and planning turn in its
   expect(commands.some(({ type }) => type === 'SetPin')).toBe(false);
   expect(state.districts.pins).toEqual({});
 });
+
+test('WP-069-AC2 AI-350: unlocking Writing adds a Campus even if its reservation lowers the score', () => {
+  const { state, ctx, city } = cityFixture(false);
+  state.tech.civs[0]!.known = ['tech.astrology'];
+  planCivTurn(state, 0, ctx);
+  expect(Object.values(state.ai[0]!.cityPlans[city.id]!)).toEqual(['dist.holy_site']);
+
+  state.meta.activeCiv = 0;
+  state.meta.phase = 'ai';
+  state.meta.turn++;
+  state.tech.civs[0]!.known.push('tech.writing');
+  planCivTurn(state, 0, ctx);
+  expect(Object.values(state.ai[0]!.cityPlans[city.id]!).sort()).toEqual([
+    'dist.campus',
+    'dist.holy_site',
+  ]);
+});
