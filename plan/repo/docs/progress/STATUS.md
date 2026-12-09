@@ -1,12 +1,12 @@
 # Implementation status
 
-**Current milestone:** M1 — Vertical slice started; remaining M0 acceptance gaps tracked below. **Implementation branch:** `devin/1796769697-m0-close-m1`.
+**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796777270-m1-complete`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
-| M1 | Browser slice supports founding, land movement, fog and round advancement; full M1 remains open | PT-1, AR-1 pending |
+| M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
@@ -42,7 +42,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
 
-[WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. PT-1 remains pending.
+[WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. Screenshot: `/home/ubuntu/gamedev-m1-five-turn-save-load.png`. PT-1 remains pending.
 
 **WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
 
