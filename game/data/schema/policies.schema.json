@@ -57,7 +57,11 @@
                       "class": {
                         "oneOf": [
                           { "const": "highestPoints" },
-                          { "type": "string", "idCategory": "gp" }
+                          {
+                            "type": "string",
+                            "idCategory": "gp",
+                            "not": { "const": "gp.great_prophet" }
+                          }
                         ]
                       }
                     }

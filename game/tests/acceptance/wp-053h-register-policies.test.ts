@@ -6,6 +6,7 @@ import { loadRuleset } from '#tools/validate-data.ts';
 const file = 'policies.json';
 const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const schema = JSON.parse(read('../../data/schema/policies.schema.json'));
+const greatPeopleSchema = JSON.parse(read('../../data/schema/great-people.schema.json'));
 const slots = ['opener', 'A', 'B', 'C', 'D'];
 const policies = slots.map((slot) => 'pol.fixture_' + slot.toLowerCase());
 const tree = {
@@ -30,8 +31,12 @@ const rows = policies.map((id, index) => ({
 }));
 const build = (records: unknown[]) =>
   buildRuleset(
-    { 'manifest.json': { version: '0.1.0', files: [file] }, [file]: records },
-    { 'policies.schema.json': schema },
+    {
+      'manifest.json': { version: '0.1.0', files: [file, 'great-people.json'] },
+      [file]: records,
+      'great-people.json': [{ id: 'gp.great_prophet' }, { id: 'gp.great_general' }],
+    },
+    { 'policies.schema.json': schema, 'great-people.schema.json': greatPeopleSchema },
   );
 
 test('WP-053h-AC1 ARCH-170 ARCH-770: the serial policy registry loads and freezes both row categories', () => {
@@ -107,4 +112,20 @@ test('WP-053h-AC2 ARCH-730: references, grant counts and effect kinds fail close
       },
     ]),
   ).toThrow(/policies.json \/6\/effects/);
+});
+
+test('WP-053h-AC2 GP-500: policy great-person grants exclude Prophets', () => {
+  const withGrant = (personClass: string) => [
+    tree,
+    {
+      ...rows[0],
+      grants: [
+        { kind: 'grant', scope: 'civ', params: { greatPerson: { class: personClass } }, when: [] },
+      ],
+    },
+    ...rows.slice(1),
+  ];
+  expect(() => build(withGrant('gp.great_general'))).not.toThrow();
+  expect(() => build(withGrant('highestPoints'))).not.toThrow();
+  expect(() => build(withGrant('gp.great_prophet'))).toThrow(/policies.json \/1\/grants/);
 });
