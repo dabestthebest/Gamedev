@@ -20,6 +20,7 @@ import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
+import { LensBar, lensMarks, useMapLenses } from '#client/ui/mapLenses.tsx';
 import {
   cityChoices,
   contentLabel,
@@ -138,6 +139,18 @@ function App() {
   const { state, human } = game;
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
+  const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
+  const [districtFilter, selectDistrict] = useState('');
+  const marks = lensMarks(
+    state,
+    displayContext,
+    human,
+    game.fog,
+    lens.active,
+    lens.toggles,
+    districtFilter,
+    unit,
+  );
   const legal = game.legal();
   const villageOffer = state.world.villageOffers[human];
   const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
@@ -233,12 +246,30 @@ function App() {
     <main
       data-revision={revision}
       onKeyDown={(event) => {
-        if (event.key !== 'Escape' || event.defaultPrevented) return;
+        if (event.defaultPrevented) return;
         if (event.currentTarget.querySelector('dialog[open]')) return;
+        if (event.key !== 'Escape') {
+          if (
+            event.altKey ||
+            event.ctrlKey ||
+            event.metaKey ||
+            (event.target instanceof Element &&
+              event.target.closest('input, textarea, select, [contenteditable]'))
+          )
+            return;
+          const key = event.key.toLowerCase();
+          if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+          else if (key === 'y') lens.toggle('yields');
+          else if (key === 'q') lens.toggle('resources');
+          else if (key === 'g') lens.toggle('grid');
+          else if (key === '\\') lens.toggle('strategic');
+          return;
+        }
         const menu = event.currentTarget.querySelector<HTMLDetailsElement>('.match-menu');
         if (menu?.open) menu.open = false;
         else if (city) showCity(null);
         else if (pendingAttack) setPendingAttack(null);
+        else if (lens.active) lens.choose(0);
         else if (selected !== null) select(null);
         else if (menu) menu.open = true;
       }}
@@ -298,9 +329,17 @@ function App() {
               {state.map.width} × {state.map.height} hexes
             </span>
           </div>
+          <LensBar
+            {...lens}
+            districts={rules.order.dist ?? []}
+            district={districtFilter}
+            selectDistrict={selectDistrict}
+          />
           <Board
             state={state}
-            atlas={atlas}
+            atlas={lens.toggles.strategic ? undefined : atlas}
+            marks={marks}
+            grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
             targets={new Set(moves.keys())}
@@ -424,6 +463,7 @@ function App() {
           )}
           {city && (
             <CityPanel
+              context={displayContext}
               key={city.id}
               city={city}
               state={state}

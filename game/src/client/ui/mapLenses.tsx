@@ -1,0 +1,254 @@
+import { useState } from 'preact/hooks';
+import {
+  adjacency,
+  canBuildImprovement,
+  districtPlacement,
+  foundingPreview,
+  isSource,
+  isWater,
+  resourceVisible,
+  tileYield,
+  traderRange,
+} from '#rules/api.ts';
+import type { createContext, GameState } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
+import type { TileMark } from '#client/state/tileMark.ts';
+import { empireName } from './empireContent.ts';
+import { formatNum } from './num.tsx';
+
+const lenses = [
+  'Settler',
+  'Adjacency',
+  'Resources',
+  'Builder',
+  'Borders',
+  'Trade',
+  'Religion',
+  'Loyalty',
+] as const;
+const deferred = { 7: 'deferred-to-WP-115', 8: 'deferred-to-WP-113' } as const;
+const legends = [
+  'Fresh water + · Coast ≈ · Invalid ×',
+  'Best placeable district and its adjacency bonus',
+  '◇ Bonus · ◆ Luxury · ▲ Strategic · ✓ Owned source',
+  '⚒ Available improvement · ◇ Unimproved resource · × Pillaged',
+  'Owner tint and owner number',
+  'Route tint and owner number · ◆ Trading post · · Trader range',
+];
+const palette = ['#56b4e9', '#e69f00', '#009e73', '#cc79a7', '#f0e442', '#d55e00'];
+const settingsKey = 'map-lens-toggles';
+const defaults = { yields: false, resources: true, grid: true, strategic: false };
+type Toggles = typeof defaults;
+type Unit = GameState['units'][number];
+type District = Extract<GameState['cities'][number]['queue'][number], { kind: 'district' }>['id'];
+type Improvement = Extract<Parameters<typeof canBuildImprovement>[3], string>;
+
+export function useMapLenses(settler: Unit | undefined) {
+  const [choice, setChoice] = useState<{ id: number; settler?: number }>();
+  const [toggles, setToggles] = useState<Toggles>(() => {
+    try {
+      return { ...defaults, ...JSON.parse(localStorage.getItem(settingsKey) ?? '{}') };
+    } catch {
+      return defaults;
+    }
+  });
+  const active =
+    choice?.id === 0 && choice.settler !== settler?.id
+      ? Number(!!settler)
+      : (choice?.id ?? Number(!!settler));
+  function choose(id: number) {
+    setChoice({ id, ...(settler ? { settler: settler.id } : {}) });
+  }
+  function toggle(key: keyof Toggles) {
+    const next = { ...toggles, [key]: !toggles[key] };
+    setToggles(next);
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(next));
+    } catch {
+      return;
+    }
+  }
+  return { active, choose, toggles, toggle };
+}
+
+export function LensBar({
+  active,
+  choose,
+  toggles,
+  toggle,
+  districts,
+  district,
+  selectDistrict,
+}: ReturnType<typeof useMapLenses> & {
+  districts: readonly string[];
+  district: string;
+  selectDistrict(id: string): void;
+}) {
+  return (
+    <div class="lens-bar" aria-label="Map lenses">
+      <label>
+        Map lens{' '}
+        <select value={active} onChange={(event) => choose(Number(event.currentTarget.value))}>
+          <option value={0}>None (0)</option>
+          {lenses.map((name, i) => {
+            const owner = i === 6 ? deferred[7] : i === 7 ? deferred[8] : undefined;
+            return (
+              <option key={name} value={i + 1} disabled={!!owner}>
+                {name} ({i + 1}){owner && ` · ${owner}`}
+              </option>
+            );
+          })}
+        </select>
+      </label>
+      {active === 2 && (
+        <label>
+          District{' '}
+          <select value={district} onChange={(event) => selectDistrict(event.currentTarget.value)}>
+            <option value="">Any district</option>
+            {districts.map((id) => (
+              <option key={id} value={id}>
+                {empireName(id)}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      {(
+        [
+          ['yields', 'Yields (Y)'],
+          ['resources', 'Resource icons (Q)'],
+          ['grid', 'Grid (G)'],
+          ['strategic', 'Strategic view (\\)'],
+        ] as const
+      ).map(([key, name]) => (
+        <button key={key} type="button" aria-pressed={toggles[key]} onClick={() => toggle(key)}>
+          {name}
+        </button>
+      ))}
+      {active > 0 && <span aria-label="Lens legend">{legends[active - 1]}</span>}
+    </div>
+  );
+}
+
+export function lensMarks(
+  state: Readonly<GameState>,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+  civ: number,
+  fog: (tile: number) => 'visible' | 'fogged' | 'unexplored',
+  active: number,
+  toggles: Toggles,
+  districtFilter: string,
+  unit?: Unit,
+) {
+  const { rules } = ctx;
+  const marks = new Map<number, TileMark>();
+  const routeTiles = new Map<number, number>();
+  const range =
+    active === 6 && unit?.type === 'unit.trader' && unit.homeCity != null
+      ? traderRange(state, rules, civ, unit.homeCity)
+      : undefined;
+  if (active === 6)
+    for (const route of Object.values(state.trade.routes))
+      for (const tile of route.path)
+        if (route.owner === civ || fog(tile) === 'visible') routeTiles.set(tile, route.owner);
+  const builder =
+    unit?.type === 'unit.builder'
+      ? unit
+      : Object.values(state.units).find(
+          ({ type, owner }) => type === 'unit.builder' && owner === civ,
+        );
+  for (const [tile, terrain] of state.map.tiles.entries()) {
+    const visibility = fog(tile);
+    if (visibility === 'unexplored') continue;
+    const visible = visibility === 'visible';
+    const view = visible ? terrain : state.civs[civ]?.seen[tile];
+    const owner = view?.owner;
+    const resource =
+      view?.resource && resourceVisible(state, rules, view.resource, civ) ? view.resource : null;
+    const mark: TileMark = {};
+    if (resource && (toggles.resources || active === 3)) {
+      const kind = rules.records[resource]?.class;
+      mark.resource =
+        (kind === 'strategic' ? '▲' : kind === 'luxury' ? '◆' : '◇') +
+        (visible && isSource(state, ctx, tile, civ) ? '✓' : '');
+      mark.title = empireName(resource);
+    }
+    if (visible && toggles.yields) {
+      const amounts = tileYield(state, ctx, tile, civ);
+      mark.yieldLabel = Object.entries(amounts)
+        .flatMap(([kind, n]) => (n.total ? [`${formatNum(n.unit, n.total)}${kind[0]}`] : []))
+        .join(' ');
+    }
+    if (active === 1 && visible && !isWater(state, tile)) {
+      const site = foundingPreview(state, ctx, civ, tile);
+      if (!site.ok) Object.assign(mark, { tint: '#d55e00', label: '×', title: site.reason });
+      else {
+        if (site.freshWater) Object.assign(mark, { tint: '#009e73', label: '+' });
+        else if (site.coastal) Object.assign(mark, { tint: '#e69f00', label: '≈' });
+        mark.title = `Water housing: ${site.housing} · Claims ${site.claimed.length} tiles`;
+      }
+    } else if (active === 2 && visible && owner === civ && terrain.city !== null) {
+      const city = state.cities[terrain.city];
+      const options = districtFilter ? [districtFilter] : (rules.order.dist ?? []);
+      let best: { id: string; total: number } | undefined;
+      if (city)
+        for (const id of options) {
+          if (
+            !districtPlacement(
+              state,
+              ctx,
+              city,
+              { kind: 'district', id: id as District, tile },
+              state.districts.byTile,
+            ).ok
+          )
+            continue;
+          const { total } = adjacency(state, ctx, civ, id as District, tile);
+          if (!best || total > best.total) best = { id, total };
+        }
+      if (best)
+        Object.assign(mark, {
+          label: `+${formatNum('T10', best.total)} ▦`,
+          title: empireName(best.id),
+        });
+    } else if (active === 4 && visible && owner === civ) {
+      const available =
+        builder &&
+        (rules.order.imp ?? []).find(
+          (id) =>
+            canBuildImprovement(
+              state,
+              ctx,
+              { ...builder, tile, embarked: isWater(state, tile) },
+              id as Improvement,
+            ).ok,
+        );
+      if (view?.pillaged) mark.label = '×';
+      else if (available)
+        Object.assign(mark, {
+          label: resource && !view?.improvement ? '◇⚒' : '⚒',
+          title: empireName(available),
+        });
+      else if (resource && !view?.improvement) mark.label = '◇';
+    } else if (
+      active === 5 &&
+      owner != null &&
+      (owner === civ ||
+        state.diplomacy.pairs[`${Math.min(owner, civ)}:${Math.max(owner, civ)}`]?.met != null)
+    ) {
+      Object.assign(mark, { tint: palette[owner % palette.length], label: String(owner + 1) });
+    } else if (active === 6) {
+      const route = routeTiles.get(tile);
+      const post =
+        view?.city != null &&
+        state.cities[view.city]?.tile === tile &&
+        state.trade.posts[view.city]?.includes(civ);
+      if (route !== undefined)
+        Object.assign(mark, { tint: palette[route % palette.length], label: String(route + 1) });
+      if (post) mark.label = '◆';
+      else if (range?.has(tile) && !mark.label) mark.label = '·';
+    }
+    if (Object.keys(mark).length) marks.set(tile, mark);
+  }
+  return marks;
+}

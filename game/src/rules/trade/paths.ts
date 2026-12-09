@@ -109,6 +109,36 @@ function routeTerrain(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
   return { allowed, tileEdges, range };
 }
 
+export function traderRange(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  origin: CityId,
+) {
+  const city = state.cities[origin];
+  if (!city || city.owner !== civ) return new Set<TileIndex>();
+  const { allowed, tileEdges, range } = routeTerrain(state, rules, civ);
+  if (!allowed(city.tile)) return new Set<TileIndex>();
+  const reachable = new Set<TileIndex>();
+  const visited = new Set<TileIndex>();
+  const origins = new Set([city.tile]);
+  for (const start of origins) {
+    visited.add(start);
+    for (const tile of shortest(start, tileEdges, range).costs.keys()) {
+      reachable.add(tile);
+      const other = state.map.tiles[tile]?.city;
+      if (
+        other != null &&
+        state.cities[other]?.tile === tile &&
+        !visited.has(tile) &&
+        state.trade.posts[other]?.includes(civ)
+      )
+        origins.add(tile);
+    }
+  }
+  return reachable;
+}
+
 export function storedPathValid(
   state: Readonly<GameState>,
   rules: Ruleset,

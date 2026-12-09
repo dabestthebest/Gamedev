@@ -308,12 +308,19 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
 });
 
-test('WP-026-AC4 UI-090 ARCH-870: map right click moves and Escape clears the selection before opening the menu', async ({
+test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
-}) => {
+}, info) => {
   await page.goto('/?seed=42');
   const settler = page.getByRole('button', { name: /settler/i });
   await settler.click();
+  const lens = page.getByRole('combobox', { name: 'Map lens', exact: true });
+  await expect(lens).toHaveValue('1');
+  await expect(lens.locator('option[value="7"]')).toHaveText(/deferred-to-WP-115/);
+  await expect(lens.locator('option[value="8"]')).toHaveText(/deferred-to-WP-113/);
+  await expect(page.locator('[data-fog="unexplored"] .lens-overlay')).toHaveCount(0);
+  await expect(page.locator('[data-fog="visible"] .lens-overlay').first()).toBeAttached();
+  await page.screenshot({ path: info.outputPath('settler-lens.png') });
   const targets = page.getByRole('button', { name: /^Move to tile / });
   const index = await targets.evaluateAll((tiles) =>
     tiles.findIndex((tile) => {
@@ -326,6 +333,10 @@ test('WP-026-AC4 UI-090 ARCH-870: map right click moves and Escape clears the se
   const destination = (await target.getAttribute('aria-label'))!.replace('Move to ', '');
   await target.locator('polygon').click({ button: 'right' });
   await expect(page.getByText(`Unit moved to ${destination}.`)).toBeVisible();
+  await expect(lens).toHaveValue('1');
+  await expect(settler).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(lens).toHaveValue('0');
   await expect(settler).toHaveAttribute('aria-pressed', 'true');
   await page.keyboard.press('Escape');
   await expect(settler).toHaveAttribute('aria-pressed', 'false');
@@ -546,7 +557,7 @@ test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named sa
   await expect(page.getByText('No saved games')).toBeVisible();
 });
 
-test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research path', async ({
+test('WP-028-AC1 WP-028-AC2 WP-068-AC3 UI-380 UI-400 UI-830 UI-840: inspect a city and queue a research path', async ({
   page,
 }, info) => {
   await page.goto('/?seed=42');
@@ -555,8 +566,15 @@ test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research p
   await page.getByRole('button', { name: /^Open city on tile/ }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await expect(city.getByRole('heading', { name: /Colony/ })).toBeVisible();
-  await city.getByText(/^Food:/).click();
-  await expect(city.locator('details[open]').getByText(/^City Center:/)).toBeVisible();
+  const food = city.getByRole('button', { name: /^Food:/ });
+  await food.scrollIntoViewIfNeeded();
+  await food.evaluate((button) => button.focus({ preventScroll: true }));
+  const breakdown = city.getByRole('tooltip');
+  await expect(breakdown.getByText(/^City Center:/)).toBeVisible();
+  await expect(breakdown.locator('strong')).toHaveText([/^Food:/, /^Total:/]);
+  await page.screenshot({ path: info.outputPath('yield-breakdown.png') });
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toHaveCount(0);
   await city.getByRole('button', { name: 'Buildings' }).click();
   await expect(city.getByText('Palace', { exact: true })).toBeVisible();
   await city.getByLabel('City name').fill('Harbor');

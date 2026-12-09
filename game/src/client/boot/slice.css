@@ -1,6 +1,7 @@
 @import '../ui/theme.css';
 @import '../ui/empire.css';
 @import '../ui/policyTrees.css';
+@import '../ui/mapLenses.css';
 
 :root {
   color: var(--text);

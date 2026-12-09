@@ -1,3 +1,4 @@
+import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
 import { hexagon, hexIntersectsViewport, rowPitch, textureBounds, tileCenter } from './geometry.ts';
@@ -32,6 +33,8 @@ export function Board({
   fog,
   choose,
   contextAction,
+  marks,
+  grid = true,
 }: {
   state: Readonly<GameState>;
   atlas?: MapAtlas | undefined;
@@ -42,6 +45,8 @@ export function Board({
   fog(tile: number): Fog;
   choose(tile: number): void;
   contextAction?(tile: number): void;
+  marks?: ReadonlyMap<number, TileMark>;
+  grid?: boolean;
 }) {
   const { map } = state;
   const { bounds, ...camera } = useCamera(
@@ -73,6 +78,7 @@ export function Board({
         const city =
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
+        const mark = known ? marks?.get(tile) : undefined;
         const baseTerrain = known ? entry.terrain : undefined;
         const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
@@ -126,7 +132,9 @@ export function Board({
                     ? '#ffd17b'
                     : (visible === 'visible' ? entry.owner : memory?.owner) === human
                       ? '#67d1df'
-                      : '#121e2b'
+                      : grid
+                        ? '#121e2b'
+                        : 'none'
               }
               stroke-width={tile === selected || target || attackTarget ? 2.3 : 1}
               opacity={visible === 'fogged' ? 0.56 : 1}
@@ -150,6 +158,21 @@ export function Board({
                 pointer-events="none"
               />
             )}
+            {mark && (
+              <g class="lens-overlay" aria-hidden="true" pointer-events="none">
+                {mark.tint && <polygon points={hexagon} fill={mark.tint} opacity=".35" />}
+                <text x="-14" y="-6">
+                  {mark.label}
+                </text>
+                <text x="6" y="-6">
+                  {mark.resource}
+                </text>
+                <text x="-17" y="18">
+                  {mark.yieldLabel}
+                </text>
+              </g>
+            )}
+            {mark?.title && <title>{mark.title}</title>}
             {name && (
               <text y="-5" text-anchor="middle" class="city-marker" pointer-events="none">
                 ◆ {name}

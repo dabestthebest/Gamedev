@@ -35,6 +35,12 @@ export {
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
 export { tileYield } from '#rules/tiles/selectors.ts';
+export { isSource } from '#rules/tiles/resources.ts';
+export { resourceVisible } from '#rules/tech/selectors.ts';
+export { adjacency } from '#rules/districts/selectors.ts';
+export { districtPlacement } from '#rules/districts/sites.ts';
+export { canBuildImprovement } from '#rules/tiles/improvements.ts';
+export { isWater } from '#rules/map/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
@@ -53,6 +59,7 @@ export {
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
+export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';
 export { villageOfferPreview } from '#rules/world/villages.ts';
 

@@ -1,6 +1,10 @@
-import { useState } from 'preact/hooks';
-import type { Command, GameState, cityYields } from '#rules/api.ts';
+import { useRef, useState } from 'preact/hooks';
+import { cityYields } from '#rules/api.ts';
+import type { createContext, Command, GameState } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
+import { contentEntry } from './empireContent.ts';
+import { Num } from './num.tsx';
 
 type City = GameState['cities'][number];
 type Tab = 'Overview' | 'Citizens' | 'Buildings';
@@ -12,6 +16,7 @@ interface Props {
   city: City;
   state: Readonly<GameState>;
   yields: ReturnType<typeof cityYields>;
+  context: ReturnType<typeof createContext<Ruleset>>;
   disabled: boolean;
   position: number;
   count: number;
@@ -24,6 +29,7 @@ export function CityPanel({
   city,
   state,
   yields,
+  context,
   disabled,
   position,
   count,
@@ -33,6 +39,8 @@ export function CityPanel({
 }: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [name, setName] = useState(() => cityName(city));
+  const [entry, setEntry] = useState<ReturnType<typeof contentEntry>>();
+  const civilopedia = useRef<HTMLDialogElement>(null);
   const districts = Object.values(state.districts.byTile).filter(({ city: id }) => id === city.id);
   return (
     <section aria-label="City screen" class="economy-panel">
@@ -82,22 +90,39 @@ export function CityPanel({
       {tab === 'Overview' && (
         <div class="city-yields" aria-label="City yields">
           {Object.entries(yields).map(([kind, line]) => (
-            <details key={kind}>
-              <summary>
-                {contentLabel(kind)}: {line.total / 10}
-              </summary>
-              <ul>
-                {line.parts.map((part, index) => (
-                  <li key={index}>
-                    {contentLabel(part.label.replace(/^BD_/, '').toLowerCase())}: {part.value / 10}
-                  </li>
-                ))}
-              </ul>
-            </details>
+            <Num
+              key={kind}
+              label={contentLabel(kind)}
+              value={line}
+              explainCity={(id) =>
+                state.cities[id]?.owner === city.owner
+                  ? cityYields(state, context, state.cities[id]!)[kind as keyof typeof yields]
+                  : undefined
+              }
+              openSource={(id) => {
+                const source = contentEntry(context.rules, id);
+                if (!source) return;
+                setEntry(source);
+                civilopedia.current?.showModal();
+              }}
+            />
           ))}
           <p>
             Stored food: {city.food / 10} · City HP: {city.hp} · Walls: {city.wallHp}
           </p>
+          <dialog ref={civilopedia} aria-label="Civilopedia" class="empire-entry">
+            {entry && (
+              <>
+                <h2>{entry.name}</h2>
+                {entry.era && <p>{entry.era}</p>}
+                {entry.description && <p>{entry.description}</p>}
+                {entry.unlockedBy.length > 0 && <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>}
+              </>
+            )}
+            <button type="button" onClick={() => civilopedia.current?.close()}>
+              Close
+            </button>
+          </dialog>
         </div>
       )}
       {tab === 'Citizens' && (
