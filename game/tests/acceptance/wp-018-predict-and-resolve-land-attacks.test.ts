@@ -2,6 +2,41 @@ import { expect, test } from 'vitest';
 import { applyCommand, hashState, predict } from '#rules/api.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
+test.each([
+  [9, 6],
+  [10, 1],
+  [29, 1],
+])('WP-018-AC6 UNIT-820: camp melee at %i XP awards %i XP after bonuses', (xp, gained) => {
+  const { state, ctx, units, tiles } = makeState(['gAgB'], {
+    units: {
+      A: { owner: 0, type: 'unit.warrior', xp },
+      B: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  state.world.camps[tiles.B!] = {
+    tile: tiles.B!,
+    created: 1,
+    nextSpawnTurn: 5,
+    spawns: 0,
+    guard: units.B!,
+  };
+  const attacker = state.units[units.A!]!;
+  attacker.xpBonusPct = 50;
+  const cmd = { type: 'MeleeAttack', civ: 0, unit: attacker.id, target: tiles.B! } as const;
+  expect(predict(state, ctx, cmd)?.expected.attacker.xp).toBe(gained);
+  const result = applyCommand(state, cmd, ctx);
+  expect(result).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        attacker: expect.objectContaining({ xp: gained }),
+      }),
+    ]),
+  });
+  expect(attacker.xp).toBe(xp + gained);
+});
+
 test('WP-018-AC1 WP-018-AC6 UNIT-550 UNIT-560 UNIT-570 UNIT-580 scenario 5: preview and resolve a melee tie deterministically', () => {
   function run() {
     const { state, ctx, units, tiles } = makeState(['gAgB'], {

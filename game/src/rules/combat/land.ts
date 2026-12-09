@@ -8,6 +8,7 @@ import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { XP_THRESHOLDS } from '#rules/units/promotions.ts';
 import { isUnsupplied } from '#rules/units/supply.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import {
@@ -268,6 +269,7 @@ function outcome(
     : attacker.hp;
   function xp(
     unit: Unit,
+    opponent: Unit,
     hp: number,
     opposingHp: number,
     own: number,
@@ -285,10 +287,12 @@ function outcome(
         number(rules, melee ? 'XP_MELEE_BONUS' : 'XP_RANGED_BONUS', melee ? 2 : 1) +
         (attacking ? number(rules, 'XP_ATTACKER_BONUS', 1) : 0),
     );
-    return Math.min(
-      number(rules, 'XP_MAX', 100) - unit.xp,
-      Math.floor((base * (100 + unit.xpBonusPct)) / 100),
-    );
+    const gained = Math.floor((base * (100 + unit.xpBonusPct)) / 100);
+    const capped =
+      state.civs[opponent.owner]?.kind === 'barbarian' && unit.xp >= XP_THRESHOLDS[0]
+        ? Math.min(gained, number(rules, 'XP_BARBARIAN_AFTER_LEVEL_2', 1))
+        : gained;
+    return Math.min(number(rules, 'XP_MAX', 100) - unit.xp, capped);
   }
   return {
     wallsDamage,
@@ -297,7 +301,7 @@ function outcome(
       damage: attacker.hp - attackerHp,
       xp:
         'type' in defender && 'id' in defender
-          ? xp(attacker, attackerHp, defenderHp, baseA, baseB, true)
+          ? xp(attacker, defender, attackerHp, defenderHp, baseA, baseB, true)
           : attackerHp > 0 && state.civs[attacker.owner]?.kind !== 'cityState'
             ? Math.min(
                 number(rules, 'XP_MAX', 100) - attacker.xp,
@@ -318,7 +322,7 @@ function outcome(
       damage: defender.hp - defenderHp,
       xp:
         'type' in defender && 'id' in defender
-          ? xp(defender, defenderHp, attackerHp, baseB, baseA, false)
+          ? xp(defender, attacker, defenderHp, attackerHp, baseB, baseA, false)
           : 0,
     },
   };
