@@ -225,12 +225,12 @@ export function planCityProduction(
     .parts.filter(({ value }) => value < 0)
     .reduce((sum, { value }) => sum - value, 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
-  const options = legalCommands(state, civ, ctx).filter(
-    (command): command is Queue =>
-      command.type === 'SetQueue' && command.items[0]?.kind !== 'district',
-  );
-  for (const city of [...cities].sort((a, b) => a.id - b.id)) {
-    if (city.captureChoice || (city.queue[0] && clean(city, city.queue[0]))) continue;
+  const queueOptions = () =>
+    legalCommands(state, civ, ctx).filter(
+      (command): command is Queue =>
+        command.type === 'SetQueue' && command.items[0]?.kind !== 'district',
+    );
+  const fillQueue = (city: City, options: Queue[]) => {
     const local = options.filter(
       (command) => command.city === city.id && clean(city, command.items[0]),
     );
@@ -254,9 +254,8 @@ export function planCityProduction(
           continue;
         bought++;
       }
-      if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) break;
+      if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
-    if (city.queue[0] && clean(city, city.queue[0])) continue;
     attempt(
       building?.command ??
         local[0] ??
@@ -264,6 +263,11 @@ export function planCityProduction(
           ? { type: 'SetQueue', civ, city: city.id, items: [], repeat: false }
           : undefined),
     );
+  };
+  const options = queueOptions();
+  for (const city of [...cities].sort((a, b) => a.id - b.id)) {
+    if (!city.captureChoice && (!city.queue[0] || !clean(city, city.queue[0])))
+      fillQueue(city, options);
   }
   const reserve =
     10 *
@@ -303,6 +307,7 @@ export function planCityProduction(
       attempt({ type: 'PurchaseItem', civ, city: city.id, item, currency: 'gold' })
     ) {
       bought++;
+      if (!city.queue.length) fillQueue(city, queueOptions());
     }
   }
 }

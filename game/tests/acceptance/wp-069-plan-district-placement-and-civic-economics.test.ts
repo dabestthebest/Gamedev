@@ -343,6 +343,24 @@ test('WP-069-AC3 AI-150 AI-330: spend on higher queue-item utility rather than h
   ).toEqual([fast!.id]);
 });
 
+test('WP-069-AC3 AI-290 AI-330: buying the only queued item immediately queues follow-up production', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgAgBmC'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.tech.civs[0] = research(['tech.pottery', 'tech.writing']);
+  const item = { kind: 'building', id: 'bld.granary' } as const;
+  city.queue = [item];
+  state.civs[0]!.gold = 400 + goldPrice(state, ctx.rules, city, item);
+  const plans = { [city.id]: { [tiles.B!]: 'dist.campus' } } as const;
+  const { commands, attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [city], plans, null, attempt);
+  expect(commands[0]).toMatchObject({ type: 'PurchaseItem', city: city.id, item });
+  expect(commands[1]).toMatchObject({ type: 'PurchaseTile', city: city.id, tile: tiles.B });
+  expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.campus', tile: tiles.B });
+});
+
 function cityFixture(human: boolean, foodPerCitizen = 20) {
   const base = testRuleset();
   const fixture = makeState(['g.g.g.g.', ' g.gSgAg.', 'g.gBg.g.'], {
