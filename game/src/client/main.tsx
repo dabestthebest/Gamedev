@@ -12,6 +12,7 @@ import { Board } from '#client/render/board.tsx';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
+import { cityChoices, contentLabel } from '#client/ui/economyChoices.ts';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
@@ -291,6 +292,53 @@ function App() {
           ) : (
             <p>No city founded yet.</p>
           )}
+          {cities.map((city) => (
+            <details key={city.id}>
+              <summary>Production · {city.customName ?? 'Colony'}</summary>
+              <p>
+                Queue:{' '}
+                {city.queue.length
+                  ? city.queue.map(({ id }) => contentLabel(id)).join(', ')
+                  : 'Empty'}
+              </p>
+              {cityChoices(legal, city.id).map((command) => {
+                const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
+                const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
+                const label = contentLabel(item.id);
+                return (
+                  <button
+                    key={`${verb}-${item.id}`}
+                    type="button"
+                    disabled={thinking}
+                    onClick={() =>
+                      void run(command, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
+                    }
+                  >
+                    {verb} {label}
+                  </button>
+                );
+              })}
+            </details>
+          ))}
+          <details>
+            <summary>Research</summary>
+            <p>Queue: {state.tech.civs[human]?.queue.map(contentLabel).join(', ') || 'Empty'}</p>
+            {legal
+              .filter(({ type }) => type === 'SetResearch')
+              .map((command) => {
+                const label = contentLabel(command.queue[0]!);
+                return (
+                  <button
+                    key={label}
+                    type="button"
+                    disabled={thinking}
+                    onClick={() => void run(command, `Researching ${label}.`)}
+                  >
+                    Research {label}
+                  </button>
+                );
+              })}
+          </details>
           <button
             type="button"
             class="action end"
