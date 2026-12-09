@@ -89,6 +89,60 @@ test('WP-017-AC1 CITY-580 CITY-620 CITY-640 CITY-680 CITY-690: switch, cancel an
   expect(play()).toBe(play());
 });
 
+test('WP-017-AC4 CITY-620 CITY-680 TILE-730: tile grants fund the current project or uncapped overflow and credit gold', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgT'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const gained = { food: 0, production: 450, gold: 0, culture: 0, science: 0, faith: 0 };
+  const grant = () =>
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => {
+        tx.emit(
+          { type: 'FeatureRemoved', tile: tiles.T!, feature: 'feat.woods', city: city.id, gained },
+          { tiles: [tiles.T!], civs: [0], global: false },
+        );
+      },
+      { logged: new Set(), depthMax: 4, deliver: true },
+    );
+  const project = { kind: 'project', id: 'proj.utopia' } as const;
+  city.queue = [project];
+  expect(grant()).toContainEqual(
+    expect.objectContaining({ type: 'ProjectStarted', project: project.id }),
+  );
+  expect(grant().some(({ type }) => type === 'ProjectStarted')).toBe(false);
+  expect(city.progress['project:proj.utopia']).toBe(900);
+  city.queue = [];
+  city.overflow = 1000;
+  grant();
+  expect(city.overflow).toBe(1450);
+  const gold = state.civs[0]!.gold;
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (tx) => {
+      tx.emit(
+        {
+          type: 'ResourceHarvested',
+          tile: tiles.T!,
+          resource: 'res.copper',
+          city: city.id,
+          gained: { ...gained, production: 0, gold: 400 },
+        },
+        { tiles: [tiles.T!], civs: [0], global: false },
+      );
+    },
+    { logged: new Set(), depthMax: 4, deliver: true },
+  );
+  expect(state.civs[0]!.gold).toBe(gold + 400);
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
+
 test('WP-017-AC1 TILE-600 CITY-630 CITY-720: Builder purchases and training share the escalating cost', () => {
   const { state, ctx, units } = makeState(['gSg.g.'], {
     units: { S: { owner: 0, type: 'unit.settler' } },

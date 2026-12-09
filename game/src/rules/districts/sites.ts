@@ -14,6 +14,10 @@ import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
 
+export function setSiteProgress(state: GameState, tile: TileIndex, progress: number) {
+  state.districts.byTile[tile]!.progress = progress;
+}
+
 const baseType = (rules: Ruleset, id: DistrictTypeId) => {
   const replaces = rules.records[id]?.replaces;
   return typeof replaces === 'string' ? replaces : id;

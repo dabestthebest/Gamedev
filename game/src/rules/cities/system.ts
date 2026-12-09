@@ -1,5 +1,5 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import type { CommandType, GameState } from '#rules/_generated/registry.ts';
+import type { CommandType, GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { projectProduction } from '#rules/districts/projects.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
@@ -8,7 +8,7 @@ import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
-import { produceItems, purchaseItem, setQueue } from './production.ts';
+import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
 import { settleTreasury } from './treasury.ts';
@@ -16,6 +16,17 @@ import type { TreasuryScratch } from './treasury.ts';
 
 interface BorderScratch {
   borderCulture?: Partial<Record<CityId, number>>;
+}
+
+function applyTileGrant(
+  state: GameState,
+  { city: id, gained }: Extract<GameEvent, { type: 'FeatureRemoved' | 'ResourceHarvested' }>,
+  ctx: RulesContext<Ruleset>,
+) {
+  const city = id === null ? undefined : state.cities[id];
+  if (!city) return;
+  if (gained.production > 0) addLumpProduction(state, ctx, city, gained.production);
+  if (gained.gold > 0) addGold(state, ctx, city.owner, gained.gold, 'tile');
 }
 
 const system = {
@@ -32,6 +43,8 @@ const system = {
   },
   deferredCommands: ['LockTile', 'SetCityFocus', 'ResolveCapture'],
   reactions: {
+    FeatureRemoved: applyTileGrant,
+    ResourceHarvested: applyTileGrant,
     CombatResolved(state, { attacker, defender }, ctx) {
       applyCombatWeariness(state, ctx, attacker, defender);
     },

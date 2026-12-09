@@ -306,6 +306,8 @@ export const REACTIONS = {
   EffectGranted: [system2.reactions.EffectGranted, system6.reactions.EffectGranted, system7.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
   TechResearched: [system5.reactions.TechResearched],
+  FeatureRemoved: [system7.reactions.FeatureRemoved],
+  ResourceHarvested: [system7.reactions.ResourceHarvested],
   CivEliminated: [system5.reactions.CivEliminated],
   WonderCompleted: [system7.reactions.WonderCompleted],
 } as const;

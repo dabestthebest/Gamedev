@@ -15,6 +15,7 @@ import {
   districtSite,
   militaryOccupies,
   placeDistrictSite,
+  setSiteProgress,
 } from '#rules/districts/sites.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
@@ -38,6 +39,29 @@ const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
   `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+
+export function addLumpProduction(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  amount: number,
+) {
+  const item = city.queue[0];
+  if (!item) {
+    city.overflow += amount;
+  } else if (item.kind === 'district') {
+    const site = state.districts.byTile[item.tile];
+    if (site && !site.complete && site.city === city.id && site.type === item.id)
+      setSiteProgress(state, item.tile, site.progress + amount);
+  } else if (item.kind !== 'wonder') {
+    const entry =
+      item.kind === 'repair' ? `repair:${item.tile}:${item.building ?? 'district'}` : key(item);
+    if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
+      ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
+    city.progress[entry] = (city.progress[entry] ?? 0) + amount;
+  }
+}
+
 const unrestBlocks = (
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -334,7 +358,7 @@ export function produceItems(
         if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
       } else {
         const progress = site.progress + production + city.overflow;
-        site.progress = Math.min(progress, site.cost);
+        setSiteProgress(state, item.tile, Math.min(progress, site.cost));
         city.overflow = Math.min(
           Math.max(0, progress - site.cost),
           Math.max(site.cost, production),
@@ -380,7 +404,7 @@ export function produceItems(
           : target(state, ctx.rules, city, item)
         : undefined;
     const stored = city.progress[key(item)] ?? 0;
-    if (tile === undefined && stored === price) {
+    if (tile === undefined && stored >= price) {
       city.overflow = Math.min(
         city.overflow + production,
         Math.max(city.overflow, price, production),

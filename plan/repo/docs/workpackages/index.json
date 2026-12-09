@@ -1015,6 +1015,8 @@
         "src/rules/cities/**/!(slice|commands|events).ts",
         "tests/unit/rules/cities/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-017-run-production-queues-and-purchases.test.ts",
+        "src/rules/districts/sites.ts",
+        "src/rules/_generated/registry.ts",
         "data/rules/constants/tile.json",
         "src/data/_generated/constants.ts",
         "tests/fixtures/ruleset/constants/tile.json",
