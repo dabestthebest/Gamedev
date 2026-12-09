@@ -1,0 +1,182 @@
+import { decodeBitset, hasBit } from '#core/bitset.ts';
+import { MinHeap } from '#core/heap.ts';
+import type { TileIndex } from '#core/types.ts';
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import { baseDistrictType } from '#rules/districts/selectors.ts';
+import { isPassable, isWater, neighbours } from '#rules/map/selectors.ts';
+import type { CityId, CivId } from '#rules/state/ids.ts';
+
+type Node = { id: number; cost: number };
+const compare = (a: Node, b: Node) => a.cost - b.cost || a.id - b.id;
+
+function shortest(
+  origin: number,
+  edges: (id: number) => Iterable<Node>,
+  limit = Infinity,
+  destination?: number,
+  comparePrevious = compare,
+) {
+  const costs = new Map([[origin, 0]]);
+  const previous = new Map<number, number>();
+  const heap = new MinHeap<Node>(compare);
+  heap.push({ id: origin, cost: 0 });
+  for (let node = heap.pop(); node; node = heap.pop()) {
+    if (node.cost !== costs.get(node.id)) continue;
+    if (node.id === destination) break;
+    for (const { id, cost } of edges(node.id)) {
+      const next = node.cost + cost;
+      const best = costs.get(id) ?? Infinity;
+      if (next > limit || next > best) continue;
+      const prior = previous.get(id);
+      if (
+        next === best &&
+        prior !== undefined &&
+        comparePrevious(node, { id: prior, cost: costs.get(prior)! }) >= 0
+      )
+        continue;
+      costs.set(id, next);
+      previous.set(id, node.id);
+      if (next < best) heap.push({ id, cost: next });
+    }
+  }
+  return { costs, previous };
+}
+
+function chain(previous: ReadonlyMap<number, number>, destination: number) {
+  const path: number[] = [];
+  for (let id: number | undefined = destination; id !== undefined; id = previous.get(id))
+    path.push(id);
+  return path.reverse();
+}
+
+const pair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
+
+function hostile(state: Readonly<GameState>, civ: CivId, other: CivId) {
+  const kind = state.civs[other]?.kind;
+  return kind === 'barbarian' || kind === 'freeCities' || pair(state, civ, other)?.status === 'war';
+}
+
+export function routePath(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  origin: CityId,
+  destination: CityId,
+) {
+  const seat = state.civs[civ];
+  const from = state.cities[origin];
+  const to = state.cities[destination];
+  const noPath = { ok: false, reason: 'ERR_TRADE_NO_PATH' } as const;
+  if (seat?.kind !== 'major' || !seat.alive || !from || !to) return noPath;
+  const explored = decodeBitset(seat.explored, state.map.tiles.length);
+  const unlocks = new Set(
+    (state.tech.civs[civ]?.known ?? []).flatMap((tech) =>
+      Array.isArray(rules.records[tech]?.unlocks) ? rules.records[tech].unlocks : [],
+    ),
+  );
+  const constants = rules.constants.TRADE;
+  const range = constants?.ROUTE_RANGE ?? 20;
+  const land = constants?.ROUTE_LAND_STEP ?? 2;
+  const sea = constants?.ROUTE_WATER_STEP ?? 1;
+  const searchCap = constants?.ROUTE_SEARCH_CAP ?? 60;
+  const centers = new Set(Object.values(state.cities).map(({ tile }) => tile));
+  const allowed = (tile: TileIndex) => {
+    const row = state.map.tiles[tile];
+    return (
+      row &&
+      isPassable(state, tile) &&
+      hasBit(explored, tile) &&
+      (row.owner === null || !hostile(state, civ, row.owner)) &&
+      (!isWater(state, tile) ||
+        (unlocks.has('abl.sea_trade') && (row.terrain !== 'ter.ocean' || unlocks.has('abl.ocean'))))
+    );
+  };
+  if (!allowed(from.tile) || !allowed(to.tile)) return noPath;
+  const harbor = (tile: TileIndex) => {
+    const district = state.districts.byTile[tile];
+    const city = district && state.cities[district.city];
+    return (
+      !!district?.complete &&
+      !!city &&
+      !hostile(state, civ, city.owner) &&
+      baseDistrictType(rules, district.type) === 'dist.harbor'
+    );
+  };
+  const tileEdges = (tile: TileIndex) => {
+    const water = isWater(state, tile);
+    return neighbours(state, tile).flatMap((id) => {
+      if (!allowed(id)) return [];
+      const nextWater = isWater(state, id);
+      return water === nextWater || centers.has(water ? id : tile) || harbor(water ? tile : id)
+        ? [{ id, cost: nextWater ? sea : land }]
+        : [];
+    });
+  };
+
+  const relays = Object.values(state.cities).filter(
+    ({ id, tile }) =>
+      id === destination ||
+      (id !== origin && state.trade.posts[id]?.includes(civ) && allowed(tile)),
+  );
+  const legs = new Map<CityId, ReturnType<typeof shortest>>();
+  const routes = shortest(
+    origin,
+    (city) => {
+      const leg = shortest(state.cities[city]!.tile, tileEdges, range);
+      legs.set(city, leg);
+      return relays.flatMap(({ id, tile }) => {
+        const cost = leg.costs.get(tile);
+        return id !== city && cost !== undefined ? [{ id, cost }] : [];
+      });
+    },
+    Infinity,
+    destination,
+    (a, b) => a.id - b.id,
+  );
+  const cost = routes.costs.get(destination);
+  if (cost === undefined) {
+    const needed = shortest(from.tile, tileEdges, searchCap, to.tile).costs.get(to.tile);
+    return needed === undefined
+      ? noPath
+      : ({ ok: false, reason: 'ERR_TRADE_OUT_OF_RANGE', params: { needed, range } } as const);
+  }
+  const cities = chain(routes.previous, destination);
+  const path = [from.tile];
+  for (let i = 1; i < cities.length; i++) {
+    const end = state.cities[cities[i]!]!.tile;
+    path.push(...chain(legs.get(cities[i - 1]!)!.previous, end).slice(1));
+  }
+  return { ok: true, path, cost, usesWater: path.some((tile) => isWater(state, tile)) } as const;
+}
+
+export function tradeDestination(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  origin: CityId,
+  destination: CityId,
+  currentDestination?: CityId,
+) {
+  if (origin === destination || currentDestination === destination)
+    return { ok: false, reason: 'ERR_TRADE_SAME_CITY' } as const;
+  const city = state.cities[destination];
+  const owner = city && state.civs[city.owner];
+  if (!city || !owner?.alive || (owner.kind !== 'major' && owner.kind !== 'cityState'))
+    return { ok: false, reason: 'ERR_TRADE_INVALID_OWNER' } as const;
+  if (civ !== owner.id && pair(state, civ, owner.id)?.met == null)
+    return { ok: false, reason: 'ERR_TRADE_NOT_MET' } as const;
+  const seat = state.civs[civ];
+  if (!seat || !hasBit(decodeBitset(seat.explored, state.map.tiles.length), city.tile))
+    return { ok: false, reason: 'ERR_TRADE_NOT_DISCOVERED' } as const;
+  if (hostile(state, civ, owner.id)) return { ok: false, reason: 'ERR_TRADE_AT_WAR' } as const;
+  if (
+    Object.values(state.trade.routes).some(
+      (route) =>
+        route.owner === civ && route.origin === origin && route.destination === destination,
+    )
+  )
+    return { ok: false, reason: 'ERR_TRADE_DUPLICATE' } as const;
+  return routePath(state, rules, civ, origin, destination);
+}
