@@ -68,7 +68,9 @@ test('WP-032-AC2 MAP-800 MAP-820: prefer a food floor pair, then use the poorest
   const rules = {
     ...ctx.rules,
     records: {
-      ...ctx.rules.records,
+      ...Object.fromEntries(
+        Object.entries(ctx.rules.records).filter(([id]) => !id.startsWith('res.')),
+      ),
       'res.rice': { yields: { food: 10 } },
       'res.cattle': { yields: { food: 10 } },
       'res.wheat': { yields: { food: 10 } },

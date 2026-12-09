@@ -2114,7 +2114,8 @@
         "WP-061",
         "WP-062",
         "WP-071",
-        "WP-078"
+        "WP-078",
+        "WP-053c"
       ],
       "owns": [
         "data/rules/**/!(manifest).json",
@@ -2142,6 +2143,41 @@
         "TECH-010..TECH-050"
       ],
       "goal": "Transcribe all 40 technologies, district/building/unit/road and policy entries, verifying registry order and all prerequisite cross-links.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053c",
+      "slug": "register-resources",
+      "title": "Register resources",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053"],
+      "unblocks": ["WP-056"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/resources.json",
+        "data/schema/resources.schema.json",
+        "data/i18n/en/resources.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/resources.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
+        "tests/acceptance/wp-054-place-and-build-districts.test.ts",
+        "tests/acceptance/wp-053c-register-resources.test.ts",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-022-plan-bounded-early-exploration-and-settling.test.ts",
+        "tests/acceptance/wp-032-normalize-validate-and-retry-generated-maps.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/tiles-improvements.md"],
+      "specRefs": [],
+      "goal": "Register the schema-backed resource roster, including its references to the shipped improvements.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2240,6 +2276,7 @@
       "deps": [
         "WP-014",
         "WP-053",
+        "WP-053c",
         "WP-054"
       ],
       "unblocks": [

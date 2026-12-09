@@ -671,6 +671,8 @@ The M2 ruleset manifest registers `constants/tile.json` after the existing categ
 
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
+WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster; placement feature IDs are checked by prefix until the feature roster ships.
+
 **Table 3.4: outputs of `npm run gen`**
 
 | Output | Inputs | Contents |

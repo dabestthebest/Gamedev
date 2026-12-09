@@ -1,0 +1,898 @@
+[
+  {
+    "id": "res.wheat",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.floodplains"],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.farm",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": null
+    }
+  },
+  {
+    "id": "res.rice",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.marsh"],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.farm",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": null
+    }
+  },
+  {
+    "id": "res.cattle",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.pasture",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": "tech.animal_husbandry"
+    }
+  },
+  {
+    "id": "res.sheep",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.pasture",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": "tech.animal_husbandry"
+    }
+  },
+  {
+    "id": "res.deer",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": ["feat.woods"],
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.camp",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "production",
+      "tech": "tech.animal_husbandry"
+    }
+  },
+  {
+    "id": "res.bananas",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [],
+    "placedOnFeatures": ["feat.rainforest"],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": "tech.pottery"
+    }
+  },
+  {
+    "id": "res.stone",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.quarry",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "production",
+      "tech": "tech.mining"
+    }
+  },
+  {
+    "id": "res.copper",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.snow",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": {
+      "yield": "gold",
+      "tech": "tech.mining"
+    }
+  },
+  {
+    "id": "res.fish",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.coast",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.lake",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": null,
+    "waterImprovement": "imp.fishing_boats",
+    "revealTech": null,
+    "harvest": {
+      "yield": "food",
+      "tech": "tech.sailing"
+    }
+  },
+  {
+    "id": "res.crabs",
+    "class": "bonus",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.coast",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.lake",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": null,
+    "waterImprovement": "imp.fishing_boats",
+    "revealTech": null,
+    "harvest": {
+      "yield": "gold",
+      "tech": "tech.sailing"
+    }
+  },
+  {
+    "id": "res.wine",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.silk",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [],
+    "placedOnFeatures": ["feat.woods"],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 1,
+      "faith": 0
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.spices",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [],
+    "placedOnFeatures": ["feat.woods", "feat.rainforest"],
+    "yields": {
+      "food": 2,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.incense",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 1
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.cotton",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.floodplains"],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 3,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.dyes",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [],
+    "placedOnFeatures": ["feat.rainforest", "feat.woods"],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 1
+    },
+    "landImprovement": "imp.plantation",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.furs",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.woods"],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.camp",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.ivory",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": ["feat.rainforest", "feat.woods"],
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.camp",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.salt",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.silver",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 3,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.diamonds",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": ["feat.rainforest"],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 3,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.marble",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 1,
+      "faith": 0
+    },
+    "landImprovement": "imp.quarry",
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.pearls",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.coast",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.lake",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 1
+    },
+    "landImprovement": null,
+    "waterImprovement": "imp.fishing_boats",
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.whales",
+    "class": "luxury",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.coast",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": null,
+    "waterImprovement": "imp.fishing_boats",
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.cinnamon",
+    "class": "luxury",
+    "placed": false,
+    "placedOnTiles": [],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": null,
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.cloves",
+    "class": "luxury",
+    "placed": false,
+    "placedOnTiles": [],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": null,
+    "waterImprovement": null,
+    "revealTech": null,
+    "harvest": null
+  },
+  {
+    "id": "res.horses",
+    "class": "strategic",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 1,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.pasture",
+    "waterImprovement": null,
+    "revealTech": "tech.animal_husbandry",
+    "harvest": null
+  },
+  {
+    "id": "res.iron",
+    "class": "strategic",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 1,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": "tech.bronze_working",
+    "harvest": null
+  },
+  {
+    "id": "res.niter",
+    "class": "strategic",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.floodplains"],
+    "yields": {
+      "food": 1,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": "tech.machinery",
+    "harvest": null
+  },
+  {
+    "id": "res.coal",
+    "class": "strategic",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.grassland",
+        "relief": "hills"
+      },
+      {
+        "terrain": "ter.plains",
+        "relief": "hills"
+      }
+    ],
+    "placedOnFeatures": [],
+    "yields": {
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.mine",
+    "waterImprovement": null,
+    "revealTech": "tech.industrialization",
+    "harvest": null
+  },
+  {
+    "id": "res.oil",
+    "class": "strategic",
+    "placed": true,
+    "placedOnTiles": [
+      {
+        "terrain": "ter.desert",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.tundra",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.snow",
+        "relief": "flat"
+      },
+      {
+        "terrain": "ter.coast",
+        "relief": "flat"
+      }
+    ],
+    "placedOnFeatures": ["feat.marsh"],
+    "yields": {
+      "food": 0,
+      "production": 3,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "landImprovement": "imp.oil_well",
+    "waterImprovement": "imp.offshore_platform",
+    "revealTech": "tech.steel",
+    "harvest": null
+  }
+]

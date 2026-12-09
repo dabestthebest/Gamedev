@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | A |
 | Type / size | rules / M |
-| Depends on | [WP-014](WP-014-build-tile-yields-and-movement-costs.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md) |
+| Depends on | [WP-014](WP-014-build-tile-yields-and-movement-costs.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-053c](WP-053c-register-resources.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md) |
 | Unblocks | [WP-073](WP-073-remove-features-and-harvest-resources.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TILE-500..TILE-690` |

@@ -65,7 +65,11 @@ test('WP-022-AC5 AI-210 AI-220 AI-240: a second settler moves toward an explored
 });
 
 test('WP-022-AC5 AI-230: choose the better capital site two legal steps away', () => {
-  const ctx = createContext(testRuleset(), { checkInvariants: true, allowDebug: false });
+  const base = testRuleset();
+  const records = Object.fromEntries(
+    Object.entries(base.records).filter(([id]) => !id.startsWith('res.')),
+  );
+  const ctx = createContext({ ...base, records }, { checkInvariants: true, allowDebug: false });
   const { state } = createGame(
     {
       seed: '138',
