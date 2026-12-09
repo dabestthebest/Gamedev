@@ -90,3 +90,33 @@ test('WP-033-AC4 UNIT-180 UNIT-270 UNIT-280 UNIT-290: a standing Encampment lock
   expect(district.pillaged).toBe(true);
   expect(state.map.tiles[tile]!.owner).toBe(0);
 });
+
+test('WP-033-AC2 UNIT-220 UNIT-760: military movement captures lone enemy civilians without stopping', () => {
+  const { state, ctx, tiles, units } = makeState(['gWgBgD'], {
+    units: {
+      W: { owner: 0, type: 'unit.warrior' },
+      B: { owner: 3, type: 'unit.builder' },
+    },
+  });
+  const builder = state.units[units.B!]!;
+  builder.order = { kind: 'sleep', turn: 1 };
+  builder.charges = 2;
+  const path = [tiles.B!, tiles.D!];
+  expect(reachable(state, ctx, units.W!).get(tiles.D!)).toBe(0);
+  const result = applyCommand(state, { type: 'MoveUnit', civ: 0, unit: units.W!, path }, ctx);
+  expect(result.ok && result.events).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        type: 'UnitCaptured',
+        unit: units.B,
+        from: 3,
+        to: 0,
+        tile: tiles.B,
+      }),
+      expect.objectContaining({ type: 'UnitMoved', unit: units.W, path }),
+    ]),
+  );
+  expect(builder).toMatchObject({ owner: 0, tile: tiles.B, moves: 0, order: null, charges: 2 });
+  expect(state.units[units.W!]!.tile).toBe(tiles.D);
+  expectInvariants(state, ctx);
+});

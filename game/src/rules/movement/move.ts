@@ -2,6 +2,7 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
+import { removeUnit, transferUnit } from '#rules/engine/units.ts';
 import { isWater, neighbours } from '#rules/map/selectors.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
@@ -17,6 +18,32 @@ function slot(rules: Ruleset, unit: Unit) {
   return typeof unitClass === 'string' && rules.records[unitClass]?.military === true
     ? 'military'
     : 'civilian';
+}
+
+function canCapture(state: Readonly<GameState>, rules: Ruleset, unit: Unit, other: Unit) {
+  const layer = slot(rules, unit);
+  return (
+    (layer === 'military' || layer === 'ship') &&
+    slot(rules, other) === 'civilian' &&
+    atWar(state, unit.owner, other.owner)
+  );
+}
+
+export function canAdvanceInto(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  unit: Unit,
+  tile: TileIndex,
+) {
+  const layer = slot(rules, unit);
+  return !Object.values(state.units).some((other) => {
+    if (other.id === unit.id || other.tile !== tile) return false;
+    const otherLayer = slot(rules, other);
+    if (otherLayer === 'trader') return false;
+    return other.owner === unit.owner
+      ? layer === otherLayer
+      : !canCapture(state, rules, unit, other);
+  });
 }
 
 export function canOccupyEncampment(
@@ -37,7 +64,10 @@ export function canOccupyEncampment(
     cls !== 'uclass.siege' &&
     !Object.values(state.units).some(
       (other) =>
-        other.tile === tile && other.owner !== unit.owner && slot(rules, other) !== 'trader',
+        other.tile === tile &&
+        other.owner !== unit.owner &&
+        slot(rules, other) !== 'trader' &&
+        !canCapture(state, rules, unit, other),
     )
   );
 }
@@ -104,8 +134,9 @@ function step(
     if (other.tile !== to || other.id === unit.id || other.id === ignore) continue;
     const otherLayer = slot(ctx.rules, other);
     if (otherLayer === 'trader') continue;
-    if (other.owner !== unit.owner) return fail('ERR_MOVEMENT_OCCUPIED');
-    if (layer === otherLayer) stacked = true;
+    if (other.owner !== unit.owner) {
+      if (!canCapture(state, ctx.rules, unit, other)) return fail('ERR_MOVEMENT_OCCUPIED');
+    } else if (layer === otherLayer) stacked = true;
   }
   const zoc = zocEffect(state, ctx.rules, unit, to);
   return {
@@ -188,6 +219,19 @@ function enter(
   const zoc = zocEffect(state, ctx.rules, unit, tile);
   if (zoc === 'lock') unit.movementLocked = true;
   if (zoc === 'stop') unit.moves = 0;
+  for (const other of Object.values(state.units)) {
+    if (other.tile !== tile || !canCapture(state, ctx.rules, unit, other)) continue;
+    if (
+      state.civs[unit.owner]?.kind === 'barbarian' ||
+      (other.type !== 'unit.settler' && other.type !== 'unit.builder')
+    ) {
+      removeUnit(state, ctx, other, 'killed', unit.owner);
+    } else {
+      transferUnit(state, ctx, other, unit.owner, 'capture');
+      other.moves = 0;
+      other.order = null;
+    }
+  }
 }
 
 export function moveUnitTo(
