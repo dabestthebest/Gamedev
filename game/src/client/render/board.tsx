@@ -173,6 +173,14 @@ export function Board({
               </g>
             )}
             {mark?.title && <title>{mark.title}</title>}
+            {mark?.pin && (
+              <g class="lens-overlay">
+                <title>{mark.pin.title}</title>
+                <text x="13" y="9">
+                  {mark.pin.label}
+                </text>
+              </g>
+            )}
             {name && (
               <text y="-5" text-anchor="middle" class="city-marker" pointer-events="none">
                 ◆ {name}

@@ -208,13 +208,15 @@ function App() {
     for (const [tile, kind] of Object.entries(state.districts.pins[human] ?? {})) {
       const at = Number(tile);
       if (game.fog(at) !== 'unexplored')
-        marks.set(at, { ...marks.get(at), label: '●', title: `Pin: ${empireName(kind)}` });
+        marks.set(at, {
+          ...marks.get(at),
+          pin: { label: '●', title: `Pin: ${empireName(kind)}` },
+        });
     }
   for (const { tile, kind } of suggestions ?? [])
     marks.set(tile, {
       ...marks.get(tile),
-      label: '◌',
-      title: `Suggested pin: ${empireName(kind)}`,
+      pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}` },
     });
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {

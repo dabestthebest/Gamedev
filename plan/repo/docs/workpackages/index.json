@@ -3317,6 +3317,8 @@
         "src/host/controller.ts",
         "src/host/syncAIHost.ts",
         "src/client/main.tsx",
+        "src/client/render/board.tsx",
+        "src/client/state/tileMark.ts",
         "tests/e2e/smoke.spec.ts",
         "tests/support/layoutSmokeSave.ts",
         "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
