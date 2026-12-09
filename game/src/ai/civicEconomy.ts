@@ -1,10 +1,12 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import {
+  adjacency,
   amenitySurplus,
   aqueductHousing,
   buildValue,
   cityHousing,
   cityYields,
+  districtCost,
   districtEra,
   districtPlacement,
   goldBalance,
@@ -129,6 +131,14 @@ function districtChoices(
         !districtPlacement(state, ctx, city, item, state.districts.byTile, { assumeOwned: true }).ok
       )
         return [];
+      const nearby = assumed.filter((site) => site.tile !== tile);
+      const plan = ctx.rules.records[id]?.plan as { minAdjacency?: number | null } | undefined;
+      if (
+        plan?.minAdjacency != null &&
+        adjacency(state, ctx, city.owner, id, tile, nearby, known).total < plan.minAdjacency &&
+        !districtCost(state, ctx, city, id).discounted
+      )
+        return [];
       const priority = aqueduct && id === 'dist.aqueduct' && aqueductHousing(water) - water >= 2;
       const value =
         (ctx.rules.constants.AI?.DISTRICT_VALUE_SCALE ?? 2) *
@@ -138,7 +148,7 @@ function districtChoices(
           city,
           id,
           tile,
-          assumed.filter((site) => site.tile !== tile),
+          nearby,
           cityPlanWeight(state, ctx, city, id, focus),
           known,
         );

@@ -104,7 +104,7 @@ test('WP-069-AC1 WP-069-AC3 AI-330 AI-370: planned district tiles are purchased 
     ...base,
     records: { ...base.records, 'unit.warrior': { ...base.records['unit.warrior'], upkeep: 10 } },
   };
-  const { state, ctx, tiles, units } = makeState(['gSgAgBgC'], {
+  const { state, ctx, tiles, units } = makeState(['gSgAgBmC'], {
     rules,
     units: {
       S: [
@@ -130,6 +130,23 @@ test('WP-069-AC1 WP-069-AC3 AI-330 AI-370: planned district tiles are purchased 
       expect(city.queue[0]).toEqual({ kind: 'district', id: 'dist.campus', tile });
     }
   }
+});
+
+test('WP-069-AC3 AI-290 AI-370: a planned Campus below its adjacency minimum is not bought or queued', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgAgBgC'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.tech.civs[0] = research(['tech.writing']);
+  state.civs[0]!.gold = 1000;
+  const tile = tiles.B!;
+  const plans = { [city.id]: { [tile]: 'dist.campus' as const } };
+  const { commands, attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [city], plans, null, attempt);
+  expect(commands.some(({ type }) => type === 'PurchaseTile')).toBe(false);
+  expect(city.queue.some(({ kind }) => kind === 'district')).toBe(false);
+  expect(state.map.tiles[tile]!.owner).toBeNull();
 });
 
 test('WP-069-AC3 AI-420 AI-430: capped growth prioritizes the Aqueduct and unhappiness replaces a queued Settler', () => {
