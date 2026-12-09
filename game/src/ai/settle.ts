@@ -1,4 +1,6 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
+import { reachablePaths } from '#rules/api.ts';
+import type { Command } from '#rules/api.ts';
 import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { resourceVisible } from '#rules/tiles/selectors.ts';
@@ -169,16 +171,38 @@ export function settlePlanner(
         reserved.every((target) => dist(tile, target) > (constants?.SETTLE_RESERVE_RADIUS ?? 3))
       );
     };
-    const candidates = [...paths]
-      .flatMap(([tile, path]) => {
-        if (!eligible(tile) || (!own.length && path.length > 1)) return [];
+    const options: {
+      tile: number;
+      length: number;
+      move?: Extract<Command, { type: 'MoveUnit' }> | undefined;
+    }[] = own.length
+      ? [...paths].map(([tile, path]) => ({
+          tile,
+          length: path.length,
+          move: steps.get(path.first),
+        }))
+      : [
+          ...reachablePaths(
+            state,
+            ctx,
+            id,
+            (tile) => explored(tile) && safe(tile) && (owner(tile) === null || owner(tile) === civ),
+          ),
+        ].map(([tile, { path }]) => ({
+          tile,
+          length: path.length,
+          move: { type: 'MoveUnit', civ, unit: id, path },
+        }));
+    const candidates = options
+      .flatMap(({ tile, length, move }) => {
+        if (!eligible(tile)) return [];
         const { land, value } = score(tile);
         if (land < (constants?.SETTLE_MIN_LAND_R2 ?? 8)) return [];
         const travel = Math.max(
           constants?.SETTLE_TRAVEL_FLOOR_PCT ?? 50,
-          100 - path.length * (constants?.SETTLE_TRAVEL_PCT ?? 3),
+          100 - length * (constants?.SETTLE_TRAVEL_PCT ?? 3),
         );
-        return [{ tile, value: Math.trunc((value * travel) / 100), move: steps.get(path.first) }];
+        return [{ tile, value: Math.trunc((value * travel) / 100), move }];
       })
       .sort((a, b) => b.value - a.value || a.tile - b.tile);
     if (!own.length) {

@@ -89,17 +89,31 @@ function firstStep(
 }
 
 export function reachable(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, id: number) {
+  return new Map([...reachablePaths(state, ctx, id)].map(([tile, { left }]) => [tile, left]));
+}
+
+export function reachablePaths(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  id: number,
+  canEnter: (tile: TileIndex) => boolean = () => true,
+) {
   const unit = state.units[id];
-  const ends = new Map<TileIndex, number>();
+  const ends = new Map<TileIndex, { left: number; path: TileIndex[] }>();
   if (!unit) return ends;
-  const best = new Map([[unit.tile, unit.moves]]);
+  const best = new Map<TileIndex, { left: number; path: TileIndex[] }>([
+    [unit.tile, { left: unit.moves, path: [] }],
+  ]);
   const todo = [unit.tile];
   for (const from of todo) {
+    const current = best.get(from)!;
     for (const to of neighbours(state, from)) {
-      const result = step(state, ctx, unit, from, to, best.get(from)!);
-      if (!result.ok || result.left <= (best.get(to) ?? -1)) continue;
-      best.set(to, result.left);
-      if (!result.stacked) ends.set(to, result.left);
+      if (!canEnter(to)) continue;
+      const result = step(state, ctx, unit, from, to, current.left);
+      if (!result.ok || result.left <= (best.get(to)?.left ?? -1)) continue;
+      const next = { left: result.left, path: [...current.path, to] };
+      best.set(to, next);
+      if (!result.stacked) ends.set(to, next);
       if (result.left > 0) todo.push(to);
     }
   }

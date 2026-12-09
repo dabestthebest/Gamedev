@@ -26,7 +26,7 @@ export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
-export { reachable } from '#rules/movement/move.ts';
+export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {
   fogState,
   isExplored,
