@@ -1,3 +1,4 @@
+/// <reference types="vite/client" />
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
 
