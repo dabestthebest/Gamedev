@@ -90,6 +90,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-054 scope adjustment:** [District construction](log/WP-054.md) integrates the shipped Entertainment Complex and Aqueduct with the shared city queue and production controls. Full-roster placement acceptance remains open, and the placement lens is deferred-to-WP-077.
 
+**WP-072 scope adjustment:** [District adjacency](log/WP-072.md) adds district-owned adjacency and active-state readers ahead of dependent WP-055. Live city-yield integration, the remaining district effects, and roster coverage are open.
+
 **WP-060 scope adjustment:** [City defence](log/WP-060.md) supports wall HP, city and Encampment strikes, coastal combat, and Encampment damage and recovery. Pulled-forward WP-020, WP-033, WP-035 and WP-074 work closes the defeated Encampment entry case: hostile melee land units can enter or advance once the garrison is gone, capture civilians, and pillage the district and buildings without taking ownership. Standing Encampments still project movement ZOC. Ship movement and production still depend on WP-058; the Encampment roster/production and repair producers are not yet shipped. Combat-side city entry and capture (WP-035) still need the owner-transfer transaction, deferred-to-WP-100; major war declarations and peace are deferred-to-WP-107.
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
