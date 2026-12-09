@@ -8,6 +8,14 @@
     "military": true
   },
   {
+    "id": "uclass.naval_melee",
+    "military": true
+  },
+  {
+    "id": "uclass.naval_ranged",
+    "military": true
+  },
+  {
     "id": "uclass.civilian",
     "military": false
   }

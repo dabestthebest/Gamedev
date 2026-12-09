@@ -116,6 +116,62 @@ test('WP-053-AC4 WP-053-AC5 ARCH-740 TILE-510 DIST-480 DIST-550: loads canonical
   });
 });
 
+test('WP-053-AC4 WP-053-AC5 WP-053-AC6 UNIT-010 UNIT-020 DIST-010 DIST-330: ships and Harbor load with canonical stats and cross-links', () => {
+  const { records } = loadRuleset();
+  expect(records['uclass.naval_melee']?.military).toBe(true);
+  expect(records['uclass.naval_ranged']?.military).toBe(true);
+  expect(records['unit.galley']).toMatchObject({
+    class: 'uclass.naval_melee',
+    domain: 'naval',
+    era: 'era.ancient',
+    tech: 'tech.sailing',
+    cs: 30,
+    rs: null,
+    range: null,
+    moves: 12,
+    sight: 2,
+    cost: 500,
+    resource: null,
+    upkeep: 10,
+    upgradesTo: 'unit.caravel',
+  });
+  expect(records['unit.quadrireme']).toMatchObject({
+    class: 'uclass.naval_ranged',
+    domain: 'naval',
+    era: 'era.classical',
+    tech: 'tech.shipbuilding',
+    cs: 20,
+    rs: 25,
+    range: 1,
+    moves: 12,
+    sight: 2,
+    cost: 950,
+    resource: null,
+    upkeep: 20,
+    upgradesTo: 'unit.frigate',
+  });
+  expect(records['dist.harbor']).toMatchObject({
+    tech: 'tech.shipbuilding',
+    specialty: true,
+    baseCost: 750,
+    maintenance: 0,
+    placement: { domain: 'water', waterTerrains: ['ter.coast', 'ter.lake'] },
+    adjacencyYield: 'gold',
+    gpClass: 'gp.great_admiral',
+    specialistYield: { food: 10, gold: 20 },
+    flags: { spawnsNaval: true, navalProduction: true, tradeCapacity: true },
+  });
+  expect(records['dist.harbor']?.adjacency).toEqual([
+    { match: 'district:dist.city_center', value: 20 },
+    { match: 'waterResource', value: 10 },
+    { match: 'district', value: 5 },
+  ]);
+  expect(records['tech.sailing']?.unlocks).toContain('unit.galley');
+  expect(records['tech.shipbuilding']?.unlocks).toEqual(
+    expect.arrayContaining(['unit.quadrireme', 'dist.harbor']),
+  );
+});
+
 test('WP-053-AC5: roster assertion edits require protected-test approval', () => {
   const catalog = new URL('plan/repo/docs/workpackages/index.json', root);
   const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {
