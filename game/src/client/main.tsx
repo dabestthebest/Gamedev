@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { researchCost, researchPath } from '#rules/api.ts';
+import { policyDeferredOwners, researchCost, researchPath } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -68,6 +68,11 @@ const schemas = byFileName(
   '../../data/schema/',
 );
 const rules = buildRuleset(raw, schemas);
+const policyNames =
+  import.meta.glob<Readonly<Partial<Record<string, string>>>>('../../data/i18n/en/policies.json', {
+    eager: true,
+    import: 'default',
+  })['../../data/i18n/en/policies.json'] ?? {};
 function workerHost() {
   try {
     return createWorkerAIHost(rules);
@@ -469,6 +474,43 @@ function App() {
               disabled={thinking}
               submit={(command, message) => void run(command, message)}
             />
+          </details>
+          <details>
+            <summary>Social policies</summary>
+            {(rules.order.ptree ?? []).map((tree) => (
+              <section key={tree}>
+                <h3>{policyNames[tree.toUpperCase().replace('.', '_') + '_NAME'] ?? tree}</h3>
+                <ul>
+                  {((rules.records[tree]?.policies ?? []) as `pol.${string}`[]).map((policy) => {
+                    const name =
+                      policyNames[policy.toUpperCase().replace('.', '_') + '_NAME'] ?? policy;
+                    const command = legal.find(
+                      (entry) => entry.type === 'AdoptPolicy' && entry.policy === policy,
+                    );
+                    const adopted = state.culture.civs[human]?.policies.includes(policy);
+                    const owners = policyDeferredOwners(state, rules, human, policy);
+                    return (
+                      <li key={policy}>
+                        <button
+                          type="button"
+                          disabled={thinking || !command}
+                          onClick={() => {
+                            if (command) void run(command, `Adopted ${name}.`);
+                          }}
+                        >
+                          {name}
+                        </button>
+                        {adopted
+                          ? ' · Adopted'
+                          : owners.length > 0
+                            ? ` · ${owners.join(', ')}`
+                            : ''}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
           </details>
           {!thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward

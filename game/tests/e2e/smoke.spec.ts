@@ -2,6 +2,21 @@ import { expect, test } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { villageSmokeSave } from '../support/villageSmokeSave.ts';
 
+test('WP-062 POL-300: the canonical roster shows deferred policies without enabling adoption', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Social policies', { exact: true }).click();
+  const commerce = page.getByRole('listitem').filter({
+    has: page.getByRole('button', { name: 'Commerce', exact: true }),
+  });
+  await expect(commerce.getByRole('button')).toBeDisabled();
+  await expect(commerce).toContainText('deferred-to-WP-065');
+  await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
+  await commerce.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('deferred-policies.png') });
+});
+
 test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
   page,
 }, info) => {
