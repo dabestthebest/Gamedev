@@ -1,0 +1,7 @@
+{
+  "BD_COMBAT_SHORTAGE": "Strategic resource shortage",
+  "ERR_UNITS_UPGRADE_TILE": "Move this unit to an eligible tile you own to upgrade it.",
+  "ERR_UNITS_UNSUPPLIED": "This unit lacks strategic resources.",
+  "ERR_UNITS_NO_UPGRADE": "This unit has no available upgrade.",
+  "ERR_UNITS_NOT_ENOUGH_GOLD": "Not enough gold to upgrade this unit."
+}

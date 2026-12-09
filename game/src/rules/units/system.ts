@@ -5,12 +5,13 @@ import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
 import { promote } from './promotions.ts';
 import { shortages } from './supply.ts';
+import { upgradeUnit } from './upgrades.ts';
 
 const system = {
   id: 'units',
   order: 70,
-  commands: { Promote: promote },
-  deferredCommands: ['SetUnitOrder', 'DisbandUnit', 'UpgradeUnit'],
+  commands: { Promote: promote, UpgradeUnit: upgradeUnit },
+  deferredCommands: ['SetUnitOrder', 'DisbandUnit'],
   reactions: {},
   settle: null,
   invariants: [],

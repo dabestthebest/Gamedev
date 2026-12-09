@@ -8,6 +8,7 @@ import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { isUnsupplied } from '#rules/units/supply.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import {
   cityMaxHp,
@@ -106,7 +107,8 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
-function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
+function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight: Fight) {
+  const { rules } = ctx;
   const { attacker, defender, defenderOwner, melee, bombard, baseA, baseB } = fight;
   const acrossRiver =
     melee &&
@@ -119,6 +121,8 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
       if (value) parts.push(breakdownPart(label, value, 'add'));
     };
     const cls = unitClass(rules, unit);
+    if (isUnsupplied(state, ctx, unit))
+      add('BD_COMBAT_SHORTAGE', -number(rules, 'SHORTAGE_PENALTY', 10));
     const opposing =
       'id' in opponent && 'type' in opponent ? unitClass(rules, opponent) : undefined;
     if (melee && cls === 'uclass.melee' && opposing === 'uclass.anti_cavalry')
@@ -329,7 +333,7 @@ export function predict(
     return predictStrike(state, ctx, cmd);
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) return null;
-  const strength = strengths(state, ctx.rules, fight);
+  const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;
   const low = outcome(state, ctx.rules, fight, delta, 90, 90);
   const expected = outcome(state, ctx.rules, fight, delta, 100, 100);
@@ -354,7 +358,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   if (!fight.ok) throw new Error(fight.reason);
   const { attacker, defender, defenderOwner, melee, bombard } = fight;
   const { rules } = ctx;
-  const strength = strengths(state, rules, fight);
+  const strength = strengths(state, ctx, fight);
   const draw = () => drawCombat(state, rules);
   const rolls = melee ? [draw(), draw()] : [draw()];
   const result = outcome(

@@ -301,6 +301,7 @@ export const HANDLERS = {
   RepairImprovement: system2.commands.RepairImprovement,
   EndTurn: system9.commands.EndTurn,
   Promote: system4.commands.Promote,
+  UpgradeUnit: system4.commands.UpgradeUnit,
 } as const;
 export const REACTIONS = {
   ProjectCompleted: [system6.reactions.ProjectCompleted],
