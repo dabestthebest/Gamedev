@@ -52,7 +52,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, round-hash replay and the one-step undo guard. Full schema migrations, content-reference checks and browser debug export remain open; browser menus and triggering autosaves are integrated in WP-030.
 
-**WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed entry, quicksave/load, no-save messaging and the persistence warning, wired at the existing browser entry point. Full setup controls, save browser, welcome-back screen and hard-blocker dialogs remain open.
+**WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed and map type, named saves, a save browser, quicksave/load, empty-state messaging and the persistence warning. Remaining setup controls, loading stages, welcome-back screen and hard-blocker dialogs remain open.
 
 **WP-027 scope adjustment:** [Combat preview](log/WP-027.md) supports currently legal unit attacks with preview, cancellation and confirmation. Full action inventory, blocker explanations, and extended preview UI remain open. Later strike targets depend on their rules packages.
 

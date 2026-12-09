@@ -8,6 +8,7 @@ import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
+import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
@@ -82,7 +83,7 @@ function App() {
       .catch(() => undefined);
   }, []);
   const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
-  const [saveAvailable, setSaveAvailable] = useState(false);
+  const [saveRecords, setSaveRecords] = useState<SaveRecordMeta[]>([]);
   const [persistent, setPersistent] = useState(true);
   const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
   const [started, setStarted] = useState(() => performance.now());
@@ -91,7 +92,7 @@ function App() {
     void saves
       .then(async (store) => {
         setPersistent(store instanceof IdbSaveStore);
-        setSaveAvailable((await store.list()).some(({ id }) => id === 'quick'));
+        await refreshSaves();
       })
       .catch(() => setPersistent(false));
   }, []);
@@ -136,22 +137,30 @@ function App() {
       if (game.errors.length) setNotice(game.errors.at(-1)!);
     }
   }
-  async function save(kind: 'auto' | 'quick') {
+  async function refreshSaves() {
+    const records = await (await saves).list();
+    setSaveRecords(
+      records.sort(
+        (a, b) => b.meta.savedAt.localeCompare(a.meta.savedAt) || b.id.localeCompare(a.id),
+      ),
+    );
+  }
+  async function save(kind: 'auto' | 'quick' | 'named', name?: string, replace?: string) {
     const record = await createSave(
       game.state,
       {
-        name: kind === 'auto' ? 'Autosave' : 'Quicksave',
+        name: name ?? (kind === 'auto' ? 'Autosave' : 'Quicksave'),
         buildId: import.meta.env.VITE_BUILD_ID || 'local',
         gameId,
         playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
       },
       kind,
     );
-    await writeSave(await saves, record);
-    if (kind === 'quick') {
-      setSaveAvailable(true);
-      setNotice(`Saved Turn ${record.meta.turn}.`);
-    }
+    const store = await saves;
+    await writeSave(store, record);
+    if (replace && replace !== record.id) await store.remove(replace);
+    await refreshSaves();
+    if (kind !== 'auto') setNotice(`Saved Turn ${record.meta.turn}.`);
   }
 
   return (
@@ -173,11 +182,13 @@ function App() {
       </header>
       <MatchMenu
         seed={state.meta.setup.seed}
+        mapType={state.meta.setup.mapType}
         disabled={thinking}
-        hasSave={saveAvailable}
+        records={saveRecords}
+        defaultName={`Turn ${state.meta.turn}`}
         persistent={persistent}
-        start={(value) => {
-          const next = createController({ ...setup, seed: value }, rules, workerHost());
+        start={(value, mapType) => {
+          const next = createController({ ...setup, seed: value, mapType }, rules, workerHost());
           game.dispose();
           setGame(next);
           select(null);
@@ -188,8 +199,13 @@ function App() {
           setNotice('New game started.');
         }}
         save={() => save('quick')}
-        load={async () => {
-          const record = await game.load(await (await saves).read('quick'));
+        saveNamed={(name, replace) => save('named', name, replace)}
+        remove={async (id) => {
+          await (await saves).remove(id);
+          await refreshSaves();
+        }}
+        load={async (id) => {
+          const record = await game.load(await (await saves).read(id));
           setGameId(record.gameId);
           setStarted(performance.now());
           setElapsed(record.playSeconds);
@@ -202,7 +218,7 @@ function App() {
       <div class="layout">
         <section class="board-panel" aria-label="World map">
           <div class="board-title">
-            <h2>Continents</h2>
+            <h2>{contentLabel(state.meta.setup.mapType)}</h2>
             <span>
               {state.map.width} × {state.map.height} hexes
             </span>

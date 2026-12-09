@@ -130,3 +130,35 @@ test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', a
   await expect(board.locator('[data-tile][aria-label^="Select units"]').first()).toBeInViewport();
   await page.screenshot({ path: info.outputPath('camera.png'), fullPage: true });
 });
+
+test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named saves', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByLabel('Map type').selectOption('maptype.pangaea');
+  await page.getByRole('button', { name: 'New Game' }).click();
+  await expect(page.getByRole('heading', { name: 'Pangaea' })).toBeVisible();
+  await page.getByText('Save browser', { exact: true }).click();
+  await page.getByLabel('Save name').fill('  ');
+  await page.getByRole('button', { name: 'Save game', exact: true }).click();
+  await expect(page.getByRole('alert')).toHaveText('Enter a save name of 1–40 characters.');
+  await expect(page.getByText('No saved games')).toBeVisible();
+  await page.getByLabel('Save name').fill('Island journal');
+  await page.getByRole('button', { name: 'Save game', exact: true }).click();
+  await expect(page.getByRole('list', { name: 'Saved games' })).toContainText(
+    'Island journal · named · Turn 1',
+  );
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Continents' })).toBeVisible();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByText('Save browser', { exact: true }).click();
+  await page.getByRole('button', { name: 'Load Island journal' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await expect(page.getByRole('heading', { name: 'Pangaea' })).toBeVisible();
+  await expect(page.getByLabel('Map type')).toHaveValue('maptype.pangaea');
+  await page.screenshot({ path: info.outputPath('save-browser.png'), fullPage: true });
+  page.once('dialog', (dialog) => void dialog.accept());
+  await page.getByRole('button', { name: 'Delete Island journal' }).click();
+  await expect(page.getByText('No saved games')).toBeVisible();
+});
