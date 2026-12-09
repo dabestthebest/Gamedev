@@ -12,10 +12,12 @@ import { canEnterTerritory } from '#rules/movement/move.ts';
 import { grantFaith } from '#rules/religion/grants.ts';
 import type { CivId, TechId, UnitTypeId, VillageRewardId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
-import { grantVillageEureka, randomEurekaPool } from '#rules/tech/eurekas.ts';
+import { grantVillageEureka, randomEurekaFallback, randomEurekaPool } from '#rules/tech/eurekas.ts';
+import { researchCost } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
-import { grantUnitXp } from '#rules/units/experience.ts';
+import { grantUnitXp, previewUnitXp } from '#rules/units/experience.ts';
 import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
+import { XP_THRESHOLDS } from '#rules/units/promotions.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
 import { isExplored } from '#rules/visibility/selectors.ts';
 import { civEraIndex } from './clearCamp.ts';
@@ -123,6 +125,146 @@ function offeredRows(state: Readonly<GameState>, rules: Ruleset, unit: Unit, til
   return options;
 }
 
+function unitRewardTile(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  tile: TileIndex,
+  row: Reward,
+  city: ReturnType<typeof nearestCity>,
+) {
+  const type = row.unitType!;
+  const { UNIT } = rules.constants;
+  const canPlace = (at: TileIndex) =>
+    isPassableLand(state, at) &&
+    !state.world.camps[at] &&
+    hasStackSlot(state, rules, civ, type, at);
+  const scoutTile =
+    row.placement === 'village'
+      ? orderedTiles(state, tile, UNIT?.UNIT_PLACE_RADIUS ?? 3).find(
+          ({ tile: at }) =>
+            canPlace(at) &&
+            canEnterTerritory(state, civ, state.map.tiles[at]!.owner) &&
+            !Object.values(state.units).some(
+              (unit) =>
+                unit.tile === at &&
+                (unit.owner !== civ || unitSlot(rules, unit.type) === 'military'),
+            ),
+        )?.tile
+      : undefined;
+  const at =
+    scoutTile ??
+    (city &&
+      (unitSlot(rules, type) === 'trader'
+        ? city.tile
+        : orderedTiles(state, city.tile, UNIT?.GRANT_PLACE_RADIUS ?? 6).find(
+            ({ tile: candidate }) =>
+              canPlace(candidate) && [null, civ].includes(state.map.tiles[candidate]!.owner),
+          )?.tile));
+
+  return at;
+}
+
+function rewardPreview(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  offer: VillageOffer,
+  chosen: VillageRewardId,
+) {
+  const { tile } = offer;
+  const { rules } = ctx;
+  const row = rewardRow(rules, chosen);
+  const era = civEraIndex(state, rules, civ);
+  const { WORLD } = rules.constants;
+  const scaled = (value: number) => scaledReward(value, era, WORLD?.VILLAGE_ERA_STEP_PCT ?? 50);
+  const gold = { kind: 'gold', amount: scaled(WORLD?.VILLAGE_GOLD ?? 50) } as const;
+  switch (row.kind) {
+    case 'gold':
+      return gold;
+    case 'faith':
+      return { kind: row.kind, amount: scaled(WORLD?.VILLAGE_FAITH ?? 15) } as const;
+    case 'culture':
+      return { kind: row.kind, amount: scaled(WORLD?.VILLAGE_CULTURE ?? 15) } as const;
+    case 'population': {
+      const city = nearestCity(state, civ, tile);
+      return city ? ({ kind: row.kind, amount: 1, city: city.id } as const) : gold;
+    }
+    case 'map': {
+      const reveal = mapReveal(state, rules, civ, tile);
+      return { kind: row.kind, amount: reveal?.unknown ?? 0, tiles: reveal?.tiles ?? [] } as const;
+    }
+    case 'eureka': {
+      const pool = randomEurekaPool(state, rules, civ, era);
+      if (!pool.length)
+        return { kind: 'science', amount: randomEurekaFallback(state, rules, civ), era } as const;
+      const percent = rules.constants.TECH?.EUREKA_PERCENT ?? 30;
+      const total = pool.reduce(
+        (sum, { id }) => sum + (researchCost(state, rules, civ, id) ?? 0),
+        0,
+      );
+      return {
+        kind: row.kind,
+        era,
+        percent,
+        meanScience: (total * percent) / (100 * pool.length),
+      } as const;
+    }
+    case 'xp': {
+      const unit = state.units[offer.unit];
+      if (unit?.owner !== civ) return gold;
+      const base = WORLD?.VILLAGE_XP ?? 10;
+      const after = previewUnitXp(state, ctx, unit, base);
+      return {
+        kind: row.kind,
+        unit: unit.id,
+        base,
+        amount: after - unit.xp,
+        level: XP_THRESHOLDS.some((threshold) => unit.xp < threshold && after >= threshold),
+      } as const;
+    }
+    case 'unit': {
+      const city = nearestCity(state, civ, tile);
+      const at = unitRewardTile(state, rules, civ, tile, row, city);
+      const type = row.unitType!;
+      const { charges, cost, moves } = rules.records[type] ?? {};
+      if (at === undefined || typeof charges !== 'number' || typeof moves !== 'number') return gold;
+      return {
+        kind: row.kind,
+        type,
+        tile: at,
+        city: city?.id ?? null,
+        charges,
+        cost: typeof cost === 'number' ? cost : 0,
+        military: unitSlot(rules, type) === 'military',
+      } as const;
+    }
+  }
+}
+
+function scaledReward(value: number, era: number, step: number) {
+  return Math.floor((value * 10 * (100 + step * era)) / 100);
+}
+
+function villageGold(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const { WORLD } = rules.constants;
+  return scaledReward(
+    WORLD?.VILLAGE_GOLD ?? 50,
+    civEraIndex(state, rules, civ),
+    WORLD?.VILLAGE_ERA_STEP_PCT ?? 50,
+  );
+}
+
+export function villageOfferPreview(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  reward: VillageRewardId,
+) {
+  const offer = state.world.villageOffers[civ];
+  if (offer?.options.includes(reward)) return rewardPreview(state, ctx, civ, offer, reward);
+}
+
 function grant(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -131,94 +273,55 @@ function grant(
   chosen: VillageRewardId,
 ) {
   const { tile } = offer;
-  const row = rewardRow(ctx.rules, chosen);
-  const era = civEraIndex(state, ctx.rules, civ);
-  const { WORLD, UNIT } = ctx.rules.constants;
-  const scaled = (value: number) =>
-    Math.floor((value * 10 * (100 + (WORLD?.VILLAGE_ERA_STEP_PCT ?? 50) * era)) / 100);
-  const city = nearestCity(state, civ, tile);
-  const enterer = state.units[offer.unit];
-  let actual = chosen;
-  switch (row.kind) {
+  const preview = rewardPreview(state, ctx, civ, offer, chosen);
+  let actual = preview.kind === 'gold' ? 'reward.gold' : chosen;
+  switch (preview.kind) {
     case 'gold':
+      addGold(state, ctx, civ, preview.amount, 'village');
       break;
     case 'faith':
-      grantFaith(state, civ, scaled(WORLD?.VILLAGE_FAITH ?? 15));
+      grantFaith(state, civ, preview.amount);
       break;
     case 'culture':
-      grantCulture(state, civ, scaled(WORLD?.VILLAGE_CULTURE ?? 15));
+      grantCulture(state, civ, preview.amount);
       break;
     case 'population':
-      if (city) grantPopulation(state, ctx, city);
-      else actual = 'reward.gold';
+      grantPopulation(state, ctx, state.cities[preview.city]!);
       break;
+    case 'map':
+      revealTiles(state, ctx, civ, preview.tiles);
+      break;
+    case 'science':
     case 'eureka':
       grantVillageEureka(
         state,
         ctx,
         civ,
-        era,
+        preview.era,
         rngFor(state.meta.setup.seed, 'village', tile, 'eureka'),
       );
       break;
-    case 'map': {
-      const reveal = mapReveal(state, ctx.rules, civ, tile);
-      if (reveal) revealTiles(state, ctx, civ, reveal.tiles);
-      break;
-    }
     case 'xp':
-      if (enterer?.owner === civ) grantUnitXp(state, ctx, enterer, WORLD?.VILLAGE_XP ?? 10);
-      else actual = 'reward.gold';
+      grantUnitXp(state, ctx, state.units[preview.unit]!, preview.base);
       break;
-    case 'unit': {
-      const type = row.unitType!;
-      const canPlace = (at: TileIndex) =>
-        isPassableLand(state, at) &&
-        !state.world.camps[at] &&
-        hasStackSlot(state, ctx.rules, civ, type, at);
-      const scoutTile =
-        row.placement === 'village'
-          ? orderedTiles(state, tile, UNIT?.UNIT_PLACE_RADIUS ?? 3).find(
-              ({ tile: at }) =>
-                canPlace(at) &&
-                canEnterTerritory(state, civ, state.map.tiles[at]!.owner) &&
-                !Object.values(state.units).some(
-                  (unit) =>
-                    unit.tile === at &&
-                    (unit.owner !== civ || unitSlot(ctx.rules, unit.type) === 'military'),
-                ),
-            )?.tile
-          : undefined;
-      const at =
-        scoutTile ??
-        (city &&
-          (unitSlot(ctx.rules, type) === 'trader'
-            ? city.tile
-            : orderedTiles(state, city.tile, UNIT?.GRANT_PLACE_RADIUS ?? 6).find(
-                ({ tile: candidate }) =>
-                  canPlace(candidate) && [null, civ].includes(state.map.tiles[candidate]!.owner),
-              )?.tile));
-      const charges = ctx.rules.records[type]?.charges;
+    case 'unit':
       if (
-        at === undefined ||
-        typeof charges !== 'number' ||
         createUnit(state, ctx, {
           owner: civ,
-          type,
-          tile: at,
+          type: preview.type,
+          tile: preview.tile,
           cause: 'reward',
-          charges: initialCharges(state, ctx, civ, type, charges),
+          charges: initialCharges(state, ctx, civ, preview.type, preview.charges),
           xpBonusPct: 0,
           movesBonus: 0,
-          homeCity: city?.id ?? null,
+          homeCity: preview.city,
         }) === null
-      )
+      ) {
+        addGold(state, ctx, civ, villageGold(state, ctx.rules, civ), 'village');
         actual = 'reward.gold';
+      }
       break;
-    }
   }
-  if (actual === 'reward.gold')
-    addGold(state, ctx, civ, scaled(WORLD?.VILLAGE_GOLD ?? 50), 'village');
   state.world.lastVillageReward[civ] = chosen;
   state.world.villageOffers[civ] = null;
   ctx.emit(

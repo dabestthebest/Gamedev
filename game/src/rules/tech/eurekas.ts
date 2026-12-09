@@ -72,8 +72,16 @@ export function grantVillageEureka(
     }
     return;
   }
-  const costs = ((ctx.rules.order.tech ?? []) as readonly TechId[]).flatMap((id) => {
-    const tech = techRow(ctx.rules, id);
+  const amount = randomEurekaFallback(state, ctx.rules, civ);
+  research.overflow += amount;
+  ctx.emit({ type: 'ResearchGranted', civ, amount, cause: 'village' }, scope);
+}
+
+export function randomEurekaFallback(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const research = state.tech.civs[civ]!;
+  const { TECH } = rules.constants;
+  const costs = ((rules.order.tech ?? []) as readonly TechId[]).flatMap((id) => {
+    const tech = techRow(rules, id);
     return tech && !research.known.includes(id) ? [tech.cost] : [];
   });
   const base = costs.length
@@ -84,7 +92,5 @@ export function grantVillageEureka(
           (100 + (TECH?.FUTURE_TECH_STEP_PERCENT ?? 10) * research.futureTechs)) /
           100,
       );
-  const amount = Math.floor((base * (TECH?.EUREKA_FALLBACK_PERCENT ?? 30)) / 100);
-  research.overflow += amount;
-  ctx.emit({ type: 'ResearchGranted', civ, amount, cause: 'village' }, scope);
+  return Math.floor((base * (TECH?.EUREKA_FALLBACK_PERCENT ?? 30)) / 100);
 }

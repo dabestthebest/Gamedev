@@ -39,6 +39,8 @@ export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
+export { unitSlot } from '#rules/units/placement.ts';
+export { villageOfferPreview } from '#rules/world/villages.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;
 

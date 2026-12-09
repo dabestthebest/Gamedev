@@ -26,6 +26,8 @@ export function planCivTurn(
     ),
   );
   if (view().major) {
+    const chooseReward = () => attempt(view().villageChoice());
+    chooseReward();
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -36,7 +38,7 @@ export function planCivTurn(
       )(id, settleTargets, current.legal());
       if (!plan) continue;
       if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);
-      attempt(plan.move);
+      if (attempt(plan.move)) chooseReward();
       if (state.units[id]?.tile === plan.tile)
         attempt(
           view()
@@ -72,13 +74,9 @@ export function planCivTurn(
           return [{ command, tile, ...current.scoutScore(tile) }];
         })
         .sort((a, b) => b.reveals - a.reveals || b.hills - a.hills || a.tile - b.tile)[0];
-      attempt(best?.command);
+      if (attempt(best?.command)) chooseReward();
     }
-    attempt(
-      view()
-        .legal()
-        .find(({ type }) => type === 'ChooseVillageReward'),
-    );
+    chooseReward();
   }
   const current = view();
   attempt({

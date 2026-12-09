@@ -4,14 +4,14 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { XP_THRESHOLDS } from './promotions.ts';
 
-export function grantUnitXp(
-  state: GameState,
+export function previewUnitXp(
+  state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   unit: Unit,
   base: number,
 ) {
   const kind = state.civs[unit.owner]?.kind;
-  if (kind === 'cityState' || kind === 'barbarian') return;
+  if (kind === 'cityState' || kind === 'barbarian') return unit.xp;
   const bonus = (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: unit.id }) ?? []).reduce(
     (total, { effect }) =>
       total +
@@ -20,11 +20,20 @@ export function grantUnitXp(
         : 0),
     0,
   );
-  const before = unit.xp;
-  unit.xp = Math.min(
+  return Math.min(
     ctx.rules.constants.UNIT?.XP_MAX ?? 100,
-    before + Math.floor((base * (100 + unit.xpBonusPct + bonus)) / 100),
+    unit.xp + Math.floor((base * (100 + unit.xpBonusPct + bonus)) / 100),
   );
+}
+
+export function grantUnitXp(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  base: number,
+) {
+  const before = unit.xp;
+  unit.xp = previewUnitXp(state, ctx, unit, base);
   if (XP_THRESHOLDS.some((threshold) => before < threshold && unit.xp >= threshold))
     ctx.emit(
       { type: 'PromotionAvailable', unit: unit.id },
