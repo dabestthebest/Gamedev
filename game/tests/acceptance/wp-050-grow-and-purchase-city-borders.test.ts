@@ -17,7 +17,14 @@ test('WP-050-AC1 AC2 AC4 CITY-140 CITY-160 CITY-170: repeatable culture claim pa
   function run() {
     const { state, ctx, city, tiles } = capital();
     city.border = { store: 200, claimed: 3 };
-    const round = () => processRound(state, ctx, SYSTEMS, { borders: ROUND_STEPS.borders }, {});
+    const round = () =>
+      processRound(
+        state,
+        ctx,
+        SYSTEMS,
+        { yields: ROUND_STEPS.yields, borders: ROUND_STEPS.borders },
+        {},
+      );
     expect(round().filter(({ type }) => type === 'TileClaimed')).toMatchObject([
       { city: city.id, tile: tiles.A, cause: 'culture' },
     ]);
@@ -59,6 +66,42 @@ test('WP-050-AC1 AC3 AC5 AC6 CITY-190: purchase uses whole-gold price and reject
   expect(state.civs[0]!.gold).toBe(0);
   expect(city.border).toEqual({ store: 12, claimed: 1 });
   expectInvariants(state, ctx);
+});
+
+test('WP-050 CITY-170 CITY-530 CITY-560: a Monument contributes to border culture starting next round', () => {
+  const { state, ctx, city, tiles } = capital();
+  city.border.store = 65;
+  const item = { kind: 'building', id: 'bld.monument' } as const;
+  expect(
+    applyCommand(
+      state,
+      { type: 'SetQueue', civ: 0, city: city.id, items: [item], repeat: false },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  city.progress['building:bld.monument'] = 490;
+  const round = () =>
+    processRound(
+      state,
+      ctx,
+      SYSTEMS,
+      {
+        yields: ROUND_STEPS.yields,
+        production: ROUND_STEPS.production,
+        borders: ROUND_STEPS.borders,
+      },
+      {},
+    );
+  const first = round();
+  expect(first).toContainEqual(
+    expect.objectContaining({ type: 'BuildingCompleted', building: item.id }),
+  );
+  expect(first.filter(({ type }) => type === 'TileClaimed')).toEqual([]);
+  expect(city.border).toMatchObject({ store: 75, claimed: 0 });
+  expect(round()).toContainEqual(
+    expect.objectContaining({ type: 'TileClaimed', tile: tiles.A, cause: 'culture' }),
+  );
+  expect(city.border).toMatchObject({ store: 25, claimed: 1 });
 });
 
 test('WP-050-AC3 CITY-200: wonder and reward claims leave culture and paid claims unchanged', () => {

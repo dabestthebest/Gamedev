@@ -122,8 +122,8 @@ export function claimTiles(
   }
 }
 
-export function growBorders(
-  state: GameState,
+export function borderCulture(
+  state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,
   culture: number,
@@ -137,7 +137,16 @@ export function growBorders(
         : total,
     0,
   );
-  city.border.store += culture + Math.floor((culture * percent) / 100);
+  return culture + Math.floor((culture * percent) / 100);
+}
+
+export function growBorders(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  culture: number,
+) {
+  city.border.store += culture;
   const ring4 = count(ctx, 'RING4_COST_PERCENT', 200);
   for (;;) {
     const base =

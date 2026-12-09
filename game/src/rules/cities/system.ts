@@ -1,9 +1,9 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandType, GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
-import type { CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
-import { claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
+import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 import { produceItems, purchaseItem, setQueue } from './production.ts';
@@ -11,6 +11,10 @@ import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
 import { settleTreasury } from './treasury.ts';
 import type { TreasuryScratch } from './treasury.ts';
+
+interface BorderScratch {
+  borderCulture?: Partial<Record<CityId, number>>;
+}
 
 const system = {
   id: 'cities',
@@ -71,30 +75,33 @@ const system = {
     yields(
       state: GameState,
       ctx: RulesContext<Ruleset>,
-      scratch: ProductionScratch & TreasuryScratch,
+      scratch: ProductionScratch & TreasuryScratch & BorderScratch,
     ) {
       const science: Partial<Record<CivId, number>> = {};
       const goldIncome: Partial<Record<CivId, number>> = {};
       const production: NonNullable<ProductionScratch['production']> = {};
+      const cultureByCity: NonNullable<BorderScratch['borderCulture']> = {};
       for (const city of Object.values(state.cities)) {
         const yields = cityYields(state, ctx, city);
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
         goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
         production[city.id] = yields.production.total;
+        cultureByCity[city.id] = borderCulture(state, ctx, city, yields.culture.total);
       }
       scratch.science = science;
       scratch.goldIncome = goldIncome;
       scratch.production = production;
+      scratch.borderCulture = cultureByCity;
     },
     gold: settleTreasury,
     growth: growCities,
     production: produceItems,
     warWeariness: settleWeariness,
-    borders(state: GameState, ctx: RulesContext<Ruleset>) {
+    borders(state: GameState, ctx: RulesContext<Ruleset>, scratch: BorderScratch) {
       for (const city of Object.values(state.cities).sort(
         (a, b) => a.owner - b.owner || a.id - b.id,
       ))
-        growBorders(state, ctx, city, cityYields(state, ctx, city).culture.total);
+        growBorders(state, ctx, city, scratch.borderCulture?.[city.id] ?? 0);
     },
   },
   effectProviders: [],
