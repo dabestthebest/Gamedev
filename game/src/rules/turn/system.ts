@@ -2,24 +2,32 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { traderNeedsOrders } from '#rules/trade/routes.ts';
 
-export function getBlockers(state: Readonly<GameState>, civ: CivId) {
-  if (!state.civs[civ]?.isHuman) return [];
-  const cities = Object.values(state.cities).filter((city) => city.owner === civ);
+export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesContext<Ruleset>) {
   const blockers = [];
+  if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
+  if (!state.civs[civ]?.isHuman) return blockers;
+  const cities = Object.values(state.cities).filter((city) => city.owner === civ);
   for (const { id, captureChoice } of cities)
     if (captureChoice) blockers.push({ kind: 'captureChoice', city: id, hard: true });
   if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });
   for (const { id, queue } of cities)
     if (!queue.length) blockers.push({ kind: 'chooseProduction', city: id, hard: false });
+  const traders = new Set(traderNeedsOrders(state, ctx, civ));
   for (const unit of Object.values(state.units))
-    if (unit.owner === civ && unit.moves > 0 && !unit.order && !unit.movementLocked)
+    if (
+      unit.owner === civ &&
+      (unit.type === 'unit.trader'
+        ? traders.has(unit.id)
+        : unit.moves > 0 && !unit.order && !unit.movementLocked)
+    )
       blockers.push({ kind: 'unitsNeedOrders', unit: unit.id, hard: false });
   return blockers;
 }
 
-export function livingMajors(state: Readonly<GameState>) {
-  return state.civs.filter((civ) => civ.kind === 'major' && civ.alive);
+export function nextTurnSeat(state: Readonly<GameState>, after: CivId) {
+  return state.civs.find(({ alive, id }) => alive && id > after);
 }
 
 const system = {
@@ -27,15 +35,15 @@ const system = {
   order: 230,
   commands: {
     EndTurn: {
-      validate(state, { civ, force }) {
-        const blocker = getBlockers(state, civ).find((entry) => !force || entry.hard);
+      validate(state, { civ, force }, ctx) {
+        const blocker = getBlockers(state, civ, ctx).find((entry) => !force || entry.hard);
         return blocker
           ? { ok: false, reason: 'ERR_TURN_BLOCKED', params: { kind: blocker.kind } }
           : { ok: true };
       },
       apply(state, { civ }, ctx) {
         ctx.emit({ type: 'CivTurnEnded', civ }, { tiles: [], civs: [civ], global: false });
-        const next = livingMajors(state).find(({ id }) => id > civ);
+        const next = nextTurnSeat(state, civ);
         if (!next) return;
         state.meta.activeCiv = next.id;
         state.meta.phase = next.isHuman ? 'player' : 'ai';
@@ -56,7 +64,7 @@ const system = {
       ctx.emit({ type: 'RoundStarted' }, { tiles: [], civs: [], global: true });
     },
     advance(state: GameState, ctx: RulesContext<Ruleset>) {
-      const first = livingMajors(state)[0]!;
+      const first = state.civs.find(({ alive }) => alive)!;
       state.meta.turn++;
       state.meta.activeCiv = first.id;
       state.meta.phase = first.isHuman ? 'player' : 'ai';

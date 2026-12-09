@@ -254,6 +254,130 @@
     "pillageable": false
   },
   {
+    "id": "bld.shrine",
+    "district": "dist.holy_site",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.astrology",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 55,
+    "maintenance": 1,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.temple",
+    "district": "dist.holy_site",
+    "tier": 2,
+    "requires": "bld.shrine",
+    "requiresDistrict": null,
+    "tech": "tech.drama_poetry",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 95,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 4
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.market",
+    "district": "dist.commercial_hub",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.currency",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 95,
+    "maintenance": 0,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.bank",
+    "district": "dist.commercial_hub",
+    "tier": 2,
+    "requires": "bld.market",
+    "requiresDistrict": null,
+    "tech": "tech.banking",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 230,
+    "maintenance": 0,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 5
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
     "id": "bld.arena",
     "district": "dist.entertainment_complex",
     "tier": 1,

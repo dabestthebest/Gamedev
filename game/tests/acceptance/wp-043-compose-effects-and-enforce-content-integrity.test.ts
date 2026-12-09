@@ -226,8 +226,8 @@ test('WP-043-AC2 WP-043-AC6 ARCH-465 CITY-670 T19: production honors queue, purc
   state.cities[city.id]!.progress['unit:unit.warrior'] = ctx.rules.records[item.id]!.cost as number;
   gated = true;
   const round = () => {
-    dispatch(fixture, { type: 'EndTurn', civ: 0, force: true });
-    dispatch(fixture, { type: 'EndTurn', civ: 1, force: true });
+    for (const civ of [0, 1, 2, 3])
+      expect(dispatch(fixture, { type: 'EndTurn', civ, force: true }).ok).toBe(true);
   };
   round();
   expect(state.cities[city.id]!.queue).toEqual([item]);

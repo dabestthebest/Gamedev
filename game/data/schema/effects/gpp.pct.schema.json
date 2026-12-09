@@ -1,0 +1,15 @@
+{
+  "$comment": "deferred-to-WP-116",
+  "type": "object",
+  "required": ["class", "pct"],
+  "additionalProperties": false,
+  "properties": {
+    "class": {
+      "type": "string",
+      "idCategory": "gp"
+    },
+    "pct": {
+      "$ref": "common.schema.json#/$defs/pct"
+    }
+  }
+}

@@ -4,6 +4,7 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { isLand } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
+import { setUnitOrder } from './orders.ts';
 import { canFortify } from './placement.ts';
 import { promote } from './promotions.ts';
 import { shortages } from './supply.ts';
@@ -12,8 +13,8 @@ import { upgradeUnit } from './upgrades.ts';
 const system = {
   id: 'units',
   order: 70,
-  commands: { Promote: promote, UpgradeUnit: upgradeUnit },
-  deferredCommands: ['SetUnitOrder', 'DisbandUnit'],
+  commands: { Promote: promote, UpgradeUnit: upgradeUnit, SetUnitOrder: setUnitOrder },
+  deferredCommands: ['DisbandUnit'],
   reactions: {},
   settle: null,
   invariants: [],
@@ -37,6 +38,7 @@ const system = {
           );
       }
       for (const unit of Object.values(state.units)) {
+        if (unit.order?.kind === 'skip') unit.order = null;
         unit.maxMoves = maxMovement(state, ctx, unit);
         unit.moves = unit.maxMoves;
         unit.attacksThisTurn = 0;

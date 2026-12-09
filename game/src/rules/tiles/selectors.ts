@@ -6,8 +6,10 @@ import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { EffectSource } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassable } from '#rules/map/selectors.ts';
-import type { CivId, ResourceId, TechId } from '#rules/state/ids.ts';
+import type { CivId, TechId } from '#rules/state/ids.ts';
+import { resourceVisible } from '#rules/tech/selectors.ts';
 import type { YieldAmounts } from './events.ts';
+import { removableFeatureAbility } from './sites.ts';
 
 type Yield = keyof YieldAmounts;
 const yields: readonly Yield[] = ['food', 'production', 'gold', 'science', 'culture', 'faith'];
@@ -34,38 +36,28 @@ export function breakdown(unit: 'T10' | 'Q4', parts: BreakdownPart[]) {
   return { unit, total: parts.reduce((sum, part) => sum + part.value, 0), parts };
 }
 
-export function resourceVisible(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  resource: ResourceId,
-  civ: CivId,
-) {
-  const row = rules.records[resource];
-  if (!row) return false;
-  const tech = row.revealTech;
-  return (
-    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
-  );
-}
+export { resourceVisible };
 
 export function tileYield(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   tile: TileIndex,
   civ: CivId,
+  mode: 'worked' | 'cityCenter' = 'worked',
 ) {
   const t = state.map.tiles[tile];
   const rules = ctx.rules;
-  const improvement = t?.pillaged ? null : (t?.improvement ?? null);
+  const center = mode === 'cityCenter';
+  const improvement = center || t?.pillaged ? null : (t?.improvement ?? null);
   const known = state.tech.civs[civ]?.known ?? [];
   const district = state.districts.byTile[tile];
   const workable =
-    !!t && isPassable(state, tile) && (!district || district.type === 'dist.city_center');
+    !!t && isPassable(state, tile) && (center || !district || district.type === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,
         t.relief === 'hills' ? 'ter.hills' : null,
-        t.feature,
+        center && t.feature && Object.hasOwn(removableFeatureAbility, t.feature) ? null : t.feature,
         t.resource && resourceVisible(state, rules, t.resource, civ) ? t.resource : null,
         improvement,
         ...(improvement

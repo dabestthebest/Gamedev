@@ -120,6 +120,33 @@ function checkUnlocks(
   }
 }
 
+function checkPolicyRosters(
+  records: Readonly<Record<string, RecordData>>,
+  order: Readonly<Record<string, string[]>>,
+  problems: string[],
+) {
+  const slots = ['opener', 'A', 'B', 'C', 'D'];
+  for (const tree of order.ptree ?? []) {
+    const roster = records[tree]?.policies;
+    if (!Array.isArray(roster)) continue;
+    for (const [index, id] of roster.entries()) {
+      const policy = records[id as string];
+      if (!policy) continue;
+      const path = `ERROR data/rules/policies.json /${tree}/policies/${index}`;
+      if (policy.tree !== tree) problems.push(`${path}: ${id} must belong to ${tree}`);
+      if (policy.slot !== slots[index])
+        problems.push(`${path}: ${id} must have slot ${slots[index]}`);
+    }
+  }
+  for (const id of order.pol ?? []) {
+    const tree = records[id]?.tree;
+    if (typeof tree !== 'string') continue;
+    const roster = records[tree]?.policies;
+    if (Array.isArray(roster) && !roster.includes(id))
+      problems.push(`ERROR data/rules/policies.json /${id}/tree: ${id} is not listed by ${tree}`);
+  }
+}
+
 function deriveBuildingEras(records: Record<string, RecordData>, buildings: readonly string[]) {
   for (const id of buildings) {
     const row = records[id]!;
@@ -194,6 +221,11 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     return isRecord(target) ? target : undefined;
   }
 
+  const alternativesBySchema = new WeakMap<
+    AnySchemaObject,
+    WeakMap<AnySchemaObject, AnySchemaObject[]>
+  >();
+
   function walk(
     value: unknown,
     schema: AnySchemaObject,
@@ -215,16 +247,21 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     }
     if (Array.isArray(schema.oneOf) || Array.isArray(schema.anyOf)) {
       const alternatives = (schema.oneOf ?? schema.anyOf) as AnySchemaObject[];
-      const selected = alternatives.find((entry) =>
-        ajv.validate(
-          {
-            ...entry,
-            ...(base.$defs ? { $defs: base.$defs } : {}),
-          },
-          value,
-        ),
-      );
-      if (selected) return walk(value, selected, base, path);
+      let byBase = alternativesBySchema.get(schema);
+      if (!byBase) {
+        byBase = new WeakMap();
+        alternativesBySchema.set(schema, byBase);
+      }
+      let candidates = byBase.get(base);
+      if (!candidates) {
+        candidates = alternatives.map((entry) => ({
+          ...entry,
+          ...(base.$defs ? { $defs: base.$defs } : {}),
+        }));
+        byBase.set(base, candidates);
+      }
+      const selected = candidates.findIndex((entry) => ajv.validate(entry, value));
+      if (selected !== -1) return walk(value, alternatives[selected]!, base, path);
     }
     if (typeof value === 'string' && typeof schema.idCategory === 'string')
       references.push({ id: value, path });
@@ -294,6 +331,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   for (const { id, path } of references)
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
   checkUnlocks(records, order, problems);
+  checkPolicyRosters(records, order, problems);
   deriveBuildingEras(records, order.bld ?? []);
   for (const file of Object.keys(raw).sort())
     if (file !== 'manifest.json' && !manifest.files.includes(file))

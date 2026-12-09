@@ -313,7 +313,7 @@ function constants(root: string) {
 }
 
 function effectSchema(root: string) {
-  const definitions = (group: string) =>
+  const definitions = (group: 'effects' | 'conditions') =>
     entries(join(root, 'data/schema', group))
       .filter((file) => file.endsWith('.schema.json'))
       .map((file) => {
@@ -321,7 +321,7 @@ function effectSchema(root: string) {
         const schema: unknown = JSON.parse(
           readFileSync(join(root, 'data/schema', group, file), 'utf8'),
         );
-        if (!/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/.test(kind) || !isRecord(schema))
+        if (!/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)*$/.test(kind) || !isRecord(schema))
           throw new Error(group + '/' + file + ': invalid kind or schema');
         return {
           type: 'object',
@@ -375,9 +375,17 @@ function effectKinds(root: string) {
       .map((file) => file.slice(0, -'.schema.json'.length));
     for (const kind of code)
       if (!schemas.includes(kind)) throw new Error(`${codeGroup}/${kind}: missing kind schema`);
-    for (const kind of schemas)
-      if (!code.includes(kind)) throw new Error(`${schemaGroup}/${kind}: missing kind module`);
-    return code;
+    const deferred: Record<string, string> = {};
+    for (const kind of schemas) {
+      const schema: unknown = JSON.parse(
+        readFileSync(join(root, 'data/schema', schemaGroup, kind + '.schema.json'), 'utf8'),
+      );
+      const comment = isRecord(schema) ? schema.$comment : undefined;
+      if (typeof comment === 'string' && /^deferred-to-WP-\d{3}[a-z]?$/.test(comment))
+        deferred[kind] = comment;
+      else if (!code.includes(kind)) throw new Error(`${schemaGroup}/${kind}: missing kind module`);
+    }
+    return { code: code.filter((kind) => !Object.hasOwn(deferred, kind)), deferred };
   };
   const effects = pairs('kinds', 'effects');
   const conditions = pairs('conditions', 'conditions');
@@ -390,8 +398,13 @@ function effectKinds(root: string) {
     '} as const;\n';
   return (
     HEADER +
-    registry(effects, 'kinds', 'effectAppliers', 'apply') +
-    registry(conditions, 'conditions', 'conditionEvaluators', 'evaluate') +
+    registry(effects.code, 'kinds', 'effectAppliers', 'apply') +
+    registry(conditions.code, 'conditions', 'conditionEvaluators', 'evaluate') +
+    '\nexport const deferredEffects: Readonly<Partial<Record<string, string>>> = ' +
+    literal(effects.deferred) +
+    ';\nexport const deferredConditions: Readonly<Partial<Record<string, string>>> = ' +
+    literal(conditions.deferred) +
+    ';\n' +
     '\nexport type EffectKindId = keyof typeof effectAppliers;\n' +
     'export type ConditionKindId = keyof typeof conditionEvaluators;\n'
   );

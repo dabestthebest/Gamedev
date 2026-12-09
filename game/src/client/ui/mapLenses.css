@@ -1,0 +1,26 @@
+.lens-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.lens-overlay text {
+  fill: white;
+  stroke: #172331;
+  stroke-width: 2px;
+  paint-order: stroke;
+  font-size: 12px;
+}
+
+.number-tooltip {
+  position: fixed;
+  z-index: 10;
+  box-sizing: border-box;
+  max-width: min(360px, 100vw);
+  padding: 0.65rem;
+  color: #f3f6fc;
+  background: #172331;
+  border: 1px solid #758297;
+}

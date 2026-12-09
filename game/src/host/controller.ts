@@ -9,6 +9,7 @@ import {
   legalCommands,
   predict,
   rebuildVisibility,
+  villageOfferPreview,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
 import { planBatch } from './syncAIHost.ts';
@@ -90,6 +91,8 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     fog: (tile: number) => fogState(state, ctx, human, tile),
     cityYields: (id: number) => cityYields(state, ctx, state.cities[id]!),
     predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),
+    villageOfferPreview: (reward: Parameters<typeof villageOfferPreview>[3]) =>
+      villageOfferPreview(state, ctx, human, reward),
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
       if (busy) return blocked();

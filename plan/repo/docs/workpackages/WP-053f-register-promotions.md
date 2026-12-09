@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-053e](WP-053e-register-great-person-classes.md) |
-| Unblocks | [WP-059](WP-059-promote-upgrade-and-resupply-units.md) |
+| Unblocks | [WP-059](WP-059-promote-upgrade-and-resupply-units.md), [WP-053g](WP-053g-register-village-rewards.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

@@ -3,7 +3,58 @@ import { applyCommand } from '#rules/api.ts';
 import { cityYields } from '#rules/cities/economy.ts';
 import { adjacency, districtActive } from '#rules/districts/selectors.ts';
 import type { District } from '#rules/districts/slice.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test('WP-072-AC2 DIST-350: adjacency modifiers match the district or its base type', () => {
+  const base = testRuleset();
+  const rules = withRules(base, {
+    'districts.json': {
+      'dist.campus': {
+        effects: [
+          {
+            kind: 'adjacency.flat',
+            scope: 'allCities',
+            params: { district: 'dist.campus', amount: 1 },
+            when: [],
+          },
+          {
+            kind: 'adjacency.flat',
+            scope: 'allCities',
+            params: { district: 'dist.harbor', amount: 2 },
+            when: [],
+          },
+        ],
+      },
+    },
+  });
+  const { state, ctx } = makeState(['g.g.g.'], { rules });
+  const effects = rules.records['dist.campus']?.effects as Effect[];
+  const read = {
+    ...ctx,
+    providedEffects: () =>
+      effects.map((effect) => ({
+        effect,
+        source: { kind: 'policy' as const, id: 'fixture', civ: 0, city: null },
+      })),
+  };
+  expect(adjacency(state, read, 0, 'dist.campus', 1).total).toBe(10);
+  const withReplacement = {
+    ...read,
+    rules: {
+      ...rules,
+      records: {
+        ...rules.records,
+        'dist.seowon': {
+          replaces: 'dist.campus',
+          adjacency: [{ match: 'ownFlat', ownTile: true, value: 40 }],
+        },
+      },
+    },
+  };
+  expect(adjacency(state, withReplacement, 0, 'dist.seowon', 1).total).toBe(50);
+});
 
 test('WP-072-AC1 WP-072-AC2 DIST-330 DIST-340 DIST-350 DIST-360: score the first matching row per neighbor and count only own sites', () => {
   const { state, ctx, tiles, units } = makeState(['gSg.gLgCgRg.gF'], {

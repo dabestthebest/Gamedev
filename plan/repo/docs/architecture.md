@@ -394,6 +394,10 @@ Culture and science credited by a system that does not own them (DIST-650 and TI
 
 **ARCH-470** Effect kinds and condition kinds are a closed, generated set: each kind is one file `src/rules/effects/kinds/<kind>.ts` (parameter type and application function; conditions in `conditions/<kind>.ts`) plus one schema file `data/schema/effects/<kind>.schema.json`; `gen` composes them (Table 3.4). A rules work package adds the kind its design document needs (add-only, ARCH-170). Behaviour that is not a number or a flag (for example "killing a unit spawns a Builder") is the kind `special` with a `handler` name, implemented as a reaction in the `abilities` system (`src/rules/abilities/handlers/<handler>.ts`). The `abilities` system of order 210 (civilisation special handlers) is unrelated to `Ruleset.abilities`, the tech-unlocked `abl.*` permissions (Table 3.7). Application order inside one `Breakdown` is fixed: (1) base values in the order the owning design document lists them; (2) flat additions in source order (Table 3.8 source kinds in table order, then content ID); (3) one percentage step: all applicable percentages are summed and applied once with `pctOf` to the running total; (4) caps and minimums as `clamp` parts. A design document that needs another order for one number states it in its rule, and the system builds that number with explicit parts.
 
+Condition schemas live in `data/schema/conditions/`. Kind names can be unqualified (such as `special` and `hasDistrict`) or namespaced (such as `yield.flat` and `city.garrisoned`).
+
+A kind whose runtime is deferred may register only its validation schema with a top-level `$comment` of `deferred-to-WP-NNN`. The generator publishes those owners separately from the runtime registries. Policy adoption checks the deferred owners before spending culture or a free policy, including the finisher if this adoption would complete the tree.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts
@@ -678,6 +682,10 @@ WP-053d registers `features.json` after `terrains.json` and ships all six record
 WP-053e registers `great-people.json` with the seven `gp.*` class IDs in GP-010 order so district class references resolve at load time. Individual people (`person.*`) and class gameplay remain with the Great People packages.
 
 WP-053f registers `promotions.json`. Promotion rows reference a unit class and any alternative prerequisite promotions and use the shared effect schema. Promotion data that requires new effect kinds lands after those kinds are registered.
+
+WP-053g registers `village-rewards.json` in WORLD table 3.2 order. Unit grants and technology eligibility conditions use checked references; village choices consume the registered reward order.
+
+WP-053h registers `policies.json` as a mixed ordered array of `ptree.*` and `pol.*` rows (POL table 3.8). Tree slots, policy prerequisites and grant references are checked. Static effects use the generated effect schema; policy and finisher grants use the civ-scoped `grant` envelope with one of the policy grant parameters in POL table 3.6. See [ADR 0011](adr/0011-register-policy-trees-and-policies.md).
 
 WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed whole copies; deal delivery and Zanzibar supply remain with their M3 providers.
 

@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { clearRazedSite } from '#rules/tiles/sites.ts';
 import { grantBuildings } from './buildings.ts';
 import { pillage } from './pillage.ts';
 import { districtProject, projectCost } from './projects.ts';
@@ -43,6 +44,33 @@ const system = {
       if (district?.type !== 'dist.encampment' || !district.complete || district.hp !== 0) return;
       district.pillaged = true;
       for (const building of district.buildings) building.pillaged = true;
+    },
+    CityTransferred(state, { city, to }, { rules }) {
+      const civType = state.civs[to]?.civType;
+      for (const district of Object.values(state.districts.byTile)) {
+        if (district.city !== city) continue;
+        const row = rules.records[district.builtAs];
+        if (typeof row?.replaces === 'string')
+          district.type =
+            row.civ === civType ? district.builtAs : (row.replaces as typeof district.type);
+        for (const building of district.buildings) {
+          const record = rules.records[building.builtAs];
+          if (typeof record?.replaces === 'string')
+            building.id =
+              record.civ === civType ? building.builtAs : (record.replaces as typeof building.id);
+        }
+      }
+    },
+    CityRemoved(state, { city, owner }, ctx) {
+      for (const { tile, city: districtCity } of Object.values(state.districts.byTile)) {
+        if (districtCity !== city) continue;
+        delete state.districts.byTile[tile];
+        const fields = clearRazedSite(state, tile);
+        ctx.emit(
+          { type: 'TileChanged', tile, fields: [...fields, 'district'] },
+          { tiles: [tile], civs: [owner], global: false },
+        );
+      }
     },
   },
   settle: null,

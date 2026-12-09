@@ -1,9 +1,9 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { researchCost, researchPath } from '#rules/api.ts';
+import { createContext } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -16,9 +16,11 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
-import type { TechChoice } from '#client/ui/researchTree.tsx';
+import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
+import { VillageReward } from '#client/ui/villageReward.tsx';
+import { LensBar, lensMarks, useMapLenses } from '#client/ui/mapLenses.tsx';
 import {
   cityChoices,
   contentLabel,
@@ -67,6 +69,7 @@ const schemas = byFileName(
   '../../data/schema/',
 );
 const rules = buildRuleset(raw, schemas);
+const displayContext = createContext(rules);
 function workerHost() {
   try {
     return createWorkerAIHost(rules);
@@ -76,10 +79,27 @@ function workerHost() {
 }
 const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
 
+function shouldConfirmPolicy() {
+  try {
+    return localStorage.getItem('confirmPolicy') !== 'off';
+  } catch {
+    return true;
+  }
+}
+
+function rememberPolicyConfirmationOptOut() {
+  try {
+    localStorage.setItem('confirmPolicy', 'off');
+  } catch {
+    // Keep asking when the preference cannot be saved.
+  }
+}
+
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
 type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike' }>;
+type PolicyAdoption = Extract<Command, { type: 'AdoptPolicy' }>;
 
 function App() {
   const [atlas, setAtlas] = useState<MapAtlas | undefined>();
@@ -103,15 +123,49 @@ function App() {
       .catch(() => setPersistent(false));
   }, []);
   const [selected, select] = useState<number | null>(null);
-  const [cityId, showCity] = useState<number | null>(null);
+  const [cityId, setCityId] = useState<number | null>(null);
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
+  function showCity(id: number | null) {
+    if (id !== cityId) {
+      setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
+      setCityId(id);
+    }
+  }
+  const [pendingPolicy, setPendingPolicy] = useState<{
+    command: PolicyAdoption;
+    name: string;
+  } | null>(null);
+  const policyDialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
+  }, [pendingPolicy]);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const { state, human } = game;
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
+  const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
+  const [districtFilter, selectDistrict] = useState('');
+  const marks = lensMarks(
+    state,
+    displayContext,
+    human,
+    game.fog,
+    lens.active,
+    lens.toggles,
+    districtFilter,
+    unit,
+  );
   const legal = game.legal();
+  const villageOffer = state.world.villageOffers[human];
+  const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
+  const villageChoices = legal.flatMap((command) => {
+    if (command.type !== 'ChooseVillageReward') return [];
+    const preview = game.villageOfferPreview(command.reward);
+    return preview ? [{ command, preview }] : [];
+  });
+  const lastVillageReward = state.world.lastVillageReward[human];
   const attacks = unitAttacks(legal, selected);
   const strikes = legal.filter(
     (action): action is StructureStrike =>
@@ -147,13 +201,7 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
-  const technology = (rules.order.tech ?? []).flatMap((id): TechChoice[] => {
-    const tech = id as TechChoice['tech'];
-    const cost = researchCost(state, rules, human, tech);
-    return cost === undefined
-      ? []
-      : [{ tech, cost, path: researchPath(state, rules, human, tech) }];
-  });
+  const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
@@ -201,13 +249,42 @@ function App() {
     if (kind !== 'auto') setNotice(`Saved Turn ${record.meta.turn}.`);
   }
 
+  const main = useRef<HTMLElement>(null);
+  useEffect(() => {
+    function keydown(event: KeyboardEvent) {
+      if (event.defaultPrevented) return;
+      if (!main.current || main.current.querySelector('dialog[open]')) return;
+      if (event.key !== 'Escape') {
+        if (
+          event.altKey ||
+          event.ctrlKey ||
+          event.metaKey ||
+          (event.target instanceof Element &&
+            event.target.closest('input, textarea, select, [contenteditable]'))
+        )
+          return;
+        const key = event.key.toLowerCase();
+        if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+        else if (key === 'y') lens.toggle('yields');
+        else if (key === 'q') lens.toggle('resources');
+        else if (key === 'g') lens.toggle('grid');
+        else if (key === '\\') lens.toggle('strategic');
+        return;
+      }
+      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
+      if (menu?.open) menu.open = false;
+      else if (city) showCity(null);
+      else if (pendingAttack) setPendingAttack(null);
+      else if (lens.active) lens.choose(0);
+      else if (selected !== null) select(null);
+      else if (menu) menu.open = true;
+    }
+    document.addEventListener('keydown', keydown);
+    return () => document.removeEventListener('keydown', keydown);
+  });
+
   return (
-    <main
-      data-revision={revision}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape') setPendingAttack(null);
-      }}
-    >
+    <main ref={main} data-revision={revision}>
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
@@ -263,16 +340,37 @@ function App() {
               {state.map.width} × {state.map.height} hexes
             </span>
           </div>
+          <LensBar
+            {...lens}
+            districts={rules.order.dist ?? []}
+            district={districtFilter}
+            selectDistrict={selectDistrict}
+          />
           <Board
             state={state}
-            atlas={atlas}
+            atlas={lens.toggles.strategic ? undefined : atlas}
+            marks={marks}
+            grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
             targets={new Set(moves.keys())}
-            attackTargets={new Set((city ? strikes : attacks).map(({ target }) => target))}
+            attackTargets={new Set(mapAttacks.map(({ target }) => target))}
             fog={game.fog}
+            contextAction={(tile) => {
+              if (pendingAttack) {
+                setPendingAttack(null);
+                return;
+              }
+              const attack = mapAttacks.find(({ target }) => target === tile);
+              if (attack) {
+                setPendingAttack(attack);
+                return;
+              }
+              const move = moves.get(tile);
+              if (move) void run(move, `Unit moved to tile ${tile}.`);
+            }}
             choose={(tile) => {
-              const attack = (city ? strikes : attacks).find(({ target }) => target === tile);
+              const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;
@@ -376,6 +474,7 @@ function App() {
           )}
           {city && (
             <CityPanel
+              context={displayContext}
               key={city.id}
               city={city}
               state={state}
@@ -439,7 +538,6 @@ function App() {
           ))}
           <details>
             <summary>Research</summary>
-            <p>Queue: {state.tech.civs[human]?.queue.map(contentLabel).join(', ') || 'Empty'}</p>
             {researchChoices(legal).map((command) => {
               const label = contentLabel(command.queue[0]!);
               return (
@@ -454,17 +552,73 @@ function App() {
               );
             })}
             <ResearchTree
-              options={technology}
-              research={state.tech.civs[human]}
+              state={state}
+              rules={rules}
               civ={human}
               disabled={thinking}
               submit={(command, message) => void run(command, message)}
             />
           </details>
+          <PolicyTrees
+            state={state}
+            ctx={displayContext}
+            civ={human}
+            legal={thinking ? [] : legal}
+            adopt={(command, name) => {
+              if (shouldConfirmPolicy()) setPendingPolicy({ command, name });
+              else void run(command, `Adopted ${name}.`);
+            }}
+          />
+          {pendingPolicy && (
+            <dialog
+              ref={policyDialog}
+              class="policy-dialog"
+              aria-labelledby="policy-confirmation"
+              onClose={() => setPendingPolicy(null)}
+            >
+              <h2 id="policy-confirmation">Adopt {pendingPolicy.name}?</h2>
+              <p>Policies are permanent.</p>
+              <form
+                method="dialog"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  const skip = new FormData(event.currentTarget).has('skip');
+                  policyDialog.current?.close();
+                  if (skip) rememberPolicyConfirmationOptOut();
+                  void run(pendingPolicy.command, `Adopted ${pendingPolicy.name}.`);
+                }}
+              >
+                <p>
+                  <label>
+                    <input type="checkbox" name="skip" /> Don't ask again
+                  </label>
+                </p>
+                <button type="button" onClick={() => policyDialog.current?.close()}>
+                  Cancel
+                </button>{' '}
+                <button type="submit">Confirm</button>
+              </form>
+            </dialog>
+          )}
+          {!thinking && villageOffer && villageChoices.length > 0 && (
+            <VillageReward
+              key={villageOffer.tile}
+              choices={villageChoices}
+              excluded={
+                lastVillageReward && !villageOffer.options.includes(lastVillageReward)
+                  ? lastVillageReward
+                  : undefined
+              }
+              minimized={minimizedVillage === villageOffer}
+              minimize={(value) => minimizeVillage(value ? villageOffer : null)}
+              cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+              choose={(command, message) => void run(command, message)}
+            />
+          )}
           <button
             type="button"
             class="action end"
-            disabled={thinking}
+            disabled={thinking || Boolean(villageOffer)}
             onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
           >
             End Turn

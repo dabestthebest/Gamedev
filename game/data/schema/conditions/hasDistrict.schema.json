@@ -1,0 +1,6 @@
+{
+  "type": "object",
+  "required": ["district"],
+  "additionalProperties": false,
+  "properties": { "district": { "type": "string", "idCategory": "dist" } }
+}

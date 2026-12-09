@@ -1,0 +1,82 @@
+[
+  {
+    "id": "reward.gold",
+    "weight": 20,
+    "kind": "gold",
+    "unitType": null,
+    "placement": null,
+    "conditions": []
+  },
+  {
+    "id": "reward.faith",
+    "weight": 10,
+    "kind": "faith",
+    "unitType": null,
+    "placement": null,
+    "conditions": []
+  },
+  {
+    "id": "reward.culture",
+    "weight": 10,
+    "kind": "culture",
+    "unitType": null,
+    "placement": null,
+    "conditions": []
+  },
+  {
+    "id": "reward.eureka",
+    "weight": 15,
+    "kind": "eureka",
+    "unitType": null,
+    "placement": null,
+    "conditions": [{ "kind": "eurekaPoolNotEmpty" }]
+  },
+  {
+    "id": "reward.map",
+    "weight": 10,
+    "kind": "map",
+    "unitType": null,
+    "placement": null,
+    "conditions": [{ "kind": "mapUnexplored" }]
+  },
+  {
+    "id": "reward.population",
+    "weight": 8,
+    "kind": "population",
+    "unitType": null,
+    "placement": null,
+    "conditions": [{ "kind": "ownsCity" }]
+  },
+  {
+    "id": "reward.builder",
+    "weight": 7,
+    "kind": "unit",
+    "unitType": "unit.builder",
+    "placement": "nearestCity",
+    "conditions": [{ "kind": "ownsCity" }]
+  },
+  {
+    "id": "reward.trader",
+    "weight": 5,
+    "kind": "unit",
+    "unitType": "unit.trader",
+    "placement": "nearestCity",
+    "conditions": [{ "kind": "ownsCity" }, { "kind": "knowsTech", "tech": "tech.the_wheel" }]
+  },
+  {
+    "id": "reward.scout",
+    "weight": 5,
+    "kind": "unit",
+    "unitType": "unit.scout",
+    "placement": "village",
+    "conditions": [{ "kind": "eraAtMost", "eraIndex": 1 }]
+  },
+  {
+    "id": "reward.experience",
+    "weight": 10,
+    "kind": "xp",
+    "unitType": null,
+    "placement": null,
+    "conditions": [{ "kind": "entererMilitary" }, { "kind": "entererXpBelowMax" }]
+  }
+]

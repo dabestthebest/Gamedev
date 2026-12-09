@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { CivId, EraId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type { CivId, EraId, ResourceId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 
 interface TechRow {
   id: TechId;
@@ -11,10 +11,42 @@ interface TechRow {
   cost: number;
 }
 
+export const futureTech = 'tech.future_tech';
+
+export function hasCompletedTree(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const known = state.tech.civs[civ]?.known;
+  const tree = (rules.order.tech ?? []).filter((id) => id !== futureTech);
+  return !!known && tree.length > 0 && tree.every((id) => known.includes(id as TechId));
+}
+
+export function futureTechCost(rules: Ruleset, repeats: number) {
+  const { TECH } = rules.constants;
+  return Math.floor(
+    ((TECH?.FUTURE_TECH_BASE_COST ?? 1110) *
+      10 *
+      (100 + (TECH?.FUTURE_TECH_STEP_PERCENT ?? 10) * repeats)) /
+      100,
+  );
+}
+
 export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undefined {
   return tech.startsWith('tech.')
     ? (rules.records[tech] as unknown as Readonly<TechRow> | undefined)
     : undefined;
+}
+
+export function resourceVisible(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  resource: ResourceId,
+  civ: CivId,
+) {
+  const row = rules.records[resource];
+  if (!row) return false;
+  const tech = row.revealTech;
+  return (
+    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
+  );
 }
 
 export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {
@@ -52,9 +84,15 @@ export function bestUnitKnownByHalf(
   return best?.id ?? null;
 }
 
-export function availableResearch(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+export function availableResearch(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+): TechId[] {
+  if (hasCompletedTree(state, rules, civ)) return [futureTech];
   const known = new Set(state.tech.civs[civ]?.known);
   return (rules.order.tech ?? [])
+    .filter((id) => id !== futureTech)
     .map((id) => techRow(rules, id as TechId)!)
     .filter(({ id, prerequisites }) => !known.has(id) && prerequisites.every((p) => known.has(p)))
     .map(({ id }) => id);
@@ -66,6 +104,7 @@ export function researchPath(
   civ: CivId,
   target: TechId,
 ): TechId[] {
+  if (target === futureTech) return hasCompletedTree(state, rules, civ) ? [futureTech] : [];
   const known = new Set(state.tech.civs[civ]?.known);
   const path = new Set<Readonly<TechRow>>();
   function visit(id: TechId) {
@@ -79,6 +118,10 @@ export function researchPath(
 }
 
 export function researchCost(state: Readonly<GameState>, rules: Ruleset, civ: CivId, tech: TechId) {
+  if (tech === futureTech)
+    return hasCompletedTree(state, rules, civ)
+      ? futureTechCost(rules, state.tech.civs[civ]!.futureTechs)
+      : undefined;
   const row = techRow(rules, tech);
   if (!row) return undefined;
   const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);

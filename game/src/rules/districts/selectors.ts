@@ -1,13 +1,17 @@
+import { pctOf } from '#core/fixed.ts';
+import { hexRange, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { hasRiver, isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.ts';
-import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selectors.ts';
+import type { City } from '#rules/state/types.ts';
+import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
-import { militaryOccupies } from './sites.ts';
+import { districtPlacement, militaryOccupies } from './sites.ts';
 import type { District } from './slice.ts';
 
 interface AdjacencyRow {
@@ -17,9 +21,147 @@ interface AdjacencyRow {
   requiresWonder?: WonderId | null;
 }
 
-interface AssumedSite {
+export interface AssumedSite {
   tile: TileIndex;
   kind: DistrictTypeId | WonderId;
+}
+
+export { districtCapacity, districtCost } from './sites.ts';
+
+export function districtPlacements(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  id: DistrictTypeId,
+  opts?: { assumeOwned: boolean },
+) {
+  const { width, height } = state.map;
+  const center = toAxial(tileOffset(city.tile, width));
+  return hexRange(center, ctx.rules.constants.DIST?.DIST_PLACE_RADIUS ?? 3)
+    .map((hex) => tileIndex(toOffset(hex), width, height))
+    .filter((tile): tile is TileIndex => tile !== null)
+    .sort((a, b) => a - b)
+    .map((tile) => {
+      const result = districtPlacement(
+        state,
+        ctx,
+        city,
+        { kind: 'district', id, tile },
+        state.districts.byTile,
+        opts,
+      );
+      return result.ok
+        ? { tile, valid: true as const }
+        : { tile, valid: false as const, reason: result.reason };
+    });
+}
+
+function districtAt(
+  state: Readonly<GameState>,
+  civ: CivId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[],
+) {
+  const district = state.districts.byTile[tile];
+  if (district && state.cities[district.city]?.owner === civ) return district.type;
+  const planned = assumed.find((item) => item.tile === tile)?.kind;
+  return planned?.startsWith('dist.') ? (planned as DistrictTypeId) : undefined;
+}
+
+export function adjacencyDelta(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  kind: DistrictTypeId | WonderId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[] = [],
+) {
+  const placed = [...assumed.filter((item) => item.tile !== tile), { tile, kind }];
+  return neighbours(state, tile).flatMap((neighbor) => {
+    const district = districtAt(state, civ, neighbor, assumed);
+    return district
+      ? [
+          {
+            tile: neighbor,
+            kind: district,
+            before: adjacency(state, ctx, civ, district, neighbor, assumed).total,
+            after: adjacency(state, ctx, civ, district, neighbor, placed).total,
+          },
+        ]
+      : [];
+  });
+}
+
+export function tileLoss(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[] = [],
+) {
+  const ground = state.map.tiles[tile];
+  if (!ground) return 0;
+  const constants = ctx.rules.constants.DIST;
+  const { food, production, gold } = tileYield(state, ctx, tile, civ);
+  const resource = ground.resource && ctx.rules.records[ground.resource]?.class === 'bonus';
+  const holyWoods =
+    ground.feature === 'feat.woods' &&
+    neighbours(state, tile).some(
+      (neighbor) => districtAt(state, civ, neighbor, assumed) === 'dist.holy_site',
+    );
+  return (
+    pctOf(
+      food.total * (constants?.PLAN_W_FOOD ?? 3) +
+        production.total * (constants?.PLAN_W_PROD ?? 2) +
+        gold.total * (constants?.PLAN_W_GOLD ?? 1),
+      constants?.PLAN_LOSS_SCALE_PCT ?? 50,
+    ) +
+    (resource || ground.improvement ? (constants?.PLAN_LOSS_RESOURCE ?? 60) : 0) +
+    (holyWoods ? (constants?.PLAN_LOSS_HOLY_WOODS ?? 40) : 0)
+  );
+}
+
+export function siteScore(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  type: DistrictTypeId,
+  tile: TileIndex,
+  assumed: readonly AssumedSite[],
+  weightPct: number,
+) {
+  const constants = ctx.rules.constants.DIST;
+  const plan = ctx.rules.records[type]?.plan as { synergyPairs?: readonly string[] } | undefined;
+  const synergy = neighbours(state, tile).reduce((value, neighbor) => {
+    const district = districtAt(state, civ, neighbor, assumed);
+    const site = state.wonders.sites[neighbor];
+    const pair = district
+      ? plan?.synergyPairs?.includes(baseDistrictType(ctx.rules, district))
+      : plan?.synergyPairs?.includes('wonder') &&
+        ((site && state.cities[site.city]?.owner === civ) ||
+          Object.values(state.wonders.built).some(
+            (record) => record.tile === neighbor && state.cities[record.city]?.owner === civ,
+          ) ||
+          assumed.some((entry) => entry.tile === neighbor && entry.kind.startsWith('won.')));
+    return (
+      value +
+      (district ? (constants?.PLAN_SYNERGY_DISTRICT ?? 10) : 0) +
+      (pair ? (constants?.PLAN_SYNERGY_PAIR ?? 20) : 0)
+    );
+  }, 0);
+  const value =
+    pctOf(adjacency(state, ctx, civ, type, tile, assumed).total, weightPct) +
+    synergy -
+    tileLoss(state, ctx, civ, tile, assumed);
+  return value > 0 &&
+    state.map.tiles[tile]?.owner === null &&
+    !state.world.camps[tile] &&
+    neighbours(state, tile).some((neighbor) => {
+      const city = state.map.tiles[neighbor]!.city;
+      return city !== null && state.cities[city]?.owner === civ;
+    })
+    ? pctOf(value, constants?.PLAN_CLAIMABLE_PCT ?? 80)
+    : value;
 }
 
 export function baseDistrictType(rules: Ruleset, type: string) {
@@ -93,7 +235,10 @@ export function adjacency(
   const allowed = (requiresWonder: AdjacencyRow['requiresWonder']) => {
     if (!requiresWonder) return true;
     const wonder = state.wonders.built[requiresWonder];
-    return !!wonder && owner(wonder.city) === civ;
+    return (
+      (!!wonder && owner(wonder.city) === civ) ||
+      assumed.some(({ kind }) => kind === requiresWonder)
+    );
   };
   function add(row: AdjacencyRow, source: TileIndex) {
     parts.push({ ...breakdownPart(row.match, row.value, 'add'), params: { tile: source } });
@@ -167,14 +312,18 @@ export function adjacency(
     providers: [(s, c, t) => c.providedEffects?.(s, c, t) ?? []],
     testCondition: () => false,
   });
-  for (const { effect, source } of effects)
+  const base = baseDistrictType(rules, type);
+  for (const { effect, source } of effects) {
+    const { district, amount } = effect.params;
     if (
-      effect.kind === 'adjacency.flat' &&
-      (effect.params.district === type ||
-        effect.params.district === baseDistrictType(rules, type)) &&
-      typeof effect.params.amount === 'number'
+      effect.kind !== 'adjacency.flat' ||
+      typeof district !== 'string' ||
+      typeof amount !== 'number'
     )
-      parts.push(breakdownPart(source.id, effect.params.amount, 'add', source));
+      continue;
+    const value = effectAppliers['adjacency.flat']({ district, amount }, type, base);
+    if (value !== null) parts.push(breakdownPart(source.id, value, 'add', source));
+  }
   const total = breakdown('T10', parts).total;
   if (total < 0) parts.push(breakdownPart('clamp', -total, 'clamp'));
   return breakdown('T10', parts);

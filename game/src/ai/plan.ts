@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
+import { planBarbarians } from './barbarians.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 
@@ -11,10 +12,13 @@ export function planCivTurn(
 ) {
   const commands: Command[] = [];
   function attempt(command: Command | undefined) {
-    if (command && applyCommand(state, command, ctx).ok) commands.push(command);
+    if (!command || !applyCommand(state, command, ctx).ok) return false;
+    commands.push(command);
+    return true;
   }
   const view = () => aiView(state, civ, ctx);
   const initial = view();
+  if (initial.raids) planBarbarians(civ, view, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
     Object.entries(initial.memory?.numbers ?? {}).filter(
@@ -22,6 +26,8 @@ export function planCivTurn(
     ),
   );
   if (view().major) {
+    const chooseReward = () => attempt(view().villageChoice());
+    chooseReward();
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -32,7 +38,7 @@ export function planCivTurn(
       )(id, settleTargets, current.legal());
       if (!plan) continue;
       if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);
-      attempt(plan.move);
+      if (attempt(plan.move)) chooseReward();
       if (state.units[id]?.tile === plan.tile)
         attempt(
           view()
@@ -68,8 +74,9 @@ export function planCivTurn(
           return [{ command, tile, ...current.scoutScore(tile) }];
         })
         .sort((a, b) => b.reveals - a.reveals || b.hills - a.hills || a.tile - b.tile)[0];
-      attempt(best?.command);
+      if (attempt(best?.command)) chooseReward();
     }
+    chooseReward();
   }
   const current = view();
   attempt({

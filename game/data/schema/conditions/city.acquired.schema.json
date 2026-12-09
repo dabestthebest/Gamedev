@@ -1,0 +1,16 @@
+{
+  "$comment": "deferred-to-WP-112",
+  "type": "object",
+  "required": ["in"],
+  "additionalProperties": false,
+  "properties": {
+    "in": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": ["founded", "captured", "liberated", "revolted", "joined", "ceded", "returned"]
+      }
+    }
+  }
+}

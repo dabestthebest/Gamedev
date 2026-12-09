@@ -1,0 +1,69 @@
+import { deferredConditions, deferredEffects } from '#rules/effects/_generated/kinds.ts';
+import type { Effect } from '#rules/effects/types.ts';
+
+const cityKinds = new Set([
+  'adjacency.flat',
+  'amenity.flat',
+  'border.pct',
+  'growth.pct',
+  'housing.flat',
+  'specialist.yield',
+  'tradeRoute.yield',
+  'yield.flat',
+  'yield.perPopulation',
+  'yield.perWonder',
+]);
+
+function wired(effect: Effect) {
+  switch (effect.scope) {
+    case 'capital':
+    case 'allCities':
+      return cityKinds.has(effect.kind);
+    case 'civ':
+      return (
+        effect.kind === 'eureka.pct' ||
+        effect.kind === 'policy.cityPermille' ||
+        effect.kind === 'special' ||
+        effect.kind === 'tradeRoute.capacity' ||
+        effect.kind === 'tradeRoute.yield' ||
+        (effect.kind === 'yield.fromYield' &&
+          effect.params.from === 'faith' &&
+          effect.params.to === 'culture') ||
+        (effect.kind === 'yield.flat' && effect.params.yield === 'culture')
+      );
+    default:
+      return false;
+  }
+}
+
+export function deferredOwners(effects: readonly Effect[], grants: readonly Effect[]) {
+  const owners = new Set<string>();
+  for (const effect of effects) {
+    const owner = deferredEffects[effect.kind];
+    if (owner) owners.add(owner);
+    else if (!wired(effect)) owners.add('deferred-to-WP-063');
+    if (effect.kind === 'cost.pct' && effect.params.currency === 'faith') {
+      const cls = effect.params.class;
+      owners.add(
+        cls === 'patronage'
+          ? 'deferred-to-WP-134'
+          : cls === 'unitReligious' || cls === 'inquisition'
+            ? 'deferred-to-WP-132'
+            : 'deferred-to-WP-133',
+      );
+    }
+    for (const { kind } of effect.when) {
+      if (kind === 'hasDistrict' && (effect.scope === 'capital' || effect.scope === 'allCities'))
+        continue;
+      owners.add(deferredConditions[kind] ?? 'deferred-to-WP-063');
+    }
+  }
+  for (const { params } of grants) {
+    if (params.freeTech !== undefined) continue;
+    if (params.eraScore !== undefined) owners.add('deferred-to-WP-102');
+    else if (params.greatPerson !== undefined) owners.add('deferred-to-WP-134');
+    else if (params.unit !== undefined) owners.add('deferred-to-WP-117');
+    else owners.add('deferred-to-WP-063');
+  }
+  return [...owners].sort();
+}

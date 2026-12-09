@@ -1,0 +1,76 @@
+.policy-chip[data-affordable='true'] {
+  border-color: var(--active);
+}
+.policy-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.7rem;
+}
+.policy-tree {
+  border: 1px solid #516c80;
+  border-radius: 8px;
+  padding: 0.5rem;
+  background: #213447;
+}
+.policy-tree h3 {
+  margin: 0 0 0.35rem;
+  text-align: center;
+}
+.policy-tree ul {
+  display: grid;
+  grid-template-areas: 'opener opener' 'a b' 'c d' 'finisher finisher';
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  list-style: none;
+  padding: 0;
+  gap: 0.25rem;
+}
+.policy-tree li {
+  display: grid;
+  align-content: start;
+  border: 1px solid #516c80;
+  border-radius: 6px;
+  padding: 0.25rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.policy-tree li[data-slot='opener'] {
+  grid-area: opener;
+}
+.policy-tree li[data-slot='A'] {
+  grid-area: a;
+}
+.policy-tree li[data-slot='B'] {
+  grid-area: b;
+}
+.policy-tree li[data-slot='C'] {
+  grid-area: c;
+}
+.policy-tree li[data-slot='D'] {
+  grid-area: d;
+}
+.policy-tree li[data-slot='finisher'] {
+  grid-area: finisher;
+}
+.policy-tree li[data-state='adopted'] {
+  border-color: var(--done);
+}
+.policy-tree li[data-state='adoptable'] {
+  border-color: var(--active);
+}
+.policy-tree button {
+  padding: 0.2rem 0.3rem;
+}
+.policy-progress {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0.5rem;
+  border-top: 1px solid #516c80;
+}
+@media (max-width: 670px) {
+  .policy-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

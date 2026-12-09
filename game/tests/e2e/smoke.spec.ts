@@ -1,5 +1,251 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+import { policySmokeSave } from '../support/policySmokeSave.ts';
+import { villageSmokeSave } from '../support/villageSmokeSave.ts';
+
+async function openPolicySmokeSave(page: Page) {
+  const { data, ...fixture } = await policySmokeSave();
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await page.getByText('Social policies', { exact: true }).click();
+}
+
+test('WP-067a-AC2 UI-520: policy adoption waits for confirmation', async ({ page }, info) => {
+  await openPolicySmokeSave(page);
+  const tradition = page.getByRole('button', { name: 'Tradition', exact: true });
+  const dialog = page.getByRole('dialog', { name: 'Adopt Tradition?' });
+  await tradition.click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await expect(dialog.getByText('Policies are permanent.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('confirm-policy.png') });
+  await dialog.getByRole('button', { name: 'Cancel' }).click();
+  await expect(tradition).toBeEnabled();
+  await tradition.click();
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('status')).toHaveText('Adopted Tradition.');
+  await expect(page.getByRole('button', { name: 'Liberty', exact: true })).toBeDisabled();
+});
+
+test('WP-067-AC2 UI-510 TECH-120: research queue appends, drops dependents, and clears to the current tech', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  await page.getByRole('button', { name: 'Plan Currency', exact: true }).click();
+  const queue = page.getByText(/^Queue: Sailing/);
+  await expect(queue).toHaveText('Queue: Sailing, Astrology, Pottery, Writing, Currency');
+  await page
+    .getByRole('button', { name: 'Plan Archery', exact: true })
+    .click({ modifiers: ['Shift'] });
+  await expect(queue).toHaveText(
+    'Queue: Sailing, Astrology, Pottery, Writing, Currency, Animal Husbandry, Archery',
+  );
+  await page.getByRole('button', { name: 'Plan Writing', exact: true }).click({ button: 'right' });
+  await expect(queue).toHaveText('Queue: Sailing, Astrology, Pottery, Animal Husbandry, Archery');
+  await queue.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('research-queue-edited.png') });
+  await page.getByRole('button', { name: 'Clear queue', exact: true }).click();
+  await expect(queue).toHaveText('Queue: Sailing');
+  await expect(page.getByRole('button', { name: 'Clear queue', exact: true })).toBeDisabled();
+});
+
+test('WP-067-AC2 UI-510 TECH-120: queue gestures work on the tech name', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  await page.getByRole('button', { name: 'Plan Currency', exact: true }).click();
+  const queue = page.getByText(/^Queue: Sailing/);
+  await page
+    .locator('strong')
+    .getByText('Archery', { exact: true })
+    .click({ modifiers: ['Shift'] });
+  await expect(queue).toHaveText(
+    'Queue: Sailing, Astrology, Pottery, Writing, Currency, Animal Husbandry, Archery',
+  );
+  await page.locator('strong').getByText('Writing', { exact: true }).click({ button: 'right' });
+  await expect(queue).toHaveText('Queue: Sailing, Astrology, Pottery, Animal Husbandry, Archery');
+  await queue.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('tech-name-gestures.png') });
+});
+
+test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlock', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const screen = page.getByRole('dialog', { name: 'Technology' });
+  const sailing = screen.locator('[data-tech="tech.sailing"]');
+  const astrology = screen.locator('[data-tech="tech.astrology"]');
+  const writing = screen.locator('[data-tech="tech.writing"]');
+  const future = screen.locator('[data-tech="tech.future_tech"]');
+  const [first, below, next, last] = await Promise.all(
+    [sailing, astrology, writing, future].map((card) => card.boundingBox()),
+  );
+  expect(first).toMatchObject({ width: 180, height: 72 });
+  expect(below!.y - first!.y).toBe(96);
+  expect(next!.x - first!.x).toBe(220);
+  expect(last!.x - first!.x).toBe(13 * 220);
+  await expect(screen.locator('svg line').first()).toBeAttached();
+  const search = screen.getByRole('searchbox', { name: 'Search technologies' });
+  await search.fill('WRITING');
+  await expect(writing).toHaveAttribute('data-match', 'true');
+  await search.fill('cAmPuS');
+  await expect(writing).toHaveAttribute('data-match', 'true');
+  await expect(sailing).toHaveAttribute('data-match', 'false');
+  await page.screenshot({ path: info.outputPath('technology-search.png') });
+  const campus = writing.getByRole('button', { name: 'Civilopedia: Campus', exact: true });
+  await campus.click({ modifiers: ['Shift'] });
+  const entry = page.getByRole('dialog', { name: 'Civilopedia' });
+  await expect(entry.getByRole('heading', { name: 'Campus', exact: true })).toBeVisible();
+  await expect(entry.getByText('Unlocked by: Writing')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('technology-unlock.png') });
+  await entry.getByRole('button', { name: 'Back to technology' }).click();
+  await expect(screen.getByText('Queue: Empty')).toBeVisible();
+  await search.fill('Lighthouse');
+  const shipbuilding = screen.locator('[data-tech="tech.shipbuilding"]');
+  await expect(shipbuilding).toHaveAttribute('data-match', 'true');
+  await shipbuilding.getByRole('button', { name: 'Civilopedia: Lighthouse' }).click({
+    modifiers: ['Shift'],
+  });
+  await expect(entry.getByRole('heading', { name: 'Lighthouse', exact: true })).toBeVisible();
+  await entry.getByRole('button', { name: 'Back to technology' }).click();
+  await search.fill('no such unlock');
+  await expect(screen.getByText('No matching technologies or unlocks.')).toBeVisible();
+});
+
+test('WP-067a-AC1 UI-520 POL-820: policy branches and culture victory progress stay in sync', async ({
+  page,
+}, info) => {
+  await openPolicySmokeSave(page);
+  const screen = page.getByRole('dialog', { name: 'Policy trees' });
+  const tradition = screen.getByRole('region', { name: 'Tradition', exact: true });
+  await expect(screen.getByRole('region')).toHaveCount(6);
+  const [opener, a, b, c, d, finish] = await Promise.all(
+    ['opener', 'A', 'B', 'C', 'D', 'finisher'].map((slot) =>
+      tradition.locator(`[data-slot="${slot}"]`).boundingBox(),
+    ),
+  );
+  expect(opener!.y).toBeLessThan(a!.y);
+  expect(a!.x).toBe(c!.x);
+  expect(b!.x).toBe(d!.x);
+  expect(a!.x).toBeLessThan(b!.x);
+  expect(c!.y).toBeLessThan(finish!.y);
+  const progress = screen.getByLabel('Culture victory progress');
+  await expect(progress).toContainText('Policies 0 / 20');
+  await expect(progress).toContainText('Utopia: Not started');
+  await tradition.getByRole('button', { name: 'Tradition', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Adopt Tradition?' })
+    .getByRole('button', { name: 'Confirm' })
+    .click();
+  await expect(progress).toContainText('Policies 1 / 20');
+  await expect(tradition.locator('[data-slot="opener"]')).toContainText('Adopted');
+  await page.screenshot({ path: info.outputPath('policy-grid.png') });
+});
+
+for (const failure of ['access', 'write'] as const) {
+  test(`WP-067a-AC4 UI-520: policy adoption survives denied storage ${failure}`, async ({
+    page,
+  }) => {
+    await openPolicySmokeSave(page);
+    await page.evaluate((failure) => {
+      function deny() {
+        throw new DOMException('Storage access denied', 'SecurityError');
+      }
+      if (failure === 'access') Object.defineProperty(window, 'localStorage', { get: deny });
+      else Storage.prototype.setItem = deny;
+    }, failure);
+
+    await page.getByRole('button', { name: 'Tradition', exact: true }).click();
+    const dialog = page.getByRole('dialog', { name: 'Adopt Tradition?' });
+    await expect(dialog).toBeVisible();
+    if (failure === 'write')
+      await dialog.getByRole('checkbox', { name: "Don't ask again" }).check();
+    await dialog.getByRole('button', { name: 'Confirm' }).click();
+    await expect(page.getByRole('status')).toHaveText('Adopted Tradition.');
+  });
+}
+
+test('WP-062 POL-300: the canonical roster shows deferred policies without enabling adoption', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Social policies', { exact: true }).click();
+  const humanism = page.getByRole('listitem').filter({
+    has: page.getByRole('button', { name: 'Humanism', exact: true }),
+  });
+  await expect(humanism.getByRole('button')).toBeDisabled();
+  await expect(humanism).toContainText('deferred-to-WP-116');
+  await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
+  await humanism.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('deferred-policies.png') });
+});
+
+test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
+  page,
+}, info) => {
+  const { data, ...fixture } = await villageSmokeSave();
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  const modal = page.getByRole('dialog', { name: 'Tribal village rewards' });
+  await expect(modal).toBeVisible();
+  await expect(modal.getByText('+50 gold')).toBeVisible();
+  await expect(modal.getByText('+15 culture')).toBeVisible();
+  await expect(modal.getByText('Excluded last reward: Warrior training.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('village-reward-open.png') });
+  await page.keyboard.press('Escape');
+  await expect(modal).toBeHidden();
+  const blocker = page.getByRole('button', { name: 'Choose a tribal village reward' });
+  await expect(blocker).toBeFocused();
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('village-reward-minimized.png') });
+  await blocker.press('Enter');
+  await expect(modal).toBeVisible();
+  await page.keyboard.press('2');
+  await expect(modal).toBeHidden();
+  await expect(page.getByRole('status')).toHaveText('Village reward chosen: Ancient carvings.');
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
+});
 
 test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 11', async ({
   page,
@@ -62,12 +308,179 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
 });
 
+test('WP-026-AC4 UI-090 review: Escape opens the menu before any control receives focus', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await expect(page.locator('body')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Quicksave' })).toBeVisible({ timeout: 1500 });
+});
+
+async function openWalledCombatSave(page: Page) {
+  const { data, ...fixture } = await combatSmokeSave(true);
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  const menu = page.getByText('Game menu', { exact: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await menu.click();
+}
+
+test('WP-026-AC4 UI-090 review: closing a city with Escape drops its strike preview', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  const city = page.getByRole('button', { name: 'Colony' });
+  await city.click();
+  await page.getByRole('button', { name: /^City strike on tile/ }).click();
+  const preview = page.getByRole('region', { name: 'Combat preview' });
+  await expect(preview).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('region', { name: 'City screen' })).toHaveCount(0);
+  await city.click();
+  await expect(preview).toHaveCount(0, { timeout: 1500 });
+});
+
+test('WP-026-AC4 ARCH-870 review: right-click previews the city strike instead of the selected Warrior attack', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const tile = page.getByRole('button', { name: /^Preview attack on tile/ });
+  await expect(tile).toHaveCount(1);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  await tile.locator('polygon').click({ button: 'right', timeout: 2500 });
+  await expect(
+    page.getByRole('region', { name: 'Combat preview' }).getByText(/retaliation 0$/),
+  ).toBeVisible({ timeout: 1500 });
+});
+
+test('WP-068-AC3 UI-840 review: Escape dismisses a hover tooltip without closing the city', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  const food = city.getByRole('button', { name: /^Food:/ });
+  await food.dispatchEvent('mouseenter', { clientX: 800, clientY: 300 });
+  const tooltip = city.getByRole('tooltip');
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(city).toBeVisible();
+  await expect(tooltip).toHaveCount(0);
+});
+
+test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the tooltip, then the city', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: /^Food:/ }).dispatchEvent('mouseenter', {
+    clientX: 800,
+    clientY: 300,
+  });
+  const tooltip = page.locator('.number-tooltip');
+  await expect(tooltip).toBeVisible();
+  await page.getByRole('button', { name: 'Social policies' }).dispatchEvent('click');
+  const policies = page.getByRole('dialog', { name: 'Policy trees' });
+  await expect(policies).toBeVisible();
+  await policies.getByRole('button', { name: 'Tradition', exact: true }).dispatchEvent('click');
+  const confirmation = page.getByRole('dialog', { name: 'Adopt Tradition?' });
+  await expect(confirmation).toBeVisible();
+  await expect(tooltip).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toBeHidden();
+  await expect(policies).toBeVisible();
+  await expect(tooltip).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(policies).toBeHidden();
+  await expect(tooltip).toBeVisible();
+  await expect(city).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(city).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(city).toHaveCount(0);
+});
+
+test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await settler.click();
+  await expect(lens).toHaveValue('1');
+  await page.keyboard.press('Escape');
+  await expect(lens).toHaveValue('0');
+  await page.keyboard.press('Escape');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  await settler.click();
+  await expect(lens).toHaveValue('1');
+});
+
+test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.click();
+  const lens = page.getByRole('combobox', { name: 'Map lens', exact: true });
+  await expect(lens).toHaveValue('1');
+  await expect(lens.locator('option[value="7"]')).toHaveText(/deferred-to-WP-115/);
+  await expect(lens.locator('option[value="8"]')).toHaveText(/deferred-to-WP-113/);
+  await expect(page.locator('[data-fog="unexplored"] .lens-overlay')).toHaveCount(0);
+  await expect(page.locator('[data-fog="visible"] .lens-overlay').first()).toBeAttached();
+  await page.screenshot({ path: info.outputPath('settler-lens.png') });
+  const targets = page.getByRole('button', { name: /^Move to tile / });
+  const index = await targets.evaluateAll((tiles) =>
+    tiles.findIndex((tile) => {
+      const { left, top, width, height } = tile.querySelector('polygon')!.getBoundingClientRect();
+      return tile.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    }),
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  const target = targets.nth(index);
+  const destination = (await target.getAttribute('aria-label'))!.replace('Move to ', '');
+  await target.locator('polygon').click({ button: 'right' });
+  await expect(page.getByText(`Unit moved to ${destination}.`)).toBeVisible();
+  await expect(lens).toHaveValue('1');
+  await expect(settler).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(lens).toHaveValue('0');
+  await expect(settler).toHaveAttribute('aria-pressed', 'true');
+  await page.keyboard.press('Escape');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Quicksave' })).toBeVisible();
+});
+
 test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', async ({
   page,
 }, info) => {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
-  await page.goto('/?seed=42');
+  await page.goto('/?seed=43');
   await page.getByRole('button', { name: /settler/i }).click();
   await page.getByRole('button', { name: 'Found City' }).click();
   await expect(page.locator('[data-atlas-frame]').first()).toBeVisible();
@@ -83,7 +496,7 @@ test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', as
   await page.getByRole('button', { name: /scout/i }).click();
   const fogged = page.locator('[data-fog="fogged"]');
   const before = await fogged.count();
-  const destination = page.getByRole('button', { name: /^Move to tile / }).first();
+  const destination = page.getByRole('button', { name: 'Move to tile 766', exact: true });
   const tile = await destination.getAttribute('data-tile');
   await destination.click();
   await expect(page.getByRole('status')).toHaveText(`Unit moved to tile ${tile}.`);
@@ -196,10 +609,10 @@ test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', a
 test('WP-025-AC1 ARCH-820 UI-930: Tab reaches partially visible but not off-camera move targets', async ({
   page,
 }, info) => {
-  await page.goto('/?seed=42');
+  await page.goto('/?seed=38');
   await page.getByRole('button', { name: /scout/i }).click();
   const board = page.getByLabel(/^Hex map/);
-  const target = board.getByRole('button', { name: /^Move to tile/ }).first();
+  const target = board.getByRole('button', { name: 'Move to tile 230', exact: true });
   await expect(target).toBeInViewport();
   const tile = await target.getAttribute('data-tile');
   const destination = board.locator(`[data-tile="${tile}"]`);
@@ -234,7 +647,7 @@ test('WP-025-AC1 ARCH-820 UI-930: Tab reaches partially visible but not off-came
   await expect(destination).toBeFocused();
   await page.screenshot({ path: info.outputPath('camera-edge-focus.png'), fullPage: true });
   for (let i = 0; i < 12; i++) await board.press('ArrowRight');
-  await expect(destination).not.toBeInViewport();
+  await expect(destination.locator(':scope > polygon').first()).not.toBeInViewport();
   await board.press('Tab');
   await expect(page.getByRole('button', { name: /settler/i })).toBeFocused();
   for (let i = 0; i < 12; i++) await board.press('ArrowLeft');
@@ -275,7 +688,7 @@ test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named sa
   await expect(page.getByText('No saved games')).toBeVisible();
 });
 
-test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research path', async ({
+test('WP-028-AC1 WP-028-AC2 WP-068-AC3 UI-380 UI-400 UI-830 UI-840: inspect a city and queue a research path', async ({
   page,
 }, info) => {
   await page.goto('/?seed=42');
@@ -284,8 +697,15 @@ test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research p
   await page.getByRole('button', { name: /^Open city on tile/ }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await expect(city.getByRole('heading', { name: /Colony/ })).toBeVisible();
-  await city.getByText(/^Food:/).click();
-  await expect(city.locator('details[open]').getByText(/^City Center:/)).toBeVisible();
+  const food = city.getByRole('button', { name: /^Food:/ });
+  await food.scrollIntoViewIfNeeded();
+  await food.evaluate((button) => button.focus({ preventScroll: true }));
+  const breakdown = city.getByRole('tooltip');
+  await expect(breakdown.getByText(/^City Center:/)).toBeVisible();
+  await expect(breakdown.locator('strong')).toHaveText([/^Food:/, /^Total:/]);
+  await page.screenshot({ path: info.outputPath('yield-breakdown.png') });
+  await page.keyboard.press('Escape');
+  await expect(breakdown).toHaveCount(0);
   await city.getByRole('button', { name: 'Buildings' }).click();
   await expect(city.getByText('Palace', { exact: true })).toBeVisible();
   await city.getByLabel('City name').fill('Harbor');

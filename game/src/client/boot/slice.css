@@ -1,4 +1,7 @@
 @import '../ui/theme.css';
+@import '../ui/empire.css';
+@import '../ui/policyTrees.css';
+@import '../ui/mapLenses.css';
 
 :root {
   color: var(--text);
@@ -180,6 +183,26 @@ button:disabled {
   background: #805e2c;
   border-color: #b68d54;
   font-weight: 700;
+}
+.village-dialog,
+.policy-dialog {
+  max-width: min(32rem, calc(100vw - 4rem));
+  border: 1px solid #b68d54;
+  border-radius: 8px;
+  padding: 1.25rem;
+  background: #192326;
+  color: #fff;
+}
+.village-dialog::backdrop,
+.policy-dialog::backdrop {
+  background: rgb(0 0 0 / 65%);
+}
+.village-cards {
+  display: grid;
+  gap: 0.5rem;
+}
+.village-cards strong {
+  display: block;
 }
 @media (max-width: 740px) {
   main {

@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-075](WP-075-grant-free-policies-and-publish-policy-state.md) |
-| Unblocks | [WP-067](WP-067-expose-empire-research-and-policies.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-155](WP-155-complete-science-and-culture-projects.md) |
+| Unblocks | [WP-067a](WP-067a-expose-policy-trees-and-culture-progress.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-155](WP-155-complete-science-and-culture-projects.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `POL-500..POL-670` |
 

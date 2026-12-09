@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-017](WP-017-run-production-queues-and-purchases.md), [WP-019](WP-019-choose-and-advance-research.md), [WP-027](WP-027-expose-unit-selection-and-combat-preview.md) |
-| Unblocks | [WP-030](WP-030-expose-setup-and-save-menus.md), [WP-067](WP-067-expose-empire-research-and-policies.md) |
+| Unblocks | [WP-030](WP-030-expose-setup-and-save-menus.md), [WP-067](WP-067-expose-the-technology-tree.md) |
 | Human checkpoint | PT-1 |
 | Owned rules | `UI-360..UI-420`, `UI-450..UI-470`, `UI-750..UI-780` |
 

@@ -1,1 +1,18 @@
-[]
+[
+  {
+    "id": "proj.utopia",
+    "kind": "victory",
+    "victory": "culture",
+    "tech": null,
+    "baseCost": 450,
+    "requiresDistrict": "dist.theater_square",
+    "requiresBuilding": null,
+    "requiresPolicies": 20,
+    "requiresEraIndex": 4,
+    "oncePerCiv": true,
+    "onePerCivQueued": true,
+    "onePerCityGroup": null,
+    "repeats": false,
+    "purchasable": false
+  }
+]

@@ -1,10 +1,64 @@
 import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
-import { cityYields, foodToGrow } from '#rules/cities/economy.ts';
+import { borderCulture } from '#rules/cities/borders.ts';
+import { assignCitizens, cityYields, foodToGrow } from '#rules/cities/economy.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-034 CITY-250: Landed Elite food keeps higher-scoring capital assignments', () => {
+  const { state, ctx, tiles, units } = makeState(['PFgBDH', ' gGg.g.'], {
+    units: { B: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.B! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.population = 2;
+  city.focus = 'production';
+  assignCitizens(state, ctx, city);
+  expect(city.worked).toContain(tiles.G);
+  state.culture.civs[0] = {
+    culture: 0,
+    lifetime: 0,
+    freePolicies: 2,
+    policies: [],
+    treesCompleted: [],
+  };
+  for (const policy of ['pol.tradition_opener', 'pol.tradition_landed_elite'] as const)
+    expect(applyCommand(state, { type: 'AdoptPolicy', civ: 0, policy }, ctx).ok).toBe(true);
+  expect(city.worked).toEqual([tiles.F, tiles.H]);
+  expect(cityYields(state, ctx, city).food.total).toBe(10);
+  expectInvariants(state, ctx);
+});
+
+test('WP-034-AC6 CITY-350 CITY-540 CITY-560: city providers affect yields, growth and border culture', () => {
+  const { state, ctx, units } = makeState(['gAgBgC'], {
+    units: { B: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.B! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const effects: Effect[] = [
+    { kind: 'yield.flat', scope: 'capital', params: { yield: 'culture', amount: 20 }, when: [] },
+    { kind: 'border.pct', scope: 'allCities', params: { pct: 33 }, when: [] },
+    { kind: 'growth.pct', scope: 'allCities', params: { pct: 10 }, when: [] },
+  ];
+  const withPolicy = {
+    ...ctx,
+    providedEffects: (...[, , target]: Parameters<NonNullable<typeof ctx.providedEffects>>) =>
+      target.kind === 'city'
+        ? effects.map((effect) => ({
+            effect,
+            source: { kind: 'policy' as const, id: 'pol.fixture', city: null, civ: 0 },
+          }))
+        : [],
+  };
+  const yields = cityYields(state, withPolicy, city);
+  expect(yields.culture.total).toBe(cityYields(state, ctx, city).culture.total + 20);
+  expect(borderCulture(state, withPolicy, city, 70)).toBe(93);
+  processRound(state, withPolicy, SYSTEMS, { growth: ROUND_STEPS.growth }, {});
+  expect(city.food).toBe(22);
+});
 
 test('WP-034-AC1 CITY-390 TILE-730: lump food is credited now and grows the city only in the next growth step', () => {
   const { state, ctx, tiles, units } = makeState(['gSgTg.'], {

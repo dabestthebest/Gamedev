@@ -10,7 +10,10 @@ import {
   hasBuilding,
 } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
+import type { RepairItem } from '#rules/districts/repair.ts';
 import {
+  completeDistrict,
   districtPlacement,
   districtSite,
   militaryOccupies,
@@ -24,7 +27,7 @@ import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
-import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
+import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
 
@@ -32,13 +35,16 @@ export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
 }
 
-type SliceItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
+type TrainableItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
+type SliceItem = TrainableItem | RepairItem;
 const obsoleteWall = (state: Readonly<GameState>, city: City, item: QueueItem) =>
   item.kind === 'building' &&
   wallBuilding(item.id) &&
   state.tech.civs[city.owner]?.known.includes('tech.steel');
 const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
-  `${item.kind}:${item.id}`;
+  item.kind === 'repair'
+    ? `repair:${item.tile}:${item.building ?? 'district'}`
+    : `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
 
@@ -63,8 +69,7 @@ export function addLumpProduction(
     if (site && !site.complete && site.city === city.id && site.type === item.id)
       setSiteProgress(state, item.tile, site.progress + amount);
   } else if (item.kind !== 'wonder') {
-    const entry =
-      item.kind === 'repair' ? `repair:${item.tile}:${item.building ?? 'district'}` : key(item);
+    const entry = key(item);
     if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
       ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
     city.progress[entry] = (city.progress[entry] ?? 0) + amount;
@@ -90,7 +95,11 @@ function itemGate(
   return result;
 }
 
-function navalFlag(rules: Ruleset, type: DistrictTypeId, flag: 'navalProduction' | 'spawnsNaval') {
+function districtFlag(
+  rules: Ruleset,
+  type: DistrictTypeId,
+  flag: 'navalProduction' | 'spawnsNaval' | 'spawnsLand',
+) {
   const flags = rules.records[type]?.flags as Record<string, boolean> | undefined;
   return flags?.[flag] === true;
 }
@@ -101,7 +110,7 @@ function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
       district.city === city.id &&
       district.tile !== city.tile &&
       district.complete &&
-      navalFlag(rules, district.type, 'navalProduction'),
+      districtFlag(rules, district.type, 'navalProduction'),
   );
 }
 
@@ -112,7 +121,7 @@ function buildable(
   item: QueueItem,
   earlier: readonly QueueItem[] = [],
   allowBlocked = false,
-): item is SliceItem {
+): item is TrainableItem {
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
   if (obsoleteWall(state, city, item)) return false;
   const row = rules.records[item.id];
@@ -133,6 +142,7 @@ function buildable(
 }
 
 function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
+  if (type === 'unit.trader') return city.tile;
   const { width } = state.map;
   const center = toAxial(tileOffset(city.tile, width));
   const radius = rules.constants.UNIT?.UNIT_PLACE_RADIUS ?? 3;
@@ -143,10 +153,21 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
   const free = (tile: TileIndex) => hasStackSlot(state, rules, city.owner, type, tile);
   if (ship) {
     const harbor = navalSites(state, rules, city).find(
-      ({ tile, type }) => navalFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
+      ({ tile, type }) => districtFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
     );
     if (harbor) return harbor.tile;
     if (free(city.tile)) return city.tile;
+  } else if (unitSlot(rules, type) === 'military') {
+    const encampment = Object.values(state.districts.byTile).find(
+      ({ city: id, tile, type, complete, hp }) =>
+        id === city.id &&
+        complete &&
+        hp > 0 &&
+        districtFlag(rules, type, 'spawnsLand') &&
+        isPassableLand(state, tile) &&
+        free(tile),
+    );
+    if (encampment) return encampment.tile;
   }
   return state.map.tiles
     .flatMap(({ owner }, tile) => {
@@ -163,7 +184,16 @@ function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: Uni
 }
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+  if (item.kind === 'repair') return repairCost(state, rules, item);
   const base = rules.records[item.id]!.cost as number;
+  if (item.id === 'unit.trader')
+    return (
+      (rules.constants.TRADE?.TRADER_BASE_COST ?? base) +
+      (rules.constants.TRADE?.TRADER_COST_STEP ?? 100) *
+        Object.values(state.units).filter(
+          ({ owner, type }) => owner === city.owner && type === item.id,
+        ).length
+    );
   if (item.id === 'unit.builder') {
     const { buildersTrained } = state.civs[city.owner]!;
     return Math.max(10, base + (rules.constants.TILE?.BUILDER_COST_STEP ?? 30) * buildersTrained);
@@ -176,6 +206,8 @@ function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: Slic
 }
 
 function target(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+  if (item.kind === 'repair')
+    return repairStatus(state, rules, city, item) === 'ready' ? item.tile : undefined;
   if (item.kind === 'unit') return spawn(state, rules, city, item.id);
   return buildingTarget(state, rules, city, item.id);
 }
@@ -188,6 +220,10 @@ function finish(
   tile: number,
   cause: 'trained' | 'purchased',
 ) {
+  if (item.kind === 'repair') {
+    completeRepair(state, ctx, city, item);
+    return null;
+  }
   if (item.kind === 'building') {
     completeBuilding(state, ctx, city, state.districts.byTile[tile]!, item.id);
     return null;
@@ -206,7 +242,7 @@ function finish(
     ),
     xpBonusPct: 0,
     movesBonus: 0,
-    homeCity: null,
+    homeCity: item.id === 'unit.trader' ? city.id : null,
   });
   if (unit !== null && item.id === 'unit.builder') state.civs[city.owner]!.buildersTrained++;
   if (item.id === 'unit.settler') {
@@ -241,6 +277,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     if (items.length > (ctx.rules.constants.ARCH?.MAX_QUEUE_ITEMS ?? 5))
       return refuse('ERR_CITY_QUEUE_LENGTH');
     const buildings = new Set();
+    const repairs = new Set<string>();
     const projects = new Set<ProjectId>();
     const districts = { ...state.districts.byTile };
     const districtTiles = new Set<TileIndex>();
@@ -265,6 +302,19 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
         )
           return refuse('ERR_CITY_NOT_BUILDABLE');
         projects.add(item.id);
+        continue;
+      }
+      if (item.kind === 'repair') {
+        const entry = key(item);
+        if (repairs.has(entry)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        const status = repairStatus(state, ctx.rules, city, item, items.slice(0, index));
+        if (
+          status === 'invalid' ||
+          (status === 'blocked' &&
+            !city.queue.some((old) => old.kind === 'repair' && key(old) === entry))
+        )
+          return refuse('ERR_CITY_NOT_BUILDABLE');
+        repairs.add(entry);
         continue;
       }
       const retainedSettler =
@@ -304,6 +354,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       .flatMap((city) =>
         [
           ...candidates(state, ctx, city),
+          ...repairItems(state, city),
           ...(ctx.rules.order.proj ?? []).map((id) => ({
             kind: 'project' as const,
             id: id as ProjectId,
@@ -337,14 +388,17 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
-    if (!buildable(state, ctx.rules, city, item) || !hasSupply(state, ctx, city, item))
+    if (
+      (item.kind !== 'repair' && !buildable(state, ctx.rules, city, item)) ||
+      !hasSupply(state, ctx, city, item)
+    )
       return refuse('ERR_CITY_NOT_BUILDABLE');
     if (target(state, ctx.rules, city, item) === undefined)
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
     if (
       state.civs[civ]?.kind !== 'major' ||
       currency !== 'gold' ||
-      ctx.rules.records[item.id]?.goldPurchase !== true
+      (item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true)
     )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
     return state.civs[civ]!.gold < goldPrice(state, ctx.rules, city, item)
@@ -353,13 +407,13 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
   },
   apply(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
-    if (item.kind !== 'unit' && item.kind !== 'building') return;
+    if (item.kind !== 'unit' && item.kind !== 'building' && item.kind !== 'repair') return;
     const price = goldPrice(state, ctx.rules, city, item);
     addGold(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
     const position = city.queue.findIndex(
-      (entry) => entry.kind === item.kind && entry.id === item.id,
+      (entry) => entry.kind !== 'district' && entry.kind !== 'wonder' && key(entry) === key(item),
     );
     if (position !== -1) city.queue.splice(position, 1);
     ctx.emit({ type: 'ItemPurchased', city: id, item, currency, cost: price, unit }, scope(city));
@@ -368,7 +422,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        candidates(state, ctx, city).map((item) => ({
+        [...candidates(state, ctx, city), ...repairItems(state, city)].map((item) => ({
           type: 'PurchaseItem',
           civ,
           city: city.id,
@@ -392,11 +446,14 @@ export function produceItems(
       if (obsoleteWall(state, city, item)) return false;
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
-        if (item.kind === 'building' || item.kind === 'unit' || item.kind === 'project')
-          delete city.progress[key(item)];
+        if (item.kind !== 'district' && item.kind !== 'wonder') delete city.progress[key(item)];
         return false;
       }
       if (gate === 'blocked') blocked.add(item);
+      if (item.kind === 'repair' && repairStatus(state, ctx.rules, city, item) === 'invalid') {
+        delete city.progress[key(item)];
+        return false;
+      }
       if (item.kind !== 'building' || !hasBuilding(state, ctx.rules, city, item.id)) return true;
       delete city.progress[key(item)];
       return false;
@@ -419,12 +476,8 @@ export function produceItems(
           !blocked.has(item) &&
           !militaryOccupies(state, ctx.rules, city, site.tile)
         ) {
-          site.complete = true;
           city.queue.shift();
-          ctx.emit(
-            { type: 'DistrictCompleted', city: city.id, district: site.type, tile: site.tile },
-            { ...scope(city), tiles: [site.tile] },
-          );
+          completeDistrict(state, ctx, site.tile);
           ctx.emit({ type: 'ItemProduced', city: city.id, item, unit: null }, scope(city));
           if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
         }
@@ -434,7 +487,10 @@ export function produceItems(
     const project = item?.kind === 'project' && districtProject(ctx.rules, item.id);
     if (
       !item ||
-      (item.kind !== 'unit' && item.kind !== 'building' && !(item.kind === 'project' && project))
+      (item.kind !== 'unit' &&
+        item.kind !== 'building' &&
+        item.kind !== 'repair' &&
+        !(item.kind === 'project' && project))
     ) {
       city.overflow = Math.min(city.overflow + production, Math.max(city.overflow, production));
       if (hadQueue && !item) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
@@ -450,7 +506,7 @@ export function produceItems(
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'
         ? projectActive(state, ctx.rules, city, item.id)
-        : buildable(state, ctx.rules, city, item))
+        : item.kind === 'repair' || buildable(state, ctx.rules, city, item))
         ? item.kind === 'project'
           ? city.tile
           : target(state, ctx.rules, city, item)

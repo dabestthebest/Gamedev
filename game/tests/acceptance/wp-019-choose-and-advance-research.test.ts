@@ -50,7 +50,11 @@ test('WP-019-AC1 AC2 AC3 AC4 AC5 TECH-110 TECH-120 TECH-130 TECH-140 TECH-300 TE
 
   function round() {
     expect(applyCommand(state, { type: 'EndTurn', civ: 0, force: true }, ctx).ok).toBe(true);
-    const result = applyCommand(state, { type: 'EndTurn', civ: 1, force: true }, ctx);
+    for (const civ of [1, 2])
+      expect(applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx)).toMatchObject({
+        ok: true,
+      });
+    const result = applyCommand(state, { type: 'EndTurn', civ: 3, force: true }, ctx);
     expect(result.ok).toBe(true);
     if (!result.ok) throw new Error(result.reason);
     return result.events;

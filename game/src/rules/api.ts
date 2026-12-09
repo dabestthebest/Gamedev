@@ -15,7 +15,7 @@ import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
 import { createContext as createEngineContext } from '#rules/engine/transaction.ts';
 import type { ApplyResult, EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { processRound } from '#rules/turn/order.ts';
-import { livingMajors } from '#rules/turn/system.ts';
+import { nextTurnSeat } from '#rules/turn/system.ts';
 import { computeVisible } from '#rules/visibility/sight.ts';
 
 export { canonicalJson, hashState } from '#core/hash.ts';
@@ -35,10 +35,41 @@ export {
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
 export { tileYield } from '#rules/tiles/selectors.ts';
+export { isSource } from '#rules/tiles/resources.ts';
+export { resourceVisible } from '#rules/tech/selectors.ts';
+export {
+  adjacency,
+  adjacencyDelta,
+  districtCapacity,
+  districtCost,
+  districtPlacements,
+  siteScore,
+  tileLoss,
+} from '#rules/districts/selectors.ts';
+export { districtPlacement } from '#rules/districts/sites.ts';
+export { canBuildImprovement } from '#rules/tiles/improvements.ts';
+export { isWater } from '#rules/map/selectors.ts';
 export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
+export { foundingPreview } from '#rules/cities/founding.ts';
+export { policyDeferredOwners } from '#rules/culture/policies.ts';
+export {
+  canAdopt,
+  cultureIncome,
+  cultureVictoryProgress,
+  greatWorkSlotFor,
+  greatWorksIn,
+  policyCost,
+  policyStates,
+  slotsIn,
+  turnsToNextPolicy,
+} from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
+export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
+export { traderRange } from '#rules/trade/paths.ts';
+export { unitSlot } from '#rules/units/placement.ts';
+export { villageOfferPreview } from '#rules/world/villages.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;
 
@@ -81,7 +112,7 @@ export function applyCommand(
   cmd: Command,
   ctx: RulesContext<Ruleset>,
 ): ApplyResult {
-  const endRound = cmd.type === 'EndTurn' && livingMajors(state).at(-1)?.id === cmd.civ;
+  const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
   const result = dispatch.applyCommand(state, cmd, ctx);
   if (!result.ok || !endRound) return result;
   return {

@@ -1,0 +1,17 @@
+{
+  "type": "object",
+  "required": ["yield", "amount", "per"],
+  "additionalProperties": false,
+  "properties": {
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/amount"
+    },
+    "per": {
+      "type": "integer",
+      "minimum": 1
+    }
+  }
+}

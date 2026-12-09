@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "required": ["district", "amount"],
+  "additionalProperties": false,
+  "properties": {
+    "district": { "type": "string", "idCategory": "dist" },
+    "amount": { "$ref": "common.schema.json#/$defs/amount" }
+  }
+}
