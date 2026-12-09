@@ -79,14 +79,17 @@ export function Board({
             : (memory?.cityCustomName ?? memory?.cityNameKey);
         const target = targets.has(tile);
         const attackTarget = attackTargets?.has(tile) ?? false;
-        const actionable = target || attackTarget || own;
+        const ownCity = city?.owner === human && city.tile === tile;
+        const actionable = target || attackTarget || own || ownCity;
         const label = attackTarget
           ? `Preview attack on tile ${tile}`
           : target
             ? `Move to tile ${tile}`
-            : own
-              ? `Select units on tile ${tile}`
-              : `Tile ${tile}`;
+            : ownCity
+              ? `Open city on tile ${tile}`
+              : own
+                ? `Select units on tile ${tile}`
+                : `Tile ${tile}`;
         return (
           <g
             key={tile}

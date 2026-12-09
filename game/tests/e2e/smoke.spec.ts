@@ -162,3 +162,31 @@ test('WP-030-AC1 WP-030-AC3 UI-140 UI-980: choose a map type and browse named sa
   await page.getByRole('button', { name: 'Delete Island journal' }).click();
   await expect(page.getByText('No saved games')).toBeVisible();
 });
+
+test('WP-028-AC1 WP-028-AC2 UI-380 UI-400: inspect a city and queue a research path', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: /^Open city on tile/ }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await expect(city.getByRole('heading', { name: /Colony/ })).toBeVisible();
+  await city.getByText(/^Food:/).click();
+  await expect(city.locator('details[open]').getByText(/^City Center:/)).toBeVisible();
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await expect(city.getByText('Palace', { exact: true })).toBeVisible();
+  await city.getByLabel('City name').fill('Harbor');
+  await city.getByRole('button', { name: 'Rename' }).click();
+  await expect(city.getByRole('heading', { name: /Harbor/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('city-screen.png'), fullPage: true });
+  await city.getByRole('button', { name: 'Close city' }).click();
+  await expect(city).toHaveCount(0);
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const writing = page.getByRole('button', { name: 'Plan Writing' });
+  await expect(writing.locator('..')).toContainText('Path: Astrology → Pottery → Writing');
+  await writing.click();
+  await expect(page.getByText('Queue: Astrology, Pottery, Writing')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('research-tree.png'), fullPage: true });
+});

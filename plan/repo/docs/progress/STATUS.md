@@ -56,7 +56,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-027 scope adjustment:** [Combat preview](log/WP-027.md) supports currently legal unit attacks with preview, cancellation and confirmation. Full action inventory, blocker explanations, and extended preview UI remain open. Later strike targets depend on their rules packages.
 
-**WP-028 scope adjustment:** [City and research controls](log/WP-028.md) expose legal queue, purchase and Ancient research choices in the HUD. The full city screen, research tree and blocker-jump precedence remain open.
+**WP-028 scope adjustment:** [City and research controls](log/WP-028.md) include a city panel with yield breakdowns, renaming, citizen assignments and buildings, plus Ancient technology prerequisite-path queuing. Citizen and specialist editing, full tab layouts and blocker-jump precedence remain open.
 
 **WP-036 scope adjustment:** [Asset tooling](log/WP-036.md) packs the original map frames deterministically and checks vendor pins and runtime software licences. Terrain remaps, icon rasterization, contact sheet and complete output/credit licence checks remain open. Audio binaries remain deferred-to-WP-164.
 

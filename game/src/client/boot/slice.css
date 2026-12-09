@@ -160,6 +160,22 @@ button:disabled {
 .roster strong {
   text-transform: capitalize;
 }
+.economy-panel {
+  display: grid;
+  gap: 8px;
+  border-top: 1px solid #516c80;
+  padding-block: 10px;
+}
+.economy-panel header,
+.economy-panel nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.economy-panel input {
+  max-width: 100%;
+  box-sizing: border-box;
+}
 .action.end {
   background: #805e2c;
   border-color: #b68d54;
