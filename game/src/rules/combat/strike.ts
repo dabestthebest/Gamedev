@@ -4,6 +4,7 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { isUnsupplied } from '#rules/units/supply.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { combatConstant as number, hostile, standingWalls } from './cityDefense.ts';
 import {
@@ -59,7 +60,12 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
-function strengths(state: Readonly<GameState>, rules: Ruleset, { source, city, defender }: Fight) {
+function strengths(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  { source, city, defender }: Fight,
+) {
+  const { rules } = ctx;
   const majors = state.civs.filter(({ alive, kind }) => alive && kind === 'major');
   const own = state.civs[city.owner];
   const ranged = (rules.order.unit ?? []).reduce(
@@ -98,6 +104,8 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, { source, city, d
     if (value) defense.push(breakdownPart(label, value, 'add'));
   };
   terrainDefense(state, rules, defender, add);
+  if (isUnsupplied(state, ctx, defender))
+    add('BD_COMBAT_SHORTAGE', -number(rules, 'SHORTAGE_PENALTY', 10));
   if (rules.records[defender.type]?.class === 'uclass.siege')
     add('BD_COMBAT_SIEGE_STRIKE', number(rules, 'SIEGE_VS_STRIKE_BONUS', 10));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
@@ -131,7 +139,7 @@ function outcome(
 export function predictStrike(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: Strike) {
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) return null;
-  const strength = strengths(state, ctx.rules, fight);
+  const strength = strengths(state, ctx, fight);
   const estimate = (roll: number) =>
     outcome(state, ctx.rules, fight, strength.attacker.total - strength.defender.total, roll);
   const low = estimate(90);
@@ -191,7 +199,7 @@ export function strike<T extends Strike['type']>(
       const fight = inspect(state, ctx, cmd);
       if (!fight.ok) throw new Error(fight.reason);
       const { source, city, defender } = fight;
-      const strength = strengths(state, ctx.rules, fight);
+      const strength = strengths(state, ctx, fight);
       const roll = drawCombat(state, ctx.rules);
       const result = outcome(
         state,

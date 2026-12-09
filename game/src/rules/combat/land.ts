@@ -8,6 +8,8 @@ import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { XP_THRESHOLDS } from '#rules/units/promotions.ts';
+import { isUnsupplied } from '#rules/units/supply.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import {
   cityMaxHp,
@@ -106,7 +108,8 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
-function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
+function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight: Fight) {
+  const { rules } = ctx;
   const { attacker, defender, defenderOwner, melee, bombard, baseA, baseB } = fight;
   const acrossRiver =
     melee &&
@@ -119,6 +122,8 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
       if (value) parts.push(breakdownPart(label, value, 'add'));
     };
     const cls = unitClass(rules, unit);
+    if (isUnsupplied(state, ctx, unit))
+      add('BD_COMBAT_SHORTAGE', -number(rules, 'SHORTAGE_PENALTY', 10));
     const opposing =
       'id' in opponent && 'type' in opponent ? unitClass(rules, opponent) : undefined;
     if (melee && cls === 'uclass.melee' && opposing === 'uclass.anti_cavalry')
@@ -264,6 +269,7 @@ function outcome(
     : attacker.hp;
   function xp(
     unit: Unit,
+    opponent: Unit,
     hp: number,
     opposingHp: number,
     own: number,
@@ -281,10 +287,12 @@ function outcome(
         number(rules, melee ? 'XP_MELEE_BONUS' : 'XP_RANGED_BONUS', melee ? 2 : 1) +
         (attacking ? number(rules, 'XP_ATTACKER_BONUS', 1) : 0),
     );
-    return Math.min(
-      number(rules, 'XP_MAX', 100) - unit.xp,
-      Math.floor((base * (100 + unit.xpBonusPct)) / 100),
-    );
+    const gained = Math.floor((base * (100 + unit.xpBonusPct)) / 100);
+    const capped =
+      state.civs[opponent.owner]?.kind === 'barbarian' && unit.xp >= XP_THRESHOLDS[0]
+        ? Math.min(gained, number(rules, 'XP_BARBARIAN_AFTER_LEVEL_2', 1))
+        : gained;
+    return Math.min(number(rules, 'XP_MAX', 100) - unit.xp, capped);
   }
   return {
     wallsDamage,
@@ -293,7 +301,7 @@ function outcome(
       damage: attacker.hp - attackerHp,
       xp:
         'type' in defender && 'id' in defender
-          ? xp(attacker, attackerHp, defenderHp, baseA, baseB, true)
+          ? xp(attacker, defender, attackerHp, defenderHp, baseA, baseB, true)
           : attackerHp > 0 && state.civs[attacker.owner]?.kind !== 'cityState'
             ? Math.min(
                 number(rules, 'XP_MAX', 100) - attacker.xp,
@@ -314,7 +322,7 @@ function outcome(
       damage: defender.hp - defenderHp,
       xp:
         'type' in defender && 'id' in defender
-          ? xp(defender, defenderHp, attackerHp, baseB, baseA, false)
+          ? xp(defender, attacker, defenderHp, attackerHp, baseB, baseA, false)
           : 0,
     },
   };
@@ -329,7 +337,7 @@ export function predict(
     return predictStrike(state, ctx, cmd);
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) return null;
-  const strength = strengths(state, ctx.rules, fight);
+  const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;
   const low = outcome(state, ctx.rules, fight, delta, 90, 90);
   const expected = outcome(state, ctx.rules, fight, delta, 100, 100);
@@ -354,7 +362,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   if (!fight.ok) throw new Error(fight.reason);
   const { attacker, defender, defenderOwner, melee, bombard } = fight;
   const { rules } = ctx;
-  const strength = strengths(state, rules, fight);
+  const strength = strengths(state, ctx, fight);
   const draw = () => drawCombat(state, rules);
   const rolls = melee ? [draw(), draw()] : [draw()];
   const result = outcome(

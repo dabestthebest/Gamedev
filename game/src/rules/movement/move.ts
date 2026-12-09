@@ -118,7 +118,7 @@ function step(
     return fail('ERR_MOVEMENT_IMPASSABLE');
   if (state.map.tiles[to]!.terrain === 'ter.ocean' && !canEnterOcean(state, unit, ship))
     return fail('ERR_MOVEMENT_OCEAN');
-  const { owner, city, improvement } = state.map.tiles[to]!;
+  const { owner, city } = state.map.tiles[to]!;
   const district = state.districts.byTile[to];
   const districtOwner = district && state.cities[district.city]?.owner;
   const foreignEncampment = district?.type === 'dist.encampment' && districtOwner !== unit.owner;
@@ -140,8 +140,11 @@ function step(
     )
       return fail('ERR_MOVEMENT_BORDERS');
   }
-  if (improvement === 'imp.barbarian_camp' && layer !== 'military')
-    return fail('ERR_WORLD_CAMP_CIVILIAN');
+  if (state.world.camps[to]) {
+    if (layer !== 'military') return fail('ERR_WORLD_CAMP_CIVILIAN');
+    if (state.civs[unit.owner]?.kind === 'barbarian' && state.world.camps[to].guard !== null)
+      return fail('ERR_MOVEMENT_OCCUPIED');
+  }
   if (cost.total > moves && moves !== maxMoves) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
   let stacked = false;
   let friendly = 0;

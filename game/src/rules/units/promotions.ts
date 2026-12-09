@@ -5,11 +5,11 @@ import type { PromotionId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { healUnit } from './healing.ts';
 
-const thresholds = [10, 30, 60, 100];
+export const XP_THRESHOLDS = [10, 30, 60, 100] as const;
 const refuse = (reason: string): Refusal => ({ ok: false, reason, params: {} });
 
 const pending = (unit: Unit) =>
-  thresholds.filter((threshold) => unit.xp >= threshold).length - unit.promotions.length;
+  XP_THRESHOLDS.filter((threshold) => unit.xp >= threshold).length - unit.promotions.length;
 
 function eligible(rules: Ruleset, unit: Unit, id: PromotionId) {
   const row = rules.records[id];

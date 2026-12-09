@@ -5,9 +5,16 @@ import type { CivId, ResourceId, UnitTypeId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { availableCopies } from '#rules/tiles/resources.ts';
 
-function requiredResource(rules: Ruleset, type: UnitTypeId) {
+export function requiredResource(rules: Ruleset, type: UnitTypeId) {
   const resource = rules.records[type]?.resource as ResourceId | null | undefined;
   return resource && rules.records[resource]?.class === 'strategic' ? resource : null;
+}
+
+export function isUnsupplied(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+  return (
+    requiredResource(ctx.rules, unit.type) !== null &&
+    shortages(state, ctx, unit.owner).some(({ unsupplied }) => unsupplied.includes(unit.id))
+  );
 }
 
 const multiplier = (state: Readonly<GameState>, rules: Ruleset) =>

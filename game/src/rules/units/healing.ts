@@ -3,13 +3,21 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { unitSlot } from './placement.ts';
+import { isUnsupplied } from './supply.ts';
 
-export function healUnit(
-  _state: GameState,
-  ctx: RulesContext<Ruleset>,
-  unit: Unit,
-  amount: number,
-) {
+export function healUnit(state: GameState, ctx: RulesContext<Ruleset>, unit: Unit, amount: number) {
+  if (isUnsupplied(state, ctx, unit)) {
+    const tile = state.map.tiles[unit.tile]!;
+    const city = tile.city === null ? undefined : state.cities[tile.city];
+    const district = state.districts.byTile[unit.tile];
+    const port = unitSlot(ctx.rules, unit.type) === 'ship' ? 'dist.harbor' : 'dist.encampment';
+    const center = city?.owner === unit.owner && city.tile === unit.tile;
+    const shelter =
+      district?.type === port &&
+      district.complete &&
+      state.cities[district.city]?.owner === unit.owner;
+    if (unit.embarked || (!center && !shelter)) return 0;
+  }
   const gained = Math.max(
     0,
     Math.min(amount, (ctx.rules.constants.UNIT?.UNIT_MAX_HP ?? 100) - unit.hp),

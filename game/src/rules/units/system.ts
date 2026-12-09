@@ -1,22 +1,34 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { isLand } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { healUnits } from './healing.ts';
+import { canFortify } from './placement.ts';
 import { promote } from './promotions.ts';
 import { shortages } from './supply.ts';
+import { upgradeUnit } from './upgrades.ts';
 
 const system = {
   id: 'units',
   order: 70,
-  commands: { Promote: promote },
-  deferredCommands: ['SetUnitOrder', 'DisbandUnit', 'UpgradeUnit'],
+  commands: { Promote: promote, UpgradeUnit: upgradeUnit },
+  deferredCommands: ['SetUnitOrder', 'DisbandUnit'],
   reactions: {},
   settle: null,
   invariants: [],
   roundSteps: {
     units(state: GameState, ctx: RulesContext<Ruleset>) {
       healUnits(state, ctx);
+      const { turn } = state.meta;
+      for (const unit of Object.values(state.units))
+        unit.fortifyTurns =
+          unit.createdTurn < turn &&
+          isLand(state, unit.tile) &&
+          canFortify(ctx.rules, unit) &&
+          ![unit.movedTurn, unit.attackedTurn, unit.pillagedTurn].includes(turn)
+            ? 1
+            : 0;
       for (const civ of state.civs) {
         for (const { resource, unsupplied } of shortages(state, ctx, civ.id))
           ctx.emit(

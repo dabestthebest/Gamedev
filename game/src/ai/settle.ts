@@ -148,7 +148,6 @@ export function settlePlanner(
       const snapshot = state.civs[civ]?.seen[tile];
       const visible = isVisible(ctx, civ, tile);
       const feature = visible ? entry.feature : snapshot?.feature;
-      const improvement = visible ? entry.improvement : snapshot?.improvement;
       const minDistance = ctx.rules.constants.CITY?.CITY_MIN_DISTANCE ?? 4;
       const nearest = own.length
         ? Math.min(...own.map((city) => dist(tile, city.tile)))
@@ -161,7 +160,7 @@ export function settlePlanner(
         entry.naturalWonder === null &&
         feature !== 'feat.oasis' &&
         !(visible ? state.world.villages.includes(tile) : snapshot?.village) &&
-        improvement !== 'imp.barbarian_camp' &&
+        !(visible ? state.world.camps[tile] : snapshot?.camp) &&
         !(visible
           ? state.districts.byTile[tile] || state.wonders.sites[tile]
           : snapshot?.district || snapshot?.wonder) &&

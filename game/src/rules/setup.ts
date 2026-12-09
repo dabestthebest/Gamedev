@@ -54,6 +54,8 @@ function placeMapFeatures(state: GameState, gen: MapGenResult, rules: Ruleset) {
   for (const civ of state.civs) {
     if (civ.kind !== 'major') continue;
     civ.explored = empty;
+    state.world.villageOffers[civ.id] = null;
+    state.world.lastVillageReward[civ.id] = null;
     state.tech.civs[civ.id] = {
       known: [],
       queue: [],
@@ -128,7 +130,7 @@ export function createGame(setup: GameSetup, ctx: RulesContext<Ruleset>) {
       world: {
         camps: {},
         campBlocks: {},
-        nextCampTurn: 0,
+        nextCampTurn: ctx.rules.constants.WORLD?.BARB_FIRST_CAMP_TURN ?? 10,
         spawnCount: 0,
         villages: [],
         villageOffers: {},

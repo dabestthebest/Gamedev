@@ -35,7 +35,7 @@ function site(
     state.districts.byTile[tile] ||
     state.wonders.sites[tile] ||
     Object.values(state.wonders.built).some((wonder) => wonder.tile === tile) ||
-    t.improvement === 'imp.barbarian_camp' ||
+    state.world.camps[tile] ||
     state.world.villages.includes(tile)
   )
     return refuse('ERR_CITY_FOUND_OBJECT');
