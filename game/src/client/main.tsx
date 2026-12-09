@@ -1,11 +1,25 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
+import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { createSave, writeSave } from '#host/persistence/save.ts';
+import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
+import { loadMapAtlas } from '#client/render/mapAtlas.ts';
+import type { MapAtlas } from '#client/render/mapAtlas.ts';
+import { MatchMenu } from '#client/ui/matchMenu.tsx';
+import { unitAttacks } from '#client/ui/combatPreview.ts';
+import type { UnitAttack } from '#client/ui/combatPreview.ts';
+import {
+  cityChoices,
+  contentLabel,
+  queueLabel,
+  researchChoices,
+} from '#client/ui/economyChoices.ts';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
@@ -47,19 +61,54 @@ const schemas = byFileName(
   ),
   '../../data/schema/',
 );
-const game = createController(setup, buildRuleset(raw, schemas));
+const rules = buildRuleset(raw, schemas);
+function workerHost() {
+  try {
+    return createWorkerAIHost(rules);
+  } catch {
+    return undefined;
+  }
+}
+const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
 function App() {
+  const [atlas, setAtlas] = useState<MapAtlas | undefined>();
+  useEffect(() => {
+    void loadMapAtlas(import.meta.env.BASE_URL)
+      .then(setAtlas)
+      .catch(() => undefined);
+  }, []);
+  const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
+  const [saveAvailable, setSaveAvailable] = useState(false);
+  const [persistent, setPersistent] = useState(true);
+  const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
+  const [started, setStarted] = useState(() => performance.now());
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    void saves
+      .then(async (store) => {
+        setPersistent(store instanceof IdbSaveStore);
+        setSaveAvailable((await store.list()).some(({ id }) => id === 'quick'));
+      })
+      .catch(() => setPersistent(false));
+  }, []);
   const [selected, select] = useState<number | null>(null);
+  const [pendingAttack, setPendingAttack] = useState<UnitAttack | null>(null);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
+  const [thinking, setThinking] = useState(false);
   const { state, human } = game;
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const legal = game.legal();
+  const attacks = unitAttacks(legal, selected);
+  const targeting = attacks.find(
+    ({ target, type }) => target === pendingAttack?.target && type === pendingAttack.type,
+  );
+  const preview = targeting && game.predict(targeting);
   const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
   const moves = new Map(
     legal.flatMap((action) =>
@@ -69,15 +118,49 @@ function App() {
     ),
   );
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
-  function run(command: Command, message: string) {
-    const result = game.dispatch(command);
+  async function run(command: Command, message: string) {
+    if (thinking) return;
+    setPendingAttack(null);
+    if (command.type === 'EndTurn') setThinking(true);
+    let result;
+    try {
+      result = await game.dispatchAsync(command);
+    } finally {
+      setThinking(false);
+    }
     setNotice(result.ok ? message : result.reason);
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok) setRevision((n) => n + 1);
+    if (result.ok && command.type === 'EndTurn') {
+      void save('auto').catch(() => setNotice('Autosave failed.'));
+      if (game.errors.length) setNotice(game.errors.at(-1)!);
+    }
+  }
+  async function save(kind: 'auto' | 'quick') {
+    const record = await createSave(
+      game.state,
+      {
+        name: kind === 'auto' ? 'Autosave' : 'Quicksave',
+        buildId: import.meta.env.VITE_BUILD_ID || 'local',
+        gameId,
+        playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
+      },
+      kind,
+    );
+    await writeSave(await saves, record);
+    if (kind === 'quick') {
+      setSaveAvailable(true);
+      setNotice(`Saved Turn ${record.meta.turn}.`);
+    }
   }
 
   return (
-    <main data-revision={revision}>
+    <main
+      data-revision={revision}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') setPendingAttack(null);
+      }}
+    >
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
@@ -85,9 +168,37 @@ function App() {
         </div>
         <div class="turn">
           <strong>Turn {state.meta.turn}</strong>
-          <span>Seed {setup.seed}</span>
+          <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
+      <MatchMenu
+        seed={state.meta.setup.seed}
+        disabled={thinking}
+        hasSave={saveAvailable}
+        persistent={persistent}
+        start={(value) => {
+          const next = createController({ ...setup, seed: value }, rules, workerHost());
+          game.dispose();
+          setGame(next);
+          select(null);
+          setPendingAttack(null);
+          setGameId(crypto.randomUUID());
+          setStarted(performance.now());
+          setElapsed(0);
+          setNotice('New game started.');
+        }}
+        save={() => save('quick')}
+        load={async () => {
+          const record = await game.load(await (await saves).read('quick'));
+          setGameId(record.gameId);
+          setStarted(performance.now());
+          setElapsed(record.playSeconds);
+          select(null);
+          setPendingAttack(null);
+          setNotice(`Loaded Turn ${game.state.meta.turn}.`);
+          setRevision((n) => n + 1);
+        }}
+      />
       <div class="layout">
         <section class="board-panel" aria-label="World map">
           <div class="board-title">
@@ -98,11 +209,19 @@ function App() {
           </div>
           <Board
             state={state}
+            atlas={atlas}
             human={human}
             selected={unit?.tile ?? null}
             targets={new Set(moves.keys())}
+            attackTargets={new Set(attacks.map(({ target }) => target))}
             fog={game.fog}
             choose={(tile) => {
+              const attack = attacks.find(({ target }) => target === tile);
+              if (attack) {
+                setPendingAttack(attack);
+                return;
+              }
+              setPendingAttack(null);
               const move = moves.get(tile);
               if (move) run(move, `Unit moved to tile ${tile}.`);
               else select(own.find((entry) => entry.tile === tile)?.id ?? null);
@@ -122,7 +241,10 @@ function App() {
                 type="button"
                 key={entry.id}
                 aria-pressed={entry.id === selected}
-                onClick={() => select(entry.id)}
+                onClick={() => {
+                  select(entry.id);
+                  setPendingAttack(null);
+                }}
               >
                 <strong>{entry.type.split('.')[1]}</strong>
                 <span>
@@ -134,13 +256,40 @@ function App() {
           <button
             type="button"
             class="action"
-            disabled={!founding}
+            disabled={thinking || !founding}
             onClick={() => {
               if (founding) run(founding, 'City founded.');
             }}
           >
             Found City
           </button>
+          {preview && targeting && (
+            <section aria-label="Combat preview">
+              <h2>Combat preview</h2>
+              <p>
+                Attack {preview.strength.attacker.total} vs defence{' '}
+                {preview.strength.defender.total}
+              </p>
+              <p>
+                Expected damage {preview.expected.defender.damage}; retaliation{' '}
+                {preview.expected.attacker.damage}
+              </p>
+              <p>
+                Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
+                {preview.expected.defender.hpAfter}
+              </p>
+              <button type="button" onClick={() => setPendingAttack(null)}>
+                Cancel attack
+              </button>
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => void run(targeting, 'Attack resolved.')}
+              >
+                Confirm attack
+              </button>
+            </section>
+          )}
           <h2>
             Cities <small>{cities.length}</small>
           </h2>
@@ -157,9 +306,50 @@ function App() {
           ) : (
             <p>No city founded yet.</p>
           )}
+          {cities.map((city) => (
+            <details key={city.id}>
+              <summary>Production · {city.customName ?? 'Colony'}</summary>
+              <p>Queue: {city.queue.length ? city.queue.map(queueLabel).join(', ') : 'Empty'}</p>
+              {cityChoices(legal, city.id).map((command) => {
+                const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
+                const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
+                const label = queueLabel(item);
+                return (
+                  <button
+                    key={`${verb}-${label}`}
+                    type="button"
+                    disabled={thinking}
+                    onClick={() =>
+                      void run(command, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
+                    }
+                  >
+                    {verb} {label}
+                  </button>
+                );
+              })}
+            </details>
+          ))}
+          <details>
+            <summary>Research</summary>
+            <p>Queue: {state.tech.civs[human]?.queue.map(contentLabel).join(', ') || 'Empty'}</p>
+            {researchChoices(legal).map((command) => {
+              const label = contentLabel(command.queue[0]!);
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  disabled={thinking}
+                  onClick={() => void run(command, `Researching ${label}.`)}
+                >
+                  Research {label}
+                </button>
+              );
+            })}
+          </details>
           <button
             type="button"
             class="action end"
+            disabled={thinking}
             onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
           >
             End Turn

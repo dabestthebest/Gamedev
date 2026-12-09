@@ -8,6 +8,7 @@ import system3 from '#rules/units/system.ts';
 import system4 from '#rules/combat/system.ts';
 import system5 from '#rules/cities/system.ts';
 import system6 from '#rules/turn/system.ts';
+import system7 from '#rules/memory/system.ts';
 export const SYSTEM_IDS = [
   "map",
   "mapgen",
@@ -272,7 +273,7 @@ export interface GameState extends CoreState<GameEvent> {
   wonders: import('#rules/wonders/slice.ts').WondersSlice;
   world: import('#rules/world/slice.ts').WorldSlice;
 }
-export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6] as const;
+export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6, system7] as const;
 export const HANDLERS = {
   FoundCity: system5.commands.FoundCity,
   SetQueue: system5.commands.SetQueue,
@@ -280,6 +281,7 @@ export const HANDLERS = {
   RenameCity: system5.commands.RenameCity,
   MeleeAttack: system4.commands.MeleeAttack,
   RangedAttack: system4.commands.RangedAttack,
+  SetAIMemory: system7.commands.SetAIMemory,
   MoveUnit: system2.commands.MoveUnit,
   SwapUnits: system2.commands.SwapUnits,
   SetResearch: system1.commands.SetResearch,
@@ -323,7 +325,7 @@ export const SETTLE_HOOKS = {
   visibility: system0.settle,
   diplomacy: noop,
 } as const;
-export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants,] as const;
-export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders,] as const;
-export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates,] as const;
+export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants, ...system7.invariants,] as const;
+export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders, ...system7.effectProviders,] as const;
+export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates, ...system7.itemGates,] as const;
 export const BLOCKERS = [] as const;

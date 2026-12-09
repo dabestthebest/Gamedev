@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "sections": [
+    {
+      "id": "map",
+      "headingKey": "Map art",
+      "lines": [
+        {
+          "text": "Hexagon Kit by Kenney (kenney.nl), CC0",
+          "licence": "CC0-1.0",
+          "licenceUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+        }
+      ]
+    },
+    {
+      "id": "fonts",
+      "headingKey": "Fonts",
+      "lines": [
+        {
+          "text": "Cinzel by Natanael Gama",
+          "licence": "OFL-1.1",
+          "licenceUrl": "https://openfontlicense.org/"
+        },
+        {
+          "text": "Inter by Rasmus Andersson",
+          "licence": "OFL-1.1",
+          "licenceUrl": "https://openfontlicense.org/"
+        }
+      ]
+    }
+  ]
+}

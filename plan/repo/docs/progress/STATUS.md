@@ -1,12 +1,12 @@
 # Implementation status
 
-**Current milestone:** M1 — Vertical slice started; remaining M0 acceptance gaps tracked below. **Implementation branch:** `devin/1796769697-m0-close-m1`.
+**Current milestone:** M1 — Playable vertical slice verified; remaining M0/M1 acceptance gaps tracked below. **Implementation branch:** `devin/1796777270-m1-complete`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
-| M1 | Browser slice supports founding, land movement, fog and round advancement; full M1 remains open | PT-1, AR-1 pending |
+| M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
@@ -42,7 +42,25 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
 
-[WP-031](log/WP-031.md) adds the browser smoke subset for those interactions. The full save/load and five-turn smoke and PT-1 review are still open.
+[WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. Screenshot: `/home/ubuntu/gamedev-m1-five-turn-save-load.png`. PT-1 remains pending.
+
+**WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
+
+**WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection, synchronous recovery and a per-turn AI memory command. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. Queued pins and T12 worker/CLI parity remain open.
+
+**WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, round-hash replay and the one-step undo guard. Full schema migrations, content-reference checks and browser debug export remain open; browser menus and triggering autosaves are integrated in WP-030.
+
+**WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed entry, quicksave/load, no-save messaging and the persistence warning, wired at the existing browser entry point. Full setup controls, save browser, welcome-back screen and hard-blocker dialogs remain open.
+
+**WP-027 scope adjustment:** [Combat preview](log/WP-027.md) supports currently legal unit attacks with preview, cancellation and confirmation. Full action inventory, blocker explanations, and extended preview UI remain open. Later strike targets depend on their rules packages.
+
+**WP-028 scope adjustment:** [City and research controls](log/WP-028.md) expose legal queue, purchase and Ancient research choices in the HUD. The full city screen, research tree and blocker-jump precedence remain open.
+
+**WP-036 scope adjustment:** [Asset tooling](log/WP-036.md) packs the original map frames deterministically and checks vendor pins and runtime software licences. Terrain remaps, icon rasterization, contact sheet and complete output/credit licence checks remain open. Audio binaries remain deferred-to-WP-164.
+
+**WP-037 scope adjustment:** [Initial map atlas](log/WP-037.md) ships the source-frame page and credits for map art and fonts. The SVG slice reads the page for selected terrain types; full remapped terrain, glyphs, and credit-screen parity remain open.
+
+**WP-038 scope adjustment:** [Geometry calibration](log/WP-038.md) measures the vendored PNGs and applies atlas trim/anchor metadata to the SVG board. `dirt_N` has its first opaque row at 306 rather than the land expectation of 290, matching the water offset; the source-specific measurement does not pass the original land-origin requirement. ART-710's fixture, zoom and overlay gate remains open; no protected baseline was updated.
 
 **WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
 

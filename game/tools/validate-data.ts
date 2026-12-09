@@ -19,7 +19,7 @@ function readJson(root: URL): Record<string, unknown> {
   return files;
 }
 
-try {
+export function loadRuleset() {
   const raw = readJson(new URL('../data/rules/', import.meta.url));
   const schemas = readJson(new URL('../data/schema/', import.meta.url)) as Record<
     string,
@@ -27,9 +27,17 @@ try {
   >;
   delete schemas['common.schema.json'];
   delete schemas['manifest.schema.json'];
-  const rules = buildRuleset(raw, schemas);
-  console.log(`Ruleset ${rules.version}: ${Object.keys(rules.records).length} records validated.`);
-} catch (error) {
-  console.error(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+  return buildRuleset(raw, schemas);
+}
+
+if (import.meta.main) {
+  try {
+    const rules = loadRuleset();
+    console.log(
+      `Ruleset ${rules.version}: ${Object.keys(rules.records).length} records validated.`,
+    );
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+  }
 }

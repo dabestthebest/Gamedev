@@ -1,31 +1,176 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import { applyCommand, createContext, createGame, fogState, legalCommands } from '#rules/api.ts';
-import type { Command, GameSetup } from '#rules/api.ts';
+import {
+  applyCommand,
+  createContext,
+  createGame,
+  fogState,
+  hashState,
+  legalCommands,
+  predict,
+  rebuildVisibility,
+} from '#rules/api.ts';
+import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
+import { planBatch } from './syncAIHost.ts';
+import { decodeSave } from './persistence/codec.ts';
+import type { AIBatch, AIHost } from './workerProtocol.ts';
 
-export function createController(setup: GameSetup, rules: Ruleset) {
-  const ctx = createContext(rules, { checkInvariants: true, allowDebug: false });
-  const { state } = createGame(setup, ctx);
-  const human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) {
+  const newContext = () => createContext(rules, { checkInvariants: true, allowDebug: false });
+  let ctx = newContext();
+  let { state } = createGame(setup, ctx);
+  let human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+  let replaySetup = structuredClone(setup);
+  let replayBase: Readonly<typeof state> | null = null;
+  let commands: Command[] = [];
+  let checkpoints: { command: number; turn: number; hash: string }[] = [];
+  let previous: typeof state | null = null;
+  const undoBlocked = new Set([
+    'TilesRevealed',
+    'CombatResolved',
+    'UnitCaptured',
+    'UnitRemoved',
+    'VillageEntered',
+    'CivsMet',
+    'CityStateMet',
+    'NaturalWonderDiscovered',
+  ]);
+  const errors: string[] = [];
+  let busy = false;
+  const blocked = () => ({ ok: false, reason: 'ERR_TURN_AI_IN_PROGRESS', params: {} }) as const;
+  function applyBatch(batch: AIBatch): GameEvent[] | null {
+    if (batch.civ !== state.meta.activeCiv || batch.commands.at(-1)?.type !== 'EndTurn')
+      return null;
+    const copy = structuredClone(state);
+    const copyCtx = newContext();
+    rebuildVisibility(copy, copyCtx);
+    const events: GameEvent[] = [];
+    for (const command of batch.commands) {
+      if (command.civ !== batch.civ) return null;
+      const result = applyCommand(copy, command, copyCtx);
+      if (!result.ok) return null;
+      events.push(...result.events);
+    }
+    if (hashState(copy) !== batch.hashAfter) return null;
+    state = copy;
+    ctx = copyCtx;
+    return events;
+  }
+  function syncBatch() {
+    const events = applyBatch(planBatch(state, rules));
+    if (!events) throw new Error('Synchronous AI divergence');
+    return events;
+  }
+  const needsAI = () => state.meta.phase === 'ai' && state.meta.activeCiv !== human;
+  function applyHuman(command: Command) {
+    const snapshot = command.type === 'MoveUnit' ? structuredClone(state) : null;
+    const result = applyCommand(state, command, ctx);
+    if (result.ok) {
+      commands.push(structuredClone(command));
+      previous =
+        snapshot &&
+        !result.events.some(({ type }) => undoBlocked.has(type)) &&
+        hashState(snapshot.meta.rng) === hashState(state.meta.rng)
+          ? snapshot
+          : null;
+    }
+    return result;
+  }
+  function checkpoint() {
+    checkpoints.push({ command: commands.length, turn: state.meta.turn, hash: hashState(state) });
+  }
   return {
-    human,
-    state: state as Readonly<typeof state>,
+    get human() {
+      return human;
+    },
+    errors,
+    get state(): Readonly<typeof state> {
+      return state;
+    },
     fog: (tile: number) => fogState(state, ctx, human, tile),
-    legal: () => legalCommands(state, human, ctx),
+    predict: (command: Extract<Command, { type: 'MeleeAttack' | 'RangedAttack' }>) =>
+      predict(state, ctx, command),
+    legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
-      const result = applyCommand(state, command, ctx);
+      if (busy) return blocked();
+      const result = applyHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
-      while (state.meta.phase === 'ai' && state.meta.activeCiv !== human) {
-        const civ = state.meta.activeCiv;
-        const found = legalCommands(state, civ, ctx).find((action) => action.type === 'FoundCity');
-        if (found) {
-          const founded = applyCommand(state, found, ctx);
-          if (founded.ok) result.events.push(...founded.events);
-        }
-        const turn = applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx);
-        if (!turn.ok) return turn;
-        result.events.push(...turn.events);
-      }
+      while (needsAI()) result.events.push(...syncBatch());
+      checkpoint();
       return result;
+    },
+    async dispatchAsync(command: Command) {
+      if (busy) return blocked();
+      const result = applyHuman(command);
+      if (!result.ok || command.type !== 'EndTurn') return result;
+      busy = true;
+      try {
+        while (needsAI()) {
+          if (ai) {
+            try {
+              const events = applyBatch(await ai.plan(state));
+              if (events) {
+                result.events.push(...events);
+                continue;
+              }
+              errors.push(`divergence: AI batch for civ ${state.meta.activeCiv}`);
+            } catch (error) {
+              errors.push(String(error));
+            }
+            ai.dispose();
+            ai = undefined;
+          }
+          result.events.push(...syncBatch());
+        }
+      } finally {
+        busy = false;
+      }
+      checkpoint();
+      return result;
+    },
+    dispose() {
+      ai?.dispose();
+    },
+    async load(bytes: Uint8Array) {
+      if (busy) throw new Error('ERR_TURN_AI_IN_PROGRESS');
+      busy = true;
+      try {
+        const save = await decodeSave(bytes, rules);
+        const loaded = structuredClone(save.state);
+        loaded.meta.rulesetVersion = rules.version;
+        loaded.meta.rulesetHash = rules.hash;
+        const loadedContext = newContext();
+        rebuildVisibility(loaded, loadedContext);
+        state = loaded;
+        ctx = loadedContext;
+        human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
+        replaySetup = structuredClone(state.meta.setup);
+        commands = [];
+        checkpoints = [];
+        previous = null;
+        while (needsAI()) syncBatch();
+        replayBase = structuredClone(state);
+        return save;
+      } finally {
+        busy = false;
+      }
+    },
+    commandLog(buildId: string) {
+      return structuredClone({
+        setup: replaySetup,
+        rulesetHash: rules.hash,
+        buildId,
+        commands,
+        checkpoints,
+        base: replayBase,
+      });
+    },
+    undo() {
+      if (busy || !previous) return false;
+      state = previous;
+      previous = null;
+      commands.pop();
+      rebuildVisibility(state, ctx);
+      return true;
     },
   };
 }

@@ -63,6 +63,16 @@ aside p,
 .turn span {
   font-size: 0.85rem;
 }
+.match-menu {
+  margin-bottom: 16px;
+}
+.match-menu > * + * {
+  margin-top: 8px;
+}
+.match-menu button,
+.match-menu input {
+  margin-inline-start: 8px;
+}
 .layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 230px;

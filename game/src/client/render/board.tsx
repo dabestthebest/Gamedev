@@ -1,4 +1,6 @@
 import type { GameState } from '#rules/api.ts';
+import type { MapAtlas } from './mapAtlas.ts';
+import { hexagon, rowPitch, textureBounds, tileCenter } from './geometry.ts';
 
 const terrain: Record<string, string> = {
   'ter.grassland': '#579863',
@@ -10,21 +12,31 @@ const terrain: Record<string, string> = {
   'ter.ocean': '#254967',
   'ter.lake': '#2b8194',
 };
-const hexagon = '0,-23 20,-11.5 20,11.5 0,23 -20,11.5 -20,-11.5';
+const terrains: Record<string, string> = {
+  'ter.grassland': 'grass',
+  'ter.desert': 'sand',
+  'ter.coast': 'water',
+  'ter.ocean': 'water_ocean',
+  'ter.lake': 'water_lake',
+};
 type Fog = 'visible' | 'fogged' | 'unexplored';
 
 export function Board({
   state,
+  atlas,
   human,
   selected,
   targets,
+  attackTargets,
   fog,
   choose,
 }: {
   state: Readonly<GameState>;
+  atlas?: MapAtlas | undefined;
   human: number;
   selected: number | null;
   targets: ReadonlySet<number>;
+  attackTargets?: ReadonlySet<number>;
   fog(tile: number): Fog;
   choose(tile: number): void;
 }) {
@@ -40,38 +52,43 @@ export function Board({
   return (
     <svg
       aria-label={`Hex map, ${shown} explored tiles`}
-      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * 34.5 + 18}`}
+      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * rowPitch + 18}`}
     >
       {map.tiles.map((entry, tile) => {
         const visible = fog(tile);
         const known = visible !== 'unexplored';
-        const x = 22 + (tile % map.width) * 40 + (Math.floor(tile / map.width) % 2) * 20;
-        const y = 24 + Math.floor(tile / map.width) * 34.5;
+        const { x, y } = tileCenter(tile, map.width);
         const stack = unitTiles.get(tile) ?? [];
         const own = stack.some((unit) => unit.owner === human);
         const city =
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
+        const baseTerrain = known ? entry.terrain : undefined;
+        const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
           city?.tile === tile
             ? (city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey))
             : (memory?.cityCustomName ?? memory?.cityNameKey);
         const target = targets.has(tile);
-        const label = target
-          ? `Move to tile ${tile}`
-          : own
-            ? `Select units on tile ${tile}`
-            : `Tile ${tile}`;
+        const attackTarget = attackTargets?.has(tile) ?? false;
+        const actionable = target || attackTarget || own;
+        const label = attackTarget
+          ? `Preview attack on tile ${tile}`
+          : target
+            ? `Move to tile ${tile}`
+            : own
+              ? `Select units on tile ${tile}`
+              : `Tile ${tile}`;
         return (
           <g
             key={tile}
             data-tile={tile}
             data-fog={visible}
-            data-target={target ? 'true' : undefined}
+            data-target={target || attackTarget ? 'true' : undefined}
             transform={`translate(${x} ${y})`}
-            role={target || own ? 'button' : undefined}
-            aria-label={target || own ? label : undefined}
-            tabIndex={target || own ? 0 : undefined}
+            role={actionable ? 'button' : undefined}
+            aria-label={actionable ? label : undefined}
+            tabIndex={actionable ? 0 : undefined}
             onClick={() => choose(tile)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
@@ -82,17 +99,30 @@ export function Board({
           >
             <polygon
               points={hexagon}
-              fill={known ? (terrain[entry.terrain] ?? '#657061') : '#172331'}
+              fill={known ? (terrain[baseTerrain ?? ''] ?? '#657061') : '#172331'}
               stroke={
-                tile === selected || target
-                  ? '#ffd17b'
-                  : (visible === 'visible' ? entry.owner : memory?.owner) === human
-                    ? '#67d1df'
-                    : '#121e2b'
+                attackTarget
+                  ? '#f99060'
+                  : tile === selected || target
+                    ? '#ffd17b'
+                    : (visible === 'visible' ? entry.owner : memory?.owner) === human
+                      ? '#67d1df'
+                      : '#121e2b'
               }
-              stroke-width={tile === selected || target ? 2.3 : 1}
+              stroke-width={tile === selected || target || attackTarget ? 2.3 : 1}
               opacity={visible === 'fogged' ? 0.56 : 1}
             />
+            {texture && (
+              <svg
+                {...textureBounds(texture)}
+                viewBox={`${texture.frame.x} ${texture.frame.y} ${texture.frame.w} ${texture.frame.h}`}
+                data-atlas-frame={terrains[baseTerrain!]}
+                pointer-events="none"
+                opacity={visible === 'fogged' ? 0.45 : 0.76}
+              >
+                <image href={texture.image} width="2048" height="2048" />
+              </svg>
+            )}
             {known && entry.relief !== 'flat' && (
               <path
                 d={entry.relief === 'mountain' ? 'M-14 8 0-16 14 8Z' : 'M-12 6 Q0-13 12 6Z'}
