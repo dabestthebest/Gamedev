@@ -45,7 +45,10 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
     hexDistance(axial(source.tile), axial(cmd.target)) >
       number(ctx.rules, 'CITY_STRIKE_RANGE', 2) ||
     (targetCityId !== null && state.cities[targetCityId]?.tile === cmd.target) ||
-    (targetDistrict?.type === 'dist.encampment' && targetDistrict.complete && targetDistrict.hp > 0)
+    (targetDistrict?.type === 'dist.encampment' &&
+      targetDistrict.complete &&
+      !targetDistrict.pillaged &&
+      targetDistrict.hp > 0)
   )
     return fail('ERR_COMBAT_INVALID_TARGET');
   const defender = Object.values(state.units).find(

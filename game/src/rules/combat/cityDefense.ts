@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isLand, isPassable, neighbours, riverBetween } from '#rules/map/selectors.ts';
+import { atWar, unitExertsZoc } from '#rules/movement/zoc.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -10,12 +11,7 @@ const walls = ['bld.ancient_walls', 'bld.medieval_walls', 'bld.renaissance_walls
 export const wallBuilding = (id: string) => walls.includes(id);
 export const combatConstant = (rules: Ruleset, key: string, fallback: number) =>
   rules.constants.UNIT?.[key] ?? fallback;
-export const hostile = (state: Readonly<GameState>, a: CivId, b: CivId) =>
-  a !== b &&
-  ([a, b].some(
-    (id) => state.civs[id]?.kind === 'barbarian' || state.civs[id]?.kind === 'freeCities',
-  ) ||
-    state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`]?.status === 'war');
+export const hostile = atWar;
 
 export const wallTier = (state: Readonly<GameState>, city: City) =>
   Math.max(
@@ -69,14 +65,6 @@ export function clampWalls(state: GameState, rules: Ruleset) {
     city.wallHp = Math.min(city.wallHp, wallMaximum(state, rules, city));
 }
 
-const zocClasses = new Set([
-  'uclass.melee',
-  'uclass.anti_cavalry',
-  'uclass.light_cavalry',
-  'uclass.heavy_cavalry',
-  'uclass.recon',
-]);
-
 function besieged(
   state: Readonly<GameState>,
   rules: Ruleset,
@@ -92,13 +80,11 @@ function besieged(
     .every((tile) =>
       hostiles.some((unit) => {
         if (unit.tile === tile) return true;
-        if (unit.embarked || !neighbours(state, unit.tile).includes(tile)) return false;
-        const row = rules.records[unit.type];
-        if (unitSlot(rules, unit.type) === 'ship') return !isLand(state, tile);
+        const land = isLand(state, tile);
         return (
-          isLand(state, tile) &&
-          !riverBetween(state, unit.tile, tile) &&
-          (zocClasses.has(String(row?.class)) || row?.exertZoc === true)
+          neighbours(state, unit.tile).includes(tile) &&
+          (!land || !riverBetween(state, unit.tile, tile)) &&
+          unitExertsZoc(rules, unit, land)
         );
       }),
     );
