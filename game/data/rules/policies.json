@@ -1,1 +1,1297 @@
-[]
+[
+  {
+    "id": "ptree.tradition",
+    "era": 0,
+    "policies": [
+      "pol.tradition_opener",
+      "pol.tradition_legalism",
+      "pol.tradition_landed_elite",
+      "pol.tradition_monarchy",
+      "pol.tradition_aristocracy"
+    ],
+    "finisher": {
+      "effects": [
+        {
+          "kind": "housing.flat",
+          "scope": "allCities",
+          "params": {
+            "amount": 2
+          },
+          "when": []
+        },
+        {
+          "kind": "gpp.pct",
+          "scope": "civ",
+          "params": {
+            "class": "gp.great_artist",
+            "pct": 25
+          },
+          "when": []
+        }
+      ],
+      "grants": []
+    },
+    "aiFocus": ["culture", "science"]
+  },
+  {
+    "id": "ptree.liberty",
+    "era": 0,
+    "policies": [
+      "pol.liberty_opener",
+      "pol.liberty_collective_rule",
+      "pol.liberty_citizenship",
+      "pol.liberty_republic",
+      "pol.liberty_representation"
+    ],
+    "finisher": {
+      "effects": [],
+      "grants": [
+        {
+          "kind": "grant",
+          "scope": "civ",
+          "params": {
+            "greatPerson": {
+              "class": "highestPoints"
+            }
+          },
+          "when": []
+        }
+      ]
+    },
+    "aiFocus": ["domination", "science"]
+  },
+  {
+    "id": "ptree.honor",
+    "era": 0,
+    "policies": [
+      "pol.honor_opener",
+      "pol.honor_warrior_code",
+      "pol.honor_discipline",
+      "pol.honor_military_caste",
+      "pol.honor_professional_army"
+    ],
+    "finisher": {
+      "effects": [
+        {
+          "kind": "loyalty.occupationImmune",
+          "scope": "allCities",
+          "params": {},
+          "when": []
+        },
+        {
+          "kind": "loyalty.flat",
+          "scope": "allCities",
+          "params": {
+            "amount": 3
+          },
+          "when": [
+            {
+              "kind": "city.acquired",
+              "params": {
+                "in": ["captured"]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "special",
+          "scope": "civ",
+          "params": {
+            "handler": "honorKillGold"
+          },
+          "when": []
+        }
+      ],
+      "grants": []
+    },
+    "aiFocus": ["domination"]
+  },
+  {
+    "id": "ptree.piety",
+    "era": 1,
+    "policies": [
+      "pol.piety_opener",
+      "pol.piety_organized_religion",
+      "pol.piety_mandate_of_heaven",
+      "pol.piety_theocracy",
+      "pol.piety_reformation"
+    ],
+    "finisher": {
+      "effects": [
+        {
+          "kind": "cost.pct",
+          "scope": "allCities",
+          "params": {
+            "class": "building",
+            "currency": "faith",
+            "pct": -20
+          },
+          "when": []
+        },
+        {
+          "kind": "cost.pct",
+          "scope": "allCities",
+          "params": {
+            "class": "unitCivilian",
+            "currency": "faith",
+            "pct": -20
+          },
+          "when": []
+        },
+        {
+          "kind": "cost.pct",
+          "scope": "civ",
+          "params": {
+            "class": "unitReligious",
+            "currency": "faith",
+            "pct": -20
+          },
+          "when": []
+        },
+        {
+          "kind": "cost.pct",
+          "scope": "civ",
+          "params": {
+            "class": "inquisition",
+            "currency": "faith",
+            "pct": -20
+          },
+          "when": []
+        },
+        {
+          "kind": "cost.pct",
+          "scope": "civ",
+          "params": {
+            "class": "patronage",
+            "currency": "faith",
+            "pct": -20
+          },
+          "when": []
+        },
+        {
+          "kind": "yield.flat",
+          "scope": "allCities",
+          "params": {
+            "yield": "gold",
+            "amount": 2
+          },
+          "when": [
+            {
+              "kind": "hasDistrict",
+              "params": {
+                "district": "dist.holy_site"
+              }
+            }
+          ]
+        }
+      ],
+      "grants": []
+    },
+    "aiFocus": ["culture"]
+  },
+  {
+    "id": "ptree.commerce",
+    "era": 2,
+    "policies": [
+      "pol.commerce_opener",
+      "pol.commerce_mercantilism",
+      "pol.commerce_merchant_navy",
+      "pol.commerce_consulates",
+      "pol.commerce_caravan_guilds"
+    ],
+    "finisher": {
+      "effects": [
+        {
+          "kind": "tradeRoute.capacity",
+          "scope": "civ",
+          "params": {
+            "amount": 1
+          },
+          "when": []
+        },
+        {
+          "kind": "gpp.pct",
+          "scope": "civ",
+          "params": {
+            "class": "gp.great_merchant",
+            "pct": 50
+          },
+          "when": []
+        }
+      ],
+      "grants": []
+    },
+    "aiFocus": []
+  },
+  {
+    "id": "ptree.rationalism",
+    "era": 3,
+    "policies": [
+      "pol.rationalism_opener",
+      "pol.rationalism_secularism",
+      "pol.rationalism_humanism",
+      "pol.rationalism_free_thought",
+      "pol.rationalism_scientific_revolution"
+    ],
+    "finisher": {
+      "effects": [],
+      "grants": [
+        {
+          "kind": "grant",
+          "scope": "civ",
+          "params": {
+            "freeTech": 1
+          },
+          "when": []
+        }
+      ]
+    },
+    "aiFocus": ["science"]
+  },
+  {
+    "id": "pol.tradition_opener",
+    "tree": "ptree.tradition",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "capital",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "border.pct",
+        "scope": "allCities",
+        "params": {
+          "pct": 33
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.tradition_legalism",
+    "tree": "ptree.tradition",
+    "slot": "A",
+    "requires": ["pol.tradition_opener"],
+    "effects": [
+      {
+        "kind": "special",
+        "scope": "civ",
+        "params": {
+          "handler": "legalismMonuments",
+          "building": "bld.monument"
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "building",
+          "currency": "production",
+          "pct": -50,
+          "item": ["bld.monument"]
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.tradition_landed_elite",
+    "tree": "ptree.tradition",
+    "slot": "B",
+    "requires": ["pol.tradition_opener"],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "capital",
+        "params": {
+          "yield": "food",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "growth.pct",
+        "scope": "allCities",
+        "params": {
+          "pct": 10
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.tradition_monarchy",
+    "tree": "ptree.tradition",
+    "slot": "C",
+    "requires": ["pol.tradition_legalism"],
+    "effects": [
+      {
+        "kind": "housing.flat",
+        "scope": "capital",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "capital",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perPopulation",
+        "scope": "capital",
+        "params": {
+          "yield": "gold",
+          "amount": 1,
+          "per": 2
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.tradition_aristocracy",
+    "tree": "ptree.tradition",
+    "slot": "D",
+    "requires": ["pol.tradition_landed_elite"],
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "wonder",
+          "pct": 15
+        },
+        "when": []
+      },
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "building",
+          "pct": 15,
+          "district": ["dist.theater_square"]
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perWonder",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.liberty_opener",
+    "tree": "ptree.liberty",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.liberty_collective_rule",
+    "tree": "ptree.liberty",
+    "slot": "A",
+    "requires": ["pol.liberty_opener"],
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "capital",
+        "params": {
+          "class": "unitCivilian",
+          "pct": 50,
+          "item": ["unit.settler"]
+        },
+        "when": []
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "unit": {
+            "type": "unit.settler",
+            "promotionLevels": 0
+          }
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "pol.liberty_citizenship",
+    "tree": "ptree.liberty",
+    "slot": "B",
+    "requires": ["pol.liberty_opener"],
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitCivilian",
+          "pct": 25,
+          "item": ["unit.builder"]
+        },
+        "when": []
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "unit": {
+            "type": "unit.builder",
+            "promotionLevels": 0
+          }
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "pol.liberty_republic",
+    "tree": "ptree.liberty",
+    "slot": "C",
+    "requires": ["pol.liberty_collective_rule"],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "production",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "gold",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.liberty_representation",
+    "tree": "ptree.liberty",
+    "slot": "D",
+    "requires": ["pol.liberty_citizenship"],
+    "effects": [
+      {
+        "kind": "policy.cityPermille",
+        "scope": "civ",
+        "params": {
+          "permille": -25
+        },
+        "when": []
+      },
+      {
+        "kind": "loyalty.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "eraScore": 3
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "pol.honor_opener",
+    "tree": "ptree.honor",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "scope": "units",
+        "params": {
+          "amount": 5
+        },
+        "when": [
+          {
+            "kind": "combat.opponentOwner",
+            "params": {
+              "is": "barbarian"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "special",
+        "scope": "civ",
+        "params": {
+          "handler": "honorKillCulture"
+        },
+        "when": []
+      },
+      {
+        "kind": "special",
+        "scope": "civ",
+        "params": {
+          "handler": "honorCampAlert"
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.honor_warrior_code",
+    "tree": "ptree.honor",
+    "slot": "A",
+    "requires": ["pol.honor_opener"],
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitLand",
+          "pct": 15
+        },
+        "when": []
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "greatPerson": {
+            "class": "gp.great_general"
+          }
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "pol.honor_discipline",
+    "tree": "ptree.honor",
+    "slot": "B",
+    "requires": ["pol.honor_opener"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "scope": "units",
+        "params": {
+          "amount": 3
+        },
+        "when": [
+          {
+            "kind": "self.class",
+            "params": {
+              "in": ["uclass.melee", "uclass.anti_cavalry"]
+            }
+          },
+          {
+            "kind": "self.adjacentMilitary",
+            "params": {
+              "min": 1
+            }
+          }
+        ]
+      },
+      {
+        "kind": "xp.pct",
+        "scope": "units",
+        "params": {
+          "domain": "land",
+          "pct": 50
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.honor_military_caste",
+    "tree": "ptree.honor",
+    "slot": "C",
+    "requires": ["pol.honor_warrior_code"],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.garrisoned",
+            "params": {}
+          }
+        ]
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "city.garrisoned",
+            "params": {}
+          }
+        ]
+      },
+      {
+        "kind": "loyalty.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.garrisoned",
+            "params": {}
+          }
+        ]
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.honor_professional_army",
+    "tree": "ptree.honor",
+    "slot": "D",
+    "requires": ["pol.honor_discipline"],
+    "effects": [
+      {
+        "kind": "cost.pct",
+        "scope": "civ",
+        "params": {
+          "class": "upgrade",
+          "currency": "gold",
+          "pct": -33
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "district",
+          "currency": "production",
+          "pct": -50,
+          "district": ["dist.encampment"]
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "building",
+          "currency": "production",
+          "pct": -50,
+          "district": ["dist.encampment"]
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.piety_opener",
+    "tree": "ptree.piety",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "district",
+          "currency": "production",
+          "pct": -50,
+          "district": ["dist.holy_site"]
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "building",
+          "currency": "production",
+          "pct": -50,
+          "item": ["bld.shrine", "bld.temple"]
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "capital",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.piety_organized_religion",
+    "tree": "ptree.piety",
+    "slot": "A",
+    "requires": ["pol.piety_opener"],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.piety_mandate_of_heaven",
+    "tree": "ptree.piety",
+    "slot": "B",
+    "requires": ["pol.piety_opener"],
+    "effects": [
+      {
+        "kind": "yield.fromYield",
+        "scope": "civ",
+        "params": {
+          "from": "faith",
+          "to": "culture",
+          "pct": 25
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.piety_theocracy",
+    "tree": "ptree.piety",
+    "slot": "C",
+    "requires": ["pol.piety_organized_religion"],
+    "effects": [
+      {
+        "kind": "religionPressure.pct",
+        "scope": "civ",
+        "params": {
+          "pct": 25,
+          "from": "ownStateReligionCities"
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "civ",
+        "params": {
+          "class": "unitReligious",
+          "currency": "faith",
+          "pct": -25
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "civ",
+        "params": {
+          "class": "inquisition",
+          "currency": "faith",
+          "pct": -25
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.piety_reformation",
+    "tree": "ptree.piety",
+    "slot": "D",
+    "requires": ["pol.piety_mandate_of_heaven"],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "hasDistrict",
+            "params": {
+              "district": "dist.holy_site"
+            }
+          }
+        ]
+      }
+    ],
+    "grants": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "eraScore": 3
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "pol.commerce_opener",
+    "tree": "ptree.commerce",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "tradeRoute.capacity",
+        "scope": "civ",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "capital",
+        "params": {
+          "yield": "gold",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.commerce_mercantilism",
+    "tree": "ptree.commerce",
+    "slot": "A",
+    "requires": ["pol.commerce_opener"],
+    "effects": [
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitLand",
+          "currency": "gold",
+          "pct": -20
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitNaval",
+          "currency": "gold",
+          "pct": -20
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitCivilian",
+          "currency": "gold",
+          "pct": -20
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "building",
+          "currency": "gold",
+          "pct": -20
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "science",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.market"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "science",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.bank"
+            }
+          }
+        ]
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.commerce_merchant_navy",
+    "tree": "ptree.commerce",
+    "slot": "B",
+    "requires": ["pol.commerce_opener"],
+    "effects": [
+      {
+        "kind": "moves.flat",
+        "scope": "units",
+        "params": {
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "self.class",
+            "params": {
+              "in": ["uclass.naval_melee", "uclass.naval_ranged"]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "sight.flat",
+        "scope": "units",
+        "params": {
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "self.class",
+            "params": {
+              "in": ["uclass.naval_melee", "uclass.naval_ranged"]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "production",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "coastal",
+            "params": {}
+          }
+        ]
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.commerce_consulates",
+    "tree": "ptree.commerce",
+    "slot": "C",
+    "requires": ["pol.commerce_mercantilism"],
+    "effects": [
+      {
+        "kind": "influence.pct",
+        "scope": "civ",
+        "params": {
+          "pct": 50
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perCityState",
+        "scope": "capital",
+        "params": {
+          "yield": "culture",
+          "amount": 1,
+          "minEnvoys": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perCityState",
+        "scope": "capital",
+        "params": {
+          "yield": "gold",
+          "amount": 1,
+          "minEnvoys": 3
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.commerce_caravan_guilds",
+    "tree": "ptree.commerce",
+    "slot": "D",
+    "requires": ["pol.commerce_merchant_navy"],
+    "effects": [
+      {
+        "kind": "tradeRoute.yield",
+        "scope": "civ",
+        "params": {
+          "routeKind": "international",
+          "yield": "gold",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "tradeRoute.yield",
+        "scope": "civ",
+        "params": {
+          "routeKind": "domestic",
+          "yield": "production",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "tradeRoute.plunderImmune",
+        "scope": "civ",
+        "params": {
+          "where": "ownTerritory"
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.rationalism_opener",
+    "tree": "ptree.rationalism",
+    "slot": "opener",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "science",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "hasDistrict",
+            "params": {
+              "district": "dist.campus"
+            }
+          }
+        ]
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.rationalism_secularism",
+    "tree": "ptree.rationalism",
+    "slot": "A",
+    "requires": ["pol.rationalism_opener"],
+    "effects": [
+      {
+        "kind": "specialist.yield",
+        "scope": "allCities",
+        "params": {
+          "district": "any",
+          "yield": "science",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.rationalism_humanism",
+    "tree": "ptree.rationalism",
+    "slot": "B",
+    "requires": ["pol.rationalism_opener"],
+    "effects": [
+      {
+        "kind": "gpp.pct",
+        "scope": "civ",
+        "params": {
+          "class": "gp.great_scientist",
+          "pct": 25
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.pct",
+        "scope": "civ",
+        "params": {
+          "class": "gp.great_engineer",
+          "pct": 25
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.rationalism_free_thought",
+    "tree": "ptree.rationalism",
+    "slot": "C",
+    "requires": ["pol.rationalism_secularism"],
+    "effects": [
+      {
+        "kind": "adjacency.flat",
+        "scope": "allCities",
+        "params": {
+          "district": "dist.campus",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "tradeRoute.yield",
+        "scope": "civ",
+        "params": {
+          "routeKind": "international",
+          "yield": "science",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  },
+  {
+    "id": "pol.rationalism_scientific_revolution",
+    "tree": "ptree.rationalism",
+    "slot": "D",
+    "requires": ["pol.rationalism_humanism"],
+    "effects": [
+      {
+        "kind": "eureka.pct",
+        "scope": "civ",
+        "params": {
+          "pct": 10
+        },
+        "when": []
+      }
+    ],
+    "grants": []
+  }
+]
