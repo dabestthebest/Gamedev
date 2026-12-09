@@ -8,7 +8,44 @@ import {
   hashState,
 } from '#rules/api.ts';
 import type { GameSetup } from '#rules/api.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { removeUnit, transferUnit } from '#rules/engine/units.ts';
+import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
+
+test('WP-020-AC6 ARCH-450: engine unit ownership and removal publish the canonical events', () => {
+  const { state, ctx, tiles, units } = makeState(['gBgS'], {
+    units: { B: { owner: 0, type: 'unit.builder' }, S: { owner: 1, type: 'unit.settler' } },
+  });
+  const builder = state.units[units.B!]!;
+  const settler = state.units[units.S!]!;
+  const before = { ...builder };
+  const events = transact(
+    state,
+    ctx,
+    [],
+    (active) => {
+      transferUnit(state, active, builder, 1, 'capture');
+      removeUnit(state, active, settler, 'killed', 0);
+    },
+    { depthMax: 4, deliver: true, logged: new Set(['UnitCaptured', 'UnitRemoved']) },
+  );
+  expect(state.units[builder.id]).toEqual({ ...before, owner: 1 });
+  expect(state.units[settler.id]).toBeUndefined();
+  expect(events).toMatchObject([
+    { type: 'UnitCaptured', unit: builder.id, tile: tiles.B, from: 0, to: 1, seenBy: [0, 1] },
+    {
+      type: 'UnitRemoved',
+      unit: settler.id,
+      tile: tiles.S,
+      owner: 1,
+      unitType: 'unit.settler',
+      cause: 'killed',
+      by: 0,
+      seenBy: [0, 1],
+    },
+  ]);
+});
 
 test('WP-020-AC1 WP-020-AC2 WP-020-AC6 VIC-110 VIC-250 VIC-270 T8: generated game handles blocked and forced turns', () => {
   const setup: GameSetup = {
