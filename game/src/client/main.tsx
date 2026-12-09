@@ -201,6 +201,7 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
+  const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
@@ -353,14 +354,14 @@ function App() {
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
             targets={new Set(moves.keys())}
-            attackTargets={new Set((city ? strikes : attacks).map(({ target }) => target))}
+            attackTargets={new Set(mapAttacks.map(({ target }) => target))}
             fog={game.fog}
             contextAction={(tile) => {
               if (pendingAttack) {
                 setPendingAttack(null);
                 return;
               }
-              const attack = attacks.find(({ target }) => target === tile);
+              const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;
@@ -369,7 +370,7 @@ function App() {
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
             choose={(tile) => {
-              const attack = (city ? strikes : attacks).find(({ target }) => target === tile);
+              const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;

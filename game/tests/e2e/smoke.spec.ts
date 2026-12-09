@@ -360,6 +360,20 @@ test('WP-026-AC4 UI-090 review: closing a city with Escape drops its strike prev
   await expect(preview).toHaveCount(0, { timeout: 1500 });
 });
 
+test('WP-026-AC4 ARCH-870 review: right-click previews the city strike instead of the selected Warrior attack', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const tile = page.getByRole('button', { name: /^Preview attack on tile/ });
+  await expect(tile).toHaveCount(1);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  await tile.locator('polygon').click({ button: 'right', timeout: 2500 });
+  await expect(
+    page.getByRole('region', { name: 'Combat preview' }).getByText(/retaliation 0$/),
+  ).toBeVisible({ timeout: 1500 });
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {
