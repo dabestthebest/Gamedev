@@ -9,6 +9,6 @@
   "BLD_GRANARY_DESC": "+1 food, +2 housing",
   "DIST_ENCAMPMENT_NAME": "`tech.bronze_working`",
   "DIST_ENCAMPMENT_DESC": "+1 production, +2 gold",
-  "BLD_LIGHTHOUSE_NAME": "1",
-  "BLD_LIGHTHOUSE_DESC": "0"
+  "BLD_LIGHTHOUSE_NAME": "Lighthouse",
+  "BLD_LIGHTHOUSE_DESC": "+1 food, +1 gold and +1 housing; +1 additional housing in coastal cities. Naval units trained or bought here gain 25% more combat experience."
 }

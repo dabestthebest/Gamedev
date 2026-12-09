@@ -122,6 +122,14 @@ test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlo
   await page.screenshot({ path: info.outputPath('technology-unlock.png') });
   await entry.getByRole('button', { name: 'Back to technology' }).click();
   await expect(screen.getByText('Queue: Empty')).toBeVisible();
+  await search.fill('Lighthouse');
+  const shipbuilding = screen.locator('[data-tech="tech.shipbuilding"]');
+  await expect(shipbuilding).toHaveAttribute('data-match', 'true');
+  await shipbuilding.getByRole('button', { name: 'Civilopedia: Lighthouse' }).click({
+    modifiers: ['Shift'],
+  });
+  await expect(entry.getByRole('heading', { name: 'Lighthouse', exact: true })).toBeVisible();
+  await entry.getByRole('button', { name: 'Back to technology' }).click();
   await search.fill('no such unlock');
   await expect(screen.getByText('No matching technologies or unlocks.')).toBeVisible();
 });
