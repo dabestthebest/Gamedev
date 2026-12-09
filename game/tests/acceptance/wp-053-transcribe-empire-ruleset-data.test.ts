@@ -3,6 +3,40 @@ import { expect, test } from 'vitest';
 import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-053-AC1 WORLD-240: the whole barbarian roster is registered with matching tech unlocks', () => {
+  const { records } = loadRuleset();
+  const eligible = {
+    'uclass.melee': [
+      'warrior',
+      'swordsman',
+      'man_at_arms',
+      'musketman',
+      'line_infantry',
+      'infantry',
+    ],
+    'uclass.anti_cavalry': ['spearman', 'pikeman', 'pike_and_shot', 'at_crew'],
+    'uclass.ranged': ['archer', 'crossbowman', 'field_cannon', 'machine_gun'],
+    'uclass.naval_melee': ['galley', 'caravel', 'ironclad', 'destroyer'],
+  };
+  for (const [unitClass, names] of Object.entries(eligible)) {
+    expect(records[unitClass]?.military).toBe(true);
+    for (const name of names) {
+      const id = 'unit.' + name;
+      const row = records[id]!;
+      expect(row).toMatchObject({ class: unitClass, replaces: null, goldPurchase: true });
+      if (typeof row.tech === 'string') expect(records[row.tech]?.unlocks).toContain(id);
+      if (typeof row.upgradesTo === 'string')
+        expect(records[row.upgradesTo]?.class).toBe(unitClass);
+    }
+  }
+  expect(records['imp.barbarian_camp']).toMatchObject({
+    buildable: false,
+    tech: null,
+    builtBy: [],
+    loot: false,
+  });
+});
+
 const root = new URL('../../../', import.meta.url);
 const book = new URL('plan/repo/docs/design/', root);
 
