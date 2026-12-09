@@ -15,7 +15,7 @@ import { LOGGED_EVENTS } from '#rules/engine/logged.ts';
 import { createContext as createEngineContext } from '#rules/engine/transaction.ts';
 import type { ApplyResult, EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { processRound } from '#rules/turn/order.ts';
-import { livingMajors } from '#rules/turn/system.ts';
+import { nextTurnSeat } from '#rules/turn/system.ts';
 import { computeVisible } from '#rules/visibility/sight.ts';
 
 export { canonicalJson, hashState } from '#core/hash.ts';
@@ -81,7 +81,7 @@ export function applyCommand(
   cmd: Command,
   ctx: RulesContext<Ruleset>,
 ): ApplyResult {
-  const endRound = cmd.type === 'EndTurn' && livingMajors(state).at(-1)?.id === cmd.civ;
+  const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
   const result = dispatch.applyCommand(state, cmd, ctx);
   if (!result.ok || !endRound) return result;
   return {

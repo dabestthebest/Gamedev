@@ -18,8 +18,8 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId) {
   return blockers;
 }
 
-export function livingMajors(state: Readonly<GameState>) {
-  return state.civs.filter((civ) => civ.kind === 'major' && civ.alive);
+export function nextTurnSeat(state: Readonly<GameState>, after: CivId) {
+  return state.civs.find(({ alive, id }) => alive && id > after);
 }
 
 const system = {
@@ -35,7 +35,7 @@ const system = {
       },
       apply(state, { civ }, ctx) {
         ctx.emit({ type: 'CivTurnEnded', civ }, { tiles: [], civs: [civ], global: false });
-        const next = livingMajors(state).find(({ id }) => id > civ);
+        const next = nextTurnSeat(state, civ);
         if (!next) return;
         state.meta.activeCiv = next.id;
         state.meta.phase = next.isHuman ? 'player' : 'ai';
@@ -56,7 +56,7 @@ const system = {
       ctx.emit({ type: 'RoundStarted' }, { tiles: [], civs: [], global: true });
     },
     advance(state: GameState, ctx: RulesContext<Ruleset>) {
-      const first = livingMajors(state)[0]!;
+      const first = state.civs.find(({ alive }) => alive)!;
       state.meta.turn++;
       state.meta.activeCiv = first.id;
       state.meta.phase = first.isHuman ? 'player' : 'ai';
