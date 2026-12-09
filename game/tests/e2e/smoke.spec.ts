@@ -389,6 +389,42 @@ test('WP-068-AC3 UI-840 review: Escape dismisses a hover tooltip without closing
   await expect(tooltip).toHaveCount(0);
 });
 
+test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the tooltip, then the city', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: /^Food:/ }).dispatchEvent('mouseenter', {
+    clientX: 800,
+    clientY: 300,
+  });
+  const tooltip = page.locator('.number-tooltip');
+  await expect(tooltip).toBeVisible();
+  await page.getByRole('button', { name: 'Social policies' }).evaluate((button) => button.click());
+  const policies = page.getByRole('dialog', { name: 'Policy trees' });
+  await expect(policies).toBeVisible();
+  await policies
+    .getByRole('button', { name: 'Tradition', exact: true })
+    .evaluate((button) => button.click());
+  const confirmation = page.getByRole('dialog', { name: 'Adopt Tradition?' });
+  await expect(confirmation).toBeVisible();
+  await expect(tooltip).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(confirmation).toBeHidden();
+  await expect(policies).toBeVisible();
+  await expect(tooltip).toBeAttached();
+  await page.keyboard.press('Escape');
+  await expect(policies).toBeHidden();
+  await expect(tooltip).toBeVisible();
+  await expect(city).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(city).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(city).toHaveCount(0);
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {

@@ -28,6 +28,13 @@ export async function combatSmokeSave(walled = false) {
       throw new Error('Could not found the combat smoke city');
     }
     state.cities[state.civs[0]!.capital!]!.wallHp = 75;
+    state.culture.civs[0] = {
+      culture: 0,
+      lifetime: 0,
+      freePolicies: 1,
+      policies: [],
+      treesCompleted: [],
+    };
   }
   return createSave(
     state,
