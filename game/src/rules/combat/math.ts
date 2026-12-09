@@ -84,6 +84,9 @@ export function unitDefender(
   );
   return (
     enemies.find((unit) => unitSlot(rules, unit.type) === 'ship') ??
-    enemies.find((unit) => unit.embarked || unitSlot(rules, unit.type) === 'military')
+    enemies.find((unit) => {
+      const slot = unitSlot(rules, unit.type);
+      return slot === 'military' || (unit.embarked && slot !== 'trader');
+    })
   );
 }

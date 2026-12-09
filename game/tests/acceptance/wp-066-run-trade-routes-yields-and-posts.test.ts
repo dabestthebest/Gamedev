@@ -7,6 +7,95 @@ import { processRound } from '#rules/turn/order.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
+function runningTrade(
+  fixture: ReturnType<typeof makeState>,
+  destinationLabel: string,
+  sea = false,
+) {
+  const { state, ctx, units, tiles } = fixture;
+  for (const label of ['A', destinationLabel])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units[label]! }, ctx).ok).toBe(
+      true,
+    );
+  const origin = state.map.tiles[tiles.A!]!.city!;
+  const destination = state.map.tiles[tiles[destinationLabel]!]!.city!;
+  transact(state, ctx, SYSTEMS, (tx) => revealTiles(state, tx, 0, [...state.map.tiles.keys()]), {
+    logged: new Set(),
+    depthMax: 8,
+    deliver: true,
+  });
+  state.tech.civs[0] = {
+    known: sea ? ['tech.the_wheel', 'tech.shipbuilding'] : ['tech.the_wheel'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    lifetime: 0,
+    lastScience: 0,
+    futureTechs: 0,
+  };
+  expect(
+    applyCommand(
+      state,
+      {
+        type: 'PurchaseItem',
+        civ: 0,
+        city: origin,
+        item: { kind: 'unit', id: 'unit.trader' },
+        currency: 'gold',
+      },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  const trader = Object.values(state.units).find(({ type }) => type === 'unit.trader')!;
+  expect(
+    applyCommand(state, { type: 'StartTradeRoute', civ: 0, unit: trader.id, destination }, ctx).ok,
+  ).toBe(true);
+  const route = Object.values(state.trade.routes)[0]!;
+  processRound(state, ctx, SYSTEMS, { trade: ROUND_STEPS.trade }, {});
+  return { trader, route };
+}
+
+test('WP-066-AC3 TRADE-440 TRADE-710 UNIT-410: a ranged attack cannot target a Trader shuttling on water', () => {
+  const fixture = makeState(
+    ['gA' + '~.'.repeat(9) + 'gB', ' ' + 'g.'.repeat(4) + 'gW' + 'g.'.repeat(6)],
+    {
+      gold: { 0: 200 },
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 0, type: 'unit.settler' },
+        W: { owner: 1, type: 'unit.archer' },
+      },
+    },
+  );
+  const { state, ctx, units } = fixture;
+  const { trader, route } = runningTrade(fixture, 'B', true);
+  expect(trader).toMatchObject({ tile: 4, embarked: true });
+  trader.hp = 1;
+  state.diplomacy.pairs['0:1'] = {
+    met: 1,
+    status: 'war',
+    war: null,
+    peaceTreatyUntil: null,
+    lastPeaceTurn: null,
+    friendship: null,
+    defensivePact: null,
+    alliance: null,
+    treatyEndedTurn: null,
+    treatyEndedBy: null,
+  };
+  state.meta.activeCiv = 1;
+  const attack = applyCommand(
+    state,
+    { type: 'RangedAttack', civ: 1, unit: units.W!, target: trader.tile },
+    ctx,
+  );
+  expect(attack).toMatchObject({ ok: false, reason: 'ERR_COMBAT_INVALID_TARGET' });
+  expect(state.units[trader.id]?.hp).toBe(1);
+  expect(state.trade.routes[route.id]).toBe(route);
+  expectInvariants(state, ctx);
+});
+
 test('WP-066-AC1 WP-066-AC2 TRADE-410 TRADE-420 TRADE-500 TRADE-510 TRADE-600 TRADE-620 TRADE-650 TRADE-660: a route yields, shuttles, builds roads, establishes a post and changes after its lock', () => {
   const { state, ctx, units } = makeState(['gA' + 'g.'.repeat(3) + 'gB' + 'g.'.repeat(3) + 'gC'], {
     units: {
