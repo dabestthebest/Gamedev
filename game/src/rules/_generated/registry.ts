@@ -294,13 +294,14 @@ export const HANDLERS = {
   EndTurn: system7.commands.EndTurn,
 } as const;
 export const REACTIONS = {
+  ProjectCompleted: [system5.reactions.ProjectCompleted],
   CombatResolved: [system6.reactions.CombatResolved],
   DistrictCaptured: [system5.reactions.DistrictCaptured],
   PeaceMade: [system6.reactions.PeaceMade],
   DistrictCompleted: [system4.reactions.DistrictCompleted],
   BuildingCompleted: [system4.reactions.BuildingCompleted, system6.reactions.BuildingCompleted],
   DistrictRepaired: [system4.reactions.DistrictRepaired],
-  EffectGranted: [system6.reactions.EffectGranted],
+  EffectGranted: [system5.reactions.EffectGranted, system6.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
   TechResearched: [system4.reactions.TechResearched],
   CivEliminated: [system4.reactions.CivEliminated],

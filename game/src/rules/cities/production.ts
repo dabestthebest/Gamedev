@@ -4,6 +4,13 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { wallBuilding } from '#rules/combat/cityDefense.ts';
 import {
+  buildingTarget,
+  canQueueBuilding,
+  completeBuilding,
+  hasBuilding,
+} from '#rules/districts/buildings.ts';
+import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import {
   districtPlacement,
   districtSite,
   militaryOccupies,
@@ -12,7 +19,7 @@ import {
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
-import type { CityId, DistrictTypeId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
 import { amenities } from './amenities.ts';
@@ -26,7 +33,8 @@ const obsoleteWall = (state: Readonly<GameState>, city: City, item: QueueItem) =
   item.kind === 'building' &&
   wallBuilding(item.id) &&
   state.tech.civs[city.owner]?.known.includes('tech.steel');
-const key = (item: SliceItem) => `${item.kind}:${item.id}`;
+const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
+  `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
 const unrestBlocks = (
@@ -48,15 +56,12 @@ function itemGate(
   return result;
 }
 
-function buildingDistrict(state: Readonly<GameState>, city: City, type: unknown) {
-  return Object.values(state.districts.byTile).find((d) => d.city === city.id && d.type === type);
-}
-
 function buildable(
   state: Readonly<GameState>,
   rules: Ruleset,
   city: City,
   item: QueueItem,
+  earlier: readonly QueueItem[] = [],
 ): item is SliceItem {
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
   if (obsoleteWall(state, city, item)) return false;
@@ -72,12 +77,7 @@ function buildable(
         city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
     );
   }
-  const district = buildingDistrict(state, city, row.district);
-  return (
-    !!district?.complete &&
-    !district.buildings.some(({ id }) => id === item.id) &&
-    (!row.requires || district.buildings.some(({ id }) => id === row.requires))
-  );
+  return canQueueBuilding(state, rules, city, item.id, earlier);
 }
 
 function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
@@ -105,8 +105,7 @@ function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: Slic
 
 function target(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
   if (item.kind === 'unit') return spawn(state, rules, city, item.id);
-  const district = buildingDistrict(state, city, rules.records[item.id]?.district);
-  return district && !district.pillaged ? district.tile : undefined;
+  return buildingTarget(state, rules, city, item.id);
 }
 
 function finish(
@@ -118,13 +117,7 @@ function finish(
   cause: 'trained' | 'purchased',
 ) {
   if (item.kind === 'building') {
-    state.districts.byTile[tile]!.buildings.push({
-      id: item.id,
-      builtAs: item.id,
-      pillaged: false,
-      turn: state.meta.turn,
-    });
-    ctx.emit({ type: 'BuildingCompleted', city: city.id, building: item.id, tile }, scope(city));
+    completeBuilding(state, ctx, city, state.districts.byTile[tile]!, item.id);
     return null;
   }
   const unit = createUnit(state, ctx, {
@@ -166,9 +159,10 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     if (items.length > (ctx.rules.constants.ARCH?.MAX_QUEUE_ITEMS ?? 5))
       return refuse('ERR_CITY_QUEUE_LENGTH');
     const buildings = new Set();
+    const projects = new Set<ProjectId>();
     const districts = { ...state.districts.byTile };
     const districtTiles = new Set<TileIndex>();
-    for (const item of items) {
+    for (const [index, item] of items.entries()) {
       if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
@@ -180,11 +174,22 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
         districts[item.tile] ??= districtSite(state, ctx, city, item, districts);
         continue;
       }
+      if (item.kind === 'project') {
+        if (projects.has(item.id)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        if (
+          !districtProject(ctx.rules, item.id) ||
+          (!projectActive(state, ctx.rules, city, item.id) &&
+            !city.queue.some((entry) => entry.kind === 'project' && entry.id === item.id))
+        )
+          return refuse('ERR_CITY_NOT_BUILDABLE');
+        projects.add(item.id);
+        continue;
+      }
       const retainedSettler =
         item.kind === 'unit' &&
         item.id === 'unit.settler' &&
         city.queue.some((old) => old.kind === 'unit' && old.id === item.id);
-      if (!buildable(state, ctx.rules, city, item) && !retainedSettler)
+      if (!buildable(state, ctx.rules, city, item, items.slice(0, index)) && !retainedSettler)
         return refuse('ERR_CITY_NOT_BUILDABLE');
       if (item.kind === 'building') {
         if (buildings.has(item.id)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
@@ -206,6 +211,10 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       .flatMap((city) =>
         [
           ...candidates(state, ctx.rules, city),
+          ...(ctx.rules.order.proj ?? []).map((id) => ({
+            kind: 'project' as const,
+            id: id as ProjectId,
+          })),
           ...(ctx.rules.order.dist ?? []).flatMap((id) =>
             state.map.tiles.flatMap(({ city: owner }, tile) =>
               owner === city.id && tile !== city.tile
@@ -289,13 +298,12 @@ export function produceItems(
       if (obsoleteWall(state, city, item)) return false;
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
-        if (item.kind === 'building' || item.kind === 'unit') delete city.progress[key(item)];
+        if (item.kind === 'building' || item.kind === 'unit' || item.kind === 'project')
+          delete city.progress[key(item)];
         return false;
       }
       if (gate === 'blocked') blocked.add(item);
-      if (item.kind !== 'building') return true;
-      const district = buildingDistrict(state, city, ctx.rules.records[item.id]?.district);
-      if (!district?.buildings.some(({ id }) => id === item.id)) return true;
+      if (item.kind !== 'building' || !hasBuilding(state, ctx.rules, city, item.id)) return true;
       delete city.progress[key(item)];
       return false;
     });
@@ -329,17 +337,28 @@ export function produceItems(
       }
       continue;
     }
-    if (!item || (item.kind !== 'unit' && item.kind !== 'building')) {
+    const project = item?.kind === 'project' && districtProject(ctx.rules, item.id);
+    if (
+      !item ||
+      (item.kind !== 'unit' && item.kind !== 'building' && !(item.kind === 'project' && project))
+    ) {
       city.overflow = Math.min(city.overflow + production, Math.max(city.overflow, production));
       if (hadQueue && !item) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
       continue;
     }
-    const price = cost(state, ctx.rules, city, item);
+    const price =
+      item.kind === 'project'
+        ? projectCost(state, ctx.rules, city, item.id)
+        : cost(state, ctx.rules, city, item);
     const tile =
       !blocked.has(item) &&
       !unrestBlocks(state, ctx, city, item) &&
-      buildable(state, ctx.rules, city, item)
-        ? target(state, ctx.rules, city, item)
+      (item.kind === 'project'
+        ? projectActive(state, ctx.rules, city, item.id)
+        : buildable(state, ctx.rules, city, item))
+        ? item.kind === 'project'
+          ? city.tile
+          : target(state, ctx.rules, city, item)
         : undefined;
     const stored = city.progress[key(item)] ?? 0;
     if (tile === undefined && stored === price) {
@@ -351,22 +370,39 @@ export function produceItems(
     }
     const progress = stored + production + city.overflow;
     city.overflow = 0;
+    if (item.kind === 'project' && progress === 0 && !Object.hasOwn(city.progress, key(item)))
+      continue;
+    if (item.kind === 'project' && progress > 0 && !Object.hasOwn(city.progress, key(item)))
+      ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
     city.progress[key(item)] = Math.min(progress, price);
     if (progress < price) continue;
     city.overflow = Math.min(progress - price, Math.max(price, production));
     if (tile === undefined) continue;
-    const unit = finish(state, ctx, city, item, tile, 'trained');
     delete city.progress[key(item)];
+    if (item.kind === 'project') {
+      ctx.emit({ type: 'ItemProduced', city: city.id, item, unit: null }, scope(city));
+      ctx.emit(
+        { type: 'ProjectCompleted', city: city.id, project: item.id, civ: city.owner },
+        scope(city),
+      );
+      if (city.queue.length === 1) {
+        city.progress[key(item)] = 0;
+        continue;
+      }
+    }
+    const unit = item.kind === 'project' ? null : finish(state, ctx, city, item, tile, 'trained');
     city.queue.shift();
     if (
       city.repeat &&
-      item.kind === 'unit' &&
-      !unrestBlocks(state, ctx, city, item) &&
-      buildable(state, ctx.rules, city, item) &&
+      ((item.kind === 'unit' &&
+        !unrestBlocks(state, ctx, city, item) &&
+        buildable(state, ctx.rules, city, item)) ||
+        (item.kind === 'project' && projectActive(state, ctx.rules, city, item.id))) &&
       !itemGate(state, ctx, city.id, item, 'queue')
     )
       city.queue.push(item);
-    ctx.emit({ type: 'ItemProduced', city: city.id, item, unit }, scope(city));
+    if (item.kind !== 'project')
+      ctx.emit({ type: 'ItemProduced', city: city.id, item, unit }, scope(city));
     if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
   }
 }

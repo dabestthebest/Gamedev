@@ -1,5 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandType, GameState } from '#rules/_generated/registry.ts';
+import { projectProduction } from '#rules/districts/projects.ts';
+import { addGold } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CityId, CivId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
@@ -50,6 +52,15 @@ const system = {
     },
     EffectGranted(state, { target, effect }, ctx) {
       if (
+        target.kind === 'civ' &&
+        effect.kind === 'gold' &&
+        typeof effect.params.amount === 'number' &&
+        state.civs[target.civ]
+      ) {
+        addGold(state, ctx, target.civ, effect.params.amount, 'grant');
+        return;
+      }
+      if (
         target.kind !== 'city' ||
         effect.kind !== 'tiles' ||
         typeof effect.params.count !== 'number'
@@ -85,7 +96,11 @@ const system = {
         const yields = cityYields(state, ctx, city);
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
         goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
-        production[city.id] = yields.production.total;
+        const item = city.queue[0];
+        production[city.id] =
+          item?.kind === 'project'
+            ? projectProduction(state, ctx, city, item.id, yields.production.total)
+            : yields.production.total;
         cultureByCity[city.id] = borderCulture(state, ctx, city, yields.culture.total);
       }
       scratch.science = science;

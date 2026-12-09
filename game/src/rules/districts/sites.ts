@@ -58,6 +58,14 @@ export function militaryOccupies(
   });
 }
 
+export function districtEra(state: Readonly<GameState>, rules: Ruleset, owner: City['owner']) {
+  return (state.tech.civs[owner]?.known ?? []).reduce((highest, tech) => {
+    const eraId = rules.records[tech]?.era;
+    const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;
+    return typeof index === 'number' ? Math.max(highest, index) : highest;
+  }, 0);
+}
+
 export function districtCost(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -67,11 +75,7 @@ export function districtCost(
 ) {
   const { rules } = ctx;
   const row = rules.records[id]!;
-  const era = (state.tech.civs[city.owner]?.known ?? []).reduce((highest, tech) => {
-    const eraId = rules.records[tech]?.era;
-    const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;
-    return typeof index === 'number' ? Math.max(highest, index) : highest;
-  }, 0);
+  const era = districtEra(state, rules, city.owner);
   const constants = rules.constants.DIST;
   const types = new Set(
     (rules.order.dist ?? [])
