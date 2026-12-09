@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-053](WP-053-transcribe-empire-ruleset-data.md) |
-| Unblocks | [WP-056](WP-056-spend-builder-charges-and-place-improvements.md) |
+| Unblocks | [WP-053d](WP-053d-register-features.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

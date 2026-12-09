@@ -98,7 +98,7 @@ test('WP-032-AC4 MAP-890: regular placement abandons an empty candidate list, la
   expect(run(true)).toEqual(run(true));
 });
 
-test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and count both placements', () => {
+test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and count all placement attempts', () => {
   const { state, ctx } = makeState(['g.'], {
     civs: [
       { civType: 'civ.rome', human: true },
@@ -120,7 +120,7 @@ test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and co
   expect(generateMap(setup, majors, ctx.rules).log).toMatchObject({
     landAttempts: 2,
     landMaps: 2,
-    placementAttempts: 2,
+    placementAttempts: 5,
     fallback: false,
     failedChecks: [],
     relaxedStartDistance: null,

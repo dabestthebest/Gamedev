@@ -1,0 +1,117 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^feat\\.[a-z0-9_]+$"
+      },
+      "validTerrains": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "idCategory": "ter"
+        }
+      },
+      "validReliefs": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "enum": ["flat", "hills"]
+        }
+      },
+      "needsRiver": {
+        "type": "boolean"
+      },
+      "forbidsRiver": {
+        "type": "boolean"
+      },
+      "forbidsWaterOrOasisNeighbour": {
+        "type": "boolean"
+      },
+      "latBelowPermille": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "yields": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "production": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "gold": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "science": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "culture": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "faith": {
+            "$ref": "common.schema.json#/$defs/amount"
+          }
+        },
+        "required": ["food", "production", "gold", "science", "culture", "faith"],
+        "additionalProperties": false
+      },
+      "moveCost": {
+        "anyOf": [
+          {
+            "$ref": "common.schema.json#/$defs/moves"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "removeAbility": {
+        "anyOf": [
+          {
+            "type": "string",
+            "pattern": "^abl\\.[a-z0-9_]+$"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "removal": {
+        "enum": ["production", "food", "half", null]
+      },
+      "defence": {
+        "$ref": "common.schema.json#/$defs/int"
+      }
+    },
+    "required": [
+      "id",
+      "validTerrains",
+      "validReliefs",
+      "needsRiver",
+      "forbidsRiver",
+      "forbidsWaterOrOasisNeighbour",
+      "latBelowPermille",
+      "yields",
+      "moveCost",
+      "removeAbility",
+      "removal",
+      "defence"
+    ],
+    "additionalProperties": false
+  }
+}

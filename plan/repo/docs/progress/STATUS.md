@@ -90,6 +90,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-053c scope adjustment:** [Resource registration](log/WP-053c.md) ships the tile table 3.4 resource roster with its schema, manifest entry and regenerated fixtures. It follows WP-053's improvement roster and precedes resource-dependent Builder work.
 
+**WP-053d scope adjustment:** [Feature registration](log/WP-053d.md) ships the tile table 3.2 feature roster with its schema, manifest entry and regenerated fixtures before WP-073.
+
 **WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex, Arena, Sewer, Zoo, Stadium and all eleven buildable improvements are transcribed. District projects still need district and great-person class records; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
 
 **WP-078 scope adjustment:** [Site clearing](log/WP-078.md) shares the tile mutation with the existing founding consumer. The district-site caller belongs to WP-054, and the wonder-site caller is deferred-to-WP-118.

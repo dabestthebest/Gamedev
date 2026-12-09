@@ -45,6 +45,7 @@ test('WP-053a-AC3 ARCH-730: the manifest appends its owned and loadable tile con
   });
   expect(files.slice(0, -1)).toEqual([
     'terrains.json',
+    'features.json',
     'maps.json',
     'unit-classes.json',
     'units.json',

@@ -2168,7 +2168,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-053"],
-      "unblocks": ["WP-056"],
+      "unblocks": ["WP-056", "WP-053d"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/resources.json",
@@ -2190,6 +2190,47 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/tiles-improvements.md"],
       "specRefs": [],
       "goal": "Register the schema-backed resource roster, including its references to the shipped improvements.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053d",
+      "slug": "register-features",
+      "title": "Register features",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-053c"
+      ],
+      "unblocks": [
+        "WP-073"
+      ],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/features.json",
+        "data/schema/features.schema.json",
+        "data/i18n/en/features.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/features.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053d-register-features.test.ts",
+        "tests/acceptance/wp-022-plan-bounded-early-exploration-and-settling.test.ts",
+        "tests/acceptance/wp-032-normalize-validate-and-retry-generated-maps.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053d.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/tiles-improvements.md"
+      ],
+      "specRefs": [],
+      "goal": "Ship the registered feature roster with the schema, strings and frozen fixtures.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2980,7 +3021,8 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-056"
+        "WP-056",
+        "WP-053d"
       ],
       "unblocks": [
         "WP-057"

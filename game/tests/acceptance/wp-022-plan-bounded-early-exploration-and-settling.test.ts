@@ -72,7 +72,7 @@ test('WP-022-AC5 AI-230: choose the better capital site two legal steps away', (
   const ctx = createContext({ ...base, records }, { checkInvariants: true, allowDebug: false });
   const { state } = createGame(
     {
-      seed: '138',
+      seed: '38',
       mapSize: 'mapsize.small',
       mapType: 'maptype.continents',
       difficulty: 'diff.prince',
@@ -95,9 +95,9 @@ test('WP-022-AC5 AI-230: choose the better capital site two legal steps away', (
     ({ owner, type }) => owner === 1 && type === 'unit.settler',
   )!;
   const commands = planCivTurn(state, 1, ctx);
-  expect(state.cities[state.civs[1]!.capital!]?.tile ?? state.units[settler.id]?.tile).toBe(447);
+  expect(state.cities[state.civs[1]!.capital!]?.tile ?? state.units[settler.id]?.tile).toBe(757);
   expect(
     commands.find((command) => command.type === 'MoveUnit' && command.unit === settler.id),
-  ).toMatchObject({ path: [expect.any(Number), 447] });
+  ).toMatchObject({ path: [802, 757] });
   expectInvariants(state, ctx);
 });
