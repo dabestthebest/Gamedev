@@ -2,8 +2,11 @@ import { expect, test } from 'vitest';
 import { planCivTurn } from '#ai/plan.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, cityYields } from '#rules/api.ts';
+import { createCityStateCity } from '#rules/cities/founding.ts';
+import type { District } from '#rules/districts/slice.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { transact } from '#rules/engine/transaction.ts';
+import type { EventPayload } from '#rules/engine/types.ts';
 import { routeYields } from '#rules/trade/yields.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
@@ -14,11 +17,16 @@ function runningTrade(
   destinationLabel: string,
   sea = false,
 ) {
-  const { state, ctx, units, tiles } = fixture;
+  const { state, ctx, units } = fixture;
   for (const label of ['A', destinationLabel])
     expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units[label]! }, ctx).ok).toBe(
       true,
     );
+  return startTrade(fixture, destinationLabel, sea);
+}
+
+function startTrade(fixture: ReturnType<typeof makeState>, destinationLabel: string, sea: boolean) {
+  const { state, ctx, tiles } = fixture;
   const origin = state.map.tiles[tiles.A!]!.city!;
   const destination = state.map.tiles[tiles[destinationLabel]!]!.city!;
   transact(state, ctx, SYSTEMS, (tx) => revealTiles(state, tx, 0, [...state.map.tiles.keys()]), {
@@ -57,6 +65,218 @@ function runningTrade(
   processRound(state, ctx, SYSTEMS, { trade: ROUND_STEPS.trade }, {});
   return { trader, route };
 }
+
+function emitFixture({ state, ctx }: ReturnType<typeof makeState>, payload: EventPayload) {
+  return transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (tx) =>
+      tx.emit(payload, {
+        tiles: [],
+        civs: [],
+        global: false,
+      }),
+    { logged: new Set(), depthMax: 8, deliver: true },
+  );
+}
+
+function internationalFixture(cityState = false) {
+  const fixture = makeState(
+    ['gAg.g.g.gC~.~.~HgBgXg.g.gD', ' ' + 'g.'.repeat(7) + 'gYgZ' + 'g.'.repeat(4)],
+    {
+      turn: 30,
+      gold: { 0: 200 },
+      civs: [
+        { civType: 'civ.rome', human: true },
+        cityState ? { kind: 'cityState' } : { civType: 'civ.korea' },
+      ],
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        C: { owner: 0, type: 'unit.settler' },
+        ...(cityState
+          ? {}
+          : {
+              B: { owner: 1, type: 'unit.settler' },
+              D: { owner: 1, type: 'unit.settler' },
+            }),
+      },
+    },
+  );
+  const { state, ctx, tiles, units } = fixture;
+  for (const label of ['A', 'C'])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units[label]! }, ctx).ok).toBe(
+      true,
+    );
+  if (cityState) {
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => {
+        createCityStateCity(state, tx, 1, tiles.B!, []);
+      },
+      { logged: new Set(), depthMax: 8, deliver: true },
+    );
+  } else {
+    state.meta.activeCiv = 1;
+    for (const label of ['D', 'B'])
+      expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units[label]! }, ctx).ok).toBe(
+        true,
+      );
+    state.meta.activeCiv = 0;
+  }
+  state.diplomacy.pairs['0:1'] = {
+    met: 30,
+    status: 'peace',
+    war: null,
+    peaceTreatyUntil: null,
+    lastPeaceTurn: null,
+    friendship: null,
+    defensivePact: null,
+    alliance: null,
+    treatyEndedTurn: null,
+    treatyEndedBy: null,
+  };
+  const relay = state.map.tiles[tiles.C!]!.city!;
+  const destination = state.map.tiles[tiles.B!]!.city!;
+  state.trade.posts[relay] = [0];
+  state.trade.posts[destination] = [0];
+  return { ...fixture, ...startTrade(fixture, 'B', true), relay };
+}
+
+test('WP-066-AC4 WP-066-AC5 TRADE-500 TRADE-520 TRADE-540 TRADE-550: a Classical sea route with two posts pays the exact international rates', () => {
+  const { state, ctx, tiles, route } = internationalFixture();
+  const destination = state.cities[route.destination]!;
+  const origin = state.cities[route.origin]!;
+  for (const [label, type] of [
+    ['H', 'dist.harbor'],
+    ['X', 'dist.commercial_hub'],
+    ['Y', 'dist.campus'],
+    ['Z', 'dist.theater_square'],
+  ] as const) {
+    const tile = tiles[label]!;
+    state.districts.byTile[tile] = {
+      tile,
+      city: destination.id,
+      type,
+      builtAs: type,
+      complete: true,
+      progress: 750,
+      cost: 750,
+      pillaged: false,
+      hp: 0,
+      strikeTurn: null,
+      buildings: [],
+    } satisfies District;
+  }
+  expect(route.path).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+  const yields = routeYields(state, ctx, route);
+  expect(yields.gold.total).toBe(140);
+  expect(yields.gold.parts.map(({ label, value }) => [label, value])).toEqual([
+    ['BD_TRADE_BASE', 30],
+    ['BD_TRADE_DISTRICT', 30],
+    ['BD_TRADE_DISTRICT', 30],
+    ['BD_TRADE_SEA', 20],
+    ['BD_TRADE_POSTS', 20],
+    ['BD_TRADE_ERA', 10],
+  ]);
+  expect(yields.science.total).toBe(10);
+  expect(yields.culture.total).toBe(10);
+  const routeGold = (city: typeof origin) =>
+    cityYields(state, ctx, city)
+      .gold.parts.filter(({ source }) => source?.id === `route:${route.id}`)
+      .map(({ value }) => value);
+  expect(routeGold(origin)).toEqual([140]);
+  expect(routeGold(destination)).toEqual([20]);
+  expectInvariants(state, ctx);
+});
+
+test('WP-066-AC4 TRADE-520 TRADE-530 TRADE-540: a city-state route yields to the origin but not its destination', () => {
+  const { state, ctx, route } = internationalFixture(true);
+  const gold = (city: number) =>
+    cityYields(state, ctx, state.cities[city]!)
+      .gold.parts.filter(({ source }) => source?.id === `route:${route.id}`)
+      .map(({ value }) => value);
+  expect(gold(route.origin)).toEqual([80]);
+  expect(gold(route.destination)).toEqual([]);
+  expectInvariants(state, ctx);
+});
+
+test('WP-066-AC3 TRADE-440 TRADE-450 TRADE-660: losing the origin rehomes its Trader and preserves its trading post', () => {
+  const fixture = internationalFixture();
+  const { state, ctx, route, relay, trader } = fixture;
+  const origin = state.cities[route.origin]!;
+  state.trade.posts[origin.id] = [1];
+  expect(trader.tile).not.toBe(origin.tile);
+  origin.owner = 1;
+  origin.acquired = { how: 'captured', turn: state.meta.turn, from: 0 };
+  state.civs[0]!.capital = relay;
+  for (const tile of state.map.tiles) if (tile.city === origin.id) tile.owner = 1;
+  const events = emitFixture(fixture, {
+    type: 'CityTransferred',
+    city: origin.id,
+    from: 0,
+    to: 1,
+    how: 'captured',
+    originalCapital: true,
+  });
+  expect(events.filter(({ type }) => type === 'TradeRouteEnded')).toMatchObject([
+    {
+      route: route.id,
+      owner: 0,
+      origin: origin.id,
+      destination: route.destination,
+      otherCiv: 1,
+      cause: 'cityLost',
+    },
+  ]);
+  expect(state.trade.routes[route.id]).toBeUndefined();
+  expect(trader).toMatchObject({
+    homeCity: relay,
+    tile: state.cities[relay]!.tile,
+    embarked: false,
+  });
+  expect(state.trade.posts[origin.id]).toEqual([1]);
+  expectInvariants(state, ctx);
+});
+
+test('WP-066-AC3 TRADE-440 TRADE-450 TRADE-660: removing the destination ends its route and removes only its posts', () => {
+  const fixture = internationalFixture();
+  const { state, ctx, route, relay, trader } = fixture;
+  const destination = state.cities[route.destination]!;
+  delete state.cities[destination.id];
+  delete state.districts.byTile[destination.tile];
+  for (const tile of state.map.tiles) {
+    if (tile.city !== destination.id) continue;
+    tile.city = null;
+    tile.owner = null;
+  }
+  const events = emitFixture(fixture, {
+    type: 'CityRemoved',
+    city: destination.id,
+    owner: destination.owner,
+    tile: destination.tile,
+  });
+  expect(events.filter(({ type }) => type === 'TradeRouteEnded')).toMatchObject([
+    {
+      route: route.id,
+      owner: 0,
+      origin: route.origin,
+      destination: destination.id,
+      otherCiv: 1,
+      cause: 'cityLost',
+    },
+  ]);
+  expect(state.trade.routes[route.id]).toBeUndefined();
+  expect(trader).toMatchObject({
+    homeCity: route.origin,
+    tile: state.cities[route.origin]!.tile,
+    embarked: false,
+  });
+  expect(state.trade.posts).toEqual({ [relay]: [0] });
+  expectInvariants(state, ctx);
+});
 
 test('WP-066-AC3 TRADE-440 TRADE-710 UNIT-410: a ranged attack cannot target a Trader shuttling on water', () => {
   const fixture = makeState(
