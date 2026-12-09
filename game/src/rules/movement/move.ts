@@ -4,6 +4,7 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { removeUnit, transferUnit } from '#rules/engine/units.ts';
 import { isWater, neighbours } from '#rules/map/selectors.ts';
+import type { CivId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
@@ -100,6 +101,17 @@ function villageBlocked(state: Readonly<GameState>, unit: Unit, tile: TileIndex)
   );
 }
 
+export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner: CivId | null) {
+  if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
+  const pair = state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`];
+  return Boolean(
+    pair?.status === 'war' ||
+    state.civs[civ]?.kind === 'barbarian' ||
+    pair?.alliance ||
+    state.diplomacy.views[`${owner}>${civ}`]?.openBorders,
+  );
+}
+
 function step(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -146,18 +158,9 @@ function step(
     return fail('ERR_MOVEMENT_OCCUPIED');
   if (owner !== null && owner !== unit.owner) {
     if (center?.tile === to && sack === null) return fail('ERR_MOVEMENT_OCCUPIED');
-    const a = unit.owner;
-    const b = owner;
-    const pair = state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
     if (
-      state.civs[b]?.kind === 'major' &&
-      !(
-        pair?.status === 'war' ||
-        state.civs[a]?.kind === 'barbarian' ||
-        pair?.alliance ||
-        state.diplomacy.views[`${b}>${a}`]?.openBorders ||
-        (foreignEncampment && districtOwner === owner)
-      )
+      !canEnterTerritory(state, unit.owner, owner) &&
+      !(foreignEncampment && districtOwner === owner)
     )
       return fail('ERR_MOVEMENT_BORDERS');
   }

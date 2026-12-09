@@ -8,6 +8,7 @@ import { grantCulture } from '#rules/culture/grants.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
+import { canEnterTerritory } from '#rules/movement/move.ts';
 import { grantFaith } from '#rules/religion/grants.ts';
 import type { CivId, TechId, UnitTypeId, VillageRewardId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
@@ -180,6 +181,7 @@ function grant(
           ? orderedTiles(state, tile, UNIT?.UNIT_PLACE_RADIUS ?? 3).find(
               ({ tile: at }) =>
                 canPlace(at) &&
+                canEnterTerritory(state, civ, state.map.tiles[at]!.owner) &&
                 !Object.values(state.units).some(
                   (unit) =>
                     unit.tile === at &&

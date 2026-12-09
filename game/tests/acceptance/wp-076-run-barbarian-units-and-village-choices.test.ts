@@ -8,6 +8,22 @@ import { transact } from '#rules/engine/transaction.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
+test('WP-076-AC5 WORLD-550 UNIT-190: an occupied village places its Scout outside closed borders', () => {
+  const { state, ctx, tiles, units } = makeState(['gFgVgE'], {
+    units: { V: { owner: 0, type: 'unit.warrior' } },
+  });
+  state.map.tiles[tiles.F!]!.owner = 1;
+  initialVisibility(state, ctx);
+  state.world.villageOffers[0] = { tile: tiles.V!, unit: units.V!, options: ['reward.scout'] };
+  const result = applyCommand(
+    state,
+    { type: 'ChooseVillageReward', civ: 0, reward: 'reward.scout' },
+    ctx,
+  );
+  expect(result.ok).toBe(true);
+  expect(Object.values(state.units).find(({ type }) => type === 'unit.scout')?.tile).toBe(tiles.E);
+});
+
 test('WP-076-AC1 AC4 AC5 AC6 WORLD-500 WORLD-510 WORLD-520 WORLD-530 WORLD-540: a keyed offer stops movement and blocks EndTurn', () => {
   function run() {
     const { state, ctx, units, tiles } = makeState(['gSgVg.gW'], {
