@@ -501,6 +501,60 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "religionPressure.pct"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-115",
+          "type": "object",
+          "required": [
+            "pct",
+            "from"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            },
+            "from": {
+              "enum": [
+                "religionCities",
+                "ownStateReligionCities"
+              ]
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "resource.copy"
         },
         "params": {

@@ -32,6 +32,7 @@ export const conditionEvaluators = {
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "loyalty.flat": "deferred-to-WP-112",
   "loyalty.occupationImmune": "deferred-to-WP-112",
+  "religionPressure.pct": "deferred-to-WP-115",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066"

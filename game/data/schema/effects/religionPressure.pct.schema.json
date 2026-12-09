@@ -1,0 +1,14 @@
+{
+  "$comment": "deferred-to-WP-115",
+  "type": "object",
+  "required": ["pct", "from"],
+  "additionalProperties": false,
+  "properties": {
+    "pct": {
+      "$ref": "common.schema.json#/$defs/pct"
+    },
+    "from": {
+      "enum": ["religionCities", "ownStateReligionCities"]
+    }
+  }
+}
