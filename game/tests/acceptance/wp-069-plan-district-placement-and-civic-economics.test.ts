@@ -4,7 +4,9 @@ import { planCivTurn, planCity } from '#ai/plan.ts';
 import {
   applyCommand,
   cityHousing,
+  cityYields,
   districtCapacity,
+  goldPrice,
   hashState,
   isExplored,
   isVisible,
@@ -192,6 +194,33 @@ test('WP-069-AC3 AI-420: a Zoo serving two unhappy cities takes priority over a 
   const { attempt } = recorder(state, ctx);
   planCityProduction(state, ctx, [city], {}, null, attempt);
   expect(city.queue[0]).toEqual({ kind: 'building', id: 'bld.zoo' });
+});
+
+test('WP-069-AC3 AI-150 AI-330: spend on higher queue-item utility rather than higher raw building value', () => {
+  const base = testRuleset();
+  const rules = {
+    ...base,
+    records: { ...base.records, 'bld.granary': { ...base.records['bld.granary'], cost: 1000 } },
+  };
+  const { state, ctx, units } = makeState(['gSgAgBgCgT'], {
+    rules,
+    units: { S: { owner: 0, type: 'unit.settler' }, T: { owner: 0, type: 'unit.settler' } },
+  });
+  for (const unit of [units.S!, units.T!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const [slow, fast] = Object.values(state.cities);
+  const item = { kind: 'building', id: 'bld.granary' } as const;
+  for (const city of [slow!, fast!]) city.queue = [{ ...item }];
+  state.tech.civs[0] = research(['tech.pottery']);
+  slow!.population = cityHousing(state, ctx, slow!) - 1;
+  fast!.progress['building:bld.granary'] =
+    1000 - 3 * cityYields(state, ctx, fast!).production.total;
+  state.civs[0]!.gold = 400 + goldPrice(state, ctx.rules, slow!, item);
+  const { commands, attempt } = recorder(state, ctx);
+  planCityProduction(state, ctx, [slow!, fast!], {}, null, attempt);
+  expect(
+    commands.flatMap((command) => (command.type === 'PurchaseItem' ? [command.city] : [])),
+  ).toEqual([fast!.id]);
 });
 
 function cityFixture(human: boolean, foodPerCitizen = 20) {

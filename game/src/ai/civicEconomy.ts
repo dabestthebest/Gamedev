@@ -4,6 +4,8 @@ import {
   adjacency,
   amenitySurplus,
   aqueductHousing,
+  areaBuildingEffects,
+  buildingTarget,
   buildValue,
   cityHousing,
   cityYields,
@@ -21,7 +23,6 @@ import {
   waterHousing,
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
-import { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
 
@@ -243,18 +244,23 @@ export function planCityProduction(
         ctx.rules.records[item.id]?.goldPurchase !== true
       )
         return [];
-      const production = Math.max(1, cityYields(state, ctx, city).production.total);
-      const turns = Math.ceil(productionRemaining(state, ctx.rules, city, item) / production);
+      const production = cityYields(state, ctx, city).production.total;
+      if (production <= 0) return [];
+      const turns = Math.max(
+        1,
+        Math.ceil((productionRemaining(state, ctx.rules, city, item) - city.overflow) / production),
+      );
       if (turns < (AI?.PURCHASE_MIN_TURNS ?? 3)) return [];
       return [
         {
           city,
           item,
+          turns,
           value: item.kind === 'building' ? buildingUtility(state, ctx, city, item.id) : 0,
         },
       ];
     })
-    .sort((a, b) => b.value - a.value || a.city.id - b.city.id);
+    .sort((a, b) => b.value * a.turns - a.value * b.turns || a.city.id - b.city.id);
   for (const { city, item } of purchases) {
     if (bought >= max) break;
     if (
