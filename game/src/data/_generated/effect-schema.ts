@@ -523,6 +523,53 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "tradeRoute.capacity"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-065",
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "yield.flat"
         },
         "params": {

@@ -29,7 +29,9 @@ export const conditionEvaluators = {
   'hasDistrict': conditionEvaluators0,
 } as const;
 
-export const deferredEffects: Readonly<Partial<Record<string, string>>> = {};
+export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "tradeRoute.capacity": "deferred-to-WP-065"
+};
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {};
 
 export type EffectKindId = keyof typeof effectAppliers;
