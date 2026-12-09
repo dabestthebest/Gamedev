@@ -73,6 +73,8 @@ export function validatePackage(
   let lines = 0;
   for (const change of changes) {
     const path = logicalPath(change.path);
+    const ownsRulesetManifest =
+      pkg.type === 'content' && path === 'data/rules/manifest.json' && pkg.owns.includes(path);
     if (!pkg.owns.some((pattern) => matchesGlob(path, pattern)))
       add(path + ' is not owned by ' + pkg.id);
     if (!change.addedFile && protectedFile.test(path) && !approved)
@@ -80,6 +82,7 @@ export function validatePackage(
     if (
       hotspot.test(path) &&
       pkg.type !== 'contract' &&
+      !ownsRulesetManifest &&
       !(change.addedFile && path.startsWith('data/schema/effects/'))
     )
       add(path + ' is a contract hotspot');

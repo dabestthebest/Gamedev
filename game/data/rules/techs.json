@@ -94,5 +94,303 @@
     "prerequisites": ["tech.animal_husbandry"],
     "cost": 40,
     "unlocks": ["unit.heavy_chariot", "unit.trader", "abl.trade_capacity", "abl.build_road"]
+  },
+  {
+    "id": "tech.currency",
+    "era": "era.classical",
+    "col": 3,
+    "row": 1,
+    "prerequisites": ["tech.writing", "tech.sailing"],
+    "cost": 90,
+    "unlocks": ["dist.commercial_hub", "bld.market", "won.machu_picchu", "abl.joint_war"]
+  },
+  {
+    "id": "tech.drama_poetry",
+    "era": "era.classical",
+    "col": 3,
+    "row": 2,
+    "prerequisites": ["tech.writing"],
+    "cost": 90,
+    "unlocks": [
+      "dist.theater_square",
+      "bld.amphitheater",
+      "dist.acropolis",
+      "bld.temple",
+      "won.oracle"
+    ]
+  },
+  {
+    "id": "tech.mathematics",
+    "era": "era.classical",
+    "col": 3,
+    "row": 3,
+    "prerequisites": ["tech.writing", "tech.masonry"],
+    "cost": 90,
+    "unlocks": ["unit.catapult", "dist.aqueduct", "won.great_library"]
+  },
+  {
+    "id": "tech.iron_working",
+    "era": "era.classical",
+    "col": 3,
+    "row": 5,
+    "prerequisites": ["tech.bronze_working"],
+    "cost": 90,
+    "unlocks": ["unit.swordsman", "unit.legion", "imp.lumber_mill", "won.terracotta_army"]
+  },
+  {
+    "id": "tech.horseback_riding",
+    "era": "era.classical",
+    "col": 3,
+    "row": 7,
+    "prerequisites": ["tech.the_wheel", "tech.archery"],
+    "cost": 90,
+    "unlocks": ["unit.horseman", "dist.entertainment_complex", "bld.arena", "won.colosseum"]
+  },
+  {
+    "id": "tech.shipbuilding",
+    "era": "era.classical",
+    "col": 4,
+    "row": 1,
+    "prerequisites": ["tech.currency"],
+    "cost": 90,
+    "unlocks": [
+      "unit.quadrireme",
+      "dist.harbor",
+      "bld.lighthouse",
+      "dist.royal_navy_dockyard",
+      "won.colossus",
+      "abl.embark_land",
+      "abl.sea_trade"
+    ]
+  },
+  {
+    "id": "tech.theology",
+    "era": "era.medieval",
+    "col": 5,
+    "row": 2,
+    "prerequisites": ["tech.drama_poetry"],
+    "cost": 190,
+    "unlocks": ["won.angkor_wat"]
+  },
+  {
+    "id": "tech.apprenticeship",
+    "era": "era.medieval",
+    "col": 5,
+    "row": 3,
+    "prerequisites": ["tech.mathematics", "tech.iron_working"],
+    "cost": 190,
+    "unlocks": ["unit.man_at_arms", "dist.industrial_zone", "bld.workshop", "abl.mine_upgrade_1"]
+  },
+  {
+    "id": "tech.machinery",
+    "era": "era.medieval",
+    "col": 5,
+    "row": 4,
+    "prerequisites": ["tech.iron_working"],
+    "cost": 190,
+    "unlocks": ["unit.crossbowman", "unit.trebuchet", "bld.armory", "imp.fort", "res.niter"]
+  },
+  {
+    "id": "tech.chivalry",
+    "era": "era.medieval",
+    "col": 5,
+    "row": 5,
+    "prerequisites": ["tech.horseback_riding", "tech.iron_working"],
+    "cost": 190,
+    "unlocks": ["unit.knight", "unit.courser", "abl.defensive_pact", "abl.pasture_upgrade"]
+  },
+  {
+    "id": "tech.education",
+    "era": "era.medieval",
+    "col": 6,
+    "row": 3,
+    "prerequisites": ["tech.theology", "tech.apprenticeship"],
+    "cost": 190,
+    "unlocks": ["bld.university", "bld.madrasa", "abl.alliance", "abl.farm_upgrade"]
+  },
+  {
+    "id": "tech.castles",
+    "era": "era.medieval",
+    "col": 6,
+    "row": 5,
+    "prerequisites": ["tech.machinery", "tech.chivalry"],
+    "cost": 190,
+    "unlocks": ["unit.pikeman", "bld.medieval_walls", "won.alhambra"]
+  },
+  {
+    "id": "tech.printing_press",
+    "era": "era.renaissance",
+    "col": 7,
+    "row": 2,
+    "prerequisites": ["tech.theology", "tech.education"],
+    "cost": 355,
+    "unlocks": ["bld.art_museum", "won.forbidden_city"]
+  },
+  {
+    "id": "tech.banking",
+    "era": "era.renaissance",
+    "col": 7,
+    "row": 4,
+    "prerequisites": ["tech.education", "tech.apprenticeship"],
+    "cost": 355,
+    "unlocks": ["bld.bank"]
+  },
+  {
+    "id": "tech.gunpowder",
+    "era": "era.renaissance",
+    "col": 7,
+    "row": 5,
+    "prerequisites": ["tech.machinery", "tech.castles"],
+    "cost": 355,
+    "unlocks": ["unit.musketman", "abl.quarry_upgrade"]
+  },
+  {
+    "id": "tech.metallurgy",
+    "era": "era.renaissance",
+    "col": 7,
+    "row": 6,
+    "prerequisites": ["tech.castles", "tech.chivalry"],
+    "cost": 355,
+    "unlocks": ["unit.pike_and_shot", "unit.bombard", "bld.renaissance_walls"]
+  },
+  {
+    "id": "tech.navigation",
+    "era": "era.renaissance",
+    "col": 8,
+    "row": 1,
+    "prerequisites": ["tech.shipbuilding", "tech.printing_press"],
+    "cost": 355,
+    "unlocks": [
+      "unit.caravel",
+      "unit.frigate",
+      "abl.ocean",
+      "abl.embark_move_3",
+      "abl.fishing_boats_upgrade"
+    ]
+  },
+  {
+    "id": "tech.mass_production",
+    "era": "era.renaissance",
+    "col": 8,
+    "row": 3,
+    "prerequisites": ["tech.banking", "tech.printing_press"],
+    "cost": 355,
+    "unlocks": ["bld.shipyard", "won.venetian_arsenal"]
+  },
+  {
+    "id": "tech.scientific_theory",
+    "era": "era.industrial",
+    "col": 9,
+    "row": 2,
+    "prerequisites": ["tech.printing_press", "tech.navigation"],
+    "cost": 675,
+    "unlocks": ["won.oxford_university", "bld.zoo", "abl.plantation_upgrade"]
+  },
+  {
+    "id": "tech.industrialization",
+    "era": "era.industrial",
+    "col": 9,
+    "row": 3,
+    "prerequisites": ["tech.mass_production", "tech.banking"],
+    "cost": 675,
+    "unlocks": ["bld.factory", "bld.sewer", "won.ruhr_valley", "res.coal", "abl.mine_upgrade_2"]
+  },
+  {
+    "id": "tech.ballistics",
+    "era": "era.industrial",
+    "col": 9,
+    "row": 5,
+    "prerequisites": ["tech.gunpowder", "tech.metallurgy"],
+    "cost": 675,
+    "unlocks": ["unit.field_cannon", "unit.artillery"]
+  },
+  {
+    "id": "tech.military_science",
+    "era": "era.industrial",
+    "col": 9,
+    "row": 6,
+    "prerequisites": ["tech.metallurgy"],
+    "cost": 675,
+    "unlocks": ["unit.cavalry", "unit.cuirassier", "bld.military_academy"]
+  },
+  {
+    "id": "tech.steam_power",
+    "era": "era.industrial",
+    "col": 10,
+    "row": 2,
+    "prerequisites": ["tech.industrialization", "tech.scientific_theory"],
+    "cost": 675,
+    "unlocks": ["unit.ironclad", "bld.stock_exchange", "won.big_ben", "abl.embark_move_4"]
+  },
+  {
+    "id": "tech.rifling",
+    "era": "era.industrial",
+    "col": 10,
+    "row": 4,
+    "prerequisites": ["tech.gunpowder", "tech.industrialization"],
+    "cost": 675,
+    "unlocks": ["unit.line_infantry"]
+  },
+  {
+    "id": "tech.electricity",
+    "era": "era.modern",
+    "col": 11,
+    "row": 1,
+    "prerequisites": ["tech.steam_power", "tech.scientific_theory"],
+    "cost": 925,
+    "unlocks": ["bld.power_plant", "bld.broadcast_center", "bld.seaport", "won.broadway"]
+  },
+  {
+    "id": "tech.steel",
+    "era": "era.modern",
+    "col": 11,
+    "row": 5,
+    "prerequisites": ["tech.rifling", "tech.ballistics"],
+    "cost": 925,
+    "unlocks": [
+      "unit.battleship",
+      "res.oil",
+      "imp.oil_well",
+      "abl.urban_defenses",
+      "abl.lumber_mill_upgrade",
+      "bld.stadium",
+      "won.estadio_do_maracana"
+    ]
+  },
+  {
+    "id": "tech.replaceable_parts",
+    "era": "era.modern",
+    "col": 11,
+    "row": 6,
+    "prerequisites": ["tech.military_science"],
+    "cost": 925,
+    "unlocks": ["unit.infantry", "unit.machine_gun"]
+  },
+  {
+    "id": "tech.chemistry",
+    "era": "era.modern",
+    "col": 12,
+    "row": 2,
+    "prerequisites": ["tech.electricity", "tech.industrialization"],
+    "cost": 925,
+    "unlocks": ["unit.at_crew", "bld.research_lab"]
+  },
+  {
+    "id": "tech.combustion",
+    "era": "era.modern",
+    "col": 12,
+    "row": 5,
+    "prerequisites": ["tech.steel", "tech.replaceable_parts"],
+    "cost": 925,
+    "unlocks": ["unit.tank", "unit.destroyer", "imp.offshore_platform"]
+  },
+  {
+    "id": "tech.rocketry",
+    "era": "era.modern",
+    "col": 13,
+    "row": 3,
+    "prerequisites": ["tech.combustion", "tech.chemistry"],
+    "cost": 925,
+    "unlocks": ["proj.launch_booster", "proj.launch_guidance", "proj.launch_capsule"]
   }
 ]

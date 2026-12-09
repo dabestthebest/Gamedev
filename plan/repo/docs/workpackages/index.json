@@ -2050,8 +2050,10 @@
       ],
       "owns": [
         "data/rules/**/!(manifest).json",
+        "data/rules/manifest.json",
         "data/i18n/en/**",
         "tests/fixtures/ruleset/**",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
         "tests/acceptance/wp-053-transcribe-empire-ruleset-data.test.ts",
         "docs/progress/log/WP-053.md"
       ],

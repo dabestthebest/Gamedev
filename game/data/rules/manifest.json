@@ -8,6 +8,7 @@
     "eras.json",
     "techs.json",
     "districts.json",
-    "buildings.json"
+    "buildings.json",
+    "constants/tile.json"
   ]
 }

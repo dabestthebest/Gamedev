@@ -56,7 +56,28 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   expect(rules.records['maptype.continents']?.landShare).toBe(400);
   expect(rules.records['unit.builder']).toMatchObject({ moves: 8, charges: 3, cost: 400 });
   expect(rules.order.unit).toEqual(['unit.settler', 'unit.builder', 'unit.warrior', 'unit.scout']);
-  expect(rules.order.dist).toEqual(['dist.city_center']);
+  expect(rules.order.dist).toEqual([
+    'dist.city_center',
+    'dist.entertainment_complex',
+    'dist.aqueduct',
+  ]);
+  expect(rules.order.bld).toEqual([
+    'bld.palace',
+    'bld.monument',
+    'bld.granary',
+    'bld.ancient_walls',
+    'bld.medieval_walls',
+    'bld.renaissance_walls',
+    'bld.arena',
+  ]);
+  expect(rules.order.era).toEqual([
+    'era.ancient',
+    'era.classical',
+    'era.medieval',
+    'era.renaissance',
+    'era.industrial',
+    'era.modern',
+  ]);
   expect(rules.records['bld.granary']).toMatchObject({ tech: 'tech.pottery', cost: 500 });
   expect(rules.records['bld.palace']).toMatchObject({ buildable: false, goldPurchase: false });
   expect(rules.order.tech).toEqual([
@@ -70,6 +91,36 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'tech.bronze_working',
     'tech.archery',
     'tech.the_wheel',
+    'tech.currency',
+    'tech.drama_poetry',
+    'tech.mathematics',
+    'tech.iron_working',
+    'tech.horseback_riding',
+    'tech.shipbuilding',
+    'tech.theology',
+    'tech.apprenticeship',
+    'tech.machinery',
+    'tech.chivalry',
+    'tech.education',
+    'tech.castles',
+    'tech.printing_press',
+    'tech.banking',
+    'tech.gunpowder',
+    'tech.metallurgy',
+    'tech.navigation',
+    'tech.mass_production',
+    'tech.scientific_theory',
+    'tech.industrialization',
+    'tech.ballistics',
+    'tech.military_science',
+    'tech.steam_power',
+    'tech.rifling',
+    'tech.electricity',
+    'tech.steel',
+    'tech.replaceable_parts',
+    'tech.chemistry',
+    'tech.combustion',
+    'tech.rocketry',
   ]);
   expect(rules.records['tech.writing']).toMatchObject({
     cost: 400,

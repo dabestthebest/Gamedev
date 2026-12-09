@@ -1,0 +1,9 @@
+{
+  "ROAD_COST_TIER1": { "kind": "moves", "value": 1 },
+  "ROAD_COST_TIER2": { "kind": "moves", "value": 1 },
+  "ROAD_COST_TIER3": { "kind": "moves", "value": 0.5 },
+  "ROAD_COST_TIER4": { "kind": "moves", "value": 0.25 },
+  "ROAD_TIER2_ERA": { "kind": "int", "value": 1 },
+  "ROAD_TIER3_ERA": { "kind": "int", "value": 3 },
+  "ROAD_TIER4_ERA": { "kind": "int", "value": 5 }
+}
