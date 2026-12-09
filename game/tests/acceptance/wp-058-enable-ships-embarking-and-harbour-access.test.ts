@@ -5,6 +5,27 @@ import { transact } from '#rules/engine/transaction.ts';
 import type { TechId } from '#rules/state/ids.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
+test('WP-058-AC2 UNIT-180 UNIT-330: embarked military can land on a guardless camp', () => {
+  const { state, ctx, units, tiles } = makeState(['~AgC~B'], {
+    units: {
+      A: { owner: 0, type: 'unit.warrior', embarked: true },
+      B: { owner: 0, type: 'unit.builder', embarked: true },
+    },
+  });
+  const camp = tiles.C!;
+  state.world.camps[camp] = { tile: camp, created: 1, nextSpawnTurn: 5, spawns: 0, guard: null };
+  const move = (unit: number) =>
+    applyCommand(state, { type: 'MoveUnit', civ: 0, unit, path: [camp] }, ctx);
+  expect(move(units.B!)).toMatchObject({ ok: false, reason: 'ERR_WORLD_CAMP_CIVILIAN' });
+  expect(move(units.A!)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({ type: 'UnitMoved', path: [camp], embarked: false }),
+    ]),
+  });
+  expect(state.units[units.A!]).toMatchObject({ tile: camp, embarked: false, moves: 0 });
+});
+
 const research = (...known: TechId[]) => ({
   known,
   queue: [],
