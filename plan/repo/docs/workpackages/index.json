@@ -2250,6 +2250,7 @@
         "src/rules/units/**/!(slice|commands|events).ts",
         "tests/unit/rules/tiles/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/units/**/!(slice|commands|events).test.ts",
+        "src/rules/_generated/registry.ts",
         "tests/acceptance/wp-056-spend-builder-charges-and-place-improvements.test.ts",
         "docs/progress/log/WP-056.md"
       ],

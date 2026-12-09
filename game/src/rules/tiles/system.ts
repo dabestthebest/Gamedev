@@ -1,0 +1,51 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { EngineSystem } from '#rules/engine/types.ts';
+import { isPassableLand, isWorkable } from '#rules/map/selectors.ts';
+import type { InvariantError } from '#rules/state/invariants.ts';
+import { buildImprovement } from './improvements.ts';
+
+function tileInvariants(state: Readonly<GameState>): InvariantError[] {
+  const errors: InvariantError[] = [];
+  for (const [at, tile] of state.map.tiles.entries()) {
+    if (tile.pillaged && tile.improvement === null)
+      errors.push({
+        system: 'tiles',
+        code: 'pillaged',
+        message: `Tile ${at} has no improvement to pillage`,
+      });
+    if (tile.road && (!isPassableLand(state, at) || tile.naturalWonder))
+      errors.push({ system: 'tiles', code: 'road', message: `Tile ${at} cannot have a road` });
+    if (tile.improvement && (!isWorkable(state, at) || tile.naturalWonder))
+      errors.push({
+        system: 'tiles',
+        code: 'improvement',
+        message: `Tile ${at} cannot have an improvement`,
+      });
+  }
+  return errors;
+}
+
+const system = {
+  id: 'tiles',
+  order: 50,
+  commands: { BuildImprovement: buildImprovement },
+  deferredCommands: ['BuildRoad', 'RemoveFeature', 'HarvestResource', 'RepairImprovement'],
+  reactions: {},
+  settle: null,
+  invariants: [tileInvariants],
+  roundSteps: {},
+  effectProviders: [],
+  itemGates: [],
+  blockers: null,
+  init: null,
+} satisfies EngineSystem<Ruleset> & {
+  deferredCommands: string[];
+  roundSteps: object;
+  effectProviders: [];
+  itemGates: [];
+  blockers: null;
+  init: null;
+};
+
+export default system;

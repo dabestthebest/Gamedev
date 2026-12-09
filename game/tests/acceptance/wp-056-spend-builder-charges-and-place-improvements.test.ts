@@ -1,0 +1,98 @@
+import { expect, test } from 'vitest';
+import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import { tileYield } from '#rules/tiles/selectors.ts';
+import { placeImprovement } from '#rules/tiles/improvements.ts';
+import { removeImprovement } from '#rules/tiles/sites.ts';
+import { makeState } from '#tests/support/makeState.ts';
+
+function setup() {
+  const { state, ctx, units, tiles } = makeState(['gSgB'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, B: { owner: 0, type: 'unit.builder' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const tile = tiles.B!;
+  const unit = state.units[units.B!]!;
+  const target = state.map.tiles[tile]!;
+  const action = (improvement: 'imp.farm' | 'imp.mine') =>
+    ({ type: 'BuildImprovement', civ: 0, unit: unit.id, improvement }) as const;
+  return { state, ctx, tile, unit, target, action };
+}
+
+test('WP-056-AC1 WP-056-AC6 WP-056-AC7 TILE-640 TILE-650 TILE-660 TILE-670: building a Farm spends movement and one charge; the last charge removes the Builder after tile events', () => {
+  const { state, ctx, tile, unit, target, action } = setup();
+  unit.charges = 2;
+  unit.order = { kind: 'goto', target: tile, path: [] };
+  const command = action('imp.farm');
+  expect(legalCommands(state, 0, ctx)).toContainEqual(command);
+  expect(applyCommand(state, command, ctx).ok).toBe(true);
+  expect(target.improvement).toBe('imp.farm');
+  expect(unit).toMatchObject({ moves: 0, charges: 1, order: null });
+  expect(tileYield(state, ctx, tile, 0).food.total).toBe(30);
+  expect(applyCommand(state, command, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_TILES_NO_MOVES',
+  });
+  unit.moves = unit.maxMoves;
+  expect(applyCommand(state, command, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_TILES_ALREADY_BUILT',
+  });
+
+  target.improvement = 'imp.mine';
+  target.pillaged = true;
+  const result = applyCommand(state, command, ctx);
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.events.slice(0, 3)).toMatchObject([
+    { type: 'ImprovementBuilt', tile, improvement: 'imp.farm', unit: unit.id },
+    { type: 'TileChanged', tile, fields: ['improvement', 'pillaged'] },
+    { type: 'UnitRemoved', unit: unit.id, cause: 'consumed' },
+  ]);
+  expect(target).toMatchObject({ improvement: 'imp.farm', pillaged: false });
+  expect(state.units[unit.id]).toBeUndefined();
+});
+
+test('WP-056-AC1 WP-056-AC2 TILE-510 TILE-520 TILE-530: blocked improvements leave the unit and tile unchanged', () => {
+  const { state, ctx, tile, unit, target, action } = setup();
+  const rejects = (command: ReturnType<typeof action>, reason: string, params = {}) => {
+    const before = hashState(state);
+    expect(applyCommand(state, command, ctx)).toMatchObject({ ok: false, reason, params });
+    expect(hashState(state)).toBe(before);
+  };
+  target.relief = 'hills';
+  target.feature = 'feat.woods';
+  rejects(action('imp.mine'), 'ERR_TILES_TECH_REQUIRED', { tech: 'tech.mining' });
+  state.tech.civs[0] = {
+    known: ['tech.mining'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  rejects(action('imp.mine'), 'ERR_TILES_FEATURE_BLOCKS', { feature: 'feat.woods', yield: 200 });
+  target.relief = 'flat';
+  target.feature = null;
+  state.world.villages.push(tile);
+  rejects(action('imp.farm'), 'ERR_TILES_TILE_UNAVAILABLE');
+  state.world.villages.pop();
+  target.resource = 'res.wheat';
+  rejects(action('imp.mine'), 'ERR_TILES_RESOURCE_NEEDS', { improvement: 'imp.farm' });
+  expect(unit.charges).toBe(3);
+});
+
+test('WP-056-AC3 WP-056-AC4 TILE-565 TILE-570: direct placement clears blocking woods and removal preserves the road', () => {
+  const { state, ctx, tile, target } = setup();
+  target.road = true;
+  target.feature = 'feat.woods';
+  expect(placeImprovement(state, ctx, tile, 0, 'imp.farm', false)).toEqual([
+    'feature',
+    'improvement',
+    'pillaged',
+  ]);
+  expect(target).toMatchObject({ feature: null, improvement: 'imp.farm', road: true });
+  target.pillaged = true;
+  expect(removeImprovement(state, tile)).toEqual(['improvement', 'pillaged']);
+  expect(target).toMatchObject({ improvement: null, pillaged: false, road: true });
+});
