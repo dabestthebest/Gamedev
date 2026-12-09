@@ -55,12 +55,18 @@ const baseType = (rules: Ruleset, id: DistrictTypeId) => {
 };
 const specialty = (rules: Ruleset, id: DistrictTypeId) => rules.records[id]?.specialty === true;
 const refusal = (reason: string) => ({ ok: false as const, reason, params: {} });
-const available = (state: Readonly<GameState>, rules: Ruleset, city: City, id: DistrictTypeId) => {
+export function districtAvailable(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  id: DistrictTypeId,
+  planning = false,
+) {
   const row = rules.records[id];
   if (
     !row ||
     id === 'dist.city_center' ||
-    state.civs[city.owner]?.kind !== 'major' ||
+    (!planning && state.civs[city.owner]?.kind !== 'major') ||
     (row.civ != null && row.civ !== state.civs[city.owner]?.civType)
   )
     return false;
@@ -71,7 +77,7 @@ const available = (state: Readonly<GameState>, rules: Ruleset, city: City, id: D
       return replacement?.replaces === id && replacement.civ === state.civs[city.owner]?.civType;
     })
   );
-};
+}
 
 export function militaryOccupies(
   state: Readonly<GameState>,
@@ -115,7 +121,7 @@ export function districtCost(
   const types = new Set(
     (rules.order.dist ?? [])
       .map((type) => type as DistrictTypeId)
-      .filter((type) => specialty(rules, type) && available(state, rules, city, type))
+      .filter((type) => specialty(rules, type) && districtAvailable(state, rules, city, type))
       .map((type) => baseType(rules, type)),
   );
   const owned = districts.filter(
@@ -205,7 +211,7 @@ export function districtPlacement(
   const existing = districts[tile];
   if (existing?.city === city.id && existing.type === id)
     return existing.complete ? refusal('ERR_DIST_ALREADY_COMPLETE') : { ok: true };
-  if (!available(state, rules, city, id)) return refusal('ERR_DIST_NOT_UNLOCKED');
+  if (!districtAvailable(state, rules, city, id)) return refusal('ERR_DIST_NOT_UNLOCKED');
   const owned = Object.values(districts).filter((d) => d.city === city.id);
   if (owned.some((d) => baseType(rules, d.type) === baseType(rules, id)))
     return refusal('ERR_DIST_TYPE_LIMIT');
@@ -219,7 +225,19 @@ export function districtPlacement(
       };
   }
 
-  const ground = siteTile(state, ctx, city, tile, districts, { assumeOwned });
+  return districtSiteTerrain(state, ctx, city, { id, tile }, districts, { assumeOwned });
+}
+
+export function districtSiteTerrain(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  { id, tile }: Pick<DistrictItem, 'id' | 'tile'>,
+  districts: Readonly<Record<TileIndex, District>>,
+  opts?: { assumeOwned: boolean },
+): Validation {
+  const { rules } = ctx;
+  const ground = siteTile(state, ctx, city, tile, districts, opts);
   if (!ground.ok) return ground;
   const { tile: t, distance, adjacent } = ground;
   const placement = rules.records[id]?.placement as Record<string, unknown> | undefined;

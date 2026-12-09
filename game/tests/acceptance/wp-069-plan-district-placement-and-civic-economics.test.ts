@@ -1,0 +1,58 @@
+import { expect, test } from 'vitest';
+import { planCivTurn, planCity } from '#ai/plan.ts';
+import { applyCommand, districtCapacity, hashState } from '#rules/api.ts';
+import { suggestLayout } from '#host/syncAIHost.ts';
+import { makeState } from '#tests/support/makeState.ts';
+
+function cityFixture(human: boolean) {
+  const fixture = makeState(['g.g.g.g.', ' g.gSgAg.', 'g.gBg.g.'], {
+    civs: [{ civType: 'civ.rome', human }, { civType: 'civ.korea' }],
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  const { state, ctx, units } = fixture;
+  expect(applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok).toBe(true);
+  state.tech.civs[0] = {
+    known: ['tech.astrology', 'tech.writing'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  return { ...fixture, city: state.cities[state.civs[0]!.capital!]! };
+}
+
+test('WP-069-AC2 WP-069-AC4 WP-069-AC5 WP-069-AC6 AI-350 AI-360 DIST-960: the same deterministic whole-city plan serves AI and the human host without mutating the state', () => {
+  const { state, ctx, tiles, city } = cityFixture(true);
+  expect(districtCapacity(state, ctx, city).max).toBe(1);
+  const before = hashState(state);
+  const acceptedTiles = new Set([tiles.A!, tiles.B!]);
+  const narrow = planCity(state, ctx, city, { visible: (tile) => acceptedTiles.has(tile) });
+  expect(narrow.map(({ tile }) => tile)).toEqual([...acceptedTiles].sort((a, b) => a - b));
+  expect(narrow.map(({ kind }) => kind).sort()).toEqual(['dist.campus', 'dist.holy_site']);
+  const hosted = suggestLayout(state, ctx.rules, 0, city.id);
+  expect(hosted).toHaveLength(2);
+  expect(hosted).toEqual(
+    planCity(state, ctx, city, { visible: (tile) => ctx.cache.visible.get(0)!.has(tile) }),
+  );
+  expect(suggestLayout(state, ctx.rules, 1, city.id)).toEqual([]);
+  expect(suggestLayout(state, ctx.rules, 0, city.id)).toEqual(hosted);
+  expect(hashState(state)).toBe(before);
+  expect(state.districts.pins).toEqual({});
+});
+
+test('WP-069-AC2 AI-350 AI-360: the AI records its plan and planning turn in its own memory, not pins', () => {
+  const { state, ctx, city } = cityFixture(false);
+  const turn = state.meta.turn;
+  const commands = planCivTurn(state, 0, ctx);
+  const memory = commands.find((command) => command.type === 'SetAIMemory');
+  expect(memory?.memory.timers[`plan.${city.id}`]).toBe(turn);
+  expect(Object.values(memory?.memory.cityPlans[city.id] ?? {}).sort()).toEqual([
+    'dist.campus',
+    'dist.holy_site',
+  ]);
+  expect(commands.some(({ type }) => type === 'SetPin')).toBe(false);
+  expect(state.districts.pins).toEqual({});
+});

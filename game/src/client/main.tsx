@@ -21,6 +21,7 @@ import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
 import { LensBar, lensMarks, useMapLenses } from '#client/ui/mapLenses.tsx';
+import { empireName } from '#client/ui/empireContent.ts';
 import {
   cityChoices,
   contentLabel,
@@ -124,9 +125,11 @@ function App() {
   }, []);
   const [selected, select] = useState<number | null>(null);
   const [cityId, setCityId] = useState<number | null>(null);
+  const [suggestions, suggest] = useState<ReturnType<typeof game.suggestLayout> | null>(null);
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   function showCity(id: number | null) {
     if (id !== cityId) {
+      suggest(null);
       setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
       setCityId(id);
     }
@@ -201,12 +204,25 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
+  if (city || lens.active === 2)
+    for (const [tile, kind] of Object.entries(state.districts.pins[human] ?? {})) {
+      const at = Number(tile);
+      if (game.fog(at) !== 'unexplored')
+        marks.set(at, { ...marks.get(at), label: '●', title: `Pin: ${empireName(kind)}` });
+    }
+  for (const { tile, kind } of suggestions ?? [])
+    marks.set(tile, {
+      ...marks.get(tile),
+      label: '◌',
+      title: `Suggested pin: ${empireName(kind)}`,
+    });
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
   async function run(command: Command, message: string) {
     if (thinking) return;
+    if (command.type !== 'SetPin') suggest(null);
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
     let result;
@@ -273,6 +289,7 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
+      else if (suggestions) suggest(null);
       else if (city) showCity(null);
       else if (pendingAttack) setPendingAttack(null);
       else if (lens.active) lens.choose(0);
@@ -471,6 +488,42 @@ function App() {
             </ul>
           ) : (
             <p>No city founded yet.</p>
+          )}
+          {city && (
+            <section aria-label="City layout suggestions">
+              <button
+                type="button"
+                disabled={thinking}
+                onClick={() => suggest(game.suggestLayout(city.id))}
+              >
+                Suggest layout
+              </button>
+              {suggestions && (
+                <>
+                  <p>
+                    {suggestions.length
+                      ? suggestions
+                          .map(({ kind, tile }) => `${empireName(kind)} · tile ${tile}`)
+                          .join(', ')
+                      : 'No layout suggestions.'}
+                  </p>
+                  <button
+                    type="button"
+                    disabled={thinking || !suggestions.length}
+                    onClick={async () => {
+                      suggest(null);
+                      for (const { kind, tile } of suggestions)
+                        await run({ type: 'SetPin', civ: human, kind, tile }, 'Layout pin set.');
+                    }}
+                  >
+                    Accept all
+                  </button>
+                  <button type="button" onClick={() => suggest(null)}>
+                    Dismiss
+                  </button>
+                </>
+              )}
+            </section>
           )}
           {city && (
             <CityPanel

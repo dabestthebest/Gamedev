@@ -12,7 +12,7 @@ import {
   villageOfferPreview,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
-import { planBatch } from './syncAIHost.ts';
+import { planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
 
@@ -90,6 +90,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
     cityYields: (id: number) => cityYields(state, ctx, state.cities[id]!),
+    suggestLayout: (id: number) => suggestLayout(state, rules, human, id),
     predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),
     villageOfferPreview: (reward: Parameters<typeof villageOfferPreview>[3]) =>
       villageOfferPreview(state, ctx, human, reward),

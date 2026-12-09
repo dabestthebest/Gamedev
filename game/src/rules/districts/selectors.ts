@@ -11,7 +11,7 @@ import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.t
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
-import { districtPlacement, militaryOccupies } from './sites.ts';
+import { districtPlacement, districtSiteTerrain, militaryOccupies } from './sites.ts';
 import type { District } from './slice.ts';
 
 interface AdjacencyRow {
@@ -26,7 +26,20 @@ export interface AssumedSite {
   kind: DistrictTypeId | WonderId;
 }
 
-export { districtCapacity, districtCost } from './sites.ts';
+export { districtAvailable, districtCapacity, districtCost } from './sites.ts';
+
+export function districtPlanPlacements(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  id: DistrictTypeId,
+) {
+  return sitePlacements(state, ctx, city, (tile) =>
+    districtSiteTerrain(state, ctx, city, { id, tile }, state.districts.byTile, {
+      assumeOwned: true,
+    }),
+  );
+}
 
 export function districtPlacements(
   state: Readonly<GameState>,
