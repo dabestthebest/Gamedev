@@ -2,6 +2,33 @@ import { expect, test } from 'vitest';
 import { applyCommand, hashState } from '#rules/api.ts';
 import { foodToGrow } from '#rules/cities/economy.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
+
+test.each([true, false])(
+  'WP-076-AC3 WORLD-360: approaching alerts respect visibility (%s) and only fire on entry',
+  (visible) => {
+    const { state, ctx, units, tiles } = makeState(['gAgDgCgBgR'], {
+      activeCiv: 3,
+      units: {
+        R: { owner: 3, type: 'unit.warrior', moves: 8 },
+        ...(visible ? { D: { owner: 0, type: 'unit.builder' as const } } : {}),
+      },
+    });
+    state.map.tiles[tiles.A!]!.owner = 0;
+    initialVisibility(state, ctx);
+    const result = applyCommand(
+      state,
+      { type: 'MoveUnit', civ: 3, unit: units.R!, path: [tiles.B!, tiles.C!] },
+      ctx,
+    );
+    if (!result.ok) throw new Error(result.reason);
+    const alerts = result.events.flatMap((event) =>
+      event.type === 'BarbarianApproaching' ? [event.tile] : [],
+    );
+    expect(alerts).toEqual(visible ? [tiles.B] : []);
+    expect(state.units[units.R!]?.tile).toBe(tiles.C);
+  },
+);
 
 test.each(['step', 'attack', 'advance'] as const)(
   'WP-076-AC2 WORLD-330 UNIT-740: a barbarian sacks a city by %s without occupying it',

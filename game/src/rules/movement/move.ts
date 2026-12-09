@@ -7,6 +7,7 @@ import { isWater, neighbours } from '#rules/map/selectors.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
+import { reportBarbarianApproach } from './approach.ts';
 import { barbarianBorderProtected, canSackCity, isCampGuard } from './barbarian.ts';
 import { canEmbark, canEnterOcean, maxMovement, ownCoastalCenter } from './naval.ts';
 import { stepCost } from './selectors.ts';
@@ -263,6 +264,7 @@ function enter(
   tile: TileIndex,
   left: number,
 ) {
+  const from = unit.tile;
   unit.tile = tile;
   const embarked = slot(ctx.rules, unit) !== 'ship' && isWater(state, tile);
   if (unit.embarked !== embarked) {
@@ -288,6 +290,7 @@ function enter(
       other.order = null;
     }
   }
+  reportBarbarianApproach(state, ctx, unit.id, unit.owner, tile, from);
 }
 
 export function moveUnitTo(

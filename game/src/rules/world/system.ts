@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { reportBarbarianApproach } from '#rules/movement/approach.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { stepCamps } from './camps.ts';
 import { clearCamp } from './clearCamp.ts';
@@ -13,6 +14,10 @@ const system = {
   deferredCommands: ['ChooseVillageReward'],
   reactions: {
     SackTriggered: sackCity,
+    UnitCreated(state, { unit, owner, tile, cause }, ctx) {
+      if (cause === 'spawned' || cause === 'rebel')
+        reportBarbarianApproach(state, ctx, unit, owner, tile, null);
+    },
     UnitRemoved(state, { unit }) {
       delete state.world.homes[unit];
       for (const camp of Object.values(state.world.camps))
