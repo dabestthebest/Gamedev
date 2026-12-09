@@ -1,13 +1,25 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
-import { addWallBuilding, applySteel, clampWalls, healCityDefense } from './cityDefense.ts';
+import {
+  addWallBuilding,
+  applySteel,
+  clampWalls,
+  healCityDefense,
+  restoreEncampment,
+} from './cityDefense.ts';
 import { attack } from './land.ts';
+import { strike } from './strike.ts';
 
 const system = {
   id: 'combat',
   order: 80,
-  commands: { MeleeAttack: attack('MeleeAttack'), RangedAttack: attack('RangedAttack') },
-  deferredCommands: ['CityStrike', 'EncampmentStrike'],
+  commands: {
+    MeleeAttack: attack('MeleeAttack'),
+    RangedAttack: attack('RangedAttack'),
+    CityStrike: strike('CityStrike'),
+    EncampmentStrike: strike('EncampmentStrike'),
+  },
+  deferredCommands: [],
   reactions: {
     BuildingCompleted(state, { city, building }, { rules }) {
       const record = state.cities[city];
@@ -18,6 +30,12 @@ const system = {
     },
     CivEliminated(state, _event, { rules }) {
       clampWalls(state, rules);
+    },
+    DistrictCompleted(state, { tile }, { rules }) {
+      restoreEncampment(state, rules, tile);
+    },
+    DistrictRepaired(state, { tile, building }, { rules }) {
+      if (building === null) restoreEncampment(state, rules, tile);
     },
   },
   settle: null,

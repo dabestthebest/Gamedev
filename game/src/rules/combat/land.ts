@@ -1,35 +1,51 @@
-import { COMBAT_BASE_X100 } from '#core/_generated/tables.ts';
-import { clamp, roundHalfUp } from '#core/fixed.ts';
+import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
-import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
-import { isPassableLand, neighbours, riverBetween } from '#rules/map/selectors.ts';
+import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
-import { cityMaxHp, hostile, urbanWalls, wallTier } from './cityDefense.ts';
+import {
+  cityMaxHp,
+  combatConstant as number,
+  encampmentMaxHp,
+  hostile,
+  standingWalls,
+  urbanWalls,
+  wallTier,
+} from './cityDefense.ts';
+import {
+  damage,
+  defenseBase,
+  drawCombat,
+  strengthBreakdown,
+  terrainDefense,
+  woundPenalty,
+} from './math.ts';
+import { predictStrike } from './strike.ts';
+import type { Strike } from './strike.ts';
 
 type Attack = CommandOf<'MeleeAttack'> | CommandOf<'RangedAttack'>;
 const unitClass = (rules: Ruleset, unit: Unit) => rules.records[unit.type]?.class;
-const number = (rules: Ruleset, key: string, fallback: number) =>
-  rules.constants.UNIT?.[key] ?? fallback;
 const cavalry = (value: unknown) =>
   value === 'uclass.light_cavalry' || value === 'uclass.heavy_cavalry';
-const rangedClass = (value: unknown) => value === 'uclass.ranged' || value === 'uclass.siege';
+const rangedClass = (value: unknown) =>
+  value === 'uclass.ranged' || value === 'uclass.siege' || value === 'uclass.naval_ranged';
 const fail = (reason: string) => ({ ok: false as const, reason, params: {} });
 
 function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: Attack) {
   const { rules } = ctx;
   const attacker = state.units[cmd.unit];
   const melee = cmd.type === 'MeleeAttack';
+  const slot = attacker && unitSlot(rules, attacker.type);
   if (
     !attacker ||
     attacker.owner !== cmd.civ ||
-    unitSlot(rules, attacker.type) !== 'military' ||
-    attacker.embarked ||
+    (slot !== 'military' && slot !== 'ship') ||
+    (!melee && attacker.embarked) ||
     melee === rangedClass(unitClass(rules, attacker))
   )
     return fail('ERR_COMBAT_CANNOT_ATTACK');
@@ -45,33 +61,36 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
   const distance = hexDistance(axial(attacker.tile), axial(cmd.target));
   if (distance === 0 || distance > range) return fail('ERR_COMBAT_OUT_OF_RANGE');
   if (!melee && !isVisible(ctx, cmd.civ, cmd.target)) return fail('ERR_COMBAT_TARGET_NOT_VISIBLE');
-  if (
-    !isPassableLand(state, cmd.target) ||
-    state.districts.byTile[cmd.target]?.type === 'dist.encampment'
-  )
+  const water = isWater(state, cmd.target);
+  if (!isPassable(state, cmd.target) || (melee && slot !== 'ship' && water))
     return fail('ERR_COMBAT_INVALID_TARGET');
   const center = tile.city === null ? undefined : state.cities[tile.city];
   const city = center?.tile === cmd.target ? center : undefined;
+  const district = state.districts.byTile[cmd.target];
+  const encampment =
+    district?.type === 'dist.encampment' && district.complete && district.hp > 0
+      ? district
+      : undefined;
   const defender =
     city ??
+    encampment ??
     Object.values(state.units).find(
       (unit) =>
         unit.tile === cmd.target &&
         unit.owner !== cmd.civ &&
-        !unit.embarked &&
-        unitSlot(rules, unit.type) === 'military',
+        (unitSlot(rules, unit.type) === 'military' || unitSlot(rules, unit.type) === 'ship'),
     );
   if (!defender) return fail('ERR_COMBAT_INVALID_TARGET');
   const a = cmd.civ;
-  const b = defender.owner;
+  const b = 'owner' in defender ? defender.owner : state.cities[defender.city]?.owner;
+  if (b === undefined || b === a || city?.hp === 0) return fail('ERR_COMBAT_INVALID_TARGET');
   if (!hostile(state, a, b)) return fail('ERR_COMBAT_NOT_AT_WAR');
-  if (city?.hp === 0) return fail('ERR_COMBAT_INVALID_TARGET');
   const baseA = data[melee ? 'cs' : bombard ? 'bombard' : 'rs'];
   const meleeClass = (cls: unknown) => cls === 'uclass.melee' || cls === 'uclass.anti_cavalry';
   const known = state.tech.civs[b]?.known ?? [];
   const baseB =
-    'type' in defender
-      ? rules.records[defender.type]?.cs
+    'id' in defender && 'type' in defender
+      ? defenseBase(state, rules, defender)
       : Math.max(
           0,
           ...(rules.order.unit ?? []).map((id) => {
@@ -86,51 +105,47 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
         );
   if (typeof baseA !== 'number' || typeof baseB !== 'number' || baseA <= 0 || baseB <= 0)
     return fail('ERR_COMBAT_CANNOT_ATTACK');
-  return { ok: true as const, attacker, defender, baseA, baseB, melee, bombard };
+  return { ok: true as const, attacker, defender, defenderOwner: b, baseA, baseB, melee, bombard };
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
 function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
-  const { attacker, defender, melee, bombard, baseA, baseB } = fight;
-  const acrossRiver = melee && riverBetween(state, attacker.tile, defender.tile);
+  const { attacker, defender, defenderOwner, melee, bombard, baseA, baseB } = fight;
+  const acrossRiver =
+    melee &&
+    unitSlot(rules, attacker.type) === 'military' &&
+    !attacker.embarked &&
+    riverBetween(state, attacker.tile, defender.tile);
   function describe(unit: Unit, opponent: Fight['defender'], base: number, defending: boolean) {
     const parts = [breakdownPart('BD_COMBAT_BASE', base)];
     const add = (label: string, value: number) => {
       if (value) parts.push(breakdownPart(label, value, 'add'));
     };
     const cls = unitClass(rules, unit);
-    const opposing = 'type' in opponent ? unitClass(rules, opponent) : undefined;
+    const opposing =
+      'id' in opponent && 'type' in opponent ? unitClass(rules, opponent) : undefined;
     if (melee && cls === 'uclass.melee' && opposing === 'uclass.anti_cavalry')
       add('BD_COMBAT_CLASS', number(rules, 'MELEE_VS_ANTICAV_BONUS', 5));
     if (melee && cls === 'uclass.anti_cavalry' && cavalry(opposing))
       add('BD_COMBAT_CLASS', number(rules, 'ANTICAV_VS_CAVALRY_BONUS', 10));
     if (defending) {
-      const tile = state.map.tiles[unit.tile]!;
-      if (tile.relief === 'hills') add('BD_COMBAT_HILLS', 3);
-      if (tile.feature === 'feat.woods' || tile.feature === 'feat.rainforest')
-        add('BD_COMBAT_FEATURE', 3);
-      if (tile.feature === 'feat.marsh' || tile.feature === 'feat.floodplains')
-        add('BD_COMBAT_FEATURE', -2);
+      terrainDefense(state, rules, unit, add);
       if (acrossRiver) add('BD_COMBAT_RIVER', number(rules, 'RIVER_DEFENCE_BONUS', 5));
-      const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
-      if (
-        (fort || unit.fortifyTurns >= 1) &&
-        (cls === 'uclass.melee' ||
-          cls === 'uclass.anti_cavalry' ||
-          cls === 'uclass.ranged' ||
-          cls === 'uclass.siege')
-      )
-        add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
-      if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
     }
-    if (melee && 'type' in opponent && (defending || !acrossRiver)) {
+    if (
+      melee &&
+      !unit.embarked &&
+      'type' in opponent &&
+      'id' in opponent &&
+      (defending || !acrossRiver)
+    ) {
       const around = neighbours(state, opponent.tile);
       const count = Object.values(state.units).filter(
         (ally) =>
           ally.owner === unit.owner &&
           ally.id !== unit.id &&
           !ally.embarked &&
-          unitSlot(rules, ally.type) === 'military' &&
+          unitSlot(rules, ally.type) === unitSlot(rules, unit.type) &&
           around.includes(ally.tile),
       ).length;
       add(
@@ -138,24 +153,28 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
         count * number(rules, defending ? 'SUPPORT_BONUS' : 'FLANKING_BONUS', 2),
       );
     }
-    if (!defending && bombard && 'type' in opponent)
+    const opponentUnit = 'type' in opponent && 'id' in opponent;
+    if (!defending && bombard && opponentUnit)
       add('BD_COMBAT_BOMBARD', -number(rules, 'BOMBARD_VS_UNIT_PENALTY', 17));
-    if (!defending && cls === 'uclass.ranged' && !('type' in opponent))
+    if (
+      !defending &&
+      cls === 'uclass.ranged' &&
+      (!opponentUnit || unitSlot(rules, opponent.type) === 'ship')
+    )
       add('BD_COMBAT_RANGED_STRUCTURE', -number(rules, 'RANGED_VS_STRUCTURE_PENALTY', 17));
-    if (!defending && acrossRiver && !('type' in opponent))
+    if (!defending && acrossRiver && !opponentUnit)
       add('BD_COMBAT_RIVER', -number(rules, 'RIVER_DEFENCE_BONUS', 5));
-    const pctHp = Math.floor((100 * unit.hp) / number(rules, 'UNIT_MAX_HP', 100));
-    add(
-      'BD_COMBAT_WOUNDS',
-      -Math.min(number(rules, 'WOUND_PENALTY_MAX', 10), Math.floor((105 - pctHp) / 10)),
-    );
-    return { unit: 'int' as const, parts, total: parts.reduce((sum, part) => sum + part.value, 0) };
+    if (!defending && unit.embarked)
+      add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
+    add('BD_COMBAT_WOUNDS', -woundPenalty(rules, unit.hp, number(rules, 'UNIT_MAX_HP', 100)));
+    return strengthBreakdown(parts);
   }
-  if (!('type' in defender)) {
+  if (!('type' in defender && 'id' in defender)) {
+    const city = 'wallHp' in defender ? defender : state.cities[defender.city]!;
     const garrison = Object.values(state.units).find(({ owner, tile, type, embarked }) => {
       const cls = rules.records[type]?.class;
       return (
-        owner === defender.owner &&
+        owner === defenderOwner &&
         tile === defender.tile &&
         !embarked &&
         (cls === 'uclass.melee' || cls === 'uclass.anti_cavalry')
@@ -163,17 +182,17 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
     });
     const base = Math.max(
       baseB - number(rules, 'CITY_UNIT_OFFSET', 10),
-      garrison ? Number(rules.records[garrison.type]?.cs ?? 0) : 0,
+      garrison && 'wallHp' in defender ? Number(rules.records[garrison.type]?.cs ?? 0) : 0,
     );
     const districtCount = Object.values(state.districts.byTile).filter(
       (district) =>
-        district.city === defender.id &&
+        district.city === city.id &&
         district.complete &&
         rules.records[district.type]?.specialty === true,
     ).length;
     const wallBonus =
-      defender.wallHp > 0 && !urbanWalls(state, defender.owner)
-        ? wallTier(state, defender) * number(rules, 'WALL_CS_PER_TIER', 3)
+      standingWalls(city) && !urbanWalls(state, city.owner)
+        ? wallTier(state, city) * number(rules, 'WALL_CS_PER_TIER', 3)
         : 0;
     const parts = [
       breakdownPart('BD_COMBAT_BASE', base),
@@ -186,29 +205,24 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
       ),
       breakdownPart(
         'BD_COMBAT_CAPITAL',
-        state.districts.byTile[defender.tile]?.buildings.some(({ id }) => id === 'bld.palace')
+        state.districts.byTile[city.tile]?.buildings.some(({ id }) => id === 'bld.palace')
           ? number(rules, 'CAPITAL_CS', 3)
           : 0,
         'add',
       ),
       breakdownPart(
         'BD_COMBAT_WOUNDS',
-        -Math.min(
-          number(rules, 'WOUND_PENALTY_MAX', 10),
-          Math.floor((105 - Math.floor((100 * defender.hp) / cityMaxHp(rules))) / 10),
+        -woundPenalty(
+          rules,
+          defender.hp,
+          'wallHp' in defender ? cityMaxHp(rules) : encampmentMaxHp(rules),
         ),
         'add',
       ),
     ];
-    const total = parts.reduce((sum, part) => sum + part.value, 0);
-    if (total < 1) parts.push(breakdownPart('clamp', 1 - total, 'clamp'));
     return {
       attacker: describe(attacker, defender, baseA, false),
-      defender: {
-        unit: 'int' as const,
-        parts,
-        total: Math.max(1, total),
-      },
+      defender: strengthBreakdown(parts),
     };
   }
   return {
@@ -226,30 +240,29 @@ function outcome(
   retaliation: number,
 ) {
   const { attacker, defender, melee, bombard, baseA, baseB } = fight;
-  function damage(hp: number, margin: number, roll: number) {
-    const base = COMBAT_BASE_X100[clamp(margin, -100, 100) + 100]!;
-    return Math.min(
-      hp,
-      Math.max(number(rules, 'COMBAT_MIN_DAMAGE', 1), roundHalfUp(base * roll, 10000)),
-    );
-  }
   const cls = unitClass(rules, attacker);
-  const standing = !('type' in defender) && defender.wallHp > 0;
+  const standing = 'wallHp' in defender && standingWalls(defender);
   const ancient =
-    !('type' in defender) && !urbanWalls(state, defender.owner) && wallTier(state, defender) === 1;
+    'wallHp' in defender && !urbanWalls(state, defender.owner) && wallTier(state, defender) === 1;
   const rate = bombard
     ? 100
-    : cls === 'uclass.ranged'
+    : cls === 'uclass.ranged' || cls === 'uclass.naval_ranged'
       ? 50
       : (cls === 'uclass.melee' || cls === 'uclass.anti_cavalry') && ancient
         ? 50
         : 15;
   const wallsDamage = standing
-    ? Math.min(defender.wallHp, Math.max(1, roundHalfUp(damage(Infinity, delta, hit) * rate, 100)))
+    ? Math.min(
+        defender.wallHp,
+        Math.max(1, roundHalfUp(damage(rules, Infinity, delta, hit) * rate, 100)),
+      )
     : 0;
-  const defenderHp = standing ? defender.hp : defender.hp - damage(defender.hp, delta, hit);
+  const defenderHp = standing ? defender.hp : defender.hp - damage(rules, defender.hp, delta, hit);
   const attackerHp = melee
-    ? Math.max(defenderHp === 0 ? 1 : 0, attacker.hp - damage(attacker.hp, -delta, retaliation))
+    ? Math.max(
+        defenderHp === 0 ? 1 : 0,
+        attacker.hp - damage(rules, attacker.hp, -delta, retaliation),
+      )
     : attacker.hp;
   function xp(
     unit: Unit,
@@ -281,7 +294,7 @@ function outcome(
       hpAfter: attackerHp,
       damage: attacker.hp - attackerHp,
       xp:
-        'type' in defender
+        'type' in defender && 'id' in defender
           ? xp(attacker, attackerHp, defenderHp, baseA, baseB, true)
           : attackerHp > 0 && state.civs[attacker.owner]?.kind !== 'cityState'
             ? Math.min(
@@ -301,12 +314,21 @@ function outcome(
     defender: {
       hpAfter: defenderHp,
       damage: defender.hp - defenderHp,
-      xp: 'type' in defender ? xp(defender, defenderHp, attackerHp, baseB, baseA, false) : 0,
+      xp:
+        'type' in defender && 'id' in defender
+          ? xp(defender, defenderHp, attackerHp, baseB, baseA, false)
+          : 0,
     },
   };
 }
 
-export function predict(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: Attack) {
+export function predict(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  cmd: Attack | Strike,
+) {
+  if (cmd.type === 'CityStrike' || cmd.type === 'EncampmentStrike')
+    return predictStrike(state, ctx, cmd);
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) return null;
   const strength = strengths(state, ctx.rules, fight);
@@ -332,15 +354,10 @@ export function predict(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, 
 function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) throw new Error(fight.reason);
-  const { attacker, defender, melee, bombard } = fight;
+  const { attacker, defender, defenderOwner, melee, bombard } = fight;
   const { rules } = ctx;
   const strength = strengths(state, rules, fight);
-  const draw = () =>
-    int(
-      state.meta.rng.combat,
-      number(rules, 'COMBAT_ROLL_MIN', 90),
-      number(rules, 'COMBAT_ROLL_MAX', 110),
-    );
+  const draw = () => drawCombat(state, rules);
   const rolls = melee ? [draw(), draw()] : [draw()];
   const result = outcome(
     state,
@@ -352,7 +369,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   );
   const scope = {
     tiles: [attacker.tile, defender.tile],
-    civs: [attacker.owner, defender.owner],
+    civs: [attacker.owner, defenderOwner],
     global: false,
   };
   function combatant(unit: Unit, side: 'attacker' | 'defender') {
@@ -374,12 +391,12 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
       kind: melee ? 'melee' : bombard ? 'bombard' : 'ranged',
       attacker: combatant(attacker, 'attacker'),
       defender:
-        'type' in defender
+        'type' in defender && 'id' in defender
           ? combatant(defender, 'defender')
           : {
-              kind: 'city',
-              id: defender.id,
-              civ: defender.owner,
+              kind: 'wallHp' in defender ? 'city' : 'district',
+              id: 'wallHp' in defender ? defender.id : defender.tile,
+              civ: defenderOwner,
               tile: defender.tile,
               unitType: null,
               strength: strength.defender.total,
@@ -396,12 +413,14 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   attacker.attackedTurn = state.meta.turn;
   attacker.fortifyTurns = 0;
   attacker.attacksThisTurn++;
-  if (!('type' in defender)) {
+  if (!('type' in defender && 'id' in defender)) {
     defender.hp = result.defender.hpAfter;
-    defender.wallHp -= result.wallsDamage;
-    if (result.wallsDamage || result.defender.damage) defender.lastDamagedTurn = state.meta.turn;
-    if (result.wallsDamage > 0 && defender.wallHp === 0)
-      ctx.emit({ type: 'WallsDestroyed', city: defender.id }, scope);
+    if ('wallHp' in defender) {
+      defender.wallHp -= result.wallsDamage;
+      if (result.wallsDamage || result.defender.damage) defender.lastDamagedTurn = state.meta.turn;
+      if (result.wallsDamage > 0 && defender.wallHp === 0)
+        ctx.emit({ type: 'WallsDestroyed', city: defender.id }, scope);
+    }
     attacker.hp = result.attacker.hpAfter;
     attacker.xp += result.attacker.xp;
     if (attacker.hp === 0) {
@@ -414,7 +433,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
           unitType: attacker.type,
           tile: attacker.tile,
           cause: 'killed',
-          by: defender.owner,
+          by: defenderOwner,
         },
         scope,
       );
@@ -454,12 +473,19 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   if (
     melee &&
     defender.hp === 0 &&
+    (unitSlot(rules, attacker.type) !== 'ship' || isWater(state, defender.tile)) &&
     !Object.values(state.units).some(
       (unit) => unit.tile === defender.tile && unit.owner !== attacker.owner,
     ) &&
     !(state.world.villages.includes(defender.tile) && state.world.villageOffers[attacker.owner])
   ) {
     attacker.tile = defender.tile;
+    if (attacker.embarked) {
+      attacker.embarked = false;
+      attacker.maxMoves =
+        Number(rules.records[attacker.type]?.moves ?? attacker.maxMoves) + attacker.movesBonus * 4;
+      attacker.moves = Math.min(attacker.moves, attacker.maxMoves);
+    }
     attacker.movedTurn = state.meta.turn;
     ctx.emit(
       {
@@ -489,7 +515,12 @@ export function attack<T extends Attack['type']>(
         ...new Set(
           [...Object.values(state.units), ...Object.values(state.cities)]
             .filter((u) => u.owner !== civ)
-            .map((u) => u.tile),
+            .map((u) => u.tile)
+            .concat(
+              Object.values(state.districts.byTile)
+                .filter((district) => district.type === 'dist.encampment' && district.hp > 0)
+                .map(({ tile }) => tile),
+            ),
         ),
       ].sort((a, b) => a - b);
       return Object.values(state.units)

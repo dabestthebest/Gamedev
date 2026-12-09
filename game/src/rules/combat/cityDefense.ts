@@ -36,6 +36,13 @@ function tierMaximum(rules: Ruleset, tier: number) {
 }
 
 export const cityMaxHp = (rules: Ruleset) => combatConstant(rules, 'CITY_MAX_HP', 200);
+export const standingWalls = (city: City) => city.hp > 0 && city.wallHp > 0;
+export const encampmentMaxHp = (rules: Ruleset) => combatConstant(rules, 'ENCAMPMENT_MAX_HP', 100);
+export function restoreEncampment(state: GameState, rules: Ruleset, tile: number) {
+  const district = state.districts.byTile[tile];
+  if (district?.type === 'dist.encampment' && district.complete)
+    district.hp = encampmentMaxHp(rules);
+}
 const wallMaximum = (state: Readonly<GameState>, rules: Ruleset, city: City) =>
   urbanWalls(state, city.owner)
     ? combatConstant(rules, 'WALL_HP_URBAN', 300)
@@ -70,12 +77,17 @@ const zocClasses = new Set([
   'uclass.recon',
 ]);
 
-function besieged(state: Readonly<GameState>, rules: Ruleset, city: City) {
+function besieged(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  { owner, tile }: Pick<City, 'owner' | 'tile'>,
+) {
   const hostiles = Object.values(state.units).filter(
-    ({ owner, type }) =>
-      hostile(state, city.owner, owner) && ['military', 'ship'].includes(unitSlot(rules, type)),
+    (unit) =>
+      hostile(state, owner, unit.owner) &&
+      ['military', 'ship'].includes(unitSlot(rules, unit.type)),
   );
-  return neighbours(state, city.tile)
+  return neighbours(state, tile)
     .filter((tile) => isPassable(state, tile))
     .every((tile) =>
       hostiles.some((unit) => {
@@ -106,6 +118,21 @@ export function healCityDefense(state: GameState, ctx: RulesContext<Ruleset>) {
     city.wallHp = Math.min(
       maximum,
       city.wallHp + Math.floor(maximum / combatConstant(rules, 'WALL_REGEN_DIVISOR', 3)),
+    );
+  }
+  for (const district of Object.values(state.districts.byTile)) {
+    const city = state.cities[district.city];
+    if (
+      !city ||
+      district.type !== 'dist.encampment' ||
+      !district.complete ||
+      district.pillaged ||
+      besieged(state, rules, { owner: city.owner, tile: district.tile })
+    )
+      continue;
+    district.hp = Math.min(
+      encampmentMaxHp(rules),
+      district.hp + combatConstant(rules, 'ENCAMPMENT_HEAL', 20),
     );
   }
 }

@@ -89,8 +89,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
     cityYields: (id: number) => cityYields(state, ctx, state.cities[id]!),
-    predict: (command: Extract<Command, { type: 'MeleeAttack' | 'RangedAttack' }>) =>
-      predict(state, ctx, command),
+    predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
       if (busy) return blocked();
