@@ -39,16 +39,21 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "production.pct": "deferred-to-WP-017",
   "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
+  "special": "deferred-to-WP-063",
   "tradeRoute.capacity": "deferred-to-WP-065",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "tradeRoute.yield": "deferred-to-WP-066",
   "xp.pct": "deferred-to-WP-059",
-  "yield.perCityState": "deferred-to-WP-128"
+  "yield.fromYield": "deferred-to-WP-063",
+  "yield.perCityState": "deferred-to-WP-128",
+  "yield.perPopulation": "deferred-to-WP-063",
+  "yield.perWonder": "deferred-to-WP-063"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
   "city.garrisoned": "deferred-to-WP-112",
   "cityHasBuilding": "deferred-to-WP-117",
+  "coastal": "deferred-to-WP-063",
   "combat.opponentOwner": "deferred-to-WP-018",
   "self.adjacentMilitary": "deferred-to-WP-018",
   "self.class": "deferred-to-WP-013"

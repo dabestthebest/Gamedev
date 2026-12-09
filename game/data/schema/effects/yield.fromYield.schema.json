@@ -1,0 +1,17 @@
+{
+  "$comment": "deferred-to-WP-063",
+  "type": "object",
+  "required": ["from", "to", "pct"],
+  "additionalProperties": false,
+  "properties": {
+    "from": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "to": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "pct": {
+      "$ref": "common.schema.json#/$defs/pct"
+    }
+  }
+}

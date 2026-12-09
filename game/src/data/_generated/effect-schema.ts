@@ -99,6 +99,25 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "coastal"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-063",
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "combat.opponentOwner"
             },
             "params": {
@@ -1122,6 +1141,78 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "special"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-063",
+          "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "handler"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "handler": {
+                  "enum": [
+                    "honorKillCulture",
+                    "honorKillGold",
+                    "honorCampAlert"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "handler",
+                "building"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "handler": {
+                  "const": "legalismMonuments"
+                },
+                "building": {
+                  "type": "string",
+                  "idCategory": "bld"
+                }
+              }
+            }
+          ]
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "specialist.yield"
         },
         "params": {
@@ -1482,6 +1573,75 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "yield.fromYield"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-063",
+          "type": "object",
+          "required": [
+            "from",
+            "to",
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "to": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "yield.perCityState"
         },
         "params": {
@@ -1510,6 +1670,127 @@ export default {
             "minEnvoys": {
               "type": "integer",
               "minimum": 0
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perPopulation"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-063",
+          "type": "object",
+          "required": [
+            "yield",
+            "amount",
+            "per"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            },
+            "per": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perWonder"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-063",
+          "type": "object",
+          "required": [
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
             }
           }
         },

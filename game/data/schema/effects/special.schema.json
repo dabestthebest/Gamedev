@@ -1,0 +1,29 @@
+{
+  "$comment": "deferred-to-WP-063",
+  "oneOf": [
+    {
+      "type": "object",
+      "required": ["handler"],
+      "additionalProperties": false,
+      "properties": {
+        "handler": {
+          "enum": ["honorKillCulture", "honorKillGold", "honorCampAlert"]
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["handler", "building"],
+      "additionalProperties": false,
+      "properties": {
+        "handler": {
+          "const": "legalismMonuments"
+        },
+        "building": {
+          "type": "string",
+          "idCategory": "bld"
+        }
+      }
+    }
+  ]
+}
