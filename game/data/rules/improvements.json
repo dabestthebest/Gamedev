@@ -1,5 +1,17 @@
 [
   {
+    "id": "imp.barbarian_camp",
+    "tech": null,
+    "buildable": false,
+    "domain": "land",
+    "resources": [],
+    "withoutResource": null,
+    "yields": { "food": 0, "production": 0, "gold": 0, "science": 0, "culture": 0, "faith": 0 },
+    "housing": 0,
+    "loot": false,
+    "builtBy": []
+  },
+  {
     "id": "imp.farm",
     "tech": null,
     "buildable": true,

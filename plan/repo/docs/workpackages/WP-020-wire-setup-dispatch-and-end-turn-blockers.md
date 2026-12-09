@@ -15,6 +15,7 @@
 Create from validated setup, preserve the checkpoint path through round processing, and surface ordered legal blockers without implementing victory.
 
 - **Owns in the game repo:** `src/rules/create.ts`, `src/rules/setup.ts`, `src/rules/cities/founding.ts`, `src/ai/settle.ts`, `src/rules/engine/**`, `src/rules/turn/**`, `src/rules/victory/setup.ts`, `docs/architecture.md`, `tests/unit/rules/create.test.ts`, `tests/unit/rules/engine/**`, `tests/unit/rules/turn/**`, `tests/unit/rules/victory/setup.test.ts`, `tests/acceptance/wp-020-wire-setup-dispatch-and-end-turn-blockers.test.ts`, `docs/progress/log/WP-020.md`.
+- **Setup metadata follow-up (UNIT-930):** also owns the `strategicSlotsPerSource` field in `src/rules/state/types.ts`, set once from the generated map and starting major count.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/victory-flow.md](../design/victory-flow.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

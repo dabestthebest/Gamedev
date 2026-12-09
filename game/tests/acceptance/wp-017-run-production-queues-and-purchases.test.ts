@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import type { Ruleset } from '#data/ruleset.ts';
 import {
   applyCommand,
   checkInvariants,
@@ -10,8 +11,151 @@ import {
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { produceItems } from '#rules/cities/production.ts';
 import { transact } from '#rules/engine/transaction.ts';
+import type { TechId } from '#rules/state/ids.ts';
 import { makeState } from '#tests/support/makeState.ts';
-import { testRuleset } from '#tests/support/ruleset.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+function navalFixture(rows: string[], rules: Ruleset = testRuleset()) {
+  const { state, ctx, units, tiles } = makeState(rows, {
+    rules,
+    units: { S: { owner: 0, type: 'unit.settler' } },
+    gold: { 0: 1000 },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const learn = (...known: TechId[]) => {
+    state.tech.civs[0] = {
+      known,
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+  };
+  const queue = (item: (typeof city.queue)[number]) =>
+    applyCommand(
+      state,
+      { type: 'SetQueue', civ: 0, city: city.id, items: [item], repeat: false },
+      ctx,
+    );
+  const buy = (id: 'unit.galley' | 'unit.quadrireme') =>
+    applyCommand(
+      state,
+      { type: 'PurchaseItem', civ: 0, city: city.id, item: { kind: 'unit', id }, currency: 'gold' },
+      ctx,
+    );
+  const produce = (amount: number) =>
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => produceItems(state, tx, { production: { [city.id]: amount } }),
+      { depthMax: 4, deliver: true, logged: new Set() },
+    );
+  return { state, ctx, tiles, city, learn, queue, buy, produce };
+}
+
+test('WP-017-AC1 CITY-590 CITY-650 UNIT-060 UNIT-080 UNIT-090: coastal cities buy and train ships in Harbor, Center and water slots', () => {
+  const { state, ctx, city, tiles, learn, queue, buy, produce } = navalFixture(['gS~CoO~B']);
+  const galley = { kind: 'unit', id: 'unit.galley' } as const;
+  expect(queue(galley)).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  learn('tech.sailing');
+  expect(buy('unit.quadrireme')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(buy('unit.galley').ok).toBe(true);
+  const first = Object.values(state.units)[0]!;
+  expect(first).toMatchObject({ type: 'unit.galley', tile: city.tile, moves: 12, embarked: false });
+  learn('tech.sailing', 'tech.shipbuilding');
+  expect(queue({ kind: 'district', id: 'dist.harbor', tile: tiles.C! }).ok).toBe(true);
+  expect(produce(5000)).toContainEqual(
+    expect.objectContaining({ type: 'DistrictCompleted', tile: tiles.C }),
+  );
+  city.overflow = 0;
+  expect(queue({ kind: 'unit', id: 'unit.quadrireme' }).ok).toBe(true);
+  expect(produce(950)).toContainEqual(
+    expect.objectContaining({
+      type: 'UnitCreated',
+      unitType: 'unit.quadrireme',
+      tile: tiles.C,
+      cause: 'trained',
+    }),
+  );
+  const second = Object.values(state.units).find(({ type }) => type === 'unit.quadrireme')!;
+  expect(second).toMatchObject({ moves: 0, maxMoves: 12, embarked: false });
+  expect(buy('unit.galley').ok).toBe(true);
+  expect(Object.values(state.units).find(({ tile }) => tile === tiles.B)).toMatchObject({
+    type: 'unit.galley',
+    moves: 12,
+    embarked: false,
+  });
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
+
+test('WP-017-AC1 UNIT-070 UNIT-940 CITY-580 CITY-670: a strategic unit waits at cost when its last slot is lost', () => {
+  const rules = withRules(testRuleset(), {
+    'units.json': { 'unit.galley': { resource: 'res.iron' } },
+  });
+  const { state, city, tiles, learn, queue, buy, produce } = navalFixture(['gMgS~C'], rules);
+  const galley = { kind: 'unit', id: 'unit.galley' } as const;
+  const mine = state.map.tiles[tiles.M!]!;
+  Object.assign(mine, {
+    resource: 'res.iron',
+    improvement: 'imp.mine',
+    relief: 'hills',
+    pillaged: true,
+  });
+  learn('tech.sailing', 'tech.bronze_working');
+  expect(queue(galley)).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  mine.pillaged = false;
+  expect(queue(galley).ok).toBe(true);
+  mine.pillaged = true;
+  expect(queue(galley).ok).toBe(true);
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(produce(500).some(({ type }) => type === 'UnitCreated')).toBe(false);
+  expect(city.progress['unit:unit.galley']).toBe(500);
+  expect(city.queue).toEqual([galley]);
+  mine.pillaged = false;
+  expect(produce(0)).toContainEqual(
+    expect.objectContaining({ type: 'UnitCreated', unitType: 'unit.galley', cause: 'trained' }),
+  );
+  expect(buy('unit.galley').ok).toBe(true);
+});
+
+test('WP-017-AC1 CITY-590 CITY-640 CITY-650 UNIT-060 UNIT-080: an inland port needs a completed Harbor and ships wait for space', () => {
+  const { state, ctx, city, tiles, learn, queue, buy, produce } = navalFixture(['gSgA~C']);
+  const galley = { kind: 'unit', id: 'unit.galley' } as const;
+  learn('tech.sailing', 'tech.shipbuilding');
+  expect(queue(galley)).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  Object.assign(state.map.tiles[tiles.C!]!, { city: city.id, owner: 0 });
+  expect(queue({ kind: 'district', id: 'dist.harbor', tile: tiles.C! }).ok).toBe(true);
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_CITY_NOT_BUILDABLE' });
+  expect(produce(5000)).toContainEqual(
+    expect.objectContaining({ type: 'DistrictCompleted', tile: tiles.C }),
+  );
+  city.overflow = 0;
+  expect(buy('unit.galley').ok).toBe(true);
+  const ship = Object.values(state.units)[0]!;
+  expect(ship.tile).toBe(tiles.C);
+  expect(buy('unit.galley')).toMatchObject({ ok: false, reason: 'ERR_UNITS_NO_SPACE' });
+  expect(queue(galley).ok).toBe(true);
+  expect(produce(500).some(({ type }) => type === 'UnitCreated')).toBe(false);
+  expect(city.progress['unit:unit.galley']).toBe(500);
+  delete state.units[ship.id];
+  expect(produce(0)).toContainEqual(
+    expect.objectContaining({
+      type: 'UnitCreated',
+      unitType: 'unit.galley',
+      tile: tiles.C,
+      cause: 'trained',
+    }),
+  );
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
 
 test('WP-017-AC1 CITY-580 CITY-620 CITY-640 CITY-680 CITY-690: switch, cancel and complete a slice queue', () => {
   function play() {

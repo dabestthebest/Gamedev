@@ -56,5 +56,7 @@ test('WP-053a-AC3 ARCH-730: the manifest appends its owned and loadable tile con
     'projects.json',
     'improvements.json',
     'resources.json',
+    'great-people.json',
+    'promotions.json',
   ]);
 });

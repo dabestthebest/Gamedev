@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-053c](WP-053c-register-resources.md) |
-| Unblocks | [WP-073](WP-073-remove-features-and-harvest-resources.md) |
+| Unblocks | [WP-073](WP-073-remove-features-and-harvest-resources.md), [WP-053e](WP-053e-register-great-person-classes.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

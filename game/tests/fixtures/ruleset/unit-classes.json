@@ -4,7 +4,23 @@
     "military": true
   },
   {
+    "id": "uclass.anti_cavalry",
+    "military": true
+  },
+  {
+    "id": "uclass.ranged",
+    "military": true
+  },
+  {
     "id": "uclass.recon",
+    "military": true
+  },
+  {
+    "id": "uclass.naval_melee",
+    "military": true
+  },
+  {
+    "id": "uclass.naval_ranged",
     "military": true
   },
   {

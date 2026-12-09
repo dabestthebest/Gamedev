@@ -38,6 +38,57 @@
     "plan": null
   },
   {
+    "id": "dist.harbor",
+    "tech": "tech.shipbuilding",
+    "replaces": null,
+    "civ": null,
+    "specialty": true,
+    "baseCost": 75,
+    "maintenance": 0,
+    "placement": {
+      "domain": "water",
+      "waterTerrains": ["ter.coast", "ter.lake"],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": false,
+      "freshWater": false
+    },
+    "adjacencyYield": "gold",
+    "adjacency": [
+      { "match": "district:dist.city_center", "value": 20 },
+      { "match": "waterResource", "value": 10 },
+      { "match": "district", "value": 5 }
+    ],
+    "gpClass": "gp.great_admiral",
+    "specialistYield": {
+      "food": 1,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": "gold",
+    "flags": {
+      "spawnsLand": false,
+      "spawnsNaval": true,
+      "navalProduction": true,
+      "tradeCapacity": true,
+      "pillageable": true
+    },
+    "effects": [],
+    "plan": {
+      "weights": {
+        "science": 100,
+        "culture": 100,
+        "domination": 100,
+        "none": 100
+      },
+      "minAdjacency": null,
+      "synergyPairs": []
+    }
+  },
+  {
     "id": "dist.entertainment_complex",
     "tech": "tech.horseback_riding",
     "replaces": null,

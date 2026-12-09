@@ -43,6 +43,7 @@ export interface MetaState {
   rulesetVersion: string;
   rulesetHash: string;
   setup: GameSetup;
+  strategicSlotsPerSource?: number;
   turn: Turn;
   phase: 'player' | 'ai' | 'ended';
   activeCiv: CivId;

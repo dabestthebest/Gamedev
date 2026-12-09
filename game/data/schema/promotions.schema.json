@@ -1,0 +1,18 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "class", "requires", "effects"],
+    "additionalProperties": false,
+    "properties": {
+      "id": { "type": "string", "pattern": "^promo\\.[a-z0-9_]+$" },
+      "class": { "type": "string", "idCategory": "uclass" },
+      "requires": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "idCategory": "promo" }
+      },
+      "effects": { "type": "array", "items": { "$ref": "effect.schema.json" } }
+    }
+  }
+}

@@ -3,6 +3,40 @@ import { expect, test } from 'vitest';
 import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-053-AC1 WORLD-240: the whole barbarian roster is registered with matching tech unlocks', () => {
+  const { records } = loadRuleset();
+  const eligible = {
+    'uclass.melee': [
+      'warrior',
+      'swordsman',
+      'man_at_arms',
+      'musketman',
+      'line_infantry',
+      'infantry',
+    ],
+    'uclass.anti_cavalry': ['spearman', 'pikeman', 'pike_and_shot', 'at_crew'],
+    'uclass.ranged': ['archer', 'crossbowman', 'field_cannon', 'machine_gun'],
+    'uclass.naval_melee': ['galley', 'caravel', 'ironclad', 'destroyer'],
+  };
+  for (const [unitClass, names] of Object.entries(eligible)) {
+    expect(records[unitClass]?.military).toBe(true);
+    for (const name of names) {
+      const id = 'unit.' + name;
+      const row = records[id]!;
+      expect(row).toMatchObject({ class: unitClass, replaces: null, goldPurchase: true });
+      if (typeof row.tech === 'string') expect(records[row.tech]?.unlocks).toContain(id);
+      if (typeof row.upgradesTo === 'string')
+        expect(records[row.upgradesTo]?.class).toBe(unitClass);
+    }
+  }
+  expect(records['imp.barbarian_camp']).toMatchObject({
+    buildable: false,
+    tech: null,
+    builtBy: [],
+    loot: false,
+  });
+});
+
 const root = new URL('../../../', import.meta.url);
 const book = new URL('plan/repo/docs/design/', root);
 
@@ -114,6 +148,62 @@ test('WP-053-AC4 WP-053-AC5 ARCH-740 TILE-510 DIST-480 DIST-550: loads canonical
     requires: 'bld.zoo',
     aoe: { range: 6, effects: [{ kind: 'amenity.flat', params: { amount: 2 } }] },
   });
+});
+
+test('WP-053-AC4 WP-053-AC5 WP-053-AC6 UNIT-010 UNIT-020 DIST-010 DIST-330: ships and Harbor load with canonical stats and cross-links', () => {
+  const { records } = loadRuleset();
+  expect(records['uclass.naval_melee']?.military).toBe(true);
+  expect(records['uclass.naval_ranged']?.military).toBe(true);
+  expect(records['unit.galley']).toMatchObject({
+    class: 'uclass.naval_melee',
+    domain: 'naval',
+    era: 'era.ancient',
+    tech: 'tech.sailing',
+    cs: 30,
+    rs: null,
+    range: null,
+    moves: 12,
+    sight: 2,
+    cost: 500,
+    resource: null,
+    upkeep: 10,
+    upgradesTo: 'unit.caravel',
+  });
+  expect(records['unit.quadrireme']).toMatchObject({
+    class: 'uclass.naval_ranged',
+    domain: 'naval',
+    era: 'era.classical',
+    tech: 'tech.shipbuilding',
+    cs: 20,
+    rs: 25,
+    range: 1,
+    moves: 12,
+    sight: 2,
+    cost: 950,
+    resource: null,
+    upkeep: 20,
+    upgradesTo: 'unit.frigate',
+  });
+  expect(records['dist.harbor']).toMatchObject({
+    tech: 'tech.shipbuilding',
+    specialty: true,
+    baseCost: 750,
+    maintenance: 0,
+    placement: { domain: 'water', waterTerrains: ['ter.coast', 'ter.lake'] },
+    adjacencyYield: 'gold',
+    gpClass: 'gp.great_admiral',
+    specialistYield: { food: 10, gold: 20 },
+    flags: { spawnsNaval: true, navalProduction: true, tradeCapacity: true },
+  });
+  expect(records['dist.harbor']?.adjacency).toEqual([
+    { match: 'district:dist.city_center', value: 20 },
+    { match: 'waterResource', value: 10 },
+    { match: 'district', value: 5 },
+  ]);
+  expect(records['tech.sailing']?.unlocks).toContain('unit.galley');
+  expect(records['tech.shipbuilding']?.unlocks).toEqual(
+    expect.arrayContaining(['unit.quadrireme', 'dist.harbor']),
+  );
 });
 
 test('WP-053-AC5: roster assertion edits require protected-test approval', () => {

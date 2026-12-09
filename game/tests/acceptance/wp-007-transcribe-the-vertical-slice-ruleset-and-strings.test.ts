@@ -55,9 +55,33 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   });
   expect(rules.records['maptype.continents']?.landShare).toBe(400);
   expect(rules.records['unit.builder']).toMatchObject({ moves: 8, charges: 3, cost: 400 });
-  expect(rules.order.unit).toEqual(['unit.settler', 'unit.builder', 'unit.warrior', 'unit.scout']);
+  expect(rules.order.unit).toEqual([
+    'unit.settler',
+    'unit.builder',
+    'unit.warrior',
+    'unit.scout',
+    'unit.archer',
+    'unit.spearman',
+    'unit.galley',
+    'unit.swordsman',
+    'unit.quadrireme',
+    'unit.crossbowman',
+    'unit.pikeman',
+    'unit.man_at_arms',
+    'unit.musketman',
+    'unit.pike_and_shot',
+    'unit.caravel',
+    'unit.line_infantry',
+    'unit.field_cannon',
+    'unit.ironclad',
+    'unit.infantry',
+    'unit.machine_gun',
+    'unit.at_crew',
+    'unit.destroyer',
+  ]);
   expect(rules.order.dist).toEqual([
     'dist.city_center',
+    'dist.harbor',
     'dist.entertainment_complex',
     'dist.aqueduct',
   ]);
@@ -74,6 +98,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'bld.stadium',
   ]);
   expect(rules.order.imp).toEqual([
+    'imp.barbarian_camp',
     'imp.farm',
     'imp.mine',
     'imp.quarry',

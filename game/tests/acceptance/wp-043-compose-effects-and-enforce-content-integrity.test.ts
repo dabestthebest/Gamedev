@@ -164,6 +164,31 @@ test('WP-043-AC3 ARCH-470 TILE-450: resource copies are signed whole counts for 
   ).toBeNull();
 });
 
+test('WP-043-AC3 ARCH-470 UNIT-030: flat movement validates filters and converts MP to Q4', () => {
+  const effect = { kind: 'moves.flat', scope: 'units', params: { amount: 1.25 }, when: [] };
+  const load = (amount: number) =>
+    withRules(testRuleset(), {
+      'buildings.json': {
+        'bld.palace': { effects: [{ ...effect, params: { amount, domain: 'naval' } }] },
+      },
+    });
+  expect(load(1.25).records['bld.palace']?.effects).toEqual([
+    { ...effect, params: { amount: 5, domain: 'naval' } },
+  ]);
+  expect(() => load(1.1)).toThrow('/effects/0/params/amount');
+  const galley = {
+    type: 'unit.galley',
+    replaces: null,
+    class: 'uclass.naval_melee',
+    domain: 'naval',
+    military: true,
+  };
+  expect(effectAppliers['moves.flat']({ amount: 5, domain: 'naval', military: true }, galley)).toBe(
+    5,
+  );
+  expect(effectAppliers['moves.flat']({ amount: 5, classes: ['uclass.melee'] }, galley)).toBeNull();
+});
+
 test('WP-043-AC2 WP-043-AC6 ARCH-465 CITY-670 T19: production honors queue, purchase and completion gates', () => {
   const fixture = makeState(['gAg.g.g.g.'], {
     units: { A: { owner: 0, type: 'unit.settler' } },

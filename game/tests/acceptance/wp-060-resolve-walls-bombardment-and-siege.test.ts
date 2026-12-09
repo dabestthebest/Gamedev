@@ -530,3 +530,46 @@ test('WP-060-AC1 UNIT-350 UNIT-400 UNIT-670: a naval melee unit can hit a coasta
   expect(city.wallHp).toBeLessThan(75);
   expect(state.units[units.W!]!.tile).toBe(tiles.W);
 });
+
+test('WP-060 UNIT-350 UNIT-370: a convoy targets the ship first and an exposed passenger uses world-era defence', () => {
+  const { state, ctx, tiles, units } = makeState(['~A~C'], {
+    units: {
+      A: { owner: 0, type: 'unit.warrior' },
+      C: [
+        { owner: 2, type: 'unit.warrior', embarked: true },
+        { owner: 2, type: 'unit.builder' },
+      ],
+    },
+  });
+  const rules = {
+    ...ctx.rules,
+    records: {
+      ...ctx.rules.records,
+      'unit.galley': {
+        ...ctx.rules.records['unit.warrior'],
+        class: 'uclass.naval_melee',
+        domain: 'naval',
+        cs: 30,
+      },
+    },
+  };
+  const active = { ...ctx, rules };
+  const [passenger, escort] = Object.values(state.units).filter(({ owner }) => owner === 2);
+  Object.assign(state.units[units.A!]!, { type: 'unit.galley', embarked: false });
+  Object.assign(escort!, { type: 'unit.galley', embarked: false, hp: 1 });
+  state.eras.world = 'era.industrial';
+  const attack = { type: 'MeleeAttack', civ: 0, unit: units.A!, target: tiles.C! } as const;
+  expect(predict(state, active, attack)?.strength.defender.parts[0]?.value).toBe(30);
+  const result = applyCommand(state, attack, active);
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.events).toContainEqual(
+    expect.objectContaining({
+      type: 'CombatResolved',
+      defender: expect.objectContaining({ kind: 'unit', id: escort!.id }),
+    }),
+  );
+  expect(state.units[units.A!]!.tile).toBe(tiles.A);
+  expect(state.units[passenger!.id]?.hp).toBe(100);
+  Object.assign(state.units[units.A!]!, { moves: 8, attacksThisTurn: 0 });
+  expect(predict(state, active, attack)?.strength.defender.total).toBe(50);
+});

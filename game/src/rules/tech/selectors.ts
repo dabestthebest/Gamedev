@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { CivId, EraId, TechId } from '#rules/state/ids.ts';
+import type { CivId, EraId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 
 interface TechRow {
   id: TechId;
@@ -15,6 +15,41 @@ export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undef
   return tech.startsWith('tech.')
     ? (rules.records[tech] as unknown as Readonly<TechRow> | undefined)
     : undefined;
+}
+
+export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {
+  const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);
+  return (
+    2 * majors.filter(({ id }) => state.tech.civs[id]?.known.includes(tech)).length >= majors.length
+  );
+}
+
+export function bestUnitKnownByHalf(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  role: 'melee' | 'ranged' | 'naval',
+): UnitTypeId | null {
+  let best: { id: UnitTypeId; strength: number; melee: boolean } | null = null;
+  for (const id of (rules.order.unit ?? []) as readonly UnitTypeId[]) {
+    const row = rules.records[id];
+    if (!row || row.replaces != null) continue;
+    const melee = row.class === 'uclass.melee';
+    const matches =
+      role === 'melee'
+        ? melee || row.class === 'uclass.anti_cavalry'
+        : row.class === (role === 'ranged' ? 'uclass.ranged' : 'uclass.naval_melee');
+    const strength = role === 'ranged' ? row.rs : row.cs;
+    if (
+      !matches ||
+      typeof strength !== 'number' ||
+      (row.tech !== null &&
+        (typeof row.tech !== 'string' || !isHalfKnown(state, row.tech as TechId)))
+    )
+      continue;
+    if (!best || strength > best.strength || (strength === best.strength && melee && !best.melee))
+      best = { id, strength, melee };
+  }
+  return best?.id ?? null;
 }
 
 export function availableResearch(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {

@@ -90,6 +90,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-057:** [Resource stocks, roads and repairs](log/WP-057.md) adds source and copy selectors, central road writes, Builder and Legion roads, and improvement repair and pillage. Copy arithmetic is covered with provider fixtures; live deals and Zanzibar remain in M3. District and building pillage remain open under WP-074.
 
+**WP-058:** [Embarkation and naval movement](log/WP-058.md) adds Builder and land-unit embarkation, port movement, Ocean tech gates and coastal City Center access for ships. WP-060 and WP-061 supply the narrow combat and tech prerequisites. WP-053e registers Great Person classes, WP-053 ships Galley, Quadrireme and Harbor, and WP-017 supports naval training and purchases.
+
 **WP-053b scope adjustment:** [Projects and improvements registrations](log/WP-053b.md) owns both schema-backed source files, their manifest entries and regenerated fixtures, as a serial prerequisite to the remaining WP-053 content.
 
 **WP-053c scope adjustment:** [Resource registration](log/WP-053c.md) ships the tile table 3.4 resource roster with its schema, manifest entry and regenerated fixtures. It follows WP-053's improvement roster and precedes resource-dependent Builder work.

@@ -1,0 +1,69 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
+import type { CivId, ResourceId, UnitTypeId } from '#rules/state/ids.ts';
+import type { Unit } from '#rules/state/types.ts';
+import { availableCopies } from '#rules/tiles/resources.ts';
+
+function requiredResource(rules: Ruleset, type: UnitTypeId) {
+  const resource = rules.records[type]?.resource as ResourceId | null | undefined;
+  return resource && rules.records[resource]?.class === 'strategic' ? resource : null;
+}
+
+const multiplier = (state: Readonly<GameState>, rules: Ruleset) =>
+  state.meta.strategicSlotsPerSource ?? rules.constants.UNIT?.SLOTS_PER_SOURCE_LOW_SUPPLY ?? 4;
+
+function holders(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const levied = new Set(
+    Object.values(state.cityStates.states).flatMap(({ levy }) =>
+      levy?.by === civ && levy.until > state.meta.turn ? levy.units : [],
+    ),
+  );
+  const groups = new Map<ResourceId, Unit[]>();
+  for (const unit of Object.values(state.units)) {
+    if (unit.owner !== civ || unit.hp <= 0 || levied.has(unit.id)) continue;
+    const resource = requiredResource(rules, unit.type);
+    if (!resource) continue;
+    const existing = groups.get(resource);
+    if (existing) existing.push(unit);
+    else groups.set(resource, [unit]);
+  }
+  return groups;
+}
+
+export function canSupplyUnit(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  type: UnitTypeId,
+) {
+  const resource = requiredResource(ctx.rules, type);
+  if (!resource || state.civs[civ]?.kind !== 'major') return true;
+  const copies = availableCopies(state, ctx, civ)[resource] ?? 0;
+  return (
+    (holders(state, ctx.rules, civ).get(resource)?.length ?? 0) <
+    copies * multiplier(state, ctx.rules)
+  );
+}
+
+export function shortages(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+  if (state.civs[civ]?.kind !== 'major') return [];
+  const byResource = holders(state, ctx.rules, civ);
+  if (!byResource.size) return [];
+  const copies = availableCopies(state, ctx, civ);
+  return ((ctx.rules.order.res ?? []) as readonly ResourceId[]).flatMap((resource) => {
+    const units = byResource.get(resource) ?? [];
+    const slots = (copies[resource] ?? 0) * multiplier(state, ctx.rules);
+    return units.length > slots
+      ? [
+          {
+            resource,
+            unsupplied: units
+              .sort((a, b) => a.id - b.id)
+              .slice(slots)
+              .map(({ id }) => id),
+          },
+        ]
+      : [];
+  });
+}
