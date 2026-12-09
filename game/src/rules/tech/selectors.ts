@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { CivId, EraId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type { CivId, EraId, ResourceId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 
 interface TechRow {
   id: TechId;
@@ -33,6 +33,20 @@ export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undef
   return tech.startsWith('tech.')
     ? (rules.records[tech] as unknown as Readonly<TechRow> | undefined)
     : undefined;
+}
+
+export function resourceVisible(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  resource: ResourceId,
+  civ: CivId,
+) {
+  const row = rules.records[resource];
+  if (!row) return false;
+  const tech = row.revealTech;
+  return (
+    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
+  );
 }
 
 export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {

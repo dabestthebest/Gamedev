@@ -6,7 +6,8 @@ import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { EffectSource } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassable } from '#rules/map/selectors.ts';
-import type { CivId, ResourceId, TechId } from '#rules/state/ids.ts';
+import type { CivId, TechId } from '#rules/state/ids.ts';
+import { resourceVisible } from '#rules/tech/selectors.ts';
 import type { YieldAmounts } from './events.ts';
 
 type Yield = keyof YieldAmounts;
@@ -34,19 +35,7 @@ export function breakdown(unit: 'T10' | 'Q4', parts: BreakdownPart[]) {
   return { unit, total: parts.reduce((sum, part) => sum + part.value, 0), parts };
 }
 
-export function resourceVisible(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  resource: ResourceId,
-  civ: CivId,
-) {
-  const row = rules.records[resource];
-  if (!row) return false;
-  const tech = row.revealTech;
-  return (
-    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
-  );
-}
+export { resourceVisible };
 
 export function tileYield(
   state: Readonly<GameState>,
