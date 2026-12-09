@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 import { contentLabel } from './economyChoices.ts';
 
@@ -49,6 +50,16 @@ export function Num({
       window.removeEventListener('scroll', hide, true);
     };
   }, []);
+  useEffect(() => {
+    if (!anchor) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      event.preventDefault();
+      hide();
+    }
+    document.addEventListener('keydown', dismiss, true);
+    return () => document.removeEventListener('keydown', dismiss, true);
+  }, [anchor]);
   useEffect(() => {
     if (!anchor || !panel.current) return;
     const { width, height } = panel.current.getBoundingClientRect();
@@ -106,12 +117,6 @@ export function Num({
       onMouseLeave={later}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node | null)) later();
-      }}
-      onKeyDown={(event) => {
-        if (event.key === 'Escape' && anchor) {
-          event.preventDefault();
-          hide();
-        }
       }}
     >
       <button

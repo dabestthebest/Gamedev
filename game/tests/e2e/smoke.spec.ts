@@ -374,6 +374,21 @@ test('WP-026-AC4 ARCH-870 review: right-click previews the city strike instead o
   ).toBeVisible({ timeout: 1500 });
 });
 
+test('WP-068-AC3 UI-840 review: Escape dismisses a hover tooltip without closing the city', async ({
+  page,
+}) => {
+  await openWalledCombatSave(page);
+  await page.getByRole('button', { name: 'Colony' }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  const food = city.getByRole('button', { name: /^Food:/ });
+  await food.dispatchEvent('mouseenter', { clientX: 800, clientY: 300 });
+  const tooltip = city.getByRole('tooltip');
+  await expect(tooltip).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(city).toBeVisible();
+  await expect(tooltip).toHaveCount(0);
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {
