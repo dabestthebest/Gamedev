@@ -157,12 +157,11 @@ function districtChoices(
         return [];
       const nearby = assumed.filter((site) => site.tile !== tile);
       const plan = ctx.rules.records[id]?.plan as { minAdjacency?: number | null } | undefined;
-      if (
+      const needsDiscount =
+        !state.districts.byTile[tile] &&
         plan?.minAdjacency != null &&
-        adjacency(state, ctx, city.owner, id, tile, nearby, known).total < plan.minAdjacency &&
-        !districtCost(state, ctx, city, id).discounted
-      )
-        return [];
+        adjacency(state, ctx, city.owner, id, tile, nearby, known).total < plan.minAdjacency;
+      if (needsDiscount && !districtCost(state, ctx, city, id).discounted) return [];
       const priority = aqueduct && id === 'dist.aqueduct' && aqueductHousing(water) - water >= 2;
       const value =
         (ctx.rules.constants.AI?.DISTRICT_VALUE_SCALE ?? 2) *
@@ -176,7 +175,7 @@ function districtChoices(
           cityPlanWeight(state, ctx, city, id, focus),
           known,
         );
-      return [{ item, priority, value }];
+      return [{ item, priority, value, needsDiscount }];
     })
     .sort(
       (a, b) =>
@@ -218,17 +217,22 @@ export function planCityProduction(
         .slice(0, 1)
         .map((pick) => ({ city, ...pick })),
     );
-  for (const { city, item } of planned.sort(
+  for (const { city, item, needsDiscount } of planned.sort(
     (a, b) => Number(b.priority) - Number(a.priority) || b.value - a.value || a.city.id - b.city.id,
   )) {
     if (bought >= max) break;
     if (
       state.map.tiles[item.tile]?.owner === null &&
+      !city.captureChoice &&
+      (!needsDiscount || districtCost(state, ctx, city, item.id).discounted) &&
       gold() >=
         tilePrice(state, ctx, city, item.tile) + (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense &&
       attempt({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
-    )
+    ) {
       bought++;
+      if (needsDiscount)
+        attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false });
+    }
   }
   const reserve =
     10 *
