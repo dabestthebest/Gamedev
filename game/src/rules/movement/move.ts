@@ -37,6 +37,7 @@ export function canAdvanceInto(
   tile: TileIndex,
 ) {
   const layer = slot(rules, unit);
+  if (state.world.camps[tile] && state.civs[unit.owner]?.kind === 'cityState') return false;
   return !Object.values(state.units).some((other) => {
     if (other.id === unit.id || other.tile !== tile) return false;
     const otherLayer = slot(rules, other);
@@ -141,6 +142,7 @@ function step(
       return fail('ERR_MOVEMENT_BORDERS');
   }
   if (state.world.camps[to]) {
+    if (state.civs[unit.owner]?.kind === 'cityState') return fail('ERR_CS_UNIT_FORBIDDEN');
     if (layer !== 'military') return fail('ERR_WORLD_CAMP_CIVILIAN');
     if (state.civs[unit.owner]?.kind === 'barbarian' && state.world.camps[to].guard !== null)
       return fail('ERR_MOVEMENT_OCCUPIED');

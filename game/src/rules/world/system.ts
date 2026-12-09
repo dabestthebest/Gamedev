@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { stepCamps } from './camps.ts';
+import { clearCamp } from './clearCamp.ts';
 import { stepRebels } from './rebels.ts';
 
 const system = {
@@ -16,16 +17,16 @@ const system = {
         if (camp.guard === unit) camp.guard = null;
     },
     UnitMoved(state, { unit, owner, path }, ctx) {
-      const tile = path.at(-1);
       const moved = state.units[unit];
-      if (
-        tile === undefined ||
-        !moved ||
-        state.civs[owner]?.kind !== 'barbarian' ||
-        moved.embarked ||
-        unitSlot(ctx.rules, moved.type) !== 'military'
-      )
+      if (!moved || unitSlot(ctx.rules, moved.type) !== 'military') return;
+      const kind = state.civs[owner]?.kind;
+      if (kind !== 'barbarian') {
+        if (kind !== 'cityState')
+          for (const tile of path) if (state.world.camps[tile]) clearCamp(state, ctx, tile, owner);
         return;
+      }
+      const tile = path.at(-1);
+      if (tile === undefined || moved.embarked) return;
       const camp = state.world.camps[tile];
       if (camp?.guard === null) {
         camp.guard = unit;
