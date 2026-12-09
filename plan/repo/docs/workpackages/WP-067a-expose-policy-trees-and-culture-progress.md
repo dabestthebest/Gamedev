@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-067](WP-067-expose-the-technology-tree.md), [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md) |
-| Unblocks | [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md) |
+| Unblocks | [WP-068](WP-068-expose-map-lenses.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `UI-520` |
 

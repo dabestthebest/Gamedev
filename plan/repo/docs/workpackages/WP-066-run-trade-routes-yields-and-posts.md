@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-065](WP-065-manage-trader-units-and-route-legality.md) |
-| Unblocks | [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md), [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
+| Unblocks | [WP-068](WP-068-expose-map-lenses.md), [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TRADE-400..TRADE-680` |
 

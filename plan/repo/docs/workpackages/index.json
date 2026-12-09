@@ -2054,8 +2054,13 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-007"],
-      "unblocks": ["WP-053", "WP-053b"],
+      "deps": [
+        "WP-007"
+      ],
+      "unblocks": [
+        "WP-053",
+        "WP-053b"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/constants/tile.json",
@@ -2070,7 +2075,11 @@
         "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
         "docs/progress/log/WP-053a.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md"
+      ],
       "specRefs": [],
       "goal": "Land tile constants and their manifest registration together and enforce serial contract ownership.",
       "humanCheckpoint": "PT-2",
@@ -2085,8 +2094,12 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053a"],
-      "unblocks": ["WP-053"],
+      "deps": [
+        "WP-053a"
+      ],
+      "unblocks": [
+        "WP-053"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/projects.json",
@@ -2104,7 +2117,11 @@
         "docs/adr/0010-register-projects-and-improvements.md",
         "docs/progress/log/WP-053b.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md"
+      ],
       "specRefs": [],
       "goal": "Register and validate project and improvement files without requiring later roster changes.",
       "humanCheckpoint": "PT-2",
@@ -2173,8 +2190,13 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053"],
-      "unblocks": ["WP-056", "WP-053d"],
+      "deps": [
+        "WP-053"
+      ],
+      "unblocks": [
+        "WP-056",
+        "WP-053d"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/resources.json",
@@ -2193,7 +2215,11 @@
         "docs/architecture.md",
         "docs/progress/log/WP-053c.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/tiles-improvements.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/tiles-improvements.md"
+      ],
       "specRefs": [],
       "goal": "Register the schema-backed resource roster, including its references to the shipped improvements.",
       "humanCheckpoint": "PT-2",
@@ -2250,8 +2276,12 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053d"],
-      "unblocks": ["WP-053f"],
+      "deps": [
+        "WP-053d"
+      ],
+      "unblocks": [
+        "WP-053f"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/great-people.json",
@@ -2285,8 +2315,13 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053e"],
-      "unblocks": ["WP-059", "WP-053g"],
+      "deps": [
+        "WP-053e"
+      ],
+      "unblocks": [
+        "WP-059",
+        "WP-053g"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/promotions.json",
@@ -2300,7 +2335,11 @@
         "docs/architecture.md",
         "docs/progress/log/WP-053f.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/units-combat.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/units-combat.md"
+      ],
       "specRefs": [],
       "goal": "Register a schema-backed promotion category before promotion effects and data ship.",
       "humanCheckpoint": "PT-2",
@@ -2315,8 +2354,14 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053f", "WP-053"],
-      "unblocks": ["WP-053h", "WP-076"],
+      "deps": [
+        "WP-053f",
+        "WP-053"
+      ],
+      "unblocks": [
+        "WP-053h",
+        "WP-076"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/village-rewards.json",
@@ -2331,7 +2376,11 @@
         "docs/architecture.md",
         "docs/progress/log/WP-053g.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/world.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/world.md"
+      ],
       "specRefs": [],
       "goal": "Register the village reward category and its canonical rows before village choices.",
       "humanCheckpoint": "PT-2",
@@ -2346,8 +2395,12 @@
       "lane": "H",
       "type": "contract",
       "size": "S",
-      "deps": ["WP-053g"],
-      "unblocks": ["WP-062"],
+      "deps": [
+        "WP-053g"
+      ],
+      "unblocks": [
+        "WP-062"
+      ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/policies.json",
@@ -2363,7 +2416,11 @@
         "docs/adr/0011-register-policy-trees-and-policies.md",
         "docs/progress/log/WP-053h.md"
       ],
-      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/culture-policies.md"],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/culture-policies.md"
+      ],
       "specRefs": [],
       "goal": "Register and validate policy tree and policy definitions before adoption.",
       "humanCheckpoint": "PT-2",
@@ -3001,8 +3058,8 @@
     },
     {
       "id": "WP-068",
-      "slug": "expose-map-lenses-and-numeric-explanations",
-      "title": "Expose map lenses and numeric explanations",
+      "slug": "expose-map-lenses",
+      "title": "Expose map lenses",
       "milestone": "M2",
       "lane": "F",
       "type": "ui",
@@ -3015,15 +3072,27 @@
         "WP-067a"
       ],
       "unblocks": [
-        "WP-077",
-        "WP-120"
+        "WP-068a"
       ],
       "owns": [
-        "src/client/ui/**",
-        "src/client/state/**/!(signals.ts)",
-        "tests/unit/client/ui/**",
-        "tests/unit/client/state/**/!(signals.ts)",
-        "tests/acceptance/wp-068-expose-map-lenses-and-numeric-explanations.test.ts",
+        "src/client/ui/mapLenses.*",
+        "src/client/state/tileMark.ts",
+        "src/client/render/board.tsx",
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "src/host/controller.ts",
+        "src/rules/trade/paths.ts",
+        "src/rules/api.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/unit/client/ui/mapLenses.*",
+        "tests/unit/client/state/tileMark.test.ts",
+        "tests/unit/client/render/board.tsx",
+        "tests/unit/client/main.tsx",
+        "tests/unit/client/boot/slice.css",
+        "tests/unit/host/controller.test.ts",
+        "tests/unit/rules/trade/paths.test.ts",
+        "tests/unit/rules/api.test.ts",
+        "tests/acceptance/wp-068-expose-map-lenses.test.ts",
         "docs/progress/log/WP-068.md"
       ],
       "reads": [
@@ -3035,10 +3104,52 @@
         "docs/design/ui-ux.md"
       ],
       "specRefs": [
-        "ARCH-860",
-        "UI-790..UI-850"
+        "UI-790..UI-820"
       ],
-      "goal": "Verify the documented lens IDs, visibility filters and the exact Breakdown ordering.",
+      "goal": "Verify the documented lens IDs, fog-safe founding and yields, Settler site value, colour-blind ramps and legends.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-068a",
+      "slug": "explain-numbers-content-and-actions",
+      "title": "Explain numbers content and actions",
+      "milestone": "M2",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": [
+        "WP-068"
+      ],
+      "unblocks": [
+        "WP-077",
+        "WP-120"
+      ],
+      "owns": [
+        "src/client/ui/**",
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "tests/e2e/smoke.spec.ts",
+        "tests/unit/client/ui/**",
+        "tests/unit/client/main.tsx",
+        "tests/unit/client/boot/slice.css",
+        "tests/acceptance/wp-068a-explain-numbers-content-and-actions.test.ts",
+        "docs/progress/log/WP-068a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [
+        "ARCH-860",
+        "UI-830..UI-850"
+      ],
+      "goal": "Show ordered Breakdowns, content tooltips and command-derived action reasons throughout the UI.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -3428,7 +3539,7 @@
       "type": "ui",
       "size": "M",
       "deps": [
-        "WP-068",
+        "WP-068a",
         "WP-074a",
         "WP-069"
       ],
@@ -4280,7 +4391,7 @@
       "type": "ui",
       "size": "M",
       "deps": [
-        "WP-068",
+        "WP-068a",
         "WP-110"
       ],
       "unblocks": [

@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068](WP-068-expose-map-lenses-and-numeric-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
+| Depends on | [WP-068a](WP-068a-explain-numbers-content-and-actions.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-620..UI-680` |
