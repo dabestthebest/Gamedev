@@ -1,6 +1,55 @@
 import { expect, test } from 'vitest';
 import { applyCommand, hashState } from '#rules/api.ts';
+import { foodToGrow } from '#rules/cities/economy.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+test.each(['step', 'attack', 'advance'] as const)(
+  'WP-076-AC2 WORLD-330 UNIT-740: a barbarian sacks a city by %s without occupying it',
+  (kind) => {
+    const { state, ctx, units, tiles } = makeState(['gSgRg.'], {
+      turn: 30,
+      units: {
+        S: [
+          { owner: 0, type: 'unit.settler' },
+          { owner: 0, type: 'unit.warrior' },
+        ],
+        R: { owner: 3, type: 'unit.swordsman' },
+      },
+      gold: { 0: 20 },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+    const city = Object.values(state.cities)[0]!;
+    city.hp = kind === 'advance' ? 1 : 0;
+    city.population = 2;
+    city.food = foodToGrow(ctx, 2) - 1;
+    state.meta.activeCiv = 3;
+    state.meta.phase = 'ai';
+    const result = applyCommand(
+      state,
+      kind === 'step'
+        ? { type: 'MoveUnit', civ: 3, unit: units.R!, path: [city.tile] }
+        : { type: 'MeleeAttack', civ: 3, unit: units.R!, target: city.tile },
+      ctx,
+    );
+    if (!result.ok) throw new Error(result.reason);
+    const types = result.events.map(({ type }) => type);
+    expect(types).not.toContain('UnitMoved');
+    expect(types.includes('CombatResolved')).toBe(kind === 'advance');
+    expect(result.events).toContainEqual(
+      expect.objectContaining({
+        type: 'CitySacked',
+        city: city.id,
+        by: 3,
+        goldLost: 200,
+        populationLost: 1,
+      }),
+    );
+    expect(city).toMatchObject({ owner: 0, hp: 100, population: 1, food: foodToGrow(ctx, 1) - 1 });
+    expect(state.civs[0]?.gold).toBe(0);
+    expect(state.units[units.R!]).toBeUndefined();
+    expect(Object.values(state.units)).toMatchObject([{ owner: 0, tile: tiles.S }]);
+  },
+);
 
 test('WP-076-AC3 WORLD-400: a city-state warrior cannot enter a camp', () => {
   const { state, ctx, units, tiles } = makeState(['gAgC'], {

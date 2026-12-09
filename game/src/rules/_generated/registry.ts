@@ -306,6 +306,7 @@ export const HANDLERS = {
 export const REACTIONS = {
   ProjectCompleted: [system6.reactions.ProjectCompleted],
   CombatResolved: [system7.reactions.CombatResolved],
+  SackTriggered: [system8.reactions.SackTriggered],
   DistrictCaptured: [system6.reactions.DistrictCaptured],
   PeaceMade: [system7.reactions.PeaceMade],
   DistrictCompleted: [system5.reactions.DistrictCompleted],

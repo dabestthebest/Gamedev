@@ -4,6 +4,7 @@ import { unitSlot } from '#rules/units/placement.ts';
 import { stepCamps } from './camps.ts';
 import { clearCamp } from './clearCamp.ts';
 import { stepRebels } from './rebels.ts';
+import { sackCity } from './sack.ts';
 
 const system = {
   id: 'world',
@@ -11,6 +12,7 @@ const system = {
   commands: {},
   deferredCommands: ['ChooseVillageReward'],
   reactions: {
+    SackTriggered: sackCity,
     UnitRemoved(state, { unit }) {
       delete state.world.homes[unit];
       for (const camp of Object.values(state.world.camps))

@@ -4,7 +4,8 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
-import { canAdvanceInto, canOccupyEncampment, moveUnitTo } from '#rules/movement/move.ts';
+import { barbarianBorderProtected, isCampGuard } from '#rules/movement/barbarian.ts';
+import { canAdvanceInto, canOccupyEncampment, moveUnitTo, sackStep } from '#rules/movement/move.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -48,6 +49,7 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
   if (
     !attacker ||
     attacker.owner !== cmd.civ ||
+    isCampGuard(state, attacker) ||
     (slot !== 'military' && slot !== 'ship') ||
     (!melee && attacker.embarked) ||
     melee === rangedClass(unitClass(rules, attacker))
@@ -82,8 +84,10 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
   if (!defender) return fail('ERR_COMBAT_INVALID_TARGET');
   const a = cmd.civ;
   const b = 'owner' in defender ? defender.owner : state.cities[defender.city]?.owner;
-  if (b === undefined || b === a || city?.hp === 0) return fail('ERR_COMBAT_INVALID_TARGET');
+  if (b === undefined || b === a) return fail('ERR_COMBAT_INVALID_TARGET');
   if (!hostile(state, a, b)) return fail('ERR_COMBAT_NOT_AT_WAR');
+  if (barbarianBorderProtected(state, rules, attacker, tile.owner))
+    return fail('ERR_MOVEMENT_BORDERS');
   const baseA = data[melee ? 'cs' : bombard ? 'bombard' : 'rs'];
   const meleeClass = (cls: unknown) => cls === 'uclass.melee' || cls === 'uclass.anti_cavalry';
   const known = state.tech.civs[b]?.known ?? [];
@@ -276,7 +280,7 @@ function outcome(
     other: number,
     attacking: boolean,
   ) {
-    if (!hp) return 0;
+    if (!hp || state.civs[unit.owner]?.kind === 'barbarian') return 0;
     const ratio = roundHalfUp(
       other * (opposingHp === 0 ? number(rules, 'XP_KILL_MULT', 2) : 1),
       own,
@@ -302,7 +306,7 @@ function outcome(
       xp:
         'type' in defender && 'id' in defender
           ? xp(attacker, defender, attackerHp, defenderHp, baseA, baseB, true)
-          : attackerHp > 0 && state.civs[attacker.owner]?.kind !== 'cityState'
+          : attackerHp > 0 && !['cityState', 'barbarian'].includes(state.civs[attacker.owner]!.kind)
             ? Math.min(
                 number(rules, 'XP_MAX', 100) - attacker.xp,
                 Math.floor(
@@ -337,6 +341,7 @@ export function predict(
     return predictStrike(state, ctx, cmd);
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) return null;
+  if ('wallHp' in fight.defender && fight.defender.hp === 0) return null;
   const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;
   const low = outcome(state, ctx.rules, fight, delta, 90, 90);
@@ -358,10 +363,24 @@ export function predict(
 }
 
 function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
+  const unit = state.units[cmd.unit]!;
+  const sack = cmd.type === 'MeleeAttack' ? sackStep(state, ctx, unit, cmd.target) : null;
+  if (sack !== null) {
+    ctx.emit(
+      { type: 'SackTriggered', city: sack, unit: unit.id },
+      {
+        tiles: [unit.tile, cmd.target],
+        civs: [unit.owner, state.cities[sack]!.owner],
+        global: false,
+      },
+    );
+    return;
+  }
   const fight = inspect(state, ctx, cmd);
   if (!fight.ok) throw new Error(fight.reason);
   const { attacker, defender, defenderOwner, melee, bombard } = fight;
   const { rules } = ctx;
+  const before = { ...attacker };
   const strength = strengths(state, ctx, fight);
   const draw = () => drawCombat(state, rules);
   const rolls = melee ? [draw(), draw()] : [draw()];
@@ -446,6 +465,13 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
         scope,
       );
     } else if (
+      'wallHp' in defender &&
+      defender.hp === 0 &&
+      melee &&
+      sackStep(state, ctx, before, defender.tile) !== null
+    ) {
+      ctx.emit({ type: 'SackTriggered', city: defender.id, unit: attacker.id }, scope);
+    } else if (
       !('wallHp' in defender) &&
       melee &&
       mayAdvance(defender.tile) &&
@@ -505,11 +531,20 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
 export function attack<T extends Attack['type']>(
   type: T,
 ): CommandHandler<Extract<Attack, { type: T }>, Ruleset> {
+  function validate(state: Readonly<GameState>, cmd: Attack, ctx: RulesContext<Ruleset>) {
+    if (
+      cmd.type === 'MeleeAttack' &&
+      sackStep(state, ctx, state.units[cmd.unit]!, cmd.target) !== null
+    )
+      return { ok: true as const };
+    const fight = inspect(state, ctx, cmd);
+    if (!fight.ok) return fight;
+    if ('wallHp' in fight.defender && fight.defender.hp === 0)
+      return fail('ERR_COMBAT_INVALID_TARGET');
+    return { ok: true as const };
+  }
   return {
-    validate(state, cmd, ctx) {
-      const fight = inspect(state, ctx, cmd);
-      return fight.ok ? { ok: true } : fight;
-    },
+    validate,
     apply: resolve,
     legal(state, civ, ctx) {
       const targets = [
@@ -531,7 +566,7 @@ export function attack<T extends Attack['type']>(
             (target) => ({ type, civ, unit: u.id, target }) as Extract<Attack, { type: T }>,
           ),
         )
-        .filter((cmd) => inspect(state, ctx, cmd).ok);
+        .filter((cmd) => validate(state, cmd, ctx).ok);
     },
   };
 }
