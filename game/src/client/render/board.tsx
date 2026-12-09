@@ -1,0 +1,129 @@
+import type { GameState } from '#rules/api.ts';
+
+const terrain: Record<string, string> = {
+  'ter.grassland': '#579863',
+  'ter.plains': '#a7a25c',
+  'ter.desert': '#c3a575',
+  'ter.tundra': '#8f9e95',
+  'ter.snow': '#d6e6e9',
+  'ter.coast': '#267987',
+  'ter.ocean': '#254967',
+  'ter.lake': '#2b8194',
+};
+const hexagon = '0,-23 20,-11.5 20,11.5 0,23 -20,11.5 -20,-11.5';
+type Fog = 'visible' | 'fogged' | 'unexplored';
+
+export function Board({
+  state,
+  human,
+  selected,
+  targets,
+  fog,
+  choose,
+}: {
+  state: Readonly<GameState>;
+  human: number;
+  selected: number | null;
+  targets: ReadonlySet<number>;
+  fog(tile: number): Fog;
+  choose(tile: number): void;
+}) {
+  const { map } = state;
+  const unitTiles = new Map<number, GameState['units'][number][]>();
+  for (const unit of Object.values(state.units)) {
+    if (fog(unit.tile) !== 'visible') continue;
+    const stack = unitTiles.get(unit.tile) ?? [];
+    stack.push(unit);
+    unitTiles.set(unit.tile, stack);
+  }
+  const shown = map.tiles.filter((_, tile) => fog(tile) !== 'unexplored').length;
+  return (
+    <svg
+      aria-label={`Hex map, ${shown} explored tiles`}
+      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * 34.5 + 18}`}
+    >
+      {map.tiles.map((entry, tile) => {
+        const visible = fog(tile);
+        const known = visible !== 'unexplored';
+        const x = 22 + (tile % map.width) * 40 + (Math.floor(tile / map.width) % 2) * 20;
+        const y = 24 + Math.floor(tile / map.width) * 34.5;
+        const stack = unitTiles.get(tile) ?? [];
+        const own = stack.some((unit) => unit.owner === human);
+        const city =
+          visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
+        const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
+        const name =
+          city?.tile === tile
+            ? (city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey))
+            : (memory?.cityCustomName ?? memory?.cityNameKey);
+        const target = targets.has(tile);
+        const label = target
+          ? `Move to tile ${tile}`
+          : own
+            ? `Select units on tile ${tile}`
+            : `Tile ${tile}`;
+        return (
+          <g
+            key={tile}
+            data-tile={tile}
+            data-fog={visible}
+            data-target={target ? 'true' : undefined}
+            transform={`translate(${x} ${y})`}
+            role={target || own ? 'button' : undefined}
+            aria-label={target || own ? label : undefined}
+            tabIndex={target || own ? 0 : undefined}
+            onClick={() => choose(tile)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                choose(tile);
+              }
+            }}
+          >
+            <polygon
+              points={hexagon}
+              fill={known ? (terrain[entry.terrain] ?? '#657061') : '#172331'}
+              stroke={
+                tile === selected || target
+                  ? '#ffd17b'
+                  : (visible === 'visible' ? entry.owner : memory?.owner) === human
+                    ? '#67d1df'
+                    : '#121e2b'
+              }
+              stroke-width={tile === selected || target ? 2.3 : 1}
+              opacity={visible === 'fogged' ? 0.56 : 1}
+            />
+            {known && entry.relief !== 'flat' && (
+              <path
+                d={entry.relief === 'mountain' ? 'M-14 8 0-16 14 8Z' : 'M-12 6 Q0-13 12 6Z'}
+                fill={entry.relief === 'mountain' ? '#e7e9df' : '#294834'}
+                opacity=".62"
+                pointer-events="none"
+              />
+            )}
+            {name && (
+              <text y="-5" text-anchor="middle" class="city-marker" pointer-events="none">
+                ◆ {name}
+              </text>
+            )}
+            {stack.length > 0 && (
+              <g pointer-events="none">
+                <rect
+                  x="-11"
+                  y="2"
+                  width="22"
+                  height="15"
+                  rx="5"
+                  fill={own ? '#133a59' : '#873b48'}
+                />
+                <text y="13" text-anchor="middle" class="unit-marker">
+                  {stack.map((u) => u.type.split('.')[1]?.[0]?.toUpperCase()).join('·')}
+                </text>
+              </g>
+            )}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}

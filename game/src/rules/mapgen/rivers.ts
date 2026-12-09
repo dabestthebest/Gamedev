@@ -25,6 +25,16 @@ const offsets = [
   [1, 1],
 ] as const;
 
+export function nextRiverStep<E, C extends Pick<Corner, 'height' | 'distance'>>(
+  candidates: readonly { edge: E; far: C }[],
+  edgeOrder: (a: E, b: E) => number,
+) {
+  return [...candidates].sort(
+    (a, b) =>
+      a.far.height - b.far.height || a.far.distance - b.far.distance || edgeOrder(a.edge, b.edge),
+  )[0];
+}
+
 export function addRivers(
   map: MapState,
   seed: string,
@@ -84,19 +94,15 @@ export function addRivers(
     const walk = new Set<Edge>();
     let joined = false;
     while (walk.size < 24) {
-      const next = current.edges
-        .filter((edge) => !taken.has(edge) && !walk.has(edge))
-        .map((edge) => ({
-          edge,
-          far: edge.ends[0] === current ? edge.ends[1] : edge.ends[0],
-        }))
-        .sort(
-          (a, b) =>
-            a.far.height - b.far.height ||
-            a.far.distance - b.far.distance ||
-            a.edge.tile - b.edge.tile ||
-            a.edge.dir - b.edge.dir,
-        )[0];
+      const next = nextRiverStep(
+        current.edges
+          .filter((edge) => !taken.has(edge) && !walk.has(edge))
+          .map((edge) => ({
+            edge,
+            far: edge.ends[0] === current ? edge.ends[1] : edge.ends[0],
+          })),
+        (a, b) => a.tile - b.tile || a.dir - b.dir,
+      );
       if (!next) break;
       walk.add(next.edge);
       current = next.far;
@@ -127,6 +133,7 @@ export function addRivers(
   }
   for (const i of riverTiles) {
     const tile = map.tiles[i]!;
-    if (tile.terrain === 'ter.desert' && tile.relief === 'flat') tile.feature = 'feat.floodplains';
+    if (tile.terrain === 'ter.desert' && tile.relief === 'flat' && !tile.feature)
+      tile.feature = 'feat.floodplains';
   }
 }

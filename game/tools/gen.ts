@@ -153,8 +153,20 @@ async function readSystems(root: string, dirs: string[], commands: Catalogue, ev
         }
       }
       if (field === 'commands') {
+        const deferred = exported.deferredCommands ?? [];
+        if (
+          !Array.isArray(deferred) ||
+          new Set(deferred).size !== deferred.length ||
+          deferred.some(
+            (name) =>
+              typeof name !== 'string' ||
+              catalogue.owners[name] !== owner ||
+              Object.hasOwn(handlers, name),
+          )
+        )
+          throw new Error(path + ': invalid deferred command list');
         for (const [name, id] of Object.entries(catalogue.owners)) {
-          if (id === owner && !Object.hasOwn(handlers, name))
+          if (id === owner && !Object.hasOwn(handlers, name) && !deferred.includes(name))
             throw new Error(path + ': missing command handler ' + name);
         }
       }
@@ -300,10 +312,97 @@ function constants(root: string) {
   );
 }
 
+function effectSchema(root: string) {
+  const definitions = (group: string) =>
+    entries(join(root, 'data/schema', group))
+      .filter((file) => file.endsWith('.schema.json'))
+      .map((file) => {
+        const kind = file.slice(0, -'.schema.json'.length);
+        const schema: unknown = JSON.parse(
+          readFileSync(join(root, 'data/schema', group, file), 'utf8'),
+        );
+        if (!/^[a-z][a-zA-Z0-9]*(\.[a-z][a-zA-Z0-9]*)+$/.test(kind) || !isRecord(schema))
+          throw new Error(group + '/' + file + ': invalid kind or schema');
+        return {
+          type: 'object',
+          required: group === 'effects' ? ['kind', 'scope', 'params', 'when'] : ['kind', 'params'],
+          additionalProperties: false,
+          properties: {
+            kind: { const: kind },
+            params: schema,
+            ...(group === 'effects'
+              ? {
+                  scope: {
+                    enum: [
+                      'civ',
+                      'allCities',
+                      'thisCity',
+                      'capital',
+                      'citiesInRange',
+                      'units',
+                      'unitsInRange',
+                      'thisTile',
+                      'adjacentTiles',
+                    ],
+                  },
+                  when: { type: 'array', items: { $ref: '#/$defs/condition' } },
+                }
+              : {}),
+          },
+        };
+      });
+  const effects = definitions('effects');
+  const conditions = definitions('conditions');
+  return (
+    HEADER +
+    'export default ' +
+    literal({
+      $id: 'effect.schema.json',
+      $defs: { condition: conditions.length ? { oneOf: conditions } : { not: {} } },
+      ...(effects.length ? { oneOf: effects } : { not: {} }),
+    }) +
+    ';\n'
+  );
+}
+
+function effectKinds(root: string) {
+  const pairs = (codeGroup: string, schemaGroup: string) => {
+    const code = entries(join(root, 'src/rules/effects', codeGroup))
+      .filter((file) => file.endsWith('.ts'))
+      .map((file) => file.slice(0, -3));
+    const schemas = entries(join(root, 'data/schema', schemaGroup))
+      .filter((file) => file.endsWith('.schema.json'))
+      .map((file) => file.slice(0, -'.schema.json'.length));
+    for (const kind of code)
+      if (!schemas.includes(kind)) throw new Error(`${codeGroup}/${kind}: missing kind schema`);
+    for (const kind of schemas)
+      if (!code.includes(kind)) throw new Error(`${schemaGroup}/${kind}: missing kind module`);
+    return code;
+  };
+  const effects = pairs('kinds', 'effects');
+  const conditions = pairs('conditions', 'conditions');
+  const registry = (kinds: string[], group: string, name: string, fn: string) =>
+    kinds
+      .map((kind, i) => `import { ${fn} as ${name}${i} } from '../${group}/${kind}.ts';\n`)
+      .join('') +
+    `\nexport const ${name} = {\n` +
+    kinds.map((kind, i) => `  '${kind}': ${name}${i},\n`).join('') +
+    '} as const;\n';
+  return (
+    HEADER +
+    registry(effects, 'kinds', 'effectAppliers', 'apply') +
+    registry(conditions, 'conditions', 'conditionEvaluators', 'evaluate') +
+    '\nexport type EffectKindId = keyof typeof effectAppliers;\n' +
+    'export type ConditionKindId = keyof typeof conditionEvaluators;\n'
+  );
+}
+
 export async function generate(root: string, check = false): Promise<void> {
   const outputs = [
     ['src/rules/_generated/registry.ts', await registry(root)],
     ['src/data/_generated/constants.ts', constants(root)],
+    ['src/data/_generated/effect-schema.ts', effectSchema(root)],
+    ['src/rules/effects/_generated/kinds.ts', effectKinds(root)],
     ['src/core/_generated/tables.ts', generateTables()],
   ] as const;
   for (const [file, source] of outputs) {

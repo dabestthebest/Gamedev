@@ -23,7 +23,9 @@ function moduleOf(path: string): string {
   const [, area, part] = path.split('/');
   if (!path.startsWith('src/')) return path.split('/')[0] ?? '';
   if (area === 'rules')
-    return /^(api\.ts|create\.ts|_generated)$/.test(part ?? '') ? 'rules/api' : 'rules/' + part;
+    return /^(api\.ts|create\.ts|setup\.ts|_generated)$/.test(part ?? '')
+      ? 'rules/api'
+      : 'rules/' + part;
   if (area === 'client') return 'client/' + (part === 'main.tsx' ? 'boot' : part);
   return area ?? '';
 }
@@ -38,6 +40,11 @@ function edgeAllowed(
   if (file.startsWith('tests/e2e/')) return typeOnly || target.startsWith('tests/support/');
   if (from === to) return true;
   if (file === 'tools/gen.ts' && target === 'src/rules/turn/order.ts') return true;
+  if (
+    target === 'tests/support/makeState.ts' &&
+    (file === 'tools/fixtures.ts' || file.startsWith('tools/fixtures/recipes/'))
+  )
+    return true;
   if (file.startsWith('tests/unit/client/') && to.startsWith('client/')) return true;
   if (
     from === 'ai' &&

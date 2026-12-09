@@ -1,0 +1,165 @@
+@import '../ui/theme.css';
+
+:root {
+  color: var(--text);
+  background: var(--bg);
+  font: 14px/1.45 var(--font-body);
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+}
+main {
+  max-width: 1400px;
+  margin: auto;
+  padding: 24px;
+}
+header,
+.board-title,
+.roster button,
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+header {
+  margin-bottom: 22px;
+}
+h1,
+h2,
+p,
+ul {
+  margin: 0;
+}
+h1 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  line-height: 1;
+}
+h2 {
+  font-size: 1.1rem;
+}
+.eyebrow,
+.turn span,
+.board-title span,
+.legend,
+aside p,
+.roster span {
+  color: var(--text-dim);
+}
+.eyebrow {
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  margin-bottom: 6px;
+}
+.turn {
+  display: grid;
+  text-align: right;
+  font-size: 1.1rem;
+}
+.turn span {
+  font-size: 0.85rem;
+}
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 230px;
+  gap: 16px;
+}
+.board-panel,
+aside {
+  background: var(--panel);
+  border: 1px solid #3b5265;
+  border-radius: 12px;
+  padding: 14px;
+}
+.board-panel svg {
+  display: block;
+  width: 100%;
+  background: #121e2b;
+  border-radius: 7px;
+  margin-block: 10px;
+}
+.board-panel [role='button'] {
+  cursor: pointer;
+}
+.board-panel [role='button']:hover polygon,
+.board-panel [role='button']:focus-visible polygon {
+  stroke: #fff;
+  stroke-width: 3px;
+}
+.unit-marker,
+.city-marker {
+  fill: #fff7dc;
+  font-weight: 700;
+  font-size: 10px;
+  paint-order: stroke;
+  stroke: #152632;
+  stroke-width: 2px;
+}
+.legend {
+  flex-wrap: wrap;
+  justify-content: start;
+  font-size: 0.8rem;
+}
+.legend span::before {
+  content: '';
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 6px;
+  border: 1px solid #738598;
+  border-radius: 2px;
+  background: #579863;
+}
+.legend span:nth-child(2)::before {
+  background: #394f46;
+}
+.legend span:nth-child(3)::before {
+  background: #172331;
+}
+aside {
+  display: flex;
+  flex-direction: column;
+  align-self: start;
+  gap: 12px;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  border: 1px solid #516c80;
+  border-radius: 7px;
+  background: #243a4c;
+  padding: 8px 11px;
+}
+button:hover:not(:disabled),
+button[aria-pressed='true'] {
+  border-color: #ffd17b;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.roster {
+  display: grid;
+  gap: 6px;
+}
+.roster strong {
+  text-transform: capitalize;
+}
+.action.end {
+  background: #805e2c;
+  border-color: #b68d54;
+  font-weight: 700;
+}
+@media (max-width: 740px) {
+  main {
+    padding: 12px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

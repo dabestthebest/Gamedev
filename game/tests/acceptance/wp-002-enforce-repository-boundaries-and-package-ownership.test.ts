@@ -83,3 +83,13 @@ test('WP-002-AC4 ARCH-200: WP-042 owns its checkout-root workflow only', () => {
     validatePackage(pkg, [{ ...change, path: '.github/workflows/nightly.yml' }], [], [], false),
   ).toEqual(['ERROR guard: .github/workflows/nightly.yml is not owned by WP-042']);
 });
+
+test('WP-002-AC4 ARCH-200: CI scopes the single-package guard to work-package pull requests', () => {
+  const workflow = readFileSync(
+    new URL('../../../.github/workflows/ci.yml', import.meta.url),
+    'utf8',
+  );
+  expect(workflow.match(/^  guard:\n    if: (.+)$/m)?.[1]).toBe(
+    "github.event_name == 'pull_request' && startsWith(github.head_ref, 'wp/WP-')",
+  );
+});

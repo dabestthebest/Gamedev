@@ -216,7 +216,10 @@ export function generateMap(
 ): MapGenResult {
   const valid = validateMapSetup(setup, rules);
   if (!valid.ok) throw new Error(valid.reason + ': ' + valid.params.field);
-  if (majors.length !== setup.players.length || majors.some(({ civ }, i) => civ !== i))
+  if (
+    majors.length !== setup.players.length ||
+    majors.some(({ civ, civType }, i) => civ !== i || civType !== setup.players[i]!.civType)
+  )
     throw new Error('ERR_MAPGEN_SETUP: majors');
   const D = mapSize(rules, setup.mapSize)!.startMinDistance;
   const log: MapGenLog = {
@@ -268,12 +271,14 @@ export function generateMap(
     const { naturalWonders, spacing } = placeWonders(map, cityStateSites, setup.seed, attempt);
     const shortfalls = placeResources(
       map,
+      rules,
       cityStateSites,
       setup.seed,
       attempt,
       setup.startQuality === 'legendary',
+      sites.biasTiles,
     );
-    normalize(map, rules, setup.startQuality, cityStateSites);
+    normalize(map, rules, setup.startQuality, cityStateSites, sites.biasTiles);
     const placedVillages = setup.villages ? villages(map, cityStateSites, setup.seed, attempt) : [];
     const failedChecks = placementChecks(map, setup, rules, cityStateSites, placedVillages, min);
     if (!land.landMask.accepted && !failedChecks.includes('F14')) failedChecks.push('F14');
@@ -283,7 +288,7 @@ export function generateMap(
       naturalWonders,
       spacing,
       villages: placedVillages,
-      shortfalls,
+      shortfalls: { ...land.shortfalls, ...shortfalls },
       failedChecks,
     };
   }

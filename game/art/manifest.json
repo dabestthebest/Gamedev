@@ -1,0 +1,1658 @@
+{
+  "layout": {
+    "sizeX": 106.23244953089115,
+    "sizeY": 53.1157,
+    "originX": 0,
+    "originY": 0
+  },
+  "crop": {
+    "x": 160,
+    "y": 176,
+    "w": 192,
+    "h": 256
+  },
+  "anchor": {
+    "x": 95.5,
+    "y": 167
+  },
+  "remapKeys": {
+    "grass": {
+      "reference": "#38e9ad",
+      "hue": [140, 176],
+      "saturation": [0.45, 1],
+      "lightness": [0.1, 0.62]
+    },
+    "water": {
+      "reference": "#97ffff",
+      "hue": [160, 181.9],
+      "saturation": [0.5, 1],
+      "lightness": [0.62, 1]
+    },
+    "stone": {
+      "reference": "#c2e5eb",
+      "hue": [182, 200],
+      "saturation": [0.12, 1],
+      "lightness": [0.45, 1]
+    },
+    "sand": {
+      "reference": "#ffddae",
+      "hue": [25, 45],
+      "saturation": [0.84, 1],
+      "lightness": [0.7, 1]
+    },
+    "roof": {
+      "reference": "#7296fe",
+      "hue": [205, 240],
+      "saturation": [0.3, 1],
+      "lightness": [0.2, 0.85]
+    }
+  },
+  "remaps": {
+    "@grassland": {},
+    "@plains": {
+      "grass": "#b8d96a"
+    },
+    "@desert": {
+      "grass": "#ffddae"
+    },
+    "@tundra": {
+      "grass": "#9fb8a8"
+    },
+    "@snow": {
+      "grass": "#eef6f8"
+    },
+    "rainforest": {
+      "grass": "#1f8a5a"
+    },
+    "marsh": {
+      "grass": "#6f9e6a"
+    },
+    "floodplains": {
+      "sand": "#d8d488"
+    },
+    "ocean": {
+      "water": "#3fa9c9"
+    },
+    "lake": {
+      "water": "#6fd3f0"
+    },
+    "ice": {
+      "water": "#e8f4f8"
+    },
+    "sandstone": {
+      "stone": "#f0d3a0"
+    },
+    "snowstone": {
+      "stone": "#eef6f8"
+    },
+    "plantation": {
+      "sand": "#6cc24a"
+    },
+    "temple": {
+      "stone": "#f4f1e8"
+    },
+    "industrial": {
+      "stone": "#5d6168"
+    },
+    "gilded": {
+      "stone": "#f2c14e"
+    },
+    "oil": {
+      "stone": "#3a3f45"
+    },
+    "barbarian": {
+      "stone": "#6b2222"
+    },
+    "roof": {
+      "roof": "#c8553d"
+    },
+    "kilimanjaro": {
+      "stone": "#d8c3a5"
+    },
+    "matterhorn": {
+      "stone": "#ffffff"
+    },
+    "potosi": {
+      "stone": "#c9a24a"
+    },
+    "paine": {
+      "stone": "#9aa7c7"
+    },
+    "uluru": {
+      "stone": "#c4502b"
+    },
+    "reef": {
+      "stone": "#ff8f7a"
+    },
+    "crater_lake": {
+      "water": "#2a6fdb"
+    }
+  },
+  "frames": [
+    {
+      "id": "grass",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/grass_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "grass_hill",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/grass_hill_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "grass_forest",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/grass_forest_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "unit_tree",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tree_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_farm",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_farm_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_mine",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_mine_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_sheep",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_sheep_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_cabin",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_cabin_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_village",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_village_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_house",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_house_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_castle",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_castle_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_market",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_market_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_smelter",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_smelter_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_wall",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_wall_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "building_water",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_water_N.png",
+      "remap": ["roof"],
+      "terrainVariants": true
+    },
+    {
+      "id": "sand",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/sand_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_hill",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_hill_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_mountain",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_mountain_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_rocks",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_rocks_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "dirt_lumber",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/dirt_lumber_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_boat",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_boat_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_wallTower",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_wallTower_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_house",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_house_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_houseLarge",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_houseLarge_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_tower",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tower_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "building_dock",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_dock_N.png",
+      "remap": ["roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "grass_marsh",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/grass_N.png",
+      "remap": ["marsh", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "grass_forest_rainforest",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/grass_forest_N.png",
+      "remap": ["rainforest", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_tree_rainforest",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tree_N.png",
+      "remap": ["rainforest", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "sand_floodplains",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/sand_N.png",
+      "remap": ["floodplains", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_hill_sandstone",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_hill_N.png",
+      "remap": ["sandstone", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_hill_snowstone",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_hill_N.png",
+      "remap": ["snowstone", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_hill_uluru",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_hill_N.png",
+      "remap": ["uluru", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_mountain_kilimanjaro",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_mountain_N.png",
+      "remap": ["kilimanjaro", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_mountain_matterhorn",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_mountain_N.png",
+      "remap": ["matterhorn", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_mountain_potosi",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_mountain_N.png",
+      "remap": ["potosi", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "stone_mountain_paine",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/stone_mountain_N.png",
+      "remap": ["paine", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water_ocean",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_N.png",
+      "remap": ["ocean", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water_lake",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_N.png",
+      "remap": ["lake", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water_ice",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_N.png",
+      "remap": ["ice", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water_crater_lake",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_N.png",
+      "remap": ["crater_lake", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "water_rocks_reef",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/water_rocks_N.png",
+      "remap": ["reef", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_wallTower_oil",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_wallTower_N.png",
+      "remap": ["oil", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_wallTower_barbarian",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_wallTower_N.png",
+      "remap": ["barbarian", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_tower_industrial",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tower_N.png",
+      "remap": ["industrial", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_tower_temple",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tower_N.png",
+      "remap": ["temple", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "unit_tower_gilded",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/unit_tower_N.png",
+      "remap": ["gilded", "roof"],
+      "terrainVariants": false
+    },
+    {
+      "id": "building_farm_plantation",
+      "src": "vendor/kenney/hexagon-kit-1.0/Isometric/building_farm_N.png",
+      "remap": ["plantation", "roof"],
+      "terrainVariants": true
+    }
+  ],
+  "glyphs": {
+    "unit.settler": "old-wagon",
+    "unit.builder": "hammer-nails",
+    "unit.trader": "caravan",
+    "unit.missionary": "monk-face",
+    "unit.warrior": "wood-club",
+    "unit.eagle_warrior": "eagle-head",
+    "unit.scout": "walking-scout",
+    "unit.archer": "bowman",
+    "unit.spearman": "spears",
+    "unit.heavy_chariot": "chariot",
+    "unit.galley": "galley",
+    "unit.horseman": "cloaked-figure-on-horseback",
+    "unit.swordsman": "swordman",
+    "unit.legion": "roman-shield",
+    "unit.catapult": "catapult",
+    "unit.quadrireme": "trireme",
+    "unit.crossbowman": "crossbow",
+    "unit.trebuchet": "trebuchet",
+    "unit.pikeman": "pikeman",
+    "unit.man_at_arms": "visored-helm",
+    "unit.knight": "mounted-knight",
+    "unit.courser": "cavalry",
+    "unit.musketman": "musket",
+    "unit.pike_and_shot": "halberd",
+    "unit.bombard": "cannon",
+    "unit.caravel": "caravel",
+    "unit.frigate": "galleon",
+    "unit.line_infantry": "pickelhaube",
+    "unit.cavalry": "crossed-sabres",
+    "unit.cuirassier": "crested-helmet",
+    "unit.field_cannon": "field-gun",
+    "unit.artillery": "artillery-shell",
+    "unit.ironclad": "iron-hulled-warship",
+    "unit.infantry": "brodie-helmet",
+    "unit.machine_gun": "machine-gun",
+    "unit.at_crew": "incoming-rocket",
+    "unit.tank": "tank",
+    "unit.battleship": "battleship",
+    "unit.destroyer": "torpedo",
+    "gp.great_scientist": "microscope",
+    "gp.great_engineer": "pencil-ruler",
+    "gp.great_merchant": "money-stack",
+    "gp.great_general": "rally-the-troops",
+    "gp.great_admiral": "ship-wheel",
+    "gp.great_prophet": "sun-priest",
+    "gp.great_artist": "palette",
+    "dist.city_center": "village",
+    "dist.campus": "graduate-cap",
+    "dist.holy_site": "holy-symbol",
+    "dist.encampment": "barracks-tent",
+    "dist.theater_square": "theater",
+    "dist.commercial_hub": "shop",
+    "dist.harbor": "anchor",
+    "dist.entertainment_complex": "party-flags",
+    "dist.industrial_zone": "factory",
+    "dist.aqueduct": "aqueduct",
+    "dist.seowon": "book-pile",
+    "dist.acropolis": "greek-temple",
+    "dist.royal_navy_dockyard": "harbor-dock",
+    "won.stonehenge": "dolmen",
+    "won.hanging_gardens": "vine-flower",
+    "won.pyramids": "egyptian-pyramids",
+    "won.oracle": "crystal-ball",
+    "won.great_library": "bookshelf",
+    "won.colossus": "giant",
+    "won.colosseum": "arena",
+    "won.terracotta_army": "stone-bust",
+    "won.machu_picchu": "mayan-pyramid",
+    "won.angkor_wat": "pagoda",
+    "won.alhambra": "hill-fort",
+    "won.forbidden_city": "temple-gate",
+    "won.venetian_arsenal": "shooner-sailboat",
+    "won.oxford_university": "white-book",
+    "won.ruhr_valley": "furnace",
+    "won.big_ben": "clock-tower",
+    "won.broadway": "ticket",
+    "won.estadio_do_maracana": "soccer-ball",
+    "bld.palace": "throne-king",
+    "bld.monument": "obelisk",
+    "bld.granary": "barn",
+    "bld.sewer": "pipes",
+    "bld.ancient_walls": "stone-wall",
+    "bld.medieval_walls": "defensive-wall",
+    "bld.renaissance_walls": "brick-wall",
+    "bld.library": "open-book",
+    "bld.university": "teacher",
+    "bld.madrasa": "scroll-quill",
+    "bld.research_lab": "bubbling-flask",
+    "bld.shrine": "candles",
+    "bld.temple": "byzantin-temple",
+    "bld.amphitheater": "theater-curtains",
+    "bld.art_museum": "painted-pottery",
+    "bld.broadcast_center": "radio-tower",
+    "bld.barracks": "sword-brandish",
+    "bld.armory": "chest-armor",
+    "bld.military_academy": "star-medal",
+    "bld.market": "shopping-bag",
+    "bld.bank": "piggy-bank",
+    "bld.stock_exchange": "chart",
+    "bld.lighthouse": "lighthouse",
+    "bld.shipyard": "crane",
+    "bld.seaport": "cargo-ship",
+    "bld.workshop": "claw-hammer",
+    "bld.factory": "power-generator",
+    "bld.power_plant": "nuclear-plant",
+    "bld.arena": "sport-medal",
+    "bld.zoo": "elephant",
+    "bld.stadium": "soccer-field",
+    "res.wheat": "wheat",
+    "res.rice": "bowl-of-rice",
+    "res.cattle": "cow",
+    "res.sheep": "sheep",
+    "res.deer": "deer",
+    "res.bananas": "banana",
+    "res.stone": "stone-pile",
+    "res.copper": "metal-disc",
+    "res.fish": "double-fish",
+    "res.crabs": "crab",
+    "res.wine": "grapes",
+    "res.silk": "yarn",
+    "res.spices": "hot-spices",
+    "res.incense": "incense",
+    "res.cotton": "cotton-flower",
+    "res.dyes": "paint-bucket",
+    "res.furs": "fox-tail",
+    "res.ivory": "ivory-tusks",
+    "res.salt": "salt-shaker",
+    "res.silver": "gold-bar",
+    "res.diamonds": "cut-diamond",
+    "res.marble": "stone-block",
+    "res.pearls": "oyster-pearl",
+    "res.whales": "sperm-whale",
+    "res.cinnamon": "cool-spices",
+    "res.cloves": "herbs-bundle",
+    "res.horses": "horseshoe",
+    "res.iron": "metal-bar",
+    "res.niter": "powder-bag",
+    "res.coal": "coal-wagon",
+    "res.oil": "oil-drum",
+    "imp.farm": "plow",
+    "imp.mine": "mine-wagon",
+    "imp.quarry": "stone-crafting",
+    "imp.pasture": "wooden-fence",
+    "imp.camp": "camping-tent",
+    "imp.plantation": "fruit-tree",
+    "imp.fishing_boats": "fishing-boat",
+    "imp.lumber_mill": "circular-saw",
+    "imp.oil_well": "oil-pump",
+    "imp.offshore_platform": "offshore-platform",
+    "imp.fort": "military-fort",
+    "imp.road": "stone-path",
+    "imp.barbarian_camp": "campfire",
+    "imp.tribal_village": "hut",
+    "proj.launch_booster": "rocket-thruster",
+    "proj.launch_guidance": "satellite-communication",
+    "proj.launch_capsule": "astronaut-helmet",
+    "proj.utopia": "heaven-gate",
+    "proj.campus_research_grants": "archive-research",
+    "proj.holy_site_prayers": "prayer",
+    "proj.theater_festival": "party-popper",
+    "proj.commercial_investment": "take-my-money",
+    "proj.harbor_shipping": "cargo-crane",
+    "abl.embark_civilian": "paper-boat",
+    "abl.embark_land": "boat-horizon",
+    "abl.ocean": "big-wave",
+    "abl.embark_move_3": "wave-crest",
+    "abl.embark_move_4": "boat-propeller",
+    "abl.sea_trade": "cargo-ship",
+    "abl.trade_capacity": "caravan",
+    "abl.build_road": "stone-path",
+    "abl.remove_woods": "hand-saw",
+    "abl.remove_rainforest": "machete",
+    "abl.remove_marsh": "full-wood-bucket",
+    "abl.open_borders": "open-gate",
+    "abl.joint_war": "crossed-axes",
+    "abl.defensive_pact": "bordered-shield",
+    "abl.alliance": "shaking-hands",
+    "abl.urban_defenses": "defensive-wall",
+    "ded.monumentality": "stone-tablet",
+    "ded.free_inquiry": "magnifying-glass",
+    "ded.reform_the_coinage": "metal-scales",
+    "ded.to_arms": "trumpet-flag",
+    "tech.sailing": "sailboat",
+    "tech.astrology": "star-formation",
+    "tech.pottery": "amphora",
+    "tech.mining": "mining",
+    "tech.animal_husbandry": "goat",
+    "tech.writing": "quill-ink",
+    "tech.masonry": "brick-pile",
+    "tech.bronze_working": "anvil-impact",
+    "tech.archery": "bow-arrow",
+    "tech.the_wheel": "stone-wheel",
+    "tech.currency": "crown-coin",
+    "tech.drama_poetry": "quill",
+    "tech.mathematics": "abacus",
+    "tech.iron_working": "sword-smithing",
+    "tech.horseback_riding": "saddle",
+    "tech.shipbuilding": "ship-bow",
+    "tech.theology": "church",
+    "tech.apprenticeship": "blacksmith",
+    "tech.machinery": "gears",
+    "tech.chivalry": "knight-banner",
+    "tech.education": "diploma",
+    "tech.castles": "guarded-tower",
+    "tech.printing_press": "newspaper",
+    "tech.banking": "bank",
+    "tech.gunpowder": "powder",
+    "tech.metallurgy": "melting-metal",
+    "tech.navigation": "compass",
+    "tech.mass_production": "cargo-crate",
+    "tech.scientific_theory": "telescope",
+    "tech.industrialization": "steam",
+    "tech.ballistics": "cannon-ball",
+    "tech.military_science": "medal",
+    "tech.steam_power": "steam-locomotive",
+    "tech.rifling": "winchester-rifle",
+    "tech.electricity": "light-bulb",
+    "tech.steel": "i-beam",
+    "tech.replaceable_parts": "spanner",
+    "tech.chemistry": "chemical-drop",
+    "tech.combustion": "fuel-tank",
+    "tech.rocketry": "rocket",
+    "tech.future_tech": "star-satellites",
+    "ptree.tradition": "stone-throne",
+    "ptree.liberty": "liberty-wing",
+    "ptree.honor": "swords-emblem",
+    "ptree.piety": "praying-mantis",
+    "ptree.commerce": "scales",
+    "ptree.rationalism": "brain",
+    "pol.tradition_aristocracy": "jewel-crown",
+    "pol.tradition_landed_elite": "ranch-gate",
+    "pol.tradition_legalism": "law-star",
+    "pol.tradition_monarchy": "imperial-crown",
+    "pol.liberty_citizenship": "id-card",
+    "pol.liberty_collective_rule": "huts-village",
+    "pol.liberty_representation": "public-speaker",
+    "pol.liberty_republic": "ancient-columns",
+    "pol.honor_discipline": "round-shield",
+    "pol.honor_military_caste": "warlord-helmet",
+    "pol.honor_professional_army": "rank-3",
+    "pol.honor_warrior_code": "swords-power",
+    "pol.piety_mandate_of_heaven": "sunbeams",
+    "pol.piety_organized_religion": "saint-basil-cathedral",
+    "pol.piety_reformation": "book-aura",
+    "pol.piety_theocracy": "pope-crown",
+    "pol.commerce_caravan_guilds": "knapsack",
+    "pol.commerce_consulates": "tied-scroll",
+    "pol.commerce_mercantilism": "pay-money",
+    "pol.commerce_merchant_navy": "paddle-steamer",
+    "pol.rationalism_free_thought": "brainstorm",
+    "pol.rationalism_humanism": "vitruvian-man",
+    "pol.rationalism_scientific_revolution": "astrolabe",
+    "pol.rationalism_secularism": "scroll-unfurled",
+    "bel.earth_spirits": "stone-sphere",
+    "bel.sacred_path": "vines",
+    "bel.stone_circles": "stone-stack",
+    "bel.fertility_rites": "plant-seed",
+    "bel.river_goddess": "waves",
+    "bel.city_patron_goddess": "winged-scepter",
+    "bel.divine_spark": "sparkles",
+    "bel.god_of_the_forge": "thor-hammer",
+    "bel.god_of_the_sea": "trident",
+    "bel.tithe": "receive-money",
+    "bel.pilgrimage": "walking-boot",
+    "bel.world_church": "globe",
+    "bel.cross_cultural_dialogue": "face-to-face",
+    "bel.work_ethic": "toolbox",
+    "bel.choral_music": "harp",
+    "bel.feed_the_world": "bread",
+    "bel.jesuit_education": "school-bag",
+    "bel.meeting_house": "medieval-pavilion",
+    "bel.wat": "lotus",
+    "bel.dar_e_mehr": "celebration-fire",
+    "bel.stupa": "ringing-bell",
+    "bel.scripture": "spell-book",
+    "bel.holy_order": "nun-face",
+    "bel.defender_of_the_faith": "templar-shield",
+    "bel.crusade": "sword-altar",
+    "religion.buddhism": "lotus-flower",
+    "religion.christianity": "jerusalem-cross",
+    "religion.confucianism": "wisdom",
+    "religion.hinduism": "candle-flame",
+    "religion.islam": "samara-mosque",
+    "religion.judaism": "lit-candelabra",
+    "religion.taoism": "yin-yang",
+    "religion.zoroastrianism": "fire-bowl",
+    "civ.aztec": "aztec-calendar-sun",
+    "civ.korea": "tiger-head",
+    "civ.greece": "ionic-column",
+    "civ.england": "lion",
+    "civ.arabia": "camel-head",
+    "civ.rome": "eagle-emblem",
+    "faction.barbarian": "barbarian",
+    "faction.free_city": "tattered-banner",
+    "ldr.montezuma": "feather-necklace",
+    "ldr.seondeok": "tiara",
+    "ldr.pericles": "spartan-helmet",
+    "ldr.victoria": "queen-crown",
+    "ldr.saladin": "turban",
+    "ldr.trajan": "centurion-helmet",
+    "cstype/scientific": "round-bottom-flask",
+    "cstype/cultural": "lyre",
+    "cstype/religious": "egyptian-temple",
+    "cstype/trade": "coins-pile",
+    "cstype/militaristic": "crossed-swords",
+    "cstype/industrial": "big-gear",
+    "nw.mount_kilimanjaro": "mountaintop",
+    "nw.torres_del_paine": "mountains",
+    "nw.great_barrier_reef": "tropical-fish",
+    "nw.matterhorn": "mountain-climbing",
+    "nw.crater_lake": "volcano",
+    "nw.cerro_de_potosi": "gold-mine",
+    "nw.uluru": "ancient-ruins",
+    "era.ancient": "stone-axe",
+    "era.classical": "roman-toga",
+    "era.medieval": "castle-ruins",
+    "era.renaissance": "paint-brush",
+    "era.industrial": "steamroller",
+    "era.modern": "satellite",
+    "yield/food": "bread-slice",
+    "yield/production": "gear-hammer",
+    "yield/gold": "two-coins",
+    "yield/science": "atom",
+    "yield/culture": "drama-masks",
+    "yield/faith": "angel-wings",
+    "stat/housing": "family-house",
+    "stat/amenities": "cheerful",
+    "stat/loyalty": "crowned-heart",
+    "stat/era_score": "laurels",
+    "stat/gp_points": "laurel-crown",
+    "stat/strength": "sword-clash",
+    "stat/ranged": "arrowhead",
+    "stat/movement": "boot-prints",
+    "stat/hp": "heart-plus",
+    "stat/envoy": "envelope",
+    "stat/trade_route": "path-distance",
+    "stat/turns": "hourglass",
+    "stat/population": "person",
+    "stat/great_work": "portrait",
+    "order/fortify": "checked-shield",
+    "order/sleep": "night-sleep",
+    "order/alert": "semi-closed-eye",
+    "order/explore": "treasure-map",
+    "order/heal": "health-normal",
+    "order/goto": "footprint",
+    "order/automate": "auto-repair",
+    "order/embarked": "paper-boat",
+    "order/route": "crossroad",
+    "map/woods": "pine-tree",
+    "map/rainforest": "palm-tree",
+    "map/marsh": "reed",
+    "map/oasis": "oasis",
+    "map/floodplains": "high-grass",
+    "map/pillaged": "burning-embers",
+    "fx/arrow": "plain-arrow",
+    "fx/shot": "cannon-ball",
+    "fx/bullet": "bullets",
+    "default": "flying-flag",
+    "promo/tier1": "rank-1",
+    "promo/tier2": "rank-2",
+    "promo/tier3": "rank-3",
+    "fx/sparkle": "sparkles",
+    "ui/capital": "round-star",
+    "ui/locked": "padlock",
+    "ui/eureka": "lightning-helix",
+    "ui/done": "check-mark",
+    "ui/warning": "hazard-sign",
+    "ui/info": "info",
+    "ui/close": "cancel",
+    "ui/kill": "skull-crossed-bones",
+    "ui/may_kill": "skull-crack",
+    "ui/no_kill": "heart-shield",
+    "ui/current": "gears",
+    "ui/damaged": "broken-shield",
+    "ui/strike": "on-target",
+    "ui/victory": "trophy-cup",
+    "ui/aura": "aura",
+    "ui/advisor": "owl",
+    "ui/lesson": "light-bulb",
+    "action/move": "walk",
+    "action/swap": "back-forth",
+    "action/attack": "piercing-sword",
+    "action/found_city": "village",
+    "action/remove_feature": "axe-in-stump",
+    "action/harvest": "sickle",
+    "action/repair": "monkey-wrench",
+    "action/choose_route": "direction-signs",
+    "action/spread_religion": "prayer-beads",
+    "action/activate": "power-button",
+    "action/skip": "fast-forward-button",
+    "action/promote": "upgrade",
+    "action/upgrade": "armor-upgrade",
+    "action/clear_order": "broom",
+    "action/delete": "trash-can",
+    "action/undo": "anticlockwise-rotation",
+    "action/go_nearest": "position-marker",
+    "ui/zoom_in": "expand",
+    "ui/zoom_out": "contract",
+    "ui/centre_selection": "convergence-target",
+    "ui/prev_unit": "player-previous",
+    "ui/next_unit": "player-next",
+    "ui/cursor": "arrow-cursor",
+    "ui/hide_hud": "invisible",
+    "ui/strategic_view": "treasure-map",
+    "lens/settler": "old-wagon",
+    "lens/adjacency": "honeycomb",
+    "lens/resources": "crystal-cluster",
+    "lens/builder": "hammer-nails",
+    "lens/borders": "palisade",
+    "lens/trade": "caravan",
+    "lens/religion": "holy-symbol",
+    "lens/loyalty": "crowned-heart",
+    "lens/yields": "cornucopia",
+    "lens/resource_icons": "gold-nuggets",
+    "lens/grid": "hexes",
+    "ui/diplomacy": "discussion",
+    "ui/reports": "checklist",
+    "ui/log": "notebook",
+    "ui/civilopedia": "bookmarklet",
+    "ui/menu": "hamburger-menu",
+    "ui/luxuries": "gems",
+    "ui/turn": "sands-of-time",
+    "ui/victory_domination": "hill-conquest",
+    "ui/victory_science": "space-shuttle",
+    "ui/victory_culture": "laurels-trophy",
+    "ui/age_dark": "eclipse",
+    "ui/age_normal": "sun-cloud",
+    "ui/age_golden": "sun-radiations",
+    "ui/age_heroic": "shining-sword",
+    "ui/war": "crossed-swords",
+    "ui/alliance": "shaking-hands",
+    "ui/pact": "bordered-shield",
+    "ui/friendship": "three-friends",
+    "ui/denounced": "thumb-down",
+    "ui/untrustworthy": "backstab",
+    "ui/proposal": "scroll-quill",
+    "ui/hostile": "enrage",
+    "ui/band_unfriendly": "angry-eyes",
+    "ui/band_neutral": "shrug",
+    "ui/friendly": "thumb-up",
+    "ui/band_close": "heart-wings",
+    "ui/occupied": "manacles",
+    "ui/besieged": "siege-tower",
+    "ui/cannot_revolt": "locked-heart",
+    "ui/quest": "tied-scroll",
+    "amenity/ecstatic": "party-popper",
+    "amenity/happy": "cheerful",
+    "amenity/content": "meditation",
+    "amenity/displeased": "worried-eyes",
+    "amenity/unhappy": "despair",
+    "amenity/unrest": "pitchfork",
+    "housing/ok": "house",
+    "housing/slowed": "snail",
+    "housing/stopped": "halt",
+    "route/domestic": "huts-village",
+    "route/international": "world",
+    "route/city_state": "tower-flag",
+    "route/sea": "cargo-ship"
+  },
+  "sounds": [
+    {
+      "id": "ui.click",
+      "src": "kenney/interface-sounds/Audio/click_002.ogg",
+      "licence": "CC0 (Kenney)",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.toggle",
+      "src": "kenney/interface-sounds/Audio/toggle_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.tab",
+      "src": "kenney/interface-sounds/Audio/switch_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.open",
+      "src": "kenney/interface-sounds/Audio/open_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.close",
+      "src": "kenney/interface-sounds/Audio/close_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.error",
+      "src": "kenney/interface-sounds/Audio/error_004.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.confirm",
+      "src": "kenney/interface-sounds/Audio/confirmation_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.peace",
+      "src": "kenney/interface-sounds/Audio/confirmation_003.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.notify",
+      "src": "kenney/interface-sounds/Audio/bong_001.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "ui.alert",
+      "src": "kenney/interface-sounds/Audio/question_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "ui.select",
+      "src": "kenney/ui-audio/Audio/switch3.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.end_turn",
+      "src": "kenney/interface-sounds/Audio/drop_002.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.turn_start",
+      "src": "kenney/interface-sounds/Audio/pluck_001.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.faith",
+      "src": "kenney/interface-sounds/Audio/glass_001.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.coins",
+      "src": "unciv-sounds/coin.mp3",
+      "licence": "CC0 (TheDJoe93)",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "ui.policy",
+      "src": "unciv-sounds/policy.mp3",
+      "licence": "CC0 (waldram)",
+      "bus": "ui",
+      "priority": 2,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "ui.envoy",
+      "src": "kenney/rpg-audio/Audio/bookFlip2.ogg",
+      "licence": "CC0",
+      "bus": "ui",
+      "priority": 1,
+      "vary": false,
+      "gainDb": -6
+    },
+    {
+      "id": "sfx.move_foot",
+      "src": "kenney/rpg-audio/Audio/footstep04.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": true,
+      "gainDb": -6
+    },
+    {
+      "id": "sfx.move_hoof",
+      "src": "kenney/impact-sounds/Audio/footstep_concrete_001.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": true,
+      "gainDb": -6
+    },
+    {
+      "id": "sfx.move_wheel",
+      "src": "unciv-sounds/wagon.mp3",
+      "licence": "CC0 (Craig Smith)",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": true,
+      "gainDb": -6
+    },
+    {
+      "id": "sfx.move_naval",
+      "src": "unciv-sounds/whoosh.mp3",
+      "licence": "CC0 (dave.des)",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": true,
+      "gainDb": -6
+    },
+    {
+      "id": "sfx.melee_early",
+      "src": "unciv-sounds/nonmetalhit.mp3",
+      "licence": "CC BY 4.0 (orginaljun, \"Metal hit slide\")",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.melee_metal",
+      "src": "unciv-sounds/metalhit.mp3",
+      "licence": "CC0 (SlavicMagic)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.ram",
+      "src": "kenney/impact-sounds/Audio/impactWood_heavy_000.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.arrow",
+      "src": "unciv-sounds/arrow.mp3",
+      "licence": "CC0 (Twisted_Euphoria)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.crossbow",
+      "src": "unciv-sounds/crossbow.mp3",
+      "licence": "CC0 (GameWithBepis)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.throw",
+      "src": "unciv-sounds/throw.mp3",
+      "licence": "CC0 (Mrguff)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bombard",
+      "src": "unciv-sounds/bombard.mp3",
+      "licence": "CC BY 3.0 (Daniel Simon, \"Grenade Launcher 2\")",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.musket",
+      "src": "unciv-sounds/shot.mp3",
+      "licence": "CC BY 4.0 (Deganoth, \"uzzi_full_single\")",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.cannon",
+      "src": "unciv-sounds/cannon.mp3",
+      "licence": "CC BY 4.0 (DylanSmithSound, \"ceremonial cannon fire\")",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.artillery",
+      "src": "unciv-sounds/artillery.mp3",
+      "licence": "CC BY 3.0 (EvanBoyerman, \"Incoming Artillery Strike Cinematic Explosion\", changes were made)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.machinegun",
+      "src": "unciv-sounds/machinegun.mp3",
+      "licence": "CC0 (pgi)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.tank",
+      "src": "unciv-sounds/tankshot.mp3",
+      "licence": "CC0 (qubodup)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.shipguns",
+      "src": "unciv-sounds/shipguns.mp3",
+      "licence": "CC0 (Isaac200000)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.missile",
+      "src": "unciv-sounds/missile.mp3",
+      "licence": "CC0 (BaDoink)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.unit_death",
+      "src": "kenney/impact-sounds/Audio/impactPunch_heavy_001.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.walls",
+      "src": "kenney/impact-sounds/Audio/impactMining_003.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.city_razed",
+      "src": "kenney/impact-sounds/Audio/impactMining_000.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.pillage",
+      "src": "kenney/impact-sounds/Audio/impactWood_heavy_003.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.improvement",
+      "src": "kenney/impact-sounds/Audio/impactWood_medium_002.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.district",
+      "src": "kenney/impact-sounds/Audio/impactPlank_medium_001.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": true,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.city_founded",
+      "src": "unciv-sounds/chimes.mp3",
+      "licence": "CC0 (Bastianhallo)",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.promote",
+      "src": "unciv-sounds/promote.mp3",
+      "licence": "CC BY 3.0 (Dodgy C, \"Military kick\")",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.upgrade",
+      "src": "unciv-sounds/upgrade.mp3",
+      "licence": "CC0 (Marregheriti)",
+      "bus": "sfx",
+      "priority": 2,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.religion_spread",
+      "src": "kenney/interface-sounds/Audio/glass_003.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.choir",
+      "src": "unciv-sounds/choir.mp3",
+      "licence": "CC0 (Breviceps)",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.trade",
+      "src": "kenney/rpg-audio/Audio/handleCoins2.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 1,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bell_war",
+      "src": "kenney/impact-sounds/Audio/impactBell_heavy_000.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bell_loss",
+      "src": "kenney/impact-sounds/Audio/impactBell_heavy_001.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bell_dark",
+      "src": "kenney/impact-sounds/Audio/impactBell_heavy_002.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bell_eliminated",
+      "src": "kenney/impact-sounds/Audio/impactBell_heavy_003.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "sfx.bell_warning",
+      "src": "kenney/impact-sounds/Audio/impactBell_heavy_004.ogg",
+      "licence": "CC0",
+      "bus": "sfx",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.tech",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI00.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.village",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI02.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.eureka",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI04.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.quest",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI06.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.gp_activated",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI07.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.gp_recruited",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI10.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.civs_met",
+      "src": "kenney/music-jingles/Audio/Pizzicato jingles/jingles_PIZZI12.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.era",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL00.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.world_era",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL01.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.golden",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL03.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.heroic",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL06.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.natural_wonder",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL09.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.project",
+      "src": "kenney/music-jingles/Audio/Steel jingles/jingles_STEEL11.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.city_captured",
+      "src": "kenney/music-jingles/Audio/Hit jingles/jingles_HIT03.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "jingle.camp",
+      "src": "kenney/music-jingles/Audio/Hit jingles/jingles_HIT05.ogg",
+      "licence": "CC0",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    },
+    {
+      "id": "stinger.wonder",
+      "src": "music/Discovery Hit.mp3",
+      "licence": "CC BY 4.0 (Kevin MacLeod)",
+      "bus": "music",
+      "priority": 3,
+      "vary": false,
+      "gainDb": 0
+    }
+  ],
+  "music": [
+    {
+      "title": "Ancient Rite",
+      "durationSeconds": 113,
+      "list": "ancient"
+    },
+    {
+      "title": "Desert City",
+      "durationSeconds": 89,
+      "list": "ancient"
+    },
+    {
+      "title": "Lord of the Land",
+      "durationSeconds": 186,
+      "list": "ancient"
+    },
+    {
+      "title": "Eastern Thought",
+      "durationSeconds": 262,
+      "list": "ancient"
+    },
+    {
+      "title": "Teller of the Tales",
+      "durationSeconds": 212,
+      "list": "classical"
+    },
+    {
+      "title": "Ishikari Lore",
+      "durationSeconds": 164,
+      "list": "classical"
+    },
+    {
+      "title": "Angevin",
+      "durationSeconds": 281,
+      "list": "classical"
+    },
+    {
+      "title": "The Britons",
+      "durationSeconds": 307,
+      "list": "medieval"
+    },
+    {
+      "title": "Minstrel Guild",
+      "durationSeconds": 186,
+      "list": "medieval"
+    },
+    {
+      "title": "Village Consort",
+      "durationSeconds": 215,
+      "list": "medieval"
+    },
+    {
+      "title": "Thatched Villagers",
+      "durationSeconds": 245,
+      "list": "medieval"
+    },
+    {
+      "title": "Pippin the Hunchback",
+      "durationSeconds": 193,
+      "list": "renaissance"
+    },
+    {
+      "title": "Master of the Feast",
+      "durationSeconds": 228,
+      "list": "renaissance"
+    },
+    {
+      "title": "Virtutes Instrumenti",
+      "durationSeconds": 262,
+      "list": "renaissance"
+    },
+    {
+      "title": "Procession of the King",
+      "durationSeconds": 184,
+      "list": "renaissance"
+    },
+    {
+      "title": "Majestic Hills",
+      "durationSeconds": 199,
+      "list": "industrial"
+    },
+    {
+      "title": "Egmont Overture",
+      "durationSeconds": 546,
+      "list": "industrial"
+    },
+    {
+      "title": "Industrial Cinematic",
+      "durationSeconds": 244,
+      "list": "industrial"
+    },
+    {
+      "title": "Inspired",
+      "durationSeconds": 286,
+      "list": "modern"
+    },
+    {
+      "title": "Impact Prelude",
+      "durationSeconds": 203,
+      "list": "modern"
+    },
+    {
+      "title": "Lost Frontier",
+      "durationSeconds": 265,
+      "list": "modern"
+    },
+    {
+      "title": "Invariance",
+      "durationSeconds": 217,
+      "list": "modern"
+    },
+    {
+      "title": "Crusade",
+      "durationSeconds": 199,
+      "list": "war"
+    },
+    {
+      "title": "Five Armies",
+      "durationSeconds": 156,
+      "list": "war"
+    },
+    {
+      "title": "Heroic Age",
+      "durationSeconds": 97,
+      "list": "war"
+    },
+    {
+      "title": "Black Vortex",
+      "durationSeconds": 170,
+      "list": "war"
+    },
+    {
+      "title": "Reign",
+      "durationSeconds": 163,
+      "list": "menu"
+    },
+    {
+      "title": "Fanfare for Space",
+      "durationSeconds": 61,
+      "list": "GameEnded.humanResult"
+    },
+    {
+      "title": "Egmont Overture Finale",
+      "durationSeconds": 104,
+      "list": "GameEnded.humanResult"
+    },
+    {
+      "title": "News of Sorrow",
+      "durationSeconds": 53,
+      "list": "GameEnded.humanResult"
+    },
+    {
+      "title": "Discovery Hit",
+      "durationSeconds": 15,
+      "list": "stinger"
+    }
+  ]
+}

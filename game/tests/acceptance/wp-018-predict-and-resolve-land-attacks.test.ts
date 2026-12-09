@@ -1,0 +1,62 @@
+import { expect, test } from 'vitest';
+import { applyCommand, hashState, predict } from '#rules/api.ts';
+import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-018-AC1 WP-018-AC6 UNIT-550 UNIT-560 UNIT-570 UNIT-580 scenario 5: preview and resolve a melee tie deterministically', () => {
+  function run() {
+    const { state, ctx, units, tiles } = makeState(['gAgB'], {
+      units: {
+        A: { owner: 0, type: 'unit.warrior', hp: 10 },
+        B: { owner: 3, type: 'unit.warrior', hp: 12 },
+      },
+    });
+    const command = { type: 'MeleeAttack', civ: 0, unit: units.A!, target: tiles.B! } as const;
+    const before = hashState(state);
+    expect(predict(state, ctx, command)).toMatchObject({
+      strength: { attacker: { total: 11 }, defender: { total: 11 } },
+      expected: { attacker: { hpAfter: 1, damage: 9 }, defender: { hpAfter: 0, damage: 12 } },
+      kill: 'certain',
+    });
+    expect(hashState(state)).toBe(before);
+    const result = applyCommand(state, command, ctx);
+    expect(result.ok).toBe(true);
+    if (!result.ok) throw new Error(result.reason);
+    expect(result.events).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          type: 'CombatResolved',
+          kind: 'melee',
+          rolls: [expect.any(Number), expect.any(Number)],
+        }),
+        expect.objectContaining({ type: 'UnitRemoved', unit: units.B, by: 0 }),
+        expect.objectContaining({
+          type: 'UnitMoved',
+          unit: units.A,
+          path: [tiles.B],
+          cause: 'advance',
+        }),
+      ]),
+    );
+    expect(state.units[units.A!]).toMatchObject({ tile: tiles.B, hp: 1, moves: 0, xp: 5 });
+    expect(state.units[units.B!]).toBeUndefined();
+    expect(state.stats[0]).toEqual({
+      'combat.kills_total': 1,
+      'combat.kills_barbarian': 1,
+      'combat.kills_by_melee': 1,
+    });
+    expectInvariants(state, ctx);
+    return hashState(state);
+  }
+  expect(run()).toBe(run());
+});
+
+test('WP-018-AC3 UNIT-460: attacking a peaceful major consumes neither a move nor a roll', () => {
+  const { state, ctx, units, tiles } = makeState(['gAgB'], {
+    units: { A: { owner: 0, type: 'unit.warrior' }, B: { owner: 1, type: 'unit.warrior' } },
+  });
+  const before = hashState(state);
+  expect(
+    applyCommand(state, { type: 'MeleeAttack', civ: 0, unit: units.A!, target: tiles.B! }, ctx),
+  ).toMatchObject({ ok: false, reason: 'ERR_COMBAT_NOT_AT_WAR' });
+  expect(hashState(state)).toBe(before);
+});

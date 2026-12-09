@@ -45,7 +45,7 @@ jobs:
           name: game-checks
           path: game/game-checks.log
   guard:
-    if: github.event_name == 'pull_request' && github.head_ref != 'devin/1796765827-m0-foundation'
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wp/WP-')
     runs-on: ubuntu-latest
     defaults:
       run:

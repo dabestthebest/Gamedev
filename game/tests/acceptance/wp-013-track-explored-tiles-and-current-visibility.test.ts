@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { checkInvariants, hashState } from '#rules/api.ts';
+import { applyCommand, checkInvariants, hashState } from '#rules/api.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { initialVisibility, refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
@@ -12,6 +12,39 @@ import {
 } from '#rules/visibility/selectors.ts';
 import { lineOfSight } from '#rules/visibility/sight.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+test('WP-013-AC3 MAP-950 MAP-955: fog stores city marker fields only on the City Center', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgTg.'], {
+    units: { C: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = Object.values(state.cities)[0]!;
+  city.customName = 'Test Capital';
+  transact(state, ctx, SYSTEMS, (active) => revealTiles(state, active, 1, [tiles.C!, tiles.T!]), {
+    logged: new Set<never>(),
+    depthMax: 8,
+    deliver: true,
+  });
+  expect(fogState(state, ctx, 1, tiles.C!)).toBe('fogged');
+  expect(fogState(state, ctx, 1, tiles.T!)).toBe('fogged');
+  expect(seenTile(state, 1, tiles.C!)).toMatchObject({
+    city: city.id,
+    cityCustomName: 'Test Capital',
+    cityPopulation: 1,
+    cityCapital: true,
+  });
+  expect(seenTile(state, 1, tiles.T!)).toMatchObject({
+    city: city.id,
+    owner: 0,
+    cityNameKey: null,
+    cityCustomName: null,
+    cityPopulation: null,
+    cityCapital: false,
+    cityWalls: false,
+    cityIndustrial: false,
+  });
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
 
 test('WP-013-AC1 WP-013-AC2 MAP-910 MAP-920 MAP-930 MAP-940: woods block flat sight, a taller tile is visible beyond the normal radius', () => {
   const { state, ctx, tiles } = makeState(['gUgWgFgMg.'], {
@@ -146,4 +179,66 @@ test('WP-013-AC2 WP-013-AC3 MAP-940 MAP-970: full grants share direct sight with
   expect(isVisible(granted, 1, tiles.Z!)).toBe(true);
   expect(isVisible(granted, 0, tiles.Z!)).toBe(false);
   expect(checkInvariants(state, granted)).toEqual([]);
+});
+
+test('WP-013-AC2 MAP-910: conditional sight requires the matching class and filters and is ignored while embarked', () => {
+  const { state, ctx, tiles, units } = makeState(['gUg.g.gTg.g.'], {
+    units: { U: { owner: 0, type: 'unit.warrior' } },
+  });
+  function sees(unitClass: string, domain: string) {
+    const withSight = {
+      ...ctx,
+      providedEffects: (
+        _state: unknown,
+        _ctx: unknown,
+        target: Parameters<NonNullable<typeof ctx.providedEffects>>[2],
+      ) =>
+        target.kind === 'unit'
+          ? [
+              {
+                effect: {
+                  kind: 'sight.flat',
+                  scope: 'units' as const,
+                  params: { amount: 1, domain },
+                  when: [{ kind: 'self.class', params: { in: [unitClass] } }],
+                },
+                source: { kind: 'leaderAbility' as const, id: 'fixture', civ: 0, city: null },
+              },
+            ]
+          : [],
+    };
+    initialVisibility(state, withSight);
+    return isVisible(withSight, 0, tiles.T!);
+  }
+  expect(sees('uclass.recon', 'land')).toBe(false);
+  expect(sees('uclass.melee', 'naval')).toBe(false);
+  expect(sees('uclass.melee', 'land')).toBe(true);
+  state.units[units.U!]!.embarked = true;
+  expect(sees('uclass.melee', 'land')).toBe(false);
+});
+
+test('WP-013-AC2 MAP-930: odd-r sight takes alternate routes and only sees higher tiles at radius plus one', () => {
+  const { state, tiles } = makeState(['g.g.g.gAgZ', ' g.gUgWgEgM', 'g.g.g.g.g.'], {
+    tiles: { W: { feature: 'feat.woods' }, M: { relief: 'mountain' } },
+  });
+  const { U, W, A, E, M, Z } = tiles;
+  const sight = () => lineOfSight(state, U!, 2);
+  expect(lineOfSight(state, U!, 1).size).toBe(7);
+  expect(sight().has(W!)).toBe(true);
+  expect(sight().has(A!)).toBe(true);
+  expect(sight().has(E!)).toBe(false);
+  state.map.tiles[E!]!.relief = 'mountain';
+  expect(sight().has(E!)).toBe(true);
+  state.map.tiles[E!]!.relief = 'flat';
+  state.map.tiles[U!]!.relief = 'hills';
+  expect(sight().has(E!)).toBe(true);
+  state.map.tiles[W!]!.relief = 'hills';
+  state.map.tiles[E!]!.relief = 'mountain';
+  expect(sight().has(E!)).toBe(false);
+  state.map.tiles[U!]!.relief = 'flat';
+  state.map.tiles[W!]!.relief = 'flat';
+  state.map.tiles[W!]!.feature = null;
+  state.map.tiles[E!]!.relief = 'flat';
+  expect(sight().has(M!)).toBe(true);
+  expect(sight().has(Z!)).toBe(false);
 });

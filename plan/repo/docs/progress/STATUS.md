@@ -1,12 +1,12 @@
 # Implementation status
 
-**Current milestone:** M0 — Foundation. **Implementation branch:** `devin/1796765827-m0-foundation`.
+**Current milestone:** M1 — Vertical slice started; remaining M0 acceptance gaps tracked below. **Implementation branch:** `devin/1796769697-m0-close-m1`.
 **Implemented on branch, pending review:** [WP-001 scaffold](log/WP-001.md), [WP-002 repository guard and import checks](log/WP-002.md), [WP-003 deterministic core utilities](log/WP-003.md), [WP-004a shared state and invariants](log/WP-004a.md), [WP-004b system slices](log/WP-004b.md), [WP-005 engine composition](log/WP-005.md), and [WP-007 vertical-slice ruleset](log/WP-007.md).
 
 | Milestone | State | Human gate |
 |---|---|---|
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
-| M1 | Map generation and visibility prerequisites started on this branch; playable slice still pending | PT-1, AR-1 pending |
+| M1 | Browser slice supports founding, land movement, fog and round advancement; full M1 remains open | PT-1, AR-1 pending |
 | M2 | Not started | PT-2 |
 | M3 | Not started | PT-3 |
 | M4 | Not started | PT-4, AR-2 |
@@ -16,24 +16,42 @@
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.
 
-**Known implementation issues / failing gates:** HC-0 human setup is unrecorded. Remote CI, gameplay and simulation are not verified.
+**Known implementation issues / failing gates:** HC-0 human setup is unrecorded. Remote CI and simulation are not verified. The production browser slice is verified separately below.
 
-WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks. Full kind registration and production providers still need the owning rules and schemas; the strict full-roster completeness check cannot yet pass.
+WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 
-**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, and invariant-backed dispatch. Defer production city/district fixture construction, simulated fixture recipes and save replay to their owning gameplay and host packages; no earlier save version exists.
+**WP-008 scope adjustment:** [Fixture helpers](log/WP-008.md) cover frozen content, ASCII maps, units, invariant-backed dispatch, and canonical generation of the art calibration state. The PR-budget stateful property now exercises legal commands from a turn-1 four-seat spectator setup. City and district fixture construction is deferred-to-WP-016 and deferred-to-WP-054; simulated recipes are deferred-to-WP-125 and save replay is deferred-to-WP-029. Full TEST-280 coverage remains open.
 
-[WP-009](log/WP-009.md) provides an executable round-step order and settlement interface, version baseline, and checkpoint template. Production turn progression is deferred-to-WP-020, spectator automation deferred-to-WP-125, and save loading deferred-to-WP-029.
+[WP-009](log/WP-009.md) provides a transaction-backed round-step runner, version baseline, and checkpoint template. Production turn progression is now exercised through two deterministic spectator rounds. The full spectator host is deferred-to-WP-125 and save loading deferred-to-WP-029.
 
 [WP-010](log/WP-010.md) and [WP-011](log/WP-011.md) provide map inputs, selectors and deterministic land, lakes, rivers and climate.
 
-**WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses deterministic streams, land-share and expansion checks. Civilization bias data is deferred-to-WP-150; bias scoring and protection and exact resource behavior still remain.
+**WP-012 scope adjustment:** [Start/resource placement](log/WP-012.md) uses deterministic streams, land-share and expansion checks, start bias scoring and tile protection, and staged resource guarantees and fill rules. Civilization bias data is deferred-to-WP-150. Full resource catalog integration remains unverified.
 
-**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Exact normalization and last-resort parity remain open; nightly tooling is deferred-to-WP-126. The browser shows a generated match summary, not a playable round loop.
+**WP-032 scope adjustment:** [Normalize and retry](log/WP-032.md) checks terrain tolerances and budgets rejected land attempts independently of usable land maps. Food bonus selection prefers pairs reaching the food floor before taking a lower-yield fallback. The last resort supplements short candidate lists instead of replacing accepted candidates. Nightly tooling is deferred-to-WP-126. Exact full-pipeline retry and calibration scenarios are not verified.
 
-**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Conditional effect integration remains open.
+**WP-013 scope adjustment:** [Visibility and exploration](log/WP-013.md) exposes the public selectors, supports conditional unit sight bonuses, and is wired into command settlement and unit creation. Setup is deferred-to-WP-020, movement integration deferred-to-WP-033, and camp-site legality deferred-to-WP-064. Production grant providers and other owners' conditions remain with their owning packages.
 
-**Next coordinator action:** Complete the open production integrations and acceptance gaps before closing M0 or treating WP-032/WP-013 as complete. Implementation commits are prerequisites for this branch, not human sign-off.
+**WP-014 scope adjustment:** [Tile yields and movement costs](log/WP-014.md) implement read-time yield and step breakdowns. The brief's file list omitted the movement selector and API re-exports mandated by TILE-280/TILE-370; the implementation uses those canonical paths. Improvement actions and harvest are deferred-to-WP-056, City Center yields to WP-034, and embarkation/path rules to WP-033.
+
+**M1 scope adjustments:** [WP-015](log/WP-015.md) supplies starting-unit placement; [WP-016](log/WP-016.md) wires founding and renaming and records unavailable later city actions explicitly in the system registry; [WP-033](log/WP-033.md) supplies land movement with per-step exploration. Each remains partial; the full acceptance gaps and later integrations are recorded in the package logs.
+
+**M1 dependency adjustment:** [WP-034](log/WP-034.md) integrates citizen assignment and growth. The tested setup/forced-turn subset of [WP-020](log/WP-020.md) can run without WP-017, WP-019 or WP-035; only that subset was pulled forward for the browser loop. The full WP-020 brief still depends on all three. No human gates are signed off.
+
+**M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
+
+[WP-031](log/WP-031.md) adds the browser smoke subset for those interactions. The full save/load and five-turn smoke and PT-1 review are still open.
+
+**WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
+
+**WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.
+
+**WP-018 scope adjustment:** [Land combat](log/WP-018.md) supports prediction and resolution against open-land military units. Full combat acceptance and presentation remain open.
+
+**WP-035 scope adjustment:** [Ordered unit healing](log/WP-035.md) advances the part independent of city capture. City defence and capture remain open; the full WP-020 dependency is not closed.
+
+**WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.

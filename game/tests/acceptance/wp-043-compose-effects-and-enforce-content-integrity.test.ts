@@ -1,4 +1,6 @@
 import { expect, test } from 'vitest';
+import { buildRuleset } from '#data/ruleset.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { applyEffects, runItemGates } from '#rules/effects/apply.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { ActiveEffect, EffectSourceKind } from '#rules/effects/types.ts';
@@ -71,4 +73,46 @@ test('WP-043-AC3 WP-043-AC5 ARCH-745 REG-400 REG-420: invalid records and unknow
   expect(checkContentRecords({ 'terrains.json': [{ id: 'unit.warrior' }] }, catalog)).toEqual([
     'ERROR content data/rules/terrains.json: unit.warrior: expected in units.json',
   ]);
+});
+
+test('WP-043-AC2 WP-043-AC5 ARCH-470: generated kind schemas validate and convert nested effects', () => {
+  const schema = {
+    type: 'array',
+    items: {
+      type: 'object',
+      required: ['id', 'effects'],
+      additionalProperties: false,
+      properties: {
+        id: { $ref: 'common.schema.json#/$defs/id' },
+        effects: { type: 'array', items: { $ref: 'effect.schema.json' } },
+      },
+    },
+  };
+  const yieldEffect = {
+    kind: 'yield.flat',
+    scope: 'thisCity',
+    params: { yield: 'food', amount: 1.2 },
+    when: [],
+  };
+  const load = (effect: unknown) =>
+    buildRuleset(
+      {
+        'manifest.json': { version: '0.1.0', files: ['buildings.json'] },
+        'buildings.json': [{ id: 'bld.palace', effects: [effect] }],
+      },
+      { 'buildings.schema.json': schema },
+    );
+  expect(load(yieldEffect).records['bld.palace']?.effects).toEqual([
+    { ...yieldEffect, params: { yield: 'food', amount: 12 } },
+  ]);
+  const [converted] = load(yieldEffect).records['bld.palace']?.effects as [
+    { params: Parameters<(typeof effectAppliers)['yield.flat']>[0] },
+  ];
+  expect(effectAppliers['yield.flat'](converted.params, 'food')).toBe(12);
+  expect(effectAppliers['yield.flat'](converted.params, 'production')).toBeNull();
+  expect(() => load({ ...yieldEffect, kind: 'yield.unknown' })).toThrow('/effects/0/kind');
+  expect(() => load({ ...yieldEffect, params: { amount: 1.2 } })).toThrow('/effects/0/params');
+  expect(() => load({ ...yieldEffect, when: [{ kind: 'unknown.test', params: {} }] })).toThrow(
+    '/effects/0/when/0',
+  );
 });

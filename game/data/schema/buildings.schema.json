@@ -125,36 +125,7 @@
       "effects": {
         "type": "array",
         "items": {
-          "type": "object",
-          "properties": {
-            "kind": {
-              "enum": ["yield.flat", "housing.flat", "amenity.flat", "loyalty.flat"]
-            },
-            "scope": {
-              "const": "thisCity"
-            },
-            "params": {
-              "type": "object",
-              "properties": {
-                "yield": {
-                  "enum": ["food", "production", "gold", "science", "culture", "faith"]
-                },
-                "amount": {
-                  "$ref": "common.schema.json#/$defs/amount"
-                }
-              },
-              "required": ["amount"],
-              "additionalProperties": false
-            },
-            "when": {
-              "type": "array",
-              "items": {
-                "type": "object"
-              }
-            }
-          },
-          "required": ["kind", "scope", "params", "when"],
-          "additionalProperties": false
+          "$ref": "effect.schema.json"
         }
       },
       "buildable": {
