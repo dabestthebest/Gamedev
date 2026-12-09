@@ -288,6 +288,7 @@ export const HANDLERS = {
   RangedAttack: system5.commands.RangedAttack,
   CityStrike: system5.commands.CityStrike,
   EncampmentStrike: system5.commands.EncampmentStrike,
+  Pillage: system6.commands.Pillage,
   SetAIMemory: system9.commands.SetAIMemory,
   MoveUnit: system3.commands.MoveUnit,
   SwapUnits: system3.commands.SwapUnits,

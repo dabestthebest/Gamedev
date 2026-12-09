@@ -1,13 +1,14 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { grantBuildings } from './buildings.ts';
+import { pillage } from './pillage.ts';
 import { districtProject, projectCost } from './projects.ts';
 
 const system = {
   id: 'districts',
   order: 90,
-  commands: {},
-  deferredCommands: ['Pillage', 'SetPin'],
+  commands: { Pillage: pillage },
+  deferredCommands: ['SetPin'],
   reactions: {
     EffectGranted(state, { target, effect, source }, ctx) {
       if (target.kind !== 'city' || effect.kind !== 'building') return;
