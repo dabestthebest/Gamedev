@@ -2,9 +2,60 @@ import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { cityYields, foodToGrow, housingMultiplier } from '#rules/cities/economy.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
-import { testRuleset } from '#tests/support/ruleset.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test('WP-051-AC2 CITY-310: specialists stack generic policy bonuses with matching building bonuses', () => {
+  const effect = (district: string, amount: number) => ({
+    kind: 'specialist.yield',
+    scope: 'thisCity',
+    params: { district, yield: 'science', amount },
+    when: [],
+  });
+  const rules = withRules(testRuleset(), {
+    'buildings.json': {
+      'bld.shrine': { effects: [effect('dist.holy_site', 2), effect('dist.campus', 8)] },
+    },
+  });
+  const { state, ctx, tiles, units } = makeState(['gAgBgC'], {
+    rules,
+    units: { B: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.B! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.C!;
+  state.districts.byTile[tile] = {
+    ...state.districts.byTile[city.tile]!,
+    tile,
+    type: 'dist.holy_site',
+    builtAs: 'dist.holy_site',
+    buildings: [{ id: 'bld.shrine', builtAs: 'bld.shrine', pillaged: false, turn: 1 }],
+  };
+  const provider = {
+    ...ctx,
+    providedEffects: () => [
+      {
+        effect: { ...effect('any', 10), scope: 'allCities' } satisfies Effect,
+        source: { kind: 'policy' as const, id: 'fixture', civ: 0, city: null },
+      },
+    ],
+  };
+  expect(
+    applyCommand(
+      state,
+      { type: 'SetSpecialists', civ: 0, city: city.id, district: tile, count: 1 },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  expect(cityYields(state, provider, city).science.parts).toContainEqual(
+    expect.objectContaining({ label: 'BD_CITY_SPECIALISTS', value: 30 }),
+  );
+  expect(cityYields(state, provider, city).faith.parts).toContainEqual(
+    expect.objectContaining({ label: 'BD_CITY_SPECIALISTS', value: 20 }),
+  );
+});
 
 test('WP-051-AC1 AC2 CITY-300 CITY-310 CITY-320 CITY-330: locked specialists yield science and are reassigned when slots disappear', () => {
   const base = testRuleset();

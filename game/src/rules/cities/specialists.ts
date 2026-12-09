@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
@@ -46,22 +47,29 @@ export function specialistYield(
   const type = typeof row?.replaces === 'string' ? row.replaces : district.type;
   const base =
     (ctx.rules.records[type]?.specialistYield as Record<string, number> | undefined)?.[kind] ?? 0;
-  return activeBuildings(state, ctx.rules, city).reduce((total, { id }) => {
-    const effects = (ctx.rules.records[id]?.effects ?? []) as Effect[];
-    return (
-      total +
-      effects.reduce(
-        (sum, effect) =>
-          effect.kind === 'specialist.yield' &&
-          effect.params.district === type &&
-          effect.params.yield === kind &&
-          typeof effect.params.amount === 'number' &&
-          effect.when.length === 0
-            ? sum + effect.params.amount
-            : sum,
-        0,
-      )
-    );
+  const effects = [
+    ...activeBuildings(state, ctx.rules, city).flatMap(
+      ({ id }) => (ctx.rules.records[id]?.effects ?? []) as Effect[],
+    ),
+    ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).map(
+      ({ effect }) => effect,
+    ),
+  ];
+  return effects.reduce((total, effect) => {
+    const { district: filter, yield: yieldKind, amount } = effect.params;
+    return effect.kind === 'specialist.yield' &&
+      effect.when.length === 0 &&
+      typeof filter === 'string' &&
+      typeof yieldKind === 'string' &&
+      typeof amount === 'number'
+      ? total +
+          effectAppliers['specialist.yield'](
+            { district: filter, yield: yieldKind, amount },
+            district.type,
+            type,
+            kind,
+          )
+      : total;
   }, base);
 }
 

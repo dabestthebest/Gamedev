@@ -8,7 +8,8 @@ import { apply as effectAppliers4 } from '../kinds/housing.flat.ts';
 import { apply as effectAppliers5 } from '../kinds/loyalty.flat.ts';
 import { apply as effectAppliers6 } from '../kinds/moves.flat.ts';
 import { apply as effectAppliers7 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers8 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers8 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers9 } from '../kinds/yield.flat.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -19,7 +20,8 @@ export const effectAppliers = {
   'loyalty.flat': effectAppliers5,
   'moves.flat': effectAppliers6,
   'resource.copy': effectAppliers7,
-  'yield.flat': effectAppliers8,
+  'specialist.yield': effectAppliers8,
+  'yield.flat': effectAppliers9,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
