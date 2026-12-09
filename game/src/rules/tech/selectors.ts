@@ -17,6 +17,13 @@ export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undef
     : undefined;
 }
 
+export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {
+  const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);
+  return (
+    2 * majors.filter(({ id }) => state.tech.civs[id]?.known.includes(tech)).length >= majors.length
+  );
+}
+
 export function availableResearch(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
   const known = new Set(state.tech.civs[civ]?.known);
   return (rules.order.tech ?? [])
