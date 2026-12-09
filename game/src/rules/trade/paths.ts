@@ -54,8 +54,12 @@ const pair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
   state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
 
 export function hostile(state: Readonly<GameState>, civ: CivId, other: CivId) {
-  const kind = state.civs[other]?.kind;
-  return kind === 'barbarian' || kind === 'freeCities' || pair(state, civ, other)?.status === 'war';
+  return (
+    [civ, other].some((id) => {
+      const kind = state.civs[id]?.kind;
+      return kind === 'barbarian' || kind === 'freeCities';
+    }) || pair(state, civ, other)?.status === 'war'
+  );
 }
 
 function routeTerrain(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {

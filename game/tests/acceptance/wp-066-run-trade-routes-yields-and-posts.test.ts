@@ -96,6 +96,43 @@ test('WP-066-AC3 TRADE-440 TRADE-710 UNIT-410: a ranged attack cannot target a T
   expectInvariants(state, ctx);
 });
 
+test('WP-066-AC3 TRADE-030 TRADE-440 TRADE-710 TRADE-720: a barbarian moving onto a Trader plunders it without gold', () => {
+  const fixture = makeState(['gAg.g.gWg.g.gB'], {
+    turn: 21,
+    gold: { 0: 200 },
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.settler' },
+      W: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  const { state, ctx, units } = fixture;
+  const { trader, route } = runningTrade(fixture, 'B');
+  expect(trader.tile).toBe(2);
+  expect(state.map.tiles[trader.tile]!.owner).toBeNull();
+  state.meta.activeCiv = 3;
+  const move = applyCommand(
+    state,
+    { type: 'MoveUnit', civ: 3, unit: units.W!, path: [trader.tile] },
+    ctx,
+  );
+  if (!move.ok) throw new Error(move.reason);
+  expect(move.events).toContainEqual(
+    expect.objectContaining({ type: 'TraderPlundered', unit: trader.id, by: 3, gold: 0 }),
+  );
+  expect(move.events).toContainEqual(
+    expect.objectContaining({
+      type: 'TradeRouteEnded',
+      route: route.id,
+      cause: 'traderLost',
+      otherCiv: 3,
+    }),
+  );
+  expect(state.units[trader.id]).toBeUndefined();
+  expect(state.trade.routes[route.id]).toBeUndefined();
+  expectInvariants(state, ctx);
+});
+
 test('WP-066-AC1 WP-066-AC2 TRADE-410 TRADE-420 TRADE-500 TRADE-510 TRADE-600 TRADE-620 TRADE-650 TRADE-660: a route yields, shuttles, builds roads, establishes a post and changes after its lock', () => {
   const { state, ctx, units } = makeState(['gA' + 'g.'.repeat(3) + 'gB' + 'g.'.repeat(3) + 'gC'], {
     units: {
