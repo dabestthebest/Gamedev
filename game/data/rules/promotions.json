@@ -1,1 +1,8 @@
-[]
+[
+  {
+    "id": "promo.helmsman",
+    "class": "uclass.naval_melee",
+    "requires": [],
+    "effects": [{ "kind": "moves.flat", "scope": "units", "params": { "amount": 1 }, "when": [] }]
+  }
+]
