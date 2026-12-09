@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandType, GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 import { produceItems, purchaseItem, setQueue } from './production.ts';
@@ -15,16 +16,26 @@ const system = {
     RenameCity: renameCity,
     SetQueue: setQueue,
     PurchaseItem: purchaseItem,
+    PurchaseTile: purchaseTile,
+    SwapTile: swapTile,
   },
-  deferredCommands: [
-    'PurchaseTile',
-    'LockTile',
-    'SetSpecialists',
-    'SetCityFocus',
-    'SwapTile',
-    'ResolveCapture',
-  ],
+  deferredCommands: ['LockTile', 'SetSpecialists', 'SetCityFocus', 'ResolveCapture'],
   reactions: {
+    WonderCompleted(state, { city: id }, ctx) {
+      const city = state.cities[id];
+      if (city)
+        claimTiles(state, ctx, city, ctx.rules.constants.CITY?.WONDER_CLAIM_TILES ?? 2, 'wonder');
+    },
+    EffectGranted(state, { target, effect }, ctx) {
+      if (
+        target.kind !== 'city' ||
+        effect.kind !== 'tiles' ||
+        typeof effect.params.count !== 'number'
+      )
+        return;
+      const city = state.cities[target.city];
+      if (city) claimTiles(state, ctx, city, effect.params.count, 'reward');
+    },
     BuildingCompleted(state, { city, building }) {
       const record = state.cities[city];
       const key = `building:${building}`;
@@ -56,6 +67,12 @@ const system = {
     },
     growth: growCities,
     production: produceItems,
+    borders(state: GameState, ctx: RulesContext<Ruleset>) {
+      for (const city of Object.values(state.cities).sort(
+        (a, b) => a.owner - b.owner || a.id - b.id,
+      ))
+        growBorders(state, ctx, city, cityYields(state, ctx, city).culture.total);
+    },
   },
   effectProviders: [],
   itemGates: [],

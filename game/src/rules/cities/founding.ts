@@ -11,6 +11,7 @@ import type {
 import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { requestClaimRelocation } from './borders.ts';
 
 const clearFeatures = new Set(['feat.woods', 'feat.rainforest', 'feat.marsh']);
 const refuse = (reason: string, params: Record<string, string | number> = {}): Validation => ({
@@ -159,6 +160,7 @@ function placeCity(
     state.map.tiles[i]!.owner = owner;
     state.map.tiles[i]!.city = id;
   }
+  requestClaimRelocation(state, ctx, new Set(claimed));
   if (civ.kind === 'cityState') civ.capital = id;
   if (civ.kind === 'major' && civ.originalCapital === null) {
     civ.capital = id;

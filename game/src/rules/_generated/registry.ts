@@ -278,6 +278,8 @@ export const HANDLERS = {
   FoundCity: system5.commands.FoundCity,
   SetQueue: system5.commands.SetQueue,
   PurchaseItem: system5.commands.PurchaseItem,
+  PurchaseTile: system5.commands.PurchaseTile,
+  SwapTile: system5.commands.SwapTile,
   RenameCity: system5.commands.RenameCity,
   MeleeAttack: system4.commands.MeleeAttack,
   RangedAttack: system4.commands.RangedAttack,
@@ -289,7 +291,9 @@ export const HANDLERS = {
 } as const;
 export const REACTIONS = {
   BuildingCompleted: [system5.reactions.BuildingCompleted],
+  EffectGranted: [system5.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
+  WonderCompleted: [system5.reactions.WonderCompleted],
 } as const;
 const noop = (): void => {};
 export const ROUND_STEPS = {
@@ -301,7 +305,7 @@ export const ROUND_STEPS = {
   production: system5.roundSteps.production,
   research: system1.roundSteps.research,
   culture: noop,
-  borders: noop,
+  borders: system5.roundSteps.borders,
   faith: noop,
   religionSpread: noop,
   greatPeople: noop,
