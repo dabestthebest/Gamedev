@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
-import { applyCommand } from '#rules/api.ts';
-import { makeState } from '#tests/support/makeState.ts';
+import { applyCommand, cityYields } from '#rules/api.ts';
+import { cultureOf } from '#rules/culture/grants.ts';
+import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
 test('WP-063-AC1 POL-500 POL-510: a policy requires a completed, active Campus', () => {
@@ -76,4 +77,69 @@ test('WP-063-AC1 POL-500 POL-510: a policy requires a completed, active Campus',
   ]);
   campus.pillaged = true;
   expect(effects()).toEqual([]);
+});
+
+test('WP-063-AC2 POL-500 POL-510 CITY-540: derived policy yields read current population and completed city wonders', () => {
+  const tree = 'ptree.fixture';
+  const opener = 'pol.fixture_opener';
+  const slots = ['opener', 'A', 'B', 'C', 'D'];
+  const policies = slots.map((slot) => 'pol.fixture_' + slot.toLowerCase());
+  const rules = withRules(testRuleset(), {
+    'policies.json': {
+      [tree]: { era: 0, policies, finisher: { effects: [], grants: [] }, aiFocus: [] },
+      ...Object.fromEntries(
+        policies.map((id, i) => [
+          id,
+          {
+            tree,
+            slot: slots[i],
+            requires: [],
+            grants: [],
+            effects:
+              id === opener
+                ? [
+                    {
+                      kind: 'yield.perPopulation',
+                      scope: 'capital',
+                      params: { yield: 'gold', amount: 1, per: 2 },
+                      when: [],
+                    },
+                    {
+                      kind: 'yield.perWonder',
+                      scope: 'allCities',
+                      params: { yield: 'culture', amount: 1 },
+                      when: [],
+                    },
+                  ]
+                : [],
+          },
+        ]),
+      ),
+    },
+  });
+  const { state, ctx, units } = makeState(['gAg.g.g.gB'], {
+    rules,
+    units: { A: { owner: 0, type: 'unit.settler' }, B: { owner: 0, type: 'unit.settler' } },
+  });
+  for (const unit of [units.A!, units.B!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const [capital, other] = Object.values(state.cities);
+  capital!.population = 5;
+  other!.population = 4;
+  state.wonders.built['won.pyramids'] = { civ: 0, city: capital!.id, tile: 1, turn: 1 };
+  state.wonders.built['won.oracle'] = { civ: 0, city: capital!.id, tile: 2, turn: 1 };
+  state.wonders.sites[3] = { city: other!.id, wonder: 'won.colosseum', progress: 10, placed: 1 };
+  cultureOf(state, 0).freePolicies = 1;
+  expect(applyCommand(state, { type: 'AdoptPolicy', civ: 0, policy: opener }, ctx).ok).toBe(true);
+  const bonus = (city: typeof capital, kind: 'gold' | 'culture') =>
+    cityYields(state, ctx, city!)[kind].parts.find(({ source }) => source?.id === opener)?.value;
+  expect(bonus(capital, 'gold')).toBe(20);
+  expect(bonus(capital, 'culture')).toBe(20);
+  expect(bonus(other, 'gold')).toBeUndefined();
+  expect(bonus(other, 'culture') ?? 0).toBe(0);
+  capital!.population = 6;
+  delete state.wonders.built['won.oracle'];
+  expect(bonus(capital, 'gold')).toBe(30);
+  expect(bonus(capital, 'culture')).toBe(10);
+  expectInvariants(state, ctx);
 });

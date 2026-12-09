@@ -9,6 +9,8 @@ const cityKinds = new Set([
   'housing.flat',
   'specialist.yield',
   'yield.flat',
+  'yield.perPopulation',
+  'yield.perWonder',
 ]);
 
 function wired(effect: Effect) {

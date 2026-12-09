@@ -1846,7 +1846,6 @@ export default {
           "const": "yield.perPopulation"
         },
         "params": {
-          "$comment": "deferred-to-WP-063",
           "type": "object",
           "required": [
             "yield",
@@ -1909,7 +1908,6 @@ export default {
           "const": "yield.perWonder"
         },
         "params": {
-          "$comment": "deferred-to-WP-063",
           "type": "object",
           "required": [
             "yield",

@@ -68,11 +68,23 @@ function flatCityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, 
     },
   );
   const parts: Partial<Record<(typeof kinds)[number], ReturnType<typeof breakdownPart>[]>> = {};
+  let completedWonders: number | undefined;
   for (const { effect, source } of effects) {
-    const { yield: kind, amount } = effect.params;
-    if (effect.kind !== 'yield.flat' || typeof amount !== 'number') continue;
+    const { yield: kind, amount, per } = effect.params;
+    if (typeof amount !== 'number') continue;
     const match = kinds.find((yieldKind) => yieldKind === kind);
-    if (match) (parts[match] ??= []).push(breakdownPart(source.id, amount, 'add', source));
+    if (!match) continue;
+    let value: number;
+    if (effect.kind === 'yield.flat') value = amount;
+    else if (effect.kind === 'yield.perPopulation' && typeof per === 'number' && per > 0)
+      value = effectAppliers['yield.perPopulation']({ amount, per }, city.population);
+    else if (effect.kind === 'yield.perWonder') {
+      completedWonders ??= Object.values(state.wonders.built).filter(
+        (wonder) => wonder.city === city.id,
+      ).length;
+      value = effectAppliers['yield.perWonder']({ amount }, completedWonders);
+    } else continue;
+    (parts[match] ??= []).push(breakdownPart(source.id, value, 'add', source));
   }
   return parts;
 }

@@ -12,6 +12,8 @@ import { apply as effectAppliers8 } from '../kinds/policy.cityPermille.ts';
 import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
 import { apply as effectAppliers10 } from '../kinds/specialist.yield.ts';
 import { apply as effectAppliers11 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers12 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers13 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -26,6 +28,8 @@ export const effectAppliers = {
   'resource.copy': effectAppliers9,
   'specialist.yield': effectAppliers10,
   'yield.flat': effectAppliers11,
+  'yield.perPopulation': effectAppliers12,
+  'yield.perWonder': effectAppliers13,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -49,9 +53,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "tradeRoute.yield": "deferred-to-WP-066",
   "xp.pct": "deferred-to-WP-059",
   "yield.fromYield": "deferred-to-WP-063",
-  "yield.perCityState": "deferred-to-WP-128",
-  "yield.perPopulation": "deferred-to-WP-063",
-  "yield.perWonder": "deferred-to-WP-063"
+  "yield.perCityState": "deferred-to-WP-128"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
