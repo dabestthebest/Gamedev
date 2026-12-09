@@ -4,9 +4,12 @@ import { tileYield } from '#rules/tiles/selectors.ts';
 import { placeImprovement } from '#rules/tiles/improvements.ts';
 import { removeImprovement } from '#rules/tiles/sites.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
 
-function setup() {
+function setup(resources: ReturnType<typeof testRuleset>['records'] = {}) {
+  const rules = testRuleset();
   const { state, ctx, units, tiles } = makeState(['gSgB'], {
+    rules: { ...rules, records: { ...rules.records, ...resources } },
     units: { S: { owner: 0, type: 'unit.settler' }, B: { owner: 0, type: 'unit.builder' } },
   });
   expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
@@ -52,7 +55,9 @@ test('WP-056-AC1 WP-056-AC6 WP-056-AC7 TILE-640 TILE-650 TILE-660 TILE-670: buil
 });
 
 test('WP-056-AC1 WP-056-AC2 TILE-510 TILE-520 TILE-530: blocked improvements leave the unit and tile unchanged', () => {
-  const { state, ctx, tile, unit, target, action } = setup();
+  const { state, ctx, tile, unit, target, action } = setup({
+    'res.wheat': { class: 'bonus', revealTech: null, landImprovement: 'imp.farm' },
+  });
   const rejects = (command: ReturnType<typeof action>, reason: string, params = {}) => {
     const before = hashState(state);
     expect(applyCommand(state, command, ctx)).toMatchObject({ ok: false, reason, params });
@@ -80,6 +85,45 @@ test('WP-056-AC1 WP-056-AC2 TILE-510 TILE-520 TILE-530: blocked improvements lea
   target.resource = 'res.wheat';
   rejects(action('imp.mine'), 'ERR_TILES_RESOURCE_NEEDS', { improvement: 'imp.farm' });
   expect(unit.charges).toBe(3);
+});
+
+test('WP-056-AC2 TILE-410 TILE-510 TILE-575: hidden Niter does not prevent a Farm', () => {
+  const niter = 'res.niter';
+  const fixtures: ReturnType<typeof testRuleset>['records'][] = [
+    {},
+    { [niter]: { class: 'strategic', revealTech: 'tech.machinery', landImprovement: 'imp.mine' } },
+  ];
+  for (const resources of fixtures) {
+    const { state, ctx, target, action, unit } = setup(resources);
+    state.tech.civs[0] = {
+      known: ['tech.mining'],
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+    target.terrain = 'ter.plains';
+    target.resource = niter;
+    const before = hashState(state);
+    expect(applyCommand(state, action('imp.mine'), ctx)).toMatchObject({
+      ok: false,
+      reason: 'ERR_TILES_INVALID_TERRAIN',
+    });
+    expect(hashState(state)).toBe(before);
+    expect(applyCommand(state, action('imp.farm'), ctx).ok).toBe(true);
+    expect(target).toMatchObject({ improvement: 'imp.farm', resource: niter });
+
+    if (resources[niter]) {
+      state.tech.civs[0]!.known.push('tech.machinery');
+      expect(target.improvement).toBe('imp.farm');
+      unit.moves = unit.maxMoves;
+      expect(applyCommand(state, action('imp.mine'), ctx).ok).toBe(true);
+      expect(target.improvement).toBe('imp.mine');
+    }
+  }
 });
 
 test('WP-056-AC3 WP-056-AC4 TILE-565 TILE-570: direct placement clears blocking woods and removal preserves the road', () => {

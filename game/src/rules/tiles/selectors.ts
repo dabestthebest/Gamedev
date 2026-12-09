@@ -40,7 +40,9 @@ export function resourceVisible(
   resource: ResourceId,
   civ: CivId,
 ) {
-  const tech = rules.records[resource]?.revealTech;
+  const row = rules.records[resource];
+  if (!row) return false;
+  const tech = row.revealTech;
   return (
     typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
   );
