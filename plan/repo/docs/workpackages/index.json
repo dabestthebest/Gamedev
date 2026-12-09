@@ -2210,7 +2210,8 @@
         "WP-053c"
       ],
       "unblocks": [
-        "WP-073"
+        "WP-073",
+        "WP-053e"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -2235,6 +2236,41 @@
       ],
       "specRefs": [],
       "goal": "Ship the registered feature roster with the schema, strings and frozen fixtures.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053e",
+      "slug": "register-great-person-classes",
+      "title": "Register great-person classes",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053d"],
+      "unblocks": [],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/great-people.json",
+        "data/schema/great-people.schema.json",
+        "data/i18n/en/great-people.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/great-people.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053e-register-great-person-classes.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053e.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/great-people.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the schema-backed great-person classes required by districts.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

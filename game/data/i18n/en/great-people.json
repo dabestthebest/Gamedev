@@ -1,0 +1,16 @@
+{
+  "GP_GREAT_SCIENTIST_NAME": "Great Scientist",
+  "GP_GREAT_SCIENTIST_DESC": "Earned from Campuses, their buildings, and science projects.",
+  "GP_GREAT_ENGINEER_NAME": "Great Engineer",
+  "GP_GREAT_ENGINEER_DESC": "Earned from Industrial Zones and their buildings.",
+  "GP_GREAT_MERCHANT_NAME": "Great Merchant",
+  "GP_GREAT_MERCHANT_DESC": "Earned from Commercial Hubs, their buildings, and investment projects.",
+  "GP_GREAT_GENERAL_NAME": "Great General",
+  "GP_GREAT_GENERAL_DESC": "Earned from Encampments and their buildings; leads land units.",
+  "GP_GREAT_ADMIRAL_NAME": "Great Admiral",
+  "GP_GREAT_ADMIRAL_DESC": "Earned from Harbors, their buildings, and shipping projects; leads naval units.",
+  "GP_GREAT_PROPHET_NAME": "Great Prophet",
+  "GP_GREAT_PROPHET_DESC": "Earned from Holy Sites, their buildings, and prayer projects.",
+  "GP_GREAT_ARTIST_NAME": "Great Artist",
+  "GP_GREAT_ARTIST_DESC": "Earned from Theater Squares, their buildings, and festivals."
+}

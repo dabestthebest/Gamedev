@@ -13,6 +13,7 @@
     "projects.json",
     "improvements.json",
     "resources.json",
+    "great-people.json",
     "constants/tile.json"
   ]
 }

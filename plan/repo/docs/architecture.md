@@ -675,6 +675,8 @@ WP-053c registers `resources.json` after `improvements.json`, with the resource 
 
 WP-053d registers `features.json` after `terrains.json` and ships all six records from tile table 3.2. Terrain references resolve at load time. Removal ability IDs are checked by prefix, as in the technology unlock lists, until the ability roster ships.
 
+WP-053e registers `great-people.json` with the seven `gp.*` class IDs in GP-010 order so district class references resolve at load time. Individual people (`person.*`) and class gameplay remain with the Great People packages.
+
 WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed whole copies; deal delivery and Zanzibar supply remain with their M3 providers.
 
 **Table 3.4: outputs of `npm run gen`**
