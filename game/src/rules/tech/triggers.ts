@@ -7,6 +7,8 @@ import type { CivId, TechId } from '#rules/state/ids.ts';
 import { boostTech } from './eurekas.ts';
 import { resourceVisible, techRow } from './selectors.ts';
 
+const wallBuildings = new Set(['bld.ancient_walls', 'bld.medieval_walls', 'bld.renaissance_walls']);
+
 export function evaluateEurekas(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -170,15 +172,17 @@ export function evaluateEurekas(
     ['UnitCreated', 'BuildingCompleted'],
     () =>
       unit(['uclass.siege'], 2) ||
-      new Set(
-        districts
-          .filter(({ buildings }) =>
-            buildings.some(({ id }) =>
-              ['bld.ancient_walls', 'bld.medieval_walls', 'bld.renaissance_walls'].includes(id),
-            ),
-          )
-          .map(({ city }) => city),
-      ).size >= 3,
+      districts.filter(({ city, type, buildings }) => {
+        if (type !== 'dist.city_center' || !buildings.some(({ id }) => wallBuildings.has(id)))
+          return false;
+        const record = state.cities[city]!;
+        // Combat adds the new tier's HP later in this same BuildingCompleted reaction.
+        const completing =
+          event.type === 'BuildingCompleted' &&
+          event.city === city &&
+          wallBuildings.has(event.building);
+        return record.hp > 0 && (record.wallHp > 0 || completing);
+      }).length >= 3,
   );
   check(
     'tech.navigation',
