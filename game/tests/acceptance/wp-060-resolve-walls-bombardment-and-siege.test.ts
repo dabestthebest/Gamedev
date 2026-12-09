@@ -163,3 +163,38 @@ test('WP-060-AC1 UNIT-270 UNIT-280 UNIT-700 UNIT-710 UNIT-720: Scout ZOC closes 
   heal();
   expect(city).toMatchObject({ hp: 160, wallHp: 50 });
 });
+
+test('WP-060-AC1 UNIT-500 UNIT-660: allies next to a city do not grant flanking against its walls', () => {
+  const { state, ctx, units } = makeState(['gSgW', ' gAg.'], {
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      W: { owner: 3, type: 'unit.warrior' },
+      A: { owner: 3, type: 'unit.warrior' },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  state.districts.byTile[city.tile]!.buildings.push({
+    id: 'bld.ancient_walls',
+    builtAs: 'bld.ancient_walls',
+    pillaged: false,
+    turn: 1,
+  });
+  city.wallHp = 75;
+  state.meta.activeCiv = 3;
+  const command = { type: 'MeleeAttack', civ: 3, unit: units.W!, target: city.tile } as const;
+  const preview = predict(state, ctx, command);
+  expect(preview?.strength.attacker.total).toBe(20);
+  expect(preview?.strength.attacker.parts).not.toContainEqual(
+    expect.objectContaining({ label: 'BD_COMBAT_FLANKING' }),
+  );
+  expect(applyCommand(state, command, ctx)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({
+        type: 'CombatResolved',
+        attacker: expect.objectContaining({ strength: 20 }),
+      }),
+    ]),
+  });
+});

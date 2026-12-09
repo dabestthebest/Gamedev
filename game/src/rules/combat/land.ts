@@ -123,7 +123,7 @@ function strengths(state: Readonly<GameState>, rules: Ruleset, fight: Fight) {
         add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
       if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
     }
-    if (melee && (defending || !acrossRiver)) {
+    if (melee && 'type' in opponent && (defending || !acrossRiver)) {
       const around = neighbours(state, opponent.tile);
       const count = Object.values(state.units).filter(
         (ally) =>
