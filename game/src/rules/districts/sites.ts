@@ -185,14 +185,15 @@ export function districtPlacement(
     )
   )
     return refusal('ERR_DIST_NEAR_OTHER_CITY');
-  const resource = t.resource && rules.records[t.resource];
-  if (
-    t.resource &&
-    resource &&
-    (resource.class === 'luxury' || resource.class === 'strategic') &&
-    resourceVisible(state, rules, t.resource, city.owner)
-  )
-    return refusal('ERR_DIST_RESOURCE');
+  if (t.resource) {
+    const kind = rules.records[t.resource]?.class;
+    if (
+      kind !== 'bonus' &&
+      ((kind !== 'luxury' && kind !== 'strategic') ||
+        resourceVisible(state, rules, t.resource, city.owner))
+    )
+      return refusal('ERR_DIST_RESOURCE');
+  }
   if (t.feature !== null && t.feature !== 'feat.floodplains') {
     const ability = removableFeatureAbility[t.feature];
     const unlocked =

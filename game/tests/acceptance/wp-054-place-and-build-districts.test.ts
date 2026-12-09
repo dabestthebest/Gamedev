@@ -5,6 +5,53 @@ import { activeDistricts } from '#rules/cities/specialists.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
+test('WP-054-AC6 DIST-200 DIST-250 DIST-270: unresolved and visible valuable resources block placement; a known bonus is cleared', () => {
+  const { state, ctx, entertainment, queue } = capital();
+  const { tile } = entertainment;
+  const target = state.map.tiles[tile]!;
+  for (const id of ['res.silk', 'res.wheat'] as const) {
+    target.resource = id;
+    const before = hashState(state);
+    expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
+      ok: false,
+      reason: 'ERR_DIST_RESOURCE',
+    });
+    expect(hashState(state)).toBe(before);
+  }
+  const active = {
+    ...ctx,
+    rules: {
+      ...ctx.rules,
+      records: {
+        ...ctx.rules.records,
+        'res.silk': { class: 'luxury' },
+        'res.wheat': { class: 'bonus' },
+        'res.iron': { class: 'strategic', revealTech: 'tech.iron_working' },
+      },
+    },
+  };
+  target.resource = 'res.silk';
+  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
+    ok: false,
+    reason: 'ERR_DIST_RESOURCE',
+  });
+  target.resource = 'res.iron';
+  expect(legalCommands(state, 0, active)).toContainEqual(queue(entertainment));
+  state.tech.civs[0]!.known.push('tech.iron_working');
+  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
+    ok: false,
+    reason: 'ERR_DIST_RESOURCE',
+  });
+  target.resource = 'res.wheat';
+  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({ type: 'TileChanged', tile, fields: ['resource', 'district'] }),
+    ]),
+  });
+  expect(target.resource).toBeNull();
+});
+
 test.each([
   ['feat.woods', 'tech.mining'],
   ['feat.rainforest', 'tech.bronze_working'],
