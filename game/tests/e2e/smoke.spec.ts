@@ -8,6 +8,15 @@ test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', as
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /settler/i }).click();
   await page.getByRole('button', { name: 'Found City' }).click();
+  await expect(page.locator('[data-atlas-frame]').first()).toBeVisible();
+  await page.getByText('Production · Colony').click();
+  await page.getByRole('button', { name: 'Produce Warrior' }).click();
+  await expect(page.getByRole('status')).toHaveText('Warrior: queued.');
+  await page.getByText('Production · Colony').click();
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByRole('button', { name: 'Research Pottery' }).click();
+  await expect(page.getByRole('status')).toHaveText('Researching Pottery.');
+  await page.getByText('Research', { exact: true }).click();
   await expect(page.getByRole('listitem')).toHaveText('Colony · Pop. 1');
   await page.getByRole('button', { name: /scout/i }).click();
   const fogged = page.locator('[data-fog="fogged"]');

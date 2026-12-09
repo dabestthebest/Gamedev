@@ -1,5 +1,8 @@
 interface Frame {
   frame: { x: number; y: number; w: number; h: number };
+  spriteSourceSize: { x: number; y: number };
+  sourceSize: { w: number; h: number };
+  anchor: { x: number; y: number };
 }
 export type MapAtlas = Record<string, Frame & { image: string }>;
 interface Page {

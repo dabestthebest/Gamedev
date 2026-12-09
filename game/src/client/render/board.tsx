@@ -1,5 +1,6 @@
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
+import { hexagon, rowPitch, textureBounds, tileCenter } from './geometry.ts';
 
 const terrain: Record<string, string> = {
   'ter.grassland': '#579863',
@@ -11,7 +12,6 @@ const terrain: Record<string, string> = {
   'ter.ocean': '#254967',
   'ter.lake': '#2b8194',
 };
-const hexagon = '0,-23 20,-11.5 20,11.5 0,23 -20,11.5 -20,-11.5';
 const terrains: Record<string, string> = {
   'ter.grassland': 'grass',
   'ter.desert': 'sand',
@@ -52,19 +52,18 @@ export function Board({
   return (
     <svg
       aria-label={`Hex map, ${shown} explored tiles`}
-      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * 34.5 + 18}`}
+      viewBox={`0 0 ${map.width * 40 + 24} ${map.height * rowPitch + 18}`}
     >
       {map.tiles.map((entry, tile) => {
         const visible = fog(tile);
         const known = visible !== 'unexplored';
-        const x = 22 + (tile % map.width) * 40 + (Math.floor(tile / map.width) % 2) * 20;
-        const y = 24 + Math.floor(tile / map.width) * 34.5;
+        const { x, y } = tileCenter(tile, map.width);
         const stack = unitTiles.get(tile) ?? [];
         const own = stack.some((unit) => unit.owner === human);
         const city =
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
-        const baseTerrain = visible === 'visible' ? entry.terrain : memory?.terrain;
+        const baseTerrain = known ? entry.terrain : undefined;
         const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
           city?.tile === tile
@@ -115,10 +114,7 @@ export function Board({
             />
             {texture && (
               <svg
-                x="-17"
-                y="-17"
-                width="34"
-                height="34"
+                {...textureBounds(texture)}
                 viewBox={`${texture.frame.x} ${texture.frame.y} ${texture.frame.w} ${texture.frame.h}`}
                 data-atlas-frame={terrains[baseTerrain!]}
                 pointer-events="none"

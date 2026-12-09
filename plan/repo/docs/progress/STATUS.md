@@ -60,6 +60,8 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-037 scope adjustment:** [Initial map atlas](log/WP-037.md) ships the source-frame page and credits for map art and fonts. The SVG slice reads the page for selected terrain types; full remapped terrain, glyphs, and credit-screen parity remain open.
 
+**WP-038 scope adjustment:** [Geometry calibration](log/WP-038.md) measures the vendored PNGs and applies atlas trim/anchor metadata to the SVG board. `dirt_N` has its first opaque row at 306 rather than the land expectation of 290, matching the water offset; the source-specific measurement does not pass the original land-origin requirement. ART-710's fixture, zoom and overlay gate remains open; no protected baseline was updated.
+
 **WP-019 scope adjustment:** [Ancient research](log/WP-019.md) adds queue validation, path and cost selectors, and round progression from a pre-growth science snapshot. The city yields hook and rules API wiring are required for integration; the browser research controls remain with WP-028.
 
 **WP-017 scope adjustment:** [Production queues](log/WP-017.md) handles the current roster of land units and City Center buildings. Site, project, repair, wonder and full-effect behavior remain open; browser controls remain with WP-028.
