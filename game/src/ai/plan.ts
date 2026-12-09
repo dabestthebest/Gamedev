@@ -74,6 +74,11 @@ export function planCivTurn(
         .sort((a, b) => b.reveals - a.reveals || b.hills - a.hills || a.tile - b.tile)[0];
       attempt(best?.command);
     }
+    attempt(
+      view()
+        .legal()
+        .find(({ type }) => type === 'ChooseVillageReward'),
+    );
   }
   const current = view();
   attempt({

@@ -6,12 +6,12 @@ import { stepCamps } from './camps.ts';
 import { clearCamp } from './clearCamp.ts';
 import { stepRebels } from './rebels.ts';
 import { sackCity } from './sack.ts';
+import { chooseVillageReward, enterVillage } from './villages.ts';
 
 const system = {
   id: 'world',
   order: 200,
-  commands: {},
-  deferredCommands: ['ChooseVillageReward'],
+  commands: { ChooseVillageReward: chooseVillageReward },
   reactions: {
     SackTriggered: sackCity,
     UnitCreated(state, { unit, owner, tile, cause }, ctx) {
@@ -23,9 +23,12 @@ const system = {
       for (const camp of Object.values(state.world.camps))
         if (camp.guard === unit) camp.guard = null;
     },
-    UnitMoved(state, { unit, owner, path }, ctx) {
+    UnitMoved(state, { unit, owner, path, cause }, ctx) {
       const moved = state.units[unit];
-      if (!moved || unitSlot(ctx.rules, moved.type) !== 'military') return;
+      if (!moved) return;
+      if (cause !== 'expelled' && cause !== 'route')
+        for (const tile of path) enterVillage(state, ctx, moved, tile);
+      if (unitSlot(ctx.rules, moved.type) !== 'military') return;
       const kind = state.civs[owner]?.kind;
       if (kind !== 'barbarian') {
         if (kind !== 'cityState')
@@ -39,6 +42,15 @@ const system = {
         camp.guard = unit;
         delete state.world.homes[unit];
       }
+    },
+    UnitsSwapped(state, { a, b }, ctx) {
+      for (const id of [a, b]) {
+        const unit = state.units[id];
+        if (unit) enterVillage(state, ctx, unit, unit.tile);
+      }
+    },
+    CivEliminated(state, { civ }) {
+      state.world.villageOffers[civ] = null;
     },
     CityRemoved(state, { city }) {
       for (const [unit, home] of Object.entries(state.world.homes))
@@ -58,7 +70,6 @@ const system = {
     },
   },
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: string[];
   roundSteps: object;
   effectProviders: [];
   itemGates: [];

@@ -40,6 +40,7 @@ export function canAdvanceInto(
 ) {
   const layer = slot(rules, unit);
   if (state.world.camps[tile] && state.civs[unit.owner]?.kind === 'cityState') return false;
+  if (villageBlocked(state, unit, tile)) return false;
   return !Object.values(state.units).some((other) => {
     if (other.id === unit.id || other.tile !== tile) return false;
     const otherLayer = slot(rules, other);
@@ -91,6 +92,14 @@ function reportDistrictCapture(
   );
 }
 
+function villageBlocked(state: Readonly<GameState>, unit: Unit, tile: TileIndex) {
+  return (
+    state.civs[unit.owner]?.kind === 'major' &&
+    state.world.villages.includes(tile) &&
+    Boolean(state.world.villageOffers[unit.owner])
+  );
+}
+
 function step(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -106,6 +115,8 @@ function step(
   if (!neighbours(state, from).includes(to)) return fail('ERR_MOVEMENT_INVALID_PATH');
   const layer = slot(ctx.rules, unit);
   if (layer === 'trader') return fail('ERR_UNITS_TRADER_NO_MOVE');
+  const village = state.civs[unit.owner]?.kind === 'major' && state.world.villages.includes(to);
+  if (villageBlocked(state, unit, to)) return fail('ERR_WORLD_VILLAGE_PENDING');
   if (moves <= 0) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
   const ship = layer === 'ship';
   const water = isWater(state, to);
@@ -173,6 +184,7 @@ function step(
     }
   }
   if (water && friendly >= 2) stacked = true;
+  if (village && stacked) return fail('ERR_MOVEMENT_OCCUPIED');
   const embarked = !ship && water;
   const changing = !ship && isWater(state, from) !== water;
   const nextMax = changing ? maxMovement(state, ctx, { ...unit, tile: to, embarked }) : maxMoves;
@@ -251,7 +263,12 @@ export function reachablePaths(
       const next = { left: result.left, maxMoves: result.maxMoves, path: [...current.path, to] };
       best.set(to, next);
       if (!result.stacked) ends.set(to, { left: next.left, path: next.path });
-      if (result.left > 0 && !result.lock) todo.push(to);
+      if (
+        result.left > 0 &&
+        !result.lock &&
+        !(state.civs[unit.owner]?.kind === 'major' && state.world.villages.includes(to))
+      )
+        todo.push(to);
     }
   }
   return ends;
@@ -349,7 +366,7 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
       if (
         !result.stacked &&
         (unit.movementLocked ||
-          state.world.villages.includes(to) ||
+          (state.civs[unit.owner]?.kind === 'major' && state.world.villages.includes(to)) ||
           hidden.some((u) => isVisible(ctx, unit.owner, u.tile)))
       )
         break;
@@ -406,7 +423,15 @@ export const swapUnits: CommandHandler<CommandOf<'SwapUnits'>, Ruleset> = {
     const b = state.units[other]!;
     const ab = step(state, ctx, a, a.tile, b.tile, a.moves, b.id);
     const ba = step(state, ctx, b, b.tile, a.tile, b.moves, a.id);
+    if (!ab.ok && ab.reason === 'ERR_WORLD_VILLAGE_PENDING') return ab;
+    if (!ba.ok && ba.reason === 'ERR_WORLD_VILLAGE_PENDING') return ba;
+    const villages = state.world.villages;
     return a.owner === b.owner &&
+      !(
+        state.civs[a.owner]?.kind === 'major' &&
+        villages.includes(a.tile) &&
+        villages.includes(b.tile)
+      ) &&
       slot(ctx.rules, a) === slot(ctx.rules, b) &&
       ab.ok &&
       ba.ok &&

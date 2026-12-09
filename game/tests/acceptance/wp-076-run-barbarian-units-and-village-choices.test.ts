@@ -3,6 +3,160 @@ import { applyCommand, hashState } from '#rules/api.ts';
 import { foodToGrow } from '#rules/cities/economy.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
+import { removeUnit } from '#rules/engine/units.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { SYSTEMS } from '#rules/_generated/registry.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
+
+test('WP-076-AC1 AC4 AC5 AC6 WORLD-500 WORLD-510 WORLD-520 WORLD-530 WORLD-540: a keyed offer stops movement and blocks EndTurn', () => {
+  function run() {
+    const { state, ctx, units, tiles } = makeState(['gSgVg.gW'], {
+      seed: 'village-1',
+      units: { S: { owner: 0, type: 'unit.scout' } },
+    });
+    state.world.villages.push(tiles.V!, tiles.W!);
+    const enter = applyCommand(
+      state,
+      { type: 'MoveUnit', civ: 0, unit: units.S!, path: [tiles.V!, 2] },
+      ctx,
+    );
+    if (!enter.ok) throw new Error(enter.reason);
+    expect(
+      enter.events
+        .filter((event) =>
+          ['TileChanged', 'VillageEntered', 'VillageOfferMade'].includes(event.type),
+        )
+        .map(({ type }) => type),
+    ).toEqual(['TileChanged', 'VillageEntered', 'VillageOfferMade']);
+    expect(state.world.villages).toEqual([tiles.W]);
+    expect(state.map.tiles[tiles.V!]!.improvement).toBeNull();
+    expect(state.units[units.S!]!).toMatchObject({
+      tile: tiles.V,
+      xp: 5,
+      order: { kind: 'goto', path: [2] },
+    });
+    expect(state.stats[0]?.['world.villages_entered']).toBe(1);
+    expect(state.world.villageOffers[0]).toEqual({
+      tile: tiles.V,
+      unit: units.S,
+      options: ['reward.experience', 'reward.culture'],
+    });
+    expect(applyCommand(state, { type: 'EndTurn', civ: 0, force: true }, ctx)).toMatchObject({
+      ok: false,
+      reason: 'ERR_TURN_BLOCKED',
+      params: { kind: 'villageReward' },
+    });
+    expect(
+      applyCommand(state, { type: 'MoveUnit', civ: 0, unit: units.S!, path: [2] }, ctx).ok,
+    ).toBe(true);
+    expect(
+      applyCommand(state, { type: 'MoveUnit', civ: 0, unit: units.S!, path: [tiles.W!] }, ctx),
+    ).toMatchObject({ ok: false, reason: 'ERR_WORLD_VILLAGE_PENDING' });
+    expect(
+      applyCommand(state, { type: 'ChooseVillageReward', civ: 0, reward: 'reward.faith' }, ctx),
+    ).toMatchObject({ ok: false, reason: 'ERR_WORLD_NOT_OFFERED' });
+    expect(
+      applyCommand(state, { type: 'ChooseVillageReward', civ: 0, reward: 'reward.culture' }, ctx)
+        .ok,
+    ).toBe(true);
+    expect(state.culture.civs[0]).toMatchObject({ culture: 150, lifetime: 150 });
+    expect(state.world.lastVillageReward[0]).toBe('reward.culture');
+    expect(state.world.villageOffers[0]).toBeNull();
+    expect(
+      applyCommand(state, { type: 'ChooseVillageReward', civ: 0, reward: 'reward.culture' }, ctx),
+    ).toMatchObject({ ok: false, reason: 'ERR_WORLD_NO_OFFER' });
+    return hashState(state);
+  }
+  expect(run()).toBe(run());
+});
+
+test('WP-076-AC5 WORLD-550: a missing XP recipient falls back to gold but records the selected reward', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgVgG'], {
+    seed: 'village-1',
+    units: {
+      S: { owner: 0, type: 'unit.scout' },
+      G: { owner: 0, type: 'unit.warrior' },
+    },
+  });
+  state.world.villages.push(tiles.V!);
+  expect(
+    applyCommand(state, { type: 'MoveUnit', civ: 0, unit: units.S!, path: [tiles.V!] }, ctx).ok,
+  ).toBe(true);
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (active) => removeUnit(state, active, state.units[units.S!]!, 'killed', 3),
+    { logged: new Set(), depthMax: 8, deliver: true },
+  );
+  const chosen = applyCommand(
+    state,
+    { type: 'ChooseVillageReward', civ: 0, reward: 'reward.experience' },
+    ctx,
+  );
+  if (!chosen.ok) throw new Error(chosen.reason);
+  expect(chosen.events).toContainEqual(
+    expect.objectContaining({
+      type: 'VillageRewardGranted',
+      civ: 0,
+      tile: tiles.V,
+      reward: 'reward.gold',
+    }),
+  );
+  expect(state.civs[0]!.gold).toBe(500);
+  expect(state.world.lastVillageReward[0]).toBe('reward.experience');
+});
+
+test('WP-076-AC5 WORLD-530 WORLD-550: one eligible reward grants immediately even if it was the last reward', () => {
+  const base = testRuleset();
+  const rules = { ...base, order: { ...base.order, reward: ['reward.gold'] } };
+  const { state, ctx, units, tiles } = makeState(['gSgV'], {
+    rules,
+    units: { S: { owner: 0, type: 'unit.builder' } },
+  });
+  state.world.villages.push(tiles.V!);
+  state.world.lastVillageReward[0] = 'reward.gold';
+  const result = applyCommand(
+    state,
+    { type: 'MoveUnit', civ: 0, unit: units.S!, path: [tiles.V!] },
+    ctx,
+  );
+  if (!result.ok) throw new Error(result.reason);
+  expect(result.events.some(({ type }) => type === 'VillageOfferMade')).toBe(false);
+  expect(state.world.villageOffers[0]).toBeNull();
+  expect(state.civs[0]!.gold).toBe(500);
+});
+
+test('WP-076-AC5 WORLD-550 TRADE-120: the Trader reward goes to the nearest city center without consuming a slot', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgBgV'], {
+    units: {
+      S: [
+        { owner: 0, type: 'unit.settler' },
+        { owner: 0, type: 'unit.builder' },
+      ],
+      B: { owner: 0, type: 'unit.warrior' },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  state.world.villageOffers[0] = {
+    tile: tiles.V!,
+    unit: units.B!,
+    options: ['reward.trader', 'reward.gold'],
+  };
+  const result = applyCommand(
+    state,
+    { type: 'ChooseVillageReward', civ: 0, reward: 'reward.trader' },
+    ctx,
+  );
+  expect(result.ok).toBe(true);
+  const city = Object.values(state.cities)[0]!;
+  expect(Object.values(state.units).find(({ type }) => type === 'unit.trader')).toMatchObject({
+    owner: 0,
+    tile: city.tile,
+    homeCity: city.id,
+    moves: 0,
+  });
+});
 
 test.each([true, false])(
   'WP-076-AC3 WORLD-360: approaching alerts respect visibility (%s) and only fire on entry',

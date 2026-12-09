@@ -338,6 +338,15 @@ export function setPopulation(
   );
 }
 
+export function grantPopulation(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
+  setPopulation(state, ctx, city, city.population + 1, 'grant');
+  ctx.emit(
+    { type: 'CityGrew', city: city.id, population: city.population },
+    { tiles: [city.tile], civs: [city.owner], global: false },
+  );
+  claimTiles(state, ctx, city, 1, 'reward');
+}
+
 export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const city of Object.values(state.cities).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
     const { food } = cityYields(state, ctx, city);

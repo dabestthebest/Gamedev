@@ -4,9 +4,10 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 
 export function getBlockers(state: Readonly<GameState>, civ: CivId) {
-  if (!state.civs[civ]?.isHuman) return [];
-  const cities = Object.values(state.cities).filter((city) => city.owner === civ);
   const blockers = [];
+  if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
+  if (!state.civs[civ]?.isHuman) return blockers;
+  const cities = Object.values(state.cities).filter((city) => city.owner === civ);
   for (const { id, captureChoice } of cities)
     if (captureChoice) blockers.push({ kind: 'captureChoice', city: id, hard: true });
   if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });

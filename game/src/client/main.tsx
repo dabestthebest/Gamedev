@@ -27,6 +27,15 @@ import {
 } from '#client/ui/economyChoices.ts';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
+const villageStrings = Object.assign(
+  {},
+  ...Object.values(
+    import.meta.glob<Record<string, string>>('../../data/i18n/en/village-rewards.json', {
+      eager: true,
+      import: 'default',
+    }),
+  ),
+) as Record<string, string>;
 const setup: GameSetup = {
   seed: seed || '42',
   mapSize: 'mapsize.small',
@@ -112,6 +121,7 @@ function App() {
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const legal = game.legal();
+  const villageChoices = legal.filter((action) => action.type === 'ChooseVillageReward');
   const attacks = unitAttacks(legal, selected);
   const strikes = legal.filter(
     (action): action is StructureStrike =>
@@ -461,10 +471,31 @@ function App() {
               submit={(command, message) => void run(command, message)}
             />
           </details>
+          {villageChoices.length > 0 && (
+            <section aria-label="Tribal village rewards">
+              <h2>Choose a tribal village reward</h2>
+              {villageChoices.map((command) => {
+                const key = command.reward.toUpperCase().replace('.', '_');
+                const label = villageStrings[key + '_NAME'] ?? contentLabel(command.reward);
+                return (
+                  <button
+                    key={command.reward}
+                    type="button"
+                    class="action"
+                    title={villageStrings[key + '_DESC']}
+                    disabled={thinking}
+                    onClick={() => void run(command, `Village reward chosen: ${label}.`)}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </section>
+          )}
           <button
             type="button"
             class="action end"
-            disabled={thinking}
+            disabled={thinking || villageChoices.length > 0}
             onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
           >
             End Turn

@@ -302,6 +302,7 @@ export const HANDLERS = {
   EndTurn: system9.commands.EndTurn,
   Promote: system4.commands.Promote,
   UpgradeUnit: system4.commands.UpgradeUnit,
+  ChooseVillageReward: system8.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {
   ProjectCompleted: [system6.reactions.ProjectCompleted],
@@ -317,10 +318,11 @@ export const REACTIONS = {
   UnitRemoved: [system8.reactions.UnitRemoved],
   CityRemoved: [system8.reactions.CityRemoved],
   UnitMoved: [system8.reactions.UnitMoved],
+  UnitsSwapped: [system8.reactions.UnitsSwapped],
   TechResearched: [system5.reactions.TechResearched],
   FeatureRemoved: [system7.reactions.FeatureRemoved],
   ResourceHarvested: [system7.reactions.ResourceHarvested],
-  CivEliminated: [system5.reactions.CivEliminated],
+  CivEliminated: [system5.reactions.CivEliminated, system8.reactions.CivEliminated],
   WonderCompleted: [system7.reactions.WonderCompleted],
 } as const;
 const noop = (): void => {};
