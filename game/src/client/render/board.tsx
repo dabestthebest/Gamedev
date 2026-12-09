@@ -1,7 +1,6 @@
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
-import { containsPoint } from './camera.ts';
-import { hexagon, rowPitch, textureBounds, tileCenter } from './geometry.ts';
+import { hexagon, hexIntersectsViewport, rowPitch, textureBounds, tileCenter } from './geometry.ts';
 import { useCamera } from './useCamera.ts';
 
 const terrain: Record<string, string> = {
@@ -82,7 +81,7 @@ export function Board({
         const attackTarget = attackTargets?.has(tile) ?? false;
         const ownCity = city?.owner === human && city.tile === tile;
         const actionable =
-          (target || attackTarget || own || ownCity) && containsPoint(bounds, { x, y });
+          (target || attackTarget || own || ownCity) && hexIntersectsViewport({ x, y }, bounds);
         const label = attackTarget
           ? `Preview attack on tile ${tile}`
           : target

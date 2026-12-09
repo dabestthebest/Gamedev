@@ -193,7 +193,9 @@ test('WP-025-AC1 ARCH-820: wheel zoom and keyboard and pointer pan the board', a
   await page.screenshot({ path: info.outputPath('camera.png'), fullPage: true });
 });
 
-test('WP-025-AC1 ARCH-820 UI-930: Tab skips off-camera move targets', async ({ page }) => {
+test('WP-025-AC1 ARCH-820 UI-930: Tab reaches partially visible but not off-camera move targets', async ({
+  page,
+}, info) => {
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /scout/i }).click();
   const board = page.getByLabel(/^Hex map/);
@@ -204,6 +206,33 @@ test('WP-025-AC1 ARCH-820 UI-930: Tab skips off-camera move targets', async ({ p
   const box = (await board.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
   for (let i = 0; i < 4; i++) await page.mouse.wheel(0, -200);
+  const edge = await board.evaluate((node) => {
+    const svg = node as SVGSVGElement;
+    return { scale: svg.getScreenCTM()!.a, left: svg.viewBox.baseVal.x };
+  });
+  const worldX = await destination.evaluate(
+    (node) => (node as SVGGElement).transform.baseVal.getItem(0).matrix.e,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    box.x + box.width / 2 - (worldX + 10 - edge.left) * edge.scale,
+    box.y + box.height / 2,
+    { steps: 8 },
+  );
+  await page.mouse.up();
+  await expect
+    .poll(async () => Number((await board.getAttribute('viewBox'))!.split(' ')[0]))
+    .toBeCloseTo(worldX + 10, 0);
+  await board.focus();
+  for (
+    let i = 0;
+    i < 10 && !(await destination.evaluate((node) => node === document.activeElement));
+    i++
+  ) {
+    await page.keyboard.press('Tab');
+  }
+  await expect(destination).toBeFocused();
+  await page.screenshot({ path: info.outputPath('camera-edge-focus.png'), fullPage: true });
   for (let i = 0; i < 12; i++) await board.press('ArrowRight');
   await expect(destination).not.toBeInViewport();
   await board.press('Tab');

@@ -1,8 +1,16 @@
+import type { Extent, Point } from './camera.ts';
+
 export const nativeHexWidth = 184;
 const width = 40;
 const height = 46;
 export const rowPitch = height * 0.75;
 export const hexagon = `0,-${height / 2} ${width / 2},-${height / 4} ${width / 2},${height / 4} 0,${height / 2} -${width / 2},${height / 4} -${width / 2},-${height / 4}`;
+
+export function hexIntersectsViewport(center: Point, viewport: Point & Extent) {
+  const dx = Math.max(viewport.x - center.x, center.x - (viewport.x + viewport.width), 0);
+  const dy = Math.max(viewport.y - center.y, center.y - (viewport.y + viewport.height), 0);
+  return dx < width / 2 && dy < height / 2 - (height / (2 * width)) * dx;
+}
 
 export function tileCenter(tile: number, columns: number) {
   const row = Math.floor(tile / columns);
