@@ -405,8 +405,10 @@ export function produceItems(
         : undefined;
     const stored = city.progress[key(item)] ?? 0;
     if (tile === undefined && stored >= price) {
+      const excess = stored - price;
+      if (excess > 0) city.progress[key(item)] = price;
       city.overflow = Math.min(
-        city.overflow + production,
+        city.overflow + production + excess,
         Math.max(city.overflow, price, production),
       );
       continue;

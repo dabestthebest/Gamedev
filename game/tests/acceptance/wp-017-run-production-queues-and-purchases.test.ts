@@ -1,5 +1,12 @@
 import { expect, test } from 'vitest';
-import { applyCommand, checkInvariants, createContext, createGame, hashState } from '#rules/api.ts';
+import {
+  applyCommand,
+  checkInvariants,
+  chopAmount,
+  createContext,
+  createGame,
+  hashState,
+} from '#rules/api.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { produceItems } from '#rules/cities/production.ts';
 import { transact } from '#rules/engine/transaction.ts';
@@ -184,5 +191,60 @@ test('WP-017-AC1 TILE-600 CITY-630 CITY-720: Builder purchases and training shar
   civ.gold++;
   expect(applyCommand(state, buy, ctx).ok).toBe(true);
   expect(civ).toMatchObject({ gold: 0, buildersTrained: 3 });
+  expect(checkInvariants(state, ctx)).toEqual([]);
+});
+
+test('WP-017 CITY-620 CITY-640 CITY-670 CITY-680: chop excess on a blocked Arena funds its district', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgDgB'], {
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.builder' },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  state.tech.civs[0] = {
+    known: ['tech.mining', 'tech.horseback_riding'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const arena = { kind: 'building', id: 'bld.arena' } as const;
+  const district = { kind: 'district', id: 'dist.entertainment_complex', tile: tiles.D! } as const;
+  const queue = (items: (typeof arena | typeof district)[]) =>
+    applyCommand(state, { type: 'SetQueue', civ: 0, city: city.id, items, repeat: false }, ctx);
+  expect(queue([district, arena]).ok).toBe(true);
+  expect(queue([arena]).ok).toBe(true);
+  const progress = 'building:bld.arena';
+  const cost = Number(ctx.rules.records[arena.id]!.cost);
+  city.progress[progress] = cost - 10;
+  const woods = state.map.tiles[tiles.B!]!;
+  Object.assign(woods, { owner: 0, city: city.id, feature: 'feat.woods' });
+  state.units[units.B!]!.charges = 2;
+  const gained = chopAmount(state, ctx, 0, tiles.B!).production;
+  expect(gained).toBeGreaterThan(10);
+  expect(applyCommand(state, { type: 'RemoveFeature', civ: 0, unit: units.B! }, ctx).ok).toBe(true);
+  expect(city.progress[progress]).toBe(cost + gained - 10);
+  const produce = (production: number) =>
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => produceItems(state, tx, { production: { [city.id]: production } }),
+      { logged: new Set(), depthMax: 4, deliver: true },
+    );
+  const overflow = gained - 10 + 20;
+  expect(produce(20).map(({ type }) => type)).not.toContain('ItemProduced');
+  expect(city.queue).toEqual([arena]);
+  expect(city.progress[progress]).toBe(cost);
+  expect(city.overflow).toBe(overflow);
+  expect(queue([district, arena]).ok).toBe(true);
+  produce(0);
+  expect(state.districts.byTile[district.tile]!.progress).toBe(overflow);
+  expect(city.overflow).toBe(0);
   expect(checkInvariants(state, ctx)).toEqual([]);
 });
