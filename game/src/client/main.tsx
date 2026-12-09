@@ -1,12 +1,15 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { createSave, writeSave } from '#host/persistence/save.ts';
+import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
+import { MatchMenu } from '#client/ui/matchMenu.tsx';
 
 const seed = new URLSearchParams(location.search).get('seed')?.trim();
 const setup: GameSetup = {
@@ -56,12 +59,26 @@ function workerHost() {
     return undefined;
   }
 }
-const game = createController(setup, rules, workerHost());
+const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
 
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
 function App() {
+  const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
+  const [saveAvailable, setSaveAvailable] = useState(false);
+  const [persistent, setPersistent] = useState(true);
+  const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
+  const [started, setStarted] = useState(Date.now);
+  const [elapsed, setElapsed] = useState(0);
+  useEffect(() => {
+    void saves
+      .then(async (store) => {
+        setPersistent(store instanceof IdbSaveStore);
+        setSaveAvailable((await store.list()).some(({ id }) => id === 'quick'));
+      })
+      .catch(() => setPersistent(false));
+  }, []);
   const [selected, select] = useState<number | null>(null);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
@@ -91,6 +108,27 @@ function App() {
     setNotice(result.ok ? message : result.reason);
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok) setRevision((n) => n + 1);
+    if (result.ok && command.type === 'EndTurn') {
+      void save('auto').catch(() => setNotice('Autosave failed.'));
+      if (game.errors.length) setNotice(game.errors.at(-1)!);
+    }
+  }
+  async function save(kind: 'auto' | 'quick') {
+    const record = await createSave(
+      game.state,
+      {
+        name: kind === 'auto' ? 'Autosave' : 'Quicksave',
+        buildId: import.meta.env.VITE_BUILD_ID || 'local',
+        gameId,
+        playSeconds: elapsed + Math.floor((Date.now() - started) / 1000),
+      },
+      kind,
+    );
+    await writeSave(await saves, record);
+    if (kind === 'quick') {
+      setSaveAvailable(true);
+      setNotice(`Saved Turn ${record.meta.turn}.`);
+    }
   }
 
   return (
@@ -102,9 +140,35 @@ function App() {
         </div>
         <div class="turn">
           <strong>Turn {state.meta.turn}</strong>
-          <span>Seed {setup.seed}</span>
+          <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
+      <MatchMenu
+        seed={state.meta.setup.seed}
+        disabled={thinking}
+        hasSave={saveAvailable}
+        persistent={persistent}
+        start={(value) => {
+          const next = createController({ ...setup, seed: value }, rules, workerHost());
+          game.dispose();
+          setGame(next);
+          select(null);
+          setGameId(crypto.randomUUID());
+          setStarted(Date.now());
+          setElapsed(0);
+          setNotice('New game started.');
+        }}
+        save={() => save('quick')}
+        load={async () => {
+          const record = await game.load(await (await saves).read('quick'));
+          setGameId(record.gameId);
+          setStarted(Date.now());
+          setElapsed(record.playSeconds);
+          select(null);
+          setNotice(`Loaded Turn ${game.state.meta.turn}.`);
+          setRevision((n) => n + 1);
+        }}
+      />
       <div class="layout">
         <section class="board-panel" aria-label="World map">
           <div class="board-title">
@@ -151,7 +215,7 @@ function App() {
           <button
             type="button"
             class="action"
-            disabled={!founding}
+            disabled={thinking || !founding}
             onClick={() => {
               if (founding) run(founding, 'City founded.');
             }}
