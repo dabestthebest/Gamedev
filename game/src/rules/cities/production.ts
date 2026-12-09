@@ -25,6 +25,7 @@ import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rul
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
+import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
 
 export interface ProductionScratch {
@@ -40,6 +41,13 @@ const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
   `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+
+const hasSupply = (
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: QueueItem,
+) => item.kind !== 'unit' || canSupplyUnit(state, ctx, city.owner, item.id);
 
 export function addLumpProduction(
   state: GameState,
@@ -117,7 +125,6 @@ function buildable(
         (row.domain === 'naval' &&
           (ownCoastalCenter(state, city.owner, city.tile) ||
             navalSites(state, rules, city).length > 0))) &&
-      !row.resource &&
       (item.id !== 'unit.settler' ||
         city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
     );
@@ -213,7 +220,8 @@ function finish(
   return unit;
 }
 
-function candidates(state: Readonly<GameState>, rules: Ruleset, city: City) {
+function candidates(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const { rules } = ctx;
   const items: SliceItem[] = [
     ...(rules.order.unit ?? []).map((id) => ({ kind: 'unit' as const, id: id as UnitTypeId })),
     ...(rules.order.bld ?? []).map((id) => ({
@@ -221,7 +229,9 @@ function candidates(state: Readonly<GameState>, rules: Ruleset, city: City) {
       id: id as Extract<SliceItem, { kind: 'building' }>['id'],
     })),
   ];
-  return items.filter((item) => buildable(state, rules, city, item));
+  return items.filter(
+    (item) => buildable(state, rules, city, item) && hasSupply(state, ctx, city, item),
+  );
 }
 
 export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
@@ -269,6 +279,11 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
         !retainedSettler
       )
         return refuse('ERR_CITY_NOT_BUILDABLE');
+      if (!hasSupply(state, ctx, city, item)) {
+        const same = (entry: QueueItem) => entry.kind === 'unit' && entry.id === item.id;
+        if (items.slice(0, index).filter(same).length >= city.queue.filter(same).length)
+          return refuse('ERR_CITY_NOT_BUILDABLE');
+      }
       if (item.kind === 'building') {
         if (buildings.has(item.id)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
         buildings.add(item.id);
@@ -288,7 +303,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
         [
-          ...candidates(state, ctx.rules, city),
+          ...candidates(state, ctx, city),
           ...(ctx.rules.order.proj ?? []).map((id) => ({
             kind: 'project' as const,
             id: id as ProjectId,
@@ -322,7 +337,8 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
-    if (!buildable(state, ctx.rules, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
+    if (!buildable(state, ctx.rules, city, item) || !hasSupply(state, ctx, city, item))
+      return refuse('ERR_CITY_NOT_BUILDABLE');
     if (target(state, ctx.rules, city, item) === undefined)
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
     if (
@@ -352,7 +368,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        candidates(state, ctx.rules, city).map((item) => ({
+        candidates(state, ctx, city).map((item) => ({
           type: 'PurchaseItem',
           civ,
           city: city.id,
@@ -431,6 +447,7 @@ export function produceItems(
     const tile =
       !blocked.has(item) &&
       !unrestBlocks(state, ctx, city, item) &&
+      hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'
         ? projectActive(state, ctx.rules, city, item.id)
         : buildable(state, ctx.rules, city, item))
@@ -476,6 +493,7 @@ export function produceItems(
       city.repeat &&
       ((item.kind === 'unit' &&
         !unrestBlocks(state, ctx, city, item) &&
+        hasSupply(state, ctx, city, item) &&
         buildable(state, ctx.rules, city, item)) ||
         (item.kind === 'project' && projectActive(state, ctx.rules, city, item.id))) &&
       !itemGate(state, ctx, city.id, item, 'queue')
