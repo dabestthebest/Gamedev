@@ -48,7 +48,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **WP-023 scope adjustment:** [AI worker](log/WP-023.md) provides checked per-civ batches, transactional rejection and synchronous recovery. The slice sends a validated ruleset over the worker boundary rather than loading raw JSON twice. AI memory, queued pins and T12 worker/CLI parity remain open; the CLI depends on WP-029.
 
-**WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, command-log capture and the one-step undo guard. Full schema migrations, content-reference checks and replay CLI remain open; browser menus and triggering autosaves are integrated in WP-030.
+**WP-029 scope adjustment:** [Persistence](log/WP-029.md) provides gzip saves, IndexedDB and memory stores, current-version restore with visibility cache reconstruction, round-hash replay and the one-step undo guard. Full schema migrations, content-reference checks and browser debug export remain open; browser menus and triggering autosaves are integrated in WP-030.
 
 **WP-030 scope adjustment:** [Match menu](log/WP-030.md) provides seed entry, quicksave/load, no-save messaging and the persistence warning, wired at the existing browser entry point. Full setup controls, save browser, welcome-back screen and hard-blocker dialogs remain open.
 

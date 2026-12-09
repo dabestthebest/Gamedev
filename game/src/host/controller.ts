@@ -20,7 +20,9 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
   let { state } = createGame(setup, ctx);
   let human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
   let replaySetup = structuredClone(setup);
+  let replayBase: Readonly<typeof state> | null = null;
   let commands: Command[] = [];
+  let checkpoints: { command: number; turn: number; hash: string }[] = [];
   let previous: typeof state | null = null;
   const undoBlocked = new Set([
     'TilesRevealed',
@@ -73,6 +75,9 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     }
     return result;
   }
+  function checkpoint() {
+    checkpoints.push({ command: commands.length, turn: state.meta.turn, hash: hashState(state) });
+  }
   return {
     get human() {
       return human;
@@ -90,6 +95,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
       const result = applyHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
       while (needsAI()) result.events.push(...syncBatch());
+      checkpoint();
       return result;
     },
     async dispatchAsync(command: Command) {
@@ -118,6 +124,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
       } finally {
         busy = false;
       }
+      checkpoint();
       return result;
     },
     dispose() {
@@ -138,15 +145,24 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
         human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
         replaySetup = structuredClone(state.meta.setup);
         commands = [];
+        checkpoints = [];
         previous = null;
         while (needsAI()) syncBatch();
+        replayBase = structuredClone(state);
         return save;
       } finally {
         busy = false;
       }
     },
     commandLog(buildId: string) {
-      return structuredClone({ setup: replaySetup, rulesetHash: rules.hash, buildId, commands });
+      return structuredClone({
+        setup: replaySetup,
+        rulesetHash: rules.hash,
+        buildId,
+        commands,
+        checkpoints,
+        base: replayBase,
+      });
     },
     undo() {
       if (busy || !previous) return false;

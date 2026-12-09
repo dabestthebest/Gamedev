@@ -5,6 +5,7 @@ import { MemorySaveStore } from '#host/persistence/store.ts';
 import { hashState } from '#rules/api.ts';
 import type { GameSetup } from '#rules/api.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
+import { replay } from '#tools/replay.ts';
 
 const setup: GameSetup = {
   seed: '42',
@@ -30,10 +31,10 @@ test('WP-029-AC1 ARCH-660 ARCH-680 ARCH-700 ARCH-720: manual saves restore the e
   expect(ctl.dispatch(ctl.legal().find(({ type }) => type === 'FoundCity')!).ok).toBe(true);
   expect(ctl.dispatch({ type: 'EndTurn', civ: 0, force: true }).ok).toBe(true);
   const expected = hashState(ctl.state);
-  const replay = createController(setup, rules);
-  for (const command of ctl.commandLog('test').commands)
-    expect(replay.dispatch(command).ok).toBe(true);
-  expect(hashState(replay.state)).toBe(expected);
+  const log = ctl.commandLog('test');
+  expect(await replay(log, rules)).toEqual({ turn: 2, hash: expected });
+  log.checkpoints[0]!.hash = 'different';
+  await expect(replay(log, rules)).rejects.toThrow('Replay divergence at Turn 2');
   const store = new MemorySaveStore();
   const options = { name: 'Colony', gameId: 'test', buildId: 'test', playSeconds: 0 };
   const save = await createSave(ctl.state, options, 'named');
@@ -52,6 +53,7 @@ test('WP-029-AC1 ARCH-660 ARCH-680 ARCH-700 ARCH-720: manual saves restore the e
   const fresh = createController(setup, rules);
   await fresh.load(await store.read(save.id));
   expect(hashState(fresh.state)).toBe(expected);
+  expect(await replay(fresh.commandLog('test'), rules)).toEqual({ turn: 2, hash: expected });
   await expect(fresh.load(new Uint8Array([1, 2, 3]))).rejects.toThrow('ERR_SAVE_CORRUPT');
   expect(hashState(fresh.state)).toBe(expected);
 });
