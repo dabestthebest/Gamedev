@@ -9,6 +9,8 @@
     "techs.json",
     "districts.json",
     "buildings.json",
+    "projects.json",
+    "improvements.json",
     "constants/tile.json"
   ]
 }

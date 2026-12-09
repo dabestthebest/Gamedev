@@ -669,6 +669,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 The M2 ruleset manifest registers `constants/tile.json` after the existing categories. WP-053a owns both the registration and the registered file so the loader can validate the ruleset before WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
 
+WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
+
 **Table 3.4: outputs of `npm run gen`**
 
 | Output | Inputs | Contents |

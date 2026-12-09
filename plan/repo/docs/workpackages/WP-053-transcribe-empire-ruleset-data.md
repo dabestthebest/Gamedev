@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | G |
 | Type / size | content / M |
-| Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md), [WP-019](WP-019-choose-and-advance-research.md), [WP-053a](WP-053a-ruleset-manifest-categories.md) |
+| Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md), [WP-019](WP-019-choose-and-advance-research.md), [WP-053a](WP-053a-ruleset-manifest-categories.md), [WP-053b](WP-053b-register-projects-and-improvements.md) |
 | Unblocks | [WP-054](WP-054-place-districts-and-lock-construction-costs.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-062](WP-062-buy-and-grant-social-policies.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-078](WP-078-clear-tile-features-before-placing-sites.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TECH-010..TECH-050` |
@@ -14,7 +14,7 @@
 
 Transcribe all 40 technologies, district/building/unit/road and policy entries, verifying registry order and all prerequisite cross-links.
 
-WP-053a lands `data/rules/constants/tile.json` with its manifest registration before this package. Keep that file and its frozen copy unchanged when refreshing the fixture for the expanded roster.
+WP-053a lands `data/rules/constants/tile.json` with its manifest registration before this package. Keep that file and its frozen copy unchanged when refreshing the fixture for the expanded roster. [WP-053b](WP-053b-register-projects-and-improvements.md) registers the projects and improvements files for this package to populate.
 
 - **Owns in the game repo:** `data/rules/**/!(manifest).json`, `data/i18n/en/**`, `tests/fixtures/ruleset/**`, `tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts`, `tests/acceptance/wp-053-transcribe-empire-ruleset-data.test.ts`, `docs/progress/log/WP-053.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/technology.md](../design/technology.md), [docs/design/content-registry.md](../design/content-registry.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md), [docs/design/units-combat.md](../design/units-combat.md), [docs/design/tiles-improvements.md](../design/tiles-improvements.md), [docs/design/culture-policies.md](../design/culture-policies.md).

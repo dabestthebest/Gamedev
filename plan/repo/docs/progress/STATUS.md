@@ -84,6 +84,8 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration, the registered tile constants, and affected generated and frozen outputs as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
 
+**WP-053b scope adjustment:** [Projects and improvements registrations](log/WP-053b.md) owns both schema-backed source files, their manifest entries and regenerated fixtures, as a serial prerequisite to the remaining WP-053 content.
+
 **WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex and Arena are transcribed; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
 
 **WP-078 scope adjustment:** [Site clearing](log/WP-078.md) shares the tile mutation with the existing founding consumer. The district-site caller belongs to WP-054, and the wonder-site caller is deferred-to-WP-118.

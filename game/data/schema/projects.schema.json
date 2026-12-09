@@ -1,0 +1,81 @@
+{
+  "type": "array",
+  "items": {
+    "oneOf": [
+      {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^proj\\.[a-z0-9_]+$" },
+          "kind": { "const": "district" },
+          "requiresDistrict": { "type": "string", "idCategory": "dist" },
+          "yield": { "enum": ["food", "gold", "science", "culture", "faith"] },
+          "yieldPct": { "type": "integer", "minimum": 0, "maximum": 100 },
+          "gpClass": { "type": "string", "pattern": "^gp\\.[a-z0-9_]+$" },
+          "baseCost": {
+            "$ref": "common.schema.json#/$defs/amount",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "repeats": { "const": true },
+          "purchasable": { "const": false }
+        },
+        "required": [
+          "id",
+          "kind",
+          "requiresDistrict",
+          "yield",
+          "yieldPct",
+          "gpClass",
+          "baseCost",
+          "repeats",
+          "purchasable"
+        ],
+        "additionalProperties": false
+      },
+      {
+        "type": "object",
+        "properties": {
+          "id": { "type": "string", "pattern": "^proj\\.[a-z0-9_]+$" },
+          "kind": { "const": "victory" },
+          "victory": { "enum": ["science", "culture"] },
+          "tech": { "anyOf": [{ "type": "string", "idCategory": "tech" }, { "type": "null" }] },
+          "baseCost": {
+            "$ref": "common.schema.json#/$defs/amount",
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "requiresDistrict": { "type": "string", "idCategory": "dist" },
+          "requiresBuilding": {
+            "anyOf": [{ "type": "string", "idCategory": "bld" }, { "type": "null" }]
+          },
+          "requiresPolicies": { "type": "integer", "minimum": 0 },
+          "requiresEraIndex": { "type": ["integer", "null"], "minimum": 0 },
+          "oncePerCiv": { "type": "boolean" },
+          "onePerCivQueued": { "type": "boolean" },
+          "onePerCityGroup": { "type": ["string", "null"] },
+          "repeats": { "const": false },
+          "purchasable": { "const": false }
+        },
+        "required": [
+          "id",
+          "kind",
+          "victory",
+          "tech",
+          "requiresDistrict",
+          "requiresBuilding",
+          "requiresPolicies",
+          "requiresEraIndex",
+          "oncePerCiv",
+          "onePerCivQueued",
+          "onePerCityGroup",
+          "repeats",
+          "purchasable"
+        ],
+        "if": { "properties": { "victory": { "const": "culture" } } },
+        "then": { "properties": { "baseCost": true }, "required": ["baseCost"] },
+        "else": { "not": { "properties": { "baseCost": true }, "required": ["baseCost"] } },
+        "additionalProperties": false
+      }
+    ]
+  }
+}

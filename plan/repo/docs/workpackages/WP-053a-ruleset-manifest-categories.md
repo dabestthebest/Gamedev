@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md) |
-| Unblocks | [WP-053](WP-053-transcribe-empire-ruleset-data.md) |
+| Unblocks | [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-053b](WP-053b-register-projects-and-improvements.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

@@ -2038,7 +2038,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-007"],
-      "unblocks": ["WP-053"],
+      "unblocks": ["WP-053", "WP-053b"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/constants/tile.json",
@@ -2061,6 +2061,40 @@
       "pr": null
     },
     {
+      "id": "WP-053b",
+      "slug": "register-projects-and-improvements",
+      "title": "Register projects and improvements",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053a"],
+      "unblocks": ["WP-053"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/projects.json",
+        "data/rules/improvements.json",
+        "data/schema/projects.schema.json",
+        "data/schema/improvements.schema.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/projects.json",
+        "tests/fixtures/ruleset/improvements.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053b-register-projects-and-improvements.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0010-register-projects-and-improvements.md",
+        "docs/progress/log/WP-053b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
+      "specRefs": [],
+      "goal": "Register and validate project and improvement files without requiring later roster changes.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-053",
       "slug": "transcribe-empire-ruleset-data",
       "title": "Transcribe empire ruleset data",
@@ -2071,7 +2105,8 @@
       "deps": [
         "WP-007",
         "WP-019",
-        "WP-053a"
+        "WP-053a",
+        "WP-053b"
       ],
       "unblocks": [
         "WP-054",
