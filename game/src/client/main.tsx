@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { policyDeferredOwners } from '#rules/api.ts';
+import { createContext } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -16,6 +16,7 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
+import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
@@ -67,11 +68,7 @@ const schemas = byFileName(
   '../../data/schema/',
 );
 const rules = buildRuleset(raw, schemas);
-const policyNames =
-  import.meta.glob<Readonly<Partial<Record<string, string>>>>('../../data/i18n/en/policies.json', {
-    eager: true,
-    import: 'default',
-  })['../../data/i18n/en/policies.json'] ?? {};
+const displayContext = createContext(rules);
 function workerHost() {
   try {
     return createWorkerAIHost(rules);
@@ -491,45 +488,16 @@ function App() {
               submit={(command, message) => void run(command, message)}
             />
           </details>
-          <details>
-            <summary>Social policies</summary>
-            {(rules.order.ptree ?? []).map((tree) => (
-              <section key={tree}>
-                <h3>{policyNames[tree.toUpperCase().replace('.', '_') + '_NAME'] ?? tree}</h3>
-                <ul>
-                  {((rules.records[tree]?.policies ?? []) as `pol.${string}`[]).map((policy) => {
-                    const name =
-                      policyNames[policy.toUpperCase().replace('.', '_') + '_NAME'] ?? policy;
-                    const command = legal.find(
-                      (entry) => entry.type === 'AdoptPolicy' && entry.policy === policy,
-                    );
-                    const adopted = state.culture.civs[human]?.policies.includes(policy);
-                    const owners = policyDeferredOwners(state, rules, human, policy);
-                    return (
-                      <li key={policy}>
-                        <button
-                          type="button"
-                          disabled={thinking || !command}
-                          onClick={() => {
-                            if (!command || command.type !== 'AdoptPolicy') return;
-                            if (shouldConfirmPolicy()) setPendingPolicy({ command, name });
-                            else void run(command, `Adopted ${name}.`);
-                          }}
-                        >
-                          {name}
-                        </button>
-                        {adopted
-                          ? ' · Adopted'
-                          : owners.length > 0
-                            ? ` · ${owners.join(', ')}`
-                            : ''}
-                      </li>
-                    );
-                  })}
-                </ul>
-              </section>
-            ))}
-          </details>
+          <PolicyTrees
+            state={state}
+            ctx={displayContext}
+            civ={human}
+            legal={thinking ? [] : legal}
+            adopt={(command, name) => {
+              if (shouldConfirmPolicy()) setPendingPolicy({ command, name });
+              else void run(command, `Adopted ${name}.`);
+            }}
+          />
           {pendingPolicy && (
             <dialog
               ref={policyDialog}

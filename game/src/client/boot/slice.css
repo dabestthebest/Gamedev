@@ -1,5 +1,6 @@
 @import '../ui/theme.css';
 @import '../ui/empire.css';
+@import '../ui/policyTrees.css';
 
 :root {
   color: var(--text);

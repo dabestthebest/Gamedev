@@ -29,7 +29,7 @@ async function openPolicySmokeSave(page: Page) {
   await page.getByText('Social policies', { exact: true }).click();
 }
 
-test('WP-067 UI-520: policy adoption waits for confirmation', async ({ page }, info) => {
+test('WP-067a-AC2 UI-520: policy adoption waits for confirmation', async ({ page }, info) => {
   await openPolicySmokeSave(page);
   const tradition = page.getByRole('button', { name: 'Tradition', exact: true });
   const dialog = page.getByRole('dialog', { name: 'Adopt Tradition?' });
@@ -126,8 +126,38 @@ test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlo
   await expect(screen.getByText('No matching technologies or unlocks.')).toBeVisible();
 });
 
+test('WP-067a-AC1 UI-520 POL-820: policy branches and culture victory progress stay in sync', async ({
+  page,
+}, info) => {
+  await openPolicySmokeSave(page);
+  const screen = page.getByRole('dialog', { name: 'Policy trees' });
+  const tradition = screen.getByRole('region', { name: 'Tradition', exact: true });
+  await expect(screen.getByRole('region')).toHaveCount(6);
+  const [opener, a, b, c, d, finish] = await Promise.all(
+    ['opener', 'A', 'B', 'C', 'D', 'finisher'].map((slot) =>
+      tradition.locator(`[data-slot="${slot}"]`).boundingBox(),
+    ),
+  );
+  expect(opener!.y).toBeLessThan(a!.y);
+  expect(a!.x).toBe(c!.x);
+  expect(b!.x).toBe(d!.x);
+  expect(a!.x).toBeLessThan(b!.x);
+  expect(c!.y).toBeLessThan(finish!.y);
+  const progress = screen.getByLabel('Culture victory progress');
+  await expect(progress).toContainText('Policies 0 / 20');
+  await expect(progress).toContainText('Utopia: Not started');
+  await tradition.getByRole('button', { name: 'Tradition', exact: true }).click();
+  await page
+    .getByRole('dialog', { name: 'Adopt Tradition?' })
+    .getByRole('button', { name: 'Confirm' })
+    .click();
+  await expect(progress).toContainText('Policies 1 / 20');
+  await expect(tradition.locator('[data-slot="opener"]')).toContainText('Adopted');
+  await page.screenshot({ path: info.outputPath('policy-grid.png') });
+});
+
 for (const failure of ['access', 'write'] as const) {
-  test(`WP-067 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
+  test(`WP-067a-AC4 UI-520: policy adoption survives denied storage ${failure}`, async ({ page }) => {
     await openPolicySmokeSave(page);
     await page.evaluate((failure) => {
       function deny() {

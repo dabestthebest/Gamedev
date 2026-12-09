@@ -40,6 +40,7 @@ export { cityYields } from '#rules/cities/economy.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
 export {
   canAdopt,
+  cultureIncome,
   cultureVictoryProgress,
   greatWorkSlotFor,
   greatWorksIn,

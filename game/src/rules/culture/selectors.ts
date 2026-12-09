@@ -45,6 +45,14 @@ export function turnsToNextPolicy(
     )
   )
     return null;
+  const { income, cities } = cultureIncome(state, ctx, civ);
+  if (income <= 0) return null;
+  const remaining =
+    policyCost(state, ctx, civ, cities).total - (state.culture.civs[civ]?.culture ?? 0);
+  return Math.ceil(remaining / income);
+}
+
+export function cultureIncome(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
   let culture = 0;
   let faith = 0;
@@ -53,11 +61,7 @@ export function turnsToNextPolicy(
     culture += yields.culture.total;
     faith += yields.faith.total;
   }
-  const income = empireCulture(state, ctx, civ, culture, faith).total;
-  if (income <= 0) return null;
-  const remaining =
-    policyCost(state, ctx, civ, cities.length).total - (state.culture.civs[civ]?.culture ?? 0);
-  return Math.ceil(remaining / income);
+  return { income: empireCulture(state, ctx, civ, culture, faith).total, cities: cities.length };
 }
 
 export function cultureVictoryProgress(
