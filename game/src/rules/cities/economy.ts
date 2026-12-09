@@ -2,7 +2,7 @@ import { POW15_X1000 } from '#core/_generated/tables.ts';
 import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import type { GameState } from '#rules/_generated/registry.ts';
+import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectProduction } from '#rules/districts/projects.ts';
 import { cityAdjacency } from '#rules/districts/selectors.ts';
@@ -317,6 +317,24 @@ export function foodToGrow(ctx: RulesContext<Ruleset>, population: number) {
           POW15_X1000[Math.min(n, POW15_X1000.length - 1)]!),
       100000,
     )
+  );
+}
+
+export function setPopulation(
+  _state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  population: number,
+  cause: Extract<GameEvent, { type: 'PopulationChanged' }>['cause'],
+) {
+  const from = city.population;
+  const to = Math.max(1, population);
+  if (to === from) return;
+  city.population = to;
+  city.food = Math.min(city.food, foodToGrow(ctx, to) - 1);
+  ctx.emit(
+    { type: 'PopulationChanged', city: city.id, from, to, cause },
+    { tiles: [city.tile], civs: [city.owner], global: false },
   );
 }
 
