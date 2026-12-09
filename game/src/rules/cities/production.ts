@@ -21,6 +21,7 @@ import type { CommandHandler, RulesContext, Validation } from '#rules/engine/typ
 import { isPassableLand } from '#rules/map/selectors.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
+import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, hasStackSlot } from '#rules/units/placement.ts';
 import { amenities } from './amenities.ts';
 
@@ -130,7 +131,13 @@ function finish(
     type: item.id,
     tile,
     cause,
-    charges: ctx.rules.records[item.id]!.charges as number,
+    charges: initialCharges(
+      state,
+      ctx,
+      city.owner,
+      item.id,
+      ctx.rules.records[item.id]!.charges as number,
+    ),
     xpBonusPct: 0,
     movesBonus: 0,
     homeCity: null,

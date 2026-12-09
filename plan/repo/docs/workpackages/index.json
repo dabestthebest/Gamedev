@@ -2295,6 +2295,7 @@
         "WP-073"
       ],
       "owns": [
+        "src/rules/cities/production.ts",
         "src/rules/tiles/**/!(slice|commands|events).ts",
         "src/rules/units/**/!(slice|commands|events).ts",
         "tests/unit/rules/tiles/**/!(slice|commands|events).test.ts",

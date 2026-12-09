@@ -303,7 +303,7 @@ export const REACTIONS = {
   DistrictCompleted: [system5.reactions.DistrictCompleted],
   BuildingCompleted: [system5.reactions.BuildingCompleted, system7.reactions.BuildingCompleted],
   DistrictRepaired: [system5.reactions.DistrictRepaired],
-  EffectGranted: [system6.reactions.EffectGranted, system7.reactions.EffectGranted],
+  EffectGranted: [system2.reactions.EffectGranted, system6.reactions.EffectGranted, system7.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated],
   TechResearched: [system5.reactions.TechResearched],
   CivEliminated: [system5.reactions.CivEliminated],

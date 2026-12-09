@@ -1,5 +1,9 @@
 import { expect, test } from 'vitest';
-import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import { SYSTEMS } from '#rules/_generated/registry.ts';
+import { applyCommand, checkInvariants, hashState, legalCommands } from '#rules/api.ts';
+import type { ActiveEffect } from '#rules/effects/types.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { initialCharges } from '#rules/tiles/charges.ts';
 import { tileYield } from '#rules/tiles/selectors.ts';
 import { placeImprovement } from '#rules/tiles/improvements.ts';
 import { removeImprovement } from '#rules/tiles/sites.ts';
@@ -139,4 +143,77 @@ test('WP-056-AC3 WP-056-AC4 TILE-565 TILE-570: direct placement clears blocking 
   target.pillaged = true;
   expect(removeImprovement(state, tile)).toEqual(['improvement', 'pillaged']);
   expect(target).toMatchObject({ improvement: null, pillaged: false, road: true });
+});
+
+test('WP-056-AC4 TILE-500 TILE-590: world objects cannot occupy the improvement slot', () => {
+  const { state, ctx, target } = setup({
+    'imp.tribal_village': { buildable: false },
+  });
+  target.improvement = 'imp.tribal_village';
+  expect(checkInvariants(state, ctx)).toEqual([
+    expect.objectContaining({ system: 'tiles', code: 'improvement' }),
+  ]);
+});
+
+test('WP-056-AC5 TILE-610 TILE-615: the one-shot grant tops up existing Builders and ongoing charges apply to new ones', () => {
+  const { state, ctx, unit } = setup();
+  const civ = state.civs[0]!;
+  const city = state.cities[civ.capital!]!;
+  unit.charges = 2;
+  civ.gold = 1600;
+  const source = { kind: 'wonder', id: 'won.pyramids', civ: 0, city: city.id } as const;
+  const ongoing: ActiveEffect = {
+    source,
+    effect: {
+      kind: 'charges.flat',
+      scope: 'civ',
+      params: { unitType: 'unit.builder', amount: 1 },
+      when: [],
+    },
+  };
+  const active: typeof ctx = {
+    ...ctx,
+    providedEffects: (_state, _ctx, target) =>
+      target.kind === 'civ' && target.civ === 0 ? [ongoing] : [],
+  };
+  expect(unit.charges).toBe(2);
+  transact(
+    state,
+    active,
+    SYSTEMS,
+    (tx) => {
+      tx.emit(
+        {
+          type: 'EffectGranted',
+          target: { kind: 'civ', civ: 0 },
+          source,
+          effect: { kind: 'builderCharges', scope: 'civ', params: { amount: 1 }, when: [] },
+        },
+        { tiles: [], civs: [0], global: false },
+      );
+    },
+    { logged: new Set(), depthMax: 4, deliver: true },
+  );
+  expect(unit.charges).toBe(3);
+  expect(
+    applyCommand(
+      state,
+      {
+        type: 'PurchaseItem',
+        civ: 0,
+        city: city.id,
+        item: { kind: 'unit', id: 'unit.builder' },
+        currency: 'gold',
+      },
+      active,
+    ).ok,
+  ).toBe(true);
+  expect(
+    Object.values(state.units)
+      .filter(({ type }) => type === 'unit.builder')
+      .map(({ charges }) => charges),
+  ).toEqual([3, 4]);
+  expect(initialCharges(state, active, 0, 'unit.legion', 9)).toBe(1);
+  expect(initialCharges(state, active, 1, 'unit.builder', 3)).toBe(3);
+  expect(checkInvariants(state, active)).toEqual([]);
 });
