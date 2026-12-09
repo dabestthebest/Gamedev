@@ -9,6 +9,7 @@ import { createContext } from '#rules/engine/transaction.ts';
 import { checkContentRecords, checkDocumentation } from '#tools/check-content.ts';
 import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
 import { dispatch, expectInvariants, makeState } from '#tests/support/makeState.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
 const state = Object.freeze({}) as GameState;
 const ctx = createContext({});
@@ -117,6 +118,50 @@ test('WP-043-AC2 WP-043-AC5 ARCH-470: generated kind schemas validate and conver
   expect(() => load({ ...yieldEffect, when: [{ kind: 'unknown.test', params: {} }] })).toThrow(
     '/effects/0/when/0',
   );
+});
+
+test('WP-043-AC3 ARCH-470 TILE-610: Builder charge effects use whole charges and match the unit type', () => {
+  const effect = {
+    kind: 'charges.flat',
+    scope: 'civ',
+    params: { unitType: 'unit.builder', amount: 1 },
+    when: [],
+  };
+  const load = (amount: number) =>
+    withRules(testRuleset(), {
+      'buildings.json': {
+        'bld.palace': { effects: [{ ...effect, params: { ...effect.params, amount } }] },
+      },
+    });
+  expect(load(1).records['bld.palace']?.effects).toEqual([effect]);
+  expect(() => load(0.5)).toThrow('/effects/0/params/amount');
+  expect(
+    effectAppliers['charges.flat']({ unitType: 'unit.builder', amount: 1 }, 'unit.builder'),
+  ).toBe(1);
+  expect(
+    effectAppliers['charges.flat']({ unitType: 'unit.builder', amount: 1 }, 'unit.legion'),
+  ).toBeNull();
+});
+
+test('WP-043-AC3 ARCH-470 TILE-450: resource copies are signed whole counts for a named resource', () => {
+  const effect = {
+    kind: 'resource.copy',
+    scope: 'civ',
+    params: { resource: 'res.silk', count: -1 },
+    when: [],
+  };
+  const load = (count: number) =>
+    withRules(testRuleset(), {
+      'buildings.json': {
+        'bld.palace': { effects: [{ ...effect, params: { resource: 'res.silk', count } }] },
+      },
+    });
+  expect(load(-1).records['bld.palace']?.effects).toEqual([effect]);
+  expect(() => load(0.5)).toThrow('/effects/0/params/count');
+  expect(effectAppliers['resource.copy']({ resource: 'res.silk', count: -1 }, 'res.silk')).toBe(-1);
+  expect(
+    effectAppliers['resource.copy']({ resource: 'res.silk', count: 1 }, 'res.horses'),
+  ).toBeNull();
 });
 
 test('WP-043-AC2 WP-043-AC6 ARCH-465 CITY-670 T19: production honors queue, purchase and completion gates', () => {

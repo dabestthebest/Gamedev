@@ -9,7 +9,7 @@ test('WP-054-AC6 DIST-200 DIST-250 DIST-270: unresolved and visible valuable res
   const { state, ctx, entertainment, queue } = capital();
   const { tile } = entertainment;
   const target = state.map.tiles[tile]!;
-  for (const id of ['res.silk', 'res.wheat'] as const) {
+  for (const id of ['res.silk', 'res.unknown'] as const) {
     target.resource = id;
     const before = hashState(state);
     expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
@@ -18,32 +18,15 @@ test('WP-054-AC6 DIST-200 DIST-250 DIST-270: unresolved and visible valuable res
     });
     expect(hashState(state)).toBe(before);
   }
-  const active = {
-    ...ctx,
-    rules: {
-      ...ctx.rules,
-      records: {
-        ...ctx.rules.records,
-        'res.silk': { class: 'luxury' },
-        'res.wheat': { class: 'bonus' },
-        'res.iron': { class: 'strategic', revealTech: 'tech.iron_working' },
-      },
-    },
-  };
-  target.resource = 'res.silk';
-  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
-    ok: false,
-    reason: 'ERR_DIST_RESOURCE',
-  });
   target.resource = 'res.iron';
-  expect(legalCommands(state, 0, active)).toContainEqual(queue(entertainment));
-  state.tech.civs[0]!.known.push('tech.iron_working');
-  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
+  expect(legalCommands(state, 0, ctx)).toContainEqual(queue(entertainment));
+  state.tech.civs[0]!.known.push('tech.bronze_working');
+  expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
     ok: false,
     reason: 'ERR_DIST_RESOURCE',
   });
   target.resource = 'res.wheat';
-  expect(applyCommand(state, queue(entertainment), active)).toMatchObject({
+  expect(applyCommand(state, queue(entertainment), ctx)).toMatchObject({
     ok: true,
     events: expect.arrayContaining([
       expect.objectContaining({ type: 'TileChanged', tile, fields: ['resource', 'district'] }),

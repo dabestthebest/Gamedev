@@ -1,12 +1,14 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import type { CommandType, GameState } from '#rules/_generated/registry.ts';
+import type { CommandType, GameEvent, GameState } from '#rules/_generated/registry.ts';
+import { projectProduction } from '#rules/districts/projects.ts';
+import { addGold } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CityId, CivId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
-import { produceItems, purchaseItem, setQueue } from './production.ts';
+import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
 import { settleTreasury } from './treasury.ts';
@@ -14,6 +16,18 @@ import type { TreasuryScratch } from './treasury.ts';
 
 interface BorderScratch {
   borderCulture?: Partial<Record<CityId, number>>;
+}
+
+function applyTileGrant(
+  state: GameState,
+  { city: id, gained }: Extract<GameEvent, { type: 'FeatureRemoved' | 'ResourceHarvested' }>,
+  ctx: RulesContext<Ruleset>,
+) {
+  const city = id === null ? undefined : state.cities[id];
+  if (!city) return;
+  if (gained.production > 0) addLumpProduction(state, ctx, city, gained.production);
+  city.food += gained.food;
+  if (gained.gold > 0) addGold(state, ctx, city.owner, gained.gold, 'tile');
 }
 
 const system = {
@@ -30,6 +44,8 @@ const system = {
   },
   deferredCommands: ['LockTile', 'SetCityFocus', 'ResolveCapture'],
   reactions: {
+    FeatureRemoved: applyTileGrant,
+    ResourceHarvested: applyTileGrant,
     CombatResolved(state, { attacker, defender }, ctx) {
       applyCombatWeariness(state, ctx, attacker, defender);
     },
@@ -49,6 +65,15 @@ const system = {
         claimTiles(state, ctx, city, ctx.rules.constants.CITY?.WONDER_CLAIM_TILES ?? 2, 'wonder');
     },
     EffectGranted(state, { target, effect }, ctx) {
+      if (
+        target.kind === 'civ' &&
+        effect.kind === 'gold' &&
+        typeof effect.params.amount === 'number' &&
+        state.civs[target.civ]
+      ) {
+        addGold(state, ctx, target.civ, effect.params.amount, 'grant');
+        return;
+      }
       if (
         target.kind !== 'city' ||
         effect.kind !== 'tiles' ||
@@ -85,7 +110,11 @@ const system = {
         const yields = cityYields(state, ctx, city);
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
         goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
-        production[city.id] = yields.production.total;
+        const item = city.queue[0];
+        production[city.id] =
+          item?.kind === 'project'
+            ? projectProduction(state, ctx, city, item.id, yields.production.total)
+            : yields.production.total;
         cultureByCity[city.id] = borderCulture(state, ctx, city, yields.culture.total);
       }
       scratch.science = science;

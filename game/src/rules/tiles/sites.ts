@@ -9,6 +9,20 @@ export const removableFeatureAbility: Readonly<Record<string, string>> = {
   'feat.marsh': 'abl.remove_marsh',
 };
 
+export function removeImprovement(state: GameState, tile: TileIndex) {
+  const target = state.map.tiles[tile];
+  const fields: ('improvement' | 'pillaged')[] = [];
+  if (target?.improvement != null) {
+    target.improvement = null;
+    fields.push('improvement');
+  }
+  if (target?.pillaged) {
+    target.pillaged = false;
+    fields.push('pillaged');
+  }
+  return fields;
+}
+
 export function clearTileForSite(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -26,13 +40,6 @@ export function clearTileForSite(
     target.resource = null;
     fields.push('resource');
   }
-  if (target.improvement !== null) {
-    target.improvement = null;
-    fields.push('improvement');
-  }
-  if (target.pillaged) {
-    target.pillaged = false;
-    fields.push('pillaged');
-  }
+  fields.push(...removeImprovement(state, tile));
   return fields;
 }

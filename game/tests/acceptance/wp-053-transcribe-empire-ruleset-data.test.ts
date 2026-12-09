@@ -82,6 +82,40 @@ test('WP-053-AC4 WP-053-AC5 WP-053-AC6: shipped empire records resolve costs, pr
   }
 });
 
+test('WP-053-AC4 WP-053-AC5 ARCH-740 TILE-510 DIST-480 DIST-550: loads canonical improvements and entertainment upgrades', () => {
+  const { records } = loadRuleset();
+  expect(records['imp.farm']).toMatchObject({
+    tech: null,
+    yields: { food: 10 },
+    housing: 5,
+    withoutResource: {
+      tiles: [
+        { terrain: 'ter.grassland', relief: 'flat' },
+        { terrain: 'ter.plains', relief: 'flat' },
+      ],
+      features: ['feat.floodplains'],
+    },
+  });
+  expect(records['imp.mine']).toMatchObject({
+    tech: 'tech.mining',
+    yields: { production: 10 },
+    housing: 0,
+  });
+  expect(records['imp.offshore_platform']).toMatchObject({
+    domain: 'water',
+    resources: ['res.oil'],
+  });
+  expect(records['bld.sewer']).toMatchObject({ requiresDistrict: 'dist.aqueduct', cost: 1600 });
+  expect(records['bld.zoo']).toMatchObject({
+    requires: 'bld.arena',
+    aoe: { range: 6, effects: [{ kind: 'amenity.flat', params: { amount: 1 } }] },
+  });
+  expect(records['bld.stadium']).toMatchObject({
+    requires: 'bld.zoo',
+    aoe: { range: 6, effects: [{ kind: 'amenity.flat', params: { amount: 2 } }] },
+  });
+});
+
 test('WP-053-AC5: roster assertion edits require protected-test approval', () => {
   const catalog = new URL('plan/repo/docs/workpackages/index.json', root);
   const { wps } = JSON.parse(readFileSync(catalog, 'utf8')) as {

@@ -7,6 +7,7 @@ import { isPassable, isPassableLand, isWater, neighbours } from '#rules/map/sele
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId, UnitTypeId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
+import { initialCharges } from '#rules/tiles/charges.ts';
 
 export function unitSlot(rules: Ruleset, type: UnitTypeId) {
   if (type === 'unit.trader') return 'trader';
@@ -139,7 +140,7 @@ export function addStartingUnits(state: GameState, ctx: RulesContext<Ruleset>) {
           type,
           tile,
           cause: 'start',
-          charges,
+          charges: initialCharges(state, ctx, civ.id, type, charges),
           xpBonusPct: 0,
           movesBonus: 0,
           homeCity: null,

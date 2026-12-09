@@ -8,11 +8,16 @@ import { hasRiver, isLand, isPassableLand, neighbours } from '#rules/map/selecto
 import type { DistrictTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { resourceVisible } from '#rules/tiles/selectors.ts';
+import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
+
+export function setSiteProgress(state: GameState, tile: TileIndex, progress: number) {
+  state.districts.byTile[tile]!.progress = progress;
+}
 
 const baseType = (rules: Ruleset, id: DistrictTypeId) => {
   const replaces = rules.records[id]?.replaces;
@@ -58,6 +63,14 @@ export function militaryOccupies(
   });
 }
 
+export function districtEra(state: Readonly<GameState>, rules: Ruleset, owner: City['owner']) {
+  return (state.tech.civs[owner]?.known ?? []).reduce((highest, tech) => {
+    const eraId = rules.records[tech]?.era;
+    const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;
+    return typeof index === 'number' ? Math.max(highest, index) : highest;
+  }, 0);
+}
+
 export function districtCost(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -67,11 +80,7 @@ export function districtCost(
 ) {
   const { rules } = ctx;
   const row = rules.records[id]!;
-  const era = (state.tech.civs[city.owner]?.known ?? []).reduce((highest, tech) => {
-    const eraId = rules.records[tech]?.era;
-    const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;
-    return typeof index === 'number' ? Math.max(highest, index) : highest;
-  }, 0);
+  const era = districtEra(state, rules, city.owner);
   const constants = rules.constants.DIST;
   const types = new Set(
     (rules.order.dist ?? [])
@@ -265,13 +274,8 @@ export function placeDistrictSite(
   if (state.districts.byTile[tile]) return;
   const district = districtSite(state, ctx, city, item, state.districts.byTile);
   const fields = clearTileForSite(state, ctx, tile, false);
-  const target = state.map.tiles[tile]!;
   const scope = { tiles: [tile], civs: [city.owner], global: false };
-  if (isLand(state, tile) && !target.road) {
-    target.road = true;
-    ctx.emit({ type: 'RoadBuilt', tile, by: 'city' }, scope);
-    ctx.emit({ type: 'TileChanged', tile, fields: ['road'] }, scope);
-  }
+  addRoad(state, ctx, tile, 'city');
   state.districts.byTile[tile] = district;
   ctx.emit({ type: 'TileChanged', tile, fields: [...fields, 'district'] }, scope);
   ctx.emit(

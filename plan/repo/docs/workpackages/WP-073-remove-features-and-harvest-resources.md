@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | A |
 | Type / size | rules / M |
-| Depends on | [WP-056](WP-056-spend-builder-charges-and-place-improvements.md) |
+| Depends on | [WP-053d](WP-053d-register-features.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md) |
 | Unblocks | [WP-057](WP-057-connect-roads-and-read-resource-stocks.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TILE-700..TILE-770` |

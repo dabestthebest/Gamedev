@@ -3,16 +3,10 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
-import { militaryOccupies } from '#rules/districts/sites.ts';
+import { activeDistricts as readActiveDistricts } from '#rules/districts/selectors.ts';
 
 export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city: City) {
-  return Object.values(state.districts.byTile).filter(
-    (district) =>
-      district.city === city.id &&
-      district.complete &&
-      (district.type === 'dist.city_center' ||
-        (!district.pillaged && !militaryOccupies(state, rules, city, district.tile))),
-  );
+  return readActiveDistricts(state, rules, city.id);
 }
 
 export function activeBuildings(state: Readonly<GameState>, rules: Ruleset, city: City) {

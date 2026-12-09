@@ -2,6 +2,7 @@ import { roundHalfUp } from '#core/fixed.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { Combatant } from '#rules/combat/events.ts';
+import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
@@ -53,6 +54,7 @@ export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
     ),
   ].filter(({ scope }) => scope === 'thisCity');
   effects.push(
+    ...areaBuildingEffects(state, ctx.rules, city).map(({ effect }) => effect),
     ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).map(
       ({ effect }) => effect,
     ),

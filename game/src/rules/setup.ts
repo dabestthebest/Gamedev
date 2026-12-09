@@ -56,7 +56,6 @@ function placeMapFeatures(state: GameState, gen: MapGenResult) {
       lastScience: 0,
     };
   }
-  for (const tile of gen.villages) state.map.tiles[tile]!.improvement = 'imp.tribal_village';
   state.world.villages = gen.villages;
   state.world.naturalWonders = Object.fromEntries(
     Object.entries(gen.naturalWonders).map(([id, tiles]) => [

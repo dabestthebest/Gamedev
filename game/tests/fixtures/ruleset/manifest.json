@@ -2,6 +2,7 @@
   "version": "0.1.0",
   "files": [
     "terrains.json",
+    "features.json",
     "maps.json",
     "unit-classes.json",
     "units.json",
@@ -9,6 +10,9 @@
     "techs.json",
     "districts.json",
     "buildings.json",
+    "projects.json",
+    "improvements.json",
+    "resources.json",
     "constants/tile.json"
   ]
 }

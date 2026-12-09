@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | A |
 | Type / size | rules / M |
-| Depends on | [WP-014](WP-014-build-tile-yields-and-movement-costs.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md) |
+| Depends on | [WP-014](WP-014-build-tile-yields-and-movement-costs.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-053c](WP-053c-register-resources.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md) |
 | Unblocks | [WP-073](WP-073-remove-features-and-harvest-resources.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TILE-500..TILE-690` |
@@ -14,7 +14,7 @@
 
 Place eligible improvements with exact charges; refusal must not create an improvement or consume a charge.
 
-- **Owns in the game repo:** `src/rules/tiles/**/!(slice|commands|events).ts`, `src/rules/units/**/!(slice|commands|events).ts`, `tests/unit/rules/tiles/**/!(slice|commands|events).test.ts`, `tests/unit/rules/units/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-056-spend-builder-charges-and-place-improvements.test.ts`, `docs/progress/log/WP-056.md`.
+- **Owns in the game repo:** `src/rules/tiles/**/!(slice|commands|events).ts`, `src/rules/units/**/!(slice|commands|events).ts`, `tests/unit/rules/tiles/**/!(slice|commands|events).test.ts`, `tests/unit/rules/units/**/!(slice|commands|events).test.ts`, `src/rules/_generated/registry.ts` (generated tiles registration), `tests/acceptance/wp-056-spend-builder-charges-and-place-improvements.test.ts`, `docs/progress/log/WP-056.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/tiles-improvements.md](../design/tiles-improvements.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

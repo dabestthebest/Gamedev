@@ -557,6 +557,12 @@
         "src/rules/effects/types.ts",
         "src/rules/effects/collect.ts",
         "src/rules/effects/apply.ts",
+        "src/rules/effects/kinds/charges.flat.ts",
+        "data/schema/effects/charges.flat.schema.json",
+        "src/rules/effects/kinds/resource.copy.ts",
+        "data/schema/effects/resource.copy.schema.json",
+        "src/rules/effects/_generated/kinds.ts",
+        "src/data/_generated/effect-schema.ts",
         "tools/check-content.ts",
         "tools/validate-data.ts",
         "package.json",
@@ -1011,6 +1017,13 @@
         "src/rules/cities/**/!(slice|commands|events).ts",
         "tests/unit/rules/cities/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-017-run-production-queues-and-purchases.test.ts",
+        "src/rules/districts/sites.ts",
+        "src/rules/_generated/registry.ts",
+        "data/rules/constants/tile.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/constants/tile.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/states/art-calibration.json",
         "docs/progress/log/WP-017.md"
       ],
       "reads": [
@@ -1129,6 +1142,9 @@
       ],
       "owns": [
         "src/rules/create.ts",
+        "src/rules/setup.ts",
+        "src/rules/cities/founding.ts",
+        "src/ai/settle.ts",
         "src/rules/engine/**",
         "src/rules/turn/**",
         "src/rules/victory/setup.ts",
@@ -2038,7 +2054,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-007"],
-      "unblocks": ["WP-053"],
+      "unblocks": ["WP-053", "WP-053b"],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/constants/tile.json",
@@ -2061,6 +2077,40 @@
       "pr": null
     },
     {
+      "id": "WP-053b",
+      "slug": "register-projects-and-improvements",
+      "title": "Register projects and improvements",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053a"],
+      "unblocks": ["WP-053"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/projects.json",
+        "data/rules/improvements.json",
+        "data/schema/projects.schema.json",
+        "data/schema/improvements.schema.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/projects.json",
+        "tests/fixtures/ruleset/improvements.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053b-register-projects-and-improvements.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0010-register-projects-and-improvements.md",
+        "docs/progress/log/WP-053b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md"],
+      "specRefs": [],
+      "goal": "Register and validate project and improvement files without requiring later roster changes.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-053",
       "slug": "transcribe-empire-ruleset-data",
       "title": "Transcribe empire ruleset data",
@@ -2071,7 +2121,8 @@
       "deps": [
         "WP-007",
         "WP-019",
-        "WP-053a"
+        "WP-053a",
+        "WP-053b"
       ],
       "unblocks": [
         "WP-054",
@@ -2079,12 +2130,14 @@
         "WP-061",
         "WP-062",
         "WP-071",
-        "WP-078"
+        "WP-078",
+        "WP-053c"
       ],
       "owns": [
         "data/rules/**/!(manifest).json",
         "data/i18n/en/**",
         "tests/fixtures/ruleset/**",
+        "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
         "tests/acceptance/wp-053-transcribe-empire-ruleset-data.test.ts",
         "docs/progress/log/WP-053.md"
@@ -2106,6 +2159,82 @@
         "TECH-010..TECH-050"
       ],
       "goal": "Transcribe all 40 technologies, district/building/unit/road and policy entries, verifying registry order and all prerequisite cross-links.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053c",
+      "slug": "register-resources",
+      "title": "Register resources",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-053"],
+      "unblocks": ["WP-056", "WP-053d"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/resources.json",
+        "data/schema/resources.schema.json",
+        "data/i18n/en/resources.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/resources.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
+        "tests/acceptance/wp-054-place-and-build-districts.test.ts",
+        "tests/acceptance/wp-053c-register-resources.test.ts",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-022-plan-bounded-early-exploration-and-settling.test.ts",
+        "tests/acceptance/wp-032-normalize-validate-and-retry-generated-maps.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/tiles-improvements.md"],
+      "specRefs": [],
+      "goal": "Register the schema-backed resource roster, including its references to the shipped improvements.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-053d",
+      "slug": "register-features",
+      "title": "Register features",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-053c"
+      ],
+      "unblocks": [
+        "WP-073"
+      ],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/features.json",
+        "data/schema/features.schema.json",
+        "data/i18n/en/features.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/features.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-053d-register-features.test.ts",
+        "tests/acceptance/wp-022-plan-bounded-early-exploration-and-settling.test.ts",
+        "tests/acceptance/wp-032-normalize-validate-and-retry-generated-maps.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-053d.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/tiles-improvements.md"
+      ],
+      "specRefs": [],
+      "goal": "Ship the registered feature roster with the schema, strings and frozen fixtures.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -2204,16 +2333,19 @@
       "deps": [
         "WP-014",
         "WP-053",
+        "WP-053c",
         "WP-054"
       ],
       "unblocks": [
         "WP-073"
       ],
       "owns": [
+        "src/rules/cities/production.ts",
         "src/rules/tiles/**/!(slice|commands|events).ts",
         "src/rules/units/**/!(slice|commands|events).ts",
         "tests/unit/rules/tiles/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/units/**/!(slice|commands|events).test.ts",
+        "src/rules/_generated/registry.ts",
         "tests/acceptance/wp-056-spend-builder-charges-and-place-improvements.test.ts",
         "docs/progress/log/WP-056.md"
       ],
@@ -2893,12 +3025,15 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-056"
+        "WP-056",
+        "WP-053d"
       ],
       "unblocks": [
         "WP-057"
       ],
       "owns": [
+        "src/rules/api.ts",
+        "src/rules/_generated/registry.ts",
         "src/rules/tiles/**/!(slice|commands|events).ts",
         "tests/unit/rules/tiles/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-073-remove-features-and-harvest-resources.test.ts",

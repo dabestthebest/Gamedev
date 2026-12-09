@@ -35,6 +35,7 @@ export {
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
 export { tileYield } from '#rules/tiles/selectors.ts';
+export { chopAmount, chopBase } from '#rules/tiles/improvements.ts';
 export { cityYields } from '#rules/cities/economy.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';

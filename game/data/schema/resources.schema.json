@@ -1,0 +1,143 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^res\\.[a-z0-9_]+$"
+      },
+      "class": {
+        "enum": ["bonus", "luxury", "strategic"]
+      },
+      "placed": {
+        "type": "boolean"
+      },
+      "placedOnTiles": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "object",
+          "properties": {
+            "terrain": {
+              "type": "string",
+              "idCategory": "ter"
+            },
+            "relief": {
+              "enum": ["flat", "hills"]
+            }
+          },
+          "required": ["terrain", "relief"],
+          "additionalProperties": false
+        }
+      },
+      "placedOnFeatures": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": {
+          "type": "string",
+          "pattern": "^feat\\.[a-z0-9_]+$"
+        }
+      },
+      "yields": {
+        "type": "object",
+        "properties": {
+          "food": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "production": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "gold": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "science": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "culture": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "faith": {
+            "$ref": "common.schema.json#/$defs/amount"
+          }
+        },
+        "required": ["food", "production", "gold", "science", "culture", "faith"],
+        "additionalProperties": false
+      },
+      "landImprovement": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "imp"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "waterImprovement": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "imp"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "revealTech": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "tech"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "harvest": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "yield": {
+                "enum": ["food", "production", "gold"]
+              },
+              "tech": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "idCategory": "tech"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": ["yield", "tech"],
+            "additionalProperties": false
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "class",
+      "placed",
+      "placedOnTiles",
+      "placedOnFeatures",
+      "yields",
+      "landImprovement",
+      "waterImprovement",
+      "revealTech",
+      "harvest"
+    ],
+    "additionalProperties": false
+  }
+}

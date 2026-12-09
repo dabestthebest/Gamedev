@@ -84,13 +84,27 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-053a scope adjustment:** [Ruleset manifest categories](log/WP-053a.md) owns the manifest registration, the registered tile constants, and affected generated and frozen outputs as a serial contract prerequisite to WP-053. ARCH-170 applies even to exact manifest paths in content packages.
 
-**WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex and Arena are transcribed; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
+**WP-056 scope adjustment:** [Builder improvements](log/WP-056.md) supports deterministic placement, scaling production and purchase costs, and initial and granted charges. Automation remains open under WP-070.
+
+**WP-073:** [Feature removal and resource harvesting](log/WP-073.md) use the shipped rosters and city-side lump yield consumers. Fish harvest is covered with an already embarked Builder; live embarking remains with WP-058.
+
+**WP-057:** [Resource stocks, roads and repairs](log/WP-057.md) adds source and copy selectors, central road writes, Builder and Legion roads, and improvement repair and pillage. Copy arithmetic is covered with provider fixtures; live deals and Zanzibar remain in M3. District and building pillage remain open under WP-074.
+
+**WP-053b scope adjustment:** [Projects and improvements registrations](log/WP-053b.md) owns both schema-backed source files, their manifest entries and regenerated fixtures, as a serial prerequisite to the remaining WP-053 content.
+
+**WP-053c scope adjustment:** [Resource registration](log/WP-053c.md) ships the tile table 3.4 resource roster with its schema, manifest entry and regenerated fixtures. It follows WP-053's improvement roster and precedes resource-dependent Builder work.
+
+**WP-053d scope adjustment:** [Feature registration](log/WP-053d.md) ships the tile table 3.2 feature roster with its schema, manifest entry and regenerated fixtures before WP-073.
+
+**WP-053 scope adjustment:** [Empire ruleset data](log/WP-053.md) expands the exact shipped roster and frozen fixture together with the authorized WP-007 assertion update. The guard still requires the human `test-change-approved` label for the existing acceptance test. The full technology tree, road tier values, walls, Aqueduct, Entertainment Complex, Arena, Sewer, Zoo, Stadium and all eleven buildable improvements are transcribed. District projects still need district and great-person class records; the remaining roster and its schemas are open. City ownership transfer is deferred-to-WP-100; major declarations and peace are deferred-to-WP-107. PT-2 remains pending.
 
 **WP-078 scope adjustment:** [Site clearing](log/WP-078.md) shares the tile mutation with the existing founding consumer. The district-site caller belongs to WP-054, and the wonder-site caller is deferred-to-WP-118.
 
 **WP-054 scope adjustment:** [District construction](log/WP-054.md) integrates the shipped Entertainment Complex and Aqueduct with the shared city queue and production controls. Full-roster placement acceptance remains open, and the placement lens is deferred-to-WP-077.
 
-**WP-072 scope adjustment:** [District adjacency](log/WP-072.md) adds district-owned adjacency and active-state readers ahead of dependent WP-055. Live city-yield integration, the remaining district effects, and roster coverage are open.
+**WP-072 scope adjustment:** [District adjacency](log/WP-072.md) adds district-owned adjacency and active-state readers and applies active adjacency to city yields ahead of dependent WP-055. Remaining district effect coverage and roster coverage are open.
+
+**WP-055 scope adjustment:** [Buildings and projects](log/WP-055.md) adds ordered building prerequisites, inactive construction and purchase checks, building grants and refunds, non-stacking area effects, and the district project queue and completion rules. The full building and project roster, additional building effects, and the great-person point consumer remain open.
 
 **WP-060 scope adjustment:** [City defence](log/WP-060.md) supports wall HP, city and Encampment strikes, coastal combat, and Encampment damage and recovery. Pulled-forward WP-020, WP-033, WP-035 and WP-074 work closes the defeated Encampment entry case: hostile melee land units can enter or advance once the garrison is gone, capture civilians, and pillage the district and buildings without taking ownership. Standing Encampments still project movement ZOC. Ship movement and production still depend on WP-058; the Encampment roster/production and repair producers are not yet shipped. Combat-side city entry and capture (WP-035) still need the owner-transfer transaction, deferred-to-WP-100; major war declarations and peace are deferred-to-WP-107.
 

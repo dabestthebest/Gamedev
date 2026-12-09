@@ -669,6 +669,14 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 The M2 ruleset manifest registers `constants/tile.json` after the existing categories. WP-053a owns both the registration and the registered file so the loader can validate the ruleset before WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
 
+WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
+
+WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster.
+
+WP-053d registers `features.json` after `terrains.json` and ships all six records from tile table 3.2. Terrain references resolve at load time. Removal ability IDs are checked by prefix, as in the technology unlock lists, until the ability roster ships.
+
+WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed whole copies; deal delivery and Zanzibar supply remain with their M3 providers.
+
 **Table 3.4: outputs of `npm run gen`**
 
 | Output | Inputs | Contents |

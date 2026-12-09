@@ -4,8 +4,9 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { hasRiver, isWater, neighbours } from '#rules/map/selectors.ts';
-import type { CivId, DistrictTypeId, WonderId } from '#rules/state/ids.ts';
+import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selectors.ts';
+import type { YieldAmounts } from '#rules/tiles/events.ts';
 import { militaryOccupies } from './sites.ts';
 import type { District } from './slice.ts';
 
@@ -35,6 +36,42 @@ export function districtActive(state: Readonly<GameState>, rules: Ruleset, distr
     !district.pillaged &&
     !militaryOccupies(state, rules, city, district.tile)
   );
+}
+
+export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city: CityId) {
+  return Object.values(state.districts.byTile).filter(
+    (district) => district.city === city && districtActive(state, rules, district),
+  );
+}
+
+export function cityAdjacency(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: CityId,
+) {
+  const owner = state.cities[city]!.owner;
+  return activeDistricts(state, ctx.rules, city).flatMap(({ tile, type }) => {
+    const yieldKind = ctx.rules.records[type]?.adjacencyYield as
+      keyof YieldAmounts | null | undefined;
+    if (!yieldKind) return [];
+    const { total } = adjacency(state, ctx, owner, type, tile);
+    return total
+      ? [
+          {
+            yieldKind,
+            part: {
+              ...breakdownPart(type, total, 'add', {
+                kind: 'district',
+                id: type,
+                civ: owner,
+                city,
+              }),
+              params: { tile },
+            },
+          },
+        ]
+      : [];
+  });
 }
 
 export function adjacency(

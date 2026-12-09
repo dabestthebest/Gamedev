@@ -1,0 +1,74 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "pattern": "^imp\\.[a-z0-9_]+$" },
+      "tech": { "anyOf": [{ "type": "string", "idCategory": "tech" }, { "type": "null" }] },
+      "buildable": { "type": "boolean" },
+      "domain": { "enum": ["land", "water"] },
+      "resources": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^res\\.[a-z0-9_]+$" }
+      },
+      "withoutResource": {
+        "type": ["object", "null"],
+        "properties": {
+          "tiles": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "terrain": { "type": "string", "idCategory": "ter" },
+                "relief": { "enum": ["flat", "hills", "mountain"] }
+              },
+              "required": ["terrain", "relief"],
+              "additionalProperties": false
+            }
+          },
+          "features": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": { "type": "string", "pattern": "^feat\\.[a-z0-9_]+$" }
+          }
+        },
+        "required": ["tiles", "features"],
+        "additionalProperties": false
+      },
+      "yields": {
+        "type": "object",
+        "properties": {
+          "food": { "$ref": "common.schema.json#/$defs/amount" },
+          "production": { "$ref": "common.schema.json#/$defs/amount" },
+          "gold": { "$ref": "common.schema.json#/$defs/amount" },
+          "science": { "$ref": "common.schema.json#/$defs/amount" },
+          "culture": { "$ref": "common.schema.json#/$defs/amount" },
+          "faith": { "$ref": "common.schema.json#/$defs/amount" }
+        },
+        "required": ["food", "production", "gold", "science", "culture", "faith"],
+        "additionalProperties": false
+      },
+      "housing": { "$ref": "common.schema.json#/$defs/amount" },
+      "loot": { "type": "boolean" },
+      "builtBy": {
+        "type": "array",
+        "uniqueItems": true,
+        "items": { "type": "string", "pattern": "^unit\\.[a-z0-9_]+$" }
+      }
+    },
+    "required": [
+      "id",
+      "tech",
+      "buildable",
+      "domain",
+      "resources",
+      "withoutResource",
+      "yields",
+      "housing",
+      "loot",
+      "builtBy"
+    ],
+    "additionalProperties": false
+  }
+}

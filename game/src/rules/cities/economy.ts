@@ -3,6 +3,9 @@ import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { areaBuildingEffects } from '#rules/districts/buildings.ts';
+import { districtProject, projectActive, projectProduction } from '#rules/districts/projects.ts';
+import { cityAdjacency } from '#rules/districts/selectors.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { hasFreshWater, isCoastal, isWorkable } from '#rules/map/selectors.ts';
@@ -25,13 +28,14 @@ const citizensEat = (ctx: RulesContext<Ruleset>, city: City) =>
   city.population * count(ctx, 'FOOD_PER_CITIZEN', 20);
 
 function buildingEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  return activeBuildings(state, ctx.rules, city)
-    .sort((a, b) => (a.id < b.id ? -1 : Number(a.id !== b.id)))
-    .flatMap(({ id }) =>
-      ((ctx.rules.records[id]?.effects ?? []) as Effect[])
-        .filter((effect) => effect.scope === 'thisCity' && !effect.when.length)
-        .map((effect) => ({ id, effect })),
-    );
+  const local = activeBuildings(state, ctx.rules, city).flatMap(({ id }) =>
+    ((ctx.rules.records[id]?.effects ?? []) as Effect[])
+      .filter((effect) => effect.scope === 'thisCity' && !effect.when.length)
+      .map((effect) => ({ id, effect, city: city.id })),
+  );
+  return [...local, ...areaBuildingEffects(state, ctx.rules, city)].sort((a, b) =>
+    a.id < b.id ? -1 : Number(a.id !== b.id),
+  );
 }
 
 export function centerYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
@@ -50,6 +54,15 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   const center = centerYields(state, ctx, city);
   const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
   const effects = buildingEffects(state, ctx, city);
+  const adjacency = cityAdjacency(state, ctx, city.id);
+  const item = city.queue[0];
+  const project =
+    item?.kind === 'project' &&
+    !city.captureChoice &&
+    projectActive(state, ctx.rules, city, item.id) &&
+    !ctx.itemGate(state, ctx, city.id, item, 'complete')
+      ? districtProject(ctx.rules, item.id)
+      : undefined;
   const amenity = amenities(state, ctx, city);
   const unemployed = Math.max(
     0,
@@ -57,7 +70,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       city.worked.length -
       Object.values(city.specialists).reduce((sum, n) => sum + n, 0),
   );
-  function amount(kind: (typeof kinds)[number]) {
+  function amount(kind: (typeof kinds)[number], labor = 0) {
     const parts = [
       breakdownPart('BD_CITY_CENTER', center[kind]),
       breakdownPart(
@@ -77,7 +90,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       parts.push(
         breakdownPart('BD_CITY_POPULATION', city.population * count(ctx, 'SCIENCE_PER_CITIZEN', 5)),
       );
-    for (const { id, effect } of effects)
+    for (const { id, effect, city: sourceCity } of effects)
       if (
         effect.kind === 'yield.flat' &&
         effect.params.yield === kind &&
@@ -88,9 +101,12 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
             kind: 'building',
             id,
             civ: city.owner,
-            city: city.id,
+            city: sourceCity,
           }),
         );
+    for (const { yieldKind, part } of adjacency) if (yieldKind === kind) parts.push(part);
+    if (project?.yieldKind === kind)
+      parts.push(breakdownPart(project.id, Math.floor((labor * project.yieldPct) / 100), 'add'));
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
     else if (amenity.yield)
       parts.push(
@@ -103,13 +119,15 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
       );
     return breakdown('T10', parts);
   }
+  const production = amount('production');
+  const labor = project ? projectProduction(state, ctx, city, project.id, production.total) : 0;
   return {
-    food: amount('food'),
-    production: amount('production'),
-    gold: amount('gold'),
-    science: amount('science'),
-    culture: amount('culture'),
-    faith: amount('faith'),
+    food: amount('food', labor),
+    production,
+    gold: amount('gold', labor),
+    science: amount('science', labor),
+    culture: amount('culture', labor),
+    faith: amount('faith', labor),
   };
 }
 

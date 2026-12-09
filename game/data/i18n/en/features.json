@@ -1,0 +1,14 @@
+{
+  "FEAT_WOODS_NAME": "Woods",
+  "FEAT_WOODS_DESC": "Adds 1 production and makes the tile harder to cross.",
+  "FEAT_RAINFOREST_NAME": "Rainforest",
+  "FEAT_RAINFOREST_DESC": "Adds 1 food and makes the tile harder to cross.",
+  "FEAT_MARSH_NAME": "Marsh",
+  "FEAT_MARSH_DESC": "Adds 1 food but reduces the defender's strength.",
+  "FEAT_FLOODPLAINS_NAME": "Floodplains",
+  "FEAT_FLOODPLAINS_DESC": "Adds 3 food to flat desert along a river.",
+  "FEAT_OASIS_NAME": "Oasis",
+  "FEAT_OASIS_DESC": "Adds 3 food and 1 gold to flat desert.",
+  "FEAT_ICE_NAME": "Ice",
+  "FEAT_ICE_DESC": "Impassable ocean ice that cities cannot work."
+}

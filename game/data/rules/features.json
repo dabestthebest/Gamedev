@@ -1,0 +1,128 @@
+[
+  {
+    "id": "feat.woods",
+    "validTerrains": ["ter.grassland", "ter.plains", "ter.tundra"],
+    "validReliefs": ["flat", "hills"],
+    "needsRiver": false,
+    "forbidsRiver": false,
+    "forbidsWaterOrOasisNeighbour": false,
+    "latBelowPermille": null,
+    "yields": {
+      "food": 0,
+      "production": 1,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "removeAbility": "abl.remove_woods",
+    "removal": "production",
+    "defence": 3
+  },
+  {
+    "id": "feat.rainforest",
+    "validTerrains": ["ter.grassland", "ter.plains"],
+    "validReliefs": ["flat", "hills"],
+    "needsRiver": false,
+    "forbidsRiver": false,
+    "forbidsWaterOrOasisNeighbour": false,
+    "latBelowPermille": 350,
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "removeAbility": "abl.remove_rainforest",
+    "removal": "half",
+    "defence": 3
+  },
+  {
+    "id": "feat.marsh",
+    "validTerrains": ["ter.grassland"],
+    "validReliefs": ["flat"],
+    "needsRiver": false,
+    "forbidsRiver": false,
+    "forbidsWaterOrOasisNeighbour": false,
+    "latBelowPermille": null,
+    "yields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 1,
+    "removeAbility": "abl.remove_marsh",
+    "removal": "food",
+    "defence": -2
+  },
+  {
+    "id": "feat.floodplains",
+    "validTerrains": ["ter.desert"],
+    "validReliefs": ["flat"],
+    "needsRiver": true,
+    "forbidsRiver": false,
+    "forbidsWaterOrOasisNeighbour": false,
+    "latBelowPermille": null,
+    "yields": {
+      "food": 3,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 0,
+    "removeAbility": null,
+    "removal": null,
+    "defence": -2
+  },
+  {
+    "id": "feat.oasis",
+    "validTerrains": ["ter.desert"],
+    "validReliefs": ["flat"],
+    "needsRiver": false,
+    "forbidsRiver": true,
+    "forbidsWaterOrOasisNeighbour": true,
+    "latBelowPermille": null,
+    "yields": {
+      "food": 3,
+      "production": 0,
+      "gold": 1,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": 0,
+    "removeAbility": null,
+    "removal": null,
+    "defence": 0
+  },
+  {
+    "id": "feat.ice",
+    "validTerrains": ["ter.ocean"],
+    "validReliefs": ["flat"],
+    "needsRiver": false,
+    "forbidsRiver": false,
+    "forbidsWaterOrOasisNeighbour": false,
+    "latBelowPermille": null,
+    "yields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "moveCost": null,
+    "removeAbility": null,
+    "removal": null,
+    "defence": 0
+  }
+]

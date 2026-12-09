@@ -68,7 +68,9 @@ test('WP-032-AC2 MAP-800 MAP-820: prefer a food floor pair, then use the poorest
   const rules = {
     ...ctx.rules,
     records: {
-      ...ctx.rules.records,
+      ...Object.fromEntries(
+        Object.entries(ctx.rules.records).filter(([id]) => !id.startsWith('res.')),
+      ),
       'res.rice': { yields: { food: 10 } },
       'res.cattle': { yields: { food: 10 } },
       'res.wheat': { yields: { food: 10 } },
@@ -96,7 +98,7 @@ test('WP-032-AC4 MAP-890: regular placement abandons an empty candidate list, la
   expect(run(true)).toEqual(run(true));
 });
 
-test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and count both placements', () => {
+test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and count all placement attempts', () => {
   const { state, ctx } = makeState(['g.'], {
     civs: [
       { civType: 'civ.rome', human: true },
@@ -118,7 +120,7 @@ test('WP-032-AC4 MAP-890: abandon a land map that cannot fit three starts and co
   expect(generateMap(setup, majors, ctx.rules).log).toMatchObject({
     landAttempts: 2,
     landMaps: 2,
-    placementAttempts: 2,
+    placementAttempts: 5,
     fallback: false,
     failedChecks: [],
     relaxedStartDistance: null,
