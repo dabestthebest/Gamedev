@@ -42,7 +42,7 @@ WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the c
 
 **M1 browser slice:** [WP-021](log/WP-021.md), [WP-025](log/WP-025.md) and [WP-026](log/WP-026.md) supply the controller, SVG board and HUD. The SVG slice is independent of the unfinished atlas path (WP-024 → WP-036 → WP-037); the production renderer still depends on it. Verified on production preview, seed 42: found Colony, moved the Scout, ended at Turn 2 with visible, fogged and unexplored tiles. Screenshot: `/home/ubuntu/gamedev-m1-playable-slice.png`.
 
-[WP-031](log/WP-031.md) adds the browser smoke subset for those interactions. The full save/load and five-turn smoke and PT-1 review are still open.
+[WP-031](log/WP-031.md) also verifies five rounds against the worker AI and loads a quicksave after reloading the production page. PT-1 remains pending.
 
 **WP-022 scope adjustment:** [Early AI](log/WP-022.md) adds a bounded deterministic capital, research, production and scout loop. Full research and production utility, settler site targeting, and frontier pathing remain open. Later builder automation and war operations are deferred-to-WP-056 and deferred-to-WP-120 respectively.
 
