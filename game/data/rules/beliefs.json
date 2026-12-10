@@ -575,5 +575,69 @@
         ]
       }
     ]
+  },
+  {
+    "id": "bel.meeting_house",
+    "class": "worship",
+    "worshipBuilding": "bld.meeting_house",
+    "effects": [
+      {
+        "kind": "purchase.allow",
+        "scope": "thisCity",
+        "params": {
+          "items": ["bld.meeting_house"],
+          "currency": "faith"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.wat",
+    "class": "worship",
+    "worshipBuilding": "bld.wat",
+    "effects": [
+      {
+        "kind": "purchase.allow",
+        "scope": "thisCity",
+        "params": {
+          "items": ["bld.wat"],
+          "currency": "faith"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.dar_e_mehr",
+    "class": "worship",
+    "worshipBuilding": "bld.dar_e_mehr",
+    "effects": [
+      {
+        "kind": "purchase.allow",
+        "scope": "thisCity",
+        "params": {
+          "items": ["bld.dar_e_mehr"],
+          "currency": "faith"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.stupa",
+    "class": "worship",
+    "worshipBuilding": "bld.stupa",
+    "effects": [
+      {
+        "kind": "purchase.allow",
+        "scope": "thisCity",
+        "params": {
+          "items": ["bld.stupa"],
+          "currency": "faith"
+        },
+        "when": []
+      }
+    ]
   }
 ]

@@ -313,7 +313,10 @@ function candidates(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city
     })),
   ];
   return items.filter(
-    (item) => buildable(state, ctx, city, item) && hasSupply(state, ctx, city, item),
+    (item) =>
+      buildable(state, ctx, city, item) &&
+      hasSupply(state, ctx, city, item) &&
+      !itemGate(state, ctx, city.id, item, 'queue'),
   );
 }
 

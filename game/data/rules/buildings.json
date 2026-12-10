@@ -1081,5 +1081,164 @@
     "buildable": true,
     "goldPurchase": true,
     "pillageable": true
+  },
+  {
+    "id": "bld.meeting_house",
+    "district": "dist.holy_site",
+    "tier": 3,
+    "requires": "bld.temple",
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": "bel.meeting_house",
+    "replaces": null,
+    "civ": null,
+    "cost": 150,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": false,
+    "pillageable": true
+  },
+  {
+    "id": "bld.wat",
+    "district": "dist.holy_site",
+    "tier": 3,
+    "requires": "bld.temple",
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": "bel.wat",
+    "replaces": null,
+    "civ": null,
+    "cost": 150,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": false,
+    "pillageable": true
+  },
+  {
+    "id": "bld.dar_e_mehr",
+    "district": "dist.holy_site",
+    "tier": 3,
+    "requires": "bld.temple",
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": "bel.dar_e_mehr",
+    "replaces": null,
+    "civ": null,
+    "cost": 150,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": false,
+    "pillageable": true
+  },
+  {
+    "id": "bld.stupa",
+    "district": "dist.holy_site",
+    "tier": 3,
+    "requires": "bld.temple",
+    "requiresDistrict": null,
+    "tech": null,
+    "belief": "bel.stupa",
+    "replaces": null,
+    "civ": null,
+    "cost": 150,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": false,
+    "pillageable": true
   }
 ]

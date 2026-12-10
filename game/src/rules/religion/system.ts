@@ -1,15 +1,21 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { cityBeliefEffects, gateWorshipBuilding } from './beliefs.ts';
 import { pantheonEffects } from './effects.ts';
 import { createCityReligion } from './followers.ts';
+import { enhanceReligion, foundReligion } from './founding.ts';
 import { foundPantheon, settleFaith } from './pantheons.ts';
 import { recordProphetClaim } from './prophets.ts';
 
 const system = {
   id: 'religion',
   order: 140,
-  commands: { FoundPantheon: foundPantheon },
-  deferredCommands: ['FoundReligion', 'EnhanceReligion', 'SpreadReligion', 'LaunchInquisition'],
+  commands: {
+    FoundPantheon: foundPantheon,
+    FoundReligion: foundReligion,
+    EnhanceReligion: enhanceReligion,
+  },
+  deferredCommands: ['SpreadReligion', 'LaunchInquisition'],
   reactions: {
     CityFounded(state, { city }, ctx) {
       createCityReligion(state, ctx, city);
@@ -22,15 +28,15 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: { faith: settleFaith },
-  effectProviders: [pantheonEffects],
-  itemGates: [],
+  effectProviders: [pantheonEffects, cityBeliefEffects],
+  itemGates: [gateWorshipBuilding],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   deferredCommands: string[];
   roundSteps: object;
-  effectProviders: [typeof pantheonEffects];
-  itemGates: [];
+  effectProviders: [typeof pantheonEffects, typeof cityBeliefEffects];
+  itemGates: [typeof gateWorshipBuilding];
   blockers: null;
   init: null;
 };

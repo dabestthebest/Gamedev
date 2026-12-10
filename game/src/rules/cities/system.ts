@@ -164,11 +164,23 @@ const system = {
       for (const { id, alive, kind } of state.civs) {
         if (!alive || kind !== 'major') continue;
         const points = (gpp[id] ??= {});
-        for (const { effect } of ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: id }) ??
-          []) {
-          const { class: cls, amount } = effect.params;
+        for (const { effect, source } of ctx.providedEffects?.(state, ctx, {
+          kind: 'civ',
+          civ: id,
+        }) ?? []) {
+          const { class: cls, amount, yield: yieldKind } = effect.params;
           if (effect.kind === 'gpp.flat' && typeof cls === 'string' && typeof amount === 'number')
             points[cls as GreatPersonClassId] = (points[cls as GreatPersonClassId] ?? 0) + amount;
+          if (
+            source.kind !== 'belief' ||
+            effect.kind !== 'yield.flat' ||
+            typeof amount !== 'number'
+          )
+            continue;
+          if (yieldKind === 'science') science[id] = (science[id] ?? 0) + amount;
+          if (yieldKind === 'gold') goldIncome[id] = (goldIncome[id] ?? 0) + amount;
+          if (yieldKind === 'faith') faith[id] = (faith[id] ?? 0) + amount;
+          if (yieldKind === 'culture') culture[id] = (culture[id] ?? 0) + amount;
         }
       }
       scratch.science = science;

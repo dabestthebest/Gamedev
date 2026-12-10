@@ -27,7 +27,8 @@ function stepCulture(
     grantCulture(
       state,
       civ,
-      empireCulture(state, ctx, civ, scratch.culture?.[civ] ?? 0, scratch.faith?.[civ] ?? 0).total,
+      empireCulture(state, ctx, civ, scratch.culture?.[civ] ?? 0, scratch.faith?.[civ] ?? 0, true)
+        .total,
     );
     announcePolicy(state, ctx, civ, before);
   }

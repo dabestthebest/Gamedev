@@ -119,6 +119,10 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows pres
     'bel.holy_order',
     'bel.defender_of_the_faith',
     'bel.crusade',
+    'bel.meeting_house',
+    'bel.wat',
+    'bel.dar_e_mehr',
+    'bel.stupa',
   ]);
   for (const id of order.bel!) expect(records[id]).not.toHaveProperty('aiTags');
   expect(records['bel.earth_spirits']?.effects).toEqual([

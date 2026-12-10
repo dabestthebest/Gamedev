@@ -2,6 +2,10 @@
   "PANTHEON_COST": { "kind": "amount", "value": 20 },
   "RELIGIONS_BASE": { "kind": "int", "value": 1 },
   "NEW_CITY_PRESSURE_PER_POP": { "kind": "int", "value": 100 },
+  "FOUNDING_PRESSURE_MULT": { "kind": "int", "value": 3 },
+  "ENHANCE_COST": { "kind": "amount", "value": 240 },
+  "RELIGION_NAME_MAX": { "kind": "int", "value": 24 },
+  "PRESSURE_RANGE": { "kind": "int", "value": 10 },
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4

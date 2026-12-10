@@ -251,13 +251,17 @@ export function empireCulture(
   civ: CivId,
   cityCulture: number,
   cityFaith: number,
+  founderYieldsIncluded = false,
 ) {
   const effects = civEffects(state, ctx, civ);
   const faith = Math.max(
     0,
     effects.reduce(
-      (total, { effect: { kind, params } }) =>
-        kind === 'yield.flat' && params.yield === 'faith' && typeof params.amount === 'number'
+      (total, { effect: { kind, params }, source }) =>
+        kind === 'yield.flat' &&
+        params.yield === 'faith' &&
+        typeof params.amount === 'number' &&
+        !(founderYieldsIncluded && source.kind === 'belief')
           ? total + params.amount
           : total,
       cityFaith,
@@ -268,7 +272,12 @@ export function empireCulture(
     effect: { kind, params },
     source,
   } of effects) {
-    if (kind === 'yield.flat' && params.yield === 'culture' && typeof params.amount === 'number')
+    if (
+      kind === 'yield.flat' &&
+      params.yield === 'culture' &&
+      typeof params.amount === 'number' &&
+      !(founderYieldsIncluded && source.kind === 'belief')
+    )
       parts.push(breakdownPart(source.id, params.amount, 'add', source));
     else if (
       kind === 'yield.fromYield' &&

@@ -35,7 +35,16 @@ export function goldBalance(
   const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
   const income =
     scratch?.goldIncome?.[civ] ??
-    cities.reduce((total, city) => total + cityYields(state, ctx, city).gold.total, 0);
+    (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
+      (total, { effect, source }) =>
+        source.kind === 'belief' &&
+        effect.kind === 'yield.flat' &&
+        effect.params.yield === 'gold' &&
+        typeof effect.params.amount === 'number'
+          ? total + effect.params.amount
+          : total,
+      cities.reduce((total, city) => total + cityYields(state, ctx, city).gold.total, 0),
+    );
   const districts = Object.values(state.districts.byTile).filter(
     (district) => district.complete && state.cities[district.city]?.owner === civ,
   );

@@ -143,6 +143,10 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'bld.arena',
     'bld.zoo',
     'bld.stadium',
+    'bld.meeting_house',
+    'bld.wat',
+    'bld.dar_e_mehr',
+    'bld.stupa',
   ]);
   expect(rules.order.imp).toEqual([
     'imp.barbarian_camp',

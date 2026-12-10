@@ -152,7 +152,6 @@ export function canQueueBuilding(
   const row = rules.records[id]!;
   const civ = state.civs[city.owner]?.civType;
   if (
-    row.belief ||
     (row.civ && row.civ !== civ) ||
     (rules.order.bld ?? []).some(
       (other) => rules.records[other]?.replaces === id && rules.records[other]?.civ === civ,

@@ -307,6 +307,8 @@ export const HANDLERS = {
   MoveUnit: system3.commands.MoveUnit,
   SwapUnits: system3.commands.SwapUnits,
   FoundPantheon: system11.commands.FoundPantheon,
+  FoundReligion: system11.commands.FoundReligion,
+  EnhanceReligion: system11.commands.EnhanceReligion,
   SetResearch: system1.commands.SetResearch,
   BuildImprovement: system2.commands.BuildImprovement,
   BuildRoad: system2.commands.BuildRoad,

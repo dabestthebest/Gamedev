@@ -58,7 +58,7 @@
         "anyOf": [
           {
             "type": "string",
-            "idCategory": "belief"
+            "idCategory": "bel"
           },
           {
             "type": "null"

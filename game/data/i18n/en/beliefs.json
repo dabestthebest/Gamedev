@@ -40,5 +40,13 @@
   "BEL_DEFENDER_OF_THE_FAITH_NAME": "Defender of the Faith",
   "BEL_DEFENDER_OF_THE_FAITH_DESC": "Founders gain 3 Combat Strength when defending in their own or allied cities following their religion.",
   "BEL_CRUSADE_NAME": "Crusade",
-  "BEL_CRUSADE_DESC": "Founders gain 5 Combat Strength when attacking in foreign cities following their religion."
+  "BEL_CRUSADE_DESC": "Founders gain 5 Combat Strength when attacking in foreign cities following their religion.",
+  "BEL_MEETING_HOUSE_NAME": "Meeting House",
+  "BEL_MEETING_HOUSE_DESC": "Following cities with an active Temple can build a Meeting House for +3 Faith and +3 Production.",
+  "BEL_WAT_NAME": "Wat",
+  "BEL_WAT_DESC": "Following cities with an active Temple can build a Wat for +3 Faith and +3 Science.",
+  "BEL_DAR_E_MEHR_NAME": "Dar-e Mehr",
+  "BEL_DAR_E_MEHR_DESC": "Following cities with an active Temple can build a Dar-e Mehr for +3 Faith and +3 Culture.",
+  "BEL_STUPA_NAME": "Stupa",
+  "BEL_STUPA_DESC": "Following cities with an active Temple can build a Stupa for +3 Faith and +1 Amenity."
 }
