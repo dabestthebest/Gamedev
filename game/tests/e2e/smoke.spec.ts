@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
-import { villageSmokeSave } from '../support/villageSmokeSave.ts';
+import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 
 test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost until explicitly accepted', async ({
   page,
@@ -335,10 +335,8 @@ test('WP-062 POL-300: the canonical roster shows deferred policies without enabl
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });
 });
 
-test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
-  page,
-}, info) => {
-  const { data, ...fixture } = await villageSmokeSave();
+async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmokeSave>) {
+  const { data, ...fixture } = await save;
   await page.goto('/?seed=42');
   await page.evaluate(
     async ({ fixture, bytes }) => {
@@ -360,6 +358,37 @@ test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending villag
   await page.reload();
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
+}
+
+test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, explorerSmokeSave(true));
+  const modal = page.getByRole('dialog', { name: 'Tribal village rewards' });
+  await expect(modal).toBeHidden();
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  await expect(modal).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('ERR_TURN_BLOCKED');
+  await page.screenshot({ path: info.outputPath('automation-refusal.png') });
+});
+
+test('WP-070-AC3 AI-410: an explorer without a frontier goes to sleep and notifies the player', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await loadQuickFixture(page, explorerSmokeSave(false));
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  const status = page.getByRole('status');
+  await expect(status).toContainText('Explorer has no frontier left.');
+  await status.scrollIntoViewIfNeeded();
+  await expect(status).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('explorer-sleep.png'), fullPage: true });
+});
+
+test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, villageSmokeSave());
   const modal = page.getByRole('dialog', { name: 'Tribal village rewards' });
   await expect(modal).toBeVisible();
   await expect(modal.getByText('+50 gold')).toBeVisible();

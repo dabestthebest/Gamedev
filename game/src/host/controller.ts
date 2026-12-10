@@ -12,7 +12,7 @@ import {
   villageOfferPreview,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
-import { planBatch, suggestLayout } from './syncAIHost.ts';
+import { planAutomation as defaultAutomation, planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
 
@@ -27,7 +27,7 @@ export function createController(
   setup: GameSetup,
   rules: Ruleset,
   ai?: AIHost,
-  planAutomation?: AutomationPlanner,
+  planAutomation: AutomationPlanner = defaultAutomation,
 ) {
   const newContext = () => createContext(rules, { checkInvariants: true, allowDebug: false });
   let ctx = newContext();
@@ -98,7 +98,6 @@ export function createController(
       command.civ !== human ||
       state.meta.phase !== 'player' ||
       state.meta.activeCiv !== human ||
-      !planAutomation ||
       !Object.values(state.units).some(
         ({ owner, order }) =>
           owner === human && (order?.kind === 'explore' || order?.kind === 'automate'),

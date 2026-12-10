@@ -268,7 +268,23 @@ function App() {
     } finally {
       setThinking(false);
     }
-    setNotice(result.ok ? message : result.reason);
+    const automationNotices =
+      command.type === 'EndTurn' && 'events' in result
+        ? [
+            ...new Set(
+              result.events.flatMap((event) =>
+                event.type === 'UnitOrderChanged' && event.order === 'sleep'
+                  ? event.from === 'automate'
+                    ? ['Builder has nothing to do.']
+                    : event.from === 'explore'
+                      ? ['Explorer has no frontier left.']
+                      : []
+                  : [],
+              ),
+            ),
+          ]
+        : [];
+    setNotice([result.ok ? message : result.reason, ...automationNotices].join(' '));
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (result.ok && command.type === 'EndTurn') {

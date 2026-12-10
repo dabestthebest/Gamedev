@@ -1,8 +1,10 @@
-import { planCity, planCivTurn } from '#ai/plan.ts';
+import { planAutomation, planCity, planCivTurn } from '#ai/plan.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { createContext, hashState, rebuildVisibility } from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
 import type { AIBatch } from './workerProtocol.ts';
+
+export { planAutomation };
 
 export function planBatch(source: Readonly<GameState>, rules: Ruleset): AIBatch {
   const state = structuredClone(source);
