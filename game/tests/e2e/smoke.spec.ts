@@ -3,7 +3,10 @@ import { captureSmokeSave } from '../support/captureSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
-import { greatPeopleSmokeSave } from '../support/greatPeopleSmokeSave.ts';
+import {
+  greatPeopleActivationSmokeSave,
+  greatPeopleSmokeSave,
+} from '../support/greatPeopleSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
@@ -472,6 +475,33 @@ test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize of
   await expect(page.getByRole('status')).toHaveText('Confucius patronized.');
   await expect(prophet).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Found a religion', exact: true })).toBeVisible();
+});
+
+test('WP-027a-AC1 WP-027a-AC2 WP-027a-AC3 UI-350: activate and retire Great People and explain a blocked site', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleActivationSmokeSave());
+  const engineer = page.getByRole('button', { name: /Great Engineer/ });
+  await engineer.click();
+  const activate = page.getByRole('button', { name: 'Activate', exact: true });
+  await expect(activate).toHaveAttribute('aria-disabled', 'true');
+  await activate.focus();
+  await expect(
+    page.getByText('Move to a tile owned by one of your cities with a wonder under construction.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('activation-refusal.png') });
+  const scientist = page.getByRole('button', { name: /Great Scientist/ });
+  await scientist.click();
+  await expect(activate).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('activation-action.png') });
+  await activate.click();
+  await expect(scientist).toHaveCount(0);
+  const general = page.getByRole('button', { name: /Great General/ });
+  await general.click();
+  const retire = page.getByRole('button', { name: 'Retire', exact: true });
+  await expect(retire).toBeEnabled();
+  await retire.click();
+  await expect(general).toHaveCount(0);
 });
 
 test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({

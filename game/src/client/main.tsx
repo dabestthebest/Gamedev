@@ -840,6 +840,24 @@ function App() {
           >
             Found City
           </ActionButton>
+          {unit && state.greatPeople.units[unit.id] && (
+            <ActionButton
+              className="action"
+              action={{ type: 'ActivateGreatPerson', civ: human, unit: unit.id }}
+              validate={validate}
+              unavailable={unavailable}
+              dispatch={(action) =>
+                void run(
+                  action,
+                  `${empireName(state.greatPeople.units[unit.id]!.person)} used their ability.`,
+                )
+              }
+            >
+              {unit.type === 'unit.great_general' || unit.type === 'unit.great_admiral'
+                ? 'Retire'
+                : 'Activate'}
+            </ActionButton>
+          )}
           {unit?.type === 'unit.missionary' && (
             <MissionaryActions
               key={unit.id}

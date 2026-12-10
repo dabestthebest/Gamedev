@@ -36,3 +36,36 @@ export function greatPeopleSmokeSave() {
     'quick',
   );
 }
+
+export function greatPeopleActivationSmokeSave() {
+  const { state, ctx, units } = makeState(['gEgHgGg.g.g.gS'], {
+    rules: loadRuleset(),
+    units: {
+      E: { owner: 0, type: 'unit.great_scientist' },
+      H: { owner: 0, type: 'unit.great_engineer' },
+      G: { owner: 0, type: 'unit.great_general' },
+      S: { owner: 0, type: 'unit.settler' },
+    },
+  });
+  greatPeople.init(state, ctx);
+  const result = applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx);
+  if (!result.ok) throw new Error(result.reason);
+  for (const [unit, person] of [
+    [units.E!, 'person.euclid'],
+    [units.H!, 'person.imhotep'],
+    [units.G!, 'person.hannibal_barca'],
+  ] as const) {
+    state.greatPeople.units[unit] = { person };
+    state.greatPeople.claimed[person] = { civ: 0, city: state.civs[0]!.capital, turn: 1 };
+  }
+  return createSave(
+    state,
+    {
+      name: 'Great Person activation',
+      gameId: 'great-people-activation',
+      buildId: 'test',
+      playSeconds: 0,
+    },
+    'quick',
+  );
+}
