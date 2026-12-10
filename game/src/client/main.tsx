@@ -426,7 +426,8 @@ function App() {
                 inspectTile(null);
                 return;
               }
-              const { pin: _pin, ...details } = mark;
+              const details = { ...mark };
+              delete details.pin;
               inspectTile({ tile, mark: details, fog: game.fog(tile) });
             }}
             renderMark={renderMapMark}
@@ -450,7 +451,7 @@ function App() {
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
             choose={(tile) => {
-              if (city && suggestions?.length) return;
+              if (city && suggestions?.some((suggestion) => suggestion.tile === tile)) return;
               const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);

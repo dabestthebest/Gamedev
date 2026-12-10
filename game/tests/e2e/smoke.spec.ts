@@ -59,6 +59,16 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await expect(map.getByLabel('Tile preview')).toContainText('Adjacency: 0.5');
   await expect(markedTile.locator('.lens-overlay text').filter({ hasText: /▦/ })).toHaveCount(1);
   await panel.getByRole('button', { name: 'Suggest layout' }).click();
+  await expect(ghost).toHaveCount(1);
+  await map.getByRole('button', { name: 'Select units on tile 8' }).press('Enter');
+  await expect(page.getByRole('button', { name: /warrior/i })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(panel).toHaveCount(0);
+  await expect(ghost).toHaveCount(0);
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await panel.getByRole('button', { name: 'Suggest layout' }).click();
   const suggestedTile = await tileFor(ghost).getAttribute('data-tile');
   await panel.getByRole('button', { name: 'Accept all' }).click();
   await expect(ghost).toHaveCount(0);

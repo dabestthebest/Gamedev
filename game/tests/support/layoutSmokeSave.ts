@@ -4,9 +4,9 @@ import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
 export function layoutSmokeSave() {
-  const { state, ctx, units } = makeState(['g.g.g.', ' gSgAg.', 'g.g.g.'], {
+  const { state, ctx, units } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
-    units: { S: { owner: 0, type: 'unit.settler' } },
+    units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 0, type: 'unit.warrior' } },
   });
   if (!applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok)
     throw new Error('Could not found the layout smoke city');
