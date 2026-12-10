@@ -138,7 +138,7 @@ function forecast(state: Readonly<GameState>, rules: Ruleset) {
   const min = eraConstant(rules, world, 'minTurns');
   const max = eraConstant(rules, world, 'maxTurns');
   if (!next || min === undefined || max === undefined) return 'Final world era.';
-  return `The ${name(next)} Era can start between turns ${worldSince + min} and ${worldSince + max}. A countdown begins once half the civilizations reach it after the minimum, or at the time limit.`;
+  return `If at least half of the living major civilizations reach the ${name(next)} Era, it can begin as early as turn ${worldSince + min}. The new era begins by turn ${worldSince + max} even if fewer qualify.`;
 }
 
 export function EraDashboard({

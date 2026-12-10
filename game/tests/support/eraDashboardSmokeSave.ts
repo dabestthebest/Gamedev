@@ -7,14 +7,14 @@ import { revealTiles } from '#rules/visibility/memory.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function eraDashboardSmokeSave(transition = false) {
+export function eraDashboardSmokeSave(transition = false, forecast = false) {
   const { state, ctx, tiles } = makeState([`${'g.'.repeat(22)}gAgB`], {
     rules: loadRuleset(),
     turn: transition ? 40 : 35,
   });
   state.eras.civs[0] = { ...initialEra(ctx.rules), score: 24 };
   state.eras.civs[1] = initialEra(ctx.rules);
-  state.eras.countdown = { era: 'era.classical', startsTurn: 41 };
+  if (!forecast) state.eras.countdown = { era: 'era.classical', startsTurn: 41 };
   state.history.moments.push(
     {
       turn: 30,

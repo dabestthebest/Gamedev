@@ -487,6 +487,16 @@ test('WP-121h-AC1 WP-121h-AC2 UI-570 ERA-720: inspect era status and jump only t
   await expect(board).not.toHaveAttribute('viewBox', zoomed!);
 });
 
+test('WP-121h-AC1 UI-570 ERA-110: the era time limit is the latest start, not the countdown trigger', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave(false, true));
+  await page.getByRole('button', { name: /^Era dashboard/ }).click();
+  const era = page.getByRole('dialog', { name: 'Ancient Era' });
+  await expect(era.getByText(/the new era begins by turn 61/i)).toBeVisible();
+  await era.screenshot({ path: info.outputPath('era-forecast.png') });
+});
+
 test('WP-121h-AC3 UI-570: review the era transition before choosing a dedication', async ({
   page,
 }, info) => {
