@@ -6093,7 +6093,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-119"],
-      "unblocks": ["WP-121g"],
+      "unblocks": ["WP-119c", "WP-121g"],
       "owns": [
         "src/rules/api.ts",
         "src/host/controller.ts",
@@ -6105,6 +6105,32 @@
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md"],
       "specRefs": [],
       "goal": "Read human trade capacity and visibility-filtered route options through the host.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-119c",
+      "slug": "publish-trade-route-diagnostics",
+      "title": "Publish trade route diagnostics",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119b"],
+      "unblocks": ["WP-121k"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/host/controller.ts",
+        "src/rules/trade/{capacity,diagnostics,paths,selectors,yields}.ts",
+        "tests/acceptance/wp-119c-publish-trade-route-diagnostics.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119b-publish-browser-trade-route-queries.md,WP-119c-publish-trade-route-diagnostics.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121g-expose-trade-route-actions.md,WP-121k-expose-trade-route-diagnostics.md}",
+        "docs/progress/log/WP-119c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Publish separate viewer-scoped trade diagnostics without changing the AI selector.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6343,7 +6369,8 @@
         "WP-121g",
         "WP-121h",
         "WP-121i",
-        "WP-121j"
+        "WP-121j",
+        "WP-121k"
       ],
       "unblocks": [
         "WP-158"
@@ -6492,7 +6519,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-119b"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121k"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/{actionButton,tradeRoutes}.tsx",
@@ -6574,6 +6601,32 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
       "specRefs": [],
       "goal": "Expose the Faith income breakdown, religions and beliefs, Prophet race, pantheons and Faith purchase list.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121k",
+      "slug": "expose-trade-route-diagnostics",
+      "title": "Expose trade route diagnostics",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-119c", "WP-121g"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/render/board.tsx",
+        "src/client/state/tileMark.ts",
+        "src/client/ui/{tradeRoutes,actionButton}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/tradeRouteSmokeSave.ts",
+        "docs/progress/log/WP-121k.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/trade.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Explain route refusals, capacity sources, partner yields and the range of each leg in the browser.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

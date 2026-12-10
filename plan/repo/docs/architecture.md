@@ -656,6 +656,8 @@ The city-state dashboard reads `envoyTiers`, `influenceRate`, `turnsToNextEnvoy`
 
 The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human using the public rules API and live visibility context. Route options use current or last-seen city knowledge; commands still validate against authoritative state.
 
+The browser additionally reads `tradeCapacityBreakdown()` and `routeDiagnostics(trader, activeOnly?)`. Diagnostics describe known, met destinations, including observed refusals and valid route yield parts, destination gold, relay legs and trading-post timing. They do not dispatch commands or change the AI's valid-options-only `routeOptions` contract.
+
 The Era dashboard uses public rules API selectors for score and thresholds, projected age, countdown, loyalty pressure, lifetime score and the viewer-scoped timeline. Its public moment list omits first-N availability, which depends on undisclosed rivals' achievements.
 
 The Great People dashboard uses `greatPeopleDashboard(state, ctx, viewer)` for banked points, per-turn point sources, recruitment and patronage quotes, and claims. It shares point and price calculations with turn settlement and commands. Only met rivals' point banks are returned; globally announced claims mask unknown owners and name cities from current sight or remembered city centers.

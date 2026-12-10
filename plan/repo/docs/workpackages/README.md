@@ -217,6 +217,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
 | <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |
 | <a id="wp-119b"></a>[WP-119b: Publish browser trade route queries](WP-119b-publish-browser-trade-route-queries.md) | H | [WP-119](#wp-119) | — |
+| <a id="wp-119c"></a>[WP-119c: Publish trade route diagnostics](WP-119c-publish-trade-route-diagnostics.md) | H | [WP-119b](#wp-119b) | — |
 | <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110), [WP-120a](#wp-120a), [WP-120b](#wp-120b), [WP-120c](#wp-120c), [WP-120d](#wp-120d), [WP-120e](#wp-120e), [WP-120f](#wp-120f) | `UI-620..UI-680` |
 | <a id="wp-120a"></a>[WP-120a: Prompt for pending proposals](WP-120a-prompt-for-pending-proposals.md) | F | [WP-068b](#wp-068b), [WP-109](#wp-109) | — |
 | <a id="wp-120b"></a>[WP-120b: Publish diplomacy screen selectors](WP-120b-publish-diplomacy-screen-selectors.md) | H | [WP-120a](#wp-120a) | — |
@@ -235,6 +236,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121h"></a>[WP-121h: Expose era dashboard and timeline](WP-121h-expose-era-dashboard-and-timeline.md) | F | [WP-121a](#wp-121a), [WP-127b](#wp-127b) | Partial rule; see brief |
 | <a id="wp-121i"></a>[WP-121i: Expose Great People dashboard](WP-121i-expose-great-people-dashboard.md) | F | [WP-121e](#wp-121e), [WP-134b](#wp-134b) | Partial rule; see brief |
 | <a id="wp-121j"></a>[WP-121j: Expose religion dashboard](WP-121j-expose-religion-dashboard.md) | F | [WP-121b](#wp-121b), [WP-121c](#wp-121c), [WP-121d](#wp-121d), [WP-133b](#wp-133b) | Partial rule; see brief |
+| <a id="wp-121k"></a>[WP-121k: Expose trade route diagnostics](WP-121k-expose-trade-route-diagnostics.md) | F | [WP-119c](#wp-119c), [WP-121g](#wp-121g) | Partial rule; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |

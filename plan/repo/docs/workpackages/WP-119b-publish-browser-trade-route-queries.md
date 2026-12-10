@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md) |
-| Unblocks | [WP-121g](WP-121g-expose-trade-route-actions.md) |
+| Unblocks | [WP-119c](WP-119c-publish-trade-route-diagnostics.md), [WP-121g](WP-121g-expose-trade-route-actions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

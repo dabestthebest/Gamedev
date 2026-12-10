@@ -10,7 +10,7 @@ import { cachedLegs, hostile, tradeDestination } from './paths.ts';
 import type { RouteKnowledge } from './paths.ts';
 import { routeYields } from './yields.ts';
 
-function routeKnowledge(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+export function routeKnowledge(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   const visible = (tile: number) => isVisible(ctx, civ, tile);
   const seen = state.civs[civ]?.seen ?? {};
   const cities = new Map<CityId, { id: CityId; owner: CivId; tile: number }>();
