@@ -3577,6 +3577,8 @@
         "src/ai/unitJobs.ts",
         "src/ai/automation.ts",
         "src/rules/movement/selectors.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/world/villages.ts",
         "src/ai/view.ts",
         "src/rules/tiles/selectors.ts",
         "src/rules/tiles/resources.ts",

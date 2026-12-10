@@ -23,7 +23,7 @@ import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
 import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
-import { canEmbark, canEnterOcean } from '#rules/movement/selectors.ts';
+import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
@@ -178,6 +178,10 @@ export function aiView(
         visible(tile) ? state.world.villages.includes(tile) : !!own?.seen[tile]?.village,
       reachable: (id: number) => reachablePaths(state, ctx, id, visible),
       passable,
+      canEnter: (tile: number) => {
+        const row = known(tile);
+        return !!row && canEnterTerritory(state, civ, row.owner);
+      },
       canTravel: (unit: GameState['units'][number], tile: number) => {
         const ship = unitSlot(ctx.rules, unit.type) === 'ship';
         return (

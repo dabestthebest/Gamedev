@@ -37,14 +37,10 @@ export function scoutJob(view: View, unit: Unit, human: boolean): Command | unde
   const a = view.automation;
   const weights = a.rules.constants.AI!;
   const ends = a.reachable(unit.id);
-  const safePath = (tile: number) => {
-    const owner = a.known(tile)?.owner;
-    return (
-      a.canTravel(unit, tile) &&
-      (owner == null || owner === unit.owner) &&
-      (a.visibleTile(tile) === undefined || view.dangerTo(unit, tile) === 0)
-    );
-  };
+  const safePath = (tile: number) =>
+    a.canTravel(unit, tile) &&
+    a.canEnter(tile) &&
+    (a.visibleTile(tile) === undefined || view.dangerTo(unit, tile) === 0);
   const targets = [...routesFrom(view, unit.tile, safePath)].flatMap(([tile, { distance }]) =>
     distance === 0 ? [] : [{ tile, distance }],
   );
@@ -266,14 +262,8 @@ export function builderJob(
     return;
   }
   const jobs = builderJobs(view, unit, reserved, roads, ends);
-  const safeRoute = (tile: number) => {
-    const owner = a.known(tile)?.owner;
-    return (
-      a.canTravel(unit, tile) &&
-      (owner == null || owner === unit.owner) &&
-      view.dangerTo(unit, tile) === 0
-    );
-  };
+  const safeRoute = (tile: number) =>
+    a.canTravel(unit, tile) && a.canEnter(tile) && view.dangerTo(unit, tile) === 0;
   for (const job of jobs) {
     const route = ends.get(job.tile);
     if (job.tile === unit.tile) {

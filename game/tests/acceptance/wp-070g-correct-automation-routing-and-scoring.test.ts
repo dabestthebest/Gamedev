@@ -21,6 +21,23 @@ function research(
   };
 }
 
+function borders(openBorders: boolean) {
+  return {
+    modifiers: [],
+    grievances: 0,
+    grievanceParts: { war: 0, capture: 0, shared: 0, other: 0, decay: 0 },
+    captured: {},
+    denounced: null,
+    openBorders,
+    promises: [],
+    untrustworthyUntil: null,
+    cooldowns: {},
+    troopsOnBorder: 0,
+    massingWarned: null,
+    attitudeHistory: [],
+  };
+}
+
 test('WP-070g-AC1 AI-380: a Builder interrupted before its job tile does not build', () => {
   const { state, ctx, tiles, units } = makeState(['gCgBgIgTgEg.'], {
     units: {
@@ -159,4 +176,24 @@ test('WP-070g-AC6 AI-380: a City Center luxury does not receive a missing-luxury
   const commands = planAutomation(state, 0, ctx);
   expect(commands[0]).toMatchObject({ type: 'MoveUnit' });
   expect(state.units[units.B!]!.tile).toBe(tiles.F);
+});
+
+test('WP-070g-AC3 AI-380: a Builder follows an open-border route to a later-turn job', () => {
+  const { state, ctx, tiles, units } = makeState(['gBgAgXgTgC'], {
+    units: {
+      B: { type: 'unit.builder', owner: 0, moves: 4 },
+      C: { type: 'unit.settler', owner: 0 },
+    },
+    tiles: { T: { resource: 'res.wine' } },
+    owner: { X: 1 },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  state.tech.civs[0] = research('tech.pottery');
+  state.units[units.B!]!.order = { kind: 'automate' };
+  state.diplomacy.views['0>1'] = borders(true);
+  expect(planAutomation(state, 0, ctx)).toEqual([]);
+  state.diplomacy.views['1>0'] = borders(true);
+  expect(planAutomation(state, 0, ctx)).toEqual([
+    { type: 'MoveUnit', civ: 0, unit: units.B, path: [tiles.A] },
+  ]);
 });
