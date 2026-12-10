@@ -253,11 +253,13 @@ export function traderNeedsOrders(
 
 export function revalidateRoutes(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const route of Object.values(state.trade.routes)) {
-    const { owner, origin, destination, path } = route;
-    const partner = state.cities[destination]?.owner;
-    if (partner !== undefined && hostile(state, owner, partner)) {
+    const partner = state.cities[route.destination]?.owner;
+    if (partner !== undefined && hostile(state, route.owner, partner))
       endRoute(state, ctx, route, 'war', partner);
-    } else if (!storedPathValid(state, ctx.rules, owner, origin, destination, path)) {
+  }
+  for (const route of Object.values(state.trade.routes)) {
+    const { owner, origin, destination, path } = route;
+    if (!storedPathValid(state, ctx.rules, owner, origin, destination, path)) {
       const replacement = routePath(state, ctx.rules, owner, origin, destination);
       if (replacement.ok) {
         route.path = replacement.path;

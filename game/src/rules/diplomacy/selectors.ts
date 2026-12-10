@@ -107,12 +107,13 @@ export function shouldCancelTreaty(
   );
 }
 
-export const routesBetween = (state: Readonly<GameState>, a: CivId, b: CivId) =>
-  Object.values(state.trade.routes).filter(({ origin, destination }) => {
-    const from = state.cities[origin]?.owner;
+export function routesBetween(state: Readonly<GameState>, a: CivId, b: CivId) {
+  if (a === b || state.civs[a]?.kind !== 'major' || state.civs[b]?.kind !== 'major') return 0;
+  return Object.values(state.trade.routes).filter(({ owner: from, destination }) => {
     const to = state.cities[destination]?.owner;
     return (from === a && to === b) || (from === b && to === a);
   }).length;
+}
 
 export const commonEnemy = (state: Readonly<GameState>, a: CivId, b: CivId, target: CivId) =>
   state.civs[target]?.alive &&

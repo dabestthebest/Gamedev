@@ -3,6 +3,7 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { civEraIndex } from '#rules/culture/policies.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { removeUnit } from '#rules/engine/units.ts';
@@ -18,7 +19,10 @@ export function immune(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, u
       effect.kind === 'tradeRoute.plunderImmune' &&
       effect.scope === 'civ' &&
       !effect.when.length &&
-      (effect.params.where !== 'ownTerritory' || state.map.tiles[unit.tile]?.owner === unit.owner),
+      effectAppliers['tradeRoute.plunderImmune'](
+        effect.params.where,
+        state.map.tiles[unit.tile]?.owner === unit.owner,
+      ),
   );
 }
 
