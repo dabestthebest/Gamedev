@@ -3,6 +3,7 @@ import { useLayoutEffect } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
+import { maxZoom } from './camera.ts';
 import {
   hexagon,
   hexIntersectsViewport,
@@ -62,7 +63,7 @@ export function Board({
   grid?: boolean;
 }) {
   const { map } = state;
-  const { bounds, ...camera } = useCamera(
+  const { bounds, zoom, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
@@ -75,14 +76,16 @@ export function Board({
       const scale = svg?.getScreenCTM()?.a;
       if (scale && svg) {
         svg.style.setProperty('--lens-number-scale', String(1 / scale));
-        svg.classList.toggle('hide-yield-labels', scale * hexWidth < 24);
+        const width = scale * hexWidth;
+        const cutoff = Math.min(24, (width * maxZoom * 0.85) / zoom);
+        svg.classList.toggle('hide-yield-labels', width < cutoff);
       }
     }
     syncScale();
     const observer = new ResizeObserver(syncScale);
     observer.observe(svg);
     return () => observer.disconnect();
-  }, [svgRef, bounds.width, bounds.height]);
+  }, [svgRef, zoom]);
   const unitTiles = new Map<number, GameState['units'][number][]>();
   for (const unit of Object.values(state.units)) {
     if (fog(unit.tile) !== 'visible') continue;

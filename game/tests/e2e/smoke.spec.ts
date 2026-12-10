@@ -788,6 +788,19 @@ test('WP-068 review: hide overlapping yield labels when zoomed out', async ({ pa
   await expect(label).toBeVisible();
 });
 
+test('WP-068 review: maximum zoom shows yield labels at 900px', async ({ page }, info) => {
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const label = board.locator('text.lens-yield').filter({ hasText: /\d/ }).first();
+  await expect(label).toBeHidden();
+  await board.hover();
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -200);
+  await expect(label).toBeVisible();
+  await page.screenshot({ path: info.outputPath('narrow-zoom-yields.png') });
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {
