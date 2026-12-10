@@ -1,4 +1,5 @@
 import { expect, test } from 'vitest';
+import { planCityProduction } from '#ai/civicEconomy.ts';
 import { planCivTurn } from '#ai/plan.ts';
 import { manageUnits, spendCharges, wantedBuilders } from '#ai/unitManagement.ts';
 import { aiView } from '#ai/view.ts';
@@ -40,6 +41,36 @@ test('WP-070d-AC1 AI-390: a chop that loses worked production must still save a 
   const before = hashState(state);
   expect(aiView(state, 0, ctx).management.chopSavesTurn(city, tile)).toBe(false);
   expect(hashState(state)).toBe(before);
+});
+
+test('WP-070d-AC1 AI-290 AI-390: Builder demand and planned districts use the same utility scale', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgAgBmM'], {
+    units: { C: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.B!;
+  Object.assign(state.map.tiles[tile]!, { owner: 0, city: city.id });
+  state.tech.civs[0] = {
+    known: ['tech.writing'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  planCityProduction(
+    state,
+    ctx,
+    [city],
+    { [city.id]: { [tile]: 'dist.campus' } },
+    null,
+    (command) => !!command && applyCommand(state, command, ctx).ok,
+    2,
+  );
+  expect(city.queue).toEqual([{ kind: 'unit', id: 'unit.builder' }]);
 });
 
 test('WP-070d-AC3 AI-750: AI adopts an available free policy without spending banked culture', () => {

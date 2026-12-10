@@ -247,7 +247,7 @@ export function planCityProduction(
           cities
             .flatMap((entry) => entry.queue)
             .filter((queued) => queued.kind === 'unit' && queued.id === 'unit.builder').length;
-        const value = AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
+        const value = 10 * AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
         return value > 0 ? [{ command, value }] : [];
       })
       .sort((a, b) => b.value - a.value)[0];
