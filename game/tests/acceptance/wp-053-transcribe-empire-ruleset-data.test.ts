@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { applyCommand, availableResearch } from '#rules/api.ts';
 import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
+import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
 test('WP-053-AC1 TECH-040 DIST-590 UNIT-010: empire records resolve their canonical unlocks and effects', () => {
@@ -260,6 +262,55 @@ test('WP-053-AC1 WP-053-AC2 WP-053-AC3 WP-053-AC4 TECH-010 TECH-020 TECH-030 TEC
   };
   visit('tech.rocketry');
   expect(seen).toEqual(new Set(ids));
+});
+
+test('WP-053-AC2 TECH-030 TECH-040: research keeps learned technologies and requires both prerequisites', () => {
+  const { state, ctx } = makeState(['g.']);
+  const research = (state.tech.civs[0] = {
+    known: [],
+    queue: [] as NonNullable<(typeof state.tech.civs)[number]>['queue'],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  });
+  const round = () =>
+    state.civs
+      .filter(({ alive }) => alive)
+      .flatMap(({ id: civ }) => {
+        const result = applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx);
+        if (!result.ok) throw new Error(result.reason);
+        return result.events;
+      });
+  const setResearch = (queue: typeof research.queue) =>
+    applyCommand(state, { type: 'SetResearch', civ: 0, queue }, ctx);
+
+  expect(setResearch(['tech.pottery', 'tech.writing'])).toMatchObject({
+    ok: false,
+    reason: 'ERR_RESEARCH_PREREQUISITE',
+    params: { prerequisite: 'tech.astrology' },
+  });
+  expect(research.queue).toEqual([]);
+  expect(setResearch(['tech.pottery', 'tech.astrology', 'tech.writing']).ok).toBe(true);
+  for (const [tech, cost] of [
+    ['tech.pottery', 160],
+    ['tech.astrology', 160],
+    ['tech.writing', 400],
+  ] as const) {
+    research.overflow = cost;
+    expect(round()).toContainEqual(
+      expect.objectContaining({ type: 'TechResearched', civ: 0, tech }),
+    );
+    expect(availableResearch(state, ctx.rules, 0)).not.toContain(tech);
+    expect(availableResearch(state, ctx.rules, 0).includes('tech.writing')).toBe(
+      tech === 'tech.astrology',
+    );
+  }
+  round();
+  expect(research.known).toEqual(['tech.pottery', 'tech.astrology', 'tech.writing']);
+  expect(state.tech.civs[1]?.known ?? []).toEqual([]);
 });
 
 test('WP-053-AC4 WP-053-AC5 WP-053-AC6: shipped empire records resolve costs, prerequisites and English text', () => {

@@ -9,7 +9,7 @@ All 51 catalog entries have a progress log. This audit reconciles those logs and
 | WP-052 | Complete. |
 | WP-053a | Complete. |
 | WP-053b | Complete. |
-| WP-053 | Open: M2 runtime verification; the generic roster passes the M2 gate. Religion and faith consumers are WP-132/WP-133, victory project runtime is WP-155, and the unique roster is WP-150. |
+| WP-053 | Complete for the M2 data roster and technology rules. Deferred: religion and faith consumers WP-132/WP-133, victory project runtime WP-155, unique roster WP-150. |
 | WP-053c | Complete. |
 | WP-053d | Complete. Feature removal and harvest landed in WP-073 and automation in WP-070. |
 | WP-053e | Complete. |
