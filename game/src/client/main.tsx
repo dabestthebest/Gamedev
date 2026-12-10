@@ -30,6 +30,7 @@ import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { CityStateActions } from '#client/ui/cityStateActions.tsx';
+import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
@@ -202,6 +203,12 @@ function App() {
   const [diplomacyReply, setDiplomacyReply] = useState('');
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
+  const [trade, setTrade] = useState<{ initialTrader?: number }>();
+  const [tradePath, previewTradePath] = useState<readonly number[]>([]);
+  const closeTrade = () => {
+    setTrade(undefined);
+    previewTradePath([]);
+  };
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -457,6 +464,13 @@ function App() {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
+  for (const tile of tradePath)
+    marks.set(tile, {
+      ...marks.get(tile),
+      tint: '#71c9ac',
+      pattern: 'dots',
+      title: 'Trade route preview',
+    });
   const inspectedPin = inspection && marks.get(inspection.tile)?.pin;
   const inspectedMark =
     inspection && game.fog(inspection.tile) === inspection.fog
@@ -548,7 +562,8 @@ function App() {
       [
         result.ok
           ? message
-          : command.type === 'SetQueue' && mapMode?.kind === 'district'
+          : (command.type === 'SetQueue' && mapMode?.kind === 'district') ||
+              result.reason.startsWith('ERR_TRADE_')
             ? refusal(result)
             : result.reason,
         ...automationNotices,
@@ -666,6 +681,9 @@ function App() {
       <button type="button" disabled={thinking} onClick={() => setCityStatesOpen(true)}>
         City-states ({unspentEnvoys} {unspentEnvoys === 1 ? 'envoy' : 'envoys'})
       </button>
+      <button type="button" disabled={thinking} onClick={() => setTrade({})}>
+        Trade routes
+      </button>
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -681,6 +699,7 @@ function App() {
           setDiplomacyReply('');
           setLeaderMessages([]);
           setCityStatesOpen(false);
+          closeTrade();
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -703,6 +722,7 @@ function App() {
           setDiplomacyReply('');
           setLeaderMessages([]);
           setCityStatesOpen(false);
+          closeTrade();
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -913,6 +933,22 @@ function App() {
           >
             Found City
           </ActionButton>
+          {unit?.type === 'unit.trader' && (
+            <button
+              type="button"
+              class="action"
+              disabled={thinking}
+              onClick={() =>
+                setTrade(
+                  Object.values(state.trade.routes).some(({ trader }) => trader === unit.id)
+                    ? {}
+                    : { initialTrader: unit.id },
+                )
+              }
+            >
+              Trade route
+            </button>
+          )}
           {unit && state.greatPeople.units[unit.id] && (
             <ActionButton
               className="action"
@@ -1456,6 +1492,21 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {trade && (
+        <TradeRoutes
+          {...trade}
+          state={state}
+          civ={human}
+          capacity={game.tradeCapacity()}
+          feedback={notice}
+          options={game.routeOptions}
+          isVisible={(tile) => game.fog(tile) === 'visible'}
+          preview={previewTradePath}
+          validate={validate}
+          submit={run}
+          close={closeTrade}
+        />
+      )}
       {cityStatesOpen && (
         <CityStateActions
           state={state}

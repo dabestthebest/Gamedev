@@ -15,6 +15,7 @@ import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
+import { tradeRouteSmokeSave } from '../support/tradeRouteSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 import { wonderSmokeSave } from '../support/wonderSmokeSave.ts';
 
@@ -752,6 +753,69 @@ test('WP-121f-AC1 WP-121f-AC2 WP-121f-AC3 UI-560 CS-700: spend envoys and levy a
   await expect(dialog).toBeHidden();
   await expect(open).toBeFocused();
   await expect(page.getByRole('status')).toHaveText('Military levied from Geneva.');
+});
+
+test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and automate its Trader', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave());
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await expect(trade.getByText('Routes in use: 0 / 1')).toBeVisible();
+  await trade.getByRole('button', { name: 'Choose route' }).click();
+  const option = trade.getByRole('button', { name: 'Rome → Antium' });
+  await option.hover();
+  await expect(page.locator('svg title').filter({ hasText: 'Trade route preview' })).toHaveCount(5);
+  await page.screenshot({ path: info.outputPath('trade-route-picker.png') });
+  await option.click();
+  const route = trade.getByRole('region', { name: 'Rome to Antium' });
+  await expect(route.getByText('Locked: 10 turns')).toBeVisible();
+  await expect(route.getByRole('button', { name: 'Change' })).toBeDisabled();
+  await expect(route.getByRole('button', { name: 'Reassign' })).toBeDisabled();
+  await route.getByRole('button', { name: 'Auto', exact: true }).click();
+  await expect(route.getByRole('button', { name: 'Stop auto' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('trade-route-active.png') });
+});
+
+test('WP-121g-AC3 UI-550 TRADE-420 TRADE-430: change a destination and reassign to a different home city', async ({
+  page,
+}, info) => {
+  const start = async () => {
+    await loadQuickFixture(page, tradeRouteSmokeSave('active'));
+    await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+    return page.getByRole('dialog', { name: 'Trade routes' });
+  };
+  let trade = await start();
+  await trade.getByRole('button', { name: 'Change', exact: true }).click();
+  const change = trade.getByRole('region', { name: 'Change route' });
+  await expect(change.getByRole('button', { name: 'Antium → Cumae' })).toHaveCount(0);
+  await change.getByRole('button', { name: 'Rome → Cumae' }).click();
+  await expect(
+    trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Locked: 10 turns'),
+  ).toBeVisible();
+  trade = await start();
+  await trade.getByRole('button', { name: 'Reassign' }).click();
+  const reassign = trade.getByRole('region', { name: 'Reassign Trader' });
+  await expect(reassign.getByRole('button', { name: 'Rome → Cumae' })).toHaveCount(0);
+  await reassign.getByRole('button', { name: 'Antium → Cumae' }).click();
+  await expect(
+    trade.getByRole('region', { name: 'Antium to Cumae' }).getByText('Locked: 10 turns'),
+  ).toBeVisible();
+  await expect(trade.getByRole('region', { name: 'Rome to Antium' })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('trade-route-reassigned.png') });
+});
+
+test('WP-121g-AC3 UI-550 TRADE-430: a refused reassignment leaves the Trader idle at its new home', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('blocked'));
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await trade.getByRole('button', { name: 'Reassign' }).click();
+  await trade.getByRole('button', { name: 'Antium → Cumae' }).click();
+  await expect(trade.getByRole('status')).toContainText('No passable trade path');
+  await expect(trade.getByText('Routes in use: 0 / 1')).toBeVisible();
+  await expect(trade.getByText('Idle Trader — Antium')).toBeVisible();
 });
 
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
