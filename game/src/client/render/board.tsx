@@ -39,6 +39,7 @@ export function Board({
   human,
   selected,
   targets,
+  modeTargets,
   attackTargets,
   fog,
   choose,
@@ -53,6 +54,7 @@ export function Board({
   human: number;
   selected: number | null;
   targets: ReadonlySet<number>;
+  modeTargets?: ((tile: number) => boolean) | undefined;
   attackTargets?: ReadonlySet<number>;
   fog(tile: number): Fog;
   choose(tile: number): void;
@@ -122,6 +124,7 @@ export function Board({
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
         const mark = known ? marks?.get(tile) : undefined;
+        const modeTarget = modeTargets?.(tile);
         const baseTerrain = known ? entry.terrain : undefined;
         const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
@@ -133,20 +136,23 @@ export function Board({
         const ownCity = city?.owner === human && city.tile === tile;
         const onCamera = hexIntersectsViewport({ x, y }, bounds);
         const actionable = (target || attackTarget || own || ownCity) && onCamera;
-        const inspectable = !!mark && onCamera;
+        const inspectable = (!!mark || modeTarget) && onCamera;
         const activate = () => {
           inspect?.(mark ? tile : null);
           choose(tile);
         };
-        const label = attackTarget
-          ? `Preview attack on tile ${tile}`
-          : target
-            ? `Move to tile ${tile}`
-            : ownCity
-              ? `Open city on tile ${tile}`
-              : own
-                ? `Select units on tile ${tile}`
-                : `Inspect tile ${tile}`;
+        const label =
+          modeTarget && mark?.title
+            ? mark.title
+            : attackTarget
+              ? `Preview attack on tile ${tile}`
+              : target
+                ? `Move to tile ${tile}`
+                : ownCity
+                  ? `Open city on tile ${tile}`
+                  : own
+                    ? `Select units on tile ${tile}`
+                    : `Inspect tile ${tile}`;
         return (
           <g
             key={tile}
@@ -213,10 +219,13 @@ export function Board({
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
                 )}
                 <text
-                  x="-14"
-                  y="-6"
+                  x={modeTarget ? 0 : -14}
+                  y={modeTarget ? -10 : -6}
+                  text-anchor={modeTarget ? 'middle' : undefined}
                   class={
-                    mark.adjacency || mark.ownerNumber !== undefined ? 'lens-number' : undefined
+                    modeTarget || mark.adjacency || mark.ownerNumber !== undefined
+                      ? 'lens-number'
+                      : undefined
                   }
                 >
                   {renderMark ? renderMark(mark, 'label') : mark.label}
@@ -235,6 +244,14 @@ export function Board({
                 <title>{mark.pin.title}</title>
                 <text x="13" y="9">
                   {mark.pin.label}
+                </text>
+              </g>
+            )}
+            {visible === 'visible' && state.districts.byTile[tile]?.complete === false && (
+              <g class="lens-overlay" pointer-events="none">
+                <title>District site</title>
+                <text x="-13" y="10">
+                  ⚒
                 </text>
               </g>
             )}

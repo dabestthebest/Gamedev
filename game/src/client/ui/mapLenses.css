@@ -23,6 +23,42 @@
   display: none;
 }
 
+.layout-spinner {
+  display: inline-block;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  margin-inline-start: 0.5rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: layout-spin 0.8s linear infinite;
+}
+
+@keyframes layout-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-spinner {
+    animation: none;
+  }
+}
+
+.pin-wheel {
+  position: relative;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+}
+
+.pin-wheel > span {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(var(--pin-angle)) translateY(-8rem)
+    rotate(calc(-1 * var(--pin-angle)));
+}
+
 .lens-legend {
   display: flex;
   flex-wrap: wrap;

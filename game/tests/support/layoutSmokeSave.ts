@@ -3,10 +3,11 @@ import { applyCommand } from '#rules/api.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function layoutSmokeSave(withRepairs = false) {
+export function layoutSmokeSave(mode?: 'placement' | 'repairs') {
   const { state, ctx, units, tiles } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
     units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 0, type: 'unit.warrior' } },
+    gold: { 0: mode === 'placement' ? 20 : 0 },
   });
   if (!applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok)
     throw new Error('Could not found the layout smoke city');
@@ -20,7 +21,7 @@ export function layoutSmokeSave(withRepairs = false) {
     lifetime: 0,
     lastScience: 0,
   };
-  if (withRepairs) {
+  if (mode === 'repairs') {
     const tile = tiles.A!;
     const city = state.civs[0]!.capital!;
     state.districts.byTile[tile] = {

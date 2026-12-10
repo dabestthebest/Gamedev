@@ -363,7 +363,7 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
 test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({
   page,
 }, info) => {
-  await loadQuickFixture(page, layoutSmokeSave(true));
+  await loadQuickFixture(page, layoutSmokeSave('repairs'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Colony', exact: true }).click();
@@ -375,6 +375,87 @@ test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs
   await city.getByRole('button', { name: 'Repair all' }).click();
   await expect(page.getByRole('status')).toHaveText('Repairs queued.');
   await city.screenshot({ path: info.outputPath('district-repairs.png') });
+});
+
+test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 UI-490: place a district on bought land and manage pins', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave('placement'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const map = page.getByRole('region', { name: 'World map' });
+  const hex = (tile: number) => map.locator(`[data-tile="${tile}"]`);
+  let release!: () => void;
+  const holdWorker = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/layout.worker-*.js', async (route) => {
+    await holdWorker;
+    await route.continue();
+  });
+  const layout = page.getByRole('region', { name: 'City layout suggestions' });
+  const suggest = layout.getByRole('button', { name: 'Suggest layout' });
+  await suggest.click();
+  try {
+    await expect(suggest).toBeDisabled();
+    await expect(layout.getByRole('progressbar', { name: 'Planning layout' })).toBeVisible();
+    await layout.screenshot({ path: info.outputPath('layout-pending.png') });
+  } finally {
+    release();
+  }
+  await expect(suggest).toBeEnabled();
+  await layout.getByRole('button', { name: 'Dismiss' }).click();
+  const controls = map.getByRole('region', { name: 'City map controls' });
+  await controls.getByRole('button', { name: 'Pin mode' }).click();
+  await hex(4).press('Enter');
+  await map
+    .getByRole('group', { name: 'Choose pin for tile 4' })
+    .screenshot({ path: info.outputPath('pin-wheel.png') });
+  await map
+    .getByRole('group', { name: 'Choose pin for tile 4' })
+    .getByRole('button', { name: 'Campus', exact: true })
+    .click();
+  await expect(
+    hex(4)
+      .locator('title')
+      .filter({ hasText: /^Pin: Campus$/ }),
+  ).toHaveCount(1);
+  await hex(4).locator(':scope > polygon').first().click({ button: 'right' });
+  await expect(
+    hex(4)
+      .locator('title')
+      .filter({ hasText: /^Pin: Campus$/ }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(controls.getByRole('button', { name: 'Pin mode' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await controls.getByRole('button', { name: 'Purchase tiles' }).click();
+  await expect(map.locator('title').filter({ hasText: /◉ 20/ }).first()).toBeAttached();
+  await map.screenshot({ path: info.outputPath('tile-prices.png') });
+  await controls.getByRole('combobox', { name: 'Place district' }).selectOption('dist.campus');
+  await expect(map.locator('title').filter({ hasText: '★' })).toHaveCount(1);
+  const buy = map
+    .locator('title')
+    .filter({ hasText: /^Buy 20 gold/ })
+    .first();
+  await expect(buy).toBeAttached();
+  await map.screenshot({ path: info.outputPath('district-placement.png') });
+  await buy.locator('xpath=ancestor::*[@data-tile][1]').press('Enter');
+  const dialog = page.getByRole('dialog', { name: 'Confirm district placement' });
+  await expect(dialog).toContainText(
+    'Buy this tile for 20 gold and place Campus? Districts are permanent.',
+  );
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('status')).toHaveText('District site placed.');
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const cards = city.getByRole('article');
+  await expect(cards.first()).toContainText('City Center');
+  await expect(cards.nth(1)).toContainText(/Campus.*Site.*locked cost/);
+  await city.screenshot({ path: info.outputPath('district-buildings.png') });
 });
 
 test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({

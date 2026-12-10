@@ -21,6 +21,10 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
       return 'This tile is too close to another city.';
     case 'ERR_CITY_QUEUE_LENGTH':
       return 'The production queue is full.';
+    case 'ERR_DIST_NEAR_OTHER_CITY':
+      return 'This tile is too close to another city.';
+    case 'ERR_CITY_NOT_ENOUGH_GOLD':
+      return `Not enough gold (needs ${result.params.needed}).`;
     case 'ERR_TURN_BLOCKED':
       if (result.params.kind === 'villageReward') return 'Choose a village reward first.';
       if (result.params.kind === 'captureChoice') return 'Resolve the captured city first.';

@@ -12,7 +12,7 @@
 
 Expose pins, tile purchase and district placement; defer live wonder placement to WP-118.
 
-- **Owns in the game repo:** `src/client/main.tsx`, `src/client/render/board.tsx`, `src/client/ui/actionButton.tsx`, `src/client/ui/cityMap.ts`, `src/client/ui/cityMapControls.tsx`, `src/client/ui/mapLenses.css`, `src/host/controller.ts`, `src/host/workerAIHost.ts`, `src/host/ai.worker.ts`, `src/host/workerProtocol.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/layoutSmokeSave.ts`, `tests/unit/client/ui/cityMap.test.ts`, `tests/acceptance/wp-077a-expose-city-map-placement-modes.test.ts`, `docs/progress/log/WP-077a.md`.
+- **Owns in the game repo:** `src/client/main.tsx`, `src/client/render/board.tsx`, `src/client/ui/actionButton.tsx`, `src/client/ui/cityMap.ts`, `src/client/ui/cityMapControls.tsx`, `src/client/ui/mapLenses.css`, `src/host/layoutWorker.ts`, `src/host/layout.worker.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/layoutSmokeSave.ts`, `tests/unit/client/ui/cityMap.test.ts`, `tests/acceptance/wp-077a-expose-city-map-placement-modes.test.ts`, `docs/progress/log/WP-077a.md`.
 - See [architecture](../architecture.md) and [city UI and placement](../design/ui-ux.md). WP-077 owns UI-440; this package implements its pin and layout portion. Live wonder placement is deferred-to-WP-118.
 
 ## Acceptance checks

@@ -7,6 +7,7 @@ import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { requestLayout } from '#host/layoutWorker.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
@@ -16,7 +17,15 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
-import { ActionButton } from '#client/ui/actionButton.tsx';
+import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
+import {
+  districtTiles,
+  placementDetails,
+  purchaseTiles,
+  submitPlacement,
+} from '#client/ui/cityMap.ts';
+import type { CityMapMode } from '#client/ui/cityMap.ts';
+import { CityMapControls, PlacementDialog } from '#client/ui/cityMapControls.tsx';
 import { ContentDetails, ContentTooltip, useCivilopedia } from '#client/ui/contentTooltip.tsx';
 import { Num } from '#client/ui/num.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
@@ -101,6 +110,15 @@ function rememberPolicyConfirmationOptOut() {
   }
 }
 
+function districtConfirmationRequired(skip = false) {
+  try {
+    if (skip) localStorage.setItem('confirmDistrictPlacement', 'false');
+    return localStorage.getItem('confirmDistrictPlacement') !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
@@ -131,12 +149,33 @@ function App() {
   const [selected, select] = useState<number | null>(null);
   const [cityId, setCityId] = useState<number | null>(null);
   const [encampment, setEncampment] = useState<number | null>(null);
+  const [mapMode, setMapMode] = useState<CityMapMode | null>(null);
+  const [pinTile, setPinTile] = useState<number | null>(null);
+  const [placement, setPlacement] = useState<ReturnType<typeof districtTiles>[number] | null>(null);
+  function changeMapMode(mode: CityMapMode | null) {
+    setMapMode(mode);
+    setEncampment(null);
+    setPinTile(null);
+    setPlacement(null);
+    setPendingAttack(null);
+    inspectTile(null);
+  }
   const [suggestions, suggest] = useState<ReturnType<typeof game.suggestLayout> | null>(null);
+  const [layoutPending, setLayoutPending] = useState(false);
+  const layoutRequest = useRef(0);
+  function clearLayout() {
+    layoutRequest.current++;
+    setLayoutPending(false);
+    suggest(null);
+  }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
-      suggest(null);
+      setMapMode(null);
+      setPinTile(null);
+      setPlacement(null);
+      clearLayout();
       setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
       setCityId(id);
     }
@@ -236,6 +275,54 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
+  const districtMode = mapMode?.kind === 'district' ? mapMode.id : undefined;
+  const known = (tile: number) => game.fog(tile) !== 'unexplored';
+  const purchases =
+    city && mapMode?.kind === 'purchase'
+      ? purchaseTiles(state, displayContext, city, known)
+      : undefined;
+  const placements =
+    city && districtMode ? districtTiles(state, displayContext, city, districtMode, known) : [];
+  const best = placements
+    .filter((entry) => entry.line)
+    .sort((a, b) => b.line!.total - a.line!.total || a.tile - b.tile)[0];
+  for (const [tile, { price, validation, claimOnly }] of purchases ?? []) {
+    const label = `◉ ${price / 10}${claimOnly ? ' · claim only' : ''}`;
+    marks.set(tile, {
+      label,
+      title: validation.ok ? label : `${label} · ${refusal(validation)}`,
+      tint: '#e0bd63',
+      ...(!validation.ok && { pattern: 'hatch' }),
+    });
+  }
+  for (const { tile, line, reason, buy } of placements) {
+    const kind = String(rules.records[districtMode!]?.adjacencyYield ?? '');
+    const icon =
+      (
+        { science: '⚗', culture: '♫', faith: '✦', gold: '◉', production: '⚒' } as Record<
+          string,
+          string
+        >
+      )[kind] ?? '';
+    const label = reason
+      ? '×'
+      : buy
+        ? `Buy ${buy.price / 10} gold${tile === best?.tile ? ' ★' : ''}`
+        : `${line!.total / 10} ${icon}${tile === best?.tile ? ' ★' : ''}`.trim();
+    const details =
+      line && game.fog(tile) === 'visible'
+        ? placementDetails(state, displayContext, city!, districtMode!, tile)
+        : '';
+    const rows = line?.parts
+      .map(({ label, value }) => `${contentLabel(label)} ${value / 10}`)
+      .join(' · ');
+    marks.set(tile, {
+      label,
+      title: reason ?? [label, rows, details].filter(Boolean).join(' · '),
+      tint: reason ? '#9d4545' : '#50b88d',
+      ...(reason && { pattern: 'hatch' }),
+    });
+  }
   if (city || lens.active === 2)
     for (const [tile, kind] of Object.entries(state.districts.pins[human] ?? {})) {
       const at = Number(tile);
@@ -255,20 +342,26 @@ function App() {
     inspection && game.fog(inspection.tile) === inspection.fog
       ? { ...inspection.mark, ...(inspectedPin && { pin: inspectedPin }) }
       : undefined;
-  const mapAttacks =
-    encampment === null
+  const mapAttacks = mapMode
+    ? []
+    : encampment === null
       ? city
         ? strikes
         : attacks
       : strikes.filter(
           (strike) => strike.type === 'EncampmentStrike' && strike.district === encampment,
         );
+  async function place(entry: NonNullable<typeof placement>, skip: boolean) {
+    setPlacement(null);
+    if (skip) districtConfirmationRequired(true);
+    if (await submitPlacement(entry, run)) changeMapMode(null);
+  }
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
   async function run(command: Command, message: string) {
     if (thinking) return;
-    if (command.type !== 'SetPin') suggest(null);
+    if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
     let result;
@@ -293,13 +386,23 @@ function App() {
             ),
           ]
         : [];
-    setNotice([result.ok ? message : result.reason, ...automationNotices].join(' '));
+    setNotice(
+      [
+        result.ok
+          ? message
+          : command.type === 'SetQueue' && mapMode?.kind === 'district'
+            ? refusal(result)
+            : result.reason,
+        ...automationNotices,
+      ].join(' '),
+    );
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (result.ok && command.type === 'EndTurn') {
       void save('auto').catch(() => setNotice('Autosave failed.'));
       if (game.errors.length) setNotice(game.errors.at(-1)!);
     }
+    return result.ok;
   }
   async function refreshSaves() {
     const records = await (await saves).list();
@@ -352,6 +455,7 @@ function App() {
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
       else if (encampment !== null) setEncampment(null);
+      else if (mapMode) changeMapMode(null);
       else if (
         inspectedTile !== null &&
         inspectedMark &&
@@ -363,7 +467,7 @@ function App() {
             board?.querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`) ?? board
           )?.focus();
         inspectTile(null);
-      } else if (suggestions) suggest(null);
+      } else if (suggestions || layoutPending) clearLayout();
       else if (city) showCity(null);
       else if (pendingAttack) setPendingAttack(null);
       else if (lens.active) lens.choose(0);
@@ -447,6 +551,7 @@ function App() {
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
             inspect={(tile) => {
+              if (mapMode) return;
               const mark = tile === null ? undefined : marks.get(tile);
               if (tile === null || tile === inspectedTile || !mark) {
                 inspectTile(null);
@@ -460,12 +565,26 @@ function App() {
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
-            targets={new Set(encampment === null ? moves.keys() : [])}
+            targets={new Set(!mapMode && encampment === null ? moves.keys() : [])}
+            modeTargets={
+              mapMode
+                ? (tile) =>
+                    mapMode.kind === 'pin'
+                      ? known(tile)
+                      : !!purchases?.has(tile) || placements.some((entry) => entry.tile === tile)
+                : undefined
+            }
             attackTargets={new Set(mapAttacks.map(({ target }) => target))}
             fog={game.fog}
             contextAction={(tile) => {
               if (encampment !== null) {
                 setEncampment(null);
+                return;
+              }
+              if (mapMode) {
+                if (mapMode.kind === 'pin' && state.districts.pins[human]?.[tile])
+                  void run({ type: 'SetPin', civ: human, tile, kind: null }, 'Pin removed.');
+                else changeMapMode(null);
                 return;
               }
               if (pendingAttack) {
@@ -489,12 +608,32 @@ function App() {
                 }
                 return;
               }
-              if (city && suggestions?.some((suggestion) => suggestion.tile === tile)) return;
+              if (mapMode?.kind === 'district') {
+                const entry = placements.find((row) => row.tile === tile);
+                if (!entry || entry.reason) return;
+                if (entry.buy || districtConfirmationRequired()) setPlacement(entry);
+                else void place(entry, false);
+                return;
+              }
+              if (mapMode?.kind === 'purchase') {
+                const entry = purchases?.get(tile);
+                if (!entry) return;
+                if (entry.validation.ok) void run(entry.command, 'Tile purchased.');
+                else setNotice(refusal(entry.validation));
+                return;
+              }
+              if (mapMode?.kind === 'pin') {
+                if (known(tile)) setPinTile(tile);
+                return;
+              }
+              if (!mapMode && city && suggestions?.some((suggestion) => suggestion.tile === tile))
+                return;
               const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;
               }
+              if (mapMode) return;
               setPendingAttack(null);
               const move = moves.get(tile);
               if (move) run(move, `Unit moved to tile ${tile}.`);
@@ -504,6 +643,28 @@ function App() {
               }
             }}
           />
+          {city && (
+            <CityMapControls
+              mode={mapMode}
+              setMode={changeMapMode}
+              pinTile={pinTile}
+              city={city}
+              state={state}
+              rules={rules}
+              validate={validate}
+              onPin={(command) => {
+                setPinTile(null);
+                void run(command, 'Pin set.');
+              }}
+            />
+          )}
+          {placement && (
+            <PlacementDialog
+              entry={placement}
+              close={() => setPlacement(null)}
+              confirm={(skip) => void place(placement, skip)}
+            />
+          )}
           <div class="legend">
             <span>Visible terrain</span>
             <span>Explored fog</span>
@@ -622,11 +783,26 @@ function App() {
             <section aria-label="City layout suggestions">
               <button
                 type="button"
-                disabled={thinking}
-                onClick={() => suggest(game.suggestLayout(city.id))}
+                disabled={thinking || layoutPending}
+                aria-busy={layoutPending}
+                onClick={async () => {
+                  const request = ++layoutRequest.current;
+                  setLayoutPending(true);
+                  try {
+                    const layout = await requestLayout(state, rules, human, city.id);
+                    if (request === layoutRequest.current) suggest(layout);
+                  } catch {
+                    if (request === layoutRequest.current) setNotice('Could not suggest a layout.');
+                  } finally {
+                    if (request === layoutRequest.current) setLayoutPending(false);
+                  }
+                }}
               >
                 Suggest layout
               </button>
+              {layoutPending && (
+                <span class="layout-spinner" role="progressbar" aria-label="Planning layout" />
+              )}
               {suggestions && (
                 <>
                   <p>
@@ -678,7 +854,7 @@ function App() {
               }
               submit={(command, message) => void run(command, message)}
               startStrike={(tile) => {
-                setPendingAttack(null);
+                changeMapMode(null);
                 setEncampment(tile);
               }}
               visible={(tile) => game.fog(tile) === 'visible'}
@@ -740,6 +916,7 @@ function App() {
                   item.kind === 'repair'
                     ? (item.building ?? state.districts.byTile[item.tile]?.type)
                     : item.id;
+                if (item.kind === 'district') return null;
                 const replace =
                   command.type === 'SetQueue'
                     ? { ...command, items: [item, ...city.queue.slice(1)] }
@@ -760,17 +937,9 @@ function App() {
                     openSource={
                       command.type === 'PurchaseItem' && id ? () => civilopedia.open(id) : undefined
                     }
-                    dispatch={(action) => {
-                      if (
-                        item.kind === 'district' &&
-                        !state.districts.byTile[item.tile] &&
-                        !window.confirm(
-                          `Place ${label}? The site is permanent and clears eligible features, improvements, and bonus resources.`,
-                        )
-                      )
-                        return;
-                      void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`);
-                    }}
+                    dispatch={(action) =>
+                      void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
+                    }
                   >
                     {verb}{' '}
                     {'tile' in item ? (
