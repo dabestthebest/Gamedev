@@ -6341,7 +6341,8 @@
         "WP-121e",
         "WP-121f",
         "WP-121g",
-        "WP-121h"
+        "WP-121h",
+        "WP-121i"
       ],
       "unblocks": [
         "WP-158"
@@ -6525,6 +6526,29 @@
       "reads": ["AGENTS.md", "docs/design/eras-ages.md", "docs/design/ui-ux.md"],
       "specRefs": [],
       "goal": "Show the current age, known timeline, and transition into dedication selection.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121i",
+      "slug": "expose-great-people-dashboard",
+      "title": "Expose Great People dashboard",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121e", "WP-134b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/greatPersonActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-121i.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Show offers, point and cost forecasts, and recruited history with known rival information.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7431,7 +7455,8 @@
         "WP-117e",
         "WP-117f",
         "WP-117g",
-        "WP-121e"
+        "WP-121e",
+        "WP-134b"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
@@ -7460,6 +7485,32 @@
       "pr": null
     },
     {
+      "id": "WP-134b",
+      "slug": "publish-great-people-dashboard-queries",
+      "title": "Publish Great People dashboard queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-121i"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/cities/{gpp,system}.ts",
+        "src/rules/greatpeople/{dashboard,offers,recruitment}.ts",
+        "tests/acceptance/wp-134b-publish-great-people-dashboard-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121e-expose-great-person-actions.md,WP-121i-expose-great-people-dashboard.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134b-publish-great-people-dashboard-queries.md}",
+        "docs/progress/log/WP-134b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Publish Great People breakdowns and privacy-filtered history without mutating the state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-121e",
       "slug": "expose-great-person-actions",
       "title": "Expose Great Person actions",
@@ -7468,7 +7519,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-134"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121i"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/greatPersonActions.tsx",

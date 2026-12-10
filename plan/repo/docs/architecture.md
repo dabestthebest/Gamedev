@@ -658,6 +658,8 @@ The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human usin
 
 The Era dashboard uses public rules API selectors for score and thresholds, projected age, countdown, loyalty pressure, lifetime score and the viewer-scoped timeline. Its public moment list omits first-N availability, which depends on undisclosed rivals' achievements.
 
+The Great People dashboard uses `greatPeopleDashboard(state, ctx, viewer)` for banked points, per-turn point sources, recruitment and patronage quotes, and claims. It shares point and price calculations with turn settlement and commands. Only met rivals' point banks are returned; globally announced claims mask unknown owners and name cities from current sight or remembered city centers.
+
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
 
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |

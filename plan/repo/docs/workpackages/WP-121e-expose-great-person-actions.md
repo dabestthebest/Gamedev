@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / S |
 | Depends on | [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121i](WP-121i-expose-great-people-dashboard.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

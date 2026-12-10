@@ -51,6 +51,7 @@ export { envoyTiers, influenceRate, turnsToNextEnvoy } from '#rules/citystates/e
 export { levyPrice } from '#rules/citystates/levies.ts';
 export { suzerainMargin, suzerainOf } from '#rules/citystates/suzerain.ts';
 export { tradeCapacity } from '#rules/trade/capacity.ts';
+export { greatPeopleDashboard } from '#rules/greatpeople/dashboard.ts';
 export { routeOptions } from '#rules/trade/selectors.ts';
 export { eraConstant } from '#rules/eras/ages.ts';
 export {

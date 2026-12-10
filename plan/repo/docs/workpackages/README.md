@@ -233,6 +233,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121f"></a>[WP-121f: Expose city-state actions](WP-121f-expose-city-state-actions.md) | F | [WP-111a](#wp-111a) | Partial rule; see brief |
 | <a id="wp-121g"></a>[WP-121g: Expose trade route actions](WP-121g-expose-trade-route-actions.md) | F | [WP-119b](#wp-119b) | Partial rule; see brief |
 | <a id="wp-121h"></a>[WP-121h: Expose era dashboard and timeline](WP-121h-expose-era-dashboard-and-timeline.md) | F | [WP-121a](#wp-121a), [WP-127b](#wp-127b) | Partial rule; see brief |
+| <a id="wp-121i"></a>[WP-121i: Expose Great People dashboard](WP-121i-expose-great-people-dashboard.md) | F | [WP-121e](#wp-121e), [WP-134b](#wp-134b) | Partial rule; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
@@ -256,6 +257,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-133a"></a>[WP-133a: Register faith purchase and belief contracts](WP-133a-register-faith-purchase-and-belief-contracts.md) | H | [WP-132](#wp-132) | — |
 | <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-133a](#wp-133a) | `REL-800..REL-990` |
 | <a id="wp-134a"></a>[WP-134a: Register patronage rules](WP-134a-register-patronage-rules.md) | H | [WP-116](#wp-116) | — |
+| <a id="wp-134b"></a>[WP-134b: Publish Great People dashboard queries](WP-134b-publish-great-people-dashboard-queries.md) | H | [WP-134](#wp-134) | — |
 | <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-134a](#wp-134a), [WP-133](#wp-133) | `GP-300..GP-510` |
 
 ## M4: Victory and content (17 packages)
