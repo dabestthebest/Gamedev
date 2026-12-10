@@ -118,7 +118,19 @@ export function checkContentRecords(
   return problems;
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+export function contentRows(name: string, value: unknown): unknown[] | undefined {
+  if (Array.isArray(value)) return value;
+  if (!value || typeof value !== 'object') return;
+  const groups = value as Record<string, Record<string, unknown>>;
+  if (name === 'city-states.json')
+    return [...Object.values(groups.cityStates ?? {}), ...Object.values(groups.quests ?? {})];
+  if (name === 'diplomacy.json')
+    return ['attitudeModifiers', 'promises', 'casusBelli'].flatMap((group) =>
+      Object.keys(groups[group] ?? {}).map((id) => ({ id })),
+    );
+}
+
+export function readContentInputs() {
   const design = new URL('../../plan/repo/docs/design/', import.meta.url);
   const rules = new URL('../data/rules/', import.meta.url);
   const docs = Object.fromEntries(
@@ -130,19 +142,15 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     readdirSync(rules)
       .filter((name) => name !== 'manifest.json' && name.endsWith('.json'))
       .flatMap<readonly [string, unknown[]]>((name) => {
-        const value: unknown = JSON.parse(readFileSync(new URL(name, rules), 'utf8'));
-        if (Array.isArray(value)) return [[name, value] as const];
-        if (name !== 'city-states.json' || !value || typeof value !== 'object') return [];
-        const groups = value as Record<string, Record<string, unknown>>;
-        return [
-          [
-            name,
-            [...Object.values(groups.cityStates ?? {}), ...Object.values(groups.quests ?? {})],
-          ],
-        ];
+        const rows = contentRows(name, JSON.parse(readFileSync(new URL(name, rules), 'utf8')));
+        return rows ? [[name, rows]] : [];
       }),
   );
-  const catalog = checkDocumentation(docs);
+  return { catalog: checkDocumentation(docs), files };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const { catalog, files } = readContentInputs();
   const required = process.argv.includes('--partial') ? new Set<string>() : catalog.registered;
   const problems = [...catalog.problems, ...checkContentRecords(files, catalog, required)];
   if (problems.length) {
