@@ -977,6 +977,18 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
   ).toBeVisible();
 });
 
+test('WP-121n UI-700: trade route changes expose only their supported levels', async ({ page }) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave());
+  await page.getByRole('button', { name: 'Notification log (F7)', exact: true }).click();
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await log.getByText('Notification levels', { exact: true }).click();
+  await expect(log.getByLabel('Trade route changes').getByRole('option')).toHaveText([
+    'Default',
+    'log',
+    'off',
+  ]);
+});
+
 test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavailable paths, and relay legs', async ({
   page,
 }, info) => {

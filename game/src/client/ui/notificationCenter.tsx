@@ -11,6 +11,7 @@ const toastMs = 4000;
 const logTurns = 20;
 const maxSlots = 6;
 const levels = ['popup', 'toast', 'log', 'off'] as const;
+const routeChangeLevels = ['log', 'off'] as const;
 const labels = {
   warDeclaredOnYou: 'Declarations of war against you',
   routeEnded: 'Trade route losses',
@@ -32,8 +33,11 @@ function loadLevels() {
     const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}') as NotificationLevels;
     return Object.fromEntries(
       Object.keys(labels).flatMap((key) => {
-        const level = stored?.[key as NotificationEntry['kind']];
-        return level && levels.includes(level) ? [[key, level]] : [];
+        const kind = key as NotificationEntry['kind'];
+        const level = stored?.[kind];
+        return level && levels.includes(level)
+          ? [[kind, kind === 'routeStarted' ? notificationLevel(kind, stored) : level]]
+          : [];
       }),
     ) as NotificationLevels;
   } catch {
@@ -284,7 +288,7 @@ export function NotificationLog({
                 }
               >
                 <option value="default">Default</option>
-                {levels.map((level) => (
+                {(kind === 'routeStarted' ? routeChangeLevels : levels).map((level) => (
                   <option key={level} value={level}>
                     {level}
                   </option>
