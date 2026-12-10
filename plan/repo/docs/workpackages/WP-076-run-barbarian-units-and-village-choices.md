@@ -14,7 +14,7 @@
 
 Resolve raids, camp clearance and village rewards including exhausted and blocked options.
 
-- **Owns in the game repo:** `src/rules/world/**/!(slice|commands|events).ts`, `tests/unit/rules/world/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-076-run-barbarian-units-and-village-choices.test.ts`, `docs/progress/log/WP-076.md`.
+- **Owns in the game repo:** `data/rules/improvements.json`, `data/i18n/en/barbarians.json`, `tests/fixtures/ruleset/improvements.json`, `src/rules/world/**/!(slice|commands|events).ts`, `tests/unit/rules/world/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-076-run-barbarian-units-and-village-choices.test.ts`, `docs/progress/log/WP-076.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/world.md](../design/world.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

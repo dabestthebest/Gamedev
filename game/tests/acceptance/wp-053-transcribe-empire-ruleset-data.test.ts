@@ -251,7 +251,7 @@ test('WP-053-AC1 WP-053-AC2 WP-053-AC3 WP-053-AC4 TECH-010 TECH-020 TECH-030 TEC
     ids.push(id);
   }
   expect(ids).toHaveLength(40);
-  expect(rules.order.tech).toEqual(ids);
+  expect(rules.order.tech).toEqual([...ids, 'tech.future_tech']);
   const seen = new Set<string>();
   const visit = (id: string) => {
     if (seen.has(id)) return;

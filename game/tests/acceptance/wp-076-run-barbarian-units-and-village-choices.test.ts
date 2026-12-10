@@ -8,6 +8,21 @@ import { transact } from '#rules/engine/transaction.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
+test('WP-076-AC5 WORLD-500 TILE-510: the village record is a non-buildable land map object', () => {
+  expect(testRuleset().records['imp.tribal_village']).toEqual({
+    id: 'imp.tribal_village',
+    tech: null,
+    buildable: false,
+    domain: 'land',
+    resources: [],
+    withoutResource: null,
+    yields: { food: 0, production: 0, gold: 0, science: 0, culture: 0, faith: 0 },
+    housing: 0,
+    loot: false,
+    builtBy: [],
+  });
+});
+
 test('WP-076-AC5 WORLD-550 UNIT-190: an occupied village places its Scout outside closed borders', () => {
   const { state, ctx, tiles, units } = makeState(['gFgVgE'], {
     units: { V: { owner: 0, type: 'unit.warrior' } },

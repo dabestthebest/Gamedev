@@ -30,6 +30,7 @@
     "natural-wonders.json",
     "diplomacy.json",
     "constants/dip.json",
-    "abilities.json"
+    "abilities.json",
+    "factions.json"
   ]
 }

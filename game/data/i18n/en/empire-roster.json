@@ -106,5 +106,7 @@
   "PROJ_HARBOR_SHIPPING_NAME": "Harbor Shipping",
   "PROJ_HARBOR_SHIPPING_DESC": "Converts 25% of production to gold plus Great Admiral points.",
   "IMP_ROAD_NAME": "Road",
-  "IMP_ROAD_DESC": "Neutral tile flag on land, never pillaged; laid on City Centers and on land district and wonder sites, by Builders after tech.the_wheel, by the Legion and by Rome's city links, and laid by Traders under trade.md TRADE-620; tier set by the mover's era."
+  "IMP_ROAD_DESC": "Neutral tile flag on land, never pillaged; laid on City Centers and on land district and wonder sites, by Builders after tech.the_wheel, by the Legion and by Rome's city links, and laid by Traders under trade.md TRADE-620; tier set by the mover's era.",
+  "TECH_FUTURE_TECH_NAME": "Future Tech",
+  "TECH_FUTURE_TECH_DESC": "Repeatable after the tree; not one of the 40; score only."
 }

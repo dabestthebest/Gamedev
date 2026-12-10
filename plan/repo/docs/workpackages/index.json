@@ -2066,6 +2066,8 @@
         "WP-070c"
       ],
       "owns": [
+        "data/schema/techs.schema.json",
+        "data/schema/factions.schema.json",
         "data/rules/manifest.json",
         "data/rules/constants/tile.json",
         "data/schema/abilities.schema.json",
@@ -2760,6 +2762,12 @@
         "WP-102"
       ],
       "owns": [
+        "data/rules/techs.json",
+        "data/i18n/en/empire-roster.json",
+        "tests/fixtures/ruleset/techs.json",
+        "tests/acceptance/wp-061-repeat-future-tech.test.ts",
+        "tests/acceptance/wp-061-ordinary-triggers-and-free-tech.test.ts",
+        "tests/acceptance/wp-061-village-eureka-completion.test.ts",
         "src/rules/tech/**/!(slice|commands|events).ts",
         "tests/unit/rules/tech/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-061-award-eurekas-and-complete-the-tech-tree.test.ts",
@@ -2883,6 +2891,9 @@
         "WP-102"
       ],
       "owns": [
+        "data/rules/factions.json",
+        "data/i18n/en/barbarians.json",
+        "tests/fixtures/ruleset/factions.json",
         "src/rules/world/**/!(slice|commands|events).ts",
         "src/rules/mapgen/**/!(slice|commands|events).ts",
         "src/rules/visibility/**/!(slice|commands|events).ts",
@@ -3947,6 +3958,9 @@
         "WP-070"
       ],
       "owns": [
+        "data/rules/improvements.json",
+        "data/i18n/en/barbarians.json",
+        "tests/fixtures/ruleset/improvements.json",
         "src/rules/world/**/!(slice|commands|events).ts",
         "tests/unit/rules/world/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-076-run-barbarian-units-and-village-choices.test.ts",

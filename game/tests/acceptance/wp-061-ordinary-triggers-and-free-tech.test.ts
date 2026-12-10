@@ -114,7 +114,9 @@ test('WP-061-AC4 TECH-600: free-tech grants prefer the queue, break cost ties by
   ]);
   expect(research).toMatchObject({ overflow: 55, queue: [], progress: {} });
 
-  research.known = (ctx.rules.order.tech as TechId[]).filter((id) => id !== 'tech.rocketry');
+  research.known = (ctx.rules.order.tech as TechId[]).filter(
+    (id) => id !== 'tech.rocketry' && id !== 'tech.future_tech',
+  );
   research.queue = ['tech.rocketry'];
   expect(
     grant(2).filter(({ type }) => type === 'TechResearched' || type === 'ResearchGranted'),

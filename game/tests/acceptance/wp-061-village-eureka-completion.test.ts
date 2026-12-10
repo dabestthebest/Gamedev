@@ -12,7 +12,9 @@ test('WP-061-AC2 WP-076-AC5 WORLD-550 TECH-330 TECH-420: a village eureka comple
     queue: ['tech.pottery'],
     progress: { [tech]: 380 },
     boosted: Object.fromEntries(
-      (ctx.rules.order.tech ?? []).filter((id) => id !== tech).map((id) => [id, 30]),
+      (ctx.rules.order.tech ?? [])
+        .filter((id) => id !== tech && id !== 'tech.future_tech')
+        .map((id) => [id, 30]),
     ),
     overflow: 25,
     futureTechs: 0,

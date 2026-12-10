@@ -151,6 +151,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'imp.offshore_platform',
     'imp.fort',
     'imp.road',
+    'imp.tribal_village',
   ]);
   expect(rules.order.res).toEqual([
     'res.wheat',
@@ -236,6 +237,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'tech.chemistry',
     'tech.combustion',
     'tech.rocketry',
+    'tech.future_tech',
   ]);
   expect(rules.records['tech.writing']).toMatchObject({
     cost: 400,
