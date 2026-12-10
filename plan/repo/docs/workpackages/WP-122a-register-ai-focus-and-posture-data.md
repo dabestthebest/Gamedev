@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-070c](WP-070c-register-automation-scoring-constants.md) |
-| Unblocks | [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
+| Unblocks | [WP-122](WP-122-estimate-strength-and-plan-war-posture.md), [WP-110c](WP-110c-enforce-ai-war-grace-from-profiles.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 
