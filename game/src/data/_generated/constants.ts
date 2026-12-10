@@ -153,6 +153,7 @@ export interface Constants {
   };
   REL: {
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+    NEW_CITY_PRESSURE_PER_POP: number;
     PANTHEON_COST: T10;
     RELIGIONS_BASE: number;
   };

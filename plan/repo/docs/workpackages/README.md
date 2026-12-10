@@ -184,7 +184,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
 | <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103), [WP-114a](#wp-114a) | `REL-010..REL-290` |
 | <a id="wp-114a"></a>[WP-114a: Register Great Prophet constants](WP-114a-register-great-prophet-constants.md) | H | [WP-071](#wp-071) | — |
-| <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066) | `REL-500..REL-595` |
+| <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066) | `REL-500`, `REL-520`, `REL-560..REL-595` |
+| <a id="wp-115a"></a>[WP-115a: Calculate city followers and majority](WP-115a-calculate-city-followers.md) | C | [WP-114](#wp-114) | `REL-510`, `REL-515`, `REL-530..REL-550` |
 | <a id="wp-116"></a>[WP-116: Offer great people and accumulate points](WP-116-offer-great-people-and-accumulate-points.md) | C | [WP-103](#wp-103), [WP-114](#wp-114) | `GP-010..GP-250` |
 | <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |
 | <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100) | `DIST-750..DIST-880` |
@@ -206,7 +207,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-128"></a>[WP-128: Assign envoys and apply bonus tiers](WP-128-assign-envoys-and-apply-bonus-tiers.md) | C | [WP-104](#wp-104) | `CS-300..CS-420` |
 | <a id="wp-129"></a>[WP-129: Account for grievances and warmonger penalties](WP-129-account-for-grievances-and-warmonger-penalties.md) | C | [WP-106](#wp-106) | `DIP-170..DIP-260` |
 | <a id="wp-130"></a>[WP-130: Tick loyalty and enforce occupation](WP-130-tick-loyalty-and-enforce-occupation.md) | B | [WP-112](#wp-112) | `LOY-300..LOY-430`, `LOY-700..LOY-710` |
-| <a id="wp-131"></a>[WP-131: Found and enhance a religion](WP-131-found-and-enhance-a-religion.md) | C | [WP-114](#wp-114) | `REL-300..REL-460` |
+| <a id="wp-131"></a>[WP-131: Found and enhance a religion](WP-131-found-and-enhance-a-religion.md) | C | [WP-114](#wp-114), [WP-115a](#wp-115a) | `REL-300..REL-460` |
 | <a id="wp-132"></a>[WP-132: Execute missionary and Inquisition actions](WP-132-execute-missionary-and-inquisition-actions.md) | C | [WP-115](#wp-115) | `REL-600..REL-720` |
 | <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-132](#wp-132) | `REL-800..REL-990` |
 | <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-116](#wp-116), [WP-133](#wp-133) | `GP-300..GP-510` |

@@ -4870,6 +4870,7 @@
         "WP-114a"
       ],
       "unblocks": [
+        "WP-115a",
         "WP-116",
         "WP-131",
         "WP-121b",
@@ -4956,9 +4957,35 @@
         "docs/design/religion.md"
       ],
       "specRefs": [
-        "REL-500..REL-595"
+        "REL-500",
+        "REL-520",
+        "REL-560..REL-595"
       ],
       "goal": "Compare passive pressure, follower rounding, conversion and pressure contribution across routes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-115a",
+      "slug": "calculate-city-followers",
+      "title": "Calculate city followers and majority",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-114"],
+      "unblocks": ["WP-131"],
+      "owns": [
+        "src/rules/religion/followers.ts",
+        "src/rules/religion/system.ts",
+        "data/rules/constants/rel.json",
+        "tests/acceptance/wp-115a-calculate-city-followers.test.ts",
+        "docs/progress/log/WP-115a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": ["REL-510", "REL-515", "REL-530..REL-550"],
+      "goal": "Provide initial city religion records and recompute followers and majority in the founding transaction.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5726,7 +5753,8 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-114"
+        "WP-114",
+        "WP-115a"
       ],
       "unblocks": [
         "WP-115"

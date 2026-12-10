@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
+| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-115a](WP-115a-calculate-city-followers.md) |
 | Unblocks | [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-300..REL-460` |

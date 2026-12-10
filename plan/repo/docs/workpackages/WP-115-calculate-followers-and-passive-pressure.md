@@ -8,11 +8,13 @@
 | Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md) |
 | Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-132](WP-132-execute-missionary-and-inquisition-actions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `REL-500..REL-595` |
+| Owned rules | `REL-500`, `REL-520`, `REL-560..REL-595` |
 
 ## Scope and deliverables
 
 Compare passive pressure, follower rounding, conversion and pressure contribution across routes.
+
+[WP-115a](WP-115a-calculate-city-followers.md) delivers initial city records and follower/majority recomputation before WP-131. The population reaction and pressure step here reuse those functions.
 
 - **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-115-calculate-followers-and-passive-pressure.test.ts`, `docs/progress/log/WP-115.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).

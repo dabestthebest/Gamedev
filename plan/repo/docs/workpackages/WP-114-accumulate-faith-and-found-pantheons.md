@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-114a](WP-114a-register-great-prophet-constants.md) |
-| Unblocks | [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-124b](WP-124b-choose-ai-pantheons.md) |
+| Unblocks | [WP-115a](WP-115a-calculate-city-followers.md), [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-124b](WP-124b-choose-ai-pantheons.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-010..REL-290` |
 

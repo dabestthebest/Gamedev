@@ -325,7 +325,7 @@ export const HANDLERS = {
   ChooseVillageReward: system14.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {
-  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system15.reactions.CityFounded],
+  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system15.reactions.CityFounded],
   CityGrew: [system9.reactions.CityGrew],
   ItemProduced: [system9.reactions.ItemProduced],
   ItemPurchased: [system9.reactions.ItemPurchased],

@@ -1,6 +1,7 @@
 {
   "PANTHEON_COST": { "kind": "amount", "value": 20 },
   "RELIGIONS_BASE": { "kind": "int", "value": 1 },
+  "NEW_CITY_PRESSURE_PER_POP": { "kind": "int", "value": 100 },
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4

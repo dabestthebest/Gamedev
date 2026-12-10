@@ -1,6 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { pantheonEffects } from './effects.ts';
+import { createCityReligion } from './followers.ts';
 import { foundPantheon, settleFaith } from './pantheons.ts';
 import { recordProphetClaim } from './prophets.ts';
 
@@ -10,6 +11,9 @@ const system = {
   commands: { FoundPantheon: foundPantheon },
   deferredCommands: ['FoundReligion', 'EnhanceReligion', 'SpreadReligion', 'LaunchInquisition'],
   reactions: {
+    CityFounded(state, { city }, ctx) {
+      createCityReligion(state, ctx, city);
+    },
     GreatPersonRecruited: recordProphetClaim,
     CivEliminated(state, { civ }) {
       state.religion.foundable = state.religion.foundable.filter((id) => id !== civ);
