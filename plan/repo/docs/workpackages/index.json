@@ -5892,6 +5892,8 @@
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-129-account-for-grievances-and-warmonger-penalties.test.ts",
+        "data/rules/constants/dip.json",
+        "data/i18n/en/diplomacy.json",
         "docs/progress/log/WP-129.md"
       ],
       "reads": [

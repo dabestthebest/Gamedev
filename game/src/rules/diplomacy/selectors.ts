@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import { atWar } from '#rules/movement/selectors.ts';
 import { stateReligion } from '#rules/religion/founding.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
+import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { pairKey } from './contact.ts';
 
 export { atWar };
@@ -34,6 +35,57 @@ export const denouncedEither = (state: Readonly<GameState>, rules: Ruleset, a: C
 export const attitudeHistory = (state: Readonly<GameState>, from: CivId, to: CivId) => [
   ...(viewOf(state, from, to)?.attitudeHistory ?? []),
 ];
+
+export function grievances(state: Readonly<GameState>, from: CivId, to: CivId) {
+  const parts = isMet(state, from, to) && viewOf(state, from, to)?.grievanceParts;
+  return breakdown(
+    'T10',
+    parts
+      ? Object.entries(parts).flatMap(([part, value]) =>
+          value ? [breakdownPart(`BD_DIP_GRIEVANCE_${part.toUpperCase()}`, value, 'add')] : [],
+        )
+      : [],
+  );
+}
+
+export function grievanceDecay(state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) {
+  if (!state.civs[from]?.alive || !state.civs[to]?.alive || !viewOf(state, from, to))
+    return { amount: 0, reason: null };
+  if (atWar(state, from, to)) return { amount: 0, reason: 'BD_DIP_NO_DECAY_WAR' };
+  const capital = state.civs[from]!.originalCapital;
+  if (capital !== null && state.cities[capital]?.owner === to)
+    return { amount: 0, reason: 'BD_DIP_NO_DECAY_CAPITAL' };
+  const era = state.eras.world.slice('era.'.length).toUpperCase();
+  return { amount: rules.constants.DIP![`GRIEVANCE_DECAY_${era}`]!, reason: null };
+}
+
+function warmonger(state: Readonly<GameState>, rules: Ruleset, viewer: CivId, actor: CivId) {
+  const dip = rules.constants.DIP!;
+  let points = 0;
+  for (const { id, kind, alive } of state.civs) {
+    if (
+      !alive ||
+      kind !== 'major' ||
+      id === viewer ||
+      id === actor ||
+      !isMet(state, viewer, id) ||
+      atWar(state, viewer, id) ||
+      denouncedEither(state, rules, viewer, id) ||
+      pairOf(state, actor, id)?.war?.jointPartners[actor] === viewer
+    )
+      continue;
+    const net = Math.max(
+      0,
+      (viewOf(state, id, actor)?.grievances ?? 0) - (viewOf(state, actor, id)?.grievances ?? 0),
+    );
+    points += Math.ceil(net / dip.WARMONGER_DIVISOR!);
+  }
+  const hate = Number(rules.records[state.civs[viewer]?.leader ?? '']?.warmongerHate ?? 100);
+  points = Math.floor((points * hate) / 100);
+  if (state.eras.world === 'era.ancient')
+    points = Math.floor((points * dip.WARMONGER_ANCIENT_PCT!) / 100);
+  return -10 * Math.min(dip.WARMONGER_CAP!, points);
+}
 
 function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) {
   const pair = pairOf(state, from, to)!;
@@ -92,6 +144,16 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
     'attitude.shared_faith':
       myReligion && myReligion === stateReligion(state, to) ? value('attitude.shared_faith') : 0,
     'attitude.at_war': atWar(state, from, to) ? value('attitude.at_war') : 0,
+    'attitude.grievances':
+      -10 *
+      Math.min(
+        rules.constants.DIP!.GRIEVANCE_ATTITUDE_CAP!,
+        Math.ceil(
+          (viewOf(state, from, to)?.grievances ?? 0) /
+            rules.constants.DIP!.GRIEVANCE_ATTITUDE_DIVISOR!,
+        ),
+      ),
+    'attitude.warmonger': warmonger(state, rules, from, to),
     'attitude.holds_our_cities': Math.max(
       cap('attitude.holds_our_cities'),
       Object.values(state.cities).reduce(

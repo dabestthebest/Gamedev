@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
+import { decayGrievances } from './grievances.ts';
 import { attitude, isMet, viewOf } from './selectors.ts';
 
 export function applyAttitudeModifier(
@@ -65,7 +66,7 @@ export function settledNear(
 }
 
 export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
-  const majors = state.civs.filter(({ kind }) => kind === 'major').sort((a, b) => a.id - b.id);
+  const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);
   const turn = state.meta.turn;
   const historyTurns = ctx.rules.constants.DIP!.ATTITUDE_HISTORY_TURNS!;
   for (const from of majors)
@@ -81,6 +82,12 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
       view.modifiers = view.modifiers.filter(
         ({ value, expires }) => value !== 0 && (expires === null || expires > turn + 1),
       );
+    }
+  decayGrievances(state, ctx.rules);
+  for (const from of majors)
+    for (const to of majors) {
+      const view = viewOf(state, from.id, to.id);
+      if (!view) continue;
       for (const [key, until] of Object.entries(view.cooldowns))
         if (until <= turn + 1) delete view.cooldowns[key];
       view.attitudeHistory.push(attitude(state, ctx.rules, from.id, to.id)?.total ?? 0);

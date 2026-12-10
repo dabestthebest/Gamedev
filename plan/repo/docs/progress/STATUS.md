@@ -20,7 +20,7 @@
 
 **M3 city-states:** [Production blocker and AI choice](log/WP-124f.md).
 
-**M3 diplomacy:** [Contact and public attitude](log/WP-106.md).
+**M3 diplomacy:** [Contact and public attitude](log/WP-106.md), [grievances and warmonger](log/WP-129.md).
 
 **Merged packages:** None.
 
