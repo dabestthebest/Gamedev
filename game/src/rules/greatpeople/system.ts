@@ -5,6 +5,7 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { prophetCost } from '#rules/religion/prophets.ts';
 import type { CivId, EraId, GreatPersonClassId } from '#rules/state/ids.ts';
 import { greatPersonAura } from './aura.ts';
+import { greatPersonLegacy } from './legacy.ts';
 import { classes, hasClaimedProphet, offer, prophet, recomputeOffers } from './offers.ts';
 import {
   available,
@@ -165,14 +166,14 @@ export default {
   roundSteps: { greatPeople: settlePeople },
   settle: null,
   invariants: [],
-  effectProviders: [greatPersonAura],
+  effectProviders: [greatPersonAura, greatPersonLegacy],
   itemGates: [],
   blockers: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
   deferredCommands: string[];
   init: unknown;
-  effectProviders: [typeof greatPersonAura];
+  effectProviders: [typeof greatPersonAura, typeof greatPersonLegacy];
   itemGates: [];
   blockers: null;
 };
