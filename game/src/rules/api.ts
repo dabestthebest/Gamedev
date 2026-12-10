@@ -49,6 +49,8 @@ export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/cityst
 export { envoyTiers, influenceRate, turnsToNextEnvoy } from '#rules/citystates/envoys.ts';
 export { levyPrice } from '#rules/citystates/levies.ts';
 export { suzerainMargin, suzerainOf } from '#rules/citystates/suzerain.ts';
+export { tradeCapacity } from '#rules/trade/capacity.ts';
+export { routeOptions } from '#rules/trade/selectors.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {

@@ -654,6 +654,8 @@ The city-state public queries are `warTargets(state, cityState)` (CS-800), `peac
 
 The city-state dashboard reads `envoyTiers`, `influenceRate`, `turnsToNextEnvoy`, `suzerainOf`, `suzerainMargin`, and `levyPrice` through the public rules API, after confirming contact.
 
+The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human using the public rules API and live visibility context. Route options use current or last-seen city knowledge; commands still validate against authoritative state.
+
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
 
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |

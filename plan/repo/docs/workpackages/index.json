@@ -6028,6 +6028,7 @@
         "WP-119a"
       ],
       "unblocks": [
+        "WP-119b",
         "WP-121",
         "WP-124",
         "WP-152"
@@ -6079,6 +6080,31 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/trade.md"],
       "specRefs": [],
       "goal": "Register the existing TRADE-730 effect and expose it to policy availability.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-119b",
+      "slug": "publish-browser-trade-route-queries",
+      "title": "Publish browser trade route queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119"],
+      "unblocks": ["WP-121g"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/host/controller.ts",
+        "tests/acceptance/wp-119b-publish-browser-trade-route-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119-integrate-trade-with-diplomacy-and-religion.md,WP-119b-publish-browser-trade-route-queries.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121g-expose-trade-route-actions.md}",
+        "docs/progress/log/WP-119b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Read human trade capacity and visibility-filtered route options through the host.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6313,7 +6339,8 @@
         "WP-121c",
         "WP-121d",
         "WP-121e",
-        "WP-121f"
+        "WP-121f",
+        "WP-121g"
       ],
       "unblocks": [
         "WP-158"
@@ -6447,6 +6474,30 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/city-states.md"],
       "specRefs": [],
       "goal": "Expose spending envoys and levying a city-state military in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121g",
+      "slug": "expose-trade-route-actions",
+      "title": "Expose trade route actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-119b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{actionButton,tradeRoutes}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/tradeRouteSmokeSave.ts",
+        "docs/progress/log/WP-121g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Start, change, and reassign trade routes in the browser.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

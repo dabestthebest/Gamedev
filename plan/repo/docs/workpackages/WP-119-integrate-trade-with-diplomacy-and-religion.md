@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md), [WP-119a](WP-119a-register-trader-immunity.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
+| Unblocks | [WP-119b](WP-119b-publish-browser-trade-route-queries.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `TRADE-700..TRADE-830` |
 
