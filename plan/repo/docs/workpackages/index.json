@@ -949,7 +949,8 @@
         "docs/design/units-combat.md"
       ],
       "specRefs": [
-        "UNIT-010..UNIT-150"
+        "UNIT-010..UNIT-100",
+        "UNIT-120..UNIT-150"
       ],
       "goal": "Prove allowed placement and stacking; a rejected placement must leave the unit and RNG untouched.",
       "humanCheckpoint": "PT-1",
@@ -1191,7 +1192,8 @@
       "unblocks": [
         "WP-023",
         "WP-025",
-        "WP-026"
+        "WP-026",
+        "WP-070b"
       ],
       "owns": [
         "src/host/controller.ts",
@@ -1716,7 +1718,8 @@
         "WP-015"
       ],
       "unblocks": [
-        "WP-018"
+        "WP-018",
+        "WP-070b"
       ],
       "owns": [
         "src/rules/movement/**/!(slice|commands|events).ts",
@@ -2525,7 +2528,8 @@
         "WP-054"
       ],
       "unblocks": [
-        "WP-073"
+        "WP-073",
+        "WP-070b"
       ],
       "owns": [
         "src/rules/cities/production.ts",
@@ -2649,7 +2653,8 @@
         "WP-058"
       ],
       "unblocks": [
-        "WP-064"
+        "WP-064",
+        "WP-070b"
       ],
       "owns": [
         "src/rules/units/**/!(slice|commands|events).ts",
@@ -2939,7 +2944,8 @@
         "WP-068",
         "WP-070",
         "WP-102",
-        "WP-115"
+        "WP-115",
+        "WP-070b"
       ],
       "owns": [
         "src/rules/trade/**/!(slice|commands|events).ts",
@@ -3252,14 +3258,17 @@
         "WP-076",
         "WP-066",
         "WP-069",
-        "WP-070a"
+        "WP-070a",
+        "WP-070b"
       ],
       "unblocks": [
         "WP-122"
       ],
       "owns": [
         "src/ai/**",
+        "src/host/controller.ts",
         "tests/unit/ai/**",
+        "tests/unit/host/controller.test.ts",
         "tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts",
         "docs/progress/log/WP-070.md"
       ],
@@ -3320,6 +3329,56 @@
         "AI-190"
       ],
       "goal": "Expose deterministic fog-safe danger estimates for automation and war planning.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070b",
+      "slug": "wire-end-turn-automation-and-unit-orders",
+      "title": "Wire end-turn automation and unit orders",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "infra",
+      "size": "M",
+      "deps": [
+        "WP-021",
+        "WP-033",
+        "WP-056",
+        "WP-059",
+        "WP-066"
+      ],
+      "unblocks": [
+        "WP-070"
+      ],
+      "owns": [
+        "src/host/controller.ts",
+        "src/rules/units/orders.ts",
+        "src/rules/units/disband.ts",
+        "src/rules/units/system.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/unit/host/controller.test.ts",
+        "tests/unit/rules/units/orders.test.ts",
+        "tests/unit/rules/units/disband.test.ts",
+        "tests/unit/rules/units/system.test.ts",
+        "tests/unit/rules/movement/move.test.ts",
+        "tests/unit/rules/_generated/registry.test.ts",
+        "tests/acceptance/wp-070b-wire-end-turn-automation-and-unit-orders.test.ts",
+        "docs/progress/log/WP-070b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/units-combat.md"
+      ],
+      "specRefs": [
+        "UNIT-110"
+      ],
+      "goal": "Dispatch and log human automation before ending the turn, maintain standing automation orders, and enable legal unit disbanding.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { isLand } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
+import { disband } from './disband.ts';
 import { healUnits } from './healing.ts';
 import { setUnitOrder } from './orders.ts';
 import { canFortify } from './placement.ts';
@@ -13,8 +14,12 @@ import { upgradeUnit } from './upgrades.ts';
 const system = {
   id: 'units',
   order: 70,
-  commands: { Promote: promote, UpgradeUnit: upgradeUnit, SetUnitOrder: setUnitOrder },
-  deferredCommands: ['DisbandUnit'],
+  commands: {
+    Promote: promote,
+    UpgradeUnit: upgradeUnit,
+    SetUnitOrder: setUnitOrder,
+    DisbandUnit: disband,
+  },
   reactions: {},
   settle: null,
   invariants: [],
@@ -51,7 +56,6 @@ const system = {
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: string[];
   roundSteps: object;
   effectProviders: [];
   itemGates: [];

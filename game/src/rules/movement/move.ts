@@ -375,7 +375,8 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
         break;
     }
     const pending = sack === null ? path.slice(walked.length) : [];
-    unit.order = pending.length ? { kind: 'goto', target: pending.at(-1)!, path: pending } : null;
+    if (fromOrder !== 'automate' && fromOrder !== 'explore')
+      unit.order = pending.length ? { kind: 'goto', target: pending.at(-1)!, path: pending } : null;
     const scope = { tiles, civs: [unit.owner], global: false };
     if (walked.length > 0 || sack === null)
       ctx.emit(

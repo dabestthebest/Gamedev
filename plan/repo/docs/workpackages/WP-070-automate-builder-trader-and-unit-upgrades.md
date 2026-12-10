@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-076](WP-076-run-barbarian-units-and-village-choices.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md) |
+| Depends on | [WP-076](WP-076-run-barbarian-units-and-village-choices.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
 | Unblocks | [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
@@ -14,7 +14,7 @@
 
 Show player and AI automation respects legal targets, slot limits, resource budgets and the fog view.
 
-- **Owns in the game repo:** `src/ai/**`, `tests/unit/ai/**`, `tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts`, `docs/progress/log/WP-070.md`.
+- **Owns in the game repo:** `src/ai/**`, `src/host/controller.ts`, `tests/unit/ai/**`, `tests/unit/host/controller.test.ts`, `tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts`, `docs/progress/log/WP-070.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ai.md](../design/ai.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

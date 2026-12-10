@@ -11,12 +11,24 @@ import {
   rebuildVisibility,
   villageOfferPreview,
 } from '#rules/api.ts';
-import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
+import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
 import { planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
 
-export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) {
+type AutomationPlanner = (
+  state: GameState,
+  civ: number,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+  rng: GameState['meta']['rng']['general'],
+) => readonly Command[];
+
+export function createController(
+  setup: GameSetup,
+  rules: Ruleset,
+  ai?: AIHost,
+  planAutomation?: AutomationPlanner,
+) {
   const newContext = () => createContext(rules, { checkInvariants: true, allowDebug: false });
   let ctx = newContext();
   let { state } = createGame(setup, ctx);
@@ -80,6 +92,33 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
   function checkpoint() {
     checkpoints.push({ command: commands.length, turn: state.meta.turn, hash: hashState(state) });
   }
+  function dispatchHuman(command: Command) {
+    if (
+      command.type !== 'EndTurn' ||
+      command.civ !== human ||
+      state.meta.phase !== 'player' ||
+      state.meta.activeCiv !== human ||
+      !planAutomation ||
+      !Object.values(state.units).some(
+        ({ owner, order }) =>
+          owner === human && (order?.kind === 'explore' || order?.kind === 'automate'),
+      )
+    )
+      return applyHuman(command);
+
+    const copy = structuredClone(state);
+    const planningContext = newContext();
+    rebuildVisibility(copy, planningContext);
+    const events: GameEvent[] = [];
+    for (const action of planAutomation(copy, human, planningContext, copy.meta.rng.general)) {
+      if (action.civ !== human || action.type === 'EndTurn') continue;
+      const result = applyHuman(action);
+      if (result.ok) events.push(...result.events);
+    }
+    const result = applyHuman(command);
+    if (result.ok) result.events.unshift(...events);
+    return result;
+  }
   return {
     get human() {
       return human;
@@ -97,7 +136,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     legal: () => (busy ? [] : legalCommands(state, human, ctx)),
     dispatch(command: Command) {
       if (busy) return blocked();
-      const result = applyHuman(command);
+      const result = dispatchHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
       while (needsAI()) result.events.push(...syncBatch());
       checkpoint();
@@ -105,7 +144,7 @@ export function createController(setup: GameSetup, rules: Ruleset, ai?: AIHost) 
     },
     async dispatchAsync(command: Command) {
       if (busy) return blocked();
-      const result = applyHuman(command);
+      const result = dispatchHuman(command);
       if (!result.ok || command.type !== 'EndTurn') return result;
       busy = true;
       try {
