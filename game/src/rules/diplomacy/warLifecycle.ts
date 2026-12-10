@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CasusBelliId, CivId } from '#rules/state/ids.ts';
 import { addPair, pairKey } from './contact.ts';
+import { endDeal } from './delivery.ts';
 import { atWar, pairOf, viewOf } from './selectors.ts';
 
 const scope = (civs: CivId[]) => ({ tiles: [], civs, global: false });
@@ -13,6 +14,7 @@ export function beginWar(
   civ: CivId,
   target: CivId,
   cause: CasusBelliId,
+  breaker = civ,
 ) {
   const pair = addPair(state, pairKey(civ, target));
   const turn = state.meta.turn;
@@ -30,11 +32,8 @@ export function beginWar(
     jointPartners: { [civ]: null, [target]: null },
     separatePeaceAfter: null,
   };
-  for (const { id, a, b } of Object.values(state.diplomacy.deals))
-    if (pairKey(a, b) === pairKey(civ, target)) {
-      delete state.diplomacy.deals[id];
-      ctx.emit({ type: 'DealEnded', deal: id, a, b, cause: 'war' }, scope([a, b]));
-    }
+  for (const deal of Object.values(state.diplomacy.deals))
+    if (pairKey(deal.a, deal.b) === pairKey(civ, target)) endDeal(state, ctx, deal, 'war', breaker);
   for (const [a, b] of [
     [civ, target],
     [target, civ],
@@ -101,11 +100,8 @@ export function reconcileCityStateWars(
 
 export function closeEliminatedRelations(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId) {
   if (state.civs[civ]?.kind !== 'major') return;
-  for (const { id, a, b } of Object.values(state.diplomacy.deals))
-    if (a === civ || b === civ) {
-      delete state.diplomacy.deals[id];
-      ctx.emit({ type: 'DealEnded', deal: id, a, b, cause: 'eliminated' }, scope([a, b]));
-    }
+  for (const deal of Object.values(state.diplomacy.deals))
+    if (deal.a === civ || deal.b === civ) endDeal(state, ctx, deal, 'eliminated');
   for (const { id, from, to } of Object.values(state.diplomacy.proposals))
     if (from === civ || to === civ) delete state.diplomacy.proposals[id];
   for (const { id } of state.civs) {

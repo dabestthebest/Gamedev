@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { applyAttitudeModifier, settledNear, updateAttitude } from './attitude.ts';
 import { addPair, pairKey, settleContact } from './contact.ts';
+import { deliverDeals } from './delivery.ts';
 import {
   captureGrievances,
   cityStateGrievances,
@@ -9,6 +10,7 @@ import {
   razeGrievances,
   warGrievances,
 } from './grievances.ts';
+import { expireProposals, propose, respondProposal } from './proposals.ts';
 import { declareWar } from './war.ts';
 import { closeEliminatedRelations, reconcileCityStateWars } from './warLifecycle.ts';
 import { recordWarEvidence } from './warScore.ts';
@@ -16,9 +18,10 @@ import { recordWarEvidence } from './warScore.ts';
 const system = {
   id: 'diplomacy',
   order: 190,
-  commands: { DeclareWar: declareWar },
-  deferredCommands: ['Propose', 'RespondProposal', 'Denounce', 'CancelTreaty'],
+  commands: { DeclareWar: declareWar, Propose: propose, RespondProposal: respondProposal },
+  deferredCommands: ['Denounce', 'CancelTreaty'],
   reactions: {
+    CivTurnEnded: (state, { civ }, ctx) => expireProposals(state, ctx, civ),
     CityTransferred(state, event, ctx) {
       captureGrievances(state, event, ctx);
       recordWarEvidence(state, event, ctx);
@@ -48,7 +51,7 @@ const system = {
   },
   settle: settleContact,
   invariants: [],
-  roundSteps: { diplomacy: updateAttitude },
+  roundSteps: { deals: deliverDeals, diplomacy: updateAttitude },
   effectProviders: [],
   itemGates: [],
   blockers: null,

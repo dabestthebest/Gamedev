@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
+import { expireDeals } from './delivery.ts';
 import { decayGrievances } from './grievances.ts';
 import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
 
@@ -87,6 +88,7 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const pair of Object.values(state.diplomacy.pairs))
     if (pair.peaceTreatyUntil !== null && pair.peaceTreatyUntil <= turn + 1)
       pair.peaceTreatyUntil = null;
+  expireDeals(state, ctx);
   const dip = ctx.rules.constants.DIP!;
   const position = (tile: TileIndex) => toAxial(tileOffset(tile, state.map.width));
   const territories = new Map(majors.map(({ id }) => [id, [] as ReturnType<typeof position>[]]));

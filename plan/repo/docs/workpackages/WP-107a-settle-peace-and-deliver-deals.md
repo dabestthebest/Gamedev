@@ -16,6 +16,8 @@ Implement [peace terms and valuation](../design/diplomacy.md#27-peace), includin
 
 Uses WP-109a's shared resource-copy, eligibility and income selectors.
 
+City-state acceptance and direct-war cleanup are `deferred-to-WP-111` (CS-830).
+
 ## Acceptance checks
 
 1. **WP-107a-AC1 — `DIP-410`, `DIP-430`.** Validate the minimum war length and settle peace in event order with a new war lock.

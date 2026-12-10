@@ -158,7 +158,7 @@ function declare(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId, targe
         pact(state, id, target) &&
         !warGate(state, id, civ)
       ) {
-        beginWar(state, ctx, id, civ, 'casus.justified');
+        beginWar(state, ctx, id, civ, 'casus.justified', civ);
         joined.push(id);
       }
   }
