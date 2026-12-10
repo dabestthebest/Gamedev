@@ -1,5 +1,10 @@
 import { expect, test } from 'vitest';
-import { districtTiles, purchaseTiles, submitPlacement } from '#client/ui/cityMap.ts';
+import {
+  districtTiles,
+  purchaseTiles,
+  queuePlacement,
+  submitPlacement,
+} from '#client/ui/cityMap.ts';
 import { applyCommand, validateCommand } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
@@ -70,4 +75,28 @@ test('WP-077a-AC4 UI-490: a refused queue leaves the purchased tile and gold cha
   expect(state.map.tiles[tiles.B!]!.owner).toBe(0);
   expect(state.civs[0]!.gold).toBe(800);
   expect(state.districts.byTile[tiles.B!]).toBeUndefined();
+});
+
+test('WP-077a UI-470 UI-490 review: districts replace, append or insert on placement', () => {
+  const { state, ctx, city, tiles } = fixture();
+  const warrior = { kind: 'unit', id: 'unit.warrior' } as const;
+  const scout = { kind: 'unit', id: 'unit.scout' } as const;
+  city.queue = [warrior, scout];
+  const entry = districtTiles(state, ctx, city, 'dist.campus', () => true).find(
+    ({ tile }) => tile === tiles.B,
+  )!;
+  const queue = (keys: Partial<Parameters<typeof queuePlacement>[4]>) =>
+    queuePlacement(entry, state, ctx, city, {
+      shiftKey: false,
+      ctrlKey: false,
+      metaKey: false,
+      ...keys,
+    });
+  expect(queue({}).command.items).toEqual([entry.item, scout]);
+  expect(queue({ shiftKey: true }).command.items).toEqual([warrior, scout, entry.item]);
+  expect(queue({ ctrlKey: true }).command.items).toEqual([entry.item, warrior, scout]);
+  expect(queue({ metaKey: true }).command.items).toEqual([entry.item, warrior, scout]);
+  city.queue = Array.from({ length: 5 }, () => warrior);
+  expect(queue({ shiftKey: true }).reason).toBe('Queue full (5 / 5)');
+  expect(queue({ metaKey: true }).reason).toBe('Queue full (5 / 5)');
 });

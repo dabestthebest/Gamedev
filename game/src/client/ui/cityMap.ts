@@ -15,7 +15,32 @@ type City = GameState['cities'][number];
 type Context = ReturnType<typeof createContext<Ruleset>>;
 type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Purchase = Extract<Command, { type: 'PurchaseTile' }>;
+export type QueueModifiers = Pick<MouseEvent, 'shiftKey' | 'ctrlKey' | 'metaKey'>;
 export type CityMapMode = { kind: 'purchase' | 'pin' } | { kind: 'district'; id: DistrictTypeId };
+
+export function queuePlacement(
+  entry: ReturnType<typeof districtTiles>[number],
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  modifiers: QueueModifiers,
+) {
+  const insert = modifiers.ctrlKey || modifiers.metaKey;
+  if ((!insert && !modifiers.shiftKey) || entry.placementReason) return entry;
+  const command = {
+    ...entry.command,
+    items: insert ? [entry.item, ...city.queue] : [...city.queue, entry.item],
+  };
+  const max = ctx.rules.constants.ARCH!.MAX_QUEUE_ITEMS!;
+  if (command.items.length > max)
+    return { ...entry, command, reason: `Queue full (${max} / ${max})` };
+  const validation = entry.buy ? undefined : validateCommand(state, command, ctx);
+  return {
+    ...entry,
+    command,
+    reason: validation && !validation.ok ? refusal(validation) : undefined,
+  };
+}
 
 export async function submitPlacement(
   entry: Pick<ReturnType<typeof districtTiles>[number], 'buy' | 'command'>,
@@ -79,28 +104,27 @@ export function districtTiles(
     .map((row) => {
       const { tile } = row;
       const buy = !row.valid && prospective.get(tile) ? purchases.get(tile) : undefined;
+      const item = { kind: 'district', id, tile } as const;
       const command: Queue = {
         type: 'SetQueue',
         civ: city.owner,
         city: city.id,
         repeat: city.repeat,
-        items: [{ kind: 'district', id, tile }, ...city.queue.slice(1)],
+        items: [item, ...city.queue.slice(1)],
       };
       const validation = row.valid ? validateCommand(state, command, ctx) : undefined;
-      const rejected =
-        validation && !validation.ok
-          ? validation
-          : buy && !buy.validation.ok
-            ? buy.validation
+      const placementReason =
+        buy && !buy.validation.ok
+          ? refusal(buy.validation)
+          : !row.valid && !buy
+            ? refusal({ ok: false, reason: row.reason, params: {} })
             : undefined;
-      const reason = rejected
-        ? refusal(rejected)
-        : !row.valid && !buy
-          ? refusal({ ok: false, reason: row.reason, params: {} })
-          : undefined;
+      const reason = validation && !validation.ok ? refusal(validation) : placementReason;
       const neighbors = assumed.filter((site) => site.tile !== tile);
       return {
         tile,
+        item,
+        placementReason,
         buy,
         reason,
         command,

@@ -57,7 +57,7 @@ export function Board({
   modeTargets?: ((tile: number) => boolean) | undefined;
   attackTargets?: ReadonlySet<number>;
   fog(tile: number): Fog;
-  choose(tile: number): void;
+  choose(tile: number, event: MouseEvent | KeyboardEvent): void;
   contextAction?(tile: number): void;
   marks?: ReadonlyMap<number, TileMark>;
   inspect?(tile: number | null): void;
@@ -137,9 +137,9 @@ export function Board({
         const onCamera = hexIntersectsViewport({ x, y }, bounds);
         const actionable = (target || attackTarget || own || ownCity) && onCamera;
         const inspectable = (!!mark || modeTarget) && onCamera;
-        const activate = () => {
+        const activate = (event: MouseEvent | KeyboardEvent) => {
           inspect?.(mark ? tile : null);
-          choose(tile);
+          choose(tile, event);
         };
         const label =
           modeTarget && mark?.title
@@ -172,7 +172,7 @@ export function Board({
             onKeyDown={(e) => {
               if ((actionable || inspectable) && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                if (!e.repeat) activate();
+                if (!e.repeat) activate(e);
               }
             }}
           >

@@ -450,7 +450,7 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
     .first();
   await expect(buy).toBeAttached();
   await map.screenshot({ path: info.outputPath('district-placement.png') });
-  await buy.locator('xpath=ancestor::*[@data-tile][1]').press('Enter');
+  await buy.locator('xpath=ancestor::*[@data-tile][1]').press('Shift+Enter');
   const dialog = page.getByRole('dialog', { name: 'Confirm district placement' });
   await expect(dialog).toContainText(
     'Buy this tile for 20 gold and place Campus? Districts are permanent.',
@@ -463,6 +463,8 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await expect(cards.first()).toContainText('City Center');
   await expect(cards.nth(1)).toContainText(/Campus.*Site.*locked cost/);
   await city.screenshot({ path: info.outputPath('district-buildings.png') });
+  await page.getByText('Production · Colony').click();
+  await expect(page.getByText(/^Queue: Warrior, Campus/)).toBeVisible();
 });
 
 test('WP-077 UI-430 review: a visible target enables Encampment strikes', async ({ page }) => {

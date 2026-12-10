@@ -42,7 +42,10 @@ export function layoutSmokeSave(mode?: 'placement' | 'repairs' | 'strike-ready' 
       buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: true, turn: 1 }],
     };
   }
-  if (mode === 'placement') state.map.tiles[tiles.A!]!.feature = 'feat.rainforest';
+  if (mode === 'placement') {
+    state.map.tiles[tiles.A!]!.feature = 'feat.rainforest';
+    state.cities[state.civs[0]!.capital!]!.queue = [{ kind: 'unit', id: 'unit.warrior' }];
+  }
   if (strike) {
     const tile = tiles.A!;
     const city = state.civs[0]!.capital!;

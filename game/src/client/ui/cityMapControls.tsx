@@ -102,9 +102,7 @@ export function PlacementDialog({
   useLayoutEffect(() => {
     dialog.current?.showModal();
   }, []);
-  const district = contentLabel(
-    entry.command.items[0]!.kind === 'district' ? entry.command.items[0]!.id : '',
-  );
+  const district = contentLabel(entry.item.id);
   return (
     <dialog ref={dialog} aria-label="Confirm district placement" onCancel={close}>
       <p>

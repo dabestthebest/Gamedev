@@ -22,6 +22,7 @@ import {
   districtTiles,
   placementDetails,
   purchaseTiles,
+  queuePlacement,
   submitPlacement,
 } from '#client/ui/cityMap.ts';
 import type { CityMapMode } from '#client/ui/cityMap.ts';
@@ -609,7 +610,7 @@ function App() {
               const move = moves.get(tile);
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
-            choose={(tile) => {
+            choose={(tile, modifiers) => {
               if (encampment !== null) {
                 const strike = mapAttacks.find(({ target }) => target === tile);
                 if (strike) {
@@ -618,9 +619,14 @@ function App() {
                 }
                 return;
               }
-              if (mapMode?.kind === 'district') {
-                const entry = placements.find((row) => row.tile === tile);
-                if (!entry || entry.reason) return;
+              if (mapMode?.kind === 'district' && city) {
+                const choice = placements.find((row) => row.tile === tile);
+                if (!choice) return;
+                const entry = queuePlacement(choice, state, placementContext, city, modifiers);
+                if (entry.reason) {
+                  setNotice(entry.reason);
+                  return;
+                }
                 if (entry.buy || districtConfirmationRequired()) setPlacement(entry);
                 else void place(entry, false);
                 return;
