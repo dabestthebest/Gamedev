@@ -172,7 +172,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-102b"></a>[WP-102b: Resolve world-era transitions](WP-102b-resolve-world-era-transitions.md) | C | [WP-061](#wp-061), [WP-071](#wp-071) | `ERA-010..ERA-140` |
 | <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071), [WP-102a](#wp-102a), [WP-102b](#wp-102b) | `ERA-200..ERA-290`, `ERA-600` |
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
-| <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-115](#wp-115) | `CS-010..CS-220` |
+| <a id="wp-104a"></a>[WP-104a: Gate city-state commands](WP-104a-gate-city-state-commands.md) | C | [WP-004a](#wp-004a) | — |
+| <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-104a](#wp-104a), [WP-115](#wp-115) | `CS-010..CS-220` |
 | <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128) | `CS-500..CS-740` |
 | <a id="wp-106"></a>[WP-106: Track contact and public attitude](WP-106-track-contact-and-public-attitude.md) | C | [WP-100](#wp-100), [WP-104](#wp-104) | `DIP-010..DIP-150` |
 | <a id="wp-107"></a>[WP-107: Declare wars and settle peace](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129) | `DIP-280..DIP-460`, `DIP-870..DIP-930` |

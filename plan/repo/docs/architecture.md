@@ -656,6 +656,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 **Table 3.3: contract files** (changed only by work packages of type `contract`, ARCH-170)
 
+WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-state seats before calling a command handler. Unit-specific restrictions remain with the command owners (CS-150).
+
 | Files | Why |
 |---|---|
 | `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc.json`, `.gitattributes`, `.editorconfig` | toolchain |

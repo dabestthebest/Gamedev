@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-003](WP-003-build-deterministic-core-utilities.md) |
-| Unblocks | [WP-004b](WP-004b-define-system-slice-contracts.md) |
+| Unblocks | [WP-004b](WP-004b-define-system-slice-contracts.md), [WP-104a](WP-104a-gate-city-state-commands.md) |
 | Human checkpoint | HC-1 |
 | Owned rules | `ARCH-280..ARCH-330` |
 

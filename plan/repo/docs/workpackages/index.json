@@ -268,7 +268,8 @@
         "WP-003"
       ],
       "unblocks": [
-        "WP-004b"
+        "WP-004b",
+        "WP-104a"
       ],
       "owns": [
         "src/rules/state/**",
@@ -4488,7 +4489,8 @@
       "deps": [
         "WP-101",
         "WP-103",
-        "WP-115"
+        "WP-115",
+        "WP-104a"
       ],
       "unblocks": [
         "WP-106",
@@ -4513,6 +4515,29 @@
         "CS-010..CS-220"
       ],
       "goal": "Generate, initialize and meet neutral cities without mixing in states excluded by the roster constraints; initialize faith state through the WP-115 contract.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-104a",
+      "slug": "gate-city-state-commands",
+      "title": "Gate city-state commands",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-004a"],
+      "unblocks": ["WP-104"],
+      "owns": [
+        "src/rules/engine/dispatch.ts",
+        "tests/acceptance/wp-104a-gate-city-state-commands.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-104a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Apply the canonical city-state seat restriction consistently at dispatch.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

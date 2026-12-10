@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
+| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-104a](WP-104a-gate-city-state-commands.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
 | Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-128](WP-128-assign-envoys-and-apply-bonus-tiers.md), [WP-151](WP-151-implement-aztec-korean-and-greek-uniques.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-010..CS-220` |
