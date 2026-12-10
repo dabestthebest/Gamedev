@@ -3,6 +3,30 @@ import { applyCommand, hashState, predict } from '#rules/api.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 test.each([
+  ['unit.man_at_arms', 'promo.elite_guard'],
+  ['unit.tank', 'promo.breakthrough'],
+] as const)(
+  'WP-018-AC2 UNIT-390: %s with %s can attack twice but not three times',
+  (type, promotion) => {
+    const { state, ctx, units, tiles } = makeState(['gBgAg.', ' gDgCg.'], {
+      units: {
+        A: { owner: 0, type, moves: 16, promotions: [promotion] },
+        B: { owner: 3, type: 'unit.warrior', hp: 1 },
+        C: { owner: 3, type: 'unit.warrior', hp: 1 },
+        D: { owner: 3, type: 'unit.warrior', hp: 1 },
+      },
+    });
+    const attack = (target: number) =>
+      applyCommand(state, { type: 'MeleeAttack', civ: 0, unit: units.A!, target }, ctx);
+    expect(attack(tiles.B!)).toMatchObject({ ok: true });
+    expect(attack(tiles.D!)).toMatchObject({ ok: true });
+    expect(state.units[units.A!]!.moves).toBeGreaterThan(0);
+    expect(state.units[units.A!]!.attacksThisTurn).toBe(2);
+    expect(attack(tiles.C!)).toMatchObject({ ok: false, reason: 'ERR_COMBAT_NO_ATTACKS' });
+  },
+);
+
+test.each([
   ['unit.horseman', 16, 12],
   ['unit.courser', 3, 0],
   ['unit.cavalry', 20, 16],
