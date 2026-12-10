@@ -1,0 +1,78 @@
+.notification-stack,
+.turn-summary {
+  position: fixed;
+  z-index: 2;
+  top: 104px;
+  right: 8px;
+  width: min(300px, calc(100vw - 16px));
+}
+.notification-stack {
+  display: grid;
+  gap: 4px;
+}
+.notification-stack article {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 44px;
+  border: 1px solid var(--text-dim);
+  border-radius: 6px;
+  background: var(--panel);
+  box-sizing: border-box;
+}
+.notification-stack .notification-jump {
+  flex: 1;
+  height: 100%;
+  padding: 0 6px;
+  text-align: left;
+}
+.notification-stack summary {
+  cursor: pointer;
+  padding: 0 7px;
+}
+.notification-actions,
+.turn-summary {
+  border: 1px solid var(--text-dim);
+  border-radius: 6px;
+  padding: 8px;
+  background: var(--panel);
+}
+.notification-actions {
+  position: absolute;
+  z-index: 1;
+  right: 0;
+  width: calc(100% - 18px);
+}
+.turn-summary {
+  box-sizing: border-box;
+  max-height: max(160px, calc(100vh - 376px));
+  overflow: auto;
+}
+@media (min-width: 1024px) {
+  .turn-summary-offset {
+    right: 448px;
+    width: min(300px, calc(100vw - 744px));
+  }
+}
+.notification-log label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.notification-log li,
+.turn-summary li {
+  margin-block: 4px;
+}
+.notification-urgent {
+  outline: 1px solid #e9ac65;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .notification-urgent {
+    animation: notification-pulse 1s ease-in-out infinite alternate;
+  }
+}
+@keyframes notification-pulse {
+  to {
+    outline-width: 3px;
+  }
+}

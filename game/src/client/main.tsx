@@ -46,6 +46,14 @@ import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { PromiseWarning } from '#client/ui/promiseWarning.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
 import { ReligionDashboard } from '#client/ui/religionDashboard.tsx';
+import {
+  NotificationLog,
+  NotificationStack,
+  TurnSummary,
+  useNotifications,
+} from '#client/ui/notificationCenter.tsx';
+import { notificationEvents } from '#client/ui/notificationEvents.ts';
+import type { NotificationTarget } from '#client/ui/notificationEvents.ts';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
 import {
@@ -204,6 +212,7 @@ function App() {
   const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
   const [diplomacyReply, setDiplomacyReply] = useState('');
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
+  const notifications = useNotifications();
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
   const [trade, setTrade] = useState<{ initialTrader?: number }>();
   const [tradePreview, setTradePreview] = useState<{
@@ -504,6 +513,16 @@ function App() {
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
+  function jumpToNotification(target: NotificationTarget) {
+    if (target.screen === 'trade') setTrade({});
+    else if (target.screen === 'leader') setDiplomacy({ leader: target.id });
+    else {
+      const destination = game.state.cities[target.id];
+      if (!destination || destination.owner !== human) return;
+      showCity(destination.id);
+      setEraJump({ tile: destination.tile });
+    }
+  }
   async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
     if (
@@ -519,6 +538,17 @@ function App() {
     }
     if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
+    if (
+      command.type === 'MoveUnit' ||
+      command.type === 'MeleeAttack' ||
+      command.type === 'RangedAttack' ||
+      command.type === 'SetPin' ||
+      command.type === 'PurchaseTile' ||
+      command.type === 'CityStrike' ||
+      command.type === 'EncampmentStrike' ||
+      (command.type === 'SetQueue' && mapMode?.kind === 'district')
+    )
+      notifications.setSummaryOpen(false);
     if (command.type === 'EndTurn') setThinking(true);
     const endingProposals =
       command.type === 'EndTurn'
@@ -533,6 +563,18 @@ function App() {
     if ('events' in result) {
       const messages = leaderNotices(result.events, game.state, human, rules);
       if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
+      const entries = notificationEvents(
+        result.events,
+        game.state,
+        human,
+        cityName,
+        notifications.currentPreferences(),
+      );
+      notifications.deliver(entries, game.state.meta.turn);
+      if (command.type === 'EndTurn' && result.ok && game.state.meta.phase === 'player') {
+        const started = result.events.findLast(({ type }) => type === 'TurnStarted');
+        if (started) notifications.summarize(entries.filter(({ seq }) => seq <= started.seq));
+      }
     }
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
@@ -633,6 +675,9 @@ function App() {
         if (key === 'f1') {
           event.preventDefault();
           setDiplomacy({});
+        } else if (key === 'f7') {
+          event.preventDefault();
+          notifications.setOpen(true);
         } else if (key === 'b' && unit) {
           const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
           if (!unavailable && validate(command).ok) {
@@ -647,7 +692,8 @@ function App() {
         return;
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
-      if (menu?.open) menu.open = false;
+      if (notifications.summaryOpen) notifications.setSummaryOpen(false);
+      else if (menu?.open) menu.open = false;
       else if (encampment !== null) setEncampment(null);
       else if (mapMode) changeMapMode(null);
       else if (
@@ -695,6 +741,9 @@ function App() {
       <button type="button" disabled={thinking} onClick={() => setTrade({})}>
         Trade routes
       </button>
+      <button type="button" onClick={() => notifications.setOpen(true)}>
+        Notification log (F7)
+      </button>
       {dedication && (
         <button type="button" disabled={thinking} onClick={() => setEraOpen(true)}>
           Era dashboard · {eraStatus(eraView)}
@@ -714,6 +763,7 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          notifications.reset();
           setCityStatesOpen(false);
           closeTrade();
           setEraOpen(false);
@@ -739,6 +789,16 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          notifications.reset(
+            notificationEvents(
+              game.state.log.entries,
+              game.state,
+              game.human,
+              cityName,
+              notifications.preferences,
+            ),
+            game.state.meta.turn,
+          );
           setCityStatesOpen(false);
           closeTrade();
           setEraOpen(false);
@@ -1553,6 +1613,11 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {!city && !notifications.summaryOpen && (
+        <NotificationStack center={notifications} jump={jumpToNotification} />
+      )}
+      <TurnSummary center={notifications} jump={jumpToNotification} cityOpen={Boolean(city)} />
+      {notifications.open && <NotificationLog center={notifications} jump={jumpToNotification} />}
       {eraOpen && (
         <EraDashboard
           {...eraView}

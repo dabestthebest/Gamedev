@@ -861,6 +861,30 @@ test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see th
   await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
 });
 
+test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await page.keyboard.press('F7');
+  await log.getByText('Notification levels', { exact: true }).click();
+  await log.getByLabel('City growth').selectOption('popup');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await page.keyboard.press('F7');
+  await log.getByText('Notification levels', { exact: true }).click();
+  await log.getByLabel('City growth').selectOption('off');
+  await expect(log.getByText('No notifications yet.')).toBeVisible();
+  await expect(log.getByRole('button', { name: 'Since your last turn' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(stack).toHaveCount(0);
+});
+
 test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and automate its Trader', async ({
   page,
 }, info) => {
@@ -881,6 +905,119 @@ test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and 
   await route.getByRole('button', { name: 'Auto', exact: true }).click();
   await expect(route.getByRole('button', { name: 'Stop auto' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('trade-route-active.png') });
+});
+
+test('WP-121n UI-690: a growth toast waits for the stack after the summary and city screen', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await page.clock.install();
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  const growth = summary.getByRole('button', { name: 'Rome grew to 2' });
+  await expect(growth).toBeVisible();
+  await page.clock.fastForward(5000);
+  await growth.click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await expect(city.getByRole('heading', { name: '★ Rome', exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(summary).toHaveCount(0);
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  await expect(stack).toHaveCount(0);
+  await page.clock.fastForward(5000);
+  await city.getByRole('button', { name: 'Close city' }).click();
+  await expect(city).toHaveCount(0);
+  await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await page.clock.fastForward(4000);
+  await expect(stack).toHaveCount(0);
+});
+
+test('WP-121n UI-690 UI-700: reading overflow notices clears one-slot toast overflow', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 460 });
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth-and-post'));
+  await page.clock.install();
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await expect(
+    summary.getByRole('button', { name: 'Trading post established in Antium' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  const more = stack.getByRole('button', { name: '+2 more' });
+  await page.clock.fastForward(5000);
+  await expect(more).toBeVisible();
+  await stack.screenshot({ path: info.outputPath('one-slot-overflow.png') });
+  await more.click();
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await expect(log.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await expect(
+    log.getByRole('button', { name: 'Trading post established in Antium' }),
+  ).toBeVisible();
+  await log.screenshot({ path: info.outputPath('one-slot-overflow-log.png') });
+  await page.keyboard.press('Escape');
+  await page.clock.fastForward(4000);
+  await expect(stack).toHaveCount(0);
+});
+
+test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged growth, log route changes and reopen the turn summary', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 16.');
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await trade.getByRole('button', { name: 'Choose route' }).click();
+  await trade.getByRole('button', { name: 'Rome → Antium' }).click();
+  await expect(trade.getByRole('region', { name: 'Rome to Antium' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  await expect(stack).toHaveCount(0);
+  await page.keyboard.press('F7');
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await expect(
+    log.getByRole('button', { name: 'Trade route started: Rome to Antium' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.clock.install();
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await expect(summary.getByRole('button', { name: /Trade route started/ })).toHaveCount(0);
+  await summary.screenshot({ path: info.outputPath('turn-summary.png') });
+  await page.keyboard.press('Escape');
+  await expect(summary).toHaveCount(0);
+  await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await stack.screenshot({ path: info.outputPath('notification-stack.png') });
+  await page.clock.fastForward(4000);
+  await expect(stack).toHaveCount(0);
+
+  await page.keyboard.press('F7');
+  await log.getByText('Details', { exact: true }).click();
+  await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await log.screenshot({ path: info.outputPath('notification-log.png') });
+  await log.getByRole('button', { name: 'Since your last turn' }).click();
+  await summary.getByRole('button', { name: 'Rome grew to 2' }).click();
+  await expect(
+    page
+      .getByRole('region', { name: 'City screen' })
+      .getByRole('heading', { name: '★ Rome', exact: true }),
+  ).toBeVisible();
+});
+
+test('WP-121n UI-700: trade route changes expose only their supported levels', async ({ page }) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave());
+  await page.getByRole('button', { name: 'Notification log (F7)', exact: true }).click();
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await log.getByText('Notification levels', { exact: true }).click();
+  await expect(log.getByLabel('Trade route changes').getByRole('option')).toHaveText([
+    'Default',
+    'log',
+    'off',
+  ]);
 });
 
 test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavailable paths, and relay legs', async ({
@@ -916,6 +1053,25 @@ test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavai
   await expect(
     trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Post in 10 turns'),
   ).toBeVisible();
+});
+
+test('WP-121n UI-700: the notification log groups three same-turn city growth events', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  await page.keyboard.press('F7');
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  const rows = log.locator('ol > li');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await rows.getByText('Details', { exact: true }).click();
+  await expect(rows.locator('ul > li')).toHaveText([
+    'Rome grew to 2',
+    'Antium grew to 2',
+    'Cumae grew to 2',
+  ]);
+  await log.screenshot({ path: info.outputPath('grouped-notification-log.png') });
 });
 
 test('WP-121g-AC3 UI-550 TRADE-420 TRADE-430: change a destination and reassign to a different home city', async ({
