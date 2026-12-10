@@ -14,11 +14,19 @@ export function repairAll(
   const repairs = city.queue.filter((item) => item.kind === 'repair');
   const existing = city.queue.filter((item) => item.kind !== 'repair');
   for (const item of candidates) {
-    if (repairs.length >= max) break;
-    if (repairs.some((other) => other.tile === item.tile && other.building === item.building))
-      continue;
+    const queued = repairs.findIndex(
+      (other) => other.tile === item.tile && other.building === item.building,
+    );
     const beforeBuilding =
       item.building === null ? repairs.findIndex((other) => other.tile === item.tile) : -1;
+    if (queued >= 0) {
+      if (beforeBuilding >= 0 && beforeBuilding < queued) {
+        repairs.splice(queued, 1);
+        repairs.splice(beforeBuilding, 0, item);
+      }
+      continue;
+    }
+    if (repairs.length >= max) continue;
     const next = repairs.slice();
     next.splice(beforeBuilding < 0 ? next.length : beforeBuilding, 0, item);
     const result = validateCommand(

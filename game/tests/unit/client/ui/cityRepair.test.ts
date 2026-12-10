@@ -117,3 +117,23 @@ test('WP-077 UI-440 review: Repair all moves already-queued repairs to the front
   expect(applyCommand(state, action, ctx).ok).toBe(true);
   expect(city.queue).toEqual([repair, unit]);
 });
+
+test('WP-077 UI-440 review c9bf_0001: Repair all puts an already-queued district repair before its already-queued building repair', () => {
+  const { state, ctx, city, tiles } = fixture();
+  const tile = tiles.A!;
+  state.districts.byTile[tile] = {
+    ...state.districts.byTile[city.tile]!,
+    tile,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    pillaged: true,
+    buildings: [{ id: 'bld.library', builtAs: 'bld.library', pillaged: true, turn: 1 }],
+  };
+  const district = { kind: 'repair', tile, building: null } as const;
+  const building = { kind: 'repair', tile, building: 'bld.library' } as const;
+  const unit = { kind: 'unit', id: 'unit.warrior' } as const;
+  city.queue = [unit, building, unit, district, unit];
+  const { action } = repairAll(state, ctx, city)!;
+  expect(applyCommand(state, action, ctx).ok).toBe(true);
+  expect(city.queue).toEqual([district, building, unit, unit, unit]);
+});
