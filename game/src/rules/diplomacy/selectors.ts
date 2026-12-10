@@ -265,7 +265,7 @@ export function attitude(state: Readonly<GameState>, rules: Ruleset, from: CivId
           : total < bounds.CLOSE_MIN!
             ? 'friendly'
             : 'close';
-  return { total, band, lines };
+  return { total, band, lines } as const;
 }
 
 export function relationship(

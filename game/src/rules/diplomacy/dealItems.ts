@@ -66,7 +66,19 @@ export function resourceValue(
           : value;
     return copies > 1 ? value : Math.floor((value * dip.LAST_COPY_PCT!) / 100);
   }
-  const need =
+  const need = needsStrategic(state, ctx, civ, id);
+  const value = Math.floor((base * dip.STRAT_VALUE_PCT!) / 100);
+  if (receive) return need && copies < dip.STRAT_NEED! ? value : 0;
+  return copies > dip.STRAT_NEED! ? value : Math.floor((value * dip.LAST_COPY_PCT!) / 100);
+}
+
+export function needsStrategic(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  id: ResourceId,
+) {
+  return (
     resourceVisible(state, ctx.rules, id, civ) &&
     (Object.values(state.units).some(
       (unit) => unit.owner === civ && ctx.rules.records[unit.type]?.resource === id,
@@ -78,8 +90,6 @@ export function resourceValue(
           typeof row.tech === 'string' &&
           state.tech.civs[civ]?.known.some((tech) => tech === row.tech)
         );
-      }));
-  const value = Math.floor((base * dip.STRAT_VALUE_PCT!) / 100);
-  if (receive) return need && copies < dip.STRAT_NEED! ? value : 0;
-  return copies > dip.STRAT_NEED! ? value : Math.floor((value * dip.LAST_COPY_PCT!) / 100);
+      }))
+  );
 }

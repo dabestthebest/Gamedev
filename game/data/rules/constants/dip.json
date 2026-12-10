@@ -1,4 +1,9 @@
 {
+  "GPT_RECEIVE_PCT": { "kind": "pct", "value": 85 },
+  "GPT_GIVE_PCT": { "kind": "pct", "value": 100 },
+  "GPT_CAP_AI_PCT": { "kind": "pct", "value": 50 },
+  "GPT_CAP_HUMAN_PCT": { "kind": "pct", "value": 90 },
+  "OB_RECEIVE_MULT": { "kind": "int", "value": 1 },
   "TREATY_MIN_TURNS": { "kind": "int", "value": 20 },
   "TREATY_NOTICE_TURNS": { "kind": "int", "value": 5 },
   "ALLIANCE_FRIENDSHIP_MIN_TURNS": { "kind": "int", "value": 10 },

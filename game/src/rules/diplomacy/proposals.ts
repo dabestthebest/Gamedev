@@ -3,6 +3,8 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId, I18nKey } from '#rules/state/ids.ts';
+import { dealValue } from './dealValue.ts';
+import { concludeDeal, validateDeal } from './deals.ts';
 import { denouncementBlocks } from './denounce.ts';
 import { evaluateJointWar, jointWarRefusal, signJointWar } from './jointWar.ts';
 import { applyPeace, validatePeace } from './peace.ts';
@@ -17,7 +19,9 @@ const refused = (reason: I18nKey) => ({ ok: false as const, reason, params: {} }
 const treaty = (kind: ProposalTerms['kind']) =>
   kind === 'friendship' || kind === 'defensivePact' || kind === 'alliance';
 const supported = (kind: ProposalTerms['kind']) =>
-  kind === 'peace' || kind === 'jointWar' || treaty(kind);
+  kind === 'deal' || kind === 'peace' || kind === 'jointWar' || treaty(kind);
+const declineKey = (terms: ProposalTerms) =>
+  `decline:${terms.kind === 'deal' && !terms.take.length ? 'gift' : terms.kind}`;
 const toHuman = (state: Readonly<GameState>, from: CivId, to: CivId) =>
   !state.civs[from]?.isHuman && state.civs[to]?.isHuman;
 
@@ -35,21 +39,28 @@ function refusal(
       return 'ERR_DIP_NOT_MAJOR';
     return validatePeace(state, ctx, from, to, terms);
   }
-  if (!treaty(terms.kind) && terms.kind !== 'jointWar') return 'ERR_ENGINE_UNIMPLEMENTED_COMMAND';
+  if (!treaty(terms.kind) && terms.kind !== 'jointWar' && terms.kind !== 'deal')
+    return 'ERR_ENGINE_UNIMPLEMENTED_COMMAND';
   const reason =
     terms.kind === 'jointWar'
       ? jointWarRefusal(state, ctx, from, to, terms)
-      : treatyRefusal(state, ctx.rules, from, to, terms.kind);
+      : terms.kind === 'deal'
+        ? validateDeal(state, ctx, from, to, terms)
+        : treatyRefusal(state, ctx.rules, from, to, terms.kind);
   if (reason) return reason;
   const cooldowns = viewOf(state, from, to)?.cooldowns;
   if (
     !response &&
     toHuman(state, from, to) &&
-    [cooldowns?.proposal, cooldowns?.[`decline:${terms.kind}`]].some(
+    [cooldowns?.proposal, cooldowns?.[declineKey(terms)]].some(
       (until) => until != null && until > state.meta.turn,
     )
   )
     return 'ERR_DIP_COOLDOWN';
+  if (!response && toHuman(state, from, to) && terms.kind === 'deal' && terms.take.length) {
+    const { receive, give } = dealValue(state, ctx, to, from, terms);
+    if (receive < give) return 'ERR_DIP_AI_GATE';
+  }
   return null;
 }
 
@@ -69,10 +80,11 @@ function answer(
   );
   if (accepted) {
     if (terms.kind === 'peace') applyPeace(state, ctx, from, to, terms);
+    else if (terms.kind === 'deal') concludeDeal(state, ctx, from, to, terms);
     else if (terms.kind === 'jointWar') signJointWar(state, ctx, from, to, terms);
     else if (treaty(terms.kind)) signTreaty(state, ctx, from, to, terms.kind);
   } else if (terms.kind !== 'peace' && supported(terms.kind) && toHuman(state, from, to)) {
-    viewOf(state, from, to)!.cooldowns[`decline:${terms.kind}`] =
+    viewOf(state, from, to)!.cooldowns[declineKey(terms)] =
       state.meta.turn + ctx.rules.constants.DIP!.DECLINED_COOLDOWN!;
   }
 }
@@ -97,6 +109,11 @@ export const propose: CommandHandler<CommandOf<'Propose'>, Ruleset> = {
     if (terms.kind === 'jointWar') {
       const { reason, gap } = evaluateJointWar(state, ctx, from, to, terms);
       answer(state, ctx, proposal, !reason, reason, gap);
+      return;
+    }
+    if (terms.kind === 'deal') {
+      const { accept, reason, gap } = dealValue(state, ctx, to, from, terms);
+      answer(state, ctx, proposal, accept, reason, reason === 'DIP_REJECT_VALUE' ? gap : null);
       return;
     }
     const reason =

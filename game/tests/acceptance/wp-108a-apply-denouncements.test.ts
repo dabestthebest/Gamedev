@@ -100,12 +100,13 @@ test('WP-108a-AC2 DIP-490: removes trade and its passage, but preserves peace te
 test('WP-108a-AC3 DIP-500: only gifts and peace bypass the bidirectional proposal gate', () => {
   const { state, ctx } = fixture();
   viewOf(state, 1, 0)!.denounced = state.meta.turn;
+  state.civs[0]!.gold = 30;
   const gift = { kind: 'deal' as const, give: [{ kind: 'gold' as const, amount: 30 }], take: [] };
   const trade = { ...gift, take: [{ kind: 'goldPerTurn' as const, amount: 10 }] };
   const propose = (terms: typeof gift | typeof trade) =>
     validateCommand(state, { type: 'Propose', civ: 0, to: 1, terms }, ctx);
   expect(propose(trade)).toMatchObject({ reason: 'ERR_DIP_DENOUNCED' });
-  expect(propose(gift)).toMatchObject({ reason: 'ERR_ENGINE_UNIMPLEMENTED_COMMAND' });
+  expect(propose(gift)).toEqual({ ok: true });
   expect(denouncementBlocks(state, ctx.rules, 0, 1, { kind: 'peace', give: [], take: [] })).toBe(
     false,
   );

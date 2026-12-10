@@ -142,6 +142,10 @@ export interface Constants {
     DOF_ACCEPT: number;
     FORMAL_WAR_DENOUNCE_TURNS: number;
     FRIENDLY_MIN: number;
+    GPT_CAP_AI_PCT: Pct;
+    GPT_CAP_HUMAN_PCT: Pct;
+    GPT_GIVE_PCT: Pct;
+    GPT_RECEIVE_PCT: Pct;
     GRIEVANCE_ATTITUDE_CAP: number;
     GRIEVANCE_ATTITUDE_DIVISOR: T10;
     GRIEVANCE_DECAY_ANCIENT: T10;
@@ -177,6 +181,7 @@ export interface Constants {
     LUX_SHORT_PCT: Pct;
     LUX_VALUE_PCT: Pct;
     MIN_WAR_TURNS: number;
+    OB_RECEIVE_MULT: number;
     PACT_ACCEPT: number;
     PACT_STRENGTH_MIN_PCT: Pct;
     PEACE_CAPITULATION_MULT: number;
