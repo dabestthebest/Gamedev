@@ -44,33 +44,38 @@ function fixture() {
   return { state, ctx, capital, city, runTransfer, resolve, attacker: state.units[units.W!]! };
 }
 
+function wartimeFixture() {
+  const { state, ctx, city, attacker } = fixture();
+  state.diplomacy.pairs['0:1'] = {
+    met: 1,
+    status: 'war',
+    war: {
+      since: 1,
+      aggressor: 0,
+      casusBelli: 'casus.surprise',
+      points: {},
+      cities: {},
+      lastCityChangeTurn: 1,
+      lastCombatTurn: null,
+      lastKillTurn: null,
+      jointPartners: {},
+      separatePeaceAfter: null,
+    },
+    peaceTreatyUntil: null,
+    lastPeaceTurn: null,
+    friendship: null,
+    defensivePact: null,
+    alliance: null,
+    treatyEndedTurn: null,
+    treatyEndedBy: null,
+  };
+  return { state, ctx, city, attacker };
+}
+
 test.each(['MeleeAttack', 'MoveUnit'] as const)(
   'WP-100-AC1 UNIT-740 UNIT-750 CITY-820: %s captures a zero-HP city without consuming an attack',
   (type) => {
-    const { state, ctx, city, attacker } = fixture();
-    state.diplomacy.pairs['0:1'] = {
-      met: 1,
-      status: 'war',
-      war: {
-        since: 1,
-        aggressor: 0,
-        casusBelli: 'casus.surprise',
-        points: {},
-        cities: {},
-        lastCityChangeTurn: 1,
-        lastCombatTurn: null,
-        lastKillTurn: null,
-        jointPartners: {},
-        separatePeaceAfter: null,
-      },
-      peaceTreatyUntil: null,
-      lastPeaceTurn: null,
-      friendship: null,
-      defensivePact: null,
-      alliance: null,
-      treatyEndedTurn: null,
-      treatyEndedBy: null,
-    };
+    const { state, ctx, city, attacker } = wartimeFixture();
     city.hp = 0;
     city.wallHp = 75;
     const command: Command =
@@ -88,6 +93,37 @@ test.each(['MeleeAttack', 'MoveUnit'] as const)(
     expect(city).toMatchObject({ owner: 0, hp: 100, wallHp: 0 });
   },
 );
+
+test('WP-100-AC1 UNIT-740 UNIT-750 CITY-820: a melee attack zeroes a city and advances to capture it', () => {
+  const { state, ctx, city, attacker } = wartimeFixture();
+  city.hp = 1;
+  const result = applyCommand(
+    state,
+    { type: 'MeleeAttack', civ: 0, unit: attacker.id, target: city.tile },
+    ctx,
+  );
+  if (!result.ok) throw new Error(result.reason);
+  expect(
+    result.events.filter(({ type }) =>
+      ['CombatResolved', 'UnitMoved', 'CityTransferred'].includes(type),
+    ),
+  ).toEqual([
+    expect.objectContaining({
+      type: 'CombatResolved',
+      kind: 'melee',
+      defender: expect.objectContaining({ id: city.id, hpBefore: 1, hpAfter: 0 }),
+    }),
+    expect.objectContaining({
+      type: 'UnitMoved',
+      unit: attacker.id,
+      path: [city.tile],
+      cause: 'advance',
+    }),
+    expect.objectContaining({ type: 'CityTransferred', city: city.id, to: 0, how: 'captured' }),
+  ]);
+  expect(attacker).toMatchObject({ tile: city.tile, moves: 0, xp: 10, attacksThisTurn: 1 });
+  expect(city).toMatchObject({ owner: 0, hp: 100, wallHp: 0 });
+});
 
 test('WP-100-AC1 WP-100-AC2 WP-100-AC4 WP-100-AC5 CITY-810 CITY-820 CITY-830 CITY-890 CITY-900: transfer applies ordered population and capital changes', () => {
   const run = () => {
