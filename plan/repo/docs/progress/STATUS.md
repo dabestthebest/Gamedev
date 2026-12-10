@@ -104,7 +104,7 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-054 scope adjustment:** [District construction](log/WP-054.md) integrates the shipped Entertainment Complex and Aqueduct with the shared city queue and production controls. Full-roster placement acceptance remains open, and the placement lens is deferred-to-WP-077.
 
-**WP-072 scope adjustment:** [District adjacency](log/WP-072.md) adds district-owned adjacency and active-state readers and applies active adjacency to city yields ahead of dependent WP-055. Remaining district effect coverage and roster coverage are open.
+**WP-072:** [District adjacency and active effects](log/WP-072.md) includes Shipyard adjacency-derived production, Great Person point sources and active specialist yields. The [M2 audit](M2-audit.md) records remaining later-owned consumers.
 
 **WP-055 scope adjustment:** [Buildings and projects](log/WP-055.md) adds ordered building prerequisites, inactive construction and purchase checks, building grants and refunds, non-stacking area effects, and the district project queue and completion rules. The full building and project roster, additional building effects, and the great-person point consumer remain open.
 

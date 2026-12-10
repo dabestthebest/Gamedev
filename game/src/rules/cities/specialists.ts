@@ -4,7 +4,10 @@ import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
-import { activeDistricts as readActiveDistricts } from '#rules/districts/selectors.ts';
+import {
+  activeDistricts as readActiveDistricts,
+  districtActive,
+} from '#rules/districts/selectors.ts';
 
 export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city: City) {
   return readActiveDistricts(state, rules, city.id);
@@ -42,7 +45,8 @@ export function specialistYield(
   kind: string,
 ) {
   const district = state.districts.byTile[tile];
-  if (!district) return 0;
+  if (!district || district.city !== city.id || !districtActive(state, ctx.rules, district))
+    return 0;
   const row = ctx.rules.records[district.type];
   const type = typeof row?.replaces === 'string' ? row.replaces : district.type;
   const base =

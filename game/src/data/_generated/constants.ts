@@ -94,6 +94,7 @@ export interface Constants {
   };
   DIST: {
     DIST_PLACE_RADIUS: number;
+    GPP_PER_DISTRICT: T10;
   };
   ERA: {
     ERA_DARK_BASE: number;

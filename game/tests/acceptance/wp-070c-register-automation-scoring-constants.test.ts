@@ -90,7 +90,7 @@ test('WP-070c-AC2 WP-070c-AC5 WP-070c-AC6 ARCH-730 ARCH-760 AI-330 AI-380 AI-410
   });
   expect(constants.ARCH).toEqual({ MAX_QUEUE_ITEMS: 5 });
   expect(constants.CITY).toEqual({ CLAIM_RADIUS: 4, WORK_RADIUS: 3 });
-  expect(constants.DIST).toEqual({ DIST_PLACE_RADIUS: 3 });
+  expect(constants.DIST?.DIST_PLACE_RADIUS).toBe(3);
 });
 
 test('WP-070c-AC3 ARCH-730: reject duplicate automation constants registrations', () => {

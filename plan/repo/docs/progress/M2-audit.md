@@ -17,7 +17,7 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-053g | Complete. |
 | WP-053h | Complete (policy registration); policy roster and effect consumers are WP-062/WP-063. |
 | WP-054 | Complete for the district roster available to it; map placement landed in WP-077a. |
-| WP-055 | M2 building and district-project runtime includes Coast tile yields and persistent training bonuses. Shipyard adjacency-derived production is WP-072. Deferred: city-state purchase permissions WP-105, Great Person point consumption WP-116, worship buildings WP-131, and faith purchases WP-133. |
+| WP-055 | M2 building and district-project runtime includes Coast tile yields and persistent training bonuses. Shipyard adjacency-derived production landed in WP-072. Deferred: city-state purchase permissions WP-105, Great Person point consumption WP-116, worship buildings WP-131, and faith purchases WP-133. |
 | WP-056 | Deferred: Pyramids completion effect producer (WP-118). Feature harvest and shared automation landed in WP-073/WP-070. |
 | WP-057 | Deferred: live resource copies from deals (WP-109) and Zanzibar (WP-105). |
 | WP-058 | Complete. |
@@ -46,7 +46,7 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-070g | Complete. |
 | WP-071a | Complete for the grouped loader and current descriptor registration. Runtime Shipyard effects are WP-055/WP-072 and runtime suzerainty WP-105. |
 | WP-071 | M2 roster complete. Per-belief `aiTags` await a human decision and remain absent. Runtime owners include WP-101, WP-102, WP-103, WP-106 through WP-110, WP-114 through WP-118, WP-131 through WP-133, WP-150, and WP-155, as detailed in the WP-071 log. |
-| WP-072 | Open: broader district effects, including consuming adjacency as yield for Shipyard (WP-072); full record coverage WP-053/WP-071. |
+| WP-072 | M2 district adjacency and active effects complete. Deferred: historic moments WP-102, Free Inquiry WP-103, Great Person point accumulation WP-116, Madrasa WP-152, Utopia and space projects WP-155. |
 | WP-073 | Deferred: wonder-site progress WP-118. Live embarkation landed in WP-058. |
 | WP-074 | Deferred: live transfer and raze WP-100 and unique replacement content WP-151. The planning and wonder helpers landed in WP-074a. |
 | WP-074a | Deferred: live production, race, wonder roster integration and applying returned refunds to queues (WP-118). |
@@ -57,4 +57,4 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-077a | Deferred: live wonder placement WP-118. Pins, layout spinner, tile purchase and district placement landed here. |
 | WP-078 | Deferred: wonder-site feature clearing integration WP-118. |
 
-The default content check compares shipped rows to the full documented registry, not just to WP-071. Still-missing later-owned rows include worship buildings (WP-131) and the unique civilization and leader roster (WP-150). Do not weaken the registry check or pull in M3 to make this M2 gate green. M2 remains in progress.
+The strict M2 roster gate checks M2-owned and qualifying referenced records. The unchanged full content check compares shipped rows to the full documented registry; still-missing later-owned rows include worship buildings (WP-131) and the unique civilization and leader roster (WP-150). All 52 M2 packages are complete for their M2 scope or have named deferrals. This audit does not start M3.

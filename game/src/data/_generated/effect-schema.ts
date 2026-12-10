@@ -3063,7 +3063,6 @@ export default {
           "const": "yield.fromAdjacency"
         },
         "params": {
-          "$comment": "deferred-to-WP-072",
           "type": "object",
           "required": [
             "yield",

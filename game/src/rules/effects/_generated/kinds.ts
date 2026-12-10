@@ -15,9 +15,10 @@ import { apply as effectAppliers11 } from '../kinds/specialist.yield.ts';
 import { apply as effectAppliers12 } from '../kinds/tradeRoute.capacity.ts';
 import { apply as effectAppliers13 } from '../kinds/tradeRoute.yield.ts';
 import { apply as effectAppliers14 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers15 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers16 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers17 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers15 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers16 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers17 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers18 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -35,9 +36,10 @@ export const effectAppliers = {
   'tradeRoute.capacity': effectAppliers12,
   'tradeRoute.yield': effectAppliers13,
   'yield.flat': effectAppliers14,
-  'yield.fromYield': effectAppliers15,
-  'yield.perPopulation': effectAppliers16,
-  'yield.perWonder': effectAppliers17,
+  'yield.fromAdjacency': effectAppliers15,
+  'yield.fromYield': effectAppliers16,
+  'yield.perPopulation': effectAppliers17,
+  'yield.perWonder': effectAppliers18,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -67,7 +69,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
   "unitCap.flat": "deferred-to-WP-132",
   "xp.pct": "deferred-to-WP-059",
-  "yield.fromAdjacency": "deferred-to-WP-072",
   "yield.pct": "deferred-to-WP-055",
   "yield.pctPerCount": "deferred-to-WP-105",
   "yield.perCityState": "deferred-to-WP-128",

@@ -3802,6 +3802,11 @@
         "src/rules/districts/**/!(slice|commands|events).ts",
         "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-072-compute-adjacency-and-active-district-effects.test.ts",
+        "src/rules/cities/economy.ts",
+        "src/rules/cities/specialists.ts",
+        "src/rules/effects/kinds/yield.fromAdjacency.ts",
+        "data/schema/effects/yield.fromAdjacency.schema.json",
+        "data/rules/constants/dist.json",
         "docs/progress/log/WP-072.md"
       ],
       "reads": [

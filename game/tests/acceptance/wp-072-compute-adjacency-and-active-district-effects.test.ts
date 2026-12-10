@@ -1,8 +1,16 @@
 import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
-import { cityYields } from '#rules/cities/economy.ts';
-import { adjacency, districtActive } from '#rules/districts/selectors.ts';
+import { amenitySurplus } from '#rules/cities/amenities.ts';
+import { cityHousing, cityYields, waterHousing } from '#rules/cities/economy.ts';
+import { specialistOptions, specialistYield } from '#rules/cities/specialists.ts';
+import { goldBalance } from '#rules/cities/treasury.ts';
+import {
+  adjacency,
+  districtActive,
+  districtGreatPersonPoints,
+} from '#rules/districts/selectors.ts';
 import type { District } from '#rules/districts/slice.ts';
+import { tradeCapacity } from '#rules/trade/capacity.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
@@ -183,4 +191,130 @@ test('WP-072-AC1 WP-072-AC5 DIST-350 CITY-540: only an active Campus contributes
   district.pillaged = false;
   district.complete = false;
   expect(science()).toEqual(occupied);
+});
+
+test('WP-072-AC3 DIST-370: Shipyard production uses its actual active Harbor adjacency', () => {
+  const { state, ctx, tiles, units } = makeState(['gS~H~.'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.H!;
+  const harbor: District = {
+    city: city.id,
+    tile,
+    type: 'dist.harbor',
+    builtAs: 'dist.harbor',
+    complete: true,
+    pillaged: false,
+    cost: 750,
+    progress: 750,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [{ id: 'bld.shipyard', builtAs: 'bld.shipyard', pillaged: false, turn: 1 }],
+  };
+  state.districts.byTile[tile] = harbor;
+  const production = () =>
+    cityYields(state, ctx, city).production.parts.find(({ label }) => label === 'bld.shipyard');
+  expect(production()?.value).toBe(20);
+  harbor.buildings[0]!.pillaged = true;
+  expect(production()).toBeUndefined();
+  harbor.buildings[0]!.pillaged = false;
+  harbor.complete = false;
+  expect(production()).toBeUndefined();
+});
+
+test('WP-072-AC3 DIST-400 DIST-410 DIST-420: pillage disables points and specialists but not maintenance', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgC'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const tile = tiles.C!;
+  const campus: District = {
+    city: city.id,
+    tile,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    complete: true,
+    pillaged: false,
+    cost: 750,
+    progress: 750,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [{ id: 'bld.library', builtAs: 'bld.library', pillaged: false, turn: 1 }],
+  };
+  state.districts.byTile[tile] = campus;
+  const points = () => districtGreatPersonPoints(state, ctx.rules, city.id)['gp.great_scientist'];
+  const maintenance = () =>
+    goldBalance(state, ctx, city.owner, { goldIncome: { [city.owner]: 0 } })
+      .parts.filter(({ label }) =>
+        ['BD_GOLD_BUILDING_MAINT', 'BD_GOLD_DISTRICT_MAINT'].includes(label),
+      )
+      .map(({ value }) => value);
+  expect(points()).toMatchObject({
+    total: 20,
+    parts: [
+      { label: 'dist.campus', value: 10 },
+      { label: 'bld.library', value: 10 },
+    ],
+  });
+  expect(specialistOptions(state, ctx, city)).toEqual([{ tile, slots: 1 }]);
+  expect(specialistYield(state, ctx, city, tile, 'science')).toBe(20);
+  expect(maintenance()).toEqual([-10, -10]);
+  campus.buildings[0]!.pillaged = true;
+  expect(points()?.total).toBe(10);
+  expect(specialistOptions(state, ctx, city)).toEqual([]);
+  campus.pillaged = true;
+  expect(points()).toBeUndefined();
+  expect(specialistYield(state, ctx, city, tile, 'science')).toBe(0);
+  expect(maintenance()).toEqual([-10, -10]);
+});
+
+test('WP-072-AC4 WP-072-AC6 DIST-430 DIST-440: inactive districts lose city benefits, but trade capacity only requires completion', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgAgE~H'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const district = (tile: number, type: District['type']): District =>
+    (state.districts.byTile[tile] = {
+      city: city.id,
+      tile,
+      type,
+      builtAs: type,
+      complete: true,
+      pillaged: false,
+      cost: 0,
+      progress: 0,
+      hp: 0,
+      strikeTurn: null,
+      buildings: [],
+    });
+  const housing = cityHousing(state, ctx, city);
+  const amenities = amenitySurplus(state, ctx, city);
+  state.tech.civs[0] = {
+    known: ['tech.the_wheel'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const aqueduct = district(tiles.A!, 'dist.aqueduct');
+  const entertainment = district(tiles.E!, 'dist.entertainment_complex');
+  const harbor = district(tiles.H!, 'dist.harbor');
+  const water = waterHousing(state, ctx, city.tile);
+  expect(water).toBe(2);
+  expect(cityHousing(state, ctx, city) - housing).toBe(6 - water);
+  expect(amenitySurplus(state, ctx, city)).toBe(amenities + 1);
+  expect(tradeCapacity(state, ctx, city.owner)).toBe(2);
+  aqueduct.pillaged = entertainment.pillaged = harbor.pillaged = true;
+  expect(cityHousing(state, ctx, city)).toBe(housing);
+  expect(amenitySurplus(state, ctx, city)).toBe(amenities);
+  expect(tradeCapacity(state, ctx, city.owner)).toBe(2);
+  harbor.complete = false;
+  expect(tradeCapacity(state, ctx, city.owner)).toBe(1);
 });
