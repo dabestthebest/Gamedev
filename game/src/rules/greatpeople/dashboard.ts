@@ -1,7 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { cityGreatPersonPoints, civGreatPersonBonuses } from '#rules/cities/gpp.ts';
-import { pairKey } from '#rules/diplomacy/contact.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, GreatPersonId } from '#rules/state/ids.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
@@ -13,9 +12,9 @@ export function greatPeopleDashboard(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   civ: CivId,
+  met: (id: CivId) => boolean,
 ) {
   const { rules } = ctx;
-  const met = (id: number) => id === civ || state.diplomacy.pairs[pairKey(civ, id)]?.met != null;
   const rivals = state.civs.filter(({ id }) => id !== civ && major(state, id) && met(id));
   const cities = Object.values(state.cities)
     .filter(({ owner }) => owner === civ)
