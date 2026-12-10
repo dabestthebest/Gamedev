@@ -32,7 +32,7 @@ const citizensEat = (ctx: RulesContext<Ruleset>, city: City) =>
 function buildingEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const local = activeBuildings(state, ctx.rules, city).flatMap(({ id }) =>
     ((ctx.rules.records[id]?.effects ?? []) as Effect[])
-      .filter((effect) => effect.scope === 'thisCity' && !effect.when.length)
+      .filter((effect) => effect.scope === 'thisCity')
       .map((effect) => ({ id, effect, city: city.id })),
   );
   return [...local, ...areaBuildingEffects(state, ctx.rules, city)].sort((a, b) =>
@@ -193,7 +193,7 @@ export function cityHousing(state: Readonly<GameState>, ctx: RulesContext<Rulese
   const flat = effects.reduce(
     (sum, { effect }) =>
       effect.kind === 'housing.flat' &&
-      !effect.when.length &&
+      effect.when.every(({ kind }) => kind === 'coastal' && isCoastal(state, city.tile)) &&
       typeof effect.params.amount === 'number'
         ? sum + effect.params.amount
         : sum,
