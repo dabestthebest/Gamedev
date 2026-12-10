@@ -18,6 +18,9 @@
     "village-rewards.json",
     "policies.json",
     "constants/tile.json",
-    "constants/ai.json"
+    "constants/ai.json",
+    "constants/arch.json",
+    "constants/city.json",
+    "constants/dist.json"
   ]
 }

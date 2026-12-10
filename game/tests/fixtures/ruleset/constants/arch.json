@@ -1,0 +1,3 @@
+{
+  "MAX_QUEUE_ITEMS": { "kind": "int", "value": 5 }
+}

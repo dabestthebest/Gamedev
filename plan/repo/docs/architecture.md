@@ -675,6 +675,8 @@ The M2 ruleset manifest registers `constants/tile.json` after the existing categ
 
 WP-070c appends `constants/ai.json` for Builder jobs, scouting, gold reserves and route scoring. Scout and job scores and gold reserves are whole numbers, except `BUILDER_DISTANCE_COST`, which is stored in score tenths. Route weights are integer percentages so faith's 0.75 multiplier stays exact. Builder automation radius remains in the `TILE` namespace (TILE-680).
 
+WP-070c also registers the balanced AI yield weights as integer percentages, the housing values, promotion thresholds, and the remaining automation selection thresholds in `AI`. For the district-management UI, `ARCH.MAX_QUEUE_ITEMS`, `CITY.WORK_RADIUS`, `CITY.CLAIM_RADIUS`, and `DIST.DIST_PLACE_RADIUS` use the same ruleset entries as the underlying rules.
+
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
 WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster.

@@ -146,7 +146,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-074a"></a>[WP-074a: Complete district planning and wonder site lifecycle](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md) | B | [WP-074](#wp-074) | `DIST-720..DIST-730`, `DIST-930..DIST-960`, `DIST-990` |
 | <a id="wp-075"></a>[WP-075: Grant free policies and publish policy state](WP-075-grant-free-policies-and-publish-policy-state.md) | C | [WP-062](#wp-062) | `POL-400..POL-430`, `POL-800..POL-830` |
 | <a id="wp-076"></a>[WP-076: Run barbarian units and village choices](WP-076-run-barbarian-units-and-village-choices.md) | A | [WP-064](#wp-064) | `WORLD-300..WORLD-560` |
-| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068b](#wp-068b), [WP-074a](#wp-074a), [WP-069](#wp-069) | `UI-430..UI-440`, `UI-480..UI-490` |
+| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068b](#wp-068b), [WP-074a](#wp-074a), [WP-069](#wp-069), [WP-070c](#wp-070c) | `UI-430..UI-440`, `UI-480..UI-490` |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
 ## M3: World systems (35 packages)

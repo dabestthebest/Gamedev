@@ -6,15 +6,15 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-053a](WP-053a-ruleset-manifest-categories.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
-| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md) |
+| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-077](WP-077-expose-district-management-and-map-placement.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 
 ## Scope and deliverables
 
-Register the canonical Builder, Scout, gold reserve and trade scoring constants under ARCH-170 without changing the planner.
+Register the canonical automation scoring constants and the queue and placement limits used by WP-077 under ARCH-170 without changing behavior.
 
-- **Owns in the game repo:** `data/rules/manifest.json`, `data/rules/constants/ai.json`, `data/rules/constants/tile.json`, `src/data/_generated/constants.ts`, `tests/fixtures/ruleset/FROZEN.json`, `tests/fixtures/ruleset/manifest.json`, `tests/fixtures/ruleset/constants/ai.json`, `tests/fixtures/ruleset/constants/tile.json`, `tests/fixtures/states/art-calibration.json`, `tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts`, `docs/architecture.md`, `tests/unit/data/_generated/constants.test.ts`, `tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts`, `docs/progress/log/WP-070c.md`.
+- **Owns in the game repo:** `data/rules/manifest.json`, `data/rules/constants/ai.json`, `data/rules/constants/tile.json`, `src/data/_generated/constants.ts`, `tests/fixtures/ruleset/FROZEN.json`, `tests/fixtures/ruleset/manifest.json`, `tests/fixtures/ruleset/constants/ai.json`, `tests/fixtures/ruleset/constants/tile.json`, `tests/fixtures/states/art-calibration.json`, `tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts`, `data/rules/constants/arch.json`, `data/rules/constants/city.json`, `data/rules/constants/dist.json`, `tests/fixtures/ruleset/constants/arch.json`, `tests/fixtures/ruleset/constants/city.json`, `tests/fixtures/ruleset/constants/dist.json`, `docs/architecture.md`, `tests/unit/data/_generated/constants.test.ts`, `tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts`, `docs/progress/log/WP-070c.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
@@ -27,7 +27,7 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 
 ## Acceptance checks
 
-1. **WP-070c-AC1 — Package outcome.** Register the canonical Builder, Scout, gold reserve and trade scoring constants under ARCH-170 without changing the planner.
+1. **WP-070c-AC1 — Package outcome.** Register the canonical automation scoring constants and the queue and placement limits used by WP-077 under ARCH-170 without changing behavior.
 2. **WP-070c-AC2.** Run the package checks twice on the same fixture or input; outputs must agree.
 3. **WP-070c-AC3.** Exercise one documented invalid input or edge case; reject or handle it as specified without a partial write.
 4. **WP-070c-AC4.** Confirm the integration input/output uses the existing consumer interface and names from the linked source.

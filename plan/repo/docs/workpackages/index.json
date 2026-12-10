@@ -3401,16 +3401,23 @@
         "WP-070b"
       ],
       "unblocks": [
-        "WP-070"
+        "WP-070",
+        "WP-077"
       ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/constants/ai.json",
+        "data/rules/constants/arch.json",
+        "data/rules/constants/city.json",
+        "data/rules/constants/dist.json",
         "data/rules/constants/tile.json",
         "src/data/_generated/constants.ts",
         "tests/fixtures/ruleset/FROZEN.json",
         "tests/fixtures/ruleset/manifest.json",
         "tests/fixtures/ruleset/constants/ai.json",
+        "tests/fixtures/ruleset/constants/arch.json",
+        "tests/fixtures/ruleset/constants/city.json",
+        "tests/fixtures/ruleset/constants/dist.json",
         "tests/fixtures/ruleset/constants/tile.json",
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
@@ -3427,7 +3434,7 @@
         "docs/architecture.md"
       ],
       "specRefs": [],
-      "goal": "Register the canonical Builder, Scout, gold reserve and trade scoring constants under ARCH-170 without changing the planner.",
+      "goal": "Register the canonical automation scoring constants and the queue and placement limits used by WP-077 under ARCH-170 without changing behavior.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -3739,7 +3746,8 @@
       "deps": [
         "WP-068b",
         "WP-074a",
-        "WP-069"
+        "WP-069",
+        "WP-070c"
       ],
       "unblocks": [
         "WP-121"

@@ -6,18 +6,42 @@ export interface Constants {
   AI: {
     AI_PURCHASES_PER_TURN: number;
     AMENITY_JOB_BONUS: number;
+    ATTACK_MIN_SCORE: number;
+    BALANCED_W_CULTURE: Pct;
+    BALANCED_W_FAITH: Pct;
+    BALANCED_W_FOOD: Pct;
+    BALANCED_W_GOLD: Pct;
+    BALANCED_W_PRODUCTION: Pct;
+    BALANCED_W_SCIENCE: Pct;
     BUILDER_DISTANCE_COST: T10;
     BUILDER_JOBS_PER_BUILDER: number;
     BUILDER_LUXURY_BONUS: number;
+    BUILDER_RETREAT_RADIUS: number;
+    BUILDER_ROAD_RADIUS: number;
     BUILDER_ROAD_SCORE: number;
     BUILDER_STRATEGIC_BONUS: number;
     BUILDER_VALUE: number;
+    BUILDER_WORKED_BONUS: number;
+    DEFICIT_DISBAND_MIN_TURNS: number;
     EUREKA_BUILD_BONUS: number;
     GOLD_RESERVE_BASE: number;
     GOLD_RESERVE_PER_ERA: number;
     HOUSING_JOB_BONUS: number;
+    HOUSING_VALUE_LOOSE: number;
+    HOUSING_VALUE_TIGHT: number;
+    LEGION_BORDER_RADIUS: number;
+    LEGION_FORT_SPACING: number;
+    MIL_CAP_BASE: number;
+    MIL_CAP_MAX: number;
+    MIL_CAP_PER_CITY: number;
+    MIL_RESERVE_PER_CITY_PCT: Pct;
+    POLICY_FINISH_BONUS: number;
+    POLICY_FOCUS_BONUS: number;
+    POLICY_SWITCH_MARGIN: number;
+    PROMOTE_HEAL_HP: number;
     QUEST_BONUS: number;
     ROUTE_CAMP_PENALTY: number;
+    ROUTE_CAMP_RADIUS: number;
     ROUTE_FOCUS_MULT: Pct;
     ROUTE_FRIEND_BONUS: number;
     ROUTE_NO_ROAD_BONUS: number;
@@ -32,9 +56,23 @@ export interface Constants {
     ROUTE_W_PRODUCTION: Pct;
     ROUTE_W_SCIENCE: Pct;
     SCOUT_DANGER_W: number;
+    SCOUT_HILLS_BONUS: number;
+    SCOUT_NAVAL_TARGET: number;
     SCOUT_RETIRE_TURN: number;
     SCOUT_REVEAL_W: number;
+    SCOUT_TARGET: number;
+    SCOUT_TARGET_LARGE: number;
     SCOUT_VILLAGE_RADIUS: number;
+  };
+  ARCH: {
+    MAX_QUEUE_ITEMS: number;
+  };
+  CITY: {
+    CLAIM_RADIUS: number;
+    WORK_RADIUS: number;
+  };
+  DIST: {
+    DIST_PLACE_RADIUS: number;
   };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;

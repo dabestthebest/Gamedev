@@ -8,7 +8,13 @@ test('WP-070c-AC1 WP-070c-AC4 ARCH-170 ARCH-770: the manifest registers and free
   const manifest = readFileSync(new URL('../../data/rules/manifest.json', import.meta.url), 'utf8');
   const { files } = JSON.parse(manifest) as { files: string[] };
   expect(files.filter((name) => name === 'constants/ai.json')).toEqual(['constants/ai.json']);
-  expect(files.slice(-2)).toEqual(['constants/tile.json', 'constants/ai.json']);
+  expect(files.slice(-5)).toEqual([
+    'constants/tile.json',
+    'constants/ai.json',
+    'constants/arch.json',
+    'constants/city.json',
+    'constants/dist.json',
+  ]);
   expect(testRuleset().hash).toBe(loadRuleset().hash);
 });
 
@@ -47,7 +53,38 @@ test('WP-070c-AC2 WP-070c-AC5 WP-070c-AC6 ARCH-730 ARCH-760 AI-330 AI-380 AI-410
     ROUTE_CAMP_PENALTY: 5,
     ROUTE_WAR_HORIZON: 10,
     QUEST_BONUS: 8,
+    BALANCED_W_FOOD: 150,
+    BALANCED_W_PRODUCTION: 100,
+    BALANCED_W_GOLD: 100,
+    BALANCED_W_SCIENCE: 100,
+    BALANCED_W_CULTURE: 100,
+    BALANCED_W_FAITH: 50,
+    HOUSING_VALUE_TIGHT: 4,
+    HOUSING_VALUE_LOOSE: 1,
+    PROMOTE_HEAL_HP: 60,
+    ATTACK_MIN_SCORE: 30,
+    BUILDER_RETREAT_RADIUS: 2,
+    BUILDER_WORKED_BONUS: 2,
+    BUILDER_ROAD_RADIUS: 8,
+    LEGION_BORDER_RADIUS: 2,
+    LEGION_FORT_SPACING: 3,
+    SCOUT_HILLS_BONUS: 1,
+    SCOUT_TARGET: 1,
+    SCOUT_TARGET_LARGE: 2,
+    SCOUT_NAVAL_TARGET: 1,
+    MIL_CAP_MAX: 25,
+    MIL_CAP_BASE: 4,
+    MIL_CAP_PER_CITY: 2,
+    ROUTE_CAMP_RADIUS: 2,
+    POLICY_FOCUS_BONUS: 3,
+    POLICY_FINISH_BONUS: 2,
+    POLICY_SWITCH_MARGIN: 3,
+    DEFICIT_DISBAND_MIN_TURNS: 1,
+    MIL_RESERVE_PER_CITY_PCT: 50,
   });
+  expect(constants.ARCH).toEqual({ MAX_QUEUE_ITEMS: 5 });
+  expect(constants.CITY).toEqual({ CLAIM_RADIUS: 4, WORK_RADIUS: 3 });
+  expect(constants.DIST).toEqual({ DIST_PLACE_RADIUS: 3 });
 });
 
 test('WP-070c-AC3 ARCH-730: reject duplicate automation constants registrations', () => {
