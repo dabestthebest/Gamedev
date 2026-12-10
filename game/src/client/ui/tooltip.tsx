@@ -41,7 +41,9 @@ export function Tooltip({
   useEffect(() => {
     if (!anchor) return;
     function dismiss(event: KeyboardEvent) {
-      if (event.key !== 'Escape' || document.querySelector('dialog[open]')) return;
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      const dialogs = document.querySelectorAll('dialog[open]');
+      if (Array.from(dialogs).some((dialog) => !dialog.contains(panel.current))) return;
       event.preventDefault();
       hide();
     }

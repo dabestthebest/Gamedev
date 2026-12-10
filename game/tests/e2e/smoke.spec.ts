@@ -159,6 +159,29 @@ test('WP-068a-AC2 UI-850: clicking a technology tooltip does not change the queu
   await expect(screen.getByText('Queue: Empty')).toBeVisible();
 });
 
+test('WP-068a-AC2 UI-840: Escape dismisses a tooltip inside the active dialog first', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const technologies = page.getByRole('dialog', { name: 'Technology' });
+  await technologies.getByRole('button', { name: 'Writing', exact: true }).hover();
+  await expect(technologies.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(technologies).toBeVisible();
+  await expect(technologies.getByRole('tooltip')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(technologies).toBeHidden();
+  await page.getByRole('button', { name: 'Social policies' }).click();
+  const policies = page.getByRole('dialog', { name: 'Policy trees' });
+  await policies.getByRole('button', { name: 'Monarchy', exact: true }).hover();
+  await expect(policies.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(policies).toBeVisible();
+  await expect(policies.getByRole('tooltip')).toHaveCount(0);
+});
+
 test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlock', async ({
   page,
 }, info) => {
