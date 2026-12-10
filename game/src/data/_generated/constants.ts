@@ -14,6 +14,8 @@ export interface Constants {
     BALANCED_W_GOLD: Pct;
     BALANCED_W_PRODUCTION: Pct;
     BALANCED_W_SCIENCE: Pct;
+    BELIEF_FOCUS_MULT: Pct;
+    BELIEF_HORIZON: number;
     BUILDER_DISTANCE_COST: T10;
     BUILDER_JOBS_PER_BUILDER: number;
     BUILDER_LUXURY_BONUS: number;
