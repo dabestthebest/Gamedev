@@ -1536,7 +1536,8 @@
       ],
       "unblocks": [
         "WP-030",
-        "WP-067"
+        "WP-067",
+        "WP-028a"
       ],
       "owns": [
         "src/client/ui/**",
@@ -1561,6 +1562,30 @@
       ],
       "goal": "Select basic city, production and research entries and resolve blockers through the visible UI; full empire tabs can follow their systems.",
       "humanCheckpoint": "PT-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-028a",
+      "slug": "queue-world-wonders-in-the-browser",
+      "title": "Queue world wonders in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-028", "WP-118"],
+      "unblocks": [],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/economyChoices.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/wonderSmokeSave.ts",
+        "docs/progress/log/WP-028a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Expose wonder queueing and the cost of moving a site in the existing browser production surface.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },
@@ -3815,6 +3840,7 @@
         "WP-114",
         "WP-114a",
         "WP-118",
+        "WP-118a",
         "WP-150"
       ],
       "owns": [
@@ -5924,15 +5950,23 @@
         "WP-055",
         "WP-071",
         "WP-100",
-        "WP-117e"
+        "WP-117e",
+        "WP-118a"
       ],
       "unblocks": [
         "WP-121",
         "WP-124",
-        "WP-155"
+        "WP-155",
+        "WP-028a"
       ],
       "owns": [
         "src/rules/wonders/**/!(slice|commands|events).ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{gpp,production,system,wonderGrants}.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/greatpeople/recruitment.ts",
+        "src/rules/tech/{eurekas,system}.ts",
+        "src/rules/{tiles,units}/system.ts",
         "tests/unit/rules/wonders/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-118-race-for-world-wonders.test.ts",
         "docs/progress/log/WP-118.md"
@@ -5949,6 +5983,31 @@
         "DIST-750..DIST-880"
       ],
       "goal": "Race two civilizations to the same wonder; verify moved sites, refunds, placement and unique effects.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-118a",
+      "slug": "register-world-wonder-effect-kinds",
+      "title": "Register world wonder effect kinds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-071"],
+      "unblocks": ["WP-118"],
+      "owns": [
+        "data/schema/effects/{grant,tile.fort}.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/{kinds,_generated}/{grant,tile.fort,kinds}.ts",
+        "tests/acceptance/wp-118a-register-world-wonder-effect-kinds.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-028-expose-cities-production-and-basic-research.md,WP-028a-queue-world-wonders-in-the-browser.md,WP-071-transcribe-world-system-ruleset-data.md,WP-118-race-for-world-wonders.md,WP-118a-register-world-wonder-effect-kinds.md}",
+        "docs/progress/log/WP-118a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Register the existing wonder grant and Fort effect envelopes for WP-118 consumers.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

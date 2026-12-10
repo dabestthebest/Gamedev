@@ -1578,7 +1578,6 @@ export default {
           "const": "grant"
         },
         "params": {
-          "$comment": "deferred-to-WP-118",
           "oneOf": [
             {
               "type": "object",
@@ -2930,7 +2929,6 @@ export default {
           "const": "tile.fort"
         },
         "params": {
-          "$comment": "deferred-to-WP-118",
           "type": "object",
           "required": [],
           "additionalProperties": false,

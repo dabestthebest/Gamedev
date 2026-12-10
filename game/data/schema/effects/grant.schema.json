@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-118",
   "oneOf": [
     {
       "type": "object",

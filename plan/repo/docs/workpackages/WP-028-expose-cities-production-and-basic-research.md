@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-017](WP-017-run-production-queues-and-purchases.md), [WP-019](WP-019-choose-and-advance-research.md), [WP-027](WP-027-expose-unit-selection-and-combat-preview.md) |
-| Unblocks | [WP-030](WP-030-expose-setup-and-save-menus.md), [WP-067](WP-067-expose-the-technology-tree.md) |
+| Unblocks | [WP-030](WP-030-expose-setup-and-save-menus.md), [WP-067](WP-067-expose-the-technology-tree.md), [WP-028a](WP-028a-queue-world-wonders-in-the-browser.md) |
 | Human checkpoint | PT-1 |
 | Owned rules | `UI-360..UI-420`, `UI-450..UI-470`, `UI-750..UI-780` |
 
@@ -34,6 +34,8 @@ Canonical input: [ui-ux.md](../design/ui-ux.md#27-city-banner-and-city-screen).
 - **UI-420** **Citizens tab**: focus selector with the seven `CityFocus` values (`SetCityFocus`); worked tiles with yields and lock toggles (`LockTile`); per district with slots: specialists, slots, "−", "+" (`SetSpecialists` with the new count) and "Unlock" (`SetSpecialists` with −1); unemployed count; "3 of 7 locked". Clicking a radius tile on the map toggles its lock. "Buy tile" enters tile-purchase mode (UI-480); "Swap tile" outlines the tiles of other own cities that `SwapTile` accepts and sends it on click.
 
 ### 2.8 Production chooser, purchase and placement
+
+WP-028a supplies the browser path for queuing a wonder and stating the loss of progress on a moved site. The full chooser and placement lens stay with their existing UI owners.
 
 Canonical input: [ui-ux.md](../design/ui-ux.md#28-production-chooser-purchase-and-placement).
 
