@@ -417,8 +417,9 @@ function App() {
       visible: new Map([[human, new Set(game.visibleTiles())]]),
     },
   });
+  const placementContext = city && districtMode ? visibleContext() : displayContext;
   const placements =
-    city && districtMode ? districtTiles(state, visibleContext(), city, districtMode, known) : [];
+    city && districtMode ? districtTiles(state, placementContext, city, districtMode, known) : [];
   const best = placements
     .filter((entry) => entry.line)
     .sort((a, b) => b.line!.total - a.line!.total || a.tile - b.tile)[0];
