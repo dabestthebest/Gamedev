@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-120d](WP-120d-forecast-diplomacy-actions.md) |
-| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md) |
+| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-120f](WP-120f-show-public-diplomacy-and-treaty-actions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

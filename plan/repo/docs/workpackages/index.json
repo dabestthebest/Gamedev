@@ -6097,7 +6097,8 @@
         "WP-120b",
         "WP-120c",
         "WP-120d",
-        "WP-120e"
+        "WP-120e",
+        "WP-120f"
       ],
       "unblocks": [
         "WP-121"
@@ -6228,7 +6229,7 @@
       "owns": [
         "src/rules/api.ts",
         "src/rules/diplomacy/{delivery,tradableItems,warPreview}.ts",
-        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md,WP-120e-edit-diplomatic-offers.md}",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md,WP-120e-edit-diplomatic-offers.md,WP-120f-show-public-diplomacy-and-treaty-actions.md}",
         "docs/architecture.md",
         "docs/progress/log/WP-120d.md",
         "tests/acceptance/wp-120d-forecast-diplomacy-actions.test.ts"
@@ -6249,7 +6250,7 @@
       "type": "ui",
       "size": "M",
       "deps": ["WP-120d"],
-      "unblocks": ["WP-120"],
+      "unblocks": ["WP-120", "WP-120f"],
       "owns": [
         "src/client/main.tsx",
         "src/client/boot/slice.css",
@@ -6261,6 +6262,30 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/diplomacy.md"],
       "specRefs": [],
       "goal": "Edit and submit proposals, or open the editor with a counter-offer.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120f",
+      "slug": "show-public-diplomacy-and-treaty-actions",
+      "title": "Show public diplomacy and treaty actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-120e"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{diplomacy,diplomacyRelations}.tsx",
+        "tests/support/diplomacySmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Show public relationships and submit treaty actions and promise requests.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
