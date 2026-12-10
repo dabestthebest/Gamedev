@@ -704,6 +704,19 @@ test('WP-068b review: choosing an unmarked hex clears the tile preview', async (
   await expect(preview).toHaveCount(0);
 });
 
+test('WP-068b review: an empty yield hex deselects the unit and opens its preview', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const warrior = page.getByRole('button', { name: /warrior/i });
+  await warrior.click();
+  const hex = page.getByRole('button', { name: 'Inspect tile 149', exact: true });
+  await hex.locator(':scope > polygon').first().click();
+  await expect(warrior).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByLabel('Tile preview')).toContainText('Tile 149');
+});
+
 test('WP-068b review: Shift-click explains a full production queue without changing it', async ({
   page,
 }) => {

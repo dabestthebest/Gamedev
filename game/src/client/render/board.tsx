@@ -136,7 +136,7 @@ export function Board({
         const inspectable = !!mark && onCamera;
         const activate = (keyboard: boolean) => {
           inspect?.(mark ? tile : null, keyboard);
-          if (actionable || !mark || !inspect) choose(tile);
+          choose(tile);
         };
         const label = attackTarget
           ? `Preview attack on tile ${tile}`

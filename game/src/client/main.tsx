@@ -13,6 +13,7 @@ import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
+import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton } from '#client/ui/actionButton.tsx';
@@ -143,7 +144,13 @@ function App() {
     name: string;
   } | null>(null);
   const policyDialog = useRef<HTMLDialogElement>(null);
-  const [inspectedTile, inspectTile] = useState<number | null>(null);
+  const [inspection, inspectTile] = useState<{
+    tile: number;
+    mark: TileMark;
+    fog: ReturnType<typeof game.fog>;
+    revision: number;
+  } | null>(null);
+  const inspectedTile = inspection?.tile ?? null;
   const [focusPreview, setFocusPreview] = useState(false);
   useEffect(() => {
     if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
@@ -243,7 +250,12 @@ function App() {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
-  const inspectedMark = inspectedTile === null ? undefined : marks.get(inspectedTile);
+  const inspectedMark = inspection
+    ? (marks.get(inspection.tile) ??
+      (revision === inspection.revision && game.fog(inspection.tile) === inspection.fog
+        ? inspection.mark
+        : undefined))
+    : undefined;
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
@@ -407,8 +419,12 @@ function App() {
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
             inspect={(tile, keyboard) => {
-              const next = tile === inspectedTile ? null : tile;
-              setFocusPreview(next !== null && keyboard);
+              const mark = tile === null ? undefined : marks.get(tile);
+              const next =
+                tile !== null && tile !== inspectedTile && mark
+                  ? { tile, mark, fog: game.fog(tile), revision }
+                  : null;
+              setFocusPreview(!!next && keyboard);
               inspectTile(next);
             }}
             renderMark={renderMapMark}
