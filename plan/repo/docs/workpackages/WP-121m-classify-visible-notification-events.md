@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | contract / S |
 | Depends on | [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121n](WP-121n-deliver-notifications-and-turn-summary.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 
