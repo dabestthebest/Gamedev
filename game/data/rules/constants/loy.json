@@ -94,5 +94,17 @@
   "LOYALTY_STARVING": {
     "kind": "amount",
     "value": -4
-  }
+  },
+  "LOYALTY_CHANGE_CAP": { "kind": "amount", "value": 20 },
+  "LOYALTY_PROTECTED_FLOOR": { "kind": "amount", "value": 1 },
+  "LOYALTY_LEVEL_LOYAL_MIN": { "kind": "amount", "value": 76 },
+  "LOYALTY_LEVEL_WAVERING_MIN": { "kind": "amount", "value": 51 },
+  "LOYALTY_LEVEL_DISLOYAL_MIN": { "kind": "amount", "value": 26 },
+  "LOYALTY_YIELD_PCT_WAVERING": { "kind": "pct", "value": -25 },
+  "LOYALTY_YIELD_PCT_DISLOYAL": { "kind": "pct", "value": -50 },
+  "LOYALTY_YIELD_PCT_DEFIANT": { "kind": "pct", "value": -100 },
+  "LOYALTY_GROWTH_PCT_WAVERING": { "kind": "pct", "value": 75 },
+  "LOYALTY_GROWTH_PCT_DISLOYAL": { "kind": "pct", "value": 25 },
+  "LOYALTY_GROWTH_PCT_DEFIANT": { "kind": "pct", "value": 0 },
+  "LOYALTY_WARN_TURNS": { "kind": "int", "value": 3 }
 }

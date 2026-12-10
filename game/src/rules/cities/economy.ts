@@ -204,7 +204,7 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
                 state.greatPeople.recruited[city.owner] ?? 0,
               )
             : 0;
-      if (rate) appendRate(source.id, rate, source);
+      if (rate) appendRate(source.kind === 'loyalty' ? 'BD_LOY_YIELD' : source.id, rate, source);
     }
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
     else if (amenity.yield)
@@ -285,8 +285,23 @@ export function housingMultiplier(
       : 0;
 }
 
+function loyaltyGrowth(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).reduce(
+    (lowest, { effect }) =>
+      effect.kind === 'loyalty.growthPct' &&
+      !effect.when.length &&
+      typeof effect.params.pct === 'number'
+        ? Math.min(lowest, effectAppliers['loyalty.growthPct']({ pct: effect.params.pct }))
+        : lowest,
+    100,
+  );
+}
+
 export function growthState(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  const housing = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  const housing =
+    amenities(state, ctx, city).unrest || loyaltyGrowth(state, ctx, city) === 0
+      ? 0
+      : housingMultiplier(state, ctx, city);
   return housing === 0 ? 'stopped' : housing === 25 ? 'capped' : 'growing';
 }
 
@@ -300,7 +315,8 @@ export function canWork(state: Readonly<GameState>, city: City, tile: number) {
 }
 
 export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
-  const h = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  const growth = growthState(state, ctx, city);
+  const h = growth === 'growing' ? 100 : growth === 'capped' ? 25 : 0;
   const weights =
     city.focus === 'balanced'
       ? [h === 100 ? balancedGrowing[0] : h === 25 ? 3 : 1, ...balancedGrowing.slice(1)]
@@ -472,6 +488,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
     const { food } = cityYields(state, ctx, city);
     const amenity = amenities(state, ctx, city);
     const h = amenity.unrest ? 0 : housingMultiplier(state, ctx, city);
+    const loyalty = loyaltyGrowth(state, ctx, city);
     const growth = [
       ...buildingEffects(state, ctx, city),
       ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
@@ -486,7 +503,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
     city.food +=
       food.total <= 0
         ? food.total
-        : Math.floor((Math.max(0, Math.floor((food.total * (100 + growth)) / 100)) * h) / 100);
+        : pctOf(pctOf(Math.max(0, pctOf(food.total, 100 + growth)), h), loyalty);
     const from = city.population;
     const scope = { tiles: [city.tile], civs: [city.owner], global: false };
     if (city.food < 0) {
@@ -504,7 +521,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
         scope,
       );
       ctx.emit({ type: 'CityStarved', city: city.id, population: city.population }, scope);
-    } else if (h === 0) {
+    } else if (h === 0 || loyalty === 0) {
       city.food = Math.min(city.food, cap - 1);
     } else if (city.food >= cap) {
       city.population++;

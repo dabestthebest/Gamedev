@@ -13,23 +13,24 @@ import { apply as effectAppliers9 } from '../kinds/housing.flat.ts';
 import { apply as effectAppliers10 } from '../kinds/influence.flat.ts';
 import { apply as effectAppliers11 } from '../kinds/influence.pct.ts';
 import { apply as effectAppliers12 } from '../kinds/loyalty.flat.ts';
-import { apply as effectAppliers13 } from '../kinds/loyalty.occupationImmune.ts';
-import { apply as effectAppliers14 } from '../kinds/loyalty.pressurePct.ts';
-import { apply as effectAppliers15 } from '../kinds/moves.flat.ts';
-import { apply as effectAppliers16 } from '../kinds/policy.cityPermille.ts';
-import { apply as effectAppliers17 } from '../kinds/religionPressure.pct.ts';
-import { apply as effectAppliers18 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers19 } from '../kinds/special.ts';
-import { apply as effectAppliers20 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers21 } from '../kinds/tradeRoute.capacity.ts';
-import { apply as effectAppliers22 } from '../kinds/tradeRoute.yield.ts';
-import { apply as effectAppliers23 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers24 } from '../kinds/yield.fromAdjacency.ts';
-import { apply as effectAppliers25 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers26 } from '../kinds/yield.pctPerCount.ts';
-import { apply as effectAppliers27 } from '../kinds/yield.perCityState.ts';
-import { apply as effectAppliers28 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers29 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers13 } from '../kinds/loyalty.growthPct.ts';
+import { apply as effectAppliers14 } from '../kinds/loyalty.occupationImmune.ts';
+import { apply as effectAppliers15 } from '../kinds/loyalty.pressurePct.ts';
+import { apply as effectAppliers16 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers17 } from '../kinds/policy.cityPermille.ts';
+import { apply as effectAppliers18 } from '../kinds/religionPressure.pct.ts';
+import { apply as effectAppliers19 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers20 } from '../kinds/special.ts';
+import { apply as effectAppliers21 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers22 } from '../kinds/tradeRoute.capacity.ts';
+import { apply as effectAppliers23 } from '../kinds/tradeRoute.yield.ts';
+import { apply as effectAppliers24 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers25 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers26 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers27 } from '../kinds/yield.pctPerCount.ts';
+import { apply as effectAppliers28 } from '../kinds/yield.perCityState.ts';
+import { apply as effectAppliers29 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers30 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -45,23 +46,24 @@ export const effectAppliers = {
   'influence.flat': effectAppliers10,
   'influence.pct': effectAppliers11,
   'loyalty.flat': effectAppliers12,
-  'loyalty.occupationImmune': effectAppliers13,
-  'loyalty.pressurePct': effectAppliers14,
-  'moves.flat': effectAppliers15,
-  'policy.cityPermille': effectAppliers16,
-  'religionPressure.pct': effectAppliers17,
-  'resource.copy': effectAppliers18,
-  'special': effectAppliers19,
-  'specialist.yield': effectAppliers20,
-  'tradeRoute.capacity': effectAppliers21,
-  'tradeRoute.yield': effectAppliers22,
-  'yield.flat': effectAppliers23,
-  'yield.fromAdjacency': effectAppliers24,
-  'yield.fromYield': effectAppliers25,
-  'yield.pctPerCount': effectAppliers26,
-  'yield.perCityState': effectAppliers27,
-  'yield.perPopulation': effectAppliers28,
-  'yield.perWonder': effectAppliers29,
+  'loyalty.growthPct': effectAppliers13,
+  'loyalty.occupationImmune': effectAppliers14,
+  'loyalty.pressurePct': effectAppliers15,
+  'moves.flat': effectAppliers16,
+  'policy.cityPermille': effectAppliers17,
+  'religionPressure.pct': effectAppliers18,
+  'resource.copy': effectAppliers19,
+  'special': effectAppliers20,
+  'specialist.yield': effectAppliers21,
+  'tradeRoute.capacity': effectAppliers22,
+  'tradeRoute.yield': effectAppliers23,
+  'yield.flat': effectAppliers24,
+  'yield.fromAdjacency': effectAppliers25,
+  'yield.fromYield': effectAppliers26,
+  'yield.pctPerCount': effectAppliers27,
+  'yield.perCityState': effectAppliers28,
+  'yield.perPopulation': effectAppliers29,
+  'yield.perWonder': effectAppliers30,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/city.acquired.ts';
 import { evaluate as conditionEvaluators1 } from '../conditions/city.garrisoned.ts';

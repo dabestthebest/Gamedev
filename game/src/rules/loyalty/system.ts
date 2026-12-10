@@ -1,6 +1,8 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent } from '#rules/_generated/registry.ts';
 import type { EngineSystem, Reaction } from '#rules/engine/types.ts';
+import { tickLoyalty } from './change.ts';
+import { loyaltyEffects } from './effects.ts';
 import { cityDistance } from './pressure.ts';
 
 const transferred: Reaction<Extract<GameEvent, { type: 'CityTransferred' }>, Ruleset> = (
@@ -77,11 +79,11 @@ export default {
       }
     },
   },
-  roundSteps: {},
+  roundSteps: { loyalty: tickLoyalty },
   settle: null,
   blockers: null,
   init: null,
-  effectProviders: [],
+  effectProviders: [loyaltyEffects],
   itemGates: [],
   invariants: [],
 } satisfies EngineSystem<Ruleset> & {
@@ -89,6 +91,6 @@ export default {
   roundSteps: object;
   blockers: null;
   init: null;
-  effectProviders: [];
+  effectProviders: [typeof loyaltyEffects];
   itemGates: [];
 };

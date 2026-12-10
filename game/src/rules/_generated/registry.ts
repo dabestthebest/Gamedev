@@ -409,7 +409,7 @@ export const ROUND_STEPS = {
   faith: system11.roundSteps.faith,
   religionSpread: system11.roundSteps.religionSpread,
   greatPeople: system12.roundSteps.greatPeople,
-  loyalty: noop,
+  loyalty: system14.roundSteps.loyalty,
   trade: system13.roundSteps.trade,
   cityStates: system15.roundSteps.cityStates,
   barbarians: system17.roundSteps.barbarians,

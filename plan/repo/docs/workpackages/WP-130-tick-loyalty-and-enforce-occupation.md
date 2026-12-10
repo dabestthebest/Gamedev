@@ -14,6 +14,7 @@
 
 Apply the signed change and occupation reductions in canonical city order and verify the threshold effects.
 
+- Registers the add-only `loyalty.growthPct` effect kind and its generated entries. Revolt, join and defender spawning require the Free City transitions in WP-113.
 - **Owns in the game repo:** `src/rules/loyalty/**/!(slice|commands|events).ts`, `src/rules/cities/economy.ts`, the `LOY` constants and generated registry and fixtures listed in the index, `tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-130-tick-loyalty-and-enforce-occupation.test.ts`, `docs/progress/log/WP-130.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/loyalty.md](../design/loyalty.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
