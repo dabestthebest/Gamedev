@@ -966,6 +966,7 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
   await expect(stack).toHaveCount(0);
 
   await page.keyboard.press('F7');
+  await log.getByText('Details', { exact: true }).click();
   await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await log.screenshot({ path: info.outputPath('notification-log.png') });
   await log.getByRole('button', { name: 'Since your last turn' }).click();
@@ -1022,6 +1023,25 @@ test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavai
   await expect(
     trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Post in 10 turns'),
   ).toBeVisible();
+});
+
+test('WP-121n UI-700: the notification log groups three same-turn city growth events', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  await page.keyboard.press('F7');
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  const rows = log.locator('ol > li');
+  await expect(rows).toHaveCount(1);
+  await expect(rows.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await rows.getByText('Details', { exact: true }).click();
+  await expect(rows.locator('ul > li')).toHaveText([
+    'Rome grew to 2',
+    'Antium grew to 2',
+    'Cumae grew to 2',
+  ]);
+  await log.screenshot({ path: info.outputPath('grouped-notification-log.png') });
 });
 
 test('WP-121g-AC3 UI-550 TRADE-420 TRADE-430: change a destination and reassign to a different home city', async ({

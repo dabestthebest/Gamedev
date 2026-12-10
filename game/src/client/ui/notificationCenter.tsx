@@ -249,6 +249,25 @@ export function NotificationLog({
     };
   }, []);
   const close = () => center.setOpen(false);
+  const groups = new Map<string, [NotificationEntry, ...NotificationEntry[]]>();
+  for (const entry of center.log) {
+    const key = keyOf(entry);
+    const entries = groups.get(key);
+    if (entries) entries.push(entry);
+    groups.delete(key);
+    groups.set(key, entries ?? [entry]);
+  }
+  const jumpButton = (entry: NotificationEntry, text = entry.text) => (
+    <button
+      type="button"
+      onClick={() => {
+        close();
+        jump(entry.target);
+      }}
+    >
+      {text}
+    </button>
+  );
   return (
     <dialog
       ref={ref}
@@ -300,18 +319,20 @@ export function NotificationLog({
       </details>
       {center.log.length ? (
         <ol reversed>
-          {[...center.log].reverse().map((entry) => (
-            <li key={entry.seq}>
+          {[...groups.values()].reverse().map(([entry, ...rest]) => (
+            <li key={keyOf(entry)}>
               Turn {entry.turn}{' '}
-              <button
-                type="button"
-                onClick={() => {
-                  close();
-                  jump(entry.target);
-                }}
-              >
-                {entry.text}
-              </button>
+              {jumpButton(entry, rest.length ? counts[entry.kind](rest.length + 1) : entry.text)}
+              {rest.length > 0 && (
+                <details>
+                  <summary>Details</summary>
+                  <ul>
+                    {[entry, ...rest].map((item) => (
+                      <li key={item.seq}>{jumpButton(item)}</li>
+                    ))}
+                  </ul>
+                </details>
+              )}
             </li>
           ))}
         </ol>
