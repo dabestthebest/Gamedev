@@ -2384,7 +2384,6 @@ export default {
           "const": "religionPressure.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-115",
           "type": "object",
           "required": [
             "pct",

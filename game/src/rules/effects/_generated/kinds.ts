@@ -12,16 +12,17 @@ import { apply as effectAppliers8 } from '../kinds/growth.pct.ts';
 import { apply as effectAppliers9 } from '../kinds/housing.flat.ts';
 import { apply as effectAppliers10 } from '../kinds/moves.flat.ts';
 import { apply as effectAppliers11 } from '../kinds/policy.cityPermille.ts';
-import { apply as effectAppliers12 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers13 } from '../kinds/special.ts';
-import { apply as effectAppliers14 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers15 } from '../kinds/tradeRoute.capacity.ts';
-import { apply as effectAppliers16 } from '../kinds/tradeRoute.yield.ts';
-import { apply as effectAppliers17 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers18 } from '../kinds/yield.fromAdjacency.ts';
-import { apply as effectAppliers19 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers20 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers21 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers12 } from '../kinds/religionPressure.pct.ts';
+import { apply as effectAppliers13 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers14 } from '../kinds/special.ts';
+import { apply as effectAppliers15 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers16 } from '../kinds/tradeRoute.capacity.ts';
+import { apply as effectAppliers17 } from '../kinds/tradeRoute.yield.ts';
+import { apply as effectAppliers18 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers19 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers20 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers21 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers22 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -36,16 +37,17 @@ export const effectAppliers = {
   'housing.flat': effectAppliers9,
   'moves.flat': effectAppliers10,
   'policy.cityPermille': effectAppliers11,
-  'resource.copy': effectAppliers12,
-  'special': effectAppliers13,
-  'specialist.yield': effectAppliers14,
-  'tradeRoute.capacity': effectAppliers15,
-  'tradeRoute.yield': effectAppliers16,
-  'yield.flat': effectAppliers17,
-  'yield.fromAdjacency': effectAppliers18,
-  'yield.fromYield': effectAppliers19,
-  'yield.perPopulation': effectAppliers20,
-  'yield.perWonder': effectAppliers21,
+  'religionPressure.pct': effectAppliers12,
+  'resource.copy': effectAppliers13,
+  'special': effectAppliers14,
+  'specialist.yield': effectAppliers15,
+  'tradeRoute.capacity': effectAppliers16,
+  'tradeRoute.yield': effectAppliers17,
+  'yield.flat': effectAppliers18,
+  'yield.fromAdjacency': effectAppliers19,
+  'yield.fromYield': effectAppliers20,
+  'yield.perPopulation': effectAppliers21,
+  'yield.perWonder': effectAppliers22,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -66,7 +68,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "production.pct": "deferred-to-WP-017",
   "purchase.allow": "deferred-to-WP-133",
   "range.flat": "deferred-to-WP-018",
-  "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
   "tile.fort": "deferred-to-WP-118",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",

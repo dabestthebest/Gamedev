@@ -33,6 +33,7 @@ export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
+export { pressureBreakdown } from '#rules/religion/pressure.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {

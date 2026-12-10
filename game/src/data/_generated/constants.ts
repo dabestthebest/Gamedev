@@ -158,6 +158,7 @@ export interface Constants {
     ENHANCE_COST: T10;
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
     FOUNDING_PRESSURE_MULT: number;
+    GROWTH_PRESSURE: number;
     HOLY_CITY_PRESSURE_MULT: number;
     HOLY_CITY_SELF_PRESSURE: number;
     HOLY_SITE_PRESSURE_MULT: number;

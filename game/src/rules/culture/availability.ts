@@ -28,6 +28,8 @@ function wired(effect: Effect) {
         effect.kind === 'gpp.flat' ||
         effect.kind === 'gpp.pct' ||
         effect.kind === 'policy.cityPermille' ||
+        (effect.kind === 'religionPressure.pct' &&
+          effect.params.from === 'ownStateReligionCities') ||
         effect.kind === 'special' ||
         effect.kind === 'tradeRoute.capacity' ||
         effect.kind === 'tradeRoute.yield' ||

@@ -4946,6 +4946,7 @@
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
+        "tests/property/state/religion.test.ts",
         "tests/acceptance/wp-115-calculate-followers-and-passive-pressure.test.ts",
         "docs/progress/log/WP-115.md"
       ],

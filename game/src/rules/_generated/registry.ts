@@ -329,6 +329,7 @@ export const HANDLERS = {
 export const REACTIONS = {
   CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system15.reactions.CityFounded],
   CityGrew: [system9.reactions.CityGrew],
+  PopulationChanged: [system11.reactions.PopulationChanged],
   ItemProduced: [system9.reactions.ItemProduced],
   ItemPurchased: [system9.reactions.ItemPurchased],
   ProjectCompleted: [system6.reactions.ProjectCompleted, system9.reactions.ProjectCompleted],
@@ -391,7 +392,7 @@ export const ROUND_STEPS = {
   culture: system10.roundSteps.culture,
   borders: system8.roundSteps.borders,
   faith: system11.roundSteps.faith,
-  religionSpread: noop,
+  religionSpread: system11.roundSteps.religionSpread,
   greatPeople: system12.roundSteps.greatPeople,
   loyalty: noop,
   trade: system13.roundSteps.trade,

@@ -5,6 +5,7 @@ import { pantheonEffects } from './effects.ts';
 import { createCityReligion } from './followers.ts';
 import { enhanceReligion, foundReligion } from './founding.ts';
 import { foundPantheon, settleFaith } from './pantheons.ts';
+import { populationPressure, settlePressure } from './pressure.ts';
 import { recordProphetClaim } from './prophets.ts';
 
 const system = {
@@ -20,6 +21,7 @@ const system = {
     CityFounded(state, { city }, ctx) {
       createCityReligion(state, ctx, city);
     },
+    PopulationChanged: populationPressure,
     GreatPersonRecruited: recordProphetClaim,
     CivEliminated(state, { civ }) {
       state.religion.foundable = state.religion.foundable.filter((id) => id !== civ);
@@ -27,7 +29,7 @@ const system = {
   },
   settle: null,
   invariants: [],
-  roundSteps: { faith: settleFaith },
+  roundSteps: { faith: settleFaith, religionSpread: settlePressure },
   effectProviders: [pantheonEffects, cityBeliefEffects],
   itemGates: [gateWorshipBuilding],
   blockers: null,

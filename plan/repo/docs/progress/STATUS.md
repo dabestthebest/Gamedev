@@ -16,7 +16,7 @@
 
 **M3 Great People:** [Point accumulation, offers, costs, and Prophet claims](log/WP-116.md).
 
-**M3 religion:** [City followers and majority](log/WP-115a.md), [founding and enhancement](log/WP-131.md), [AI choice](log/WP-124d.md), [AI scoring constants](log/WP-124e.md), and [browser picker](log/WP-121c.md).
+**M3 religion:** [City followers and majority](log/WP-115a.md), [passive pressure](log/WP-115.md), [founding and enhancement](log/WP-131.md), [AI choice](log/WP-124d.md), [AI scoring constants](log/WP-124e.md), and [browser picker](log/WP-121c.md).
 
 **Merged packages:** None.
 

@@ -11,6 +11,7 @@
   "HOLY_CITY_PRESSURE_MULT": { "kind": "int", "value": 2 },
   "HOLY_CITY_SELF_PRESSURE": { "kind": "int", "value": 40 },
   "TRADE_ROUTE_PRESSURE": { "kind": "int", "value": 8 },
+  "GROWTH_PRESSURE": { "kind": "int", "value": 100 },
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4

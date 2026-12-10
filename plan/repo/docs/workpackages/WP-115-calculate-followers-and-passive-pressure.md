@@ -21,6 +21,8 @@ Compare passive pressure, follower rounding, conversion and pressure contributio
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
 
+Register `GROWTH_PRESSURE` in the existing REL namespace and activate the existing `religionPressure.pct` effect kind. The culture availability gate recognizes the pressure effect but continues to defer Theocracy's religious discounts to WP-132. The rules API exports the pressure breakdown; the religion dashboard and lens render it in WP-121.
+
 ## Spec, data and interfaces
 
 ### 2.6 Followers and pressure
