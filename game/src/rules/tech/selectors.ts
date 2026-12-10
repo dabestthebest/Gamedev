@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, EraId, ResourceId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 
 interface TechRow {
@@ -12,6 +13,17 @@ interface TechRow {
 }
 
 export const futureTech = 'tech.future_tech';
+
+export function civEra(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+  const { rules } = ctx;
+  return (state.tech.civs[civ]?.known ?? []).reduce<EraId>((highest, tech) => {
+    const era = techRow(rules, tech)?.era;
+    return era &&
+      Number(rules.records[era]?.eraIndex) > Number(rules.records[highest]?.eraIndex ?? 0)
+      ? era
+      : highest;
+  }, 'era.ancient');
+}
 
 export function hasCompletedTree(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
   const known = state.tech.civs[civ]?.known;
@@ -44,9 +56,13 @@ export function resourceVisible(
   const row = rules.records[resource];
   if (!row) return false;
   const tech = row.revealTech;
-  return (
-    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
-  );
+  return typeof tech !== 'string' || knowsTech(state, civ, tech as TechId);
+}
+
+export function knowsTech(state: Readonly<GameState>, civ: CivId, tech: TechId) {
+  return state.civs[civ]?.kind === 'cityState'
+    ? isHalfKnown(state, tech)
+    : (state.tech.civs[civ]?.known.includes(tech) ?? false);
 }
 
 export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {

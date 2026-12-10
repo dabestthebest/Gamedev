@@ -1,4 +1,3 @@
-import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
@@ -11,6 +10,8 @@ import {
   trainingExperience,
 } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import { baseDistrictType } from '#rules/districts/selectors.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
 import type { RepairItem } from '#rules/districts/repair.ts';
 import {
@@ -21,16 +22,30 @@ import {
   placeDistrictSite,
   setSiteProgress,
 } from '#rules/districts/sites.ts';
-import { addGold } from '#rules/engine/treasury.ts';
+import { addFaith, addGold } from '#rules/engine/treasury.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
-import { isPassableLand, isWater } from '#rules/map/selectors.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
-import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type {
+  CityId,
+  DistrictTypeId,
+  ProjectId,
+  TechId,
+  UnitTypeId,
+  WonderId,
+} from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
+import { knowsTech } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
-import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
+import { createUnit, navalSites, spawn } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
+import { wonderPlacement, wonderPlacements } from '#rules/wonders/selectors.ts';
+import { warnWonderRaces } from '#rules/wonders/race.ts';
+import { placeWonderSite, setWonderProgress } from '#rules/wonders/sites.ts';
 import { amenities } from './amenities.ts';
+import { religiousPrice } from './religiousPrice.ts';
+import { cityStateBelowUnitCap } from './selectors.ts';
+import { finishWonder } from './wonderGrants.ts';
 
 export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
@@ -39,15 +54,15 @@ export interface ProductionScratch {
 type TrainableItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
 type SliceItem = TrainableItem | RepairItem;
 const obsoleteWall = (state: Readonly<GameState>, city: City, item: QueueItem) =>
-  item.kind === 'building' &&
-  wallBuilding(item.id) &&
-  state.tech.civs[city.owner]?.known.includes('tech.steel');
+  item.kind === 'building' && wallBuilding(item.id) && knowsTech(state, city.owner, 'tech.steel');
 const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
   item.kind === 'repair'
     ? `repair:${item.tile}:${item.building ?? 'district'}`
     : `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+const isReligiousPurchase = (rules: Ruleset, item: QueueItem | SliceItem) =>
+  item.kind === 'unit' && rules.records[item.id]?.faithPrice === 'religion';
 
 const hasSupply = (
   state: Readonly<GameState>,
@@ -69,7 +84,11 @@ export function addLumpProduction(
     const site = state.districts.byTile[item.tile];
     if (site && !site.complete && site.city === city.id && site.type === item.id)
       setSiteProgress(state, item.tile, site.progress + amount);
-  } else if (item.kind !== 'wonder') {
+  } else if (item.kind === 'wonder') {
+    const site = state.wonders.sites[item.tile];
+    if (site?.city === city.id && site.wonder === item.id)
+      setWonderProgress(state, item.tile, site.progress + amount);
+  } else {
     const entry = key(item);
     if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
       ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
@@ -96,24 +115,7 @@ function itemGate(
   return result;
 }
 
-function districtFlag(
-  rules: Ruleset,
-  type: DistrictTypeId,
-  flag: 'navalProduction' | 'spawnsNaval' | 'spawnsLand',
-) {
-  const flags = rules.records[type]?.flags as Record<string, boolean> | undefined;
-  return flags?.[flag] === true;
-}
-
-function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
-  return Object.values(state.districts.byTile).filter(
-    (district) =>
-      district.city === city.id &&
-      district.tile !== city.tile &&
-      district.complete &&
-      districtFlag(rules, district.type, 'navalProduction'),
-  );
-}
+export { spawn } from '#rules/units/placement.ts';
 
 function unitCanTrainHere(state: Readonly<GameState>, rules: Ruleset, city: City, id: UnitTypeId) {
   const row = rules.records[id];
@@ -143,7 +145,6 @@ function availableSuccessors(
         return row.replaces === base && row.civ === civ;
       })) ||
     base;
-  const known = state.tech.civs[city.owner]?.known ?? [];
   const base = (rules.records[id]?.replaces ?? id) as UnitTypeId;
   const visited = new Set<UnitTypeId>([base]);
   const available: UnitTypeId[] = [];
@@ -157,7 +158,7 @@ function availableSuccessors(
     const row = rules.records[type];
     if (
       row &&
-      (row.tech === null || known.includes(row.tech as TechId)) &&
+      (row.tech === null || knowsTech(state, city.owner, row.tech as TechId)) &&
       canSupplyUnit(state, ctx, city.owner, type)
     )
       available.push(type);
@@ -177,56 +178,14 @@ function buildable(
   if (obsoleteWall(state, city, item)) return false;
   const row = rules.records[item.id];
   if (typeof row?.cost !== 'number' || row.buildable === false) return false;
-  const known = state.tech.civs[city.owner]?.known ?? [];
-  if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
+  if (typeof row.tech === 'string' && !knowsTech(state, city.owner, row.tech as TechId))
+    return false;
   if (item.kind === 'unit')
     return (
       unitCanTrainHere(state, rules, city, item.id) &&
       availableSuccessors(state, ctx, city, item.id).length === 0
     );
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
-}
-
-function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
-  if (type === 'unit.trader') return city.tile;
-  const { width } = state.map;
-  const center = toAxial(tileOffset(city.tile, width));
-  const radius = rules.constants.UNIT?.UNIT_PLACE_RADIUS ?? 3;
-  const ship = rules.records[type]?.domain === 'naval';
-  const ocean = state.tech.civs[city.owner]?.known.includes('tech.navigation');
-  const navalTile = (tile: TileIndex) =>
-    isWater(state, tile) && (ocean || state.map.tiles[tile]!.terrain !== 'ter.ocean');
-  const free = (tile: TileIndex) => hasStackSlot(state, rules, city.owner, type, tile);
-  if (ship) {
-    const harbor = navalSites(state, rules, city).find(
-      ({ tile, type }) => districtFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
-    );
-    if (harbor) return harbor.tile;
-    if (free(city.tile)) return city.tile;
-  } else if (unitSlot(rules, type) === 'military') {
-    const encampment = Object.values(state.districts.byTile).find(
-      ({ city: id, tile, type, complete, hp }) =>
-        id === city.id &&
-        complete &&
-        hp > 0 &&
-        districtFlag(rules, type, 'spawnsLand') &&
-        isPassableLand(state, tile) &&
-        free(tile),
-    );
-    if (encampment) return encampment.tile;
-  }
-  return state.map.tiles
-    .flatMap(({ owner }, tile) => {
-      if (
-        (owner !== null && owner !== city.owner) ||
-        !(ship ? navalTile(tile) : isPassableLand(state, tile))
-      )
-        return [];
-      const distance = hexDistance(center, toAxial(tileOffset(tile, width)));
-      return distance <= radius ? [{ tile, distance }] : [];
-    })
-    .sort((a, b) => a.distance - b.distance || a.tile - b.tile)
-    .find(({ tile }) => free(tile))?.tile;
 }
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
@@ -284,7 +243,9 @@ function finish(
       ctx,
       city.owner,
       item.id,
-      ctx.rules.records[item.id]!.charges as number,
+      isReligiousPurchase(ctx.rules, item)
+        ? ctx.rules.constants.REL!.MISSIONARY_CHARGES!
+        : (ctx.rules.records[item.id]!.charges as number),
     ),
     xpBonusPct: trainingExperience(state, ctx.rules, city, item.id),
     movesBonus: 0,
@@ -312,7 +273,10 @@ function candidates(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city
     })),
   ];
   return items.filter(
-    (item) => buildable(state, ctx, city, item) && hasSupply(state, ctx, city, item),
+    (item) =>
+      buildable(state, ctx, city, item) &&
+      hasSupply(state, ctx, city, item) &&
+      !itemGate(state, ctx, city.id, item, 'queue'),
   );
 }
 
@@ -327,16 +291,36 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     const projects = new Set<ProjectId>();
     const districts = { ...state.districts.byTile };
     const districtTiles = new Set<TileIndex>();
+    const wonderTiles = new Set<TileIndex>();
+    const wonders = new Set<WonderId>();
     for (const [index, item] of items.entries()) {
       if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
       if (item.kind === 'district') {
+        if (wonderTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
         const placement = districtPlacement(state, ctx, city, item, districts);
         if (!placement.ok) return placement;
         if (districtTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
         districtTiles.add(item.tile);
         districts[item.tile] ??= districtSite(state, ctx, city, item, districts);
+        continue;
+      }
+      if (item.kind === 'wonder') {
+        if (wonderTiles.has(item.tile) || districtTiles.has(item.tile) || wonders.has(item.id))
+          return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        const placement = wonderPlacement(
+          state,
+          ctx,
+          city,
+          item.id,
+          item.tile,
+          undefined,
+          districts,
+        );
+        if (!placement.ok) return placement;
+        wonders.add(item.id);
+        wonderTiles.add(item.tile);
         continue;
       }
       if (item.kind === 'project') {
@@ -389,8 +373,21 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
   },
   apply(state, { city: id, items, repeat }, ctx) {
     const city = state.cities[id]!;
-    for (const item of items)
+    for (const item of items) {
       if (item.kind === 'district') placeDistrictSite(state, ctx, city, item);
+      if (item.kind !== 'wonder') continue;
+      const oldTile = placeWonderSite(state, ctx, city, item.id, item.tile);
+      if (oldTile === null) continue;
+      for (const other of Object.values(state.cities)) {
+        if (other.owner !== city.owner) continue;
+        const before = other.queue.length;
+        other.queue = other.queue.filter(
+          (entry) => entry.kind !== 'wonder' || entry.id !== item.id || entry.tile !== oldTile,
+        );
+        if (other.id !== city.id && before && !other.queue.length)
+          ctx.emit({ type: 'QueueEmpty', city: other.id }, scope(other));
+      }
+    }
     city.queue = items.map((item) => ({ ...item }));
     city.repeat = repeat;
   },
@@ -412,6 +409,11 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
                 : [],
             ),
           ),
+          ...(state.civs[civ]?.kind === 'major' ? (ctx.rules.order.won ?? []) : []).flatMap((id) =>
+            wonderPlacements(state, ctx, city, id as WonderId).flatMap(({ tile, valid }) =>
+              valid ? [{ kind: 'wonder' as const, id: id as WonderId, tile }] : [],
+            ),
+          ),
         ].map((item) => ({
           type: 'SetQueue',
           civ,
@@ -431,20 +433,166 @@ export function productionRemaining(
   return Math.max(0, cost(state, rules, city, item) - (city.progress[key(item)] ?? 0));
 }
 
-export function goldPrice(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+export function unitItemClass(rules: Ruleset, id: UnitTypeId) {
+  const row = rules.records[id];
+  const type = row?.replaces ?? id;
+  if (type === 'unit.settler' || type === 'unit.builder' || type === 'unit.trader')
+    return 'unitCivilian';
+  if (type === 'unit.missionary') return 'unitReligious';
+  if (row?.class === 'uclass.naval_melee' || row?.class === 'uclass.naval_ranged')
+    return 'unitNaval';
+  if (
+    ['melee', 'anti_cavalry', 'ranged', 'siege', 'light_cavalry', 'heavy_cavalry', 'recon'].some(
+      (cls) => row?.class === `uclass.${cls}`,
+    )
+  )
+    return 'unitLand';
+  return null;
+}
+
+function cityItemEffects(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item?: QueueItem,
+) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).filter(
+    ({ effect }) =>
+      effect.when.every(
+        ({ kind, params }) =>
+          kind === 'item.era' &&
+          item?.kind === 'unit' &&
+          Array.isArray(params.in) &&
+          params.in.includes(String(ctx.rules.records[item.id]?.era)),
+      ),
+  );
+}
+
+function wonderProduction(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: Extract<QueueItem, { kind: 'wonder' }>,
+  base: number,
+) {
+  const owner = state.civs[city.owner]!;
+  const difficulty = ctx.rules.records[owner.difficulty]?.aiYieldPct;
+  const penalty =
+    owner.isHuman || owner.kind !== 'major'
+      ? 0
+      : Math.min(
+          0,
+          typeof difficulty === 'number'
+            ? difficulty
+            : owner.difficulty === 'diff.chieftain'
+              ? -20
+              : 0,
+        );
+  const pct = cityItemEffects(state, ctx, city, item).reduce(
+    (sum, { effect, source }) =>
+      effect.kind === 'production.pct' &&
+      effect.params.class === 'wonder' &&
+      matchesFilter(effect.params.item, item.id) &&
+      effect.params.district === undefined &&
+      source.kind !== 'difficulty' &&
+      typeof effect.params.pct === 'number'
+        ? sum + effect.params.pct
+        : sum,
+    penalty,
+  );
+  return Math.floor((base * Math.max(0, 100 + pct)) / 100);
+}
+
+function matchesFilter(filter: Effect['params'][string] | undefined, id: string) {
+  return filter === undefined || (Array.isArray(filter) && filter.includes(id));
+}
+
+function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {
+  if (!Array.isArray(ids)) return true;
+  if (item.kind === 'repair') return false;
+  const base = rules.records[item.id]?.replaces;
+  return ids.includes(item.id) || (typeof base === 'string' && ids.includes(base));
+}
+
+function itemPrice(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: SliceItem,
+  currency: 'gold' | 'faith',
+  ctx?: RulesContext<Ruleset>,
+) {
+  if (currency === 'faith' && ctx && isReligiousPurchase(rules, item))
+    return religiousPrice(state, ctx, city, 'unitReligious');
   const remaining = productionRemaining(state, rules, city, item);
-  return (rules.constants.CITY?.GOLD_PER_PRODUCTION ?? 4) * Math.ceil(remaining / 10) * 10;
+  const cls = item.kind === 'unit' ? unitItemClass(rules, item.id) : item.kind;
+  const pct = (ctx ? cityItemEffects(state, ctx, city, item) : []).reduce((sum, { effect }) => {
+    const { class: kind, item: items, district, currency: money, pct } = effect.params;
+    return effect.kind === 'cost.pct' &&
+      kind === cls &&
+      money === currency &&
+      typeof pct === 'number' &&
+      (district === undefined ||
+        (item.kind === 'building' &&
+          district === baseDistrictType(rules, String(rules.records[item.id]?.district)))) &&
+      matchesItem(rules, item, items)
+      ? sum + pct
+      : sum;
+  }, 0);
+  const rate =
+    currency === 'gold'
+      ? (rules.constants.CITY?.GOLD_PER_PRODUCTION ?? 4)
+      : (rules.constants.CITY?.FAITH_PER_PRODUCTION ?? 2);
+  return Math.floor((rate * Math.ceil(remaining / 10) * Math.max(0, 100 + pct)) / 100) * 10;
+}
+
+export function goldPrice(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: SliceItem,
+  ctx?: RulesContext<Ruleset>,
+) {
+  return itemPrice(state, rules, city, item, 'gold', ctx);
+}
+
+function faithAllowed(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: SliceItem,
+) {
+  if (item.kind === 'repair') return false;
+  const row = ctx.rules.records[item.id];
+  const district =
+    item.kind === 'building' ? baseDistrictType(ctx.rules, String(row?.district)) : null;
+  const base = typeof row?.replaces === 'string' ? row.replaces : item.id;
+  const ids = (value: Effect['params'][string] | undefined) =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  return cityItemEffects(state, ctx, city, item).some(({ effect }) => {
+    const { currency, items, districts } = effect.params;
+    return (
+      effect.kind === 'purchase.allow' &&
+      currency === 'faith' &&
+      (ids(items).includes(item.id) ||
+        effectAppliers['purchase.allow'](base, district, ids(items), ids(districts)))
+    );
+  });
 }
 
 export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = {
   validate(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
+    const religious = isReligiousPurchase(ctx.rules, item);
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
+    if (item.kind !== 'repair' && item.kind !== 'unit' && item.kind !== 'building')
+      return refuse('ERR_CITY_NOT_BUILDABLE');
+    if (religious && currency !== 'faith') return refuse('ERR_CITY_PURCHASE_CURRENCY');
     if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
     if (
-      (item.kind !== 'repair' && !buildable(state, ctx, city, item)) ||
+      (!religious && item.kind !== 'repair' && !buildable(state, ctx, city, item)) ||
       !hasSupply(state, ctx, city, item)
     )
       return refuse('ERR_CITY_NOT_BUILDABLE');
@@ -452,19 +600,24 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
     if (
       state.civs[civ]?.kind !== 'major' ||
-      currency !== 'gold' ||
-      (item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true)
+      (currency === 'gold'
+        ? item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true
+        : currency !== 'faith')
     )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
-    return state.civs[civ]!.gold < goldPrice(state, ctx.rules, city, item)
-      ? refuse('ERR_CITY_PURCHASE_FUNDS')
+    if (currency === 'faith' && !religious && !faithAllowed(state, ctx, city, item))
+      return refuse(
+        item.kind === 'building' ? 'ERR_CITY_NOT_PURCHASABLE' : 'ERR_CITY_PURCHASE_CURRENCY',
+      );
+    return state.civs[civ]![currency] < itemPrice(state, ctx.rules, city, item, currency, ctx)
+      ? refuse(currency === 'faith' ? 'ERR_CITY_NOT_ENOUGH_FAITH' : 'ERR_CITY_PURCHASE_FUNDS')
       : { ok: true };
   },
   apply(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
     if (item.kind !== 'unit' && item.kind !== 'building' && item.kind !== 'repair') return;
-    const price = goldPrice(state, ctx.rules, city, item);
-    addGold(state, ctx, civ, -price, 'item');
+    const price = itemPrice(state, ctx.rules, city, item, currency, ctx);
+    (currency === 'gold' ? addGold : addFaith)(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
     const position = city.queue.findIndex(
@@ -477,13 +630,28 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        [...candidates(state, ctx, city), ...repairItems(state, city)].map((item) => ({
-          type: 'PurchaseItem',
-          civ,
-          city: city.id,
-          item,
-          currency: 'gold',
-        })),
+        [
+          ...candidates(state, ctx, city),
+          ...repairItems(state, city),
+          ...(ctx.rules.order.unit ?? []).flatMap((id) =>
+            ctx.rules.records[id]?.faithPrice === 'religion'
+              ? [{ kind: 'unit' as const, id: id as UnitTypeId }]
+              : [],
+          ),
+        ].flatMap((item) =>
+          (isReligiousPurchase(ctx.rules, item)
+            ? (['faith'] as const)
+            : faithAllowed(state, ctx, city, item)
+              ? (['gold', 'faith'] as const)
+              : (['gold'] as const)
+          ).map((currency) => ({
+            type: 'PurchaseItem',
+            civ,
+            city: city.id,
+            item,
+            currency,
+          })),
+        ),
       ),
 };
 
@@ -494,7 +662,7 @@ export function produceItems(
 ) {
   for (const city of Object.values(state.cities).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
     if (city.captureChoice) continue;
-    const production = scratch.production?.[city.id] ?? 0;
+    let production = scratch.production?.[city.id] ?? 0;
     const hadQueue = city.queue.length > 0;
     const blocked = new Set<QueueItem>();
     city.queue = city.queue.flatMap((item): QueueItem[] => {
@@ -514,6 +682,10 @@ export function produceItems(
     });
     city.queue = city.queue.filter((item) => {
       if (obsoleteWall(state, city, item)) return false;
+      if (item.kind === 'wonder') {
+        const site = state.wonders.sites[item.tile];
+        if (site?.city !== city.id || site.wonder !== item.id) return false;
+      }
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
         if (item.kind !== 'district' && item.kind !== 'wonder') delete city.progress[key(item)];
@@ -529,6 +701,54 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
+    if (item?.kind === 'unit' || item?.kind === 'district') {
+      const cls =
+        item.kind === 'unit'
+          ? unitItemClass(ctx.rules, item.id)
+          : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
+            ? 'district'
+            : null;
+      const pct = cityItemEffects(state, ctx, city, item).reduce(
+        (sum, { effect }) =>
+          effect.kind === 'production.pct' &&
+          cls !== null &&
+          effect.params.class === cls &&
+          effect.params.district === undefined &&
+          (item.kind === 'unit'
+            ? matchesItem(ctx.rules, item, effect.params.item)
+            : effect.params.item === undefined) &&
+          typeof effect.params.pct === 'number'
+            ? sum + effect.params.pct
+            : sum,
+        0,
+      );
+      production = Math.floor((production * Math.max(0, 100 + pct)) / 100);
+    }
+    if (item?.kind === 'wonder') {
+      const site = state.wonders.sites[item.tile]!;
+      const cost = ctx.rules.records[item.id]!.cost as number;
+      production = wonderProduction(state, ctx, city, item, production);
+      const progress = site.progress + city.overflow + production;
+      const canComplete =
+        !blocked.has(item) && !militaryOccupies(state, ctx.rules, city, item.tile);
+      if (canComplete && progress >= cost) {
+        setWonderProgress(state, item.tile, progress);
+        city.overflow = 0;
+        finishWonder(state, ctx, city, item.tile, cost, production);
+      } else if (site.progress < cost) {
+        setWonderProgress(state, item.tile, Math.min(progress, cost));
+        city.overflow = Math.min(
+          Math.max(0, progress - cost),
+          Math.max(city.overflow, cost, production),
+        );
+      } else {
+        city.overflow = Math.min(
+          city.overflow + production,
+          Math.max(city.overflow, cost, production),
+        );
+      }
+      continue;
+    }
     if (item?.kind === 'district') {
       const site = state.districts.byTile[item.tile];
       if (!site || site.complete || site.type !== item.id || site.city !== city.id) {
@@ -572,6 +792,9 @@ export function produceItems(
         : cost(state, ctx.rules, city, item);
     const tile =
       !blocked.has(item) &&
+      (item.kind !== 'unit' ||
+        state.civs[city.owner]?.kind !== 'cityState' ||
+        cityStateBelowUnitCap(state, ctx.rules, city.owner)) &&
       !unrestBlocks(state, ctx, city, item) &&
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'
@@ -614,6 +837,23 @@ export function produceItems(
       }
     }
     const unit = item.kind === 'project' ? null : finish(state, ctx, city, item, tile, 'trained');
+    if (
+      unit !== null &&
+      item.kind === 'unit' &&
+      ctx.rules.records[item.id]?.domain === 'naval' &&
+      canSupplyUnit(state, ctx, city.owner, item.id) &&
+      ctx
+        .providedEffects?.(state, ctx, { kind: 'civ', civ: city.owner })
+        .some(
+          ({ effect, source }) =>
+            source.kind === 'wonder' &&
+            effect.kind === 'special' &&
+            effect.params.handler === 'doubleNavalUnits',
+        )
+    ) {
+      const extra = spawn(state, ctx.rules, city, item.id);
+      if (extra !== undefined) finish(state, ctx, city, item, extra, 'trained');
+    }
     city.queue.shift();
     if (
       city.repeat &&
@@ -629,4 +869,7 @@ export function produceItems(
       ctx.emit({ type: 'ItemProduced', city: city.id, item, unit }, scope(city));
     if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
   }
+  warnWonderRaces(state, ctx, (city, item) =>
+    wonderProduction(state, ctx, city, item, scratch.production?.[city.id] ?? 0),
+  );
 }

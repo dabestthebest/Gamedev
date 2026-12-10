@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
-| Unblocks | [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
+| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-115a](WP-115a-calculate-city-followers.md) |
+| Unblocks | [WP-115](WP-115-calculate-followers-and-passive-pressure.md), [WP-121c](WP-121c-expose-religion-picker.md), [WP-124d](WP-124d-choose-ai-religions.md), [WP-115b](WP-115b-share-religion-pressure-forecast.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-300..REL-460` |
 
@@ -14,7 +14,9 @@
 
 Found with a fixture Prophet, enforce unique belief selection and apply the documented enhancement restrictions.
 
-- **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-131-found-and-enhance-a-religion.test.ts`, `docs/progress/log/WP-131.md`.
+Activate the turn blocker together with WP-121c and WP-124d. Religion supplies belief effects and the worship item gate; cities and culture consume the yield snapshot, and districts enforce the building prerequisites.
+
+- **Owns in the game repo:** `src/data/religionNames.ts`, `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-131-found-and-enhance-a-religion.test.ts`, `docs/progress/log/WP-131.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

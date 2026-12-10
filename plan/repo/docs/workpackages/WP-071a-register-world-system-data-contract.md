@@ -24,7 +24,7 @@ Register the historic moment and dedication contracts and the referenced ERA kil
 
 Register the Missionary's non-production cost and faith price fields for the WP-132 data-only prerequisite. The runtime remains with WP-132 and WP-133.
 
-Register the belief schema, REL constant namespace, and strict effect and condition descriptors for the M2 belief roster. No belief effect runtime or AI tags are introduced.
+Register the belief schema, REL constant namespace, and strict effect and condition descriptors for the M2 belief roster. The WP-071 tags follow-up updates the schema, data and content check together so the required field and its validation land atomically. No belief effect runtime or AI scoring changes in this contract.
 
 Register the class-to-unit and aura fields for Great People and their non-production cost contract.
 

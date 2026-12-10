@@ -91,12 +91,14 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-025"></a>[WP-025: Render the board, units and camera](WP-025-render-the-board-units-and-camera.md) | E | [WP-013](#wp-013), [WP-015](#wp-015), [WP-021](#wp-021), [WP-037](#wp-037) | `ARCH-790..ARCH-820`, `ART-100..ART-140`, `ART-200..ART-290` |
 | <a id="wp-026"></a>[WP-026: Build screens, map HUD and input routing](WP-026-build-screens-map-hud-and-input-routing.md) | F | [WP-021](#wp-021), [WP-025](#wp-025) | `ARCH-150`, `ARCH-830`, `ARCH-870`, `UI-010..UI-120`, `UI-180..UI-240`, `UI-860..UI-880` |
 | <a id="wp-027"></a>[WP-027: Expose unit selection and combat preview](WP-027-expose-unit-selection-and-combat-preview.md) | F | [WP-026](#wp-026), [WP-035](#wp-035) | `UI-250..UI-350` |
+| <a id="wp-027a"></a>[WP-027a: Activate Great People in the browser](WP-027a-activate-great-people-in-the-browser.md) | F | [WP-026](#wp-026), [WP-117](#wp-117) | — |
 | <a id="wp-028"></a>[WP-028: Expose cities, production and basic research](WP-028-expose-cities-production-and-basic-research.md) | F | [WP-017](#wp-017), [WP-019](#wp-019), [WP-027](#wp-027) | `UI-360..UI-420`, `UI-450..UI-470`, `UI-750..UI-780` |
+| <a id="wp-028a"></a>[WP-028a: Queue world wonders in the browser](WP-028a-queue-world-wonders-in-the-browser.md) | F | [WP-028](#wp-028), [WP-118](#wp-118) | — |
 | <a id="wp-029"></a>[WP-029: Persist, reload and inspect games](WP-029-persist-reload-and-inspect-games.md) | H | [WP-023](#wp-023) | `ARCH-660..ARCH-680`, `ARCH-700..ARCH-720`, `VIC-900..VIC-950` |
 | <a id="wp-030"></a>[WP-030: Expose setup and save menus](WP-030-expose-setup-and-save-menus.md) | F | [WP-028](#wp-028), [WP-029](#wp-029) | `UI-130..UI-170`, `UI-960..UI-985` |
 | <a id="wp-031"></a>[WP-031: Enable vertical-slice browser smoke](WP-031-enable-vertical-slice-browser-smoke.md) | H | [WP-030](#wp-030), [WP-038](#wp-038) | `ARCH-980`, `TEST-770`, `TEST-840`, `TEST-850` |
 | <a id="wp-032"></a>[WP-032: Normalize, validate and retry generated maps](WP-032-normalize-validate-and-retry-generated-maps.md) | A | [WP-012](#wp-012) | `MAP-800..MAP-855`, `MAP-880..MAP-900` |
-| <a id="wp-033"></a>[WP-033: Find paths and apply movement control](WP-033-find-paths-and-apply-movement-control.md) | A | [WP-015](#wp-015) | `UNIT-160..UNIT-300` |
+| <a id="wp-033"></a>[WP-033: Find paths and apply movement control](WP-033-find-paths-and-apply-movement-control.md) | A | [WP-015](#wp-015) | `UNIT-160..UNIT-190`, `UNIT-210..UNIT-300` |
 | <a id="wp-034"></a>[WP-034: Run citizen assignment, growth and city yields](WP-034-run-citizen-assignment-growth-and-city-yields.md) | B | [WP-016](#wp-016) | `CITY-220..CITY-280`, `CITY-340..CITY-390`, `CITY-530..CITY-570` |
 | <a id="wp-035"></a>[WP-035: Resolve city defence, capture triggers and healing](WP-035-resolve-city-defence-capture-triggers-and-healing.md) | A | [WP-016](#wp-016), [WP-018](#wp-018) | `UNIT-630..UNIT-670`, `UNIT-740..UNIT-800` |
 | <a id="wp-036"></a>[WP-036: Build and validate the asset pipeline](WP-036-build-and-validate-the-asset-pipeline.md) | H | [WP-024](#wp-024) | `ART-560..ART-610`, `ART-640..ART-670` |
@@ -119,7 +121,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-054"></a>[WP-054: Place districts and lock construction costs](WP-054-place-districts-and-lock-construction-costs.md) | B | [WP-017](#wp-017), [WP-050](#wp-050), [WP-053](#wp-053), [WP-078](#wp-078) | `DIST-010..DIST-310` |
 | <a id="wp-055"></a>[WP-055: Build district buildings and projects](WP-055-build-district-buildings-and-projects.md) | B | [WP-051](#wp-051), [WP-072](#wp-072) | `DIST-470..DIST-610` |
 | <a id="wp-056"></a>[WP-056: Spend builder charges and place improvements](WP-056-spend-builder-charges-and-place-improvements.md) | A | [WP-014](#wp-014), [WP-053](#wp-053), [WP-054](#wp-054) | `TILE-500..TILE-690` |
-| <a id="wp-057"></a>[WP-057: Connect roads and read resource stocks](WP-057-connect-roads-and-read-resource-stocks.md) | A | [WP-073](#wp-073) | `TILE-400..TILE-480`, `TILE-800..TILE-950` |
+| <a id="wp-057"></a>[WP-057: Connect roads and read resource stocks](WP-057-connect-roads-and-read-resource-stocks.md) | A | [WP-073](#wp-073) | `TILE-400..TILE-440`, `TILE-460..TILE-480`, `TILE-800..TILE-950` |
 | <a id="wp-058"></a>[WP-058: Enable ships, embarking and harbour access](WP-058-enable-ships-embarking-and-harbour-access.md) | A | [WP-055](#wp-055), [WP-057](#wp-057) | `UNIT-310..UNIT-380` |
 | <a id="wp-059"></a>[WP-059: Promote, upgrade and resupply units](WP-059-promote-upgrade-and-resupply-units.md) | A | [WP-057](#wp-057), [WP-058](#wp-058) | `UNIT-810..UNIT-995` |
 | <a id="wp-060a"></a>[WP-060a: Record the Steel transition](WP-060a-record-steel-transition.md) | H | [WP-061](#wp-061) | — |
@@ -157,7 +159,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-077b"></a>[WP-077b: Expose read-only district selectors](WP-077b-expose-read-only-district-selectors.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
-## M3: World systems (35 packages)
+## M3: World systems (41 packages)
 
 Run all world systems and examine a seeded spectator report.
 
@@ -165,41 +167,91 @@ Run all world systems and examine a seeded spectator report.
 
 | Package | Lane | Depends on | Owned rules |
 |---|---|---|---|
-| <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a) | `CITY-810..CITY-900` |
+| <a id="wp-100a"></a>[WP-100a: Wire city lifecycle helpers](WP-100a-wire-city-lifecycle-helpers.md) | H | [WP-074a](#wp-074a) | — |
+| <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a), [WP-100a](#wp-100a) | `CITY-810..CITY-900` |
+| <a id="wp-030a"></a>[WP-030a: Resolve captured cities in the browser](WP-030a-resolve-captured-cities-in-the-browser.md) | F | [WP-100](#wp-100), [WP-113a](#wp-113a) | Capture choice portion of UI-970 |
 | <a id="wp-101"></a>[WP-101: Place city-states and natural wonders](WP-101-place-city-states-and-natural-wonders.md) | A | [WP-012](#wp-012), [WP-071](#wp-071) | `MAP-630..MAP-690`, `WORLD-600..WORLD-680` |
-| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071) | `ERA-010..ERA-290` |
+| <a id="wp-102a"></a>[WP-102a: Snapshot district completion adjacency](WP-102a-snapshot-district-completion-adjacency.md) | H | [WP-054](#wp-054) | — |
+| <a id="wp-102b"></a>[WP-102b: Resolve world-era transitions](WP-102b-resolve-world-era-transitions.md) | C | [WP-061](#wp-061), [WP-071](#wp-071) | `ERA-010..ERA-140` |
+| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071), [WP-102a](#wp-102a), [WP-102b](#wp-102b) | `ERA-200..ERA-290`, `ERA-600` |
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
-| <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-115](#wp-115) | `CS-010..CS-220` |
-| <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128) | `CS-500..CS-740` |
+| <a id="wp-104a"></a>[WP-104a: Gate city-state commands](WP-104a-gate-city-state-commands.md) | C | [WP-004a](#wp-004a) | — |
+| <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-104a](#wp-104a), [WP-115](#wp-115) | `CS-010..CS-220` |
+| <a id="wp-105a"></a>[WP-105a: Enable suzerainty and levy contracts](WP-105a-enable-suzerainty-and-levy-contracts.md) | H | [WP-128](#wp-128) | — |
+| <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128), [WP-105a](#wp-105a) | `CS-500..CS-740` |
 | <a id="wp-106"></a>[WP-106: Track contact and public attitude](WP-106-track-contact-and-public-attitude.md) | C | [WP-100](#wp-100), [WP-104](#wp-104) | `DIP-010..DIP-150` |
-| <a id="wp-107"></a>[WP-107: Declare wars and settle peace](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129) | `DIP-280..DIP-460`, `DIP-870..DIP-930` |
-| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-107](#wp-107) | `DIP-480..DIP-620` |
-| <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630..DIP-780` |
-| <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-109](#wp-109) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
+| <a id="wp-107b"></a>[WP-107b: Settle illegal unit positions](WP-107b-settle-illegal-unit-positions.md) | C | [WP-033](#wp-033), [WP-100](#wp-100) | `UNIT-200` |
+| <a id="wp-107"></a>[WP-107: Declare wars and manage the war lifecycle](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129), [WP-107b](#wp-107b) | `DIP-280..DIP-390`, `DIP-870..DIP-930` |
+| <a id="wp-107a"></a>[WP-107a: Settle peace and deliver deals](WP-107a-settle-peace-and-deliver-deals.md) | C | [WP-109a](#wp-109a) | `DIP-410..DIP-460`, `DIP-680..DIP-700` |
+| <a id="wp-108a"></a>[WP-108a: Apply denouncements](WP-108a-apply-denouncements.md) | C | [WP-107a](#wp-107a) | `DIP-480..DIP-500` |
+| <a id="wp-108b"></a>[WP-108b: Register alliance contracts](WP-108b-register-alliance-contracts.md) | H | [WP-108a](#wp-108a) | — |
+| <a id="wp-108c"></a>[WP-108c: Progress alliances and apply effects](WP-108c-progress-alliances-and-apply-effects.md) | C | [WP-108b](#wp-108b) | `DIP-550..DIP-570` |
+| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-108c](#wp-108c) | `DIP-510..DIP-540`, `DIP-580..DIP-620` |
+| <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630`, `DIP-650..DIP-670`, `DIP-710`, `DIP-730..DIP-780` |
+| <a id="wp-109a"></a>[WP-109a: Share deal item and resource rules](WP-109a-share-deal-item-and-resource-rules.md) | C | [WP-057](#wp-057), [WP-107](#wp-107) | `TILE-450`, `DIP-640`, `DIP-720` |
+| <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-110a](#wp-110a) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
+| <a id="wp-110a"></a>[WP-110a: Register promise and demand contracts](WP-110a-register-promise-and-demand-contracts.md) | H | [WP-109](#wp-109) | — |
+| <a id="wp-110b"></a>[WP-110b: Expose diplomacy planner selectors](WP-110b-expose-diplomacy-planner-selectors.md) | H | [WP-110](#wp-110) | — |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
-| <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-111](#wp-111) | `LOY-010..LOY-260` |
-| <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
-| <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103) | `REL-010..REL-290` |
-| <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066) | `REL-500..REL-595` |
+| <a id="wp-111a"></a>[WP-111a: Expose city-state diplomacy queries](WP-111a-expose-city-state-diplomacy-queries.md) | H | [WP-111](#wp-111) | — |
+| <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-112a](#wp-112a) | `LOY-010..LOY-260` |
+| <a id="wp-112a"></a>[WP-112a: Register loyalty effect kinds](WP-112a-register-loyalty-effect-kinds.md) | H | [WP-111](#wp-111) | Kind schemas and registry |
+| <a id="wp-113a"></a>[WP-113a: Expose loyalty forecasts](WP-113a-expose-loyalty-forecasts.md) | H | [WP-130](#wp-130) | — |
+| <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-113a](#wp-113a) | `LOY-500..LOY-640`, `LOY-800..LOY-920`; Free City offer portion of UI-970 |
+| <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103), [WP-114a](#wp-114a) | `REL-010..REL-290` |
+| <a id="wp-114a"></a>[WP-114a: Register Great Prophet constants](WP-114a-register-great-prophet-constants.md) | H | [WP-071](#wp-071) | — |
+| <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066), [WP-115b](#wp-115b) | `REL-500`, `REL-520`, `REL-560..REL-595` |
+| <a id="wp-115a"></a>[WP-115a: Calculate city followers and majority](WP-115a-calculate-city-followers.md) | C | [WP-114](#wp-114) | `REL-510`, `REL-515`, `REL-530..REL-550` |
+| <a id="wp-115b"></a>[WP-115b: Share religion pressure forecast](WP-115b-share-religion-pressure-forecast.md) | C | [WP-115a](#wp-115a), [WP-131](#wp-131) | — |
 | <a id="wp-116"></a>[WP-116: Offer great people and accumulate points](WP-116-offer-great-people-and-accumulate-points.md) | C | [WP-103](#wp-103), [WP-114](#wp-114) | `GP-010..GP-250` |
-| <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |
-| <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100) | `DIST-750..DIST-880` |
-| <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133) | `TRADE-700..TRADE-830` |
-| <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110) | `UI-620..UI-680` |
-| <a id="wp-121"></a>[WP-121: Expose world dashboards and event notices](WP-121-expose-world-dashboards-and-event-notices.md) | F | [WP-077a](#wp-077a), [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-120](#wp-120), [WP-127](#wp-127) | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
-| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110](#wp-110), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
+| <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-117a](#wp-117a), [WP-117b](#wp-117b), [WP-117c](#wp-117c), [WP-117d](#wp-117d), [WP-117e](#wp-117e), [WP-117f](#wp-117f), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-720`, `GP-740`, `GP-790`, `GP-870..GP-960` |
+| <a id="wp-117a"></a>[WP-117a: Apply Great Person research grants](WP-117a-apply-great-person-research.md) | H | [WP-061](#wp-061) | `GP-730`, `GP-770` |
+| <a id="wp-117b"></a>[WP-117b: Apply Great Person range grants](WP-117b-apply-great-person-range-grants.md) | H | [WP-059](#wp-059) | `GP-780` |
+| <a id="wp-117c"></a>[WP-117c: Apply Great Person auras](WP-117c-apply-great-person-auras.md) | H | [WP-134](#wp-134) | `GP-850`, `GP-860` |
+| <a id="wp-117d"></a>[WP-117d: Apply Great Person legacies](WP-117d-great-person-legacies.md) | H | [WP-134](#wp-134) | `GP-800`, `GP-810` |
+| <a id="wp-117e"></a>[WP-117e: Apply Great Person wonder production grants](WP-117e-wonder-production-grants.md) | H | [WP-134](#wp-134) | `GP-760` |
+| <a id="wp-117f"></a>[WP-117f: Apply Great Person unit grants](WP-117f-great-person-unit-grants.md) | H | [WP-134](#wp-134) | `GP-750` |
+| <a id="wp-117g"></a>[WP-117g: Register Great Person activation refusals](WP-117g-activation-refusal-contract.md) | H | [WP-134](#wp-134) | — |
+| <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100), [WP-117e](#wp-117e), [WP-118a](#wp-118a) | `DIST-750..DIST-880` |
+| <a id="wp-118a"></a>[WP-118a: Register world wonder effect kinds](WP-118a-register-world-wonder-effect-kinds.md) | H | [WP-071](#wp-071) | — |
+| <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
+| <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |
+| <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110), [WP-120a](#wp-120a), [WP-120b](#wp-120b), [WP-120c](#wp-120c), [WP-120d](#wp-120d), [WP-120e](#wp-120e), [WP-120f](#wp-120f) | `UI-620..UI-680` |
+| <a id="wp-120a"></a>[WP-120a: Prompt for pending proposals](WP-120a-prompt-for-pending-proposals.md) | F | [WP-068b](#wp-068b), [WP-109](#wp-109) | — |
+| <a id="wp-120b"></a>[WP-120b: Publish diplomacy screen selectors](WP-120b-publish-diplomacy-screen-selectors.md) | H | [WP-120a](#wp-120a) | — |
+| <a id="wp-120c"></a>[WP-120c: Confirm promise-breaking commands](WP-120c-confirm-promise-breaking-commands.md) | F | [WP-120b](#wp-120b) | — |
+| <a id="wp-120d"></a>[WP-120d: Forecast diplomacy actions](WP-120d-forecast-diplomacy-actions.md) | H | [WP-120b](#wp-120b) | — |
+| <a id="wp-120e"></a>[WP-120e: Edit diplomatic offers](WP-120e-edit-diplomatic-offers.md) | F | [WP-120d](#wp-120d) | — |
+| <a id="wp-120f"></a>[WP-120f: Show public diplomacy and treaty actions](WP-120f-show-public-diplomacy-and-treaty-actions.md) | F | [WP-120e](#wp-120e) | — |
+| <a id="wp-121"></a>[WP-121: Expose world dashboards and event notices](WP-121-expose-world-dashboards-and-event-notices.md) | F | [WP-077a](#wp-077a), [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-120](#wp-120), [WP-127](#wp-127), [WP-121a](#wp-121a), [WP-121b](#wp-121b), [WP-121c](#wp-121c) | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
+| <a id="wp-121a"></a>[WP-121a: Expose dedication picker](WP-121a-expose-dedication-picker.md) | F | [WP-103](#wp-103), [WP-127a](#wp-127a) | Partial rule; see brief |
+| <a id="wp-121b"></a>[WP-121b: Expose pantheon picker](WP-121b-expose-pantheon-picker.md) | F | [WP-114](#wp-114) | Partial rule; see brief |
+| <a id="wp-121c"></a>[WP-121c: Expose religion picker](WP-121c-expose-religion-picker.md) | F | [WP-131](#wp-131) | Partial rule; see brief |
+| <a id="wp-121d"></a>[WP-121d: Expose Missionary and Inquisition actions](WP-121d-expose-missionary-and-inquisition-actions.md) | F | [WP-133](#wp-133) | Partial rules; see brief |
+| <a id="wp-121e"></a>[WP-121e: Expose Great Person actions](WP-121e-expose-great-person-actions.md) | F | [WP-134](#wp-134) | Partial rule; see brief |
+| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
-| <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123) | `AI-320`, `AI-690..AI-730`, `AI-760..AI-910` |
+| <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
+| <a id="wp-124a"></a>[WP-124a: Choose AI dedications](WP-124a-choose-ai-dedications.md) | D | [WP-103](#wp-103), [WP-127a](#wp-127a) | `AI-760` |
+| <a id="wp-124b"></a>[WP-124b: Choose AI pantheons](WP-124b-choose-ai-pantheons.md) | D | [WP-114](#wp-114), [WP-124c](#wp-124c) | Partial rule; see brief |
+| <a id="wp-124c"></a>[WP-124c: Register pantheon scoring constants](WP-124c-register-pantheon-scoring-constants.md) | H | [WP-070c](#wp-070c) | — |
+| <a id="wp-124d"></a>[WP-124d: Choose AI religions](WP-124d-choose-ai-religions.md) | D | [WP-131](#wp-131), [WP-124e](#wp-124e), [WP-115b](#wp-115b), [WP-121c](#wp-121c) | Partial rule; see brief |
+| <a id="wp-124e"></a>[WP-124e: Register religion scoring constants](WP-124e-register-religion-scoring-constants.md) | H | [WP-124c](#wp-124c) | — |
+| <a id="wp-124f"></a>[WP-124f: Choose city-state production](WP-124f-choose-city-state-production.md) | D | [WP-104](#wp-104) | Partial rule; see brief |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
-| <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103) | `ERA-600..ERA-730` |
+| <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
+| <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |
 | <a id="wp-128"></a>[WP-128: Assign envoys and apply bonus tiers](WP-128-assign-envoys-and-apply-bonus-tiers.md) | C | [WP-104](#wp-104) | `CS-300..CS-420` |
 | <a id="wp-129"></a>[WP-129: Account for grievances and warmonger penalties](WP-129-account-for-grievances-and-warmonger-penalties.md) | C | [WP-106](#wp-106) | `DIP-170..DIP-260` |
 | <a id="wp-130"></a>[WP-130: Tick loyalty and enforce occupation](WP-130-tick-loyalty-and-enforce-occupation.md) | B | [WP-112](#wp-112) | `LOY-300..LOY-430`, `LOY-700..LOY-710` |
-| <a id="wp-131"></a>[WP-131: Found and enhance a religion](WP-131-found-and-enhance-a-religion.md) | C | [WP-114](#wp-114) | `REL-300..REL-460` |
-| <a id="wp-132"></a>[WP-132: Execute missionary and Inquisition actions](WP-132-execute-missionary-and-inquisition-actions.md) | C | [WP-115](#wp-115) | `REL-600..REL-720` |
-| <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-132](#wp-132) | `REL-800..REL-990` |
-| <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-116](#wp-116), [WP-133](#wp-133) | `GP-300..GP-510` |
+| <a id="wp-131"></a>[WP-131: Found and enhance a religion](WP-131-found-and-enhance-a-religion.md) | C | [WP-114](#wp-114), [WP-115a](#wp-115a) | `REL-300..REL-460` |
+| <a id="wp-132"></a>[WP-132: Execute missionary and Inquisition actions](WP-132-execute-missionary-and-inquisition-actions.md) | C | [WP-132a](#wp-132a) | `REL-600..REL-720` |
+| <a id="wp-132a"></a>[WP-132a: Register Missionary rules](WP-132a-register-missionary-rules.md) | H | [WP-115](#wp-115) | — |
+| <a id="wp-133a"></a>[WP-133a: Register faith purchase and belief contracts](WP-133a-register-faith-purchase-and-belief-contracts.md) | H | [WP-132](#wp-132) | — |
+| <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-133a](#wp-133a) | `REL-800..REL-990` |
+| <a id="wp-134a"></a>[WP-134a: Register patronage rules](WP-134a-register-patronage-rules.md) | H | [WP-116](#wp-116) | — |
+| <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-134a](#wp-134a), [WP-133](#wp-133) | `GP-300..GP-510` |
 
 ## M4: Victory and content (17 packages)
 

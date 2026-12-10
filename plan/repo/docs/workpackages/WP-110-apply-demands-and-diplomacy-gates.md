@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-109](WP-109-exchange-price-and-cancel-deals.md) |
-| Unblocks | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
+| Depends on | [WP-110a](WP-110a-register-promise-and-demand-contracts.md) |
+| Unblocks | [WP-110b](WP-110b-expose-diplomacy-planner-selectors.md), [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
 
@@ -14,7 +14,7 @@
 
 Resolve an enforced promise up to expiration, and compare AI treaty gates to the documented fixture standings.
 
-- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts`, `docs/progress/log/WP-110.md`.
+- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `src/rules/units/selectors.ts` (shared military power), `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts`, `docs/progress/log/WP-110.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/diplomacy.md](../design/diplomacy.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

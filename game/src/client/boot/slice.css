@@ -198,6 +198,27 @@ button[aria-disabled='true'] {
 .policy-dialog::backdrop {
   background: rgb(0 0 0 / 65%);
 }
+.diplomacy-dialog {
+  width: min(68rem, calc(100vw - 3rem));
+  max-width: none;
+}
+.deal-columns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(12rem, 1fr));
+  align-items: start;
+  gap: 0.75rem;
+  overflow-x: auto;
+}
+.deal-columns fieldset {
+  max-height: min(42vh, 20rem);
+  overflow: auto;
+}
+.deal-columns small {
+  display: block;
+}
+.deal-columns input[type='number'] {
+  max-width: 5rem;
+}
 .village-cards {
   display: grid;
   gap: 0.5rem;

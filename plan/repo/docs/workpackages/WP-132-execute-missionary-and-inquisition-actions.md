@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
-| Unblocks | [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
+| Depends on | [WP-132a](WP-132a-register-missionary-rules.md) |
+| Unblocks | [WP-133a](WP-133a-register-faith-purchase-and-belief-contracts.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-600..REL-720` |
 
@@ -14,7 +14,7 @@
 
 Check mission charges, target eligibility and opposing pressure removal without religious combat.
 
-- **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-132-execute-missionary-and-inquisition-actions.test.ts`, `docs/progress/log/WP-132.md`.
+- **Owns in the game repo:** Religion actions and their city purchase, movement, healing, and policy availability hooks; tests and progress files in the [index](index.json).
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

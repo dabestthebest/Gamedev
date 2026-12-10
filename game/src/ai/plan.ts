@@ -4,7 +4,9 @@ import type { Command, GameState } from '#rules/api.ts';
 import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
+import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
+import { chooseAIDedication } from './dedications.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
@@ -49,6 +51,7 @@ export function planCivTurn(
   const view = () => aiView(state, civ, ctx);
   const initial = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
+  if (state.civs[civ]?.kind === 'cityState') planCityStateProduction(state, civ, ctx, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
     Object.entries(initial.memory?.numbers ?? {}).filter(
@@ -58,8 +61,13 @@ export function planCivTurn(
   const cityPlans = { ...initial.memory?.cityPlans };
   const timers = { ...initial.memory?.timers };
   if (view().major) {
+    if (state.eras.civs[civ]?.dedicationChoice)
+      attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
     const chooseReward = () => attempt(view().villageChoice());
     chooseReward();
+    attempt(view().pantheonChoice());
+    attempt(view().religionChoice());
+    attempt(view().religionChoice(true));
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -146,6 +154,8 @@ export function planCivTurn(
     spendCharges(view(), civ, cityPlans, attempt);
     automateUnits(view, civ, false, attempt, batch, chooseReward);
     chooseReward();
+    attempt(view().pantheonChoice());
+    attempt(view().religionChoice());
   }
   const current = view();
   attempt({

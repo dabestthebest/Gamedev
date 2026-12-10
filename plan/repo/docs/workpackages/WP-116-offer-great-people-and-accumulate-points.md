@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-103](WP-103-apply-ages-and-dedications.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
-| Unblocks | [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
+| Unblocks | [WP-134a](WP-134a-register-patronage-rules.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-010..GP-250` |
 
@@ -15,6 +15,8 @@
 Check point sources, offers and cost scaling in round order.
 
 - **Owns in the game repo:** `src/rules/greatpeople/**/!(slice|commands|events).ts`, `tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-116-offer-great-people-and-accumulate-points.test.ts`, `docs/progress/log/WP-116.md`.
+- **Shared consumers:** city point breakdown and round snapshot (`cities/gpp.ts`, `cities/system.ts`), policy availability for implemented `gpp.*` effects (`culture/availability.ts`), and strict validation of named Eureka grants (`data/ruleset.ts`). The existing `GP` namespace carries cost and conversion constants. The three existing `gpp.*` schemas keep their payloads and drop their deferral markers as the corresponding appliers land.
+- **Approved policy regressions:** update the WP-062 acceptance test and browser smoke test for Humanism, with Warrior Code retaining unavailable-policy coverage.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/great-people.md](../design/great-people.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

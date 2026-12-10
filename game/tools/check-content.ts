@@ -90,6 +90,35 @@ export function checkDocumentation(docs: Readonly<Record<string, string>>) {
   return { ids, registered, prefixFiles, problems };
 }
 
+const beliefEffectTags: Readonly<Partial<Record<string, string>>> = {
+  'amenity.flat': 'amenities',
+  'combat.strength': 'combat',
+  'cost.pct': 'faithPurchase',
+  'gpp.perDistrict': 'greatPeople',
+  grant: 'unitGrant',
+  'growth.pct': 'growth',
+  'housing.flat': 'housing',
+  'production.pct': 'production',
+  'purchase.allow': 'faithPurchase',
+  'religionPressure.pct': 'religionSpread',
+  'unitCap.flat': 'religionSpread',
+  'yield.flat': 'yields',
+  'yield.perDistrictNeighbour': 'yields',
+  'yield.perFollowingCity': 'yields',
+  'yield.perForeignFollowers': 'yields',
+};
+
+export function beliefTags(effects: unknown) {
+  if (!Array.isArray(effects) || !effects.length) return null;
+  const tags = new Set<string>();
+  for (const effect of effects) {
+    const kind = typeof effect === 'object' && effect !== null ? effect.kind : undefined;
+    if (typeof kind !== 'string' || !Object.hasOwn(beliefEffectTags, kind)) return null;
+    tags.add(beliefEffectTags[kind]!);
+  }
+  return [...tags].sort();
+}
+
 export function checkContentRecords(
   files: Readonly<Record<string, unknown[]>>,
   catalog: ReturnType<typeof checkDocumentation>,
@@ -110,6 +139,17 @@ export function checkContentRecords(
       const expectedFile = catalog.prefixFiles.get(id.split('.')[0]!);
       if (expectedFile && name !== expectedFile)
         problems.push(prefix + id + ': expected in ' + expectedFile);
+      if (name === 'beliefs.json') {
+        const { effects, aiTags } = row as { effects?: unknown; aiTags?: unknown };
+        const expected = beliefTags(effects);
+        if (!expected) problems.push(prefix + id + ': effects need an AI tag mapping');
+        else if (
+          !Array.isArray(aiTags) ||
+          aiTags.length !== expected.length ||
+          !expected.every((tag, index) => aiTags[index] === tag)
+        )
+          problems.push(prefix + id + ': expected aiTags [' + expected.join(', ') + ']');
+      }
       seen.add(id);
     }
   }

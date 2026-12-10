@@ -1,19 +1,36 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { pendingDedications } from '#rules/eras/dedications.ts';
+import { freeCityOffers } from '#rules/loyalty/pressure.ts';
+import { canFoundReligion } from '#rules/religion/founding.ts';
+import { canFoundPantheon } from '#rules/religion/pantheons.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { traderNeedsOrders } from '#rules/trade/routes.ts';
 
 export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesContext<Ruleset>) {
   const blockers = [];
+  if (pendingDedications(state, civ)) blockers.push({ kind: 'dedication', hard: true });
   if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
-  if (!state.civs[civ]?.isHuman) return blockers;
+  if (canFoundReligion(state, ctx.rules, civ))
+    blockers.push({ kind: 'foundReligion', hard: false });
+  if (!state.civs[civ]?.isHuman) {
+    if (state.civs[civ]?.kind === 'cityState')
+      for (const { id, owner, queue } of Object.values(state.cities))
+        if (owner === civ && !queue.length)
+          blockers.push({ kind: 'chooseProduction', city: id, hard: false });
+    if (canFoundPantheon(state, ctx.rules, civ)) blockers.push({ kind: 'pantheon', hard: false });
+    return blockers;
+  }
   const cities = Object.values(state.cities).filter((city) => city.owner === civ);
   for (const { id, captureChoice } of cities)
     if (captureChoice) blockers.push({ kind: 'captureChoice', city: id, hard: true });
+  for (const city of freeCityOffers(state, civ))
+    blockers.push({ kind: 'freeCityOffer', city, hard: true });
   if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });
   for (const { id, queue } of cities)
     if (!queue.length) blockers.push({ kind: 'chooseProduction', city: id, hard: false });
+  if (canFoundPantheon(state, ctx.rules, civ)) blockers.push({ kind: 'pantheon', hard: false });
   const traders = new Set(traderNeedsOrders(state, ctx, civ));
   for (const unit of Object.values(state.units))
     if (
@@ -23,6 +40,8 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesCo
         : unit.moves > 0 && !unit.order && !unit.movementLocked)
     )
       blockers.push({ kind: 'unitsNeedOrders', unit: unit.id, hard: false });
+  if (Object.values(state.diplomacy.proposals).some(({ to }) => to === civ))
+    blockers.push({ kind: 'proposal', hard: false });
   return blockers;
 }
 

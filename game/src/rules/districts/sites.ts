@@ -5,12 +5,14 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext, Validation } from '#rules/engine/types.ts';
 import { hasRiver, isLand, isPassableLand, neighbours } from '#rules/map/selectors.ts';
-import type { DistrictTypeId } from '#rules/state/ids.ts';
+import type { DistrictTypeId, TechId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
+import { knowsTech } from '#rules/tech/selectors.ts';
 import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selectors.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { adjacency } from './selectors.ts';
 import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
@@ -43,9 +45,17 @@ export function setSiteProgress(state: GameState, tile: TileIndex, progress: num
 export function completeDistrict(state: GameState, ctx: RulesContext<Ruleset>, tile: TileIndex) {
   const site = state.districts.byTile[tile]!;
   site.complete = true;
+  const civ = state.cities[site.city]!.owner;
+  const hasAdjacency = !!ctx.rules.records[site.type]?.adjacencyYield;
   ctx.emit(
-    { type: 'DistrictCompleted', city: site.city, district: site.type, tile },
-    { tiles: [tile], civs: [state.cities[site.city]!.owner], global: false },
+    {
+      type: 'DistrictCompleted',
+      city: site.city,
+      district: site.type,
+      tile,
+      ...(hasAdjacency ? { adjacency: adjacency(state, ctx, civ, site.type, tile).total } : {}),
+    },
+    { tiles: [tile], civs: [civ], global: false },
   );
 }
 
@@ -63,15 +73,19 @@ export function districtAvailable(
   planning = false,
 ) {
   const row = rules.records[id];
+  const owner = state.civs[city.owner];
+  const kind = rules.cityStates?.[owner?.cityStateType ?? '']?.type;
   if (
     !row ||
     id === 'dist.city_center' ||
-    (!planning && state.civs[city.owner]?.kind !== 'major') ||
+    (owner?.kind === 'cityState'
+      ? rules.cityStateKinds?.[String(kind)]?.district !== id
+      : !planning && owner?.kind !== 'major') ||
     (row.civ != null && row.civ !== state.civs[city.owner]?.civType)
   )
     return false;
   return (
-    (row.tech == null || state.tech.civs[city.owner]?.known.some((tech) => tech === row.tech)) &&
+    (row.tech == null || knowsTech(state, city.owner, row.tech as TechId)) &&
     !(rules.order.dist ?? []).some((other) => {
       const replacement = rules.records[other];
       return replacement?.replaces === id && replacement.civ === state.civs[city.owner]?.civType;
@@ -100,6 +114,8 @@ export function militaryOccupies(
 }
 
 export function districtEra(state: Readonly<GameState>, rules: Ruleset, owner: City['owner']) {
+  if (state.civs[owner]?.kind === 'cityState')
+    return Number(rules.records[state.eras.world]?.eraIndex ?? 0);
   return (state.tech.civs[owner]?.known ?? []).reduce((highest, tech) => {
     const eraId = rules.records[tech]?.era;
     const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;

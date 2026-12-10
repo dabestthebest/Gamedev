@@ -1,13 +1,5 @@
 [
-  { "id": "bel.dar_e_mehr", "status": "deferred-to-WP-131" },
-  { "id": "bel.meeting_house", "status": "deferred-to-WP-131" },
-  { "id": "bel.stupa", "status": "deferred-to-WP-131" },
-  { "id": "bel.wat", "status": "deferred-to-WP-131" },
-  { "id": "bld.dar_e_mehr", "status": "deferred-to-WP-131" },
   { "id": "bld.madrasa", "status": "deferred-to-WP-150" },
-  { "id": "bld.meeting_house", "status": "deferred-to-WP-131" },
-  { "id": "bld.stupa", "status": "deferred-to-WP-131" },
-  { "id": "bld.wat", "status": "deferred-to-WP-131" },
   { "id": "civ.arabia", "status": "deferred-to-WP-150" },
   { "id": "civ.aztec", "status": "deferred-to-WP-150" },
   { "id": "civ.england", "status": "deferred-to-WP-150" },

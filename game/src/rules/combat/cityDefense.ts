@@ -35,6 +35,15 @@ export const cityMaxHp = (rules: Ruleset) => combatConstant(rules, 'CITY_MAX_HP'
 export function setCityHp(_state: GameState, ctx: RulesContext<Ruleset>, city: City, hp: number) {
   city.hp = Math.max(0, Math.min(cityMaxHp(ctx.rules), hp));
 }
+export function initCityDefense(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  wallHp = tierMaximum(ctx.rules, wallTier(state, city)),
+) {
+  setCityHp(state, ctx, city, cityMaxHp(ctx.rules));
+  city.wallHp = wallHp;
+}
 export const standingWalls = (city: City) => city.hp > 0 && city.wallHp > 0;
 export const encampmentMaxHp = (rules: Ruleset) => combatConstant(rules, 'ENCAMPMENT_MAX_HP', 100);
 export function restoreEncampment(state: GameState, rules: Ruleset, tile: number) {
@@ -78,6 +87,22 @@ export function applySteel(
 export function clampWalls(state: GameState, rules: Ruleset) {
   for (const city of Object.values(state.cities))
     city.wallHp = Math.min(city.wallHp, wallMaximum(state, rules, city));
+}
+
+export function transferCityDefense(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  captured: boolean,
+) {
+  if (captured) {
+    setCityHp(state, ctx, city, combatConstant(ctx.rules, 'CITY_CAPTURE_HP', 100));
+    city.wallHp = 0;
+    city.lastDamagedTurn = state.meta.turn;
+    city.strikeTurn = null;
+  } else {
+    city.wallHp = Math.min(city.wallHp, wallMaximum(state, ctx.rules, city));
+  }
 }
 
 function besieged(

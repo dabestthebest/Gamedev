@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | B |
 | Type / size | rules / M |
-| Depends on | [WP-052](WP-052-account-for-gold-upkeep-and-bankruptcy.md), [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md) |
-| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
+| Depends on | [WP-052](WP-052-account-for-gold-upkeep-and-bankruptcy.md), [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-100a](WP-100a-wire-city-lifecycle-helpers.md) |
+| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md), [WP-107b](WP-107b-settle-illegal-unit-positions.md), [WP-030a](WP-030a-resolve-captured-cities-in-the-browser.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CITY-810..CITY-900` |
 
@@ -14,7 +14,7 @@
 
 Transfer ownership and capital metadata; verify each keep, raze or liberate option and the order of resulting events.
 
-- **Owns in the game repo:** `src/rules/cities/**/!(slice|commands|events).ts`, `tests/unit/rules/cities/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts`, `docs/progress/log/WP-100.md`.
+- **Owns in the game repo:** `src/rules/cities/**/!(slice|commands|events).ts`, `src/rules/districts/buildings.ts` (Palace removal), `src/rules/movement/move.ts`, `src/rules/combat/land.ts`, `src/rules/combat/cityDefense.ts` and `src/rules/combat/system.ts` (WP-035 capture integration), `tests/unit/rules/cities/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts`, `docs/progress/log/WP-100.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/cities.md](../design/cities.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

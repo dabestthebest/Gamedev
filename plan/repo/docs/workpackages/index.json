@@ -268,7 +268,8 @@
         "WP-003"
       ],
       "unblocks": [
-        "WP-004b"
+        "WP-004b",
+        "WP-104a"
       ],
       "owns": [
         "src/rules/state/**",
@@ -1429,6 +1430,7 @@
       ],
       "unblocks": [
         "WP-027",
+        "WP-027a",
         "WP-068"
       ],
       "owns": [
@@ -1502,6 +1504,24 @@
       "pr": null
     },
     {
+      "id": "WP-027a",
+      "slug": "activate-great-people-in-the-browser",
+      "title": "Activate Great People in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-026", "WP-117"],
+      "unblocks": [],
+      "owns": ["src/client/main.tsx", "src/client/ui/actionButton.tsx", "tests/e2e/smoke.spec.ts", "tests/support/greatPeopleSmokeSave.ts", "docs/progress/log/WP-027a.md"],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Activate or retire a selected Great Person and present command refusals.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-028",
       "slug": "expose-cities-production-and-basic-research",
       "title": "Expose cities, production and basic research",
@@ -1516,7 +1536,8 @@
       ],
       "unblocks": [
         "WP-030",
-        "WP-067"
+        "WP-067",
+        "WP-028a"
       ],
       "owns": [
         "src/client/ui/**",
@@ -1541,6 +1562,30 @@
       ],
       "goal": "Select basic city, production and research entries and resolve blockers through the visible UI; full empire tabs can follow their systems.",
       "humanCheckpoint": "PT-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-028a",
+      "slug": "queue-world-wonders-in-the-browser",
+      "title": "Queue world wonders in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-028", "WP-118"],
+      "unblocks": [],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/economyChoices.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/wonderSmokeSave.ts",
+        "docs/progress/log/WP-028a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Expose wonder queueing and the cost of moving a site in the existing browser production surface.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },
@@ -1605,7 +1650,7 @@
         "WP-031"
       ],
       "owns": [
-        "src/client/ui/**",
+        "src/client/ui/**/!(freeCityPrompt.tsx|capturePrompt.tsx)",
         "src/client/state/**/!(signals.ts)",
         "tests/unit/client/ui/**",
         "tests/unit/client/state/**/!(signals.ts)",
@@ -1626,6 +1671,30 @@
       ],
       "goal": "Start the same seed twice, round-trip a save, and check the no-save case and invalid setup messaging.",
       "humanCheckpoint": "PT-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-030a",
+      "slug": "resolve-captured-cities-in-the-browser",
+      "title": "Resolve captured cities in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-100", "WP-113a"],
+      "unblocks": [],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/capturePrompt.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/captureSmokeSave.ts",
+        "docs/progress/log/WP-030a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/cities.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Resolve the capture hard blocker and confirm entry into a zero-HP enemy city.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },
@@ -1719,7 +1788,8 @@
       ],
       "unblocks": [
         "WP-018",
-        "WP-070b"
+        "WP-070b",
+        "WP-107b"
       ],
       "owns": [
         "src/rules/movement/**/!(slice|commands|events).ts",
@@ -1736,7 +1806,8 @@
         "docs/design/units-combat.md"
       ],
       "specRefs": [
-        "UNIT-160..UNIT-300"
+        "UNIT-160..UNIT-190",
+        "UNIT-210..UNIT-300"
       ],
       "goal": "Exercise weighted paths, exact point expenditure and zone-of-control stops using seeded maps.",
       "humanCheckpoint": "PT-1",
@@ -2465,7 +2536,8 @@
       ],
       "unblocks": [
         "WP-056",
-        "WP-072"
+        "WP-072",
+        "WP-102a"
       ],
       "owns": [
         "src/rules/districts/**/!(slice|commands|events).ts",
@@ -2593,7 +2665,8 @@
         "WP-059",
         "WP-061",
         "WP-065",
-        "WP-068"
+        "WP-068",
+        "WP-109a"
       ],
       "owns": [
         "src/rules/tiles/**/!(slice|commands|events).ts",
@@ -2610,7 +2683,8 @@
         "docs/design/tiles-improvements.md"
       ],
       "specRefs": [
-        "TILE-400..TILE-480",
+        "TILE-400..TILE-440",
+        "TILE-460..TILE-480",
         "TILE-800..TILE-950"
       ],
       "goal": "Track resource eligibility and connected roads, and test controlled pillage, repair and fort restrictions.",
@@ -2675,7 +2749,8 @@
       "unblocks": [
         "WP-064",
         "WP-070b",
-        "WP-070f"
+        "WP-070f",
+        "WP-117b"
       ],
       "owns": [
         "src/rules/units/**/!(slice|commands|events).ts",
@@ -2786,7 +2861,9 @@
         "WP-062",
         "WP-067",
         "WP-070f",
-        "WP-102"
+        "WP-102",
+        "WP-102b",
+        "WP-117a"
       ],
       "owns": [
         "data/rules/techs.json",
@@ -3230,7 +3307,8 @@
       ],
       "unblocks": [
         "WP-077",
-        "WP-120"
+        "WP-120",
+        "WP-120a"
       ],
       "owns": [
         "src/client/ui/**",
@@ -3468,7 +3546,8 @@
         "WP-070e",
         "WP-070",
         "WP-077",
-        "WP-077a"
+        "WP-077a",
+        "WP-124c"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -3724,7 +3803,14 @@
         "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
         "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
         "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts",
+        "tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts",
+        "data/rules/beliefs.json",
+        "docs/progress/M2-audit.md",
+        "docs/progress/log/WP-071.md",
         "docs/progress/log/WP-071a.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-071-transcribe-world-system-ruleset-data.md",
+        "docs/workpackages/WP-071a-register-world-system-data-contract.md",
         "docs/architecture.md",
         "docs/adr/0013-register-world-system-data-contract.md"
       ],
@@ -3750,8 +3836,11 @@
       "unblocks": [
         "WP-101",
         "WP-102",
+        "WP-102b",
         "WP-114",
+        "WP-114a",
         "WP-118",
+        "WP-118a",
         "WP-150"
       ],
       "owns": [
@@ -3927,6 +4016,7 @@
         "WP-069",
         "WP-077",
         "WP-100",
+        "WP-100a",
         "WP-077b"
       ],
       "owns": [
@@ -4209,6 +4299,29 @@
       "pr": null
     },
     {
+      "id": "WP-100a",
+      "slug": "wire-city-lifecycle-helpers",
+      "title": "Wire city lifecycle helpers",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-074a"],
+      "unblocks": ["WP-100"],
+      "owns": [
+        "src/rules/engine/cities.ts",
+        "tests/acceptance/wp-100a-wire-city-lifecycle-helpers.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-100a.md"
+      ],
+      "reads": ["docs/architecture.md", "docs/design/cities.md"],
+      "specRefs": [],
+      "goal": "Expose the engine city transfer and removal helpers.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-100",
       "slug": "resolve-capture-razing-and-liberation",
       "title": "Resolve capture, razing and liberation",
@@ -4219,19 +4332,27 @@
       "deps": [
         "WP-052",
         "WP-060",
-        "WP-074a"
+        "WP-074a",
+        "WP-100a"
       ],
       "unblocks": [
         "WP-106",
         "WP-112",
         "WP-118",
         "WP-123",
-        "WP-154"
+        "WP-154",
+        "WP-107b",
+        "WP-030a"
       ],
       "owns": [
         "src/rules/cities/**/!(slice|commands|events).ts",
         "tests/unit/rules/cities/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts",
+        "src/rules/districts/buildings.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/cityDefense.ts",
+        "src/rules/combat/system.ts",
         "docs/progress/log/WP-100.md"
       ],
       "reads": [
@@ -4272,6 +4393,11 @@
         "tests/unit/rules/mapgen/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/world/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-101-place-city-states-and-natural-wonders.test.ts",
+        "src/rules/tiles/selectors.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/combat/strike.ts",
+        "src/rules/trade/yields.ts",
         "docs/progress/log/WP-101.md"
       ],
       "reads": [
@@ -4293,6 +4419,55 @@
       "pr": null
     },
     {
+      "id": "WP-102a",
+      "slug": "snapshot-district-completion-adjacency",
+      "title": "Snapshot district completion adjacency",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-054"],
+      "unblocks": ["WP-102"],
+      "owns": [
+        "src/rules/districts/events.ts",
+        "src/rules/districts/sites.ts",
+        "tests/acceptance/wp-102a-snapshot-district-completion-adjacency.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-102a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": [],
+      "goal": "Preserve the district's completion-time adjacency for the historic moment reaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-102b",
+      "slug": "resolve-world-era-transitions",
+      "title": "Resolve world-era transitions",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-061", "WP-071"],
+      "unblocks": ["WP-102"],
+      "owns": [
+        "src/rules/eras/ages.ts",
+        "src/rules/eras/world.ts",
+        "data/rules/constants/era.json",
+        "src/rules/tech/selectors.ts",
+        "tests/acceptance/wp-102b-resolve-world-era-transitions.test.ts",
+        "docs/progress/log/WP-102b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": ["ERA-010..ERA-140"],
+      "goal": "Determine civ eras, count down the world era, and roll over score, tally and age state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-102",
       "slug": "track-civilizations-world-eras-and-moments",
       "title": "Track civilizations, world eras and moments",
@@ -4304,15 +4479,20 @@
         "WP-061",
         "WP-064",
         "WP-066",
-        "WP-071"
+        "WP-071",
+        "WP-102a",
+        "WP-102b"
       ],
       "unblocks": [
-        "WP-103"
+        "WP-103",
+        "WP-127a"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
         "tests/unit/rules/eras/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/victory/system.ts",
         "docs/progress/log/WP-102.md"
       ],
       "reads": [
@@ -4324,7 +4504,8 @@
         "docs/design/eras-ages.md"
       ],
       "specRefs": [
-        "ERA-010..ERA-290"
+        "ERA-200..ERA-290",
+        "ERA-600"
       ],
       "goal": "Trigger and record the exact transition and era-score effects from repeatable map, tech and trade scenarios.",
       "humanCheckpoint": "PT-3",
@@ -4347,13 +4528,24 @@
         "WP-112",
         "WP-114",
         "WP-116",
-        "WP-127"
+        "WP-127",
+        "WP-124a",
+        "WP-121a"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
         "tests/unit/rules/eras/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-103-apply-ages-and-dedications.test.ts",
-        "docs/progress/log/WP-103.md"
+        "docs/progress/log/WP-103.md",
+        "data/rules/constants/era.json",
+        "data/rules/constants/city.json",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/turn/system.ts",
+        "src/rules/units/system.ts",
+        "src/ai/civicEconomy.ts",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts"
       ],
       "reads": [
         "AGENTS.md",
@@ -4382,15 +4574,29 @@
       "deps": [
         "WP-101",
         "WP-103",
-        "WP-115"
+        "WP-115",
+        "WP-104a"
       ],
       "unblocks": [
         "WP-106",
+        "WP-124f",
+        "WP-128a",
         "WP-128",
         "WP-151"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/setup.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/cityDefense.ts",
+        "src/rules/diplomacy/system.ts",
+        "src/rules/districts/sites.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/tech/eurekas.ts",
+        "src/rules/tech/selectors.ts",
+        "src/rules/units/upgrades.ts",
+        "data/rules/constants/cs.json",
+        "tests/property/state/citystates.test.ts",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-104-create-and-meet-neutral-city-states.test.ts",
         "docs/progress/log/WP-104.md"
@@ -4412,6 +4618,60 @@
       "pr": null
     },
     {
+      "id": "WP-104a",
+      "slug": "gate-city-state-commands",
+      "title": "Gate city-state commands",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-004a"],
+      "unblocks": ["WP-104"],
+      "owns": [
+        "src/rules/engine/dispatch.ts",
+        "tests/acceptance/wp-104a-gate-city-state-commands.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-104a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Apply the canonical city-state seat restriction consistently at dispatch.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-105a",
+      "slug": "enable-suzerainty-and-levy-contracts",
+      "title": "Enable suzerainty and levy contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-128"],
+      "unblocks": ["WP-105"],
+      "owns": [
+        "data/schema/conditions/civ.noMajorWar.schema.json",
+        "data/schema/conditions/civ.eraAtLeast.schema.json",
+        "data/schema/conditions/tile.terrain.schema.json",
+        "data/schema/effects/yield.pctPerCount.schema.json",
+        "src/rules/effects/conditions/civ.noMajorWar.ts",
+        "src/rules/effects/conditions/civ.eraAtLeast.ts",
+        "src/rules/effects/conditions/tile.terrain.ts",
+        "src/rules/effects/kinds/yield.pctPerCount.ts",
+        "src/rules/engine/units.ts",
+        "tests/acceptance/wp-105a-enable-suzerainty-and-levy-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-105a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Enable the existing levy transfer and suzerainty effect contracts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-105",
       "slug": "resolve-suzerainty-quests-and-levies",
       "title": "Resolve suzerainty, quests and levies",
@@ -4420,13 +4680,19 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-128"
+        "WP-128",
+        "WP-105a"
       ],
       "unblocks": [
         "WP-111"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/cities/economy.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/land.ts",
+        "data/rules/constants/cs.json",
+        "data/i18n/en/city-states.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-105-resolve-suzerainty-quests-and-levies.test.ts",
         "docs/progress/log/WP-105.md"
@@ -4464,7 +4730,16 @@
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "src/rules/movement/selectors.ts",
+        "data/rules/constants/dip.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/dip.json",
+        "tests/fixtures/states/art-calibration.json",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
+        "tests/acceptance/wp-070g-correct-automation-routing-and-scoring.test.ts",
+        "tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts",
         "tests/acceptance/wp-106-track-contact-and-public-attitude.test.ts",
         "docs/progress/log/WP-106.md"
       ],
@@ -4485,24 +4760,29 @@
       "pr": null
     },
     {
-      "id": "WP-107",
-      "slug": "declare-wars-and-settle-peace",
-      "title": "Declare wars and settle peace",
+      "id": "WP-107b",
+      "slug": "settle-illegal-unit-positions",
+      "title": "Settle illegal unit positions",
       "milestone": "M3",
       "lane": "C",
       "type": "rules",
-      "size": "M",
+      "size": "S",
       "deps": [
-        "WP-129"
+        "WP-033",
+        "WP-100"
       ],
       "unblocks": [
-        "WP-108"
+        "WP-107"
       ],
       "owns": [
-        "src/rules/diplomacy/**/!(slice|commands|events).ts",
-        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
-        "tests/acceptance/wp-107-declare-wars-and-settle-peace.test.ts",
-        "docs/progress/log/WP-107.md"
+        "src/rules/movement/relocation.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/movement/stack.ts",
+        "src/rules/movement/system.ts",
+        "src/rules/units/placement.ts",
+        "tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts",
+        "tests/acceptance/wp-107b-settle-illegal-unit-positions.test.ts",
+        "docs/progress/log/WP-107b.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -4513,10 +4793,200 @@
         "docs/design/diplomacy.md"
       ],
       "specRefs": [
-        "DIP-280..DIP-460",
+        "UNIT-200"
+      ],
+      "goal": "Settle illegal unit positions in deterministic order after border changes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-107",
+      "slug": "declare-wars-and-settle-peace",
+      "title": "Declare wars and manage the war lifecycle",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "M",
+      "deps": [
+        "WP-129",
+        "WP-107b"
+      ],
+      "unblocks": [
+        "WP-109a"
+      ],
+      "owns": [
+        "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
+        "tests/acceptance/wp-107-declare-wars-and-settle-peace.test.ts",
+        "docs/progress/log/WP-107.md",
+        "src/rules/citystates/suzerain.ts",
+        "data/rules/constants/dip.json"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-280..DIP-390",
         "DIP-870..DIP-930"
       ],
-      "goal": "Replay legal declarations, warm consequences and hard peace gates; check event order and treaty state after the round.",
+      "goal": "Replay declarations, defensive joins, war evidence and unit expulsion.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-107a",
+      "slug": "settle-peace-and-deliver-deals",
+      "title": "Settle peace and deliver deals",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "M",
+      "deps": [
+        "WP-109a"
+      ],
+      "unblocks": [
+        "WP-108a"
+      ],
+      "owns": [
+        "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-107a-settle-peace-and-deliver-deals.test.ts",
+        "docs/progress/log/WP-107a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-410..DIP-460",
+        "DIP-680..DIP-700"
+      ],
+      "goal": "Validate, evaluate and settle peace, and deliver or end its continuing deals.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-108a",
+      "slug": "apply-denouncements",
+      "title": "Apply denouncements",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-107a"
+      ],
+      "unblocks": [
+        "WP-108b"
+      ],
+      "owns": [
+        "src/rules/diplomacy/denounce.ts",
+        "src/rules/diplomacy/proposals.ts",
+        "src/rules/diplomacy/system.ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-108a-apply-denouncements.test.ts",
+        "docs/progress/log/WP-108a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-480..DIP-500"
+      ],
+      "goal": "Enforce denunciation and its effects on proposals, deals, attitude, and passage.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-108b",
+      "slug": "register-alliance-contracts",
+      "title": "Register alliance contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-108a"
+      ],
+      "unblocks": [
+        "WP-108c"
+      ],
+      "owns": [
+        "data/schema/conditions/combat.opponentCommonEnemy.schema.json",
+        "data/rules/constants/dip.json",
+        "src/rules/effects/conditions/combat.opponentCommonEnemy.ts",
+        "src/rules/diplomacy/selectors.ts",
+        "src/rules/api.ts",
+        "docs/architecture.md",
+        "tests/acceptance/wp-108b-register-alliance-contracts.test.ts",
+        "docs/progress/log/WP-108b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose alliance progress and register the combat common-enemy condition.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-108c",
+      "slug": "progress-alliances-and-apply-effects",
+      "title": "Progress alliances and apply effects",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-108b"
+      ],
+      "unblocks": [
+        "WP-108"
+      ],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/rules/diplomacy/{alliances,attitude,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/tech/{eurekas,system}.ts",
+        "tests/acceptance/wp-108c-progress-alliances-and-apply-effects.test.ts",
+        "docs/progress/log/WP-108c.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-550..DIP-570"
+      ],
+      "goal": "Advance alliance levels and apply their cumulative effects.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4528,9 +4998,9 @@
       "milestone": "M3",
       "lane": "C",
       "type": "rules",
-      "size": "M",
+      "size": "S",
       "deps": [
-        "WP-107"
+        "WP-108c"
       ],
       "unblocks": [
         "WP-109"
@@ -4539,7 +5009,8 @@
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-108-enforce-treaties-and-handle-joint-wars.test.ts",
-        "docs/progress/log/WP-108.md"
+        "docs/progress/log/WP-108.md",
+        "data/rules/constants/dip.json"
       ],
       "reads": [
         "AGENTS.md",
@@ -4550,9 +5021,10 @@
         "docs/design/diplomacy.md"
       ],
       "specRefs": [
-        "DIP-480..DIP-620"
+        "DIP-510..DIP-540",
+        "DIP-580..DIP-620"
       ],
-      "goal": "Test denouncement, friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.",
+      "goal": "Verify friendship, defensive pacts, alliances, treaty cancellation and joint war.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4569,7 +5041,8 @@
         "WP-108"
       ],
       "unblocks": [
-        "WP-110"
+        "WP-110a",
+        "WP-120a"
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
@@ -4587,9 +5060,52 @@
       ],
       "specRefs": [
         "ARCH-410",
-        "DIP-630..DIP-780"
+        "DIP-630",
+        "DIP-650..DIP-670",
+        "DIP-710",
+        "DIP-730..DIP-780"
       ],
       "goal": "Offer mixed legal terms, reject invalid deals atomically, and verify AI answer and treaty expiration without hidden valuation state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-109a",
+      "slug": "share-deal-item-and-resource-rules",
+      "title": "Share deal item and resource rules",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-057",
+        "WP-107"
+      ],
+      "unblocks": [
+        "WP-107a"
+      ],
+      "owns": [
+        "src/rules/diplomacy/dealItems.ts",
+        "src/rules/tiles/resources.ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-109a-share-deal-item-and-resource-rules.test.ts",
+        "docs/progress/log/WP-109a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "TILE-450",
+        "DIP-640",
+        "DIP-720"
+      ],
+      "goal": "Share own-source eligibility, resource copies and income scaling with peace and trade.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4603,20 +5119,23 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-109"
+        "WP-110a"
       ],
       "unblocks": [
+        "WP-110b",
         "WP-111",
         "WP-119",
         "WP-120",
-        "WP-122",
         "WP-154"
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "src/rules/units/selectors.ts",
+        "src/rules/_generated/registry.ts",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts",
-        "docs/progress/log/WP-110.md"
+        "docs/progress/log/WP-110.md",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -4636,6 +5155,84 @@
       "pr": null
     },
     {
+      "id": "WP-110a",
+      "slug": "register-promise-and-demand-contracts",
+      "title": "Register promise and demand contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-109"
+      ],
+      "unblocks": [
+        "WP-110"
+      ],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/rules/api.ts",
+        "src/rules/diplomacy/promisePreview.ts",
+        "tests/acceptance/wp-110a-register-promise-and-demand-contracts.test.ts",
+        "docs/progress/log/WP-110a.md",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/dip.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-109-exchange-price-and-cancel-deals.md",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md",
+        "docs/workpackages/WP-110a-register-promise-and-demand-contracts.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the diplomacy constants and expose the pure promise-break preview.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-110b",
+      "slug": "expose-diplomacy-planner-selectors",
+      "title": "Expose diplomacy planner selectors",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-110"],
+      "unblocks": ["WP-122"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-110b-expose-diplomacy-planner-selectors.test.ts",
+        "docs/progress/log/WP-110b.md",
+        "docs/architecture.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md",
+        "docs/workpackages/WP-110b-expose-diplomacy-planner-selectors.md",
+        "docs/workpackages/WP-122-estimate-strength-and-plan-war-posture.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose the diplomacy planner queries and shared military power.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-111",
       "slug": "complete-city-state-diplomacy-and-conquest",
       "title": "Complete city-state diplomacy and conquest",
@@ -4648,15 +5245,25 @@
         "WP-110"
       ],
       "unblocks": [
-        "WP-112",
-        "WP-121",
-        "WP-124"
+        "WP-111a",
+        "WP-112a"
       ],
       "owns": [
+        "data/rules/constants/cs.json",
+        "src/data/_generated/constants.ts",
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/diplomacy/peace.ts",
+        "src/rules/diplomacy/proposals.ts",
+        "src/rules/diplomacy/system.ts",
+        "src/rules/diplomacy/war.ts",
+        "src/rules/diplomacy/warLifecycle.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/cs.json",
+        "tests/fixtures/states/art-calibration.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-111-complete-city-state-diplomacy-and-conquest.test.ts",
-        "docs/progress/log/WP-111.md"
+        "docs/progress/log/WP-111.md",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -4675,6 +5282,40 @@
       "pr": null
     },
     {
+      "id": "WP-111a",
+      "slug": "expose-city-state-diplomacy-queries",
+      "title": "Expose city-state diplomacy queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111"],
+      "unblocks": ["WP-121", "WP-124"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-111a.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
+        "docs/workpackages/WP-111a-expose-city-state-diplomacy-queries.md",
+        "docs/workpackages/WP-121-expose-world-dashboards-and-event-notices.md",
+        "docs/workpackages/WP-124-resolve-world-system-and-diplomacy-decisions.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md",
+        "docs/design/city-states.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose pure city-state diplomacy and conquest queries.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-112",
       "slug": "calculate-sources-of-loyalty-pressure",
       "title": "Calculate sources of loyalty pressure",
@@ -4685,12 +5326,15 @@
       "deps": [
         "WP-100",
         "WP-103",
-        "WP-111"
+        "WP-112a"
       ],
       "unblocks": [
         "WP-130"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/culture/effects.ts",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-112-calculate-sources-of-loyalty-pressure.test.ts",
@@ -4713,6 +5357,58 @@
       "pr": null
     },
     {
+      "id": "WP-112a",
+      "slug": "register-loyalty-effect-kinds",
+      "title": "Register loyalty effect kinds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111"],
+      "unblocks": ["WP-112"],
+      "owns": [
+        "data/schema/conditions/city.acquired.schema.json",
+        "data/schema/conditions/city.garrisoned.schema.json",
+        "data/schema/effects/loyalty.flat.schema.json",
+        "data/schema/effects/loyalty.occupationImmune.schema.json",
+        "data/schema/effects/loyalty.pressurePct.schema.json",
+        "src/rules/effects/conditions/city.acquired.ts",
+        "src/rules/effects/conditions/city.garrisoned.ts",
+        "src/rules/effects/kinds/loyalty.occupationImmune.ts",
+        "src/rules/effects/kinds/loyalty.pressurePct.ts",
+        "data/rules/manifest.json",
+        "data/rules/constants/gp.json",
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/gp.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/states/art-calibration.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "tests/acceptance/wp-112a-register-loyalty-effect-kinds.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-112a.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-112-calculate-sources-of-loyalty-pressure.md",
+        "docs/workpackages/WP-112a-register-loyalty-effect-kinds.md",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/architecture.md",
+        "docs/design/loyalty.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the effect and condition kinds used by loyalty calculations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-113",
       "slug": "revolt-and-rejoin-through-free-cities",
       "title": "Revolt and rejoin through Free Cities",
@@ -4721,16 +5417,23 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-130"
+        "WP-113a"
       ],
       "unblocks": [
         "WP-121",
         "WP-124"
       ],
       "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{freeCityPrompt,actionButton}.tsx",
+        "src/rules/_generated/registry.ts",
+        "src/rules/turn/system.ts",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-113-revolt-and-rejoin-through-free-cities.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/freeCitySmokeSave.ts",
+        "docs/progress/STATUS.md",
         "docs/progress/log/WP-113.md"
       ],
       "reads": [
@@ -4751,6 +5454,46 @@
       "pr": null
     },
     {
+      "id": "WP-113a",
+      "slug": "expose-loyalty-forecasts",
+      "title": "Expose loyalty forecasts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-130"],
+      "unblocks": ["WP-113", "WP-030a"],
+      "owns": [
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/api.ts",
+        "src/rules/cities/founding.ts",
+        "src/rules/culture/effects.ts",
+        "src/rules/loyalty/change.ts",
+        "src/rules/loyalty/{pressure,selectors,sources}.ts",
+        "tests/acceptance/wp-113a-expose-loyalty-forecasts.test.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/progress/log/WP-113a.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-030-expose-setup-and-save-menus.md",
+        "docs/workpackages/WP-030a-resolve-captured-cities-in-the-browser.md",
+        "docs/workpackages/WP-100-resolve-capture-razing-and-liberation.md",
+        "docs/workpackages/WP-113-revolt-and-rejoin-through-free-cities.md",
+        "docs/workpackages/WP-113a-expose-loyalty-forecasts.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Expose pure loyalty reads and visibility-aware forecasts for WP-113.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-114",
       "slug": "accumulate-faith-and-found-pantheons",
       "title": "Accumulate faith and found pantheons",
@@ -4760,16 +5503,23 @@
       "size": "M",
       "deps": [
         "WP-071",
-        "WP-103"
+        "WP-103",
+        "WP-114a"
       ],
       "unblocks": [
+        "WP-115a",
         "WP-116",
-        "WP-131"
+        "WP-131",
+        "WP-121b",
+        "WP-124b"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-114-accumulate-faith-and-found-pantheons.test.ts",
+        "data/rules/constants/rel.json",
+        "src/rules/cities/production.ts",
+        "src/rules/turn/system.ts",
         "docs/progress/log/WP-114.md"
       ],
       "reads": [
@@ -4789,6 +5539,30 @@
       "pr": null
     },
     {
+      "id": "WP-114a",
+      "slug": "register-great-prophet-constants",
+      "title": "Register Great Prophet constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-071"],
+      "unblocks": ["WP-114"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/constants/gp.json",
+        "tests/acceptance/wp-114a-register-great-prophet-constants.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-114a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Load the canonical Great Prophet costs and eligibility cutoff in the GP namespace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-115",
       "slug": "calculate-followers-and-passive-pressure",
       "title": "Calculate followers and passive pressure",
@@ -4798,16 +5572,18 @@
       "size": "M",
       "deps": [
         "WP-131",
-        "WP-066"
+        "WP-066",
+        "WP-115b"
       ],
       "unblocks": [
         "WP-104",
-        "WP-132",
+        "WP-132a",
         "WP-152"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
+        "tests/property/state/religion.test.ts",
         "tests/acceptance/wp-115-calculate-followers-and-passive-pressure.test.ts",
         "docs/progress/log/WP-115.md"
       ],
@@ -4820,9 +5596,59 @@
         "docs/design/religion.md"
       ],
       "specRefs": [
-        "REL-500..REL-595"
+        "REL-500",
+        "REL-520",
+        "REL-560..REL-595"
       ],
       "goal": "Compare passive pressure, follower rounding, conversion and pressure contribution across routes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-115a",
+      "slug": "calculate-city-followers",
+      "title": "Calculate city followers and majority",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-114"],
+      "unblocks": ["WP-131", "WP-115b"],
+      "owns": [
+        "src/rules/religion/followers.ts",
+        "src/rules/religion/system.ts",
+        "data/rules/constants/rel.json",
+        "tests/acceptance/wp-115a-calculate-city-followers.test.ts",
+        "docs/progress/log/WP-115a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": ["REL-510", "REL-515", "REL-530..REL-550"],
+      "goal": "Provide initial city religion records and recompute followers and majority in the founding transaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-115b",
+      "slug": "share-religion-pressure-forecast",
+      "title": "Share religion pressure forecast",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-115a", "WP-131"],
+      "unblocks": ["WP-115", "WP-124d"],
+      "owns": [
+        "src/rules/religion/followers.ts",
+        "src/rules/religion/selectors.ts",
+        "data/rules/constants/rel.json",
+        "tests/acceptance/wp-115b-share-religion-pressure-forecast.test.ts",
+        "docs/progress/log/WP-115b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/religion.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Share pure pressure and follower calculations before AI founding activates.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4840,12 +5666,22 @@
         "WP-114"
       ],
       "unblocks": [
-        "WP-134"
+        "WP-134a"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
+        "src/rules/cities/gpp.ts",
+        "src/rules/cities/system.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/effects/kinds/gpp.*.ts",
+        "data/schema/effects/gpp.*.schema.json",
+        "data/rules/constants/gp.json",
+        "src/data/ruleset.ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-116-offer-great-people-and-accumulate-points.test.ts",
+        "tests/acceptance/wp-062-buy-and-grant-social-policies.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/policySmokeSave.ts",
         "docs/progress/log/WP-116.md"
       ],
       "reads": [
@@ -4874,14 +5710,24 @@
       "size": "M",
       "deps": [
         "WP-063",
+        "WP-117a",
+        "WP-117b",
+        "WP-117c",
+        "WP-117d",
+        "WP-117e",
+        "WP-117f",
+        "WP-117g",
         "WP-133",
         "WP-134"
       ],
       "unblocks": [
+        "WP-027a",
         "WP-121",
         "WP-124"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/{cities,culture}/system.ts",
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-117-activate-great-people-and-transfer-great-works.test.ts",
@@ -4896,9 +5742,198 @@
         "docs/design/great-people.md"
       ],
       "specRefs": [
-        "GP-600..GP-960"
+        "GP-600..GP-720",
+        "GP-740",
+        "GP-790",
+        "GP-870..GP-960"
       ],
       "goal": "Activate legal persons, reject invalid previews, and verify aura, great-work transfer and production refund effects.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117a",
+      "slug": "apply-great-person-research",
+      "title": "Apply Great Person research grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-061"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/architecture.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{061,117,117a}-*.md",
+        "src/rules/tech/{eurekas,greatPersonResearch,system}.ts",
+        "tests/acceptance/wp-117a-apply-great-person-research.test.ts",
+        "docs/progress/log/WP-117a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/technology.md"],
+      "specRefs": ["GP-730", "GP-770"],
+      "goal": "Connect Great Person science and eureka grants to the tech system before enabling activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117b",
+      "slug": "apply-great-person-range-grants",
+      "title": "Apply Great Person range grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-059"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/architecture.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{059,117,117b}-*.md",
+        "data/rules/constants/gp.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/units/{experience,greatPersonGrants,system}.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/fixtures/ruleset/{constants/gp.json,FROZEN.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-117b-apply-great-person-range-grants.test.ts",
+        "docs/progress/log/WP-117b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-780"],
+      "goal": "Connect tile-targeted promotion and healing grants to the units system before enabling activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117c",
+      "slug": "apply-great-person-auras",
+      "title": "Apply Great Person auras",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{117,117c,134}-*.md",
+        "data/rules/constants/gp.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/greatpeople/{aura,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/movement/naval.ts",
+        "tests/fixtures/ruleset/{constants/gp.json,FROZEN.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-117c-apply-great-person-auras.test.ts",
+        "tests/acceptance/wp-117c-port-embarkation.test.ts",
+        "docs/progress/log/WP-117c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-850", "GP-860"],
+      "goal": "Provide nonstacking Great General and Admiral combat and movement auras.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117d",
+      "slug": "great-person-legacies",
+      "title": "Apply Great Person legacies",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{117,117d,134}-*.md",
+        "docs/progress/log/WP-117d.md",
+        "src/rules/greatpeople/{legacy,system}.ts",
+        "tests/acceptance/wp-117d-great-person-legacies.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": ["GP-800", "GP-810"],
+      "goal": "Apply claimed Great Person legacies through the effect provider.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117e",
+      "slug": "wonder-production-grants",
+      "title": "Apply Great Person wonder production grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117", "WP-118"],
+      "owns": [
+        "docs/workpackages/{index.json,README.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-117e-wonder-production-grants.md,WP-118-race-for-world-wonders.md,WP-134-recruit-pass-and-patronize-great-people.md}",
+        "docs/progress/log/WP-117e.md",
+        "src/rules/cities/{system,wonderGrants}.ts",
+        "tests/acceptance/wp-117e-wonder-production-grants.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/cities.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": ["GP-760"],
+      "goal": "Apply mid-turn Great Engineer production and completion through the city reaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117f",
+      "slug": "great-person-unit-grants",
+      "title": "Apply Great Person unit grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/workpackages/{index.json,README.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-117f-great-person-unit-grants.md,WP-134-recruit-pass-and-patronize-great-people.md}",
+        "docs/progress/log/WP-117f.md",
+        "src/rules/cities/production.ts",
+        "src/rules/units/{placement,system,unitGrants}.ts",
+        "tests/acceptance/wp-117f-great-person-unit-grants.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-750"],
+      "goal": "Apply named and upgrade-line unit grants, with promotion and gold fallback.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117g",
+      "slug": "activation-refusal-contract",
+      "title": "Register Great Person activation refusals",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "src/rules/engine/{dispatch,types}.ts",
+        "tests/acceptance/wp-117g-activation-refusal-contract.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-117g-activation-refusal-contract.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-026-build-screens-map-hud-and-input-routing.md,WP-027-expose-unit-selection-and-combat-preview.md,WP-027a-activate-great-people-in-the-browser.md,WP-134-recruit-pass-and-patronize-great-people.md}",
+        "docs/progress/log/WP-117g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Preserve Great Person reason keys and nullable site parameters at the dispatch boundary.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4914,15 +5949,25 @@
       "deps": [
         "WP-055",
         "WP-071",
-        "WP-100"
+        "WP-100",
+        "WP-117e",
+        "WP-118a"
       ],
       "unblocks": [
         "WP-121",
         "WP-124",
-        "WP-155"
+        "WP-155",
+        "WP-028a"
       ],
       "owns": [
         "src/rules/wonders/**/!(slice|commands|events).ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{gpp,production,system,wonderGrants}.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/greatpeople/recruitment.ts",
+        "src/rules/tech/{eurekas,system}.ts",
+        "src/rules/tiles/{selectors,system}.ts",
+        "src/rules/units/system.ts",
         "tests/unit/rules/wonders/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-118-race-for-world-wonders.test.ts",
         "docs/progress/log/WP-118.md"
@@ -4944,6 +5989,31 @@
       "pr": null
     },
     {
+      "id": "WP-118a",
+      "slug": "register-world-wonder-effect-kinds",
+      "title": "Register world wonder effect kinds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-071"],
+      "unblocks": ["WP-118"],
+      "owns": [
+        "data/schema/effects/{grant,tile.fort}.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/{kinds,_generated}/{grant,tile.fort,kinds}.ts",
+        "tests/acceptance/wp-118a-register-world-wonder-effect-kinds.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-028-expose-cities-production-and-basic-research.md,WP-028a-queue-world-wonders-in-the-browser.md,WP-071-transcribe-world-system-ruleset-data.md,WP-118-race-for-world-wonders.md,WP-118a-register-world-wonder-effect-kinds.md}",
+        "docs/progress/log/WP-118a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Register the existing wonder grant and Fort effect envelopes for WP-118 consumers.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-119",
       "slug": "integrate-trade-with-diplomacy-and-religion",
       "title": "Integrate trade with diplomacy and religion",
@@ -4953,7 +6023,8 @@
       "size": "M",
       "deps": [
         "WP-110",
-        "WP-133"
+        "WP-133",
+        "WP-119a"
       ],
       "unblocks": [
         "WP-121",
@@ -4962,6 +6033,7 @@
       ],
       "owns": [
         "src/rules/trade/**/!(slice|commands|events).ts",
+        "src/rules/diplomacy/selectors.ts",
         "tests/unit/rules/trade/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-119-integrate-trade-with-diplomacy-and-religion.test.ts",
         "docs/progress/log/WP-119.md"
@@ -4983,6 +6055,34 @@
       "pr": null
     },
     {
+      "id": "WP-119a",
+      "slug": "register-trader-immunity",
+      "title": "Register trader immunity",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-133"],
+      "unblocks": ["WP-119"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-{119,119a,133}-*.md",
+        "docs/workpackages/README.md",
+        "data/schema/effects/tradeRoute.plunderImmune.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/{kinds/tradeRoute.plunderImmune,_generated/kinds}.ts",
+        "src/rules/culture/availability.ts",
+        "tests/acceptance/wp-119a-register-trader-immunity.test.ts",
+        "docs/progress/log/WP-119a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Register the existing TRADE-730 effect and expose it to policy availability.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-120",
       "slug": "expose-relations-deals-and-diplomatic-prompts",
       "title": "Expose relations, deals and diplomatic prompts",
@@ -4992,15 +6092,24 @@
       "size": "M",
       "deps": [
         "WP-068b",
-        "WP-110"
+        "WP-110",
+        "WP-120a",
+        "WP-120b",
+        "WP-120c",
+        "WP-120d",
+        "WP-120e",
+        "WP-120f"
       ],
       "unblocks": [
         "WP-121"
       ],
       "owns": [
         "src/client/ui/**",
+        "src/client/main.tsx",
         "tests/unit/client/ui/**",
         "tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts",
+        "tests/support/diplomacySmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
         "docs/progress/log/WP-120.md"
       ],
       "reads": [
@@ -5020,6 +6129,168 @@
       "pr": null
     },
     {
+      "id": "WP-120a",
+      "slug": "prompt-for-pending-proposals",
+      "title": "Prompt for pending proposals",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-068b",
+        "WP-109"
+      ],
+      "unblocks": [
+        "WP-120",
+        "WP-120b"
+      ],
+      "owns": [
+        "src/rules/turn/system.ts",
+        "src/client/main.tsx",
+        "src/client/ui/{proposalPrompt,actionButton,num}.tsx",
+        "src/client/ui/empireContent.ts",
+        "tests/acceptance/wp-120a-prompt-for-pending-proposals.test.ts",
+        "tests/support/proposalSmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [],
+      "goal": "Let a human read, answer and minimize pending proposals before activating their soft turn blocker.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120b",
+      "slug": "publish-diplomacy-screen-selectors",
+      "title": "Publish diplomacy screen selectors",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-120a"],
+      "unblocks": ["WP-120", "WP-120c", "WP-120d"],
+      "owns": [
+        "src/rules/api.ts",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120a-prompt-for-pending-proposals.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120c-confirm-promise-breaking-commands.md}",
+        "docs/architecture.md",
+        "docs/progress/log/WP-120b.md",
+        "tests/acceptance/wp-120b-publish-diplomacy-screen-selectors.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Expose existing diplomacy reads without making the client depend on private modules.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120c",
+      "slug": "confirm-promise-breaking-commands",
+      "title": "Confirm promise-breaking commands",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-120b"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/promiseWarning.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/promiseSmokeSave.ts",
+        "docs/progress/log/WP-120c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Confirm breaking diplomatic promises before founding or agreeing to joint war.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120d",
+      "slug": "forecast-diplomacy-actions",
+      "title": "Forecast diplomacy actions",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-120b"],
+      "unblocks": ["WP-120", "WP-120e"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/diplomacy/{delivery,tradableItems,warPreview}.ts",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md,WP-120e-edit-diplomatic-offers.md,WP-120f-show-public-diplomacy-and-treaty-actions.md}",
+        "docs/architecture.md",
+        "docs/progress/log/WP-120d.md",
+        "tests/acceptance/wp-120d-forecast-diplomacy-actions.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Publish read-only tradables and war declaration forecasts for the diplomacy UI.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120e",
+      "slug": "edit-diplomatic-offers",
+      "title": "Edit diplomatic offers",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": ["WP-120d"],
+      "unblocks": ["WP-120", "WP-120f"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "src/client/ui/{dealEditor,diplomacy,proposalPrompt}.tsx",
+        "tests/support/proposalSmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120e.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Edit and submit proposals, or open the editor with a counter-offer.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120f",
+      "slug": "show-public-diplomacy-and-treaty-actions",
+      "title": "Show public diplomacy and treaty actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-120e"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{diplomacy,diplomacyRelations}.tsx",
+        "tests/support/diplomacySmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Show public relationships and submit treaty actions and promise requests.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-121",
       "slug": "expose-world-dashboards-and-event-notices",
       "title": "Expose world dashboards and event notices",
@@ -5029,13 +6300,18 @@
       "size": "M",
       "deps": [
         "WP-077a",
-        "WP-111",
+        "WP-111a",
         "WP-113",
         "WP-117",
         "WP-118",
         "WP-119",
         "WP-120",
-        "WP-127"
+        "WP-127",
+        "WP-121a",
+        "WP-121b",
+        "WP-121c",
+        "WP-121d",
+        "WP-121e"
       ],
       "unblocks": [
         "WP-158"
@@ -5065,6 +6341,91 @@
       "pr": null
     },
     {
+      "id": "WP-121a",
+      "slug": "expose-dedication-picker",
+      "title": "Expose dedication picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-103",
+        "WP-127a"
+      ],
+      "unblocks": [
+        "WP-121"
+      ],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/dedicationPicker.tsx",
+        "data/i18n/en/era-moments.json",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/dedicationSmokeSave.ts",
+        "docs/progress/log/WP-121a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [],
+      "goal": "Deliver the UI-570 picker, landing with ERA-530 blocker activation. WP-121 retains the full rule, including transition presentation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121b",
+      "slug": "expose-pantheon-picker",
+      "title": "Expose pantheon picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-114"],
+      "unblocks": ["WP-121"],
+      "owns": ["src/client/main.tsx", "src/client/ui/pantheonPicker.tsx", "tests/e2e/pantheon.spec.ts", "tests/support/pantheonSmokeSave.ts", "docs/progress/log/WP-121b.md"],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Deliver the UI-530 picker with WP-114; WP-121 retains the religion dashboard.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121c",
+      "slug": "expose-religion-picker",
+      "title": "Expose religion picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-131"
+      ],
+      "unblocks": [
+        "WP-121",
+        "WP-124d"
+      ],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/religionPicker.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/religionSmokeSave.ts",
+        "docs/progress/log/WP-121c.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Land the UI-530 founding and enhancement picker with blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-122",
       "slug": "estimate-strength-and-plan-war-posture",
       "title": "Estimate strength and plan war posture",
@@ -5074,7 +6435,7 @@
       "size": "M",
       "deps": [
         "WP-070",
-        "WP-110",
+        "WP-110b",
         "WP-070a",
         "WP-070d"
       ],
@@ -5153,12 +6514,16 @@
       "type": "ai",
       "size": "M",
       "deps": [
-        "WP-111",
+        "WP-111a",
         "WP-113",
         "WP-117",
         "WP-118",
         "WP-119",
-        "WP-123"
+        "WP-123",
+        "WP-124a",
+        "WP-124b",
+        "WP-124d",
+        "WP-124f"
       ],
       "unblocks": [
         "WP-125",
@@ -5181,9 +6546,174 @@
       "specRefs": [
         "AI-320",
         "AI-690..AI-730",
-        "AI-760..AI-910"
+        "AI-770..AI-910"
       ],
       "goal": "Use legal choices for world-system blockers and assert the one-wonder-site budget; verify hard blockers clear.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124a",
+      "slug": "choose-ai-dedications",
+      "title": "Choose AI dedications",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-103",
+        "WP-127a"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/dedications.ts",
+        "src/ai/plan.ts",
+        "tests/acceptance/wp-124a-choose-ai-dedications.test.ts",
+        "docs/progress/log/WP-124a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [
+        "AI-760"
+      ],
+      "goal": "Implement AI-760 and land with ERA-530 blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124b",
+      "slug": "choose-ai-pantheons",
+      "title": "Choose AI pantheons",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-114", "WP-124c"],
+      "unblocks": ["WP-124"],
+      "owns": ["src/ai/pantheons.ts", "src/ai/view.ts", "src/ai/plan.ts", "tests/acceptance/wp-124b-choose-ai-pantheons.test.ts", "docs/progress/log/WP-124b.md"],
+      "reads": ["AGENTS.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Deliver AI-710 pantheon selection with WP-114; WP-124 retains religious production planning.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124c",
+      "slug": "register-pantheon-scoring-constants",
+      "title": "Register pantheon scoring constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-070c"],
+      "unblocks": ["WP-124b", "WP-124e"],
+      "owns": ["data/rules/constants/ai.json", "src/ai/pantheons.ts", "src/ai/view.ts", "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts", "tests/acceptance/wp-124c-register-pantheon-scoring-constants.test.ts", "docs/architecture.md", "docs/progress/log/WP-124c.md"],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Register the canonical AI pantheon scoring scalars in the existing AI namespace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124d",
+      "slug": "choose-ai-religions",
+      "title": "Choose AI religions",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-131",
+        "WP-124e",
+        "WP-115b",
+        "WP-121c"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/religions.ts",
+        "src/ai/view.ts",
+        "src/ai/plan.ts",
+        "src/rules/turn/system.ts",
+        "tests/acceptance/wp-124d-choose-ai-religions.test.ts",
+        "docs/progress/log/WP-124d.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Land the AI-720 choice with blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124e",
+      "slug": "register-religion-scoring-constants",
+      "title": "Register religion scoring constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-124c"
+      ],
+      "unblocks": [
+        "WP-124d"
+      ],
+      "owns": [
+        "data/rules/constants/ai.json",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts",
+        "tests/acceptance/wp-124e-register-religion-scoring-constants.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-124e.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the canonical belief horizon and focus multiplier in the existing AI namespace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124f",
+      "slug": "choose-city-state-production",
+      "title": "Choose city-state production",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-104"],
+      "unblocks": ["WP-124"],
+      "owns": [
+        "src/ai/cityStates.ts",
+        "src/ai/plan.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/cities/selectors.ts",
+        "src/rules/movement/selectors.ts",
+        "src/rules/turn/system.ts",
+        "tests/acceptance/wp-124f-choose-city-state-production.test.ts",
+        "docs/progress/log/WP-124f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ai.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Activate the city-state production blocker with its AI choice.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5275,7 +6805,8 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-103"
+        "WP-103",
+        "WP-127a"
       ],
       "unblocks": [
         "WP-121"
@@ -5295,9 +6826,74 @@
         "docs/design/eras-ages.md"
       ],
       "specRefs": [
-        "ERA-600..ERA-730"
+        "ERA-610..ERA-730"
       ],
       "goal": "Verify timeline labels and deterministic selector ordering without revealing hidden civilizations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-127a",
+      "slug": "forecast-dedications",
+      "title": "Forecast dedications",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-102"
+      ],
+      "unblocks": [
+        "WP-127",
+        "WP-124a",
+        "WP-121a"
+      ],
+      "owns": [
+        "src/rules/eras/forecast.ts",
+        "src/rules/eras/selectors.ts",
+        "tests/acceptance/wp-124a-choose-ai-dedications.test.ts",
+        "docs/progress/log/WP-127a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [],
+      "goal": "Deliver the forecast portion of ERA-730. WP-127 retains the full rule and its other selectors.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-128a",
+      "slug": "register-envoy-effect-contracts",
+      "title": "Register envoy effect contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-104"],
+      "unblocks": ["WP-128"],
+      "owns": [
+        "data/schema/conditions/city.producing.schema.json",
+        "data/schema/effects/grant.schema.json",
+        "data/schema/effects/influence.flat.schema.json",
+        "data/schema/effects/influence.pct.schema.json",
+        "data/schema/effects/yield.perCityState.schema.json",
+        "src/rules/effects/conditions/city.producing.ts",
+        "src/rules/effects/kinds/influence.flat.ts",
+        "src/rules/effects/kinds/influence.pct.ts",
+        "src/rules/effects/kinds/yield.perCityState.ts",
+        "tests/acceptance/wp-128a-register-envoy-effect-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0014-register-envoy-effects.md",
+        "docs/progress/log/WP-128a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Validate whole-count envoy grants and register the canonical influence and yield appliers.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5311,13 +6907,20 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-104"
+        "WP-104",
+        "WP-128a"
       ],
       "unblocks": [
-        "WP-105"
+        "WP-105",
+        "WP-105a"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/cities/economy.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/culture/availability.ts",
+        "data/rules/constants/cs.json",
+        "data/i18n/en/city-states.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-128-assign-envoys-and-apply-bonus-tiers.test.ts",
         "docs/progress/log/WP-128.md"
@@ -5356,6 +6959,8 @@
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-129-account-for-grievances-and-warmonger-penalties.test.ts",
+        "data/rules/constants/dip.json",
+        "data/i18n/en/diplomacy.json",
         "docs/progress/log/WP-129.md"
       ],
       "reads": [
@@ -5386,13 +6991,25 @@
         "WP-112"
       ],
       "unblocks": [
-        "WP-113"
+        "WP-113a"
       ],
       "owns": [
+        "data/schema/effects/loyalty.growthPct.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/kinds/loyalty.growthPct.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/economy.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/states/art-calibration.json",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-130-tick-loyalty-and-enforce-occupation.test.ts",
-        "docs/progress/log/WP-130.md"
+        "docs/progress/log/WP-130.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -5420,13 +7037,32 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-114"
+        "WP-114",
+        "WP-115a"
       ],
       "unblocks": [
-        "WP-115"
+        "WP-115",
+        "WP-121c",
+        "WP-124d",
+        "WP-115b"
       ],
       "owns": [
+        "src/data/religionNames.ts",
         "src/rules/religion/**/!(slice|commands|events).ts",
+        "src/rules/cities/production.ts",
+        "src/rules/cities/system.ts",
+        "src/rules/cities/treasury.ts",
+        "src/rules/culture/policies.ts",
+        "src/rules/culture/system.ts",
+        "src/rules/districts/buildings.ts",
+        "data/rules/buildings.json",
+        "data/rules/beliefs.json",
+        "data/rules/constants/rel.json",
+        "data/schema/buildings.schema.json",
+        "data/i18n/en/beliefs.json",
+        "data/i18n/en/empire.json",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
+        "tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-131-found-and-enhance-a-religion.test.ts",
         "docs/progress/log/WP-131.md"
@@ -5456,15 +7092,21 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-115"
+        "WP-132a"
       ],
       "unblocks": [
-        "WP-133"
+        "WP-133a"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{production,religiousPrice}.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/movement/{move,relocation,selectors}.ts",
+        "src/rules/units/healing.ts",
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-132-execute-missionary-and-inquisition-actions.test.ts",
+        "docs/progress/STATUS.md",
         "docs/progress/log/WP-132.md"
       ],
       "reads": [
@@ -5484,6 +7126,64 @@
       "pr": null
     },
     {
+      "id": "WP-132a",
+      "slug": "register-missionary-rules",
+      "title": "Register Missionary rules",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-115"],
+      "unblocks": ["WP-132"],
+      "owns": [
+        "data/rules/constants/rel.json",
+        "data/schema/effects/unitCap.flat.schema.json",
+        "src/data/_generated/{constants,effect-schema}.ts",
+        "src/rules/effects/{_generated/kinds,kinds/unitCap.flat}.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/rel.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-132a-register-missionary-rules.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-132a.md",
+        "docs/workpackages/{index.json,README.md,WP-115-calculate-followers-and-passive-pressure.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-132a-register-missionary-rules.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Register the existing Missionary cap effect and canonical religious action constants.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-133a",
+      "slug": "register-faith-purchase-and-belief-contracts",
+      "title": "Register faith purchase and belief contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-132"],
+      "unblocks": ["WP-133"],
+      "owns": [
+        "data/schema/effects/purchase.allow.schema.json",
+        "data/schema/conditions/{city.hasActiveBuilding,tile.followsOwnReligion,combat.targetFollowsOwnReligion}.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "src/rules/effects/kinds/purchase.allow.ts",
+        "src/rules/effects/conditions/{city.hasActiveBuilding,tile.followsOwnReligion,combat.targetFollowsOwnReligion}.ts",
+        "tests/acceptance/wp-133a-register-faith-purchase-and-belief-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-133a.md",
+        "docs/workpackages/{index.json,README.md,WP-027-expose-unit-selection-and-combat-preview.md,WP-028-expose-cities-production-and-basic-research.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121d-expose-missionary-and-inquisition-actions.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133a-register-faith-purchase-and-belief-contracts.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Activate the existing faith permission and belief condition contracts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-133",
       "slug": "buy-with-faith-and-apply-belief-effects",
       "title": "Buy with faith and apply belief effects",
@@ -5492,15 +7192,22 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-132"
+        "WP-133a"
       ],
       "unblocks": [
         "WP-117",
         "WP-119",
-        "WP-134"
+        "WP-119a",
+        "WP-134",
+        "WP-121d"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{production,religiousPrice}.ts",
+        "src/rules/diplomacy/{attitude,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/culture/availability.ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-133-buy-with-faith-and-apply-belief-effects.test.ts",
         "docs/progress/log/WP-133.md"
@@ -5522,6 +7229,61 @@
       "pr": null
     },
     {
+      "id": "WP-121d",
+      "slug": "expose-missionary-and-inquisition-actions",
+      "title": "Expose Missionary and Inquisition actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-133"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{cityPanel,missionaryActions}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/missionarySmokeSave.ts",
+        "docs/progress/log/WP-121d.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Expose faith purchases, Missionary spread with the promise warning, and Inquisition.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-134a",
+      "slug": "register-patronage-rules",
+      "title": "Register patronage rules",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-116"],
+      "unblocks": ["WP-134"],
+      "owns": [
+        "data/rules/constants/gp.json",
+        "data/schema/effects/greatPerson.reserveLastProphet.schema.json",
+        "src/rules/api.ts",
+        "src/rules/greatpeople/selectors.ts",
+        "src/data/_generated/{constants,effect-schema}.ts",
+        "src/rules/effects/{_generated/kinds,kinds/greatPerson.reserveLastProphet}.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/gp.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-134a-register-patronage-rules.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-134a.md",
+        "docs/workpackages/{index.json,README.md,WP-116-offer-great-people-and-accumulate-points.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121e-expose-great-person-actions.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134a-register-patronage-rules.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Register patronage prices and the last-prophet flag.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-134",
       "slug": "recruit-pass-and-patronize-great-people",
       "title": "Recruit, pass and patronize great people",
@@ -5530,14 +7292,24 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-116",
+        "WP-134a",
         "WP-133"
       ],
       "unblocks": [
-        "WP-117"
+        "WP-117",
+        "WP-117c",
+        "WP-117d",
+        "WP-117e",
+        "WP-117f",
+        "WP-117g",
+        "WP-121e"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/acceptance/wp-062-buy-and-grant-social-policies.test.ts",
+        "tests/e2e/smoke.spec.ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-134-recruit-pass-and-patronize-great-people.test.ts",
         "docs/progress/log/WP-134.md"
@@ -5554,6 +7326,30 @@
         "GP-300..GP-510"
       ],
       "goal": "Exercise deterministic recruitment ties, gold/faith patronage and free Prophet and non-Prophet grants.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121e",
+      "slug": "expose-great-person-actions",
+      "title": "Expose Great Person actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/greatPersonActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/greatPeopleSmokeSave.ts",
+        "docs/progress/log/WP-121e.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Expose Recruit, Pass and gold/Faith Patronize for available Great People.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-103](WP-103-apply-ages-and-dedications.md) |
-| Unblocks | [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-131](WP-131-found-and-enhance-a-religion.md) |
+| Depends on | [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-114a](WP-114a-register-great-prophet-constants.md) |
+| Unblocks | [WP-115a](WP-115a-calculate-city-followers.md), [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-124b](WP-124b-choose-ai-pantheons.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-010..REL-290` |
 
@@ -14,7 +14,9 @@
 
 Check faith accrual, pantheon unlock and prophet limits; use a fixture Prophet for founding in WP-131.
 
-- **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-114-accumulate-faith-and-found-pantheons.test.ts`, `docs/progress/log/WP-114.md`.
+Land the pantheon blocker together with the WP-121b browser picker and the WP-124b AI choice.
+
+- **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-114-accumulate-faith-and-found-pantheons.test.ts`, `data/rules/constants/rel.json` (pantheon cost and base religion limit), `src/rules/cities/production.ts` (pantheon production modifiers), `src/rules/turn/system.ts` (pantheon blocker), and `docs/progress/log/WP-114.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

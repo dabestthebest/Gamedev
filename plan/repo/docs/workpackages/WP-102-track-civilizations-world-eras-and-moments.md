@@ -5,16 +5,16 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md) |
-| Unblocks | [WP-103](WP-103-apply-ages-and-dedications.md) |
+| Depends on | [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-102a](WP-102a-snapshot-district-completion-adjacency.md), [WP-102b](WP-102b-resolve-world-era-transitions.md) |
+| Unblocks | [WP-103](WP-103-apply-ages-and-dedications.md), [WP-127a](WP-127a-forecast-dedications.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `ERA-010..ERA-290` |
+| Owned rules | `ERA-200..ERA-290`, `ERA-600` |
 
 ## Scope and deliverables
 
 Trigger and record the exact transition and era-score effects from repeatable map, tech and trade scenarios.
 
-- **Owns in the game repo:** `src/rules/eras/**/!(slice|commands|events).ts`, `tests/unit/rules/eras/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts`, `docs/progress/log/WP-102.md`.
+- **Owns in the game repo:** `src/rules/eras/**/!(slice|commands|events).ts`, `src/rules/culture/availability.ts`, `src/rules/victory/system.ts`, `tests/unit/rules/eras/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts`, `docs/progress/log/WP-102.md`. Wire the world-era helper from WP-102b and pull forward ERA-600's history reaction so ERA-280 can read the records. WP-127 retains timeline presentation.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/eras-ages.md](../design/eras-ages.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

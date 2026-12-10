@@ -6,6 +6,7 @@ import { unitSlot } from './placement.ts';
 import { isUnsupplied } from './supply.ts';
 
 export function healUnit(state: GameState, ctx: RulesContext<Ruleset>, unit: Unit, amount: number) {
+  if (ctx.rules.records[unit.type]?.class === 'uclass.religious') return 0;
   if (isUnsupplied(state, ctx, unit)) {
     const tile = state.map.tiles[unit.tile]!;
     const city = tile.city === null ? undefined : state.cities[tile.city];

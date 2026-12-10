@@ -32,7 +32,7 @@ export function transferUnit<R>(
   ctx: RulesContext<R>,
   unit: Unit,
   to: CivId,
-  cause: 'capture',
+  cause: 'capture' | 'levy',
 ) {
   const record = state.units[unit.id]!;
   const from = record.owner;
@@ -42,4 +42,18 @@ export function transferUnit<R>(
       { type: 'UnitCaptured', unit: unit.id, from, to, tile: record.tile },
       { tiles: [record.tile], civs: [from, to], global: false },
     );
+  else {
+    record.order = null;
+    ctx.emit(
+      {
+        type: 'UnitCreated',
+        unit: record.id,
+        owner: to,
+        unitType: record.type,
+        tile: record.tile,
+        cause,
+      },
+      { tiles: [record.tile], civs: [from, to], global: false },
+    );
+  }
 }

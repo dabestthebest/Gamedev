@@ -18,7 +18,8 @@ import {
   neighbours,
 } from '#rules/map/selectors.ts';
 import { allocateId } from '#rules/state/allocate.ts';
-import type { CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId } from '#rules/state/ids.ts';
+import type { City } from '#rules/state/types.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite } from '#rules/tiles/sites.ts';
 import { observedTile, seenTile } from '#rules/visibility/selectors.ts';
@@ -135,18 +136,14 @@ export function foundingPreview(
   };
 }
 
-function placeCity(
-  state: GameState,
-  ctx: RulesContext<Ruleset>,
+export function newCity(
+  rules: Ruleset,
+  id: CityId,
   owner: CivId,
   tile: TileIndex,
-  extra: readonly TileIndex[],
-) {
-  const civ = state.civs[owner]!;
-  const t = state.map.tiles[tile]!;
-  const turn = state.meta.turn;
-  const id = allocateId(state.meta);
-  const city = {
+  turn: number,
+): City {
+  return {
     id,
     owner,
     founder: owner,
@@ -167,13 +164,26 @@ function placeCity(
     repeat: false,
     progress: {},
     overflow: 0,
-    hp: ctx.rules.constants.UNIT?.CITY_MAX_HP ?? 200,
+    hp: rules.constants.UNIT?.CITY_MAX_HP ?? 200,
     wallHp: 0,
     lastDamagedTurn: null,
     strikeTurn: null,
     rebelTurn: null,
     captureChoice: null,
-  } satisfies GameState['cities'][number];
+  };
+}
+
+function placeCity(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  owner: CivId,
+  tile: TileIndex,
+  extra: readonly TileIndex[],
+) {
+  const civ = state.civs[owner]!;
+  const t = state.map.tiles[tile]!;
+  const id = allocateId(state.meta);
+  const city = newCity(ctx.rules, id, owner, tile, state.meta.turn);
   state.cities[id] = city;
   createCityCenter(state, city, tile);
   const emit = (payload: EventPayload, location = tile) =>

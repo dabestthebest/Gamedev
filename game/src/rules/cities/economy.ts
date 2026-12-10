@@ -1,12 +1,12 @@
 import { POW15_X1000 } from '#core/_generated/tables.ts';
-import { roundHalfUp } from '#core/fixed.ts';
+import { pctOf, roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectProduction } from '#rules/districts/projects.ts';
 import { baseDistrictType, cityAdjacency } from '#rules/districts/selectors.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -15,6 +15,7 @@ import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, tileYield } from '#rules/tiles/selectors.ts';
 import { amenities } from './amenities.ts';
 import { claimTiles } from './borders.ts';
+import { unitItemClass } from './production.ts';
 import {
   activeBuildings,
   activeDistricts,
@@ -57,13 +58,11 @@ export function centerYields(
   };
 }
 
-function flatCityYields(
-  state: Readonly<GameState>,
-  ctx: RulesContext<Ruleset>,
-  city: City,
-  adjacency?: ReturnType<typeof cityAdjacency>,
-) {
-  const effects = collectEffects(
+function cityYieldEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const item = city.queue[0];
+  const itemClass =
+    item?.kind === 'unit' ? unitItemClass(ctx.rules, item.id) : (item?.kind ?? null);
+  return collectEffects(
     state,
     ctx,
     { kind: 'city', city: city.id },
@@ -74,9 +73,21 @@ function flatCityYields(
           source: { kind: 'building', id, civ: city.owner, city: sourceCity },
         })),
       providers: ctx.providedEffects ? [ctx.providedEffects] : [],
-      testCondition: () => false,
+      testCondition: ({ kind, params }) =>
+        kind === 'city.producing' &&
+        Array.isArray(params.classes) &&
+        conditionEvaluators['city.producing'](params.classes, itemClass),
     },
   );
+}
+
+function flatCityYields(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  effects: ReturnType<typeof cityYieldEffects>,
+  adjacency?: ReturnType<typeof cityAdjacency>,
+) {
   const parts: Partial<Record<(typeof kinds)[number], ReturnType<typeof breakdownPart>[]>> = {};
   let completedWonders: number | undefined;
   for (const { effect, source } of effects) {
@@ -108,7 +119,15 @@ function flatCityYields(
       ).length;
       value = effectAppliers['yield.perWonder']({ amount }, completedWonders);
     } else continue;
-    (parts[match] ??= []).push(breakdownPart(source.id, value, 'add', source));
+    const part = breakdownPart(source.id, value, 'add', source);
+    if (source.kind === 'cityState' && source.civ !== null && effect.kind === 'yield.flat') {
+      part.label = 'BD_CITY_STATE_ENVOYS';
+      part.params = {
+        cityState: source.id,
+        count: state.cityStates.states[source.civ]?.envoys[city.owner] ?? 0,
+      };
+    }
+    (parts[match] ??= []).push(part);
   }
   return parts;
 }
@@ -117,7 +136,8 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
   const center = centerYields(state, ctx, city);
   const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
   const adjacency = cityAdjacency(state, ctx, city.id);
-  const flat = flatCityYields(state, ctx, city, adjacency);
+  const effects = cityYieldEffects(state, ctx, city);
+  const flat = flatCityYields(state, ctx, city, effects, adjacency);
   const item = city.queue[0];
   const project =
     item?.kind === 'project' &&
@@ -157,16 +177,45 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
     for (const { yieldKind, part } of adjacency) if (yieldKind === kind) parts.push(part);
     if (project?.yieldKind === kind)
       parts.push(breakdownPart(project.id, Math.floor((labor * project.yieldPct) / 100), 'add'));
+    const base = breakdown('T10', parts).total;
+    let rateSum = 0;
+    const appendRate = (
+      label: string,
+      rate: number,
+      source: NonNullable<ReturnType<typeof breakdownPart>['source']>,
+    ) => {
+      const prior = pctOf(base, rateSum);
+      rateSum += rate;
+      parts.push(breakdownPart(label, pctOf(base, rateSum) - prior, 'add', source));
+    };
+    for (const { effect, source } of effects) {
+      if (effect.params.yield !== kind) continue;
+      const { pct, each, max, count } = effect.params;
+      const rate =
+        effect.kind === 'yield.pct' && typeof pct === 'number'
+          ? pct
+          : effect.kind === 'yield.pctPerCount' &&
+              typeof each === 'number' &&
+              typeof max === 'number' &&
+              count === 'greatPeopleRecruited'
+            ? effectAppliers['yield.pctPerCount'](
+                each,
+                max,
+                state.greatPeople.recruited[city.owner] ?? 0,
+              )
+            : 0;
+      if (rate) appendRate(source.kind === 'loyalty' ? 'BD_LOY_YIELD' : source.id, rate, source);
+    }
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
     else if (amenity.yield)
-      parts.push(
-        breakdownPart(
-          'BD_CITY_AMENITIES',
-          Math.floor((breakdown('T10', parts).total * amenity.yield) / 100),
-          'add',
-          { kind: 'amenities', id: 'amenities', civ: city.owner, city: city.id },
-        ),
-      );
+      appendRate('BD_CITY_AMENITIES', amenity.yield, {
+        kind: 'amenities',
+        id: 'amenities',
+        civ: city.owner,
+        city: city.id,
+      });
+    const total = breakdown('T10', parts).total;
+    if (kind !== 'food' && total < 0) parts.push(breakdownPart('clamp', -total, 'clamp'));
     return breakdown('T10', parts);
   }
   const production = amount('production');
@@ -236,8 +285,23 @@ export function housingMultiplier(
       : 0;
 }
 
+function loyaltyGrowth(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).reduce(
+    (lowest, { effect }) =>
+      effect.kind === 'loyalty.growthPct' &&
+      !effect.when.length &&
+      typeof effect.params.pct === 'number'
+        ? Math.min(lowest, effectAppliers['loyalty.growthPct']({ pct: effect.params.pct }))
+        : lowest,
+    100,
+  );
+}
+
 export function growthState(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  const housing = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  const housing =
+    amenities(state, ctx, city).unrest || loyaltyGrowth(state, ctx, city) === 0
+      ? 0
+      : housingMultiplier(state, ctx, city);
   return housing === 0 ? 'stopped' : housing === 25 ? 'capped' : 'growing';
 }
 
@@ -251,7 +315,8 @@ export function canWork(state: Readonly<GameState>, city: City, tile: number) {
 }
 
 export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
-  const h = amenities(state, ctx, city).unrest ? 0 : housingMultiplier(state, ctx, city);
+  const growth = growthState(state, ctx, city);
+  const h = growth === 'growing' ? 100 : growth === 'capped' ? 25 : 0;
   const weights =
     city.focus === 'balanced'
       ? [h === 100 ? balancedGrowing[0] : h === 25 ? 3 : 1, ...balancedGrowing.slice(1)]
@@ -345,7 +410,10 @@ export function assignCitizens(state: GameState, ctx: RulesContext<Ruleset>, cit
   let food =
     centerYields(state, ctx, city).food -
     citizensEat(ctx, city) +
-    (flatCityYields(state, ctx, city).food ?? []).reduce((sum, part) => sum + part.value, 0) +
+    (flatCityYields(state, ctx, city, cityYieldEffects(state, ctx, city)).food ?? []).reduce(
+      (sum, part) => sum + part.value,
+      0,
+    ) +
     [...locked, ...assigned].reduce((sum, entry) => sum + entry.food, 0);
   while (food < 0) {
     const swap = assigned
@@ -420,6 +488,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
     const { food } = cityYields(state, ctx, city);
     const amenity = amenities(state, ctx, city);
     const h = amenity.unrest ? 0 : housingMultiplier(state, ctx, city);
+    const loyalty = loyaltyGrowth(state, ctx, city);
     const growth = [
       ...buildingEffects(state, ctx, city),
       ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
@@ -434,7 +503,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
     city.food +=
       food.total <= 0
         ? food.total
-        : Math.floor((Math.max(0, Math.floor((food.total * (100 + growth)) / 100)) * h) / 100);
+        : pctOf(pctOf(Math.max(0, pctOf(food.total, 100 + growth)), h), loyalty);
     const from = city.population;
     const scope = { tiles: [city.tile], civs: [city.owner], global: false };
     if (city.food < 0) {
@@ -452,7 +521,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
         scope,
       );
       ctx.emit({ type: 'CityStarved', city: city.id, population: city.population }, scope);
-    } else if (h === 0) {
+    } else if (h === 0 || loyalty === 0) {
       city.food = Math.min(city.food, cap - 1);
     } else if (city.food >= cap) {
       city.population++;

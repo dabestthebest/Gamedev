@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md) |
+| Depends on | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-110b](WP-110b-expose-diplomacy-planner-selectors.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md) |
 | Unblocks | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |

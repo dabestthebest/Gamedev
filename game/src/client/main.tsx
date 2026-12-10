@@ -3,8 +3,20 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
+import {
+  applyCommand,
+  captureLoyaltyPreview,
+  createContext,
+  freeCityJoinPreview,
+  freeCityOffers,
+  promiseBreaks,
+  validateCommand,
+} from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
+import { religiousPrice } from '#rules/cities/religiousPrice.ts';
+import { dedicationForecast } from '#rules/eras/selectors.ts';
+import { classes as greatPersonClasses, greatPersonCost } from '#rules/greatpeople/offers.ts';
+import { patronagePrice } from '#rules/greatpeople/recruitment.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
@@ -18,6 +30,20 @@ import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
+import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
+import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { Diplomacy } from '#client/ui/diplomacy.tsx';
+import { LeaderMessage, leaderNotices } from '#client/ui/diplomacyPrompts.tsx';
+import type { LeaderNotice } from '#client/ui/diplomacyPrompts.tsx';
+import { diplomacyReason } from '#client/ui/dealEditor.tsx';
+import type { DealRequest } from '#client/ui/dealEditor.tsx';
+import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
+import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
+import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
+import { PromiseWarning } from '#client/ui/promiseWarning.tsx';
+import { ReligionPicker } from '#client/ui/religionPicker.tsx';
+import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
+import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -170,6 +196,10 @@ function App() {
     suggest(null);
   }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
+  const [pendingPromise, setPendingPromise] = useState<{ command: Command; message: string }>();
+  const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
+  const [diplomacyReply, setDiplomacyReply] = useState('');
+  const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -216,7 +246,79 @@ function App() {
     lens.colourBlind,
   );
   const legal = game.legal();
+  const dedication = state.eras.civs[human];
+  const showDedication =
+    !thinking &&
+    state.meta.phase === 'player' &&
+    state.meta.activeCiv === human &&
+    !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
+  const [minimizedCapture, minimizeCapture] = useState<string>();
+  const capturedCity =
+    !thinking && !showDedication && !villageOffer && state.meta.activeCiv === human
+      ? Object.values(state.cities).find(({ captureChoice }) => captureChoice?.captor === human)
+      : undefined;
+  const captureKey = capturedCity && `${gameId}:${capturedCity.id}:${capturedCity.acquired.turn}`;
+  const [minimizedFreeCity, minimizeFreeCity] = useState<string>();
+  const freeCityId = freeCityOffers(state, human)[0];
+  const freeCity =
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    state.meta.activeCiv === human &&
+    !capturedCity &&
+    freeCityId !== undefined
+      ? state.cities[freeCityId]
+      : undefined;
+  const freeCityKey = freeCity && `${gameId}:${freeCity.id}`;
+  const freeCityDistricts = freeCity
+    ? Object.values(state.districts.byTile).filter(
+        ({ city, complete }) => city === freeCity.id && complete,
+      )
+    : [];
+  const [minimizedProposal, minimizeProposal] = useState<string>();
+  const leaderMessage =
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    !capturedCity &&
+    !freeCity &&
+    state.meta.activeCiv === human
+      ? leaderMessages[0]
+      : undefined;
+  const proposal =
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    !capturedCity &&
+    !freeCity &&
+    !leaderMessage &&
+    !diplomacy &&
+    state.meta.activeCiv === human
+      ? Object.values(state.diplomacy.proposals)
+          .filter(({ to }) => to === human)
+          .sort((a, b) => a.turn - b.turn || a.id - b.id)[0]
+      : undefined;
+  const proposalKey = proposal && `${gameId}:${proposal.id}`;
+  const leaderName = (id: number) => {
+    const civ = state.civs[id];
+    return civ?.leader
+      ? empireName(civ.leader)
+      : civ?.civType
+        ? empireName(civ.civType)
+        : 'Unknown civilization';
+  };
+  const [pantheonOpen, setPantheonOpen] = useState<string>();
+  const pantheonChoices = legal.filter((command) => command.type === 'FoundPantheon');
+  const canChoosePantheon =
+    !thinking && !showDedication && !villageOffer && pantheonChoices.length > 0;
+  const [religionOpen, setReligionOpen] = useState<string>();
+  const foundingChoices = legal.filter((command) => command.type === 'FoundReligion');
+  const religionChoices = foundingChoices.length
+    ? foundingChoices
+    : legal.filter((command) => command.type === 'EnhanceReligion');
+  const canChooseReligion =
+    !thinking && !showDedication && !villageOffer && religionChoices.length > 0;
   const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
   const villageChoices = legal.flatMap((command) => {
     if (command.type !== 'ChooseVillageReward') return [];
@@ -248,6 +350,10 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
+  const captureTarget =
+    !preview && targeting?.type === 'MeleeAttack'
+      ? Object.values(state.cities).find(({ tile, hp }) => tile === targeting.target && hp === 0)
+      : undefined;
   const validate = (action: Command) => validateCommand(state, action, displayContext);
   const unavailable = thinking
     ? 'Wait for the other civilizations to finish their turns.'
@@ -370,16 +476,35 @@ function App() {
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
-  async function run(command: Command, message: string) {
+  async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
+    if (
+      !confirmedPromise &&
+      (command.type === 'FoundCity' ||
+        command.type === 'Propose' ||
+        command.type === 'RespondProposal') &&
+      validate(command).ok &&
+      promiseBreaks(state, rules, command).length
+    ) {
+      setPendingPromise({ command, message });
+      return;
+    }
     if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
+    const endingProposals =
+      command.type === 'EndTurn'
+        ? Object.values(state.diplomacy.proposals).filter(({ to }) => to === human)
+        : [];
     let result;
     try {
       result = await game.dispatchAsync(command);
     } finally {
       setThinking(false);
+    }
+    if ('events' in result) {
+      const messages = leaderNotices(result.events, game.state, human, rules);
+      if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
     }
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
@@ -397,6 +522,25 @@ function App() {
             ),
           ]
         : [];
+    const expiredProposals =
+      'events' in result
+        ? endingProposals.flatMap(({ id, from }) =>
+            result.events.some(
+              (event) =>
+                event.type === 'ProposalAnswered' && event.proposal === id && !event.accepted,
+            )
+              ? [`Proposal from ${leaderName(from)} expired.`]
+              : [],
+          )
+        : [];
+    const reply =
+      result.ok && command.type === 'Propose'
+        ? result.events.find((event) => event.type === 'ProposalAnswered' && event.from === human)
+        : undefined;
+    if (reply?.type === 'ProposalAnswered') {
+      message = `${leaderName(reply.to)}: ${reply.accepted ? 'Proposal accepted.' : reply.reason ? diplomacyReason(reply.reason) : 'Proposal rejected.'}`;
+      setDiplomacyReply(message);
+    }
     setNotice(
       [
         result.ok
@@ -405,6 +549,7 @@ function App() {
             ? refusal(result)
             : result.reason,
         ...automationNotices,
+        ...expiredProposals,
       ].join(' '),
     );
     if (result.ok && command.type === 'FoundCity') select(null);
@@ -456,7 +601,16 @@ function App() {
         )
           return;
         const key = event.key.toLowerCase();
-        if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+        if (key === 'f1') {
+          event.preventDefault();
+          setDiplomacy({});
+        } else if (key === 'b' && unit) {
+          const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
+          if (!unavailable && validate(command).ok) {
+            event.preventDefault();
+            void run(command, 'City founded.');
+          }
+        } else if (/^[0-6]$/.test(key)) lens.choose(Number(key));
         else if (key === 'y') lens.toggle('yields');
         else if (key === 'q') lens.toggle('resources');
         else if (key === 'g') lens.toggle('grid');
@@ -503,6 +657,9 @@ function App() {
           <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
+      <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
+        Diplomacy
+      </button>
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -514,6 +671,10 @@ function App() {
           const next = createController({ ...setup, seed: value, mapType }, rules, workerHost());
           game.dispose();
           setGame(next);
+          setDiplomacy(undefined);
+          setDiplomacyReply('');
+          setLeaderMessages([]);
+          setPendingPromise(undefined);
           select(null);
           showCity(null);
           setPendingAttack(null);
@@ -531,6 +692,11 @@ function App() {
         }}
         load={async (id) => {
           const record = await game.load(await (await saves).read(id));
+          setDiplomacy(undefined);
+          setDiplomacyReply('');
+          setLeaderMessages([]);
+          setPendingPromise(undefined);
+          minimizeCapture(undefined);
           setGameId(record.gameId);
           setStarted(performance.now());
           setElapsed(record.playSeconds);
@@ -732,12 +898,51 @@ function App() {
           <ActionButton
             className="action"
             action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
+            hotkey="B"
             validate={validate}
             unavailable={unavailable}
             dispatch={(action) => void run(action, 'City founded.')}
           >
             Found City
           </ActionButton>
+          {unit && state.greatPeople.units[unit.id] && (
+            <ActionButton
+              className="action"
+              action={{ type: 'ActivateGreatPerson', civ: human, unit: unit.id }}
+              validate={validate}
+              unavailable={unavailable}
+              dispatch={(action) =>
+                void run(
+                  action,
+                  `${empireName(state.greatPeople.units[unit.id]!.person)} used their ability.`,
+                )
+              }
+            >
+              {unit.type === 'unit.great_general' || unit.type === 'unit.great_admiral'
+                ? 'Retire'
+                : 'Activate'}
+            </ActionButton>
+          )}
+          {unit?.type === 'unit.missionary' && (
+            <MissionaryActions
+              key={unit.id}
+              unit={unit}
+              state={state}
+              rules={rules}
+              targets={legal.flatMap((command) =>
+                command.type === 'SpreadReligion' &&
+                command.unit === unit.id &&
+                game.fog(state.cities[command.city]!.tile) === 'visible'
+                  ? [command]
+                  : [],
+              )}
+              breaks={(command) => promiseBreaks(state, rules, command)}
+              leaderName={leaderName}
+              validate={validate}
+              unavailable={unavailable}
+              spread={(command) => void run(command, 'Religion spread.')}
+            />
+          )}
           {preview && targeting && (
             <section aria-label="Combat preview">
               <h2>Combat preview</h2>
@@ -768,6 +973,23 @@ function App() {
                 dispatch={(action) => void run(action, 'Attack resolved.')}
               >
                 Confirm attack
+              </ActionButton>
+            </section>
+          )}
+          {captureTarget && targeting && (
+            <section aria-label="Capture preview">
+              <h2>Capture preview</h2>
+              <p>{cityName(captureTarget)} has no hit points left.</p>
+              <button type="button" onClick={() => setPendingAttack(null)}>
+                Cancel capture
+              </button>
+              <ActionButton
+                action={targeting}
+                validate={validate}
+                unavailable={unavailable}
+                dispatch={(action) => void run(action, `${cityName(captureTarget)} captured.`)}
+              >
+                Confirm capture
               </ActionButton>
             </section>
           )}
@@ -861,6 +1083,7 @@ function App() {
               city={city}
               state={state}
               yields={game.cityYields(city.id)}
+              inquisitionPrice={religiousPrice(state, displayContext, city, 'inquisition')}
               disabled={thinking || !!city.captureChoice}
               position={cityPosition}
               count={cities.length}
@@ -928,23 +1151,41 @@ function App() {
               {cityChoices(legal, city.id).map((command) => {
                 const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
+                const currency = command.type === 'PurchaseItem' ? command.currency : null;
                 const label = queueLabel(item);
                 const id =
                   item.kind === 'repair'
                     ? (item.building ?? state.districts.byTile[item.tile]?.type)
                     : item.id;
                 if (item.kind === 'district') return null;
+                const movedSite =
+                  item.kind === 'wonder'
+                    ? Object.entries(state.wonders.sites).find(
+                        ([tile, site]) =>
+                          Number(tile) !== item.tile &&
+                          site.wonder === item.id &&
+                          state.cities[site.city]?.owner === city.owner,
+                      )?.[1]
+                    : undefined;
+                const keepsSite = (entry: (typeof city.queue)[number]) =>
+                  !movedSite ||
+                  entry.kind !== 'wonder' ||
+                  item.kind !== 'wonder' ||
+                  entry.id !== item.id;
                 const replace =
                   command.type === 'SetQueue'
-                    ? { ...command, items: [item, ...city.queue.slice(1)] }
+                    ? { ...command, items: [item, ...city.queue.slice(1).filter(keepsSite)] }
                     : command;
                 return (
                   <ActionButton
-                    key={`${verb}-${label}`}
+                    key={`${verb}-${label}-${currency}`}
                     action={replace}
                     {...(command.type === 'SetQueue'
                       ? {
-                          shiftAction: { ...command, items: [...city.queue, item] },
+                          shiftAction: {
+                            ...command,
+                            items: [...city.queue.filter(keepsSite), item],
+                          },
                           onRefusal: setNotice,
                         }
                       : {})}
@@ -958,7 +1199,7 @@ function App() {
                       void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
                     }
                   >
-                    {verb}{' '}
+                    {movedSite ? 'Move' : verb}{' '}
                     {'tile' in item ? (
                       <>
                         {label.slice(0, label.lastIndexOf(' (tile '))} (tile{' '}
@@ -967,6 +1208,8 @@ function App() {
                     ) : (
                       label
                     )}
+                    {currency === 'faith' && ' with Faith'}
+                    {movedSite !== undefined && ` — lose ${movedSite.progress / 10} production`}
                   </ActionButton>
                 );
               })}
@@ -998,6 +1241,18 @@ function App() {
               submit={(command, message) => void run(command, message)}
             />
           </details>
+          <GreatPersonActions
+            state={state}
+            classes={greatPersonClasses(rules)}
+            cost={(person) => greatPersonCost(state, rules, person)}
+            price={(person, currency) =>
+              patronagePrice(state, displayContext, human, person, currency).total
+            }
+            civ={human}
+            validate={validate}
+            unavailable={unavailable}
+            submit={(command, message) => void run(command, message)}
+          />
           <PolicyTrees
             state={state}
             ctx={displayContext}
@@ -1047,7 +1302,16 @@ function App() {
               </form>
             </dialog>
           )}
-          {!thinking && villageOffer && villageChoices.length > 0 && (
+          {showDedication && dedication && (
+            <DedicationPicker
+              key={`${human}:${state.eras.world}:${gameId}`}
+              era={dedication}
+              forecast={dedicationForecast(state, displayContext, human)}
+              choices={legal.filter((command) => command.type === 'ChooseDedication')}
+              choose={(command) => void run(command, 'Dedication chosen.')}
+            />
+          )}
+          {!showDedication && !thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward
               key={villageOffer.tile}
               rules={rules}
@@ -1065,6 +1329,112 @@ function App() {
               choose={(command, message) => void run(command, message)}
             />
           )}
+          {capturedCity && (
+            <CapturePrompt
+              key={captureKey}
+              city={capturedCity.id}
+              civ={human}
+              name={cityName(capturedCity)}
+              population={capturedCity.population}
+              founder={leaderName(capturedCity.founder)}
+              loyalty={captureLoyaltyPreview(state, displayContext, capturedCity.id, human)}
+              minimized={minimizedCapture === captureKey}
+              minimize={(value) => minimizeCapture(value ? captureKey : undefined)}
+              resolve={(command) =>
+                void run(
+                  command,
+                  `${cityName(capturedCity)} ${{ keep: 'kept', raze: 'razed', liberate: 'liberated' }[command.choice]}.`,
+                )
+              }
+              validate={validate}
+            />
+          )}
+          {freeCity && (
+            <FreeCityPrompt
+              key={freeCityKey}
+              city={freeCity.id}
+              civ={human}
+              name={cityName(freeCity)}
+              population={freeCity.population}
+              districts={freeCityDistricts.map(({ type }) => type)}
+              buildings={freeCityDistricts.flatMap(({ buildings }) =>
+                buildings.map(({ id }) => id),
+              )}
+              wonders={Object.entries(state.wonders.built)
+                .filter(([, built]) => built.city === freeCity.id)
+                .map(([id]) => id)}
+              change={freeCityJoinPreview(state, displayContext, freeCity, human)}
+              minimized={minimizedFreeCity === freeCityKey}
+              minimize={(value) => minimizeFreeCity(value ? freeCityKey : undefined)}
+              answer={(command) =>
+                void run(
+                  command,
+                  command.accept
+                    ? `${cityName(freeCity)} joined you.`
+                    : 'Free City offer rejected.',
+                )
+              }
+              validate={validate}
+            />
+          )}
+          {proposal && (
+            <ProposalPrompt
+              key={proposalKey}
+              proposal={proposal}
+              cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+              leaderName={leaderName}
+              minimumTreatyTurns={rules.constants.DIP!.TREATY_MIN_TURNS!}
+              minimized={minimizedProposal === proposalKey}
+              minimize={(value) => minimizeProposal(value ? proposalKey : undefined)}
+              answer={(command) =>
+                void run(command, command.accept ? 'Proposal accepted.' : 'Proposal rejected.')
+              }
+              counter={async (command, request) => {
+                if (await run(command, 'Proposal rejected.')) setDiplomacy({ request });
+              }}
+              validate={validate}
+            />
+          )}
+          {canChoosePantheon && (
+            <button type="button" onClick={() => setPantheonOpen(gameId)}>
+              Choose a pantheon
+            </button>
+          )}
+          {canChoosePantheon && pantheonOpen === gameId && (
+            <PantheonPicker
+              choices={pantheonChoices}
+              faith={state.civs[human]!.faith}
+              cost={rules.constants.REL!.PANTHEON_COST!}
+              close={() => setPantheonOpen(undefined)}
+              choose={(command) => {
+                setPantheonOpen(undefined);
+                void run(command, 'Pantheon founded.');
+              }}
+            />
+          )}
+          {canChooseReligion && (
+            <button type="button" onClick={() => setReligionOpen(gameId)}>
+              {foundingChoices.length ? 'Found a religion' : 'Enhance religion'}
+            </button>
+          )}
+          {canChooseReligion && religionOpen === gameId && (
+            <ReligionPicker
+              choices={religionChoices}
+              nameLimit={rules.constants.REL!.RELIGION_NAME_MAX!}
+              validate={validate}
+              cityName={(id) => cityName(state.cities[id]!)}
+              close={() => setReligionOpen(undefined)}
+              choose={async (command) => {
+                if (
+                  await run(
+                    command,
+                    command.type === 'FoundReligion' ? 'Religion founded.' : 'Religion enhanced.',
+                  )
+                )
+                  setReligionOpen(undefined);
+              }}
+            />
+          )}
           <ActionButton
             className="action end"
             action={{ type: 'EndTurn', civ: human, force: true }}
@@ -1078,6 +1448,53 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {diplomacy && (
+        <Diplomacy
+          key={diplomacy.leader ?? diplomacy.request?.other ?? 'overview'}
+          {...diplomacy}
+          reply={diplomacyReply}
+          state={state}
+          ctx={displayContext}
+          civ={human}
+          leaderName={leaderName}
+          cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+          validate={validate}
+          submit={(command) => void run(command, 'Proposal sent.')}
+          dispatch={(command) => void run(command, '')}
+          close={() => {
+            setDiplomacy(undefined);
+            setDiplomacyReply('');
+          }}
+        />
+      )}
+      {leaderMessage && !pendingPromise && (
+        <LeaderMessage
+          key={leaderMessage.key}
+          notice={leaderMessage}
+          state={state}
+          name={leaderName(leaderMessage.speaker)}
+          close={() => setLeaderMessages((queue) => queue.slice(1))}
+          open={() => {
+            setDiplomacy({ leader: leaderMessage.speaker });
+            setDiplomacyReply('');
+            setLeaderMessages((queue) => queue.slice(1));
+          }}
+        />
+      )}
+      {pendingPromise && (
+        <PromiseWarning
+          command={pendingPromise.command}
+          promises={promiseBreaks(state, rules, pendingPromise.command)}
+          rules={rules}
+          leaderName={leaderName}
+          validate={validate}
+          cancel={() => setPendingPromise(undefined)}
+          confirm={() => {
+            setPendingPromise(undefined);
+            void run(pendingPromise.command, pendingPromise.message, true);
+          }}
+        />
+      )}
     </main>
   );
 }

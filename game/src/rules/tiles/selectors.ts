@@ -11,6 +11,7 @@ import {
   hasFreshWater,
   isCoastal,
   isImpassableTerrain,
+  neighbours,
 } from '#rules/map/selectors.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import { resourceVisible } from '#rules/tech/selectors.ts';
@@ -61,8 +62,16 @@ export function tileYield(
   const known = state.tech.civs[civ]?.known ?? [];
   const district =
     fog === 'visible' ? state.districts.byTile[tile]?.type : seenTile(state, civ, tile)?.district;
+  const wonder =
+    fog === 'visible'
+      ? state.wonders.sites[tile] ||
+        Object.values(state.wonders.built).some((site) => site.tile === tile)
+      : seenTile(state, civ, tile)?.wonder;
   const workable =
-    !!t && !isImpassableTerrain(t) && (center || !district || district === 'dist.city_center');
+    !!t &&
+    !wonder &&
+    !isImpassableTerrain(t) &&
+    (center || !district || district === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,
@@ -95,11 +104,44 @@ export function tileYield(
           },
         )
       : [];
+  const nearbyWonders = new Set<string>(
+    neighbours(state, tile).flatMap((at) => {
+      const adjacent = observedTile(
+        state,
+        civ,
+        at,
+        fog === 'visible' ? 'visible' : fogState(state, ctx, civ, at),
+      );
+      return adjacent?.naturalWonder && adjacent.naturalWonder !== t?.naturalWonder
+        ? [adjacent.naturalWonder]
+        : [];
+    }),
+  );
+  const wonderYields = workable
+    ? (rules.order.nw ?? []).flatMap((id) => {
+        const row = rules.records[id];
+        const kind =
+          t.naturalWonder === id ? 'tileYields' : nearbyWonders.has(id) ? 'adjacentYields' : null;
+        return row && kind ? [{ id, amounts: row[kind] as YieldAmounts }] : [];
+      })
+    : [];
   const forYield = (kind: Yield) => {
     const values = parts.flatMap((id) => {
       const amount = (rules.records[id]?.yields as Partial<YieldAmounts> | undefined)?.[kind];
       return amount ? [breakdownPart(id, amount)] : [];
     });
+    for (const { id, amounts } of wonderYields) {
+      let amount = amounts[kind] ?? 0;
+      if (id === 'nw.torres_del_paine') {
+        const terrain = rules.records[t!.terrain]?.yields as Partial<YieldAmounts> | undefined;
+        const hills = rules.records['ter.hills']?.yields as Partial<YieldAmounts> | undefined;
+        amount += (terrain?.[kind] ?? 0) + (t!.relief === 'hills' ? (hills?.[kind] ?? 0) : 0);
+      }
+      if (amount)
+        values.push(
+          breakdownPart(id, amount, 'add', { kind: 'naturalWonder', id, civ: null, city: null }),
+        );
+    }
     for (const { effect, source } of effects) {
       if (effect.kind !== 'yield.flat' || typeof effect.params.amount !== 'number') continue;
       const targetYield = effect.params.yield;

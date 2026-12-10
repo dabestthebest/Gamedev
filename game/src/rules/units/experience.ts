@@ -40,3 +40,13 @@ export function grantUnitXp(
       { tiles: [unit.tile], civs: [unit.owner], global: false },
     );
 }
+
+export function grantPromotionLevel(state: GameState, ctx: RulesContext<Ruleset>, unit: Unit) {
+  const next = XP_THRESHOLDS.find((threshold) => threshold > unit.xp);
+  if (!state.units[unit.id] || next === undefined) return;
+  unit.xp = next;
+  ctx.emit(
+    { type: 'PromotionAvailable', unit: unit.id },
+    { tiles: [unit.tile], civs: [unit.owner], global: false },
+  );
+}

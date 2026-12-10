@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
-| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-128](WP-128-assign-envoys-and-apply-bonus-tiers.md), [WP-151](WP-151-implement-aztec-korean-and-greek-uniques.md) |
+| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-104a](WP-104a-gate-city-state-commands.md), [WP-115](WP-115-calculate-followers-and-passive-pressure.md) |
+| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-124f](WP-124f-choose-city-state-production.md), [WP-128a](WP-128a-register-envoy-effect-contracts.md), [WP-128](WP-128-assign-envoys-and-apply-bonus-tiers.md), [WP-151](WP-151-implement-aztec-korean-and-greek-uniques.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-010..CS-220` |
 
@@ -18,6 +18,8 @@ Generate, initialize and meet neutral cities without mixing in states excluded b
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/city-states.md](../design/city-states.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
+
+Shared consumers: setup creates the seats; combat initializes wall health; movement applies the unit restrictions; production and district placement read half-known tech and city-state availability; tech and unit upgrade selectors expose half-known tech and free upgrade targets; diplomacy initializes major–city-state pairs and records contact. Major contact and public attitude remain with WP-106, envoy effects with WP-128, and the quest lifecycle with WP-105. WP-124f activates the city-state production blocker with the AI-860 production choice.
 
 ## Spec, data and interfaces
 

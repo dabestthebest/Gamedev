@@ -45,7 +45,7 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-070f | Complete. |
 | WP-070g | Complete. |
 | WP-071a | Complete for the grouped loader and current descriptor registration. Runtime Shipyard effects are WP-055/WP-072 and runtime suzerainty WP-105. |
-| WP-071 | M2 roster complete. Per-belief `aiTags` await a human decision and remain absent. Runtime owners include WP-101, WP-102, WP-103, WP-106 through WP-110, WP-114 through WP-118, WP-131 through WP-133, WP-150, and WP-155, as detailed in the WP-071 log. |
+| WP-071 | M2 roster complete. The user delegated the belief `aiTags` choice; shipped tags follow the effect-kind mapping in the WP-071 log. Runtime owners include WP-101, WP-102, WP-103, WP-106 through WP-110, WP-114 through WP-118, WP-131 through WP-133, WP-150, and WP-155, as detailed in the WP-071 log. |
 | WP-072 | M2 district adjacency and active effects complete. Deferred: historic moments WP-102, Free Inquiry WP-103, Great Person point accumulation WP-116, Madrasa WP-152, Utopia and space projects WP-155. |
 | WP-073 | Deferred: wonder-site progress WP-118. Live embarkation landed in WP-058. |
 | WP-074 | Deferred: live transfer and raze WP-100 and unique replacement content WP-151. The planning and wonder helpers landed in WP-074a. |

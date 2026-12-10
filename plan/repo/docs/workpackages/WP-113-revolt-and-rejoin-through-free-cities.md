@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | B |
 | Type / size | rules / M |
-| Depends on | [WP-130](WP-130-tick-loyalty-and-enforce-occupation.md) |
+| Depends on | [WP-113a](WP-113a-expose-loyalty-forecasts.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
@@ -14,7 +14,9 @@
 
 Run a revolt and subsequent join offer including refusal, visibility and ownership fixtures.
 
-- **Owns in the game repo:** `src/rules/loyalty/**/!(slice|commands|events).ts`, `tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-113-revolt-and-rejoin-through-free-cities.test.ts`, `docs/progress/log/WP-113.md`.
+The Free City offer portion of UI-970 moves here from [WP-030](WP-030-expose-setup-and-save-menus.md) so the hard blocker and its prompt land together. The other UI-970 dialogs remain with their current owners.
+
+- **Owns in the game repo:** loyalty rules, the turn blocker, Free City prompt and browser fixture, and acceptance and progress files listed in the [index](index.json).
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/loyalty.md](../design/loyalty.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
@@ -70,6 +72,8 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 4. **WP-113-AC4 — `LOY-620`, `LOY-630`, `LOY-640`, `LOY-800`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: No offer (LOY-630). `AnswerFreeCity {V, accept: true}` by A without an offer is refused with `ERR_LOY_NO_OFFER`; state unchanged.
 5. **WP-113-AC5 — `LOY-810`, `LOY-820`, `LOY-830`, `LOY-840`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Religion and forecast (LOY-230, LOY-810). A founded R: majority R +3, majority S −3, no majority 0; a B city (no founded religion) with majority R: 0. Before X exists in scenario 1, `foundingLoyalty(A, col 6)` returns change −10 (−100 tenths), `unsafe`; with B2's tile unexplored, F = 180, change still −10.
 6. **WP-113-AC6 — `LOY-900`, `LOY-910`, `LOY-920`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
+
+7. **WP-113-AC7 — UI-970.** Load a pending Free City offer, inspect its population and projected change, minimize it with Escape, reopen from the blocker card, and answer.
 
 ## Verification and handoff
 

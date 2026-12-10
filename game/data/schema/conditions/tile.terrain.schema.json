@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-105",
   "type": "object",
   "required": ["terrain"],
   "additionalProperties": false,

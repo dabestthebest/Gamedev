@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-105](WP-105-resolve-suzerainty-quests-and-levies.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
-| Unblocks | [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-112a](WP-112a-register-loyalty-effect-kinds.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-800..CS-960` |
 
@@ -14,7 +14,7 @@
 
 Test who inherits or joins war, then conquer, liberate or eliminate a city-state and check envoy and suzerain state.
 
-- **Owns in the game repo:** `src/rules/citystates/**/!(slice|commands|events).ts`, `tests/unit/rules/citystates/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-111-complete-city-state-diplomacy-and-conquest.test.ts`, `docs/progress/log/WP-111.md`.
+- **Owns in the game repo:** `src/rules/citystates/**/!(slice|commands|events).ts`, the city-state integration in `src/rules/diplomacy/{peace,proposals,system,war,warLifecycle}.ts`, `data/rules/constants/cs.json`, the generated constants and frozen fixtures, `tests/unit/rules/citystates/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-111-complete-city-state-diplomacy-and-conquest.test.ts`, `docs/progress/log/WP-111.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/city-states.md](../design/city-states.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

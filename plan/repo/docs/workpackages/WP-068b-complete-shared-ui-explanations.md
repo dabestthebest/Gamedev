@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-068a](WP-068a-explain-numbers-content-and-actions.md) |
-| Unblocks | [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md) |
+| Unblocks | [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `ARCH-860`, `UI-850` |
 

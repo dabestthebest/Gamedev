@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / M |
 | Depends on | [WP-021](WP-021-own-the-main-thread-game-controller.md), [WP-025](WP-025-render-the-board-units-and-camera.md) |
-| Unblocks | [WP-027](WP-027-expose-unit-selection-and-combat-preview.md), [WP-068](WP-068-expose-map-lenses.md) |
+| Unblocks | [WP-027](WP-027-expose-unit-selection-and-combat-preview.md), [WP-027a](WP-027a-activate-great-people-in-the-browser.md), [WP-068](WP-068-expose-map-lenses.md) |
 | Human checkpoint | PT-1 |
 | Owned rules | `ARCH-150`, `ARCH-830`, `ARCH-870`, `UI-010..UI-120`, `UI-180..UI-240`, `UI-860..UI-880` |
 

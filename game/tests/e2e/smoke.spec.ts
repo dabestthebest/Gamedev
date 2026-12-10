@@ -1,8 +1,63 @@
 import { expect, test, type Page } from '@playwright/test';
+import { captureSmokeSave } from '../support/captureSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
+import { diplomacySmokeSave } from '../support/diplomacySmokeSave.ts';
+import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
+import {
+  greatPeopleActivationSmokeSave,
+  greatPeopleSmokeSave,
+} from '../support/greatPeopleSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
+import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
+import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
+import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
+import { religionSmokeSave } from '../support/religionSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
+import { wonderSmokeSave } from '../support/wonderSmokeSave.ts';
+
+test('WP-121a-AC1 WP-121a-AC2 WP-121a-AC3 UI-570: a loaded Heroic Age requires two dedication choices', async ({
+  page,
+}, info) => {
+  const { data, ...fixture } = await dedicationSmokeSave();
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose 2 dedications' });
+  const confirm = dialog.getByRole('button', { name: 'Confirm' });
+  await expect(dialog.getByRole('checkbox')).toHaveCount(4);
+  await expect(dialog.getByText('Last era: 6 specialty districts, +6 era score')).toBeVisible();
+  await expect(dialog.locator('strong').filter({ hasText: /Builders \+1 movement/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('checkbox', { name: 'Monumentality' }).check();
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: 'Free Inquiry' }).check();
+  await expect(dialog.getByRole('checkbox', { name: 'To Arms!' })).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('heroic-dedication-picker.png') });
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Dedication chosen.');
+});
 
 test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost until explicitly accepted', async ({
   page,
@@ -79,8 +134,8 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await page.screenshot({ path: info.outputPath('layout-accepted.png'), fullPage: true });
 });
 
-async function openPolicySmokeSave(page: Page) {
-  const { data, ...fixture } = await policySmokeSave();
+async function openPolicySmokeSave(page: Page, mode?: 'humanism') {
+  const { data, ...fixture } = await policySmokeSave(mode);
   await page.goto('/?seed=42');
   await page.evaluate(
     async ({ fixture, bytes }) => {
@@ -320,19 +375,58 @@ for (const failure of ['access', 'write'] as const) {
   });
 }
 
-test('WP-062 POL-300: the canonical roster shows deferred policies without enabling adoption', async ({
+test('WP-062 WP-116 POL-300 GP-110: Humanism can be adopted but Warrior Code remains deferred', async ({
   page,
 }, info) => {
-  await page.goto('/?seed=42');
-  await page.getByText('Social policies', { exact: true }).click();
+  await openPolicySmokeSave(page, 'humanism');
   const humanism = page.getByRole('listitem').filter({
     has: page.getByRole('button', { name: 'Humanism', exact: true }),
   });
-  await expect(humanism.getByRole('button')).toBeDisabled();
-  await expect(humanism).toContainText('deferred-to-WP-116');
+  const warriorCode = page.getByRole('listitem').filter({
+    has: page.getByRole('button', { name: 'Warrior Code', exact: true }),
+  });
+  await expect(warriorCode.getByRole('button')).toBeDisabled();
+  await expect(warriorCode).toContainText('deferred-to-WP-017');
   await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
-  await humanism.scrollIntoViewIfNeeded();
+  await warriorCode.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });
+  await expect(humanism.getByRole('button')).toBeEnabled();
+  await humanism.getByRole('button').click();
+  await page
+    .getByRole('dialog', { name: 'Adopt Humanism?' })
+    .getByRole('button', { name: 'Confirm' })
+    .click();
+  await expect(page.getByRole('status')).toHaveText('Adopted Humanism.');
+  await expect(humanism).toContainText('Adopted');
+  await page.screenshot({ path: info.outputPath('humanism-adopted.png') });
+  await page.getByRole('button', { name: 'Close policies' }).click();
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  await expect(page.getByText('Turn 2', { exact: true })).toBeVisible();
+  const quicksave = page.getByRole('button', { name: 'Quicksave' });
+  if (!(await quicksave.isVisible())) await page.getByText('Game menu', { exact: true }).click();
+  await quicksave.click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 2.');
+  const points = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('game4x', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const { data } = await new Promise<{ data: Blob }>((resolve, reject) => {
+        const request = db.transaction('saves').objectStore('saves').get('quick');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const json = await new Response(
+        data.stream().pipeThrough(new DecompressionStream('gzip')),
+      ).json();
+      return json.state.greatPeople.points[0]['gp.great_scientist'];
+    } finally {
+      db.close();
+    }
+  });
+  expect(points).toBe(12);
 });
 
 async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmokeSave>) {
@@ -359,6 +453,412 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
+
+test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize offered Great People', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleSmokeSave());
+  await page.getByText('Great People', { exact: true }).click();
+  const euclid = page.getByRole('region', { name: 'Euclid', exact: true });
+  const hypatia = page.getByRole('region', { name: 'Hypatia', exact: true });
+  await euclid.getByRole('button', { name: 'Pass', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Passed on Euclid.');
+  await expect(euclid.getByRole('button', { name: 'Pass', exact: true })).toBeDisabled();
+  await euclid.getByRole('button', { name: 'Recruit', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Euclid recruited.');
+  await expect(euclid).toHaveCount(0);
+  await expect(hypatia.getByRole('button', { name: 'Patronize: 455 Gold' })).toBeEnabled();
+  await expect(hypatia.getByRole('button', { name: 'Patronize: 310 Faith' })).toBeEnabled();
+  await hypatia.screenshot({ path: info.outputPath('great-person-actions.png') });
+  await hypatia.getByRole('button', { name: 'Patronize: 455 Gold' }).click();
+  await expect(page.getByRole('status')).toHaveText('Hypatia patronized.');
+  await expect(hypatia).toHaveCount(0);
+  const prophet = page.getByRole('region', { name: 'Confucius', exact: true });
+  await prophet.getByRole('button', { name: 'Patronize: 260 Faith' }).click();
+  await expect(page.getByRole('status')).toHaveText('Confucius patronized.');
+  await expect(prophet).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Found a religion', exact: true })).toBeVisible();
+});
+
+test('WP-027a-AC1 WP-027a-AC2 WP-027a-AC3 UI-350: activate and retire Great People and explain a blocked site', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleActivationSmokeSave());
+  const engineer = page.getByRole('button', { name: /Great Engineer/ });
+  await engineer.click();
+  const activate = page.getByRole('button', { name: 'Activate', exact: true });
+  await expect(activate).toHaveAttribute('aria-disabled', 'true');
+  await activate.focus();
+  await expect(
+    page.getByText('Move to a tile owned by one of your cities with a wonder under construction.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('activation-refusal.png') });
+  const scientist = page.getByRole('button', { name: /Great Scientist/ });
+  await scientist.click();
+  await expect(activate).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('activation-action.png') });
+  await activate.click();
+  await expect(scientist).toHaveCount(0);
+  const general = page.getByRole('button', { name: /Great General/ });
+  await general.click();
+  const retire = page.getByRole('button', { name: 'Retire', exact: true });
+  await expect(retire).toBeEnabled();
+  await retire.click();
+  await expect(general).toHaveCount(0);
+});
+
+test('WP-028a-AC1 WP-028a-AC2 WP-028a-AC3 UI-470 DIST-770 DIST-775: queue a wonder and state the cost of moving its site', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, wonderSmokeSave());
+  await page.getByText('Production · Colony', { exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Produce Pyramids (tile 1)', exact: true }),
+  ).toBeEnabled();
+  const move = page.getByRole('button', {
+    name: 'Move Pyramids (tile 2) — lose 12 production',
+    exact: true,
+  });
+  await expect(move).toBeEnabled();
+  await move.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('wonder-site-move.png') });
+  await move.click();
+  await expect(
+    page.getByRole('button', { name: 'Produce Pyramids (tile 2)', exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: 'Move Pyramids (tile 1) — lose 0 production', exact: true }),
+  ).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('wonder-site-queued.png') });
+});
+
+test('WP-120c-AC1 WP-120c-AC2 UI-655: confirm the cost of breaking a settling promise', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, promiseSmokeSave());
+  const settler = page.getByRole('button', { name: /^Settler/ });
+  await settler.click();
+  const found = page.getByRole('button', { name: 'Found City' });
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await found.click();
+  await expect(warning).toContainText('This breaks your promise to Rome: Do not settle near us.');
+  await expect(warning).toContainText('Grievance +40, attitude');
+  await page.screenshot({ path: info.outputPath('settling-promise-warning.png') });
+  await warning.getByRole('button', { name: 'Cancel' }).click();
+  await expect(found).toBeFocused();
+  await expect(settler).toBeVisible();
+  await page.keyboard.press('b');
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(settler).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('City founded.');
+});
+
+test('WP-120c-AC3 UI-655 UI-670: cancel and reopen a joint-war promise warning', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, promiseSmokeSave(true));
+  const proposal = page.getByRole('dialog', { name: /Joint war from/ });
+  const accept = proposal.getByRole('button', { name: 'Accept', exact: true });
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await accept.click();
+  await expect(warning).toContainText('This breaks your promise to Rome');
+  await page.screenshot({ path: info.outputPath('joint-war-promise-warning.png') });
+  await page.keyboard.press('Escape');
+  await expect(warning).toHaveCount(0);
+  await expect(accept).toBeFocused();
+  await accept.click();
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(proposal).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('Proposal accepted.');
+});
+
+test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, proposalSmokeSave());
+  const prompt = page.getByRole('dialog', { name: 'Gift from Korea' });
+  await expect(prompt.getByText('15 gold', { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('proposal-prompt.png') });
+  await prompt.getByRole('button', { name: 'Later' }).click();
+  const sticky = page.getByRole('button', { name: 'Proposal from Korea' });
+  await expect(prompt).toHaveCount(0);
+  await expect(sticky).toBeVisible();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  const science = city.getByRole('button', { name: /^Science:/ });
+  await science.scrollIntoViewIfNeeded();
+  await science.evaluate((button) => button.focus({ preventScroll: true }));
+  await expect(city.getByRole('tooltip').getByText('Geneva (1 envoys): +2')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('envoy-breakdown.png') });
+  await sticky.click();
+  await prompt.getByRole('button', { name: 'Accept' }).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(sticky).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Proposal accepted.');
+});
+
+test('WP-120e-AC1 WP-120e-AC2 WP-120e-AC3 WP-120e-AC4 WP-120e-AC5 WP-120e-AC6 UI-620 UI-630 UI-640 UI-670: edit a counter-offer and submit only valid terms', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, proposalSmokeSave(100));
+  const prompt = page.getByRole('dialog', { name: 'Gift from Korea' });
+  await prompt.getByRole('button', { name: 'Counter-offer' }).click();
+  await expect(prompt).toHaveCount(0);
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  const yourGold = diplomacy
+    .getByRole('group', { name: 'You give' })
+    .getByRole('spinbutton', { name: 'Gold', exact: true });
+  const theirGold = diplomacy
+    .getByRole('group', { name: 'Korea gives' })
+    .getByRole('spinbutton', { name: 'Gold', exact: true });
+  const propose = diplomacy.getByRole('button', { name: 'Propose', exact: true });
+  await expect(diplomacy.getByText('Treasury: 100 gold')).toBeVisible();
+  await expect(diplomacy.getByText('Treasury: 50 gold')).toBeVisible();
+  await expect(theirGold).toHaveValue('15');
+  await yourGold.fill('8');
+  await expect(propose).toHaveAttribute('aria-disabled', 'true');
+  await propose.focus();
+  await expect(
+    diplomacy.getByRole('tooltip').getByText('Gold cannot be exchanged for gold.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('counter-offer-invalid.png') });
+  await theirGold.fill('0');
+  await expect(propose).not.toHaveAttribute('aria-disabled', 'true');
+  await propose.click();
+  await expect(diplomacy.getByText('Korea: Proposal accepted.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('counter-offer-accepted.png') });
+  await page.keyboard.press('Escape');
+  await diplomacy.getByRole('button', { name: 'Close diplomacy' }).click();
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).focus();
+  await page.keyboard.press('F1');
+  await expect(diplomacy.getByRole('button', { name: 'Korea' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Diplomacy', exact: true })).toBeFocused();
+});
+
+test('WP-120f-AC1 WP-120f-AC2 WP-120f-AC3 UI-620 UI-630: inspect public relations and give treaty notice', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, diplomacySmokeSave());
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click();
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  const matrix = diplomacy.getByRole('table', { name: 'Public relationship matrix' });
+  await expect(matrix.getByRole('columnheader', { name: 'Korea' })).toBeVisible();
+  await expect(matrix.getByRole('columnheader', { name: 'Greece' })).toBeVisible();
+  await expect(matrix.getByRole('cell', { name: 'Unknown', exact: true })).toHaveCount(2);
+  await expect(diplomacy.getByText('Egypt')).toHaveCount(0);
+  await expect(diplomacy.getByText('Status: Friendship')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('diplomacy-overview.png') });
+  await diplomacy.getByRole('button', { name: 'Korea' }).click();
+  await diplomacy.getByRole('button', { name: 'Ask for a promise' }).click();
+  const promise = diplomacy.getByRole('button', { name: 'Do not settle near us' });
+  await expect(promise).toHaveAttribute('aria-disabled', 'true');
+  await promise.focus();
+  await expect(diplomacy.getByRole('tooltip')).toContainText(
+    'There has been no recent action that allows this promise request.',
+  );
+  await page.keyboard.press('Escape');
+  await expect(diplomacy.getByRole('tooltip')).toHaveCount(0);
+  const notice = diplomacy.getByRole('button', { name: 'Cancel friendship (ends on turn 80)' });
+  await expect(
+    diplomacy.getByRole('button', { name: /Cancel (defensive pact|alliance)/ }),
+  ).toHaveCount(0);
+  await notice.click();
+  await expect(notice).toHaveAttribute('aria-disabled', 'true');
+  await expect(diplomacy.getByText('Friendship: 10 turns left')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('diplomacy-treaty-notice.png') });
+});
+
+test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 UI-650 UI-655 UI-680: confirm a denouncement and preview war before dispatch', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, diplomacySmokeSave(true));
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click();
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  await diplomacy.getByRole('button', { name: 'Korea' }).click();
+  const denounce = diplomacy.getByRole('button', { name: 'Denounce', exact: true });
+  await denounce.click();
+  const denunciation = page.getByRole('dialog', { name: 'Denounce Korea?' });
+  await expect(denunciation.getByText(/Korea gains .* grievances/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('denounce-preview.png') });
+  await page.keyboard.press('Escape');
+  await expect(denounce).toBeFocused();
+  await expect(diplomacy.getByText('Status: Peace')).toBeVisible();
+  await denounce.click();
+  await denunciation.getByRole('button', { name: 'Denounce' }).click();
+  await expect(diplomacy.getByText('Status: Denunciation')).toBeVisible();
+
+  const declare = diplomacy.getByRole('button', { name: 'Declare war', exact: true });
+  await declare.click();
+  const preview = page.getByRole('dialog', { name: 'Declare war on Korea?' });
+  await expect(preview.getByText('Greece: joins Korea')).toBeVisible();
+  await expect(preview.getByText(/This breaks your promise to Korea/)).toBeVisible();
+  await expect(preview.getByText('Egypt', { exact: false })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('war-preview.png') });
+  const forecast = await preview.innerText();
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+  await expect(declare).toBeFocused();
+  await expect(diplomacy.getByText('Status: Denunciation')).toBeVisible();
+  await declare.click();
+  await expect(preview).toHaveText(forecast.replace(/\s+/g, ' '), { useInnerText: true });
+  await preview.getByRole('button', { name: 'Declare war' }).click();
+
+  const message = page.getByRole('dialog', { name: 'Leader message' });
+  await expect(message.getByText(/You broke your promise/)).toBeVisible();
+  await message.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(
+    message.getByText('Joined the war against you through a defensive pact.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('leader-message.png') });
+  await message.getByRole('button', { name: 'Open diplomacy' }).click();
+  await expect(diplomacy.getByRole('heading', { name: 'Greece' })).toBeVisible();
+  await expect(diplomacy.getByText('Status: War')).toBeVisible();
+});
+
+test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, captureSmokeSave(true));
+  const prompt = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  await expect(prompt.getByText('Population: 3')).toBeVisible();
+  await expect(prompt.getByRole('button', { name: 'Keep' })).toBeFocused();
+  await expect(prompt.getByRole('button', { name: 'Raze' })).toBeEnabled();
+  await expect(prompt.getByRole('button', { name: 'Liberate' })).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('capture-choice.png') });
+  await page.keyboard.press('Escape');
+  await expect(prompt).toBeHidden();
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(prompt).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(prompt).toBeHidden();
+  await page.getByRole('button', { name: 'Resolve Antium' }).click();
+  await prompt.getByRole('button', { name: 'Keep' }).click();
+  await expect(prompt).toBeHidden();
+  await expect(page.getByRole('status')).toHaveText('Antium kept.');
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
+});
+
+test('WP-030a UI-970: the capture prompt labels public loyalty information as an estimate', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, captureSmokeSave(true));
+  const prompt = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  await expect(prompt.getByText(/Loyalty change estimate from known cities/)).toBeVisible();
+});
+
+test('WP-030a UNIT-740 CITY-820: confirm a capture on a zero-HP city from the map', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, captureSmokeSave(false));
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const target = page.getByRole('button', { name: /^Preview attack on tile / });
+  await target.press('Enter');
+  const preview = page.getByRole('region', { name: 'Capture preview' });
+  await expect(preview.getByText('Antium has no hit points left.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('capture-preview.png') });
+  await preview.getByRole('button', { name: 'Cancel capture' }).click();
+  await expect(preview).toBeHidden();
+  await target.press('Enter');
+  await preview.getByRole('button', { name: 'Confirm capture' }).click();
+  await expect(page.getByRole('dialog', { name: 'Resolve the capture of Antium' })).toBeVisible();
+});
+
+test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {
+  await loadQuickFixture(page, freeCitySmokeSave());
+  const prompt = page.getByRole('dialog', { name: 'The Free City of Antium offers to join you' });
+  await expect(prompt.getByText('Population: 1')).toBeVisible();
+  await expect(prompt.getByRole('button', { name: /Loyalty change per turn/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('free-city-offer.png') });
+  await page.keyboard.press('Escape');
+  await expect(prompt).toHaveCount(0);
+  await page.getByRole('button', { name: 'Answer Antium' }).click();
+  await prompt.getByRole('button', { name: 'Accept' }).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Antium joined you.');
+});
+
+test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpone, found and enhance', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, religionSmokeSave());
+  const open = page.getByRole('button', { name: 'Found a religion' });
+  const dialog = page.getByRole('dialog', { name: 'Found a religion' });
+  await open.click();
+  const confirm = dialog.getByRole('button', { name: 'Found a religion' });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Not now' }).click();
+  await expect(dialog).toHaveCount(0);
+  await open.click();
+  await dialog
+    .getByRole('combobox', { name: 'Religion', exact: true })
+    .selectOption('religion.buddhism');
+  await dialog.getByRole('combobox', { name: 'Holy City' }).selectOption({ index: 1 });
+  await dialog.getByLabel('Custom name').fill('Lanterns');
+  await dialog.getByRole('combobox', { name: 'Founder belief' }).selectOption('bel.tithe');
+  await dialog.getByRole('combobox', { name: 'Follower belief' }).selectOption('bel.work_ethic');
+  await dialog.getByLabel('Custom name').fill('Buddhism');
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Custom name').fill('Lanterns');
+  await expect(confirm).toBeEnabled();
+  await dialog.screenshot({ path: info.outputPath('religion-picker.png') });
+  await confirm.click();
+  await expect(page.getByRole('status')).toHaveText('Religion founded.');
+  await expect(open).toHaveCount(0);
+  await page.getByRole('button', { name: 'Enhance religion' }).click();
+  const enhance = page.getByRole('dialog', { name: 'Enhance religion' });
+  await enhance.getByRole('combobox', { name: 'Worship belief' }).selectOption('bel.wat');
+  await enhance.getByRole('combobox', { name: 'Enhancer belief' }).selectOption('bel.scripture');
+  await enhance.getByRole('button', { name: 'Enhance religion' }).click();
+  await expect(page.getByRole('status')).toHaveText('Religion enhanced.');
+});
+
+test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, spread and purge religion', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave());
+  await page.getByRole('button', { name: /^Missionary / }).click();
+  const actions = page.getByRole('region', { name: 'Missionary actions' });
+  await expect(actions.getByText(/Buddhism · Charges: 2 · Strength: 100%/)).toBeVisible();
+  const spread = actions.getByRole('button', { name: 'Spread religion' });
+  await spread.click();
+  const targets = page.getByRole('dialog', { name: 'Spread religion' });
+  await targets.screenshot({ path: info.outputPath('missionary-target.png') });
+  await targets.getByRole('button', { name: 'Mission Bay' }).click();
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await expect(
+    warning.getByText(/Stop converting our cities.*Grievance \+40, attitude -10 /i),
+  ).toBeVisible();
+  await warning.screenshot({ path: info.outputPath('missionary-promise.png') });
+  await warning.getByRole('button', { name: 'Cancel' }).click();
+  await expect(actions.getByText(/Charges: 2/)).toBeVisible();
+  await spread.click();
+  await targets.getByRole('button', { name: 'Mission Bay' }).click();
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(page.getByRole('status')).toHaveText('Religion spread.');
+  await expect(actions.getByText(/Charges: 1/)).toBeVisible();
+  const message = page.getByRole('dialog', { name: 'Leader message' });
+  await expect(
+    message.getByText('You broke your promise: Stop converting our cities.'),
+  ).toBeVisible();
+  await message.getByRole('button', { name: 'Dismiss' }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Religion', exact: true }).click();
+  await expect(city.getByText('Majority: Buddhism')).toBeVisible();
+  await city.getByRole('button', { name: /Launch Inquisition .* Faith/ }).click();
+  await expect(page.getByRole('status')).toHaveText('Inquisition launched.');
+  await expect(city.getByText('Inquisition cooldown: 10 turns')).toBeVisible();
+  await expect(city.getByText('Inquisition immunity: 10 turns')).toBeVisible();
+  await city.screenshot({ path: info.outputPath('city-inquisition.png') });
+  await page.getByText('Production · Colony', { exact: true }).click();
+  const buy = page.getByRole('button', { name: 'Buy Missionary with Faith' });
+  await buy.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('missionary-purchase.png') });
+  await buy.click();
+  await expect(page.getByRole('status')).toHaveText('Missionary: purchased.');
+  await expect(page.getByRole('button', { name: /^Missionary / })).toHaveCount(2);
+});
 
 test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({
   page,

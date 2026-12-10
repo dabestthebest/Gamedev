@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-102](WP-102-track-civilizations-world-eras-and-moments.md) |
-| Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md) |
+| Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md), [WP-124a](WP-124a-choose-ai-dedications.md), [WP-121a](WP-121a-expose-dedication-picker.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `ERA-300..ERA-580` |
 
@@ -15,6 +15,7 @@
 Check initial thresholds, hysteresis and every dedication state; block invalid selection.
 
 - **Owns in the game repo:** `src/rules/eras/**/!(slice|commands|events).ts`, `tests/unit/rules/eras/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-103-apply-ages-and-dedications.test.ts`, `docs/progress/log/WP-103.md`.
+- **Shared consumers:** WP-017 retains general training and purchase rules. WP-103 wires Monumentality and To Arms into `cities/production.ts` and its `ai/civicEconomy.ts` caller, city-center attack strength into `combat/{land,math}.ts`, and immediate Builder movement into `units/system.ts`. `turn/system.ts` activates ERA-530 alongside WP-124a and WP-121a. The exact paths and canonical constants are listed in `index.json`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/eras-ages.md](../design/eras-ages.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

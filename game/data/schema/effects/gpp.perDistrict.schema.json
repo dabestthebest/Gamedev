@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-116",
   "type": "object",
   "properties": {
     "amount": {

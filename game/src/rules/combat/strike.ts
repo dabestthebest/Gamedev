@@ -9,11 +9,14 @@ import { isUnsupplied } from '#rules/units/supply.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { combatConstant as number, hostile, standingWalls } from './cityDefense.ts';
 import {
+  allianceStrength,
+  beliefStrength,
   damage,
   defenseBase,
   drawCombat,
   strengthBreakdown,
   terrainDefense,
+  localStrength,
   woundPenalty,
   unitDefender,
 } from './math.ts';
@@ -62,10 +65,12 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
 
 function structureStrikeStrength(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   city: City,
   tile: number,
+  target: number,
 ) {
+  const { rules } = ctx;
   const majors = state.civs.filter(({ alive, kind }) => alive && kind === 'major');
   const own = state.civs[city.owner];
   const ranged = (rules.order.unit ?? []).reduce(
@@ -99,6 +104,7 @@ function structureStrikeStrength(
     attack.push(
       breakdownPart('BD_COMBAT_GARRISON_STRIKE', number(rules, 'GARRISON_STRIKE_BONUS', 5), 'add'),
     );
+  attack.push(...allianceStrength(state, ctx, city.owner, target));
   return strengthBreakdown(attack);
 }
 
@@ -118,9 +124,12 @@ function strengths(
     add('BD_COMBAT_SHORTAGE', -number(rules, 'SHORTAGE_PENALTY', 10));
   if (rules.records[defender.type]?.class === 'uclass.siege')
     add('BD_COMBAT_SIEGE_STRIKE', number(rules, 'SIEGE_VS_STRIKE_BONUS', 10));
+  defense.push(...localStrength(state, ctx, defender));
+  defense.push(...beliefStrength(state, ctx, defender, source.tile, 'defend'));
+  defense.push(...allianceStrength(state, ctx, defender.owner, city.owner));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
   return {
-    attacker: structureStrikeStrength(state, rules, city, source.tile),
+    attacker: structureStrikeStrength(state, ctx, city, source.tile, defender.owner),
     defender: strengthBreakdown(defense),
   };
 }

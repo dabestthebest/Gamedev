@@ -45,6 +45,19 @@ export function availableCopies(
   civ: CivId,
 ) {
   const counts = resourcesOf(state, ctx, civ);
+  const deals = runningDeals(state);
+  const sources = new Map([[civ, { ...counts }]]);
+  for (const deal of deals) {
+    if (deal.a !== civ && deal.b !== civ) continue;
+    for (const { from, item } of deal.items) {
+      if (item.kind !== 'resource') continue;
+      const own = sources.get(from) ?? resourcesOf(state, ctx, from);
+      sources.set(from, own);
+      const id = item.resource;
+      if (resourceDelivered(deals, deal.id, from, id, own[id] ?? 0))
+        counts[id] = (counts[id] ?? 0) + (from === civ ? -1 : 1);
+    }
+  }
   const effects = collectEffects(
     state,
     ctx,
@@ -70,4 +83,28 @@ export function availableCopies(
   }
   for (const id of Object.keys(counts) as ResourceId[]) counts[id] = Math.max(0, counts[id]!);
   return counts;
+}
+
+export const runningDeals = (state: Readonly<GameState>) =>
+  Object.values(state.diplomacy.deals).filter(
+    (deal) => deal.start <= state.meta.turn && deal.end > state.meta.turn,
+  );
+
+export function resourceDelivered(
+  deals: ReturnType<typeof runningDeals>,
+  id: number,
+  giver: CivId,
+  resource: ResourceId,
+  sources: number,
+) {
+  return (
+    deals.filter(
+      (candidate) =>
+        candidate.id < id &&
+        candidate.items.some(
+          ({ from, item }) =>
+            from === giver && item.kind === 'resource' && item.resource === resource,
+        ),
+    ).length < sources
+  );
 }

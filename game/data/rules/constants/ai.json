@@ -1,4 +1,6 @@
 {
+  "BELIEF_FOCUS_MULT": { "kind": "pct", "value": 150 },
+  "BELIEF_HORIZON": { "kind": "int", "value": 30 },
   "AI_PURCHASES_PER_TURN": { "kind": "int", "value": 2 },
   "BUILDER_JOBS_PER_BUILDER": { "kind": "int", "value": 3 },
   "BUILDER_VALUE": { "kind": "int", "value": 12 },
@@ -38,6 +40,9 @@
   "BALANCED_W_FAITH": { "kind": "pct", "value": 50 },
   "HOUSING_VALUE_TIGHT": { "kind": "int", "value": 4 },
   "HOUSING_VALUE_LOOSE": { "kind": "int", "value": 1 },
+  "LUMP_TURNS": { "kind": "int", "value": 20 },
+  "AMENITY_VALUE": { "kind": "int", "value": 6 },
+  "GPP_VALUE": { "kind": "amount", "value": 0.5 },
   "PROMOTE_HEAL_HP": { "kind": "int", "value": 60 },
   "ATTACK_MIN_SCORE": { "kind": "int", "value": 30 },
   "BUILDER_RETREAT_RADIUS": { "kind": "int", "value": 2 },

@@ -17,7 +17,6 @@ export default {
               "const": "city.acquired"
             },
             "params": {
-              "$comment": "deferred-to-WP-112",
               "type": "object",
               "required": [
                 "in"
@@ -56,7 +55,6 @@ export default {
               "const": "city.garrisoned"
             },
             "params": {
-              "$comment": "deferred-to-WP-112",
               "type": "object",
               "additionalProperties": false,
               "properties": {}
@@ -75,7 +73,6 @@ export default {
               "const": "city.hasActiveBuilding"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "building": {
@@ -139,6 +136,46 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "city.producing"
+            },
+            "params": {
+              "type": "object",
+              "required": [
+                "classes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "classes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "unitLand",
+                      "unitNaval",
+                      "unitCivilian",
+                      "unitReligious",
+                      "building",
+                      "district",
+                      "wonder",
+                      "project",
+                      "repair"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "cityHasBuilding"
             },
             "params": {
@@ -169,7 +206,6 @@ export default {
               "const": "civ.eraAtLeast"
             },
             "params": {
-              "$comment": "deferred-to-WP-102",
               "type": "object",
               "required": [
                 "era"
@@ -196,7 +232,6 @@ export default {
               "const": "civ.noMajorWar"
             },
             "params": {
-              "$comment": "deferred-to-WP-105",
               "type": "object",
               "additionalProperties": false,
               "properties": {}
@@ -285,6 +320,37 @@ export default {
               },
               "required": [
                 "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentCommonEnemy"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "allies": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "allies"
               ],
               "additionalProperties": false
             }
@@ -553,7 +619,6 @@ export default {
               "const": "combat.targetFollowsOwnReligion"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "owner": {
@@ -743,7 +808,6 @@ export default {
               "const": "tile.followsOwnReligion"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "owner": {
@@ -796,7 +860,6 @@ export default {
               "const": "tile.terrain"
             },
             "params": {
-              "$comment": "deferred-to-WP-105",
               "type": "object",
               "required": [
                 "terrain"
@@ -1358,7 +1421,6 @@ export default {
           "const": "gpp.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "required": [
             "class",
@@ -1410,7 +1472,6 @@ export default {
           "const": "gpp.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "required": [
             "class",
@@ -1462,7 +1523,6 @@ export default {
           "const": "gpp.perDistrict"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "properties": {
             "amount": {
@@ -1518,8 +1578,24 @@ export default {
           "const": "grant"
         },
         "params": {
-          "$comment": "deferred-to-WP-118",
           "oneOf": [
+            {
+              "type": "object",
+              "required": [
+                "what",
+                "count"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "const": "envoys"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
             {
               "type": "object",
               "properties": {
@@ -1718,6 +1794,45 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "greatPerson.reserveLastProphet"
+        },
+        "params": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "growth.pct"
         },
         "params": {
@@ -1820,10 +1935,55 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "influence.flat"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "integer"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "influence.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-128",
           "type": "object",
           "required": [
             "pct"
@@ -1870,7 +2030,6 @@ export default {
           "const": "loyalty.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-112",
           "type": "object",
           "required": [
             "amount"
@@ -1914,13 +2073,104 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "loyalty.growthPct"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "loyalty.occupationImmune"
         },
         "params": {
-          "$comment": "deferred-to-WP-112",
           "type": "object",
           "additionalProperties": false,
           "properties": {}
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "loyalty.pressurePct"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
         },
         "scope": {
           "enum": [
@@ -2224,7 +2474,6 @@ export default {
           "const": "purchase.allow"
         },
         "params": {
-          "$comment": "deferred-to-WP-133",
           "type": "object",
           "required": [
             "currency"
@@ -2387,7 +2636,6 @@ export default {
           "const": "religionPressure.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-115",
           "type": "object",
           "required": [
             "pct",
@@ -2681,7 +2929,6 @@ export default {
           "const": "tile.fort"
         },
         "params": {
-          "$comment": "deferred-to-WP-118",
           "type": "object",
           "required": [],
           "additionalProperties": false,
@@ -2768,7 +3015,6 @@ export default {
           "const": "tradeRoute.plunderImmune"
         },
         "params": {
-          "$comment": "deferred-to-WP-119",
           "type": "object",
           "additionalProperties": false,
           "properties": {
@@ -2901,7 +3147,6 @@ export default {
           "const": "unitCap.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-132",
           "type": "object",
           "properties": {
             "unit": {
@@ -3250,7 +3495,6 @@ export default {
           "const": "yield.pctPerCount"
         },
         "params": {
-          "$comment": "deferred-to-WP-105",
           "type": "object",
           "required": [
             "yield",
@@ -3316,7 +3560,6 @@ export default {
           "const": "yield.perCityState"
         },
         "params": {
-          "$comment": "deferred-to-WP-128",
           "type": "object",
           "required": [
             "yield",

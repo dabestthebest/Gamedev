@@ -12,7 +12,8 @@ import {
   SYSTEMS,
   SLICE_KEYS,
 } from '#rules/_generated/registry.ts';
-import type { Command, GameState } from '#rules/_generated/registry.ts';
+import type { Command, CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { describeDeclaration } from '#rules/diplomacy/warPreview.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import { runItemGates } from '#rules/effects/apply.ts';
 import { checkCoreInvariants } from '#rules/state/invariants.ts';
@@ -33,6 +34,18 @@ export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
+export { freeCityOffers } from '#rules/loyalty/pressure.ts';
+export {
+  captureLoyaltyPreview,
+  foundingLoyalty,
+  freeCityJoinPreview,
+  freeCityStatus,
+  loyaltyLens,
+  loyaltyOf,
+  pressureDetails,
+} from '#rules/loyalty/selectors.ts';
+export { pressureBreakdown } from '#rules/religion/pressure.ts';
+export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/citystates/diplomacy.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {
@@ -97,6 +110,8 @@ export { amenitySurplus } from '#rules/cities/amenities.ts';
 export { specialistOptions } from '#rules/cities/specialists.ts';
 export { goldBalance } from '#rules/cities/treasury.ts';
 export { goldPrice, productionRemaining } from '#rules/cities/production.ts';
+export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
+export { prophetCost } from '#rules/religion/prophets.ts';
 export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';
@@ -113,9 +128,29 @@ export {
 } from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
+export {
+  allianceLevel,
+  attitude,
+  attitudeHistory,
+  closeToVictoryStage,
+  cooldowns,
+  isUntrustworthy,
+  massingWarned,
+  relationship,
+  treaties,
+  warRecord,
+} from '#rules/diplomacy/selectors.ts';
+export { wouldAccept } from '#rules/diplomacy/proposals.ts';
+export { dealValue } from '#rules/diplomacy/dealValue.ts';
+export { dealSuggest } from '#rules/diplomacy/dealSuggest.ts';
+export { peaceSuggest } from '#rules/diplomacy/peaceValue.ts';
+export { warScore } from '#rules/diplomacy/warScore.ts';
+export { promiseBreaks } from '#rules/diplomacy/promisePreview.ts';
+export { tradableItems } from '#rules/diplomacy/tradableItems.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';
+export { militaryPower } from '#rules/units/selectors.ts';
 export { villageOfferPreview } from '#rules/world/villages.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;
@@ -165,5 +200,28 @@ export function applyCommand(
   return {
     ok: true,
     events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],
+  };
+}
+
+export function warPreview(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  command: CommandOf<'DeclareWar'>,
+) {
+  const validation = validateCommand(state, command, ctx);
+  if (!validation.ok) return validation;
+  const forecast = JSON.parse(JSON.stringify(state)) as GameState;
+  const previewContext = {
+    ...ctx,
+    cache: {
+      rev: ctx.cache.rev,
+      visible: new Map([...ctx.cache.visible].map(([id, tiles]) => [id, new Set(tiles)])),
+    },
+  };
+  const result = applyCommand(forecast, command, previewContext);
+  if (!result.ok) return result;
+  return {
+    ok: true as const,
+    consequences: describeDeclaration(state, forecast, ctx.rules, command, result.events)!,
   };
 }

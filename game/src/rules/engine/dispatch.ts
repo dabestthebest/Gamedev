@@ -10,11 +10,28 @@ import type {
 } from './types.ts';
 
 const OUTSIDE_TURN = new Set<Command['type']>(['ContinueAfterVictory', 'Debug', 'SetPin']);
+const CITY_STATE_COMMANDS = new Set<Command['type']>([
+  'MoveUnit',
+  'SwapUnits',
+  'SetUnitOrder',
+  'Promote',
+  'UpgradeUnit',
+  'DisbandUnit',
+  'MeleeAttack',
+  'RangedAttack',
+  'Pillage',
+  'SetQueue',
+  'CityStrike',
+  'SetAIMemory',
+  'EndTurn',
+]);
 const invalid = (reason: string): Validation => ({ ok: false, reason, params: {} });
 
 function references(state: Readonly<GameState>, cmd: Command): Validation {
   if ('unit' in cmd) {
     const unit = state.units[cmd.unit];
+    if (cmd.type === 'ActivateGreatPerson' && unit?.owner !== cmd.civ)
+      return invalid('ERR_GP_NOT_GREAT_PERSON');
     if (!unit) return invalid('ERR_ENGINE_NO_ENTITY');
     if (unit.owner !== cmd.civ) return invalid('ERR_ENGINE_NOT_OWNER');
   }
@@ -74,6 +91,12 @@ export function makeDispatch<R>(
       return invalid('ERR_ENGINE_DEBUG_DISABLED');
     const checked = references(state, cmd);
     if (!checked.ok) return checked;
+    if (state.civs[cmd.civ]?.kind === 'cityState' && !CITY_STATE_COMMANDS.has(cmd.type))
+      return invalid(
+        cmd.type === 'PurchaseItem' || cmd.type === 'PurchaseTile'
+          ? 'ERR_CITY_NOT_BUILDABLE'
+          : 'ERR_ENGINE_UNIMPLEMENTED_COMMAND',
+      );
     return handler(cmd)?.validate(state, cmd, ctx) ?? invalid('ERR_ENGINE_UNIMPLEMENTED_COMMAND');
   }
   function applyCommand(state: GameState, cmd: Command, ctx: RulesContext<R>): ApplyResult {

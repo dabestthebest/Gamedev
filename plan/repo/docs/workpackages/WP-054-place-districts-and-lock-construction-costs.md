@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-017](WP-017-run-production-queues-and-purchases.md), [WP-050](WP-050-grow-and-purchase-city-borders.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-078](WP-078-clear-tile-features-before-placing-sites.md) |
-| Unblocks | [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-072](WP-072-compute-adjacency-and-active-district-effects.md) |
+| Unblocks | [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-072](WP-072-compute-adjacency-and-active-district-effects.md), [WP-102a](WP-102a-snapshot-district-completion-adjacency.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `DIST-010..DIST-310` |
 

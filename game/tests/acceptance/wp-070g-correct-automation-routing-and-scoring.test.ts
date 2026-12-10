@@ -233,6 +233,7 @@ test('WP-070g-AC5 AI-410: Harbor recruitment requires entry to intervening water
     });
     return items;
   };
+  state.diplomacy.pairs['0:1']!.met = state.meta.turn;
   expect(selected()).toEqual([]);
   state.diplomacy.views['1>0'] = borders(true);
   expect(selected()).toEqual(['unit.caravel']);

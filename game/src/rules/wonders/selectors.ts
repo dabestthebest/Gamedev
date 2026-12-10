@@ -21,9 +21,10 @@ export function wonderPlacement(
   wonder: WonderId,
   tile: TileIndex,
   opts?: { assumeOwned: boolean },
+  districts = state.districts.byTile,
 ): Validation {
   const site = state.wonders.sites[tile];
-  if (site?.wonder === wonder && state.cities[site.city]?.owner === city.owner) return { ok: true };
+  if (site?.wonder === wonder && site.city === city.id) return { ok: true };
   const row = ctx.rules.records[wonder];
   if (
     !row ||
@@ -33,7 +34,7 @@ export function wonderPlacement(
     return { ok: false, reason: 'ERR_DIST_NOT_UNLOCKED', params: {} };
   if (state.wonders.built[wonder])
     return { ok: false, reason: 'ERR_DIST_WONDER_BUILT', params: {} };
-  const ground = siteTile(state, ctx, city, tile, state.districts.byTile, opts);
+  const ground = siteTile(state, ctx, city, tile, districts, opts);
   if (!ground.ok) return ground;
   const { tile: t, adjacent } = ground;
   const refuse = (term: string): Validation => ({

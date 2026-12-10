@@ -5,19 +5,23 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md) |
-| Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-132](WP-132-execute-missionary-and-inquisition-actions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
+| Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-115b](WP-115b-share-religion-pressure-forecast.md) |
+| Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-132a](WP-132a-register-missionary-rules.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `REL-500..REL-595` |
+| Owned rules | `REL-500`, `REL-520`, `REL-560..REL-595` |
 
 ## Scope and deliverables
 
 Compare passive pressure, follower rounding, conversion and pressure contribution across routes.
 
+[WP-115a](WP-115a-calculate-city-followers.md) delivers initial city records and follower/majority recomputation before WP-131. The population reaction and pressure step here reuse those functions.
+
 - **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-115-calculate-followers-and-passive-pressure.test.ts`, `docs/progress/log/WP-115.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
+
+Register `GROWTH_PRESSURE` in the existing REL namespace and activate the existing `religionPressure.pct` effect kind. The culture availability gate recognizes the pressure effect but continues to defer Theocracy's religious discounts to WP-132. The rules API exports the pressure breakdown; the religion dashboard and lens render it in WP-121.
 
 ## Spec, data and interfaces
 

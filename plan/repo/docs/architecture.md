@@ -380,8 +380,8 @@ Events a settle hook emits get their reactions (ARCH-440) as soon as that hook r
 - `createUnit(state, ctx, spec)` with `spec = { owner, type, tile, cause: UnitCreated['cause'], charges, xpBonusPct, movesBonus, homeCity }`: creates the `Unit` record (HP 100, XP 0, no promotions, order null, `embarked` from the tile, `moves` and `maxMoves` 0) and emits `UnitCreated`. Callers pass `charges` from tiles' `initialCharges` (TILE-610), `xpBonusPct` per UNIT-830 and `movesBonus` per CIV-530 (0 otherwise). The units system's reaction to `UnitCreated` sets `maxMoves` (UNIT-030) and `moves` (UNIT-090) before anything else can act on the unit; the cause `upgraded` keeps the record that UNIT-910 already set.
 - `removeUnit(state, ctx, unit, cause, by)`: emits `UnitRemoved`.
 - `transferUnit(state, ctx, unit, to, cause)`: changes a unit's owner; used for civilian capture (UNIT-760) and for levied units going to the levier and back (CS-720, CS-740); emits `UnitCaptured` for a capture and `UnitCreated` (cause `levy`) for a levy.
-- `transferCity(state, ctx, city, to, how)`: every change of a city's owner (capture, liberation, revolt, joining, cession, return); moves the city, its territory, districts and wonders and emits `CityTransferred`.
-- `removeCity(state, ctx, city)`: raze; emits `CityRemoved`.
+- `transferCity(state, ctx, city, to, how)`: every change of a city's owner (capture, liberation, revolt, joining, cession, return); sets the city and territory owner and emits `CityTransferred`. District and wonder records follow the city through their reactions to that event.
+- `removeCity(state, ctx, city)`: after the caller clears the razed city's territory, deletes its record and emits `CityRemoved`; district and wonder reactions remove associated sites and districts.
 - `addStat(state, civ, key, delta)` (ARCH-330).
 - `addGold(state, ctx, civ, deltaT10, cause)` and `addFaith(state, ctx, civ, deltaT10, cause)`: the only writers of `Civ.gold` and `Civ.faith`, callable by any system (for example UNIT-910 upgrade gold, DIST-650 and TILE-920 loot, TRADE-720 plunder, CS-720 levy price, GP-400 and GP-420 patronage, DIP-630, DIP-680 and DIP-690 transfers and refunds, WORLD-330 sack, the cities gold step and religion's faith step). `cause` is a short text key used in the assertion message only; the helpers emit no event (the caller's own event reports the change). They assert that the result is at least 0, which the caller's validation or formula guarantees.
 - `difficultyRow(state, ctx)`: `ctx.rules.difficulties[state.meta.setup.difficulty]`, victory-flow.md's read of the difficulty table (VIC-150, its table 3.15). It lives in `rules/engine` because diplomacy (DIP-940, order 190) and world (WORLD-320, order 200) read it and may not import `rules/victory` (order 220, ARCH-100); victory's `selectors.ts` re-exports it for the UI and the AI.
@@ -396,7 +396,19 @@ Culture and science credited by a system that does not own them (DIST-650 and TI
 
 Condition schemas live in `data/schema/conditions/`. Kind names can be unqualified (such as `special` and `hasDistrict`) or namespaced (such as `yield.flat` and `city.garrisoned`).
 
+WP-108b registers `combat.opponentCommonEnemy { allies }` (DIP-560) and exports `allianceLevel(state, rules, a, b)` through `rules/api.ts` (DIP-555). The condition takes the opponent and a war predicate from the combat context. It is false without a living major opponent at war with both the owner and a listed ally. The query reads alliance progress and rate without advancing the round.
+
 A kind whose runtime is deferred may register only its validation schema with a top-level `$comment` of `deferred-to-WP-NNN`. The generator publishes those owners separately from the runtime registries. Policy adoption checks the deferred owners before spending culture or a free policy, including the finisher if this adoption would complete the tree.
+
+WP-128a registers `influence.flat`, `influence.pct`, `yield.perCityState`, and `city.producing` and adds the whole-count `grant {what: 'envoys', count}` schema alternative. The city-state system owns the grant reaction; other `grant` alternatives keep their previous owners ([ADR 0014](adr/0014-register-envoy-effects.md)).
+
+WP-113a exposes the LOY-800 selectors through `rules/api.ts`. Forecasts return loyalty in tenths and limit citizen-pressure sources to tiles the forecast owner has explored. The lens exposes its city and tile values in whole loyalty and arrow contributions in tenths. `freeCityOffers` reads pending offers in CityId order; `freeCityJoinPreview` computes the offered city's change under the recipient.
+
+WP-132a registers the whole-unit `unitCap.flat` effect and the REL constants for Missionaries and Inquisitions. Faith prices round in whole faith before conversion to treasury tenths.
+
+WP-133a activates `purchase.allow` and the existing `city.hasActiveBuilding`, `tile.followsOwnReligion`, and `combat.targetFollowsOwnReligion` condition contracts. WP-133 resolves their targets at purchase, city effect, and combat evaluation time.
+
+WP-134a registers the GP patronage price constants in whole treasury units and the civ-scoped `greatPerson.reserveLastProphet` effect.
 
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
@@ -629,6 +641,19 @@ The exported file extension is `.civsave`.
 | 170 | loyalty | `rules/loyalty` | LOY | pressure, loyalty change, revolts, Free Cities, joining |
 | 180 | citystates | `rules/citystates` | CS | influence, envoys, bonuses, suzerainty, quests, levies; export `selectCityStates` (CS-060, called by `createGame`); item gate (ARCH-465) |
 | 190 | diplomacy | `rules/diplomacy` | DIP | meeting, attitude, grievances, proposals and acceptance rules, deals, treaties, alliances, war and peace, war score; settle hook (ARCH-445 step 4, first contact DIP-030); selectors as diplomacy.md table 3.13 lists them, including DIP-965's planner selectors `wouldAccept(state, from, to, terms): {accept: boolean; reason: I18nKey \| null}`, `isUntrustworthy`, `treaties`, `warRecord`, `closeToVictoryStage`, `attitudeHistory`, `cooldowns`, `massingWarned`, plus `allianceLevel` (DIP-555), `promiseBreaks` (DIP-835) and `agendaStance` (CIV-940); effect provider for the alliance level-3 `combat.strength` with condition kind `combat.opponentCommonEnemy {allies}` (DIP-560) |
+
+The public rules API exposes `promiseBreaks(state, rules, command)` (DIP-835). The selector reads existing promises without validating or dispatching the command; the explicit ruleset supplies the canonical settlement range.
+
+The public rules API exposes the DIP-965 planner queries: `wouldAccept(state, ctx, from, to, terms)`, `closeToVictoryStage(state, rules, civ)`, `isUntrustworthy`, `treaties`, `warRecord`, `attitudeHistory`, `cooldowns`, and `massingWarned`. They do not dispatch commands or write game state; AI-040 governs which facts the planner can use. `militaryPower(state, rules, civ)` is re-exported from the units selector used by diplomacy.
+
+The diplomacy screen reads `relationship`, `attitude`, `dealValue`, `dealSuggest`, `peaceSuggest`, and `warScore` through `rules/api.ts`, without mutating game state.
+
+`tradableItems(state, ctx, viewer, other, mode)` returns both inventories with treasury, item limits and refusal keys, or null before contact. `warPreview(state, ctx, command)` returns a declaration refusal or public consequences from resolving the actual declaration against an isolated copy of the state and visibility cache. Neither selector dispatches to the live game.
+
+The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
+
+WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
+
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |
 | 210 | abilities | `rules/abilities` | CIV | `special` effect handlers (ARCH-470) for civilisation, leader and unique abilities and for policies (culture-policies.md POL-540 to POL-570); emits `CampAlerted` (POL-560) |
 | 220 | victory | `rules/victory` | VIC | victory conditions, elimination, defeat, warnings, score, history records and markers; export `validateSetup` (VIC-020); its selector `difficultyRow` re-exports the engine helper (ARCH-450), which earlier systems call directly |
@@ -656,6 +681,10 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 **Table 3.3: contract files** (changed only by work packages of type `contract`, ARCH-170)
 
+WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-state seats before calling a command handler. Unit-specific restrictions remain with the command owners (CS-150).
+
+WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` and `yield.pctPerCount` contracts for city-state effects and implements the levy branch of `transferUnit`.
+
 | Files | Why |
 |---|---|
 | `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc.json`, `.gitattributes`, `.editorconfig` | toolchain |
@@ -672,6 +701,12 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 ### 3.4 Generated registries
 
 WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
+
+WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
+
+WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), and `GPP_VALUE` (tenths of a value point) to the existing `AI` constants namespace for AI-710.
+
+WP-124e adds `BELIEF_HORIZON` (whole turns) and `BELIEF_FOCUS_MULT` (whole percent) to the same namespace for AI-720.
 
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
@@ -794,10 +829,10 @@ export interface BreakdownPart {
 // ===== src/rules/engine/types.ts =====
 export type Validation =
   | { ok: true }
-  | { ok: false; reason: I18nKey; params: Record<string, string | number> };
+  | { ok: false; reason: I18nKey; params: Record<string, string | number | null> };
 export type ApplyResult =
   | { ok: true; events: GameEvent[] }
-  | { ok: false; reason: I18nKey; params: Record<string, string | number> };
+  | { ok: false; reason: I18nKey; params: Record<string, string | number | null> };
 export interface EmitScope { tiles: TileIndex[]; civs: CivId[]; global: boolean }
 export interface CommandBase { type: string; civ: CivId }
 export interface EventBase { type: string; seq: number; turn: Turn; seenBy: CivId[] }
@@ -1745,7 +1780,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `CapitalMoved` | cities | `civ, from: CityId \| null, to: CityId` | yes | N |
 | `WallsDestroyed` | combat | `city` | yes | A, S, N |
 | `DistrictPlaced` | districts | `city, district: DistrictTypeId, tile, cost: T10` | yes | D |
-| `DistrictCompleted` | districts | `city, district, tile` | yes | A, S, N |
+| `DistrictCompleted` | districts | `city, district, tile, adjacency?` (T10 own adjacency at completion for districts with an adjacency yield; WP-102a, ERA-210) | yes | A, S, N |
 | `BuildingCompleted` | districts | `city, building, tile` | yes | N |
 | `DistrictRepaired` | districts | `tile, building: BuildingId \| null` | yes | D, N |
 | `DistrictCaptured` | combat | `tile, by: CivId` | yes | A, N |
@@ -1756,7 +1791,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `WonderLost` | wonders | `city, wonder, to: CivId, refund: T10` | yes | N |
 | `WonderRaceWarning` | wonders | `civ, wonder, rival: CivId, turnsLeft: number` | yes | N |
 | `TreasuryShortfall` | cities | `civ, shortfall: T10` | yes | N |
-| `EffectGranted` | engine | `target: EffectTarget, effect: Effect, source: EffectSource` | no | N |
+| `EffectGranted` | engine | `target: EffectTarget, effect: Effect, source: EffectSource`. Great Person research uses source `greatPerson`, `science {pct, perMountain, perNaturalWonder}` for a city, or `grant {kind: 'eureka', tech}` / `grant {kind: 'randomEureka', eras, count}` for a city or civilization (GP-730, GP-770). Great Person range grants use `grant {kind: 'promote', levels, domain}` / `grant {kind: 'heal', domain}` with a tile target (GP-780). | no | N |
 
 `YieldAmounts = { food: T10; production: T10; gold: T10; science: T10; culture: T10; faith: T10 }`.
 

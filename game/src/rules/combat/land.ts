@@ -6,7 +6,14 @@ import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import { barbarianBorderProtected, isCampGuard } from '#rules/movement/barbarian.ts';
-import { canAdvanceInto, canOccupyEncampment, moveUnitTo, sackStep } from '#rules/movement/move.ts';
+import {
+  canAdvanceInto,
+  canOccupyEncampment,
+  captureCity,
+  cityCaptureStep,
+  moveUnitTo,
+  sackStep,
+} from '#rules/movement/move.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -23,11 +30,15 @@ import {
   wallTier,
 } from './cityDefense.ts';
 import {
+  allianceStrength,
+  beliefStrength,
+  cityAttackStrength,
   damage,
   defenseBase,
   drawCombat,
   strengthBreakdown,
   terrainDefense,
+  localStrength,
   woundPenalty,
   unitDefender,
 } from './math.ts';
@@ -186,6 +197,12 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
       add('BD_COMBAT_RIVER', -number(rules, 'RIVER_DEFENCE_BONUS', 5));
     if (!defending && unit.embarked)
       add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
+    parts.push(...localStrength(state, ctx, unit));
+    parts.push(...beliefStrength(state, ctx, unit, opponent.tile, defending ? 'defend' : 'attack'));
+    parts.push(
+      ...allianceStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),
+    );
+    if (!defending && 'wallHp' in opponent) parts.push(...cityAttackStrength(state, ctx, unit));
     add('BD_COMBAT_WOUNDS', -woundPenalty(rules, unit.hp, number(rules, 'UNIT_MAX_HP', 100)));
     return strengthBreakdown(parts);
   }
@@ -240,6 +257,7 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
         'add',
       ),
     ];
+    parts.push(...allianceStrength(state, ctx, defenderOwner, attacker.owner));
     return {
       attacker: describe(attacker, defender, baseA, false),
       defender: strengthBreakdown(parts),
@@ -253,13 +271,25 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
 
 function outcome(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   fight: Fight,
   delta: number,
   hit: number,
   retaliation: number,
 ) {
+  const { rules } = ctx;
   const { attacker, defender, melee, bombard, baseA, baseB } = fight;
+  const attackerXp =
+    attacker.xpBonusPct +
+    (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: attacker.id }) ?? []).reduce(
+      (sum, { effect }) =>
+        effect.kind === 'xp.pct' &&
+        typeof effect.params.pct === 'number' &&
+        effect.when.every(({ kind, params }) => kind === 'combat.role' && params.is === 'attack')
+          ? sum + effect.params.pct
+          : sum,
+      0,
+    );
   const cls = unitClass(rules, attacker);
   const standing = 'wallHp' in defender && standingWalls(defender);
   const ancient =
@@ -304,7 +334,7 @@ function outcome(
         number(rules, melee ? 'XP_MELEE_BONUS' : 'XP_RANGED_BONUS', melee ? 2 : 1) +
         (attacking ? number(rules, 'XP_ATTACKER_BONUS', 1) : 0),
     );
-    const gained = Math.floor((base * (100 + unit.xpBonusPct)) / 100);
+    const gained = Math.floor((base * (100 + (attacking ? attackerXp : unit.xpBonusPct))) / 100);
     const capped =
       state.civs[opponent.owner]?.kind === 'barbarian' && unit.xp >= XP_THRESHOLDS[0]
         ? Math.min(gained, number(rules, 'XP_BARBARIAN_AFTER_LEVEL_2', 1))
@@ -328,7 +358,7 @@ function outcome(
                     defenderHp === 0 ? 'XP_CITY_ZERO' : 'XP_ATTACK_CITY',
                     defenderHp === 0 ? 10 : 3,
                   ) *
-                    (100 + attacker.xpBonusPct)) /
+                    (100 + attackerXp)) /
                     100,
                 ),
               )
@@ -357,9 +387,9 @@ export function predict(
   if ('wallHp' in fight.defender && fight.defender.hp === 0) return null;
   const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;
-  const low = outcome(state, ctx.rules, fight, delta, 90, 90);
-  const expected = outcome(state, ctx.rules, fight, delta, 100, 100);
-  const high = outcome(state, ctx.rules, fight, delta, 110, 110);
+  const low = outcome(state, ctx, fight, delta, 90, 90);
+  const expected = outcome(state, ctx, fight, delta, 100, 100);
+  const high = outcome(state, ctx, fight, delta, 110, 110);
   return {
     strength,
     low,
@@ -377,6 +407,11 @@ export function predict(
 
 function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   const unit = state.units[cmd.unit]!;
+  const capture = cmd.type === 'MeleeAttack' ? cityCaptureStep(state, ctx, unit, cmd.target) : null;
+  if (capture?.ok) {
+    captureCity(state, ctx, unit, state.cities[capture.city]!, unit.moves - capture.left, 'order');
+    return;
+  }
   const sack = cmd.type === 'MeleeAttack' ? sackStep(state, ctx, unit, cmd.target) : null;
   if (sack !== null) {
     ctx.emit(
@@ -399,7 +434,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   const rolls = melee ? [draw(), draw()] : [draw()];
   const result = outcome(
     state,
-    rules,
+    ctx,
     fight,
     strength.attacker.total - strength.defender.total,
     rolls[0]!,
@@ -482,13 +517,11 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
         },
         scope,
       );
-    } else if (
-      'wallHp' in defender &&
-      defender.hp === 0 &&
-      melee &&
-      sackStep(state, ctx, before, defender.tile) !== null
-    ) {
-      ctx.emit({ type: 'SackTriggered', city: defender.id, unit: attacker.id }, scope);
+    } else if ('wallHp' in defender && defender.hp === 0 && melee) {
+      if (sackStep(state, ctx, before, defender.tile) !== null)
+        ctx.emit({ type: 'SackTriggered', city: defender.id, unit: attacker.id }, scope);
+      else if (cityCaptureStep(state, ctx, before, defender.tile)?.ok)
+        captureCity(state, ctx, attacker, defender, 0, 'advance');
     } else if (
       !('wallHp' in defender) &&
       melee &&
@@ -550,6 +583,10 @@ export function attack<T extends Attack['type']>(
   type: T,
 ): CommandHandler<Extract<Attack, { type: T }>, Ruleset> {
   function validate(state: Readonly<GameState>, cmd: Attack, ctx: RulesContext<Ruleset>) {
+    if (cmd.type === 'MeleeAttack') {
+      const capture = cityCaptureStep(state, ctx, state.units[cmd.unit]!, cmd.target);
+      if (capture) return capture.ok ? { ok: true as const } : capture;
+    }
     if (
       cmd.type === 'MeleeAttack' &&
       sackStep(state, ctx, state.units[cmd.unit]!, cmd.target) !== null

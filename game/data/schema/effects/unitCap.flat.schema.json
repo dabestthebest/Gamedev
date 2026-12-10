@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-132",
   "type": "object",
   "properties": {
     "unit": {

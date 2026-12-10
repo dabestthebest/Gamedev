@@ -204,6 +204,7 @@ test('WP-075-AC3 POL-810 POL-830: tree completion records the finisher and infor
   expect(result.events).toMatchObject([
     { type: 'PolicyAdopted', free: true, seenBy: [0] },
     { type: 'PolicyTreeCompleted', tree, seenBy: [0, 1] },
+    { type: 'MomentEarned', moment: 'moment.policy_tree_completed', subject: tree, seenBy: [0, 1] },
   ]);
   expect(pool.treesCompleted).toEqual([tree]);
   expectInvariants(state, fixtureContext);

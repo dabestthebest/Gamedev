@@ -8,9 +8,23 @@
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
 | M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
 | M2 | In progress; see the [package completion audit](M2-audit.md) | PT-2 pending |
-| M3 | Not started | PT-3 |
+| M3 | In progress; [city lifecycle contract](log/WP-100a.md), [capture, razing and liberation](log/WP-100.md), [city-state sites and natural wonders](log/WP-101.md), [district adjacency snapshot contract](log/WP-102a.md), [world-era timing](log/WP-102b.md), [historic moments](log/WP-102.md), and [ages and dedications](log/WP-103.md) with the [forecast](log/WP-127a.md), [AI choice](log/WP-124a.md), and [browser picker](log/WP-121a.md) | PT-3 pending |
 | M4 | Not started | PT-4, AR-2 |
 | M5 | Not started | RC |
+
+**M3 pantheons:** [Great Prophet constants](log/WP-114a.md), [faith and pantheons](log/WP-114.md), [AI choice](log/WP-124b.md), and [browser picker](log/WP-121b.md).
+
+**M3 Great People:** [Point accumulation, offers, costs, and Prophet claims](log/WP-116.md).
+
+**M3 religion:** [City followers and majority](log/WP-115a.md), [passive pressure](log/WP-115.md), [founding and enhancement](log/WP-131.md), [AI choice](log/WP-124d.md), [AI scoring constants](log/WP-124e.md), and [browser picker](log/WP-121c.md).
+
+**M3 city-states:** [Production blocker and AI choice](log/WP-124f.md), [envoy effect contracts](log/WP-128a.md), [envoys and tier bonuses](log/WP-128.md), [suzerainty and levy contracts](log/WP-105a.md), and [suzerainty, quests and levies](log/WP-105.md).
+
+**M3 diplomacy:** [Contact and public attitude](log/WP-106.md), [grievances and warmonger](log/WP-129.md), [unit expulsion prerequisite](log/WP-107b.md), [declarations and war lifecycle](log/WP-107.md).
+
+**M3 proposals:** [Deals and gifts](log/WP-109.md) and [browser prompt and soft blocker](log/WP-120a.md).
+
+**M3 loyalty:** [Pressure](log/WP-112.md), [round step and occupation](log/WP-130.md), [forecast contract](log/WP-113a.md), and [Free City revolt, join and prompt](log/WP-113.md).
 
 **Merged packages:** None.
 
@@ -20,7 +34,7 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
-**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates are deferred-to-WP-065, city-state gates deferred-to-WP-104, worship building gates deferred-to-WP-131, and missionary gates deferred-to-WP-132.
+**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates landed in WP-065, worship building gates in WP-131, city-state gates in [WP-104](log/WP-104.md), and Missionary gates in [WP-132](log/WP-132.md).
 
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 

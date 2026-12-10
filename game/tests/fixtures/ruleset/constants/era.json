@@ -1,4 +1,6 @@
 {
+  "ERA_COUNTDOWN_TURNS": { "kind": "int", "value": 5 },
+  "ERA_QUALIFY_PCT": { "kind": "pct", "value": 50 },
   "ERA_MIN_TURNS_ANCIENT": { "kind": "int", "value": 40 },
   "ERA_MAX_TURNS_ANCIENT": { "kind": "int", "value": 60 },
   "ERA_MIN_TURNS": { "kind": "int", "value": 20 },
@@ -7,5 +9,25 @@
   "ERA_GOLDEN_BASE_ANCIENT": { "kind": "int", "value": 22 },
   "ERA_DARK_BASE": { "kind": "int", "value": 7 },
   "ERA_GOLDEN_BASE": { "kind": "int", "value": 16 },
-  "TO_ARMS_KILLS_PER_TURN": { "kind": "int", "value": 3 }
+  "ERA_THRESHOLD_PER_CITY": { "kind": "int", "value": 1 },
+  "ERA_ANCIENT_CITIES": { "kind": "int", "value": 1 },
+  "ERA_SHIFT_AFTER_GOLDEN": { "kind": "int", "value": 4 },
+  "ERA_SHIFT_AFTER_DARK": { "kind": "int", "value": 4 },
+  "ERA_CARRY_PCT": { "kind": "pct", "value": 50 },
+  "ERA_CARRY_MAX": { "kind": "int", "value": 5 },
+  "AGE_LOYALTY_PCT_NORMAL": { "kind": "pct", "value": 100 },
+  "AGE_LOYALTY_PCT_GOLDEN": { "kind": "pct", "value": 150 },
+  "AGE_LOYALTY_PCT_DARK": { "kind": "pct", "value": 50 },
+  "DEDICATIONS_PER_AGE": { "kind": "int", "value": 1 },
+  "HEROIC_DEDICATIONS": { "kind": "int", "value": 2 },
+  "DEDICATION_GOLDEN_SCORE_PCT": { "kind": "pct", "value": 0 },
+  "MONUMENTALITY_DISCOUNT_PCT": { "kind": "pct", "value": 20 },
+  "MONUMENTALITY_BUILDER_MOVES": { "kind": "moves", "value": 1 },
+  "FREE_INQUIRY_EUREKA_BONUS": { "kind": "pct", "value": 10 },
+  "FREE_INQUIRY_ADJ_PCT": { "kind": "pct", "value": 100 },
+  "COINAGE_GOLD_PER_DISTRICT": { "kind": "amount", "value": 2 },
+  "TO_ARMS_PRODUCTION_PCT": { "kind": "pct", "value": 15 },
+  "TO_ARMS_CITY_ATTACK_CS": { "kind": "int", "value": 5 },
+  "TO_ARMS_KILLS_PER_TURN": { "kind": "int", "value": 3 },
+  "ERA_HIGH_ADJACENCY": { "kind": "amount", "value": 4 }
 }

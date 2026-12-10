@@ -152,7 +152,6 @@ export function canQueueBuilding(
   const row = rules.records[id]!;
   const civ = state.civs[city.owner]?.civType;
   if (
-    row.belief ||
     (row.civ && row.civ !== civ) ||
     (rules.order.bld ?? []).some(
       (other) => rules.records[other]?.replaces === id && rules.records[other]?.civ === civ,
@@ -209,6 +208,11 @@ export function appendBuilding(
 ) {
   const district = buildingDistrict(state, ctx.rules, city, ctx.rules.records[building]?.district)!;
   insertBuilding(state, district, building);
+}
+
+export function removePalace(state: GameState, city: City) {
+  const district = state.districts.byTile[city.tile];
+  if (district) district.buildings = district.buildings.filter(({ id }) => id !== 'bld.palace');
 }
 
 function insertBuilding(state: GameState, district: District, building: BuildingId) {

@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { contentLabel } from './economyChoices.ts';
+import { empireName, envoyLabel } from './empireContent.ts';
 import { Tooltip } from './tooltip.tsx';
 
 type Part = {
@@ -38,7 +39,13 @@ export function Num({
       <ul>
         {quantity.parts.map((part, index) => {
           if (!part.value && !(part.op === 'pct' && part.pct)) return null;
-          const name = contentLabel(part.label.replace(/^BD_/, '').toLowerCase());
+          const { cityState, count } = part.params;
+          const name =
+            part.label === 'BD_CITY_STATE_ENVOYS' &&
+            typeof cityState === 'string' &&
+            typeof count === 'number'
+              ? envoyLabel(empireName(cityState), count)
+              : contentLabel(part.label.replace(/^BD_/, '').toLowerCase());
           const amount = signed(part.value, quantity.unit);
           const text =
             part.op === 'pct' && part.pct !== null

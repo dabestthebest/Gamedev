@@ -25,9 +25,25 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
       return 'This tile is too close to another city.';
     case 'ERR_CITY_NOT_ENOUGH_GOLD':
       return `Not enough gold (needs ${result.params.needed}).`;
+    case 'ERR_GP_NOT_GREAT_PERSON':
+      return 'This unit has no Great Person ability.';
+    case 'ERR_GP_NO_MOVES':
+      return 'This Great Person has no movement left.';
+    case 'ERR_GP_SITE':
+      if (result.params.district)
+        return `Move to a tile owned by one of your cities with an active ${contentLabel(String(result.params.district))}.`;
+      if (result.params.site === 'greatWorkSlot')
+        return 'Move to a tile owned by one of your cities with an open Great Work slot.';
+      if (result.params.site === 'wonderSite')
+        return 'Move to a tile owned by one of your cities with a wonder under construction.';
+      if (result.params.site === 'coastalCity')
+        return 'Move to a tile owned by one of your coastal cities.';
+      return 'Move to a tile owned by one of your cities.';
     case 'ERR_TURN_BLOCKED':
       if (result.params.kind === 'villageReward') return 'Choose a village reward first.';
       if (result.params.kind === 'captureChoice') return 'Resolve the captured city first.';
+      if (result.params.kind === 'proposal') return 'Answer the pending proposal first.';
+      if (result.params.kind === 'freeCityOffer') return 'Answer the Free City offer first.';
   }
   return contentLabel(result.reason.replace(/^ERR_/, '').toLowerCase());
 }
