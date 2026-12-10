@@ -92,7 +92,7 @@ export function aiWarGate(
   const difficulty = state.meta.setup.difficulty;
   if (
     state.civs[target]?.isHuman &&
-    state.meta.turn < Number(ctx.rules.records[difficulty]?.warGraceTurn ?? 0)
+    state.meta.turn < (ctx.rules.aiProfiles?.difficulties[difficulty]?.warGraceTurn ?? 0)
   )
     return 'ERR_DIP_GRACE';
   const band = attitude(state, ctx.rules, civ, target)?.total ?? 0;
