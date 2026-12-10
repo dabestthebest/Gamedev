@@ -103,7 +103,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-037"></a>[WP-037: Produce the first atlas for the renderer](WP-037-produce-the-first-atlas-for-the-renderer.md) | G | [WP-036](#wp-036) | — |
 | <a id="wp-038"></a>[WP-038: Calibrate the board and sprite geometry](WP-038-calibrate-the-board-and-sprite-geometry.md) | E | [WP-025](#wp-025) | `ART-700..ART-730` |
 
-## M2: Core empire (41 packages)
+## M2: Core empire (42 packages)
 
 Develop cities, technologies, policies and trade on land and sea.
 
@@ -135,7 +135,8 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-068a"></a>[WP-068a: Explain numbers content and actions](WP-068a-explain-numbers-content-and-actions.md) | F | [WP-068](#wp-068) | `UI-830..UI-840` |
 | <a id="wp-068b"></a>[WP-068b: Complete shared UI explanations](WP-068b-complete-shared-ui-explanations.md) | F | [WP-068a](#wp-068a) | `ARCH-860`, `UI-850` |
 | <a id="wp-069"></a>[WP-069: Plan district placement and civic economics](WP-069-plan-district-placement-and-civic-economics.md) | D | [WP-022](#wp-022), [WP-074a](#wp-074a), [WP-062](#wp-062) | `AI-340..AI-370`, `AI-420..AI-430` |
-| <a id="wp-070"></a>[WP-070: Automate builder, trader and unit upgrades](WP-070-automate-builder-trader-and-unit-upgrades.md) | D | [WP-076](#wp-076), [WP-066](#wp-066), [WP-069](#wp-069) | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
+| <a id="wp-070"></a>[WP-070: Automate builder, trader and unit upgrades](WP-070-automate-builder-trader-and-unit-upgrades.md) | D | [WP-076](#wp-076), [WP-066](#wp-066), [WP-069](#wp-069), [WP-070a](#wp-070a) | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
+| <a id="wp-070a"></a>[WP-070a: Evaluate visible tile danger](WP-070a-evaluate-visible-tile-danger.md) | D | [WP-060](#wp-060) | `AI-190` |
 | <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
 | <a id="wp-072"></a>[WP-072: Compute adjacency and active district effects](WP-072-compute-adjacency-and-active-district-effects.md) | B | [WP-054](#wp-054) | `DIST-330..DIST-440` |
 | <a id="wp-073"></a>[WP-073: Remove features and harvest resources](WP-073-remove-features-and-harvest-resources.md) | A | [WP-056](#wp-056) | `TILE-700..TILE-770` |
@@ -176,7 +177,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133) | `TRADE-700..TRADE-830` |
 | <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110) | `UI-620..UI-680` |
 | <a id="wp-121"></a>[WP-121: Expose world dashboards and event notices](WP-121-expose-world-dashboards-and-event-notices.md) | F | [WP-077](#wp-077), [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-120](#wp-120), [WP-127](#wp-127) | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
-| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110](#wp-110) | `AI-100..AI-130`, `AI-170..AI-190`, `AI-440..AI-480` |
+| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110](#wp-110), [WP-070a](#wp-070a) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123) | `AI-320`, `AI-690..AI-730`, `AI-760..AI-910` |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |

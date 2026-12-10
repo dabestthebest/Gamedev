@@ -2,6 +2,7 @@ import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
+import type { City } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { isUnsupplied } from '#rules/units/supply.ts';
@@ -59,13 +60,12 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
   return { ok: true as const, source, city, defender };
 }
 
-type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
-function strengths(
+export function structureStrikeStrength(
   state: Readonly<GameState>,
-  ctx: RulesContext<Ruleset>,
-  { source, city, defender }: Fight,
+  rules: Ruleset,
+  city: City,
+  tile: number,
 ) {
-  const { rules } = ctx;
   const majors = state.civs.filter(({ alive, kind }) => alive && kind === 'major');
   const own = state.civs[city.owner];
   const ranged = (rules.order.unit ?? []).reduce(
@@ -90,7 +90,7 @@ function strengths(
     Object.values(state.units).some(
       (unit) =>
         unit.owner === city.owner &&
-        unit.tile === source.tile &&
+        unit.tile === tile &&
         !unit.embarked &&
         unitSlot(rules, unit.type) === 'military' &&
         rules.records[unit.type]?.strikeSupport === true,
@@ -99,6 +99,16 @@ function strengths(
     attack.push(
       breakdownPart('BD_COMBAT_GARRISON_STRIKE', number(rules, 'GARRISON_STRIKE_BONUS', 5), 'add'),
     );
+  return strengthBreakdown(attack);
+}
+
+type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
+function strengths(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  { source, city, defender }: Fight,
+) {
+  const { rules } = ctx;
   const defense = [breakdownPart('BD_COMBAT_BASE', defenseBase(state, rules, defender))];
   const add = (label: string, value: number) => {
     if (value) defense.push(breakdownPart(label, value, 'add'));
@@ -109,7 +119,10 @@ function strengths(
   if (rules.records[defender.type]?.class === 'uclass.siege')
     add('BD_COMBAT_SIEGE_STRIKE', number(rules, 'SIEGE_VS_STRIKE_BONUS', 10));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
-  return { attacker: strengthBreakdown(attack), defender: strengthBreakdown(defense) };
+  return {
+    attacker: structureStrikeStrength(state, rules, city, source.tile),
+    defender: strengthBreakdown(defense),
+  };
 }
 
 function outcome(

@@ -2689,6 +2689,7 @@
         "WP-058"
       ],
       "unblocks": [
+        "WP-070a",
         "WP-100",
         "WP-123",
         "WP-151"
@@ -3250,7 +3251,8 @@
       "deps": [
         "WP-076",
         "WP-066",
-        "WP-069"
+        "WP-069",
+        "WP-070a"
       ],
       "unblocks": [
         "WP-122"
@@ -3275,6 +3277,49 @@
         "AI-740..AI-750"
       ],
       "goal": "Show player and AI automation respects legal targets, slot limits, resource budgets and the fog view.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070a",
+      "slug": "evaluate-visible-tile-danger",
+      "title": "Evaluate visible tile danger",
+      "milestone": "M2",
+      "lane": "D",
+      "type": "ai",
+      "size": "M",
+      "deps": [
+        "WP-060"
+      ],
+      "unblocks": [
+        "WP-070",
+        "WP-122"
+      ],
+      "owns": [
+        "src/ai/view.ts",
+        "src/rules/combat/selectors.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/combat/strike.ts",
+        "tests/unit/ai/view.test.ts",
+        "tests/unit/rules/combat/selectors.test.ts",
+        "tests/unit/rules/combat/math.test.ts",
+        "tests/unit/rules/combat/strike.test.ts",
+        "tests/acceptance/wp-070a-evaluate-visible-tile-danger.test.ts",
+        "docs/progress/log/WP-070a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-190"
+      ],
+      "goal": "Expose deterministic fog-safe danger estimates for automation and war planning.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -4519,7 +4564,8 @@
       "size": "M",
       "deps": [
         "WP-070",
-        "WP-110"
+        "WP-110",
+        "WP-070a"
       ],
       "unblocks": [
         "WP-123"
@@ -4540,7 +4586,7 @@
       ],
       "specRefs": [
         "AI-100..AI-130",
-        "AI-170..AI-190",
+        "AI-170..AI-180",
         "AI-440..AI-480"
       ],
       "goal": "Set preferred or adaptive focus, evaluate visible threats and refuse unqualified war deterministically.",

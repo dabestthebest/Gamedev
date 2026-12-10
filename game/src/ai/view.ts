@@ -11,6 +11,7 @@ import {
   villageOfferPreview,
 } from '#rules/api.ts';
 import type { GameState, createContext } from '#rules/api.ts';
+import { dangerSelector } from '#rules/combat/selectors.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import { chooseVillageReward } from './villageRewards.ts';
 
@@ -28,6 +29,8 @@ export function aiView(
     own?.kind === 'major'
       ? decodeBitset(own.explored, width * height)
       : createBitset(width * height);
+  const explored = (tile: number) => hasBit(bits, tile);
+  let danger: ReturnType<typeof dangerSelector> | undefined;
   const scoutScore = (tile: number) => {
     let reveals = 0;
     for (const dir of [0, 1, 2, 3, 4, 5] as const) {
@@ -46,7 +49,9 @@ export function aiView(
     settlers: Object.values(state.units).filter(
       ({ owner, type }) => owner === civ && type === 'unit.settler',
     ),
-    explored: (tile: number) => hasBit(bits, tile),
+    explored,
+    dangerTo: (unit: GameState['units'][number], tile: number) =>
+      (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile),
     scouts: Object.values(state.units).filter(
       ({ owner, type }) => owner === civ && type === 'unit.scout',
     ),
