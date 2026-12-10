@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md), [WP-120d](WP-120d-forecast-diplomacy-actions.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md), [WP-120d](WP-120d-forecast-diplomacy-actions.md), [WP-120e](WP-120e-edit-diplomatic-offers.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-620..UI-680` |
@@ -18,7 +18,7 @@ The UI-655 warning for `SpreadReligion` ships in [WP-121d](WP-121d-expose-missio
 
 Render exact reasons, send and edit deals, accept or refuse proposals and protect keyboard focus and unmet information.
 
-[WP-120a](WP-120a-prompt-for-pending-proposals.md) delivers the read-only prompt and turn blocker. This package retains UI-670, including the counter-offer editor and presentation for proposals that depend on WP-110.
+[WP-120a](WP-120a-prompt-for-pending-proposals.md) delivers the read-only prompt and turn blocker. [WP-120e](WP-120e-edit-diplomatic-offers.md) adds the offer editor and counter-offer path. This package retains the remaining UI-670 presentation.
 
 - **Owns in the game repo:** `src/client/ui/**`, `src/client/main.tsx`, `tests/unit/client/ui/**`, `tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/diplomacySmokeSave.ts`, `docs/progress/log/WP-120.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).

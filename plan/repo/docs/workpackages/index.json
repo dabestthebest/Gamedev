@@ -6096,7 +6096,8 @@
         "WP-120a",
         "WP-120b",
         "WP-120c",
-        "WP-120d"
+        "WP-120d",
+        "WP-120e"
       ],
       "unblocks": [
         "WP-121"
@@ -6223,11 +6224,11 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-120b"],
-      "unblocks": ["WP-120"],
+      "unblocks": ["WP-120", "WP-120e"],
       "owns": [
         "src/rules/api.ts",
         "src/rules/diplomacy/{delivery,tradableItems,warPreview}.ts",
-        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md}",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md,WP-120e-edit-diplomatic-offers.md}",
         "docs/architecture.md",
         "docs/progress/log/WP-120d.md",
         "tests/acceptance/wp-120d-forecast-diplomacy-actions.test.ts"
@@ -6235,6 +6236,31 @@
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
       "specRefs": [],
       "goal": "Publish read-only tradables and war declaration forecasts for the diplomacy UI.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120e",
+      "slug": "edit-diplomatic-offers",
+      "title": "Edit diplomatic offers",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": ["WP-120d"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/boot/slice.css",
+        "src/client/ui/{dealEditor,diplomacy,proposalPrompt}.tsx",
+        "tests/support/proposalSmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120e.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Edit and submit proposals, or open the editor with a counter-offer.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
