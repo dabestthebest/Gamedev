@@ -13,6 +13,7 @@ import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
+import { wonderSmokeSave } from '../support/wonderSmokeSave.ts';
 
 test('WP-121a-AC1 WP-121a-AC2 WP-121a-AC3 UI-570: a loaded Heroic Age requires two dedication choices', async ({
   page,
@@ -502,6 +503,31 @@ test('WP-027a-AC1 WP-027a-AC2 WP-027a-AC3 UI-350: activate and retire Great Peop
   await expect(retire).toBeEnabled();
   await retire.click();
   await expect(general).toHaveCount(0);
+});
+
+test('WP-028a-AC1 WP-028a-AC2 WP-028a-AC3 UI-470 DIST-770 DIST-775: queue a wonder and state the cost of moving its site', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, wonderSmokeSave());
+  await page.getByText('Production · Colony', { exact: true }).click();
+  await expect(
+    page.getByRole('button', { name: 'Produce Pyramids (tile 1)', exact: true }),
+  ).toBeEnabled();
+  const move = page.getByRole('button', {
+    name: 'Move Pyramids (tile 2) — lose 12 production',
+    exact: true,
+  });
+  await expect(move).toBeEnabled();
+  await move.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('wonder-site-move.png') });
+  await move.click();
+  await expect(
+    page.getByRole('button', { name: 'Produce Pyramids (tile 2)', exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.getByRole('button', { name: 'Move Pyramids (tile 1) — lose 0 production', exact: true }),
+  ).toBeEnabled();
+  await page.screenshot({ path: info.outputPath('wonder-site-queued.png') });
 });
 
 test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({

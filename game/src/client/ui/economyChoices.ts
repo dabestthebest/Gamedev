@@ -20,7 +20,8 @@ export function contentLabel(id: string) {
 export function queueLabel(item: GameState['cities'][number]['queue'][number]) {
   if (item.kind === 'repair')
     return `Repair ${item.building === null ? 'district' : contentLabel(item.building)} (tile ${item.tile})`;
-  if (item.kind === 'district') return `${contentLabel(item.id)} (tile ${item.tile})`;
+  if (item.kind === 'district' || item.kind === 'wonder')
+    return `${contentLabel(item.id)} (tile ${item.tile})`;
   return contentLabel(item.id);
 }
 

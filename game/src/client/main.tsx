@@ -1093,9 +1093,23 @@ function App() {
                     ? (item.building ?? state.districts.byTile[item.tile]?.type)
                     : item.id;
                 if (item.kind === 'district') return null;
+                const movedSite =
+                  item.kind === 'wonder'
+                    ? Object.entries(state.wonders.sites).find(
+                        ([tile, site]) =>
+                          Number(tile) !== item.tile &&
+                          site.wonder === item.id &&
+                          state.cities[site.city]?.owner === city.owner,
+                      )?.[1]
+                    : undefined;
+                const keepsSite = (entry: (typeof city.queue)[number]) =>
+                  !movedSite ||
+                  entry.kind !== 'wonder' ||
+                  item.kind !== 'wonder' ||
+                  entry.id !== item.id;
                 const replace =
                   command.type === 'SetQueue'
-                    ? { ...command, items: [item, ...city.queue.slice(1)] }
+                    ? { ...command, items: [item, ...city.queue.slice(1).filter(keepsSite)] }
                     : command;
                 return (
                   <ActionButton
@@ -1103,7 +1117,10 @@ function App() {
                     action={replace}
                     {...(command.type === 'SetQueue'
                       ? {
-                          shiftAction: { ...command, items: [...city.queue, item] },
+                          shiftAction: {
+                            ...command,
+                            items: [...city.queue.filter(keepsSite), item],
+                          },
                           onRefusal: setNotice,
                         }
                       : {})}
@@ -1117,7 +1134,7 @@ function App() {
                       void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
                     }
                   >
-                    {verb}{' '}
+                    {movedSite ? 'Move' : verb}{' '}
                     {'tile' in item ? (
                       <>
                         {label.slice(0, label.lastIndexOf(' (tile '))} (tile{' '}
@@ -1127,6 +1144,7 @@ function App() {
                       label
                     )}
                     {currency === 'faith' && ' with Faith'}
+                    {movedSite !== undefined && ` — lose ${movedSite.progress / 10} production`}
                   </ActionButton>
                 );
               })}
