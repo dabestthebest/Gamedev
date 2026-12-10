@@ -25,8 +25,8 @@ const system = {
       const record = state.cities[city];
       if (record) addWallBuilding(state, rules, record, building);
     },
-    TechResearched(state, { civ, tech }, { rules }) {
-      if (tech === 'tech.steel') applySteel(state, rules, civ);
+    TechResearched(state, { civ, tech, steelBecameHalfKnown }, { rules }) {
+      if (tech === 'tech.steel') applySteel(state, rules, civ, steelBecameHalfKnown === true);
     },
     CivEliminated(state, _event, { rules }) {
       clampWalls(state, rules);

@@ -23,7 +23,7 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-058 | Complete. |
 | WP-059 | Deferred: unshipped successor and unique rows (WP-053/WP-150); the logged live upgrade cost source is the Professional Army policy (WP-062/WP-063). |
 | WP-060a | Complete: Steel research event marks the half-known transition. |
-| WP-060 | Open: non-major Steel transition and full-roster naval and siege coverage (WP-060/WP-053). Deferred: live city transfer WP-100 and war declarations WP-107. |
+| WP-060 | M2 wall, strike and siege runtime includes the city-state and Free City Steel transition. Deferred: live city transfer WP-100 and war declarations WP-107. |
 | WP-061 | Deferred: special eureka producers including Free Inquiry (WP-103) and wonder completion (WP-118); ordinary reactions and Future Tech progression are implemented. |
 | WP-062 | Deferred: era score WP-102, loyalty WP-112/WP-130, religion and faith WP-115/WP-132/WP-133, Great People WP-116/WP-134, wonders WP-118, trade WP-119, envoys WP-128, and uniques WP-151; remaining M2 consumers WP-063. |
 | WP-063 | Deferred: grant-unit placement and Great Work activation WP-117, Great Person recruitment WP-134, and live capture/raze integration WP-100. |
