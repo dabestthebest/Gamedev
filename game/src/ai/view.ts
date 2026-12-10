@@ -3,12 +3,15 @@ import { hexDistance, tileNeighbour, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   amenitySurplus,
+  baseDistrictType,
   canBuildImprovement,
   canPlunderTrader,
   cityHousing,
   cityYields,
   chopAmount,
   districtEra,
+  districtActive,
+  getBlockers,
   goldBalance,
   isVisible,
   legalCommands,
@@ -27,6 +30,8 @@ import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/sel
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
+import { AMENITY_VALUE, GPP_VALUE, LUMP_TURNS, chooseAIPantheon } from './pantheons.ts';
+import type { PantheonValues } from './pantheons.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
 
@@ -100,6 +105,119 @@ export function aiView(
     const hills = isVisible(ctx, civ, tile) && tiles[tile]!.relief === 'hills';
     return { reveals, hills: Number(hills) };
   };
+  const leader = own?.leader ? ctx.rules.records[own.leader] : undefined;
+  const religionWeight =
+    typeof leader?.religionWeight === 'number' ? leader.religionWeight / 10 : 1;
+  function pantheonValues(): PantheonValues {
+    const rules = ctx.rules;
+    const ai = rules.constants.AI;
+    const focus = state.ai[civ]?.focus;
+    const productionWeight =
+      focus === 'domination' ? 1.5 : focus === 'science' || focus === 'culture' ? 1.2 : 1;
+    const faithWeight = ((focus === 'culture' ? 0.8 : 0.5) * (religionWeight + 1)) / 2;
+    const values = {
+      'bel.earth_spirits': 0,
+      'bel.sacred_path': 0,
+      'bel.stone_circles': 0,
+      'bel.fertility_rites': 0,
+      'bel.river_goddess': 0,
+      'bel.city_patron_goddess': 0,
+      'bel.divine_spark': 0,
+      'bel.god_of_the_forge': 0,
+      'bel.god_of_the_sea': 0,
+    };
+    const early =
+      districtEra(state, rules, civ) <= Number(rules.records['era.classical']?.eraIndex);
+    const sites = Object.values(state.districts.byTile);
+    const plannedCities = (state.ai[civ]?.settleTargets ?? []).slice(
+      0,
+      cities
+        .flatMap(({ queue }) => queue)
+        .filter((item) => item.kind === 'unit' && item.id === 'unit.settler').length,
+    );
+    const builder = rules.records['unit.builder']?.cost;
+    if (typeof builder === 'number')
+      values['bel.fertility_rites'] =
+        ((builder + (own?.buildersTrained ?? 0) * (rules.constants.TILE?.BUILDER_COST_STEP ?? 30)) *
+          4) /
+        10 /
+        LUMP_TURNS;
+    for (const city of cities) {
+      const yields = cityYields(state, ctx, city);
+      values['bel.fertility_rites'] += (1.5 * Math.max(0, yields.food.total)) / 100;
+      const production = (yields.production.total * productionWeight) / 10;
+      const districtSites = sites.filter((site) => site.city === city.id);
+      if (!districtSites.some(({ type, complete }) => complete && rules.records[type]?.specialty))
+        values['bel.city_patron_goddess'] += 0.3 * 0.25 * production;
+      if (early) values['bel.god_of_the_forge'] += 0.25 * 0.2 * production;
+
+      const plans = new Map<number, string>();
+      for (const [tile, type] of Object.entries(state.ai[civ]?.cityPlans[city.id] ?? {}))
+        plans.set(Number(tile), baseDistrictType(rules, type));
+      for (const site of districtSites) {
+        if (districtActive(state, rules, site) || !site.complete)
+          plans.set(site.tile, baseDistrictType(rules, site.type));
+        else plans.delete(site.tile);
+      }
+      for (const type of new Set(plans.values()))
+        if (['dist.holy_site', 'dist.campus', 'dist.theater_square'].includes(type))
+          values['bel.divine_spark'] += GPP_VALUE;
+      const holySite = [...plans].find(([, type]) => type === 'dist.holy_site')?.[0];
+      if (holySite === undefined) continue;
+      for (const tile of neighbours(state, holySite)) {
+        const cell = known(tile);
+        if (!cell || !explored(tile)) continue;
+        const { terrain, relief } = tiles[tile]!;
+        if (relief !== 'mountain' && ['ter.desert', 'ter.tundra', 'ter.snow'].includes(terrain))
+          values['bel.earth_spirits'] += faithWeight;
+        if (cell.feature === 'feat.rainforest' || cell.feature === 'feat.marsh')
+          values['bel.sacred_path'] += faithWeight;
+      }
+      if (explored(holySite) && tiles[holySite]?.rivers) {
+        const needed = Math.min(2, Math.max(0, -amenitySurplus(state, ctx, city)));
+        const tight = city.population >= cityHousing(state, ctx, city) - 1;
+        values['bel.river_goddess'] +=
+          needed * AMENITY_VALUE +
+          2 * (tight ? (ai?.HOUSING_VALUE_TIGHT ?? 4) : (ai?.HOUSING_VALUE_LOOSE ?? 1));
+      }
+    }
+    for (let tile = 0; tile < tiles.length; tile++) {
+      if (!explored(tile)) continue;
+      const cell = known(tile);
+      if (
+        !cell ||
+        !(
+          cell.owner === civ ||
+          (cell.owner === null &&
+            plannedCities.some(
+              (center) => distance(center, tile) <= (rules.constants.CITY?.WORK_RADIUS ?? 3),
+            ))
+        )
+      )
+        continue;
+      if (
+        (visible(tile) ? state.districts.byTile[tile] : own?.seen[tile]?.district) ||
+        cities.some((city) => city.tile === tile) ||
+        !isWorkable(state, tile)
+      )
+        continue;
+      const resource =
+        cell.resource && resourceVisible(state, rules, cell.resource, civ)
+          ? rules.records[cell.resource]
+          : undefined;
+      if (
+        cell.improvement === 'imp.quarry' ||
+        (resource && (cell.resource === 'res.stone' || cell.resource === 'res.marble'))
+      )
+        values['bel.stone_circles'] += 2 * faithWeight;
+      if (
+        cell.improvement === 'imp.fishing_boats' ||
+        resource?.waterImprovement === 'imp.fishing_boats'
+      )
+        values['bel.god_of_the_sea'] += productionWeight;
+    }
+    return values;
+  }
   return {
     major: own?.kind === 'major',
     turn: state.meta.turn,
@@ -253,6 +371,10 @@ export function aiView(
     dangerTo: (unit: GameState['units'][number], tile: number) =>
       (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile),
     legal,
+    pantheonChoice: () =>
+      getBlockers(state, civ, ctx).some(({ kind }) => kind === 'pantheon')
+        ? chooseAIPantheon(legal(), pantheonValues)
+        : undefined,
     villageChoice: () => {
       if (!state.world.villageOffers[civ]) return undefined;
       const choices = legal().flatMap((command) => {
@@ -260,9 +382,6 @@ export function aiView(
         const preview = villageOfferPreview(state, ctx, civ, command.reward);
         return preview ? [{ command, preview }] : [];
       });
-      const leader = own?.leader ? ctx.rules.records[own.leader] : undefined;
-      const religionWeight =
-        typeof leader?.religionWeight === 'number' ? leader.religionWeight / 10 : 1;
       return chooseVillageReward(
         choices,
         ctx.rules.order.reward ?? [],

@@ -1,4 +1,6 @@
 {
+  "PANTHEON_COST": { "kind": "amount", "value": 20 },
+  "RELIGIONS_BASE": { "kind": "int", "value": 1 },
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4

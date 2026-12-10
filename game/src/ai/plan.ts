@@ -63,6 +63,7 @@ export function planCivTurn(
       attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
     const chooseReward = () => attempt(view().villageChoice());
     chooseReward();
+    attempt(view().pantheonChoice());
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -149,6 +150,7 @@ export function planCivTurn(
     spendCharges(view(), civ, cityPlans, attempt);
     automateUnits(view, civ, false, attempt, batch, chooseReward);
     chooseReward();
+    attempt(view().pantheonChoice());
   }
   const current = view();
   attempt({

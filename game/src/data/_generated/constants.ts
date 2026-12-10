@@ -138,6 +138,8 @@ export interface Constants {
   };
   REL: {
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+    PANTHEON_COST: T10;
+    RELIGIONS_BASE: number;
   };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;

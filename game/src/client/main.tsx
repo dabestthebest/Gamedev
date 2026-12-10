@@ -20,6 +20,7 @@ import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -225,6 +226,10 @@ function App() {
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
+  const [pantheonOpen, setPantheonOpen] = useState<string>();
+  const pantheonChoices = legal.filter((command) => command.type === 'FoundPantheon');
+  const canChoosePantheon =
+    !thinking && !showDedication && !villageOffer && pantheonChoices.length > 0;
   const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
   const villageChoices = legal.flatMap((command) => {
     if (command.type !== 'ChooseVillageReward') return [];
@@ -1080,6 +1085,23 @@ function App() {
               minimize={(value) => minimizeVillage(value ? villageOffer : null)}
               cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
               choose={(command, message) => void run(command, message)}
+            />
+          )}
+          {canChoosePantheon && (
+            <button type="button" onClick={() => setPantheonOpen(gameId)}>
+              Choose a pantheon
+            </button>
+          )}
+          {canChoosePantheon && pantheonOpen === gameId && (
+            <PantheonPicker
+              choices={pantheonChoices}
+              faith={state.civs[human]!.faith}
+              cost={rules.constants.REL!.PANTHEON_COST!}
+              close={() => setPantheonOpen(undefined)}
+              choose={(command) => {
+                setPantheonOpen(undefined);
+                void run(command, 'Pantheon founded.');
+              }}
             />
           )}
           <ActionButton

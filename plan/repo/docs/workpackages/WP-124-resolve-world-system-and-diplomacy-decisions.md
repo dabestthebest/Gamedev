@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md) |
+| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md), [WP-124b](WP-124b-choose-ai-pantheons.md) |
 | Unblocks | [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-153](WP-153-apply-leader-personalities-and-difficulty.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
@@ -41,6 +41,8 @@ Canonical input: [ai.md](../design/ai.md#218-religion).
 - **AI-710** **Pantheon and Holy Site.** The AI founds the untaken pantheon with the best table 3.18 value over `BELIEF_HORIZON` turns. With `religionWeight >= 1` or a Holy Site adjacency of 3+, the first Holy Site precedes the first Campus; the Shrine follows; the Temple gets `+TEMPLE_ENHANCE_BONUS` when Enhance is affordable within 10 turns.
 - **AI-720** **Founding and enhancing.** Holy City: the candidate (REL-300) covering most own cities, itself included, whose City Centers lie within religion.md's `PRESSURE_RANGE` of its own (ties: a candidate with an active Holy Site first, then AI-030); name null; beliefs by table 3.18 over `BELIEF_HORIZON` turns, x `BELIEF_FOCUS_MULT`% when the main yield is the focus yield. `EnhanceReligion` picks worship and enhancer beliefs the same way.
 - **AI-730** **Faith**, in order, each item priced at most `(100 - FAITH_RESERVE_PCT)`% of faith (except 1 and 2): (1) pantheon; (2) prophet patronage with at most `PROPHET_PATRON_MAX_MISSING` points missing and a slot left; (3) `LaunchInquisition` when the Holy City or capital has over `INQUISITION_FOREIGN_PCT`% foreign followers or a foreign Missionary is adjacent; (4) Enhance; (5) one internal Missionary per `MISSIONARY_PER_CITIES` own cities not following the state religion; (6) worship buildings; (7) external Missionaries within the cap, only to cities `spreadPreview` shows flipping within pressure range of 2+ cities of its religion; (8) Shrine, Temple, Jesuit buildings; (9) faith patronage (AI-780) above `FAITH_BANK_MAX`. No Missionary targets a major the AI is Friendly or allied with or holds an active `promise.stop_converting` toward; city-states are fair targets. A foreign conversion of an own city prompts a `promise.stop_converting` request (AI-825).
+
+Pantheon selection lands with WP-114 in [WP-124b](WP-124b-choose-ai-pantheons.md); this package retains AI-710's Holy Site, Shrine and Temple planning and later AI-730 faith spending.
 
 ### 2.19 Trade, policies and dedications
 

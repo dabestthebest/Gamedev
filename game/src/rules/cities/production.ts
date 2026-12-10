@@ -449,9 +449,21 @@ function unitItemClass(rules: Ruleset, id: UnitTypeId) {
   return null;
 }
 
-function cityItemEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+function cityItemEffects(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item?: QueueItem,
+) {
   return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).filter(
-    ({ effect }) => effect.when.length === 0,
+    ({ effect }) =>
+      effect.when.every(
+        ({ kind, params }) =>
+          kind === 'item.era' &&
+          item?.kind === 'unit' &&
+          Array.isArray(params.in) &&
+          params.in.includes(String(ctx.rules.records[item.id]?.era)),
+      ),
   );
 }
 
@@ -619,15 +631,22 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
-    if (item?.kind === 'unit') {
-      const cls = unitItemClass(ctx.rules, item.id);
-      const pct = cityItemEffects(state, ctx, city).reduce(
+    if (item?.kind === 'unit' || item?.kind === 'district') {
+      const cls =
+        item.kind === 'unit'
+          ? unitItemClass(ctx.rules, item.id)
+          : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
+            ? 'district'
+            : null;
+      const pct = cityItemEffects(state, ctx, city, item).reduce(
         (sum, { effect }) =>
           effect.kind === 'production.pct' &&
           cls !== null &&
           effect.params.class === cls &&
           effect.params.district === undefined &&
-          matchesItem(ctx.rules, item, effect.params.item) &&
+          (item.kind === 'unit'
+            ? matchesItem(ctx.rules, item, effect.params.item)
+            : effect.params.item === undefined) &&
           typeof effect.params.pct === 'number'
             ? sum + effect.params.pct
             : sum,

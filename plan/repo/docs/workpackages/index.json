@@ -4870,12 +4870,17 @@
       ],
       "unblocks": [
         "WP-116",
-        "WP-131"
+        "WP-131",
+        "WP-121b",
+        "WP-124b"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-114-accumulate-faith-and-found-pantheons.test.ts",
+        "data/rules/constants/rel.json",
+        "src/rules/cities/production.ts",
+        "src/rules/turn/system.ts",
         "docs/progress/log/WP-114.md"
       ],
       "reads": [
@@ -5166,7 +5171,8 @@
         "WP-119",
         "WP-120",
         "WP-127",
-        "WP-121a"
+        "WP-121a",
+        "WP-121b"
       ],
       "unblocks": [
         "WP-158"
@@ -5225,6 +5231,24 @@
       ],
       "specRefs": [],
       "goal": "Deliver the UI-570 picker, landing with ERA-530 blocker activation. WP-121 retains the full rule, including transition presentation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121b",
+      "slug": "expose-pantheon-picker",
+      "title": "Expose pantheon picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-114"],
+      "unblocks": ["WP-121"],
+      "owns": ["src/client/main.tsx", "src/client/ui/pantheonPicker.tsx", "tests/e2e/pantheon.spec.ts", "tests/support/pantheonSmokeSave.ts", "docs/progress/log/WP-121b.md"],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Deliver the UI-530 picker with WP-114; WP-121 retains the religion dashboard.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5324,7 +5348,8 @@
         "WP-118",
         "WP-119",
         "WP-123",
-        "WP-124a"
+        "WP-124a",
+        "WP-124b"
       ],
       "unblocks": [
         "WP-125",
@@ -5384,6 +5409,24 @@
         "AI-760"
       ],
       "goal": "Implement AI-760 and land with ERA-530 blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124b",
+      "slug": "choose-ai-pantheons",
+      "title": "Choose AI pantheons",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-114"],
+      "unblocks": ["WP-124"],
+      "owns": ["src/ai/pantheons.ts", "src/ai/view.ts", "src/ai/plan.ts", "tests/acceptance/wp-124b-choose-ai-pantheons.test.ts", "docs/progress/log/WP-124b.md"],
+      "reads": ["AGENTS.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Deliver AI-710 pantheon selection with WP-114; WP-124 retains religious production planning.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
