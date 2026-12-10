@@ -73,6 +73,48 @@ test('WP-070d-AC1 AI-290 AI-390: Builder demand and planned districts use the sa
   expect(city.queue).toEqual([{ kind: 'unit', id: 'unit.builder' }]);
 });
 
+test.each([1, 2, 3])(
+  'WP-070d-AC2 AI-330 AI-670: upgrades and purchases share the cap of %i',
+  (cap) => {
+    const rules = withRules(testRuleset(), {
+      constants: { AI: { AI_PURCHASES_PER_TURN: cap } },
+    });
+    const { state, ctx, tiles, units } = makeState(['gCgAgBg.'], {
+      rules,
+      gold: { 0: 1000 },
+      units: {
+        C: { owner: 0, type: 'unit.settler' },
+        A: { owner: 0, type: 'unit.archer', xp: 4 },
+        B: { owner: 0, type: 'unit.archer', xp: 8 },
+      },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+    const city = state.cities[state.civs[0]!.capital!]!;
+    for (const tile of [tiles.A!, tiles.B!]) state.map.tiles[tile]!.owner = 0;
+    city.queue = [{ kind: 'building', id: 'bld.granary' }];
+    state.tech.civs[0] = {
+      known: ['tech.pottery', 'tech.archery', 'tech.machinery'],
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+    const spending = planCivTurn(state, 0, ctx).flatMap<number | string>((command) =>
+      command.type === 'UpgradeUnit'
+        ? [command.unit]
+        : command.type === 'PurchaseItem'
+          ? ['purchase']
+          : [],
+    );
+    expect(spending).toEqual(
+      cap === 3 ? [units.B, units.A, 'purchase'] : [units.B, units.A].slice(0, cap),
+    );
+  },
+);
+
 test('WP-070d-AC3 AI-750: AI adopts an available free policy without spending banked culture', () => {
   const { state, ctx, units } = makeState(['gC'], {
     units: { C: { owner: 0, type: 'unit.settler' } },

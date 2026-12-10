@@ -4,7 +4,7 @@ import type { Command, GameState } from '#rules/api.ts';
 import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
-import { manageCity, planCityProduction } from './civicEconomy.ts';
+import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
@@ -131,7 +131,8 @@ export function planCivTurn(
     const focus = initial.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
     recruitScouts(view(), attempt);
-    manageUnits(view, civ, attempt);
+    const purchase = purchaseBudget(ctx.rules, attempt);
+    manageUnits(view, civ, attempt, purchase);
     planCityProduction(
       state,
       ctx,
@@ -140,6 +141,7 @@ export function planCivTurn(
       focus,
       attempt,
       wantedBuilders(view(), civ, cityPlans),
+      purchase,
     );
     spendCharges(view(), civ, cityPlans, attempt);
     automateUnits(view, civ, false, attempt, batch, chooseReward);

@@ -1,5 +1,6 @@
 import { AI_POWER_X100 } from '#core/_generated/tables.ts';
 import type { Command, GameState } from '#rules/api.ts';
+import { purchaseBudget } from './civicEconomy.ts';
 import { builderJobs, roadJobs } from './unitJobs.ts';
 import type { aiView } from './view.ts';
 
@@ -64,7 +65,12 @@ export function wantedBuilders(view: View, civ: number, plans: CityPlans) {
   );
 }
 
-export function manageUnits(view: () => View, civ: number, attempt: Attempt) {
+export function manageUnits(
+  view: () => View,
+  civ: number,
+  attempt: Attempt,
+  purchase = purchaseBudget(view().automation.rules, attempt),
+) {
   const initial = view();
   const a = initial.automation;
   const m = initial.management;
@@ -77,7 +83,7 @@ export function manageUnits(view: () => View, civ: number, attempt: Attempt) {
   for (const unit of units.toSorted((l, r) => priority(r) - priority(l) || xpRank(l, r))) {
     const upgrade = m.upgrade(unit);
     if (upgrade.ok && m.gold() - upgrade.gold >= reserve)
-      attempt({ type: 'UpgradeUnit', civ, unit: unit.id });
+      purchase({ type: 'UpgradeUnit', civ, unit: unit.id });
   }
   const current = view();
   const legal = current.legal();
