@@ -14,6 +14,11 @@
   font-size: 12px;
 }
 
+.lens-overlay text.lens-number {
+  font-size: calc(12px * var(--lens-number-scale, 1));
+  stroke-width: calc(2px * var(--lens-number-scale, 1));
+}
+
 .lens-legend {
   display: flex;
   flex-wrap: wrap;

@@ -16,7 +16,7 @@ import type { createContext, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { empireName } from './empireContent.ts';
-import { formatNum } from './num.tsx';
+import { formatNum, Num } from './num.tsx';
 
 const lenses = [
   'Settler',
@@ -32,7 +32,7 @@ const deferred = { 7: 'deferred-to-WP-115', 8: 'deferred-to-WP-113' } as const;
 const legends = [
   'No tint: inland without fresh water',
   'Best placeable district and its adjacency bonus',
-  '◇ Bonus · ◆ Luxury · ▲ Strategic · ✓ Owned source',
+  '',
   '⚒ Available improvement · ◇ Unimproved resource · × Pillaged',
   'Owner tint and owner number',
   'Route tint and owner number · ◆ Trading post · · Trader range',
@@ -50,6 +50,13 @@ const foundingStyles = [
   ['Coast', '≈', 'waves'],
   ['Invalid', '×', 'hatch'],
 ] as const;
+const resourceStyles = [
+  ['◇', 'Bonus'],
+  ['◆', 'Luxury'],
+  ['▲', 'Strategic'],
+  ['✓', 'Owned source'],
+] as const;
+const yieldStyles = ['Food', 'Production', 'Gold', 'Science', 'Culture', 'Faith'] as const;
 const settingsKey = 'map-lens-toggles';
 const defaults = { yields: false, resources: true, grid: true, strategic: false };
 type Toggles = typeof defaults;
@@ -125,8 +132,8 @@ export function LensBar({
   marks: ReadonlyMap<number, TileMark>;
 }) {
   const ownerStyles = new Map(
-    [...marks.values()].flatMap(({ pattern, label, tint }) =>
-      pattern === 'emblem' && label && tint ? [[label.split(' ')[0]!, tint] as const] : [],
+    [...marks.values()].flatMap(({ ownerNumber, tint }) =>
+      ownerNumber !== undefined && tint ? [[ownerNumber, tint] as const] : [],
     ),
   );
   return (
@@ -181,7 +188,7 @@ export function LensBar({
           {name}
         </button>
       ))}
-      {active > 0 && (
+      {(active > 0 || toggles.yields) && (
         <div class="lens-legend" aria-label="Lens legend">
           {active === 1 &&
             foundingStyles.map(([name, glyph, pattern], i) => (
@@ -195,15 +202,28 @@ export function LensBar({
                 {name}
               </span>
             ))}
-          {[...ownerStyles].map(([glyph, tint]) => (
-            <span key={glyph}>
-              <i class="lens-swatch emblem" style={{ backgroundColor: tint }}>
-                {glyph}
-              </i>
-              Owner {glyph}
+          {[...ownerStyles]
+            .sort(([a], [b]) => a - b)
+            .map(([owner, tint]) => (
+              <span key={owner}>
+                <i class="lens-swatch emblem" style={{ backgroundColor: tint }}>
+                  <Num value={owner} />
+                </i>
+                Owner <Num value={owner} />
+              </span>
+            ))}
+          {!!legends[active - 1] && <span>{legends[active - 1]}</span>}
+          {active === 3 &&
+            resourceStyles.map(([glyph, name]) => (
+              <span key={name}>
+                {glyph} {name}
+              </span>
+            ))}
+          {toggles.yields && (
+            <span>
+              Yields: {yieldStyles.map((name) => `${name[0]!.toLowerCase()} ${name}`).join(' · ')}
             </span>
-          ))}
-          <span>{legends[active - 1]}</span>
+          )}
         </div>
       )}
     </div>
@@ -251,8 +271,8 @@ export function lensMarks(
     if (resource && (toggles.resources || active === 3)) {
       const kind = rules.records[resource]?.class;
       mark.resource =
-        (kind === 'strategic' ? '▲' : kind === 'luxury' ? '◆' : '◇') +
-        (visible && isSource(state, ctx, tile, civ) ? '✓' : '');
+        resourceStyles[kind === 'strategic' ? 2 : kind === 'luxury' ? 1 : 0][0] +
+        (visible && isSource(state, ctx, tile, civ) ? resourceStyles[3][0] : '');
       mark.title = empireName(resource);
       mark.content = resource;
     }

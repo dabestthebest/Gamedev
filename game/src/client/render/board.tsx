@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useLayoutEffect } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -59,6 +60,19 @@ export function Board({
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
   );
+  const svgRef = camera.ref;
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    function syncScale() {
+      const scale = svg?.getScreenCTM()?.a;
+      if (scale && svg) svg.style.setProperty('--lens-number-scale', String(1 / scale));
+    }
+    syncScale();
+    const observer = new ResizeObserver(syncScale);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [svgRef, bounds.width, bounds.height]);
   const unitTiles = new Map<number, GameState['units'][number][]>();
   for (const unit of Object.values(state.units)) {
     if (fog(unit.tile) !== 'visible') continue;
@@ -185,13 +199,19 @@ export function Board({
                 {mark.pattern && mark.pattern !== 'emblem' && (
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
                 )}
-                <text x="-14" y="-6">
+                <text
+                  x="-14"
+                  y="-6"
+                  class={
+                    mark.adjacency || mark.ownerNumber !== undefined ? 'lens-number' : undefined
+                  }
+                >
                   {renderMark ? renderMark(mark, 'label') : mark.label}
                 </text>
                 <text x="6" y="-6">
                   {mark.resource}
                 </text>
-                <text x="-17" y="18">
+                <text x="-17" y="18" class="lens-number">
                   {renderMark ? renderMark(mark, 'yields') : mark.yieldLabel}
                 </text>
               </g>

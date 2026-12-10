@@ -637,6 +637,39 @@ test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic len
   await expect(lens).toHaveValue('1');
 });
 
+test('WP-068-AC2 UI-800 UI-820: legend keys match their overlays and yield numbers stay 12px at zoom', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const legend = page.locator('[aria-label="Lens legend"]');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  await expect(legend).toContainText('f Food · p Production · g Gold');
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await lens.selectOption('3');
+  await expect(legend).toContainText('◆ Luxury');
+  await expect(legend).toContainText('✓ Owned source');
+  await lens.selectOption('1');
+  await page.getByRole('combobox', { name: 'Colour-blind mode' }).selectOption('Tritanopia');
+  await expect(legend.locator('.dots')).toHaveCSS('background-color', 'rgb(0, 158, 115)');
+  await expect(legend.locator('.waves')).toHaveCSS('background-color', 'rgb(204, 204, 204)');
+  await expect(legend.locator('.hatch')).toHaveCSS('background-color', 'rgb(213, 94, 0)');
+
+  const board = page.getByLabel(/^Hex map/);
+  const text = board.locator('text.lens-number').filter({ hasText: /\d/ }).first();
+  const fontSize = () =>
+    text.evaluate(
+      (node) =>
+        parseFloat(getComputedStyle(node).fontSize) * (node as SVGTextElement).getScreenCTM()!.a,
+    );
+  await expect.poll(fontSize).toBeCloseTo(12, 1);
+  const initial = await board.getAttribute('viewBox');
+  await board.hover();
+  await page.mouse.wheel(0, -300);
+  await expect(board).not.toHaveAttribute('viewBox', initial!);
+  await expect.poll(fontSize).toBeCloseTo(12, 1);
+  await page.screenshot({ path: info.outputPath('tritanopia-legend-yields.png') });
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {
