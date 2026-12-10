@@ -52,6 +52,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "influence.pct": "deferred-to-WP-128",
   "loyalty.flat": "deferred-to-WP-112",
   "loyalty.occupationImmune": "deferred-to-WP-112",
+  "moves.ignoreTerrain": "deferred-to-WP-014",
   "production.pct": "deferred-to-WP-017",
   "purchase.allow": "deferred-to-WP-133",
   "religionPressure.pct": "deferred-to-WP-115",
@@ -62,7 +63,8 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "yield.pct": "deferred-to-WP-055",
   "yield.pctPerCount": "deferred-to-WP-105",
   "yield.perCityState": "deferred-to-WP-128",
-  "yield.perTile": "deferred-to-WP-055"
+  "yield.perTile": "deferred-to-WP-055",
+  "yield.terrainCopy": "deferred-to-WP-101"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
@@ -72,6 +74,7 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "civ.noMajorWar": "deferred-to-WP-105",
   "coastal": "deferred-to-WP-063",
   "combat.opponentOwner": "deferred-to-WP-018",
+  "combat.ownTile": "deferred-to-WP-059",
   "combat.role": "deferred-to-WP-059",
   "self.adjacentMilitary": "deferred-to-WP-018",
   "self.class": "deferred-to-WP-013",

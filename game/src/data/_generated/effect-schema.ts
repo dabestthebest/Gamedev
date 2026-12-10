@@ -190,6 +190,36 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.ownTile"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "in": {
+                  "enum": [
+                    "hills",
+                    "woods",
+                    "rainforest"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "combat.role"
             },
             "params": {
@@ -1048,6 +1078,59 @@ export default {
             },
             "military": {
               "type": "boolean"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "moves.ignoreTerrain"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-014",
+          "type": "object",
+          "required": [
+            "what"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "what": {
+              "enum": [
+                "hills",
+                "woods",
+                "rainforest",
+                "marsh",
+                "river"
+              ]
             }
           }
         },
@@ -2397,6 +2480,45 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.terrainCopy"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-101",
+          "type": "object",
+          "additionalProperties": false
         },
         "scope": {
           "enum": [

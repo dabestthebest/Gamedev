@@ -1,0 +1,219 @@
+[
+  {
+    "id": "nw.mount_kilimanjaro",
+    "tiles": 1,
+    "passable": false,
+    "workable": false,
+    "relief": "mountain",
+    "tileYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 2,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "effects": [],
+    "site": "nw.mount_kilimanjaro"
+  },
+  {
+    "id": "nw.torres_del_paine",
+    "tiles": 2,
+    "passable": false,
+    "workable": false,
+    "relief": "flat",
+    "tileYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "effects": [
+      {
+        "kind": "yield.terrainCopy",
+        "scope": "adjacentTiles",
+        "params": {},
+        "when": []
+      }
+    ],
+    "site": "nw.torres_del_paine"
+  },
+  {
+    "id": "nw.great_barrier_reef",
+    "tiles": 2,
+    "passable": true,
+    "workable": true,
+    "relief": "flat",
+    "tileYields": {
+      "food": 2,
+      "production": 1,
+      "gold": 0,
+      "science": 2,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "effects": [],
+    "site": "nw.great_barrier_reef"
+  },
+  {
+    "id": "nw.matterhorn",
+    "tiles": 1,
+    "passable": false,
+    "workable": false,
+    "relief": "mountain",
+    "tileYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 1,
+      "faith": 0
+    },
+    "effects": [
+      {
+        "kind": "moves.ignoreTerrain",
+        "scope": "units",
+        "params": {
+          "what": "hills"
+        },
+        "when": []
+      },
+      {
+        "kind": "combat.strength",
+        "scope": "units",
+        "params": {
+          "amount": 3
+        },
+        "when": [
+          {
+            "kind": "combat.ownTile",
+            "params": {
+              "in": "hills"
+            }
+          }
+        ]
+      }
+    ],
+    "site": "nw.matterhorn"
+  },
+  {
+    "id": "nw.crater_lake",
+    "tiles": 1,
+    "passable": true,
+    "workable": true,
+    "relief": "flat",
+    "tileYields": {
+      "food": 1,
+      "production": 0,
+      "gold": 0,
+      "science": 1,
+      "culture": 0,
+      "faith": 5
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "effects": [],
+    "site": "nw.crater_lake"
+  },
+  {
+    "id": "nw.cerro_de_potosi",
+    "tiles": 1,
+    "passable": false,
+    "workable": false,
+    "relief": "mountain",
+    "tileYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 2,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "effects": [
+      {
+        "kind": "tradeRoute.yield",
+        "scope": "thisCity",
+        "params": {
+          "routeKind": "international",
+          "yield": "gold",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "site": "nw.cerro_de_potosi"
+  },
+  {
+    "id": "nw.uluru",
+    "tiles": 1,
+    "passable": false,
+    "workable": false,
+    "relief": "flat",
+    "tileYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "adjacentYields": {
+      "food": 0,
+      "production": 0,
+      "gold": 0,
+      "science": 0,
+      "culture": 2,
+      "faith": 2
+    },
+    "effects": [],
+    "site": "nw.uluru"
+  }
+]

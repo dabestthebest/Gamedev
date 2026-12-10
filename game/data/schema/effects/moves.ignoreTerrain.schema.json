@@ -1,0 +1,11 @@
+{
+  "$comment": "deferred-to-WP-014",
+  "type": "object",
+  "required": ["what"],
+  "additionalProperties": false,
+  "properties": {
+    "what": {
+      "enum": ["hills", "woods", "rainforest", "marsh", "river"]
+    }
+  }
+}

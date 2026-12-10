@@ -677,6 +677,8 @@ Building area effects use the shared effect schema, so yield amounts and referen
 
 Effect and condition parameters may refer to manifest constants as `NAMESPACE.NAME`. Resolve the raw value before schema validation and apply the parameter's unit conversion once. The grouped city-state roster uses this contract for suzerain bonuses in `constants/cs.json`.
 
+The natural wonder registry validates terrain relief, passability, tile counts, site IDs, and shared effects. Its tile and adjacent yield vectors are authored as whole units and load in tenths. The map and world consumers belong to WP-101.
+
 The M2 ruleset manifest registers `constants/tile.json` after the existing categories. WP-053a owns both the registration and the registered file so the loader can validate the ruleset before WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
 
 WP-070c appends `constants/ai.json` for Builder jobs, scouting, gold reserves and route scoring. Scout and job scores and gold reserves are whole numbers, except `BUILDER_DISTANCE_COST`, which is stored in score tenths. Route weights are integer percentages so faith's 0.75 multiplier stays exact. Builder automation radius remains in the `TILE` namespace (TILE-680).

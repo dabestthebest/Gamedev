@@ -3,6 +3,43 @@ import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-071-AC1 WP-071-AC2 WORLD-610 WORLD-660: register canonical natural wonders and their exact yield parts', () => {
+  const { order, records } = loadRuleset();
+  expect(order.nw).toEqual([
+    'nw.mount_kilimanjaro',
+    'nw.torres_del_paine',
+    'nw.great_barrier_reef',
+    'nw.matterhorn',
+    'nw.crater_lake',
+    'nw.cerro_de_potosi',
+    'nw.uluru',
+  ]);
+  expect(records['nw.great_barrier_reef']).toMatchObject({
+    tiles: 2,
+    passable: true,
+    workable: true,
+    tileYields: { food: 20, production: 10, science: 20 },
+    site: 'nw.great_barrier_reef',
+  });
+  expect(records['nw.matterhorn']).toMatchObject({
+    relief: 'mountain',
+    passable: false,
+    workable: false,
+    effects: [
+      { kind: 'moves.ignoreTerrain', params: { what: 'hills' } },
+      {
+        kind: 'combat.strength',
+        params: { amount: 3 },
+        when: [{ kind: 'combat.ownTile', params: { in: 'hills' } }],
+      },
+    ],
+  });
+  expect(records['nw.cerro_de_potosi']).toMatchObject({
+    adjacentYields: { gold: 20 },
+    effects: [{ kind: 'tradeRoute.yield', params: { amount: 30 } }],
+  });
+});
+
 test('WP-071-AC1 WP-071-AC2 WP-071-AC3 CS-520: load the eight suzerain bonuses with resolved effect constants', () => {
   const rules = loadRuleset();
   expect(rules.order.cs).toEqual([

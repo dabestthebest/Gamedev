@@ -26,6 +26,7 @@
     "constants/dist.json",
     "constants/trade.json",
     "constants/era.json",
-    "constants/cs.json"
+    "constants/cs.json",
+    "natural-wonders.json"
   ]
 }
