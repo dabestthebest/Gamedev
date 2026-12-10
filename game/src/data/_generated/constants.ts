@@ -284,6 +284,7 @@ export interface Constants {
     GP_BASE_COST_MEDIEVAL: number;
     GP_BASE_COST_MODERN: number;
     GP_BASE_COST_RENAISSANCE: number;
+    GP_EFFECT_RANGE: number;
     GP_ERA_AHEAD_MIN_WORLD_ERA: number;
     GP_ERA_AHEAD_PCT_0: Pct;
     GP_ERA_AHEAD_PCT_1: Pct;

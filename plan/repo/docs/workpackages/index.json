@@ -2705,7 +2705,8 @@
       "unblocks": [
         "WP-064",
         "WP-070b",
-        "WP-070f"
+        "WP-070f",
+        "WP-117b"
       ],
       "owns": [
         "src/rules/units/**/!(slice|commands|events).ts",
@@ -5665,6 +5666,7 @@
       "deps": [
         "WP-063",
         "WP-117a",
+        "WP-117b",
         "WP-133",
         "WP-134"
       ],
@@ -5689,7 +5691,7 @@
       "specRefs": [
         "GP-600..GP-720",
         "GP-740..GP-760",
-        "GP-780..GP-960"
+        "GP-790..GP-960"
       ],
       "goal": "Activate legal persons, reject invalid previews, and verify aura, great-work transfer and production refund effects.",
       "humanCheckpoint": "PT-3",
@@ -5718,6 +5720,37 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/technology.md"],
       "specRefs": ["GP-730", "GP-770"],
       "goal": "Connect Great Person science and eureka grants to the tech system before enabling activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117b",
+      "slug": "apply-great-person-range-grants",
+      "title": "Apply Great Person range grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-059"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/architecture.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{059,117,117b}-*.md",
+        "data/rules/constants/gp.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/units/{experience,greatPersonGrants,system}.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/fixtures/ruleset/{constants/gp.json,FROZEN.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-117b-apply-great-person-range-grants.test.ts",
+        "docs/progress/log/WP-117b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-780"],
+      "goal": "Connect tile-targeted promotion and healing grants to the units system before enabling activation.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

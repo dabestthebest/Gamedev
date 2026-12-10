@@ -16,6 +16,7 @@
   "GP_ERA_AHEAD_PCT_3": { "kind": "pct", "value": 686 },
   "GP_ERA_AHEAD_PCT_4": { "kind": "pct", "value": 2343 },
   "GP_FAITH_PER_POINT_PCT": { "kind": "pct", "value": 100 },
+  "GP_EFFECT_RANGE": { "kind": "int", "value": 2 },
   "PATRONAGE_GOLD_BASE": { "kind": "int", "value": 80 },
   "PATRONAGE_GOLD_PER_POINT": { "kind": "int", "value": 15 },
   "PATRONAGE_FAITH_BASE": { "kind": "int", "value": 60 },

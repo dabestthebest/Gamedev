@@ -365,7 +365,7 @@ export const REACTIONS = {
   DistrictCompleted: [system1.reactions.DistrictCompleted, system5.reactions.DistrictCompleted, system9.reactions.DistrictCompleted, system15.reactions.DistrictCompleted],
   BuildingCompleted: [system1.reactions.BuildingCompleted, system5.reactions.BuildingCompleted, system8.reactions.BuildingCompleted, system9.reactions.BuildingCompleted],
   DistrictRepaired: [system5.reactions.DistrictRepaired],
-  EffectGranted: [system1.reactions.EffectGranted, system2.reactions.EffectGranted, system6.reactions.EffectGranted, system8.reactions.EffectGranted, system9.reactions.EffectGranted, system10.reactions.EffectGranted, system12.reactions.EffectGranted, system14.reactions.EffectGranted, system15.reactions.EffectGranted],
+  EffectGranted: [system1.reactions.EffectGranted, system2.reactions.EffectGranted, system4.reactions.EffectGranted, system6.reactions.EffectGranted, system8.reactions.EffectGranted, system9.reactions.EffectGranted, system10.reactions.EffectGranted, system12.reactions.EffectGranted, system14.reactions.EffectGranted, system15.reactions.EffectGranted],
   UnitCreated: [system0.reactions.UnitCreated, system1.reactions.UnitCreated, system13.reactions.UnitCreated, system17.reactions.UnitCreated],
   UnitRemoved: [system9.reactions.UnitRemoved, system11.reactions.UnitRemoved, system12.reactions.UnitRemoved, system13.reactions.UnitRemoved, system16.reactions.UnitRemoved, system17.reactions.UnitRemoved],
   UnitCaptured: [system16.reactions.UnitCaptured],

@@ -1787,7 +1787,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `WonderLost` | wonders | `city, wonder, to: CivId, refund: T10` | yes | N |
 | `WonderRaceWarning` | wonders | `civ, wonder, rival: CivId, turnsLeft: number` | yes | N |
 | `TreasuryShortfall` | cities | `civ, shortfall: T10` | yes | N |
-| `EffectGranted` | engine | `target: EffectTarget, effect: Effect, source: EffectSource`. Great Person research uses source `greatPerson`, `science {pct, perMountain, perNaturalWonder}` for a city, or `grant {kind: 'eureka', tech}` / `grant {kind: 'randomEureka', eras, count}` for a city or civilization (GP-730, GP-770). | no | N |
+| `EffectGranted` | engine | `target: EffectTarget, effect: Effect, source: EffectSource`. Great Person research uses source `greatPerson`, `science {pct, perMountain, perNaturalWonder}` for a city, or `grant {kind: 'eureka', tech}` / `grant {kind: 'randomEureka', eras, count}` for a city or civilization (GP-730, GP-770). Great Person range grants use `grant {kind: 'promote', levels, domain}` / `grant {kind: 'heal', domain}` with a tile target (GP-780). | no | N |
 
 `YieldAmounts = { food: T10; production: T10; gold: T10; science: T10; culture: T10; faith: T10 }`.
 

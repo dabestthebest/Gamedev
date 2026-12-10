@@ -6,7 +6,7 @@
 | Lane | A |
 | Type / size | rules / M |
 | Depends on | [WP-053f](WP-053f-register-promotions.md), [WP-057](WP-057-connect-roads-and-read-resource-stocks.md), [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md) |
-| Unblocks | [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md), [WP-070f](WP-070f-expose-read-only-builder-score-inputs.md) |
+| Unblocks | [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md), [WP-070f](WP-070f-expose-read-only-builder-score-inputs.md), [WP-117b](WP-117b-apply-great-person-range-grants.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `UNIT-810..UNIT-995` |
 

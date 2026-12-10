@@ -5,6 +5,7 @@ import type { CivId } from '#rules/state/ids.ts';
 import { isLand } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { disband } from './disband.ts';
+import { applyGreatPersonRangeGrant } from './greatPersonGrants.ts';
 import { healUnits } from './healing.ts';
 import { setUnitOrder } from './orders.ts';
 import { canFortify } from './placement.ts';
@@ -40,6 +41,9 @@ const system = {
     DisbandUnit: disband,
   },
   reactions: {
+    EffectGranted(state, { source, target, effect }, ctx) {
+      if (source.kind === 'greatPerson') applyGreatPersonRangeGrant(state, ctx, target, effect);
+    },
     AgeStarted: refreshDedicationMovement,
     DedicationChosen: refreshDedicationMovement,
   },
