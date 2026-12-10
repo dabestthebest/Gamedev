@@ -42,5 +42,9 @@
   {
     "id": "uclass.religious",
     "military": false
+  },
+  {
+    "id": "uclass.great_person",
+    "military": false
   }
 ]

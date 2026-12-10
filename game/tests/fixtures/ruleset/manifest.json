@@ -33,6 +33,10 @@
     "abilities.json",
     "factions.json",
     "moments.json",
-    "dedications.json"
+    "dedications.json",
+    "beliefs.json",
+    "constants/rel.json",
+    "wonders.json",
+    "constants/vic.json"
   ]
 }

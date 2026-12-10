@@ -14,7 +14,7 @@
 
 Test Rocketry and component order, Utopia eligibility and the rule clearing stored project progress in other cities.
 
-- **Owns in the game repo:** `src/rules/victory/**/!(slice|commands|events).ts`, `src/rules/culture/**/!(slice|commands|events).ts`, `tests/unit/rules/victory/**/!(slice|commands|events).test.ts`, `tests/unit/rules/culture/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-155-complete-science-and-culture-projects.test.ts`, `docs/progress/log/WP-155.md`.
+- **Owns in the game repo:** `data/rules/projects.json`, `data/rules/constants/vic.json`, `data/i18n/en/projects.json`, `src/rules/victory/**/!(slice|commands|events).ts`, `src/rules/culture/**/!(slice|commands|events).ts`, `tests/unit/rules/victory/**/!(slice|commands|events).test.ts`, `tests/unit/rules/culture/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-155-complete-science-and-culture-projects.test.ts`, `docs/progress/log/WP-155.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/victory-flow.md](../design/victory-flow.md), [docs/design/culture-policies.md](../design/culture-policies.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

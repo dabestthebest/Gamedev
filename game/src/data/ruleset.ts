@@ -173,7 +173,12 @@ function deriveBuildingEras(records: Record<string, RecordData>, buildings: read
 }
 
 function compileSchemas(schemas: Schemas, names: readonly string[]) {
-  const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
+  const ajv = new Ajv2020({
+    strict: true,
+    allErrors: true,
+    multipleOfPrecision: 10,
+    inlineRefs: false,
+  });
   ajv.addKeyword({
     keyword: 'idCategory',
     schemaType: 'string',
@@ -455,6 +460,14 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
       if (Object.hasOwn(records, row.id)) {
         problems.push(`ERROR data/rules/${file} /: duplicate id ${row.id}`);
         continue;
+      }
+      if (file === 'projects.json' && row.kind === 'victory' && row.victory === 'science') {
+        const cost = constants.VIC?.SPACE_COMPONENT_COST;
+        if (cost === undefined)
+          problems.push(
+            `ERROR ruleset /${row.id}/baseCost: missing constant VIC.SPACE_COMPONENT_COST`,
+          );
+        else row.baseCost = cost;
       }
       records[row.id] = row;
       (order[row.id.split('.')[0]!] ??= []).push(row.id);

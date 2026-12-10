@@ -72,6 +72,73 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "city.hasActiveBuilding"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-133",
+              "type": "object",
+              "properties": {
+                "building": {
+                  "type": "string",
+                  "idCategory": "bld"
+                }
+              },
+              "required": [
+                "building"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "city.holySiteOnRiver"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-114",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "city.noSpecialtyDistrict"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-114",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "cityHasBuilding"
             },
             "params": {
@@ -483,6 +550,32 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.targetFollowsOwnReligion"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-133",
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "const": "foreign"
+                }
+              },
+              "required": [
+                "owner"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "hasDistrict"
             },
             "params": {
@@ -497,6 +590,65 @@ export default {
                   "idCategory": "dist"
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "item.era"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-114",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "idCategory": "era"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "owner.knowsTech"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-131",
+              "type": "object",
+              "properties": {
+                "tech": {
+                  "type": "string",
+                  "idCategory": "tech"
+                }
+              },
+              "required": [
+                "tech"
+              ],
+              "additionalProperties": false
             }
           }
         },
@@ -556,6 +708,79 @@ export default {
                   }
                 }
               }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "self.embarked"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-117",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "tile.followsOwnReligion"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-133",
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "const": "friendly"
+                }
+              },
+              "required": [
+                "owner"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "tile.improvement"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-114",
+              "type": "object",
+              "properties": {
+                "improvement": {
+                  "type": "string",
+                  "idCategory": "imp"
+                }
+              },
+              "required": [
+                "improvement"
+              ],
+              "additionalProperties": false
             }
           }
         },
@@ -1037,6 +1262,53 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "district.capacity"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-117",
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          },
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "eureka.pct"
         },
         "params": {
@@ -1048,6 +1320,58 @@ export default {
           "properties": {
             "pct": {
               "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "gpp.flat"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-116",
+          "type": "object",
+          "required": [
+            "class",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "class": {
+              "type": "string",
+              "idCategory": "gp"
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
             }
           }
         },
@@ -1102,6 +1426,265 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "gpp.perDistrict"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-116",
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            },
+            "districts": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "dist"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "grant"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-118",
+          "oneOf": [
+            {
+              "type": "object",
+              "properties": {
+                "unit": {
+                  "type": "string",
+                  "idCategory": "unit"
+                }
+              },
+              "required": [
+                "unit"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "prophetPoints"
+                },
+                "fallbackFaith": {
+                  "$ref": "common.schema.json#/$defs/amount"
+                }
+              },
+              "required": [
+                "kind",
+                "fallbackFaith"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "builderCharges"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "eurekas"
+                },
+                "eras": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "idCategory": "era"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "kind",
+                "eras"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "unit"
+                },
+                "type": {
+                  "type": "string",
+                  "idCategory": "unit"
+                },
+                "line": {
+                  "type": "string",
+                  "idCategory": "uclass"
+                },
+                "promotionLevels": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "kind",
+                "type",
+                "promotionLevels"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "promotionLevel"
+                },
+                "levels": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "domain": {
+                  "enum": [
+                    "land",
+                    "naval"
+                  ]
+                }
+              },
+              "required": [
+                "kind",
+                "levels",
+                "domain"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "population"
+                },
+                "amount": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "kind",
+                "amount"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "freePolicy": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "freePolicy"
+              ],
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "const": "treasuryPct"
+                },
+                "pct": {
+                  "$ref": "common.schema.json#/$defs/pct"
+                }
+              },
+              "required": [
+                "kind",
+                "pct"
+              ],
+              "additionalProperties": false
+            }
+          ]
         },
         "scope": {
           "enum": [
@@ -1192,6 +1775,16 @@ export default {
           "properties": {
             "amount": {
               "$ref": "common.schema.json#/$defs/amount"
+            },
+            "range": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "excludeSource": {
+              "type": "boolean"
+            },
+            "noStack": {
+              "type": "boolean"
             }
           }
         },
@@ -1959,7 +2552,8 @@ export default {
                   "enum": [
                     "honorKillCulture",
                     "honorKillGold",
-                    "honorCampAlert"
+                    "honorCampAlert",
+                    "doubleNavalUnits"
                   ]
                 }
               }
@@ -2051,6 +2645,47 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "tile.fort"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-118",
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {}
         },
         "scope": {
           "enum": [
@@ -2230,6 +2865,58 @@ export default {
               ]
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "unitCap.flat"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-132",
+          "type": "object",
+          "properties": {
+            "unit": {
+              "type": "string",
+              "idCategory": "unit"
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            }
+          },
+          "required": [
+            "unit",
+            "amount"
+          ],
+          "additionalProperties": false
         },
         "scope": {
           "enum": [
@@ -2657,6 +3344,229 @@ export default {
               "minimum": 0
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perDistrictNeighbour"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-114",
+          "type": "object",
+          "properties": {
+            "district": {
+              "type": "string",
+              "idCategory": "dist"
+            },
+            "terrains": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "ter"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "features": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "feat"
+              },
+              "minItems": 1,
+              "uniqueItems": true
+            },
+            "excludeMountain": {
+              "type": "boolean"
+            },
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
+          },
+          "required": [
+            "district",
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "allOf": [
+            {
+              "anyOf": [
+                {
+                  "required": [
+                    "terrains"
+                  ],
+                  "properties": {
+                    "terrains": true
+                  }
+                },
+                {
+                  "required": [
+                    "features"
+                  ],
+                  "properties": {
+                    "features": true
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perFollowingCity"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-131",
+          "type": "object",
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
+          },
+          "required": [
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perForeignFollowers"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-131",
+          "type": "object",
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "per": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "yield",
+            "per"
+          ],
+          "additionalProperties": false
         },
         "scope": {
           "enum": [

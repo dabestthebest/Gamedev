@@ -9,7 +9,7 @@ All 51 catalog entries have a progress log. This audit reconciles those logs and
 | WP-052 | Complete. |
 | WP-053a | Complete. |
 | WP-053b | Complete. |
-| WP-053 | Open: remaining generic units, classes, buildings, promotions and ability records (WP-053); religion and faith consumers WP-132/WP-133; victory projects WP-155. Unique roster is WP-150. |
+| WP-053 | Open: M2 runtime verification; the generic roster passes the M2 gate. Religion and faith consumers are WP-132/WP-133, victory project runtime is WP-155, and the unique roster is WP-150. |
 | WP-053c | Complete. |
 | WP-053d | Complete. Feature removal and harvest landed in WP-073 and automation in WP-070. |
 | WP-053e | Complete. |
@@ -44,7 +44,7 @@ All 51 catalog entries have a progress log. This audit reconciles those logs and
 | WP-070f | Complete. |
 | WP-070g | Complete. |
 | WP-071a | Complete for the grouped loader and current descriptor registration. Runtime Shipyard effects are WP-055/WP-072 and runtime suzerainty WP-105. |
-| WP-071 | Open: belief, Great Person, world wonder and dedication rosters still need their data contracts and rows (WP-071). Natural wonder and diplomacy data are registered; runtime owners are WP-101 and WP-106 through WP-110. Per-belief `aiTags` await a human decision. Deferred: worship buildings and their linked beliefs WP-131, purchase integration WP-133, Madrasa WP-150. |
+| WP-071 | M2 roster complete. Per-belief `aiTags` await a human decision and remain absent. Runtime owners include WP-101, WP-102, WP-103, WP-106 through WP-110, WP-114 through WP-118, WP-131 through WP-133, WP-150, and WP-155, as detailed in the WP-071 log. |
 | WP-072 | Open: broader district effects, including consuming adjacency as yield for Shipyard (WP-072); full record coverage WP-053/WP-071. |
 | WP-073 | Deferred: wonder-site progress WP-118. Live embarkation landed in WP-058. |
 | WP-074 | Deferred: live transfer and raze WP-100 and unique replacement content WP-151. The planning and wonder helpers landed in WP-074a. |

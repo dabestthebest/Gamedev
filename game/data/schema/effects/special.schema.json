@@ -6,7 +6,7 @@
       "additionalProperties": false,
       "properties": {
         "handler": {
-          "enum": ["honorKillCulture", "honorKillGold", "honorCampAlert"]
+          "enum": ["honorKillCulture", "honorKillGold", "honorCampAlert", "doubleNavalUnits"]
         }
       }
     },

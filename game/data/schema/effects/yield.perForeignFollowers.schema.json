@@ -1,0 +1,15 @@
+{
+  "$comment": "deferred-to-WP-131",
+  "type": "object",
+  "properties": {
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "per": {
+      "type": "integer",
+      "minimum": 1
+    }
+  },
+  "required": ["yield", "per"],
+  "additionalProperties": false
+}

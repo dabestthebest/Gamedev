@@ -1,0 +1,7 @@
+{
+  "$comment": "deferred-to-WP-117",
+  "type": "object",
+  "properties": { "amount": { "$ref": "common.schema.json#/$defs/int" } },
+  "required": ["amount"],
+  "additionalProperties": false
+}

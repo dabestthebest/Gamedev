@@ -3,6 +3,135 @@ import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 GP-020 GP-720: Great Person grants retain order and fixed-point values', () => {
+  const { order, records } = loadRuleset();
+  expect(order.person).toHaveLength(64);
+  expect(order.person?.slice(0, 2)).toEqual(['person.euclid', 'person.hypatia']);
+  expect(order.person?.slice(-4)).toEqual([
+    'person.confucius',
+    'person.zoroaster',
+    'person.laozi',
+    'person.bodhidharma',
+  ]);
+  expect(records['person.euclid']?.grants).toEqual([
+    { eureka: { tech: 'tech.mathematics' } },
+    { randomEureka: { count: 1, eras: ['era.medieval'] } },
+  ]);
+  expect(records['person.homer']).toMatchObject({
+    greatWorkCulture: 20,
+    grants: [{ greatWork: {} }, { culture: { amount: 400 } }],
+  });
+  const projects = ['proj.launch_booster', 'proj.launch_guidance', 'proj.launch_capsule'];
+  expect(records['person.robert_goddard']).toMatchObject({
+    grants: [{ eureka: { tech: 'tech.combustion' } }],
+    legacy: [{ kind: 'production.pct', params: { class: 'project', pct: 15, item: projects } }],
+  });
+  for (const project of projects)
+    expect(records[project]).toMatchObject({
+      kind: 'victory',
+      victory: 'science',
+      tech: 'tech.rocketry',
+      baseCost: 5000,
+      requiresDistrict: 'dist.industrial_zone',
+      requiresBuilding: 'bld.factory',
+      onePerCityGroup: 'launch',
+    });
+});
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 DIST-760 DIST-850 DIST-860: world wonders retain placement, costs and completion grants', () => {
+  const { order, records } = loadRuleset();
+  expect(order.won).toHaveLength(18);
+  expect(records['won.great_library']).toMatchObject({
+    cost: 2600,
+    placement: [
+      { kind: 'flat' },
+      { kind: 'adjacentDistrict', district: 'dist.campus', building: 'bld.library' },
+    ],
+  });
+  expect(records['won.forbidden_city']?.onComplete).toEqual([
+    { kind: 'grant', scope: 'civ', params: { freePolicy: 1 }, when: [] },
+  ]);
+});
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 GP-010 GP-620: Great Person classes refer to earned civilian units', () => {
+  const { order, records } = loadRuleset();
+  const classes = ['scientist', 'engineer', 'merchant', 'general', 'admiral', 'prophet', 'artist'];
+  expect(order.gp).toEqual(classes.map((name) => 'gp.great_' + name));
+  expect(records['uclass.great_person']?.military).toBe(false);
+  for (const [order, name] of classes.entries()) {
+    const unit = name === 'prophet' ? null : 'unit.great_' + name;
+    const aura = name === 'general' ? 'land' : name === 'admiral' ? 'naval' : null;
+    expect(records['gp.great_' + name]).toMatchObject({ unitType: unit, aura, order });
+    if (unit)
+      expect(records[unit]).toMatchObject({
+        class: 'uclass.great_person',
+        domain: 'land',
+        era: 'era.classical',
+        moves: 16,
+        sight: 2,
+        cost: null,
+        buildable: false,
+        goldPurchase: false,
+      });
+  }
+});
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows preserve canonical effects without AI tags', () => {
+  const { order, records } = loadRuleset();
+  expect(order.bel).toEqual([
+    'bel.earth_spirits',
+    'bel.sacred_path',
+    'bel.stone_circles',
+    'bel.fertility_rites',
+    'bel.river_goddess',
+    'bel.city_patron_goddess',
+    'bel.divine_spark',
+    'bel.god_of_the_forge',
+    'bel.god_of_the_sea',
+    'bel.tithe',
+    'bel.pilgrimage',
+    'bel.world_church',
+    'bel.cross_cultural_dialogue',
+    'bel.work_ethic',
+    'bel.choral_music',
+    'bel.feed_the_world',
+    'bel.jesuit_education',
+    'bel.scripture',
+    'bel.holy_order',
+    'bel.defender_of_the_faith',
+    'bel.crusade',
+  ]);
+  for (const id of order.bel!) expect(records[id]).not.toHaveProperty('aiTags');
+  expect(records['bel.earth_spirits']?.effects).toEqual([
+    {
+      kind: 'yield.perDistrictNeighbour',
+      scope: 'allCities',
+      when: [],
+      params: {
+        district: 'dist.holy_site',
+        terrains: ['ter.desert', 'ter.tundra', 'ter.snow'],
+        excludeMountain: true,
+        yield: 'faith',
+        amount: 10,
+      },
+    },
+  ]);
+  expect(records['bel.world_church']?.effects).toEqual([
+    {
+      kind: 'yield.perForeignFollowers',
+      scope: 'civ',
+      when: [],
+      params: { yield: 'culture', per: 4 },
+    },
+  ]);
+  expect(records['bel.holy_order']?.effects).toContainEqual({
+    kind: 'unitCap.flat',
+    scope: 'civ',
+    when: [],
+    params: { unit: 'unit.missionary', amount: 1 },
+  });
+});
+
 test('WP-071-AC1 WP-071-AC2 WP-071-AC3 ERA-210 ERA-250: historic moments and dedications preserve their canonical order and links', () => {
   const { order, records, constants } = loadRuleset();
   expect(order.moment).toHaveLength(32);

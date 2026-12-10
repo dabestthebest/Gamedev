@@ -166,7 +166,17 @@
       "required": ["buildable", "faithPrice"]
     },
     "else": {
-      "properties": { "cost": { "type": "number" }, "faithPrice": false }
+      "properties": { "faithPrice": false },
+      "if": { "properties": { "class": { "const": "uclass.great_person" } } },
+      "then": {
+        "properties": {
+          "cost": { "type": "null" },
+          "buildable": { "const": false },
+          "goldPurchase": { "const": false }
+        },
+        "required": ["buildable"]
+      },
+      "else": { "properties": { "cost": { "type": "number" } } }
     }
   }
 }

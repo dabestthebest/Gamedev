@@ -1,0 +1,17 @@
+{
+  "$comment": "deferred-to-WP-114",
+  "type": "object",
+  "properties": {
+    "in": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["in"],
+  "additionalProperties": false
+}

@@ -1,0 +1,111 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["id", "era", "tech", "cost", "placement", "effects", "onComplete"],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^won\\.[a-z0-9_]+$"
+      },
+      "era": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "tech": {
+        "type": "string",
+        "idCategory": "tech"
+      },
+      "cost": {
+        "$ref": "common.schema.json#/$defs/amount"
+      },
+      "placement": {
+        "type": "array",
+        "items": {
+          "oneOf": [
+            {
+              "type": "object",
+              "required": ["kind"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": ["flat", "hills", "river", "coast", "adjacentLand", "adjacentCityCenter"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["kind", "terrains"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "terrain"
+                },
+                "terrains": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "idCategory": "ter"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["kind", "resource"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "adjacentResource"
+                },
+                "resource": {
+                  "type": "string",
+                  "idCategory": "res"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": ["kind", "district"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "const": "adjacentDistrict"
+                },
+                "district": {
+                  "type": "string",
+                  "idCategory": "dist"
+                },
+                "building": {
+                  "type": "string",
+                  "idCategory": "bld"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "$ref": "effect.schema.json"
+        }
+      },
+      "onComplete": {
+        "type": "array",
+        "items": {
+          "$ref": "effect.schema.json",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "const": "grant"
+            }
+          }
+        }
+      }
+    }
+  }
+}

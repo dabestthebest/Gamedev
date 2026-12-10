@@ -1,0 +1,11 @@
+{
+  "$comment": "deferred-to-WP-133",
+  "type": "object",
+  "properties": {
+    "owner": {
+      "const": "foreign"
+    }
+  },
+  "required": ["owner"],
+  "additionalProperties": false
+}

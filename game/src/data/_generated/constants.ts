@@ -106,6 +106,9 @@ export interface Constants {
     ERA_MIN_TURNS_ANCIENT: number;
     TO_ARMS_KILLS_PER_TURN: number;
   };
+  REL: {
+    FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+  };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;
@@ -145,5 +148,8 @@ export interface Constants {
     TRADE_ATTITUDE_PER_ROUTE: T10;
     TRADE_BASE_CAPACITY: number;
     TRADING_POST_TURNS: number;
+  };
+  VIC: {
+    SPACE_COMPONENT_COST: T10;
   };
 }

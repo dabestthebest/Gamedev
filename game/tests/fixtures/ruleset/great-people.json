@@ -1,9 +1,1637 @@
 [
-  { "id": "gp.great_scientist" },
-  { "id": "gp.great_engineer" },
-  { "id": "gp.great_merchant" },
-  { "id": "gp.great_general" },
-  { "id": "gp.great_admiral" },
-  { "id": "gp.great_prophet" },
-  { "id": "gp.great_artist" }
+  {
+    "id": "gp.great_scientist",
+    "unitType": "unit.great_scientist",
+    "district": "dist.campus",
+    "aura": null,
+    "order": 0
+  },
+  {
+    "id": "gp.great_engineer",
+    "unitType": "unit.great_engineer",
+    "district": "dist.industrial_zone",
+    "aura": null,
+    "order": 1
+  },
+  {
+    "id": "gp.great_merchant",
+    "unitType": "unit.great_merchant",
+    "district": "dist.commercial_hub",
+    "aura": null,
+    "order": 2
+  },
+  {
+    "id": "gp.great_general",
+    "unitType": "unit.great_general",
+    "district": "dist.encampment",
+    "aura": "land",
+    "order": 3
+  },
+  {
+    "id": "gp.great_admiral",
+    "unitType": "unit.great_admiral",
+    "district": "dist.harbor",
+    "aura": "naval",
+    "order": 4
+  },
+  {
+    "id": "gp.great_prophet",
+    "unitType": null,
+    "district": "dist.holy_site",
+    "aura": null,
+    "order": 5
+  },
+  {
+    "id": "gp.great_artist",
+    "unitType": "unit.great_artist",
+    "district": "dist.theater_square",
+    "aura": null,
+    "order": 6
+  },
+  {
+    "id": "person.euclid",
+    "class": "gp.great_scientist",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "eureka": {
+          "tech": "tech.mathematics"
+        }
+      },
+      {
+        "randomEureka": {
+          "count": 1,
+          "eras": ["era.medieval"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.hypatia",
+    "class": "gp.great_scientist",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.campus"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.library"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "science",
+          "amount": 1
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.library"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.aryabhata",
+    "class": "gp.great_scientist",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "randomEureka": {
+          "count": 3,
+          "eras": ["era.classical", "era.medieval"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.omar_khayyam",
+    "class": "gp.great_scientist",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "eureka": {
+          "tech": "tech.banking"
+        }
+      },
+      {
+        "randomEureka": {
+          "count": 2,
+          "eras": ["era.medieval", "era.renaissance"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.galileo_galilei",
+    "class": "gp.great_scientist",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.campus"
+    },
+    "grants": [
+      {
+        "science": {
+          "pct": 20,
+          "perMountain": 20
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.isaac_newton",
+    "class": "gp.great_scientist",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.campus"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.library"
+            },
+            {
+              "id": "bld.university"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "science",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.university"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.charles_darwin",
+    "class": "gp.great_scientist",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "science": {
+          "pct": 60,
+          "perNaturalWonder": 30
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.dmitri_mendeleev",
+    "class": "gp.great_scientist",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "eureka": {
+          "tech": "tech.chemistry"
+        }
+      },
+      {
+        "randomEureka": {
+          "count": 1,
+          "eras": ["era.modern"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.albert_einstein",
+    "class": "gp.great_scientist",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "randomEureka": {
+          "count": 1,
+          "eras": ["era.modern"]
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "science",
+          "amount": 4
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.research_lab"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.alan_turing",
+    "class": "gp.great_scientist",
+    "era": "era.modern",
+    "order": 9,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "randomEureka": {
+          "count": 2,
+          "eras": ["era.modern"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.imhotep",
+    "class": "gp.great_engineer",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "wonderSite",
+      "district": null
+    },
+    "grants": [
+      {
+        "wonderProduction": {
+          "matchPct": 50,
+          "otherPct": 25,
+          "matchEras": ["era.ancient", "era.classical"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.isidore_of_miletus",
+    "class": "gp.great_engineer",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "wonderSite",
+      "district": null
+    },
+    "grants": [
+      {
+        "wonderProduction": {
+          "matchPct": 35,
+          "otherPct": 35,
+          "matchEras": []
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.bi_sheng",
+    "class": "gp.great_engineer",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "eureka": {
+          "tech": "tech.printing_press"
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "district.capacity",
+        "params": {
+          "amount": 1
+        },
+        "scope": "capital",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.james_of_st_george",
+    "class": "gp.great_engineer",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.ancient_walls"
+            },
+            {
+              "id": "bld.medieval_walls",
+              "tech": "tech.castles"
+            }
+          ],
+          "cities": {
+            "kind": "targetAndNearest",
+            "count": 2
+          },
+          "goldFallback": false
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.filippo_brunelleschi",
+    "class": "gp.great_engineer",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "wonderSite",
+      "district": null
+    },
+    "grants": [
+      {
+        "wonderProduction": {
+          "matchPct": 50,
+          "otherPct": 30,
+          "matchEras": ["era.medieval", "era.renaissance"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.leonardo_da_vinci",
+    "class": "gp.great_engineer",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "randomEureka": {
+          "count": 1,
+          "eras": ["era.modern"]
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.workshop"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.james_watt",
+    "class": "gp.great_engineer",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.industrial_zone"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.workshop"
+            },
+            {
+              "id": "bld.factory"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "production",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.factory"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.gustave_eiffel",
+    "class": "gp.great_engineer",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "wonderSite",
+      "district": null
+    },
+    "grants": [
+      {
+        "wonderProduction": {
+          "matchPct": 50,
+          "otherPct": 30,
+          "matchEras": ["era.industrial", "era.modern"]
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.nikola_tesla",
+    "class": "gp.great_engineer",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.industrial_zone"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.workshop"
+            },
+            {
+              "id": "bld.factory"
+            },
+            {
+              "id": "bld.power_plant"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "production",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.power_plant"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.robert_goddard",
+    "class": "gp.great_engineer",
+    "era": "era.modern",
+    "order": 9,
+    "site": { "kind": "anywhere", "district": null },
+    "grants": [{ "eureka": { "tech": "tech.combustion" } }],
+    "legacy": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "project",
+          "pct": 15,
+          "item": ["proj.launch_booster", "proj.launch_guidance", "proj.launch_capsule"]
+        },
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.zhang_qian",
+    "class": "gp.great_merchant",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "type": "unit.trader",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "tradeRoute.capacity",
+        "params": {
+          "amount": 1
+        },
+        "scope": "civ",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.marcus_crassus",
+    "class": "gp.great_merchant",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 145
+        }
+      },
+      {
+        "tiles": {
+          "count": 3
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.marco_polo",
+    "class": "gp.great_merchant",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "type": "unit.trader",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "tradeRoute.yield",
+        "params": {
+          "routeKind": "international",
+          "yield": "gold",
+          "amount": 2
+        },
+        "scope": "civ",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.piero_de_bardi",
+    "class": "gp.great_merchant",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 160
+        }
+      },
+      {
+        "envoys": {
+          "count": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.giovanni_de_medici",
+    "class": "gp.great_merchant",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.commercial_hub"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.market"
+            },
+            {
+              "id": "bld.bank"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "yield.flat",
+        "params": {
+          "yield": "gold",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": [
+          {
+            "kind": "cityHasBuilding",
+            "params": {
+              "building": "bld.bank"
+            }
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.jakob_fugger",
+    "class": "gp.great_merchant",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 160
+        }
+      },
+      {
+        "envoys": {
+          "count": 2
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.adam_smith",
+    "class": "gp.great_merchant",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 400
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "specialist.yield",
+        "params": {
+          "district": "dist.commercial_hub",
+          "yield": "gold",
+          "amount": 2
+        },
+        "scope": "allCities",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.john_jacob_astor",
+    "class": "gp.great_merchant",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 400
+        }
+      },
+      {
+        "envoys": {
+          "count": 2
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.john_rockefeller",
+    "class": "gp.great_merchant",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 500
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "tradeRoute.yield",
+        "params": {
+          "routeKind": "international",
+          "yield": "gold",
+          "amount": 3
+        },
+        "scope": "civ",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.melitta_bentz",
+    "class": "gp.great_merchant",
+    "era": "era.modern",
+    "order": 9,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "type": "unit.trader",
+          "promotionLevels": 0
+        }
+      },
+      {
+        "gold": {
+          "amount": 200
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "tradeRoute.capacity",
+        "params": {
+          "amount": 1
+        },
+        "scope": "civ",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.hannibal_barca",
+    "class": "gp.great_general",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "land",
+          "levels": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.boudica",
+    "class": "gp.great_general",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.melee",
+          "promotionLevels": 0
+        }
+      },
+      {
+        "heal": {
+          "domain": "land"
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.timur",
+    "class": "gp.great_general",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "land",
+          "levels": 1
+        }
+      },
+      {
+        "heal": {
+          "domain": "land"
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.aethelflaed",
+    "class": "gp.great_general",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "loyalty": {
+          "target": 50,
+          "other": 25
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.gustavus_adolphus",
+    "class": "gp.great_general",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.siege",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.amina",
+    "class": "gp.great_general",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "land",
+          "levels": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.jose_de_san_martin",
+    "class": "gp.great_general",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "loyalty": {
+          "target": 50,
+          "other": 25
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.rani_lakshmibai",
+    "class": "gp.great_general",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.light_cavalry",
+          "promotionLevels": 0
+        }
+      },
+      {
+        "heal": {
+          "domain": "land"
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.john_monash",
+    "class": "gp.great_general",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "land",
+          "levels": 2
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.sudirman",
+    "class": "gp.great_general",
+    "era": "era.modern",
+    "order": 9,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "loyalty": {
+          "target": 50,
+          "other": 25
+        }
+      },
+      {
+        "heal": {
+          "domain": "land"
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.themistocles",
+    "class": "gp.great_admiral",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "coastalCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.naval_ranged",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.artemisia",
+    "class": "gp.great_admiral",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "naval",
+          "levels": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.leif_erikson",
+    "class": "gp.great_admiral",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "coastalCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.naval_melee",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "moves.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "self.embarked",
+            "params": {}
+          }
+        ]
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.zheng_he",
+    "class": "gp.great_admiral",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "ownCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "type": "unit.trader",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "tradeRoute.capacity",
+        "params": {
+          "amount": 1
+        },
+        "scope": "civ",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.francis_drake",
+    "class": "gp.great_admiral",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "coastalCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.naval_ranged",
+          "promotionLevels": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.ferdinand_magellan",
+    "class": "gp.great_admiral",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 240
+        }
+      }
+    ],
+    "legacy": [
+      {
+        "kind": "moves.flat",
+        "params": {
+          "amount": 1,
+          "domain": "naval"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.horatio_nelson",
+    "class": "gp.great_admiral",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "ownCity",
+      "district": "dist.harbor"
+    },
+    "grants": [
+      {
+        "building": {
+          "buildings": [
+            {
+              "id": "bld.lighthouse"
+            },
+            {
+              "id": "bld.shipyard"
+            }
+          ],
+          "cities": {
+            "kind": "target"
+          },
+          "goldFallback": true
+        }
+      },
+      {
+        "promote": {
+          "domain": "naval",
+          "levels": 1
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.ching_shih",
+    "class": "gp.great_admiral",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "gold": {
+          "amount": 400
+        }
+      },
+      {
+        "heal": {
+          "domain": "naval"
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.togo_heihachiro",
+    "class": "gp.great_admiral",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "anywhere",
+      "district": null
+    },
+    "grants": [
+      {
+        "promote": {
+          "domain": "naval",
+          "levels": 2
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.franz_von_hipper",
+    "class": "gp.great_admiral",
+    "era": "era.modern",
+    "order": 9,
+    "site": {
+      "kind": "coastalCity",
+      "district": null
+    },
+    "grants": [
+      {
+        "unit": {
+          "line": "uclass.naval_ranged",
+          "promotionLevels": 0
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.valmiki",
+    "class": "gp.great_artist",
+    "era": "era.classical",
+    "order": 0,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 3
+  },
+  {
+    "id": "person.homer",
+    "class": "gp.great_artist",
+    "era": "era.classical",
+    "order": 1,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      },
+      {
+        "culture": {
+          "amount": 40
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 2
+  },
+  {
+    "id": "person.murasaki_shikibu",
+    "class": "gp.great_artist",
+    "era": "era.medieval",
+    "order": 2,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 3
+  },
+  {
+    "id": "person.li_bai",
+    "class": "gp.great_artist",
+    "era": "era.medieval",
+    "order": 3,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      },
+      {
+        "culture": {
+          "amount": 60
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 2
+  },
+  {
+    "id": "person.michelangelo",
+    "class": "gp.great_artist",
+    "era": "era.renaissance",
+    "order": 4,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 4
+  },
+  {
+    "id": "person.william_shakespeare",
+    "class": "gp.great_artist",
+    "era": "era.renaissance",
+    "order": 5,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      },
+      {
+        "culture": {
+          "amount": 80
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 3
+  },
+  {
+    "id": "person.ludwig_van_beethoven",
+    "class": "gp.great_artist",
+    "era": "era.industrial",
+    "order": 6,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 5
+  },
+  {
+    "id": "person.rembrandt",
+    "class": "gp.great_artist",
+    "era": "era.industrial",
+    "order": 7,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      },
+      {
+        "culture": {
+          "amount": 100
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 4
+  },
+  {
+    "id": "person.pyotr_tchaikovsky",
+    "class": "gp.great_artist",
+    "era": "era.modern",
+    "order": 8,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 5
+  },
+  {
+    "id": "person.leo_tolstoy",
+    "class": "gp.great_artist",
+    "era": "era.modern",
+    "order": 9,
+    "site": {
+      "kind": "greatWorkSlot",
+      "district": null
+    },
+    "grants": [
+      {
+        "greatWork": {}
+      },
+      {
+        "culture": {
+          "amount": 120
+        }
+      }
+    ],
+    "legacy": [],
+    "greatWorkCulture": 4
+  },
+  {
+    "id": "person.confucius",
+    "class": "gp.great_prophet",
+    "era": "era.classical",
+    "order": 0,
+    "site": null,
+    "grants": [],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.zoroaster",
+    "class": "gp.great_prophet",
+    "era": "era.classical",
+    "order": 1,
+    "site": null,
+    "grants": [],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.laozi",
+    "class": "gp.great_prophet",
+    "era": "era.classical",
+    "order": 2,
+    "site": null,
+    "grants": [],
+    "legacy": [],
+    "greatWorkCulture": null
+  },
+  {
+    "id": "person.bodhidharma",
+    "class": "gp.great_prophet",
+    "era": "era.classical",
+    "order": 3,
+    "site": null,
+    "grants": [],
+    "legacy": [],
+    "greatWorkCulture": null
+  }
 ]
