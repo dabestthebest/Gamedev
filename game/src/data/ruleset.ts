@@ -240,7 +240,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   const records: Record<string, RecordData> = Object.create(null);
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
-  const rawConstants = new Map<string, number>();
+  const rawConstants = new Map<string, { kind: string; value: number }>();
   const grouped: Partial<
     Record<(typeof cityStateGroups)[number] | (typeof diplomacyGroups)[number], RecordGroup>
   > = {};
@@ -261,7 +261,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     for (const [name, cell] of Object.entries(
       source as Record<string, { kind: string; value: number }>,
     )) {
-      rawConstants.set(namespace + '.' + name, cell.value);
+      rawConstants.set(namespace + '.' + name, cell);
       values[name] = convert(cell.value, cell.kind, `ERROR data/rules/${file} /${name}/value`);
     }
     constants[namespace] = values;
@@ -269,7 +269,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
 
   function resolveEffectConstants(value: unknown, path: string, inParams = false): unknown {
     if (inParams && typeof value === 'string' && constantRef.test(value)) {
-      const number = rawConstants.get(value);
+      const number = rawConstants.get(value)?.value;
       if (number === undefined) problems.push(path + ': unknown constant ' + value);
       return number ?? value;
     }
@@ -462,10 +462,15 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
         continue;
       }
       if (file === 'projects.json' && row.kind === 'victory' && row.victory === 'science') {
+        const cell = rawConstants.get('VIC.SPACE_COMPONENT_COST');
         const cost = constants.VIC?.SPACE_COMPONENT_COST;
-        if (cost === undefined)
+        if (cell === undefined || cost === undefined)
           problems.push(
             `ERROR ruleset /${row.id}/baseCost: missing constant VIC.SPACE_COMPONENT_COST`,
+          );
+        else if (cell.kind !== 'amount' || !(cost > 0))
+          problems.push(
+            `ERROR ruleset /${row.id}/baseCost: VIC.SPACE_COMPONENT_COST must be a positive amount`,
           );
         else row.baseCost = cost;
       }

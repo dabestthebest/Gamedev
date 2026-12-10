@@ -38,6 +38,25 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 GP-020 GP-720: Great Person grants retain
     });
 });
 
+test('WP-071-AC3: science launch projects require a positive amount in the shared cost constant', () => {
+  const file = 'constants/vic.json';
+  const readJson = (path: string) =>
+    JSON.parse(readFileSync(new URL('../../data/' + path, import.meta.url), 'utf8'));
+  const raw = {
+    'manifest.json': { version: '0.1.0', files: [file, 'projects.json'] },
+    'projects.json': readJson('rules/projects.json'),
+  };
+  const schemas = { 'projects.schema.json': readJson('schema/projects.schema.json') };
+  for (const cell of [
+    { kind: 'amount', value: 0 },
+    { kind: 'amount', value: -500 },
+    { kind: 'int', value: 500 },
+  ])
+    expect(() => buildRuleset({ ...raw, [file]: { SPACE_COMPONENT_COST: cell } }, schemas)).toThrow(
+      /\/proj\.launch_booster\/baseCost: VIC\.SPACE_COMPONENT_COST must be a positive amount/,
+    );
+});
+
 test('WP-071-AC1 WP-071-AC2 WP-071-AC3 DIST-760 DIST-850 DIST-860: world wonders retain placement, costs and completion grants', () => {
   const { order, records } = loadRuleset();
   expect(order.won).toHaveLength(18);
