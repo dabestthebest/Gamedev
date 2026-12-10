@@ -1,0 +1,60 @@
+import { expect, test } from 'vitest';
+import { recruitScouts } from '#ai/automation.ts';
+import { planAutomation } from '#ai/plan.ts';
+import { roadJobs } from '#ai/unitJobs.ts';
+import { aiView } from '#ai/view.ts';
+import { applyCommand, isVisible, rebuildVisibility, validateCommand } from '#rules/api.ts';
+import { makeState } from '#tests/support/makeState.ts';
+
+function research(
+  ...known: NonNullable<ReturnType<typeof makeState>['state']['tech']['civs'][number]>['known']
+) {
+  return {
+    known,
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+}
+
+test('WP-070g-AC1 AI-380: a Builder interrupted before its job tile does not build', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgBgIgTgEg.'], {
+    units: {
+      C: { type: 'unit.settler', owner: 0 },
+      B: { type: 'unit.builder', owner: 0, moves: 12 },
+      E: { type: 'unit.warrior', owner: 1 },
+    },
+    tiles: { I: { resource: 'res.wine' }, T: { resource: 'res.wine' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  for (const tile of [tiles.I!, tiles.T!])
+    Object.assign(state.map.tiles[tile]!, { owner: 0, city: state.civs[0]!.capital });
+  state.cities[state.civs[0]!.capital!]!.worked = [tiles.T!];
+  state.tech.civs[0] = research('tech.pottery');
+  state.units[units.B!]!.order = { kind: 'automate' };
+  rebuildVisibility(state, ctx);
+  ctx.cache.visible.get(0)?.delete(tiles.E!);
+  expect(isVisible(ctx, 0, tiles.E!)).toBe(false);
+  expect(planAutomation(state, 0, ctx)).toEqual([
+    { type: 'MoveUnit', civ: 0, unit: units.B, path: [tiles.I, tiles.T] },
+  ]);
+  expect(state.units[units.B!]!.tile).toBe(tiles.I);
+  expect(isVisible(ctx, 0, tiles.E!)).toBe(true);
+  expect(
+    validateCommand(
+      state,
+      {
+        type: 'BuildImprovement',
+        civ: 0,
+        unit: units.B!,
+        improvement: 'imp.plantation',
+      },
+      ctx,
+    ),
+  ).toEqual({ ok: true });
+  expect(state.map.tiles[tiles.I!]!.improvement).toBeNull();
+});

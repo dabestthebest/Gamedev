@@ -275,7 +275,12 @@ export function builderJob(
       if (!attempt(job.command)) continue;
     } else if (route) {
       if (!attempt(move(unit, route.path))) continue;
-      if (route.left > 0) attempt(job.command);
+      if (
+        getView()
+          .automation.ownUnits()
+          .some(({ id, tile, moves }) => id === unit.id && tile === job.tile && moves > 0)
+      )
+        attempt(job.command);
     } else {
       const fallback = [...ends]
         .filter(
