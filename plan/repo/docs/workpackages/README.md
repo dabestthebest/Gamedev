@@ -188,6 +188,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-109a"></a>[WP-109a: Share deal item and resource rules](WP-109a-share-deal-item-and-resource-rules.md) | C | [WP-057](#wp-057), [WP-107](#wp-107) | `TILE-450`, `DIP-640`, `DIP-720` |
 | <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-110a](#wp-110a) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
 | <a id="wp-110a"></a>[WP-110a: Register promise and demand contracts](WP-110a-register-promise-and-demand-contracts.md) | H | [WP-109](#wp-109) | — |
+| <a id="wp-110b"></a>[WP-110b: Expose diplomacy planner selectors](WP-110b-expose-diplomacy-planner-selectors.md) | H | [WP-110](#wp-110) | — |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-111](#wp-111) | `LOY-010..LOY-260` |
 | <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
@@ -206,7 +207,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121a"></a>[WP-121a: Expose dedication picker](WP-121a-expose-dedication-picker.md) | F | [WP-103](#wp-103), [WP-127a](#wp-127a) | Partial rule; see brief |
 | <a id="wp-121b"></a>[WP-121b: Expose pantheon picker](WP-121b-expose-pantheon-picker.md) | F | [WP-114](#wp-114) | Partial rule; see brief |
 | <a id="wp-121c"></a>[WP-121c: Expose religion picker](WP-121c-expose-religion-picker.md) | F | [WP-131](#wp-131) | Partial rule; see brief |
-| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110](#wp-110), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
+| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
 | <a id="wp-124a"></a>[WP-124a: Choose AI dedications](WP-124a-choose-ai-dedications.md) | D | [WP-103](#wp-103), [WP-127a](#wp-127a) | `AI-760` |

@@ -5043,10 +5043,10 @@
         "WP-110a"
       ],
       "unblocks": [
+        "WP-110b",
         "WP-111",
         "WP-119",
         "WP-120",
-        "WP-122",
         "WP-154"
       ],
       "owns": [
@@ -5121,6 +5121,39 @@
       "pr": null
     },
     {
+      "id": "WP-110b",
+      "slug": "expose-diplomacy-planner-selectors",
+      "title": "Expose diplomacy planner selectors",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-110"],
+      "unblocks": ["WP-122"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-110b-expose-diplomacy-planner-selectors.test.ts",
+        "docs/progress/log/WP-110b.md",
+        "docs/architecture.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md",
+        "docs/workpackages/WP-110b-expose-diplomacy-planner-selectors.md",
+        "docs/workpackages/WP-122-estimate-strength-and-plan-war-posture.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose the diplomacy planner queries and shared military power.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-111",
       "slug": "complete-city-state-diplomacy-and-conquest",
       "title": "Complete city-state diplomacy and conquest",
@@ -5138,10 +5171,21 @@
         "WP-124"
       ],
       "owns": [
+        "data/rules/constants/cs.json",
+        "src/data/_generated/constants.ts",
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/diplomacy/peace.ts",
+        "src/rules/diplomacy/proposals.ts",
+        "src/rules/diplomacy/system.ts",
+        "src/rules/diplomacy/war.ts",
+        "src/rules/diplomacy/warLifecycle.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/cs.json",
+        "tests/fixtures/states/art-calibration.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-111-complete-city-state-diplomacy-and-conquest.test.ts",
-        "docs/progress/log/WP-111.md"
+        "docs/progress/log/WP-111.md",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -5780,7 +5824,7 @@
       "size": "M",
       "deps": [
         "WP-070",
-        "WP-110",
+        "WP-110b",
         "WP-070a",
         "WP-070d"
       ],

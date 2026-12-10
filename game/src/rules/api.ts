@@ -114,11 +114,22 @@ export {
 } from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
-export { allianceLevel } from '#rules/diplomacy/selectors.ts';
+export {
+  allianceLevel,
+  attitudeHistory,
+  closeToVictoryStage,
+  cooldowns,
+  isUntrustworthy,
+  massingWarned,
+  treaties,
+  warRecord,
+} from '#rules/diplomacy/selectors.ts';
+export { wouldAccept } from '#rules/diplomacy/proposals.ts';
 export { promiseBreaks } from '#rules/diplomacy/promisePreview.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';
+export { militaryPower } from '#rules/units/selectors.ts';
 export { villageOfferPreview } from '#rules/world/villages.ts';
 
 const systems: readonly EngineSystem<Ruleset>[] = SYSTEMS;

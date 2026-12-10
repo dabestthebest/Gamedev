@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-110a](WP-110a-register-promise-and-demand-contracts.md) |
-| Unblocks | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
+| Unblocks | [WP-110b](WP-110b-expose-diplomacy-planner-selectors.md), [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
 
