@@ -6,6 +6,11 @@
   "ENHANCE_COST": { "kind": "amount", "value": 240 },
   "RELIGION_NAME_MAX": { "kind": "int", "value": 24 },
   "PRESSURE_RANGE": { "kind": "int", "value": 10 },
+  "BASE_PRESSURE": { "kind": "int", "value": 8 },
+  "HOLY_SITE_PRESSURE_MULT": { "kind": "int", "value": 2 },
+  "HOLY_CITY_PRESSURE_MULT": { "kind": "int", "value": 2 },
+  "HOLY_CITY_SELF_PRESSURE": { "kind": "int", "value": 40 },
+  "TRADE_ROUTE_PRESSURE": { "kind": "int", "value": 8 },
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4

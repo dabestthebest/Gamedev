@@ -46,6 +46,14 @@ export function distributeFollowers(
 export const majority = (state: Readonly<GameState>, city: CityId) =>
   state.religion.cities[city]?.majority ?? null;
 
+export function majorityOf(followers: Readonly<Record<string, number>>, population: number) {
+  return (
+    (Object.entries(followers).find(
+      ([id, count]) => id !== 'none' && count * 2 > population,
+    )?.[0] as ReligionId | undefined) ?? null
+  );
+}
+
 export function recomputeFollowers(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -57,10 +65,7 @@ export function recomputeFollowers(
   const record = createCityReligion(state, ctx, city);
   const from = record.majority;
   record.followers = distributeFollowers(record.pressure, population);
-  const to =
-    (Object.entries(record.followers).find(
-      ([id, count]) => id !== 'none' && count * 2 > population,
-    )?.[0] as ReligionId | undefined) ?? null;
+  const to = majorityOf(record.followers, population);
   record.majority = to;
   if (from === to) return;
   const { tile, owner } = state.cities[city]!;

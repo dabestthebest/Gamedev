@@ -154,14 +154,19 @@ export interface Constants {
     PROPHET_LAST_WORLD_ERA: number;
   };
   REL: {
+    BASE_PRESSURE: number;
     ENHANCE_COST: T10;
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
     FOUNDING_PRESSURE_MULT: number;
+    HOLY_CITY_PRESSURE_MULT: number;
+    HOLY_CITY_SELF_PRESSURE: number;
+    HOLY_SITE_PRESSURE_MULT: number;
     NEW_CITY_PRESSURE_PER_POP: number;
     PANTHEON_COST: T10;
     PRESSURE_RANGE: number;
     RELIGIONS_BASE: number;
     RELIGION_NAME_MAX: number;
+    TRADE_ROUTE_PRESSURE: number;
   };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;
