@@ -146,7 +146,7 @@ function App() {
   const policyDialog = useRef<HTMLDialogElement>(null);
   const [inspection, inspectTile] = useState<{
     tile: number;
-    mark: TileMark;
+    mark: Omit<TileMark, 'pin'>;
     fog: ReturnType<typeof game.fog>;
   } | null>(null);
   const inspectedTile = inspection?.tile ?? null;
@@ -248,8 +248,11 @@ function App() {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
+  const inspectedPin = inspection && marks.get(inspection.tile)?.pin;
   const inspectedMark =
-    inspection && game.fog(inspection.tile) === inspection.fog ? inspection.mark : undefined;
+    inspection && game.fog(inspection.tile) === inspection.fog
+      ? { ...inspection.mark, ...(inspectedPin && { pin: inspectedPin }) }
+      : undefined;
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
@@ -419,11 +422,12 @@ function App() {
             marks={marks}
             inspect={(tile) => {
               const mark = tile === null ? undefined : marks.get(tile);
-              inspectTile(
-                tile !== null && tile !== inspectedTile && mark
-                  ? { tile, mark, fog: game.fog(tile) }
-                  : null,
-              );
+              if (tile === null || tile === inspectedTile || !mark) {
+                inspectTile(null);
+                return;
+              }
+              const { pin: _pin, ...details } = mark;
+              inspectTile({ tile, mark: details, fog: game.fog(tile) });
             }}
             renderMark={renderMapMark}
             grid={lens.toggles.grid}
