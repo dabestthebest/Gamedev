@@ -579,6 +579,7 @@ test('WP-068b-AC2 ARCH-860 UI-850: an explored map tile exposes its site score b
 }, info) => {
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('combobox', { name: 'Map lens' }).selectOption('1');
   const tiles = page
     .locator('[data-fog="visible"]:not([data-target])')
     .filter({ has: page.locator('title', { hasText: 'Site value:' }) });
@@ -631,6 +632,7 @@ test('WP-068b review: crossing the board keeps the inspected site reachable', as
 }, info) => {
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('combobox', { name: 'Map lens' }).selectOption('1');
   const sites = page.locator('[data-fog="visible"]:not([data-target])').filter({
     has: page.locator('title', { hasText: /^Site value:/ }),
   });
@@ -725,6 +727,22 @@ test('WP-068b review: Tab after clicking a hex reaches its preview', async ({ pa
   await expect(
     page.getByLabel('Tile preview').getByRole('button', { name: 'Spices' }),
   ).toBeFocused();
+});
+
+test('WP-068b review: Escape in the city screen leaves the map preview open', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  await page.getByRole('button', { name: /^Open city on tile/ }).click();
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview).toBeVisible();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByLabel('City name').press('Escape');
+  await expect(city).toHaveCount(0);
+  await expect(preview).toBeVisible();
+  await preview.press('Escape');
+  await expect(preview).toHaveCount(0);
 });
 
 test('WP-068b review: Shift-click explains a full production queue without changing it', async ({

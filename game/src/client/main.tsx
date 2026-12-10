@@ -328,8 +328,12 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
-      else if (inspectedTile !== null && inspectedMark) {
-        if (main.current.querySelector('.map-readout')?.contains(document.activeElement))
+      else if (
+        inspectedTile !== null &&
+        inspectedMark &&
+        document.activeElement?.closest('svg[aria-label^="Hex map"], .map-readout')
+      ) {
+        if (document.activeElement.closest('.map-readout'))
           main.current
             .querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`)
             ?.focus();
@@ -419,11 +423,11 @@ function App() {
             marks={marks}
             inspect={(tile) => {
               const mark = tile === null ? undefined : marks.get(tile);
-              const next =
+              inspectTile(
                 tile !== null && tile !== inspectedTile && mark
                   ? { tile, mark, fog: game.fog(tile), revision }
-                  : null;
-              inspectTile(next);
+                  : null,
+              );
             }}
             renderMark={renderMapMark}
             grid={lens.toggles.grid}
