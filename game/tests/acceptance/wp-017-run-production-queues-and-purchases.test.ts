@@ -58,6 +58,27 @@ function navalFixture(rows: string[], rules: Ruleset = testRuleset()) {
   return { state, ctx, tiles, city, learn, queue, buy, produce };
 }
 
+test('WP-017-AC1 REL-600: the pulled-forward Missionary is registered but cannot be trained or purchased', () => {
+  const { state, ctx, city, queue } = navalFixture(['gSg.']);
+  const item = { kind: 'unit', id: 'unit.missionary' } as const;
+  expect(ctx.rules.records[item.id]).toMatchObject({
+    class: 'uclass.religious',
+    moves: 16,
+    sight: 2,
+    charges: 2,
+    cost: null,
+    buildable: false,
+    goldPurchase: false,
+    faithPrice: 'religion',
+  });
+  expect(ctx.rules.records['uclass.religious']?.military).toBe(false);
+  expect(queue(item).ok).toBe(false);
+  for (const currency of ['gold', 'faith'] as const)
+    expect(
+      applyCommand(state, { type: 'PurchaseItem', civ: 0, city: city.id, item, currency }, ctx).ok,
+    ).toBe(false);
+});
+
 test('WP-017-AC1 UNIT-060 UNIT-070 CITY-670: an obsolete ship cannot be queued or bought and its progress moves to an available successor', () => {
   const { city, learn, queue, buy, produce } = navalFixture(['gS~C']);
   const quadrireme = { kind: 'unit', id: 'unit.quadrireme' } as const;

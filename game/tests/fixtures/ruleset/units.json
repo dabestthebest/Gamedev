@@ -755,5 +755,28 @@
     "charges": 0,
     "effects": [],
     "goldPurchase": true
+  },
+  {
+    "id": "unit.missionary",
+    "class": "uclass.religious",
+    "domain": "land",
+    "era": "era.ancient",
+    "tech": null,
+    "cs": null,
+    "rs": null,
+    "bombard": null,
+    "range": null,
+    "moves": 4,
+    "sight": 2,
+    "cost": null,
+    "resource": null,
+    "upkeep": 0,
+    "upgradesTo": null,
+    "replaces": null,
+    "charges": 2,
+    "effects": [],
+    "goldPurchase": false,
+    "buildable": false,
+    "faithPrice": "religion"
   }
 ]

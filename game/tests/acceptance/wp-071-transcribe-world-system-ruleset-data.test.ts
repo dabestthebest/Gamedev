@@ -3,6 +3,39 @@ import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 ERA-210 ERA-250: historic moments and dedications preserve their canonical order and links', () => {
+  const { order, records, constants } = loadRuleset();
+  expect(order.moment).toHaveLength(32);
+  expect(order.moment?.slice(-6)).toEqual([
+    'moment.ded_district',
+    'moment.ded_eureka',
+    'moment.ded_trade_route',
+    'moment.ded_kill',
+    'moment.ded_city_captured',
+    'moment.granted',
+  ]);
+  expect(order.ded).toEqual([
+    'ded.monumentality',
+    'ded.free_inquiry',
+    'ded.reform_the_coinage',
+    'ded.to_arms',
+  ]);
+  for (const id of order.ded!)
+    expect(records[id]?.moments).toEqual(
+      order.moment?.filter((moment) => records[moment]?.dedication === id),
+    );
+  expect(records['moment.ded_kill']).toMatchObject({
+    score: 1,
+    limit: 'maxPerTurn',
+    limitN: 'TO_ARMS_KILLS_PER_TURN',
+    eraFrom: 'era.classical',
+    eraTo: 'era.modern',
+    triggers: ['UnitRemoved'],
+  });
+  expect(constants.ERA?.TO_ARMS_KILLS_PER_TURN).toBe(3);
+  expect(records['moment.granted']).toMatchObject({ score: null, triggers: ['EffectGranted'] });
+});
+
 test('WP-071-AC1 WP-071-AC2 DIP-120 DIP-190: diplomacy preserves groups and loads fixed-point values and constant names', () => {
   const { attitudeModifiers, promises, casusBelli, constants, order, records } = loadRuleset();
   expect(order.attitude).toHaveLength(33);

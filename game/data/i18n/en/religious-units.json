@@ -1,0 +1,6 @@
+{
+  "UNIT_MISSIONARY_NAME": "Missionary",
+  "UNIT_MISSIONARY_DESC": "Spreads its religion twice. Bought with faith in a city with a Shrine and a majority religion.",
+  "UCLASS_RELIGIOUS_NAME": "Religious",
+  "UCLASS_RELIGIOUS_DESC": "Non-military units that spread religion."
+}

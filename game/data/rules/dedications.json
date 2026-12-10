@@ -1,0 +1,18 @@
+[
+  {
+    "id": "ded.monumentality",
+    "moments": ["moment.ded_district"]
+  },
+  {
+    "id": "ded.free_inquiry",
+    "moments": ["moment.ded_eureka"]
+  },
+  {
+    "id": "ded.reform_the_coinage",
+    "moments": ["moment.ded_trade_route"]
+  },
+  {
+    "id": "ded.to_arms",
+    "moments": ["moment.ded_kill", "moment.ded_city_captured"]
+  }
+]

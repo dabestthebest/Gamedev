@@ -38,5 +38,9 @@
   {
     "id": "uclass.heavy_cavalry",
     "military": true
+  },
+  {
+    "id": "uclass.religious",
+    "military": false
   }
 ]

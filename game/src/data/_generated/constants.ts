@@ -104,6 +104,7 @@ export interface Constants {
     ERA_MAX_TURNS_ANCIENT: number;
     ERA_MIN_TURNS: number;
     ERA_MIN_TURNS_ANCIENT: number;
+    TO_ARMS_KILLS_PER_TURN: number;
   };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;

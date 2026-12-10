@@ -92,6 +92,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'unit.tank',
     'unit.battleship',
     'unit.destroyer',
+    'unit.missionary',
   ]);
   expect(rules.order.dist).toEqual([
     'dist.city_center',

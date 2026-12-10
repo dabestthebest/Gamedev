@@ -76,7 +76,7 @@
         "$ref": "common.schema.json#/$defs/int"
       },
       "cost": {
-        "$ref": "common.schema.json#/$defs/amount"
+        "anyOf": [{ "$ref": "common.schema.json#/$defs/amount" }, { "type": "null" }]
       },
       "resource": {
         "anyOf": [
@@ -126,6 +126,8 @@
       "goldPurchase": {
         "type": "boolean"
       },
+      "buildable": { "type": "boolean" },
+      "faithPrice": { "type": "string" },
       "trader": {
         "type": "boolean"
       }
@@ -151,6 +153,20 @@
       "effects",
       "goldPurchase"
     ],
-    "additionalProperties": false
+    "additionalProperties": false,
+    "if": { "properties": { "id": { "const": "unit.missionary" } } },
+    "then": {
+      "properties": {
+        "class": { "const": "uclass.religious" },
+        "cost": { "type": "null" },
+        "buildable": { "const": false },
+        "goldPurchase": { "const": false },
+        "faithPrice": { "const": "religion" }
+      },
+      "required": ["buildable", "faithPrice"]
+    },
+    "else": {
+      "properties": { "cost": { "type": "number" }, "faithPrice": false }
+    }
   }
 }
