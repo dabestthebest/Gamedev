@@ -57,7 +57,7 @@ export function boostTech(
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   row: NonNullable<ReturnType<typeof techRow>>,
-  cause: 'trigger' | 'village',
+  cause: 'trigger' | 'village' | 'alliance',
 ) {
   const research = state.tech.civs[civ]!;
   const { TECH } = ctx.rules.constants;

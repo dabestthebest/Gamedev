@@ -3,12 +3,13 @@ import { clamp, roundHalfUp } from '#core/fixed.ts';
 import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { conditionEvaluators } from '#rules/effects/_generated/kinds.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { Tile, Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { canFortify, unitSlot } from '#rules/units/placement.ts';
-import { combatConstant as number } from './cityDefense.ts';
+import { combatConstant as number, hostile } from './cityDefense.ts';
 
 export function damage(rules: Ruleset, hp: number, margin: number, roll: number) {
   const base = COMBAT_BASE_X100[clamp(margin, -100, 100) + 100]!;
@@ -46,6 +47,36 @@ export function wonderStrength(state: Readonly<GameState>, ctx: RulesContext<Rul
       effect.when.every(
         ({ kind, params }) =>
           kind === 'combat.ownTile' && params.in === state.map.tiles[unit.tile]?.relief,
+      )
+        ? [breakdownPart(source.id, effect.params.amount, 'add', source)]
+        : [],
+  );
+}
+
+export function allianceStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  target: CivId,
+) {
+  const opponent = state.civs[target];
+  if (!opponent?.alive || opponent.kind !== 'major' || !hostile(state, civ, target)) return [];
+  return (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).flatMap(
+    ({ effect, source }) =>
+      source.kind === 'alliance' &&
+      effect.kind === 'combat.strength' &&
+      typeof effect.params.amount === 'number' &&
+      effect.when.every(
+        ({ kind, params }) =>
+          kind === 'combat.opponentCommonEnemy' &&
+          Array.isArray(params.allies) &&
+          conditionEvaluators['combat.opponentCommonEnemy'](
+            target,
+            true,
+            civ,
+            params.allies.filter((ally): ally is CivId => typeof ally === 'number'),
+            (a, b) => hostile(state, a, b),
+          ),
       )
         ? [breakdownPart(source.id, effect.params.amount, 'add', source)]
         : [],

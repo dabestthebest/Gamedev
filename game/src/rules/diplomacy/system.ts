@@ -1,5 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
+import type { EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { allianceEffects } from './alliances.ts';
 import { applyAttitudeModifier, settledNear, updateAttitude } from './attitude.ts';
 import { addPair, pairKey, settleContact } from './contact.ts';
 import { deliverDeals } from './delivery.ts';
@@ -58,14 +60,14 @@ const system = {
   settle: settleContact,
   invariants: [],
   roundSteps: { deals: deliverDeals, diplomacy: updateAttitude },
-  effectProviders: [],
+  effectProviders: [allianceEffects],
   itemGates: [],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   deferredCommands: string[];
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: [EffectProvider];
   itemGates: [];
   blockers: null;
   init: null;

@@ -4,6 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
+import { updateAlliances } from './alliances.ts';
 import { expireDeals } from './delivery.ts';
 import { decayGrievances } from './grievances.ts';
 import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
@@ -90,6 +91,18 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
       pair.peaceTreatyUntil = null;
   expireDeals(state, ctx);
   const dip = ctx.rules.constants.DIP!;
+  for (const from of majors)
+    for (const to of majors) {
+      const view = viewOf(state, from.id, to.id);
+      if (!view) continue;
+      if (view.denounced !== null && view.denounced + dip.DENOUNCE_TURNS! <= turn + 1)
+        view.denounced = null;
+      if (view.untrustworthyUntil !== null && view.untrustworthyUntil <= turn + 1)
+        view.untrustworthyUntil = null;
+      for (const [key, until] of Object.entries(view.cooldowns))
+        if (until <= turn + 1) delete view.cooldowns[key];
+    }
+  updateAlliances(state, ctx);
   const position = (tile: TileIndex) => toAxial(tileOffset(tile, state.map.width));
   const territories = new Map(majors.map(({ id }) => [id, [] as ReturnType<typeof position>[]]));
   state.map.tiles.forEach(({ owner }, tile) => {
@@ -103,12 +116,6 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
     for (const to of majors) {
       const view = viewOf(state, from.id, to.id);
       if (!view) continue;
-      if (view.denounced !== null && view.denounced + dip.DENOUNCE_TURNS! <= turn + 1)
-        view.denounced = null;
-      if (view.untrustworthyUntil !== null && view.untrustworthyUntil <= turn + 1)
-        view.untrustworthyUntil = null;
-      for (const [key, until] of Object.entries(view.cooldowns))
-        if (until <= turn + 1) delete view.cooldowns[key];
       const peaceful = pairOf(state, from.id, to.id)?.status === 'peace';
       const count =
         peaceful && !grantsPassage(state, from.id, to.id)

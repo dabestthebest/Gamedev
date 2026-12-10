@@ -30,6 +30,7 @@ import {
   wallTier,
 } from './cityDefense.ts';
 import {
+  allianceStrength,
   cityAttackStrength,
   damage,
   defenseBase,
@@ -196,6 +197,9 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
     if (!defending && unit.embarked)
       add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
     parts.push(...wonderStrength(state, ctx, unit));
+    parts.push(
+      ...allianceStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),
+    );
     if (!defending && 'wallHp' in opponent) parts.push(...cityAttackStrength(state, ctx, unit));
     add('BD_COMBAT_WOUNDS', -woundPenalty(rules, unit.hp, number(rules, 'UNIT_MAX_HP', 100)));
     return strengthBreakdown(parts);
@@ -251,6 +255,7 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
         'add',
       ),
     ];
+    parts.push(...allianceStrength(state, ctx, defenderOwner, attacker.owner));
     return {
       attacker: describe(attacker, defender, baseA, false),
       defender: strengthBreakdown(parts),

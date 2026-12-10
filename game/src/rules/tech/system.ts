@@ -46,7 +46,9 @@ function advanceResearch(
     const progress =
       (research.progress[tech] ?? 0) +
       research.overflow +
-      Math.floor((science * (ally ? 110 : 100)) / 100);
+      Math.floor(
+        (science * (100 + (ally ? ctx.rules.constants.DIP!.ALLIANCE_RESEARCH_PCT! : 0))) / 100,
+      );
     research.overflow = 0;
     if (progress < cost) {
       research.progress[tech] = progress;
