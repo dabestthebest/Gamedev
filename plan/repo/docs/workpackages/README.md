@@ -169,7 +169,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a), [WP-100a](#wp-100a) | `CITY-810..CITY-900` |
 | <a id="wp-101"></a>[WP-101: Place city-states and natural wonders](WP-101-place-city-states-and-natural-wonders.md) | A | [WP-012](#wp-012), [WP-071](#wp-071) | `MAP-630..MAP-690`, `WORLD-600..WORLD-680` |
 | <a id="wp-102a"></a>[WP-102a: Snapshot district completion adjacency](WP-102a-snapshot-district-completion-adjacency.md) | H | [WP-054](#wp-054) | — |
-| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071), [WP-102a](#wp-102a) | `ERA-010..ERA-290` |
+| <a id="wp-102b"></a>[WP-102b: Resolve world-era transitions](WP-102b-resolve-world-era-transitions.md) | C | [WP-061](#wp-061), [WP-071](#wp-071) | `ERA-010..ERA-140` |
+| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071), [WP-102a](#wp-102a), [WP-102b](#wp-102b) | `ERA-200..ERA-290`, `ERA-600` |
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
 | <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-115](#wp-115) | `CS-010..CS-220` |
 | <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128) | `CS-500..CS-740` |
@@ -194,7 +195,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123) | `AI-320`, `AI-690..AI-730`, `AI-760..AI-910` |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
-| <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103) | `ERA-600..ERA-730` |
+| <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103) | `ERA-610..ERA-730` |
 | <a id="wp-128"></a>[WP-128: Assign envoys and apply bonus tiers](WP-128-assign-envoys-and-apply-bonus-tiers.md) | C | [WP-104](#wp-104) | `CS-300..CS-420` |
 | <a id="wp-129"></a>[WP-129: Account for grievances and warmonger penalties](WP-129-account-for-grievances-and-warmonger-penalties.md) | C | [WP-106](#wp-106) | `DIP-170..DIP-260` |
 | <a id="wp-130"></a>[WP-130: Tick loyalty and enforce occupation](WP-130-tick-loyalty-and-enforce-occupation.md) | B | [WP-112](#wp-112) | `LOY-300..LOY-430`, `LOY-700..LOY-710` |

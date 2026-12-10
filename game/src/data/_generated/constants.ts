@@ -97,14 +97,26 @@ export interface Constants {
     GPP_PER_DISTRICT: T10;
   };
   ERA: {
+    DEDICATIONS_PER_AGE: number;
+    DEDICATION_GOLDEN_SCORE_PCT: Pct;
+    ERA_ANCIENT_CITIES: number;
+    ERA_CARRY_MAX: number;
+    ERA_CARRY_PCT: Pct;
+    ERA_COUNTDOWN_TURNS: number;
     ERA_DARK_BASE: number;
     ERA_DARK_BASE_ANCIENT: number;
     ERA_GOLDEN_BASE: number;
     ERA_GOLDEN_BASE_ANCIENT: number;
+    ERA_HIGH_ADJACENCY: T10;
     ERA_MAX_TURNS: number;
     ERA_MAX_TURNS_ANCIENT: number;
     ERA_MIN_TURNS: number;
     ERA_MIN_TURNS_ANCIENT: number;
+    ERA_QUALIFY_PCT: Pct;
+    ERA_SHIFT_AFTER_DARK: number;
+    ERA_SHIFT_AFTER_GOLDEN: number;
+    ERA_THRESHOLD_PER_CITY: number;
+    HEROIC_DEDICATIONS: number;
     TO_ARMS_KILLS_PER_TURN: number;
   };
   REL: {

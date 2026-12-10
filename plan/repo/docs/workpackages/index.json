@@ -2787,7 +2787,8 @@
         "WP-062",
         "WP-067",
         "WP-070f",
-        "WP-102"
+        "WP-102",
+        "WP-102b"
       ],
       "owns": [
         "data/rules/techs.json",
@@ -3751,6 +3752,7 @@
       "unblocks": [
         "WP-101",
         "WP-102",
+        "WP-102b",
         "WP-114",
         "WP-118",
         "WP-150"
@@ -4353,6 +4355,31 @@
       "pr": null
     },
     {
+      "id": "WP-102b",
+      "slug": "resolve-world-era-transitions",
+      "title": "Resolve world-era transitions",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-061", "WP-071"],
+      "unblocks": ["WP-102"],
+      "owns": [
+        "src/rules/eras/ages.ts",
+        "src/rules/eras/world.ts",
+        "data/rules/constants/era.json",
+        "src/rules/tech/selectors.ts",
+        "tests/acceptance/wp-102b-resolve-world-era-transitions.test.ts",
+        "docs/progress/log/WP-102b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": ["ERA-010..ERA-140"],
+      "goal": "Determine civ eras, count down the world era, and roll over score, tally and age state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-102",
       "slug": "track-civilizations-world-eras-and-moments",
       "title": "Track civilizations, world eras and moments",
@@ -4365,7 +4392,8 @@
         "WP-064",
         "WP-066",
         "WP-071",
-        "WP-102a"
+        "WP-102a",
+        "WP-102b"
       ],
       "unblocks": [
         "WP-103"
@@ -4374,6 +4402,8 @@
         "src/rules/eras/**/!(slice|commands|events).ts",
         "tests/unit/rules/eras/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/victory/system.ts",
         "docs/progress/log/WP-102.md"
       ],
       "reads": [
@@ -4385,7 +4415,8 @@
         "docs/design/eras-ages.md"
       ],
       "specRefs": [
-        "ERA-010..ERA-290"
+        "ERA-200..ERA-290",
+        "ERA-600"
       ],
       "goal": "Trigger and record the exact transition and era-score effects from repeatable map, tech and trade scenarios.",
       "humanCheckpoint": "PT-3",
@@ -5356,7 +5387,7 @@
         "docs/design/eras-ages.md"
       ],
       "specRefs": [
-        "ERA-600..ERA-730"
+        "ERA-610..ERA-730"
       ],
       "goal": "Verify timeline labels and deterministic selector ordering without revealing hidden civilizations.",
       "humanCheckpoint": "PT-3",
