@@ -81,7 +81,15 @@ export function Tooltip({
         },
       })}
       {anchor && (
-        <div id={id} ref={panel} class={`tooltip ${className}`} role="tooltip" onMouseEnter={clear}>
+        <div
+          id={id}
+          ref={panel}
+          class={`tooltip ${className}`}
+          role="tooltip"
+          onMouseEnter={clear}
+          onClick={(event) => event.stopPropagation()}
+          onContextMenu={(event) => event.stopPropagation()}
+        >
           {children}
         </div>
       )}

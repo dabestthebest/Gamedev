@@ -146,6 +146,19 @@ test('WP-067-AC2 UI-510 TECH-120: queue gestures work on the tech name', async (
   await page.screenshot({ path: info.outputPath('tech-name-gestures.png') });
 });
 
+test('WP-068a-AC2 UI-850: clicking a technology tooltip does not change the queue', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const screen = page.getByRole('dialog', { name: 'Technology' });
+  const writing = screen.locator('[data-tech="tech.writing"]');
+  await writing.getByRole('button', { name: 'Writing', exact: true }).hover();
+  await writing.getByRole('tooltip').getByText('Unlocked by:', { exact: false }).click();
+  await expect(screen.getByText('Queue: Empty')).toBeVisible();
+});
+
 test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlock', async ({
   page,
 }, info) => {
