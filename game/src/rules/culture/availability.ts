@@ -10,6 +10,8 @@ const cityKinds = new Set([
   'gpp.pct',
   'gpp.perDistrict',
   'housing.flat',
+  'loyalty.flat',
+  'loyalty.occupationImmune',
   'specialist.yield',
   'tradeRoute.yield',
   'yield.flat',
@@ -62,7 +64,10 @@ export function deferredOwners(effects: readonly Effect[], grants: readonly Effe
       );
     }
     for (const { kind } of effect.when) {
-      if (kind === 'hasDistrict' && (effect.scope === 'capital' || effect.scope === 'allCities'))
+      if (
+        (kind === 'hasDistrict' || kind === 'city.acquired' || kind === 'city.garrisoned') &&
+        (effect.scope === 'capital' || effect.scope === 'allCities')
+      )
         continue;
       owners.add(deferredConditions[kind] ?? 'deferred-to-WP-063');
     }

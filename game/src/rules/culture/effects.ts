@@ -38,7 +38,15 @@ export const policyEffects: EffectProvider = (state, ctx, target) => {
     return (
       applies &&
       effect.when.every(({ kind, params }) => {
-        if (kind !== 'hasDistrict' || !city || typeof params.district !== 'string') return false;
+        if (!city) return false;
+        if (kind === 'city.garrisoned')
+          return conditionEvaluators['city.garrisoned'](state, rules, city);
+        if (kind === 'city.acquired')
+          return (
+            Array.isArray(params.in) &&
+            conditionEvaluators['city.acquired'](city.acquired, params.in)
+          );
+        if (kind !== 'hasDistrict' || typeof params.district !== 'string') return false;
         districtTypes ??= activeDistricts(state, rules, city.id).flatMap(({ type }) => [
           type,
           baseDistrictType(rules, type),

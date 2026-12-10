@@ -15,13 +15,14 @@ import system10 from '#rules/culture/system.ts';
 import system11 from '#rules/religion/system.ts';
 import system12 from '#rules/greatpeople/system.ts';
 import system13 from '#rules/trade/system.ts';
-import system14 from '#rules/citystates/system.ts';
-import system15 from '#rules/diplomacy/system.ts';
-import system16 from '#rules/world/system.ts';
-import system17 from '#rules/abilities/system.ts';
-import system18 from '#rules/victory/system.ts';
-import system19 from '#rules/turn/system.ts';
-import system20 from '#rules/memory/system.ts';
+import system14 from '#rules/loyalty/system.ts';
+import system15 from '#rules/citystates/system.ts';
+import system16 from '#rules/diplomacy/system.ts';
+import system17 from '#rules/world/system.ts';
+import system18 from '#rules/abilities/system.ts';
+import system19 from '#rules/victory/system.ts';
+import system20 from '#rules/turn/system.ts';
+import system21 from '#rules/memory/system.ts';
 export const SYSTEM_IDS = [
   "map",
   "mapgen",
@@ -286,7 +287,7 @@ export interface GameState extends CoreState<GameEvent> {
   wonders: import('#rules/wonders/slice.ts').WondersSlice;
   world: import('#rules/world/slice.ts').WorldSlice;
 }
-export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6, system7, system8, system9, system10, system11, system12, system13, system14, system15, system16, system17, system18, system19, system20] as const;
+export const SYSTEMS = [system0, system1, system2, system3, system4, system5, system6, system7, system8, system9, system10, system11, system12, system13, system14, system15, system16, system17, system18, system19, system20, system21] as const;
 export const HANDLERS = {
   FoundCity: system8.commands.FoundCity,
   SetQueue: system8.commands.SetQueue,
@@ -297,22 +298,22 @@ export const HANDLERS = {
   SwapTile: system8.commands.SwapTile,
   RenameCity: system8.commands.RenameCity,
   ResolveCapture: system8.commands.ResolveCapture,
-  SendEnvoy: system14.commands.SendEnvoy,
-  LevyMilitary: system14.commands.LevyMilitary,
+  SendEnvoy: system15.commands.SendEnvoy,
+  LevyMilitary: system15.commands.LevyMilitary,
   MeleeAttack: system5.commands.MeleeAttack,
   RangedAttack: system5.commands.RangedAttack,
   CityStrike: system5.commands.CityStrike,
   EncampmentStrike: system5.commands.EncampmentStrike,
   AdoptPolicy: system10.commands.AdoptPolicy,
-  Propose: system15.commands.Propose,
-  RespondProposal: system15.commands.RespondProposal,
-  DeclareWar: system15.commands.DeclareWar,
-  Denounce: system15.commands.Denounce,
-  CancelTreaty: system15.commands.CancelTreaty,
+  Propose: system16.commands.Propose,
+  RespondProposal: system16.commands.RespondProposal,
+  DeclareWar: system16.commands.DeclareWar,
+  Denounce: system16.commands.Denounce,
+  CancelTreaty: system16.commands.CancelTreaty,
   Pillage: system6.commands.Pillage,
   SetPin: system6.commands.SetPin,
   ChooseDedication: system9.commands.ChooseDedication,
-  SetAIMemory: system20.commands.SetAIMemory,
+  SetAIMemory: system21.commands.SetAIMemory,
   MoveUnit: system3.commands.MoveUnit,
   SwapUnits: system3.commands.SwapUnits,
   FoundPantheon: system11.commands.FoundPantheon,
@@ -328,77 +329,77 @@ export const HANDLERS = {
   ChangeTradeRoute: system13.commands.ChangeTradeRoute,
   CancelTradeRoute: system13.commands.CancelTradeRoute,
   RehomeTrader: system13.commands.RehomeTrader,
-  EndTurn: system19.commands.EndTurn,
+  EndTurn: system20.commands.EndTurn,
   SetUnitOrder: system4.commands.SetUnitOrder,
   Promote: system4.commands.Promote,
   UpgradeUnit: system4.commands.UpgradeUnit,
   DisbandUnit: system4.commands.DisbandUnit,
-  ChooseVillageReward: system16.commands.ChooseVillageReward,
+  ChooseVillageReward: system17.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {
-  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system15.reactions.CityFounded, system17.reactions.CityFounded],
+  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system14.reactions.CityFounded, system16.reactions.CityFounded, system18.reactions.CityFounded],
   CityGrew: [system9.reactions.CityGrew],
   PopulationChanged: [system11.reactions.PopulationChanged],
   ItemProduced: [system9.reactions.ItemProduced],
   ItemPurchased: [system9.reactions.ItemPurchased],
-  CityRazed: [system15.reactions.CityRazed],
+  CityRazed: [system16.reactions.CityRazed],
   ProjectCompleted: [system6.reactions.ProjectCompleted, system9.reactions.ProjectCompleted],
-  CityStateMet: [system1.reactions.CityStateMet, system14.reactions.CityStateMet, system15.reactions.CityStateMet],
-  SuzerainChanged: [system9.reactions.SuzerainChanged, system15.reactions.SuzerainChanged],
-  CombatResolved: [system1.reactions.CombatResolved, system8.reactions.CombatResolved, system15.reactions.CombatResolved, system17.reactions.CombatResolved],
-  SackTriggered: [system16.reactions.SackTriggered],
+  CityStateMet: [system1.reactions.CityStateMet, system15.reactions.CityStateMet, system16.reactions.CityStateMet],
+  SuzerainChanged: [system9.reactions.SuzerainChanged, system16.reactions.SuzerainChanged],
+  CombatResolved: [system1.reactions.CombatResolved, system8.reactions.CombatResolved, system16.reactions.CombatResolved, system18.reactions.CombatResolved],
+  SackTriggered: [system17.reactions.SackTriggered],
   DistrictCaptured: [system6.reactions.DistrictCaptured],
-  PolicyAdopted: [system1.reactions.PolicyAdopted, system17.reactions.PolicyAdopted],
+  PolicyAdopted: [system1.reactions.PolicyAdopted, system18.reactions.PolicyAdopted],
   PolicyTreeCompleted: [system9.reactions.PolicyTreeCompleted],
   CivsMet: [system1.reactions.CivsMet, system9.reactions.CivsMet],
-  WarDeclared: [system13.reactions.WarDeclared, system14.reactions.WarDeclared, system15.reactions.WarDeclared],
+  WarDeclared: [system13.reactions.WarDeclared, system15.reactions.WarDeclared, system16.reactions.WarDeclared],
   PeaceMade: [system8.reactions.PeaceMade],
   TreatySigned: [system1.reactions.TreatySigned],
-  Pillaged: [system15.reactions.Pillaged],
-  DistrictCompleted: [system1.reactions.DistrictCompleted, system5.reactions.DistrictCompleted, system9.reactions.DistrictCompleted, system14.reactions.DistrictCompleted],
+  Pillaged: [system16.reactions.Pillaged],
+  DistrictCompleted: [system1.reactions.DistrictCompleted, system5.reactions.DistrictCompleted, system9.reactions.DistrictCompleted, system15.reactions.DistrictCompleted],
   BuildingCompleted: [system1.reactions.BuildingCompleted, system5.reactions.BuildingCompleted, system8.reactions.BuildingCompleted, system9.reactions.BuildingCompleted],
   DistrictRepaired: [system5.reactions.DistrictRepaired],
-  EffectGranted: [system1.reactions.EffectGranted, system2.reactions.EffectGranted, system6.reactions.EffectGranted, system8.reactions.EffectGranted, system9.reactions.EffectGranted, system10.reactions.EffectGranted, system12.reactions.EffectGranted, system14.reactions.EffectGranted],
-  UnitCreated: [system0.reactions.UnitCreated, system1.reactions.UnitCreated, system13.reactions.UnitCreated, system16.reactions.UnitCreated],
-  UnitRemoved: [system9.reactions.UnitRemoved, system13.reactions.UnitRemoved, system15.reactions.UnitRemoved, system16.reactions.UnitRemoved],
-  UnitCaptured: [system15.reactions.UnitCaptured],
-  CityTransferred: [system1.reactions.CityTransferred, system5.reactions.CityTransferred, system6.reactions.CityTransferred, system7.reactions.CityTransferred, system8.reactions.CityTransferred, system9.reactions.CityTransferred, system10.reactions.CityTransferred, system13.reactions.CityTransferred, system14.reactions.CityTransferred, system15.reactions.CityTransferred],
-  CityRemoved: [system6.reactions.CityRemoved, system7.reactions.CityRemoved, system10.reactions.CityRemoved, system13.reactions.CityRemoved, system16.reactions.CityRemoved],
+  EffectGranted: [system1.reactions.EffectGranted, system2.reactions.EffectGranted, system6.reactions.EffectGranted, system8.reactions.EffectGranted, system9.reactions.EffectGranted, system10.reactions.EffectGranted, system12.reactions.EffectGranted, system14.reactions.EffectGranted, system15.reactions.EffectGranted],
+  UnitCreated: [system0.reactions.UnitCreated, system1.reactions.UnitCreated, system13.reactions.UnitCreated, system17.reactions.UnitCreated],
+  UnitRemoved: [system9.reactions.UnitRemoved, system13.reactions.UnitRemoved, system16.reactions.UnitRemoved, system17.reactions.UnitRemoved],
+  UnitCaptured: [system16.reactions.UnitCaptured],
+  CityTransferred: [system1.reactions.CityTransferred, system5.reactions.CityTransferred, system6.reactions.CityTransferred, system7.reactions.CityTransferred, system8.reactions.CityTransferred, system9.reactions.CityTransferred, system10.reactions.CityTransferred, system13.reactions.CityTransferred, system14.reactions.CityTransferred, system15.reactions.CityTransferred, system16.reactions.CityTransferred],
+  CityRemoved: [system6.reactions.CityRemoved, system7.reactions.CityRemoved, system10.reactions.CityRemoved, system13.reactions.CityRemoved, system14.reactions.CityRemoved, system17.reactions.CityRemoved],
   WorldEraStarted: [system12.reactions.WorldEraStarted],
   AgeStarted: [system4.reactions.AgeStarted],
-  MomentEarned: [system18.reactions.MomentEarned],
+  MomentEarned: [system19.reactions.MomentEarned],
   DedicationChosen: [system4.reactions.DedicationChosen],
-  GreatPersonRecruited: [system1.reactions.GreatPersonRecruited, system9.reactions.GreatPersonRecruited, system11.reactions.GreatPersonRecruited, system12.reactions.GreatPersonRecruited, system14.reactions.GreatPersonRecruited],
+  GreatPersonRecruited: [system1.reactions.GreatPersonRecruited, system9.reactions.GreatPersonRecruited, system11.reactions.GreatPersonRecruited, system12.reactions.GreatPersonRecruited, system15.reactions.GreatPersonRecruited],
   FreeCityJoined: [system9.reactions.FreeCityJoined],
-  UnitMoved: [system13.reactions.UnitMoved, system16.reactions.UnitMoved],
-  UnitsSwapped: [system16.reactions.UnitsSwapped],
+  UnitMoved: [system13.reactions.UnitMoved, system17.reactions.UnitMoved],
+  UnitsSwapped: [system17.reactions.UnitsSwapped],
   PantheonFounded: [system9.reactions.PantheonFounded],
   ReligionFounded: [system1.reactions.ReligionFounded, system9.reactions.ReligionFounded],
   ReligionEnhanced: [system9.reactions.ReligionEnhanced],
-  CityConverted: [system9.reactions.CityConverted, system14.reactions.CityConverted],
-  ReligionSpread: [system15.reactions.ReligionSpread],
-  TechResearched: [system1.reactions.TechResearched, system5.reactions.TechResearched, system14.reactions.TechResearched],
-  EurekaTriggered: [system9.reactions.EurekaTriggered, system14.reactions.EurekaTriggered],
-  CivEraEntered: [system9.reactions.CivEraEntered, system10.reactions.CivEraEntered, system14.reactions.CivEraEntered],
+  CityConverted: [system9.reactions.CityConverted, system15.reactions.CityConverted],
+  ReligionSpread: [system16.reactions.ReligionSpread],
+  TechResearched: [system1.reactions.TechResearched, system5.reactions.TechResearched, system15.reactions.TechResearched],
+  EurekaTriggered: [system9.reactions.EurekaTriggered, system15.reactions.EurekaTriggered],
+  CivEraEntered: [system9.reactions.CivEraEntered, system10.reactions.CivEraEntered, system15.reactions.CivEraEntered],
   ImprovementBuilt: [system1.reactions.ImprovementBuilt],
   FeatureRemoved: [system8.reactions.FeatureRemoved],
   ResourceHarvested: [system8.reactions.ResourceHarvested],
-  TradeRouteStarted: [system1.reactions.TradeRouteStarted, system9.reactions.TradeRouteStarted, system14.reactions.TradeRouteStarted],
-  TradeRouteChanged: [system9.reactions.TradeRouteChanged, system14.reactions.TradeRouteChanged],
-  CivTurnEnded: [system15.reactions.CivTurnEnded],
-  CivEliminated: [system5.reactions.CivEliminated, system9.reactions.CivEliminated, system11.reactions.CivEliminated, system12.reactions.CivEliminated, system13.reactions.CivEliminated, system14.reactions.CivEliminated, system15.reactions.CivEliminated, system16.reactions.CivEliminated],
-  TilesRevealed: [system1.reactions.TilesRevealed, system14.reactions.TilesRevealed, system16.reactions.TilesRevealed],
+  TradeRouteStarted: [system1.reactions.TradeRouteStarted, system9.reactions.TradeRouteStarted, system15.reactions.TradeRouteStarted],
+  TradeRouteChanged: [system9.reactions.TradeRouteChanged, system15.reactions.TradeRouteChanged],
+  CivTurnEnded: [system16.reactions.CivTurnEnded],
+  CivEliminated: [system5.reactions.CivEliminated, system9.reactions.CivEliminated, system11.reactions.CivEliminated, system12.reactions.CivEliminated, system13.reactions.CivEliminated, system15.reactions.CivEliminated, system16.reactions.CivEliminated, system17.reactions.CivEliminated],
+  TilesRevealed: [system1.reactions.TilesRevealed, system15.reactions.TilesRevealed, system17.reactions.TilesRevealed],
   WonderCompleted: [system1.reactions.WonderCompleted, system8.reactions.WonderCompleted, system9.reactions.WonderCompleted],
-  CampCreated: [system17.reactions.CampCreated],
-  CampDestroyed: [system9.reactions.CampDestroyed, system14.reactions.CampDestroyed],
+  CampCreated: [system18.reactions.CampCreated],
+  CampDestroyed: [system9.reactions.CampDestroyed, system15.reactions.CampDestroyed],
   VillageRewardGranted: [system9.reactions.VillageRewardGranted],
   NaturalWonderDiscovered: [system1.reactions.NaturalWonderDiscovered, system9.reactions.NaturalWonderDiscovered],
 } as const;
 const noop = (): void => {};
 export const ROUND_STEPS = {
-  begin: system19.roundSteps.begin,
+  begin: system20.roundSteps.begin,
   yields: system8.roundSteps.yields,
-  deals: system15.roundSteps.deals,
+  deals: system16.roundSteps.deals,
   gold: system8.roundSteps.gold,
   growth: system8.roundSteps.growth,
   production: system8.roundSteps.production,
@@ -410,25 +411,25 @@ export const ROUND_STEPS = {
   greatPeople: system12.roundSteps.greatPeople,
   loyalty: noop,
   trade: system13.roundSteps.trade,
-  cityStates: system14.roundSteps.cityStates,
-  barbarians: system16.roundSteps.barbarians,
+  cityStates: system15.roundSteps.cityStates,
+  barbarians: system17.roundSteps.barbarians,
   units: system4.roundSteps.units,
   cityDefense: system5.roundSteps.cityDefense,
   warWeariness: system8.roundSteps.warWeariness,
-  diplomacy: system15.roundSteps.diplomacy,
+  diplomacy: system16.roundSteps.diplomacy,
   eras: system9.roundSteps.eras,
   victory: noop,
   history: noop,
   log: noop,
-  advance: system19.roundSteps.advance,
+  advance: system20.roundSteps.advance,
 } as const;
 export const SETTLE_HOOKS = {
   movement: system3.settle,
   cities: system8.settle,
   visibility: system0.settle,
-  diplomacy: system15.settle,
+  diplomacy: system16.settle,
 } as const;
-export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants, ...system7.invariants, ...system8.invariants, ...system9.invariants, ...system10.invariants, ...system11.invariants, ...system12.invariants, ...system13.invariants, ...system14.invariants, ...system15.invariants, ...system16.invariants, ...system17.invariants, ...system18.invariants, ...system19.invariants, ...system20.invariants,] as const;
-export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders, ...system7.effectProviders, ...system8.effectProviders, ...system9.effectProviders, ...system10.effectProviders, ...system11.effectProviders, ...system12.effectProviders, ...system13.effectProviders, ...system14.effectProviders, ...system15.effectProviders, ...system16.effectProviders, ...system17.effectProviders, ...system18.effectProviders, ...system19.effectProviders, ...system20.effectProviders,] as const;
-export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates, ...system7.itemGates, ...system8.itemGates, ...system9.itemGates, ...system10.itemGates, ...system11.itemGates, ...system12.itemGates, ...system13.itemGates, ...system14.itemGates, ...system15.itemGates, ...system16.itemGates, ...system17.itemGates, ...system18.itemGates, ...system19.itemGates, ...system20.itemGates,] as const;
+export const INVARIANTS = [...system0.invariants, ...system1.invariants, ...system2.invariants, ...system3.invariants, ...system4.invariants, ...system5.invariants, ...system6.invariants, ...system7.invariants, ...system8.invariants, ...system9.invariants, ...system10.invariants, ...system11.invariants, ...system12.invariants, ...system13.invariants, ...system14.invariants, ...system15.invariants, ...system16.invariants, ...system17.invariants, ...system18.invariants, ...system19.invariants, ...system20.invariants, ...system21.invariants,] as const;
+export const EFFECT_PROVIDERS = [...system0.effectProviders, ...system1.effectProviders, ...system2.effectProviders, ...system3.effectProviders, ...system4.effectProviders, ...system5.effectProviders, ...system6.effectProviders, ...system7.effectProviders, ...system8.effectProviders, ...system9.effectProviders, ...system10.effectProviders, ...system11.effectProviders, ...system12.effectProviders, ...system13.effectProviders, ...system14.effectProviders, ...system15.effectProviders, ...system16.effectProviders, ...system17.effectProviders, ...system18.effectProviders, ...system19.effectProviders, ...system20.effectProviders, ...system21.effectProviders,] as const;
+export const ITEM_GATES = [...system0.itemGates, ...system1.itemGates, ...system2.itemGates, ...system3.itemGates, ...system4.itemGates, ...system5.itemGates, ...system6.itemGates, ...system7.itemGates, ...system8.itemGates, ...system9.itemGates, ...system10.itemGates, ...system11.itemGates, ...system12.itemGates, ...system13.itemGates, ...system14.itemGates, ...system15.itemGates, ...system16.itemGates, ...system17.itemGates, ...system18.itemGates, ...system19.itemGates, ...system20.itemGates, ...system21.itemGates,] as const;
 export const BLOCKERS = [] as const;
