@@ -172,7 +172,7 @@ function deriveBuildingEras(records: Record<string, RecordData>, buildings: read
   }
 }
 
-export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): Ruleset {
+function compileSchemas(schemas: Schemas, names: readonly string[]) {
   const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
   ajv.addKeyword({
     keyword: 'idCategory',
@@ -182,8 +182,52 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   });
   ajv.addSchema(common);
   ajv.addSchema(effectSchema);
-  for (const file of Object.keys(schemas).sort()) ajv.addSchema(schemas[file]!, file);
-  const validateManifest = ajv.compile<Manifest>(manifestSchema);
+  for (const file of names) ajv.addSchema(schemas[file]!, file);
+  return {
+    ajv,
+    schemas,
+    validateManifest: ajv.compile<Manifest>(manifestSchema),
+    convertConstants: ajv.compile(constantsSchema),
+    alternativesBySchema: new WeakMap<
+      AnySchemaObject,
+      WeakMap<AnySchemaObject, AnySchemaObject[]>
+    >(),
+  };
+}
+
+const schemaCompilers = new Map<string, ReturnType<typeof compileSchemas>>();
+
+function schemaCompiler(schemas: Schemas) {
+  const names = Object.keys(schemas).sort();
+  let cacheable = true;
+  const key = JSON.stringify(
+    names.map((name) => [name, schemas[name]]),
+    (_key, value: unknown) => {
+      if (
+        typeof value === 'undefined' ||
+        typeof value === 'function' ||
+        typeof value === 'symbol' ||
+        typeof value === 'bigint' ||
+        (typeof value === 'number' && !Number.isFinite(value))
+      ) {
+        cacheable = false;
+        return null;
+      }
+      return value;
+    },
+  );
+  if (!cacheable) return compileSchemas(schemas, names);
+  const cached = schemaCompilers.get(key);
+  if (cached) return cached;
+  const snapshot = Object.fromEntries(JSON.parse(key) as [string, AnySchemaObject][]);
+  const compiler = compileSchemas(snapshot, names);
+  schemaCompilers.set(key, compiler);
+  return compiler;
+}
+
+export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = {}): Ruleset {
+  const { ajv, schemas, validateManifest, convertConstants, alternativesBySchema } =
+    schemaCompiler(inputSchemas);
   const manifest = raw['manifest.json'];
   if (!validateManifest(manifest))
     throw new RulesetError(schemaErrors('manifest.json', validateManifest.errors));
@@ -201,7 +245,6 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     if (!Number.isSafeInteger(result)) problems.push(path + ': exceeds safe integer range');
     return result || 0;
   };
-  const convertConstants = ajv.compile(constantsSchema);
   for (const file of manifest.files.filter((name) => name.startsWith('constants/'))) {
     const source = raw[file];
     if (!convertConstants(source)) {
@@ -260,11 +303,6 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
           : undefined;
     return isRecord(target) ? target : undefined;
   }
-
-  const alternativesBySchema = new WeakMap<
-    AnySchemaObject,
-    WeakMap<AnySchemaObject, AnySchemaObject[]>
-  >();
 
   function walk(
     value: unknown,

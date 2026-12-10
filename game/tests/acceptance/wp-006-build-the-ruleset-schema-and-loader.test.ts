@@ -45,6 +45,26 @@ test('WP-006-AC3 WP-006-AC5 WP-006-AC6 ARCH-740 ARCH-750: invalid precision, unk
   expect(() => buildRuleset(raw([unit, unit]), schemas)).toThrow('duplicate id unit.swordsman');
 });
 
+test('WP-006-AC3 ARCH-740: reused validators respect changes to a referenced schema with the same ID', () => {
+  const input = raw([unit]);
+  const reference = {
+    $id: 'fixture-cost.schema.json',
+    type: 'number',
+    minimum: 20,
+  };
+  const units = structuredClone(schemas['units.schema.json']);
+  units.items.properties.cost.$ref = reference.$id;
+  const supplied = { 'units.schema.json': units, [reference.$id]: reference };
+  const first = buildRuleset(input, supplied);
+  expect(() =>
+    buildRuleset(input, {
+      ...supplied,
+      [reference.$id]: { ...reference, minimum: 21 },
+    }),
+  ).toThrow('ERROR data/rules/units.json /0/cost: must be >= 21');
+  expect(buildRuleset(input, structuredClone(supplied))).toEqual(first);
+});
+
 test('WP-006-AC2 WP-006-AC4 ARCH-740 ARCH-750: resolve schema-validated constants in nested arrays', () => {
   const constants = {
     'constants/units.json': {
