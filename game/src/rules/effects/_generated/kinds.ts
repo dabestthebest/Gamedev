@@ -24,13 +24,14 @@ import { apply as effectAppliers20 } from '../kinds/special.ts';
 import { apply as effectAppliers21 } from '../kinds/specialist.yield.ts';
 import { apply as effectAppliers22 } from '../kinds/tradeRoute.capacity.ts';
 import { apply as effectAppliers23 } from '../kinds/tradeRoute.yield.ts';
-import { apply as effectAppliers24 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers25 } from '../kinds/yield.fromAdjacency.ts';
-import { apply as effectAppliers26 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers27 } from '../kinds/yield.pctPerCount.ts';
-import { apply as effectAppliers28 } from '../kinds/yield.perCityState.ts';
-import { apply as effectAppliers29 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers30 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers24 } from '../kinds/unitCap.flat.ts';
+import { apply as effectAppliers25 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers26 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers27 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers28 } from '../kinds/yield.pctPerCount.ts';
+import { apply as effectAppliers29 } from '../kinds/yield.perCityState.ts';
+import { apply as effectAppliers30 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers31 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -57,13 +58,14 @@ export const effectAppliers = {
   'specialist.yield': effectAppliers21,
   'tradeRoute.capacity': effectAppliers22,
   'tradeRoute.yield': effectAppliers23,
-  'yield.flat': effectAppliers24,
-  'yield.fromAdjacency': effectAppliers25,
-  'yield.fromYield': effectAppliers26,
-  'yield.pctPerCount': effectAppliers27,
-  'yield.perCityState': effectAppliers28,
-  'yield.perPopulation': effectAppliers29,
-  'yield.perWonder': effectAppliers30,
+  'unitCap.flat': effectAppliers24,
+  'yield.flat': effectAppliers25,
+  'yield.fromAdjacency': effectAppliers26,
+  'yield.fromYield': effectAppliers27,
+  'yield.pctPerCount': effectAppliers28,
+  'yield.perCityState': effectAppliers29,
+  'yield.perPopulation': effectAppliers30,
+  'yield.perWonder': effectAppliers31,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/city.acquired.ts';
 import { evaluate as conditionEvaluators1 } from '../conditions/city.garrisoned.ts';
@@ -98,7 +100,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "sight.flat": "deferred-to-WP-013",
   "tile.fort": "deferred-to-WP-118",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
-  "unitCap.flat": "deferred-to-WP-132",
   "xp.pct": "deferred-to-WP-059",
   "yield.pct": "deferred-to-WP-055",
   "yield.perDistrictNeighbour": "deferred-to-WP-114",

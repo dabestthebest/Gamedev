@@ -404,6 +404,8 @@ WP-128a registers `influence.flat`, `influence.pct`, `yield.perCityState`, and `
 
 WP-113a exposes the LOY-800 selectors through `rules/api.ts`. Forecasts return loyalty in tenths and limit citizen-pressure sources to tiles the forecast owner has explored. The lens exposes its city and tile values in whole loyalty and arrow contributions in tenths. `freeCityOffers` reads pending offers in CityId order; `freeCityJoinPreview` computes the offered city's change under the recipient.
 
+WP-132a registers the whole-unit `unitCap.flat` effect and the REL constants for Missionaries and Inquisitions. Faith prices round in whole faith before conversion to treasury tenths.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

@@ -5496,7 +5496,7 @@
       ],
       "unblocks": [
         "WP-104",
-        "WP-132",
+        "WP-132a",
         "WP-152"
       ],
       "owns": [
@@ -6614,15 +6614,21 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-115"
+        "WP-132a"
       ],
       "unblocks": [
         "WP-133"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{production,religiousPrice}.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/movement/{move,relocation,selectors}.ts",
+        "src/rules/units/healing.ts",
         "src/rules/religion/**/!(slice|commands|events).ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-132-execute-missionary-and-inquisition-actions.test.ts",
+        "docs/progress/STATUS.md",
         "docs/progress/log/WP-132.md"
       ],
       "reads": [
@@ -6637,6 +6643,35 @@
         "REL-600..REL-720"
       ],
       "goal": "Check mission charges, target eligibility and opposing pressure removal without religious combat.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-132a",
+      "slug": "register-missionary-rules",
+      "title": "Register Missionary rules",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-115"],
+      "unblocks": ["WP-132"],
+      "owns": [
+        "data/rules/constants/rel.json",
+        "data/schema/effects/unitCap.flat.schema.json",
+        "src/data/_generated/{constants,effect-schema}.ts",
+        "src/rules/effects/{_generated/kinds,kinds/unitCap.flat}.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/rel.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-132a-register-missionary-rules.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-132a.md",
+        "docs/workpackages/{index.json,README.md,WP-115-calculate-followers-and-passive-pressure.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-132a-register-missionary-rules.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Register the existing Missionary cap effect and canonical religious action constants.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

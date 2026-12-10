@@ -3115,7 +3115,6 @@ export default {
           "const": "unitCap.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-132",
           "type": "object",
           "properties": {
             "unit": {
