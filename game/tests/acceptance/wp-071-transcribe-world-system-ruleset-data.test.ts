@@ -27,13 +27,31 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 ERA-210 ERA-250: historic moments and ded
   expect(records['moment.ded_kill']).toMatchObject({
     score: 1,
     limit: 'maxPerTurn',
-    limitN: 'TO_ARMS_KILLS_PER_TURN',
+    limitN: 3,
     eraFrom: 'era.classical',
     eraTo: 'era.modern',
     triggers: ['UnitRemoved'],
   });
   expect(constants.ERA?.TO_ARMS_KILLS_PER_TURN).toBe(3);
   expect(records['moment.granted']).toMatchObject({ score: null, triggers: ['EffectGranted'] });
+});
+
+test('WP-071-AC3 ERA-250: the To Arms! moment rejects a missing per-turn limit constant', () => {
+  const readRule = (path: string) =>
+    JSON.parse(readFileSync(new URL('../../data/rules/' + path, import.meta.url), 'utf8'));
+  const readSchema = (path: string) =>
+    JSON.parse(readFileSync(new URL('../../data/schema/' + path, import.meta.url), 'utf8'));
+  const files = ['moments.json', 'dedications.json', 'eras.json', 'constants/era.json'];
+  const raw = Object.fromEntries(files.map((file) => [file, readRule(file)]));
+  raw['manifest.json'] = { version: '0.1.0', files };
+  delete raw['constants/era.json'].TO_ARMS_KILLS_PER_TURN;
+  expect(() =>
+    buildRuleset(raw, {
+      'moments.schema.json': readSchema('moments.schema.json'),
+      'dedications.schema.json': readSchema('dedications.schema.json'),
+      'eras.schema.json': readSchema('eras.schema.json'),
+    }),
+  ).toThrow(/limitN: unknown constant ERA\.TO_ARMS_KILLS_PER_TURN/);
 });
 
 test('WP-071-AC1 WP-071-AC2 DIP-120 DIP-190: diplomacy preserves groups and loads fixed-point values and constant names', () => {

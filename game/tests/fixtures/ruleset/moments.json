@@ -322,7 +322,7 @@
     "id": "moment.ded_kill",
     "score": 1,
     "limit": "maxPerTurn",
-    "limitN": "TO_ARMS_KILLS_PER_TURN",
+    "limitN": "ERA.TO_ARMS_KILLS_PER_TURN",
     "subject": null,
     "eraFrom": "era.classical",
     "eraTo": "era.modern",

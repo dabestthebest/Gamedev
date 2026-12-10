@@ -20,7 +20,7 @@
             "minimum": 1
           },
           {
-            "const": "TO_ARMS_KILLS_PER_TURN"
+            "const": "ERA.TO_ARMS_KILLS_PER_TURN"
           },
           {
             "type": "null"
@@ -163,7 +163,7 @@
         "then": {
           "properties": {
             "limitN": {
-              "const": "TO_ARMS_KILLS_PER_TURN"
+              "const": "ERA.TO_ARMS_KILLS_PER_TURN"
             }
           }
         }
