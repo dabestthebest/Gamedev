@@ -58,3 +58,27 @@ test('WP-070g-AC1 AI-380: a Builder interrupted before its job tile does not bui
   ).toEqual({ ok: true });
   expect(state.map.tiles[tiles.I!]!.improvement).toBeNull();
 });
+
+test('WP-070g-AC2 AI-380: a road job detours around a district without a road', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgXg.g.gD', ' gAg.g.g.g.'], {
+    units: { C: { type: 'unit.settler', owner: 0 }, D: { type: 'unit.settler', owner: 0 } },
+  });
+  for (const unit of [units.C!, units.D!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const city = state.civs[0]!.capital!;
+  const tile = tiles.X!;
+  state.districts.byTile[tile] = {
+    tile,
+    city,
+    type: 'dist.campus',
+    builtAs: 'dist.campus',
+    complete: true,
+    progress: 600,
+    cost: 600,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  expect([...roadJobs(aiView(state, 0, ctx), 0)]).toEqual([tiles.A]);
+});

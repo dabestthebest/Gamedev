@@ -99,17 +99,15 @@ export function scoutJob(view: View, unit: Unit, human: boolean): Command | unde
 export function roadJobs(view: View, civ: number) {
   const a = view.automation;
   const jobs = new Set<number>();
+  const centers = new Set(view.cities.map(({ tile }) => tile));
   const passable = (tile: number) => {
     const known = a.known(tile);
     return !!known && (known.owner === null || known.owner === civ) && a.passable(tile);
   };
+  const road = (tile: number) => !!a.known(tile)?.road || centers.has(tile);
+  const gap = (tile: number) => passable(tile) && a.canPlaceRoad(tile);
   for (const origin of view.cities) {
-    const connected = routesFrom(
-      view,
-      origin.tile,
-      (tile) =>
-        passable(tile) && (!!a.known(tile)?.road || view.cities.some((city) => city.tile === tile)),
-    );
+    const connected = routesFrom(view, origin.tile, (tile) => passable(tile) && road(tile));
     const cities = view.cities.filter(
       ({ id, tile }) =>
         id > origin.id &&
@@ -118,13 +116,13 @@ export function roadJobs(view: View, civ: number) {
     );
     if (!cities.length) continue;
     for (const { tile } of cities) {
-      const path = routesFrom(view, tile, passable);
+      const path = routesFrom(view, tile, (at) => passable(at) && (road(at) || gap(at)));
       for (let at = origin.tile; at !== tile;) {
         const next = a
           .neighbours(at)
           .filter((t) => path.get(t)?.distance === (path.get(at)?.distance ?? 0) - 1)[0];
         if (next === undefined) break;
-        if (next !== tile && !a.known(next)?.road) {
+        if (!road(next)) {
           jobs.add(next);
           break;
         }

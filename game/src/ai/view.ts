@@ -16,7 +16,7 @@ import {
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
-import { isImpassableTerrain, isWater, neighbours } from '#rules/map/selectors.ts';
+import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { hasFreeResourceSlot } from '#rules/units/selectors.ts';
 import { tradeView } from './tradeView.ts';
@@ -93,6 +93,12 @@ export function aiView(
       knownTiles: () => tiles.flatMap((_, tile) => (explored(tile) ? [tile] : [])),
       known,
       visibleTile: (tile: number) => (visible(tile) ? tiles[tile] : undefined),
+      canPlaceRoad: (tile: number) => {
+        const observed = visible(tile);
+        if (observed) return isWorkable(state, tile) && !tiles[tile]?.naturalWonder;
+        const seen = own?.seen[tile];
+        return !!seen && !seen.district && !seen.wonder;
+      },
       neighbours: (tile: number) => neighbours(state, tile),
       distance,
       village: (tile: number) =>
