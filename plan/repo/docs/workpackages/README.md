@@ -103,7 +103,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-037"></a>[WP-037: Produce the first atlas for the renderer](WP-037-produce-the-first-atlas-for-the-renderer.md) | G | [WP-036](#wp-036) | — |
 | <a id="wp-038"></a>[WP-038: Calibrate the board and sprite geometry](WP-038-calibrate-the-board-and-sprite-geometry.md) | E | [WP-025](#wp-025) | `ART-700..ART-730` |
 
-## M2: Core empire (39 packages)
+## M2: Core empire (41 packages)
 
 Develop cities, technologies, policies and trade on land and sea.
 
@@ -132,7 +132,8 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-067"></a>[WP-067: Expose the technology tree](WP-067-expose-the-technology-tree.md) | F | [WP-028](#wp-028), [WP-061](#wp-061) | `UI-500..UI-510` |
 | <a id="wp-067a"></a>[WP-067a: Expose policy trees and culture progress](WP-067a-expose-policy-trees-and-culture-progress.md) | F | [WP-067](#wp-067), [WP-063](#wp-063) | `UI-520` |
 | <a id="wp-068"></a>[WP-068: Expose map lenses](WP-068-expose-map-lenses.md) | F | [WP-026](#wp-026), [WP-055](#wp-055), [WP-057](#wp-057), [WP-066](#wp-066), [WP-067a](#wp-067a) | `UI-790..UI-820` |
-| <a id="wp-068a"></a>[WP-068a: Explain numbers content and actions](WP-068a-explain-numbers-content-and-actions.md) | F | [WP-068](#wp-068) | `ARCH-860`, `UI-830..UI-850` |
+| <a id="wp-068a"></a>[WP-068a: Explain numbers content and actions](WP-068a-explain-numbers-content-and-actions.md) | F | [WP-068](#wp-068) | `UI-830..UI-840` |
+| <a id="wp-068b"></a>[WP-068b: Complete shared UI explanations](WP-068b-complete-shared-ui-explanations.md) | F | [WP-068a](#wp-068a) | `ARCH-860`, `UI-850` |
 | <a id="wp-069"></a>[WP-069: Plan district placement and civic economics](WP-069-plan-district-placement-and-civic-economics.md) | D | [WP-022](#wp-022), [WP-074a](#wp-074a), [WP-062](#wp-062) | `AI-340..AI-370`, `AI-420..AI-430` |
 | <a id="wp-070"></a>[WP-070: Automate builder, trader and unit upgrades](WP-070-automate-builder-trader-and-unit-upgrades.md) | D | [WP-076](#wp-076), [WP-066](#wp-066), [WP-069](#wp-069) | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |
 | <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
@@ -142,7 +143,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-074a"></a>[WP-074a: Complete district planning and wonder site lifecycle](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md) | B | [WP-074](#wp-074) | `DIST-720..DIST-730`, `DIST-930..DIST-960`, `DIST-990` |
 | <a id="wp-075"></a>[WP-075: Grant free policies and publish policy state](WP-075-grant-free-policies-and-publish-policy-state.md) | C | [WP-062](#wp-062) | `POL-400..POL-430`, `POL-800..POL-830` |
 | <a id="wp-076"></a>[WP-076: Run barbarian units and village choices](WP-076-run-barbarian-units-and-village-choices.md) | A | [WP-064](#wp-064) | `WORLD-300..WORLD-560` |
-| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068a](#wp-068a), [WP-074a](#wp-074a), [WP-069](#wp-069) | `UI-430..UI-440`, `UI-480..UI-490` |
+| <a id="wp-077"></a>[WP-077: Expose district management and map placement](WP-077-expose-district-management-and-map-placement.md) | F | [WP-068b](#wp-068b), [WP-074a](#wp-074a), [WP-069](#wp-069) | `UI-430..UI-440`, `UI-480..UI-490` |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
 ## M3: World systems (35 packages)
@@ -173,7 +174,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |
 | <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100) | `DIST-750..DIST-880` |
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133) | `TRADE-700..TRADE-830` |
-| <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068a](#wp-068a), [WP-110](#wp-110) | `UI-620..UI-680` |
+| <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110) | `UI-620..UI-680` |
 | <a id="wp-121"></a>[WP-121: Expose world dashboards and event notices](WP-121-expose-world-dashboards-and-event-notices.md) | F | [WP-077](#wp-077), [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-120](#wp-120), [WP-127](#wp-127) | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110](#wp-110) | `AI-100..AI-130`, `AI-170..AI-190`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |

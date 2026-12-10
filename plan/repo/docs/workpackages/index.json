@@ -3123,8 +3123,7 @@
         "WP-068"
       ],
       "unblocks": [
-        "WP-077",
-        "WP-120"
+        "WP-068b"
       ],
       "owns": [
         "src/client/ui/**",
@@ -3146,10 +3145,56 @@
         "docs/design/ui-ux.md"
       ],
       "specRefs": [
-        "ARCH-860",
-        "UI-830..UI-850"
+        "UI-830..UI-840"
       ],
-      "goal": "Show ordered Breakdowns, content tooltips and command-derived action reasons throughout the UI.",
+      "goal": "Provide shared Breakdown, tooltip, content and command controls and integrate them into the HUD, research, policy, production and city screens.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-068b",
+      "slug": "complete-shared-ui-explanations",
+      "title": "Complete shared UI explanations",
+      "milestone": "M2",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": [
+        "WP-068a"
+      ],
+      "unblocks": [
+        "WP-077",
+        "WP-120"
+      ],
+      "owns": [
+        "src/client/ui/**",
+        "src/client/main.tsx",
+        "src/client/render/board.tsx",
+        "src/client/state/tileMark.ts",
+        "src/client/boot/slice.css",
+        "tests/e2e/smoke.spec.ts",
+        "tests/unit/client/ui/**",
+        "tests/unit/client/main.tsx",
+        "tests/unit/client/render/board.tsx",
+        "tests/unit/client/state/tileMark.test.ts",
+        "tests/unit/client/boot/slice.css",
+        "tests/acceptance/wp-068b-complete-shared-ui-explanations.test.ts",
+        "docs/progress/log/WP-068b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [
+        "ARCH-860",
+        "UI-850"
+      ],
+      "goal": "Finish the app-wide migration: map labels and previews, village reward and save readouts, and command controls that dispatch through forms, queue gestures or batches. Keep chooser and tech-card Shift+click behavior.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -3539,7 +3584,7 @@
       "type": "ui",
       "size": "M",
       "deps": [
-        "WP-068a",
+        "WP-068b",
         "WP-074a",
         "WP-069"
       ],
@@ -4391,7 +4436,7 @@
       "type": "ui",
       "size": "M",
       "deps": [
-        "WP-068a",
+        "WP-068b",
         "WP-110"
       ],
       "unblocks": [
