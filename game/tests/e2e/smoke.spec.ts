@@ -985,6 +985,44 @@ test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpo
   await expect(page.getByRole('status')).toHaveText('Religion enhanced.');
 });
 
+test('WP-121j-AC1 WP-121j-AC2 UI-530: inspect Faith income, religions and purchase a Missionary', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave());
+  const open = page.getByRole('button', { name: /^Religion dashboard/ });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(dialog.getByText(/Faith: 500 · Per turn:/)).toBeVisible();
+  await dialog.getByText('Faith income breakdown').click();
+  await expect(dialog.getByText('Founder: You · Holy City: Colony')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Islam' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Great Prophet race' })).toBeVisible();
+  await dialog.screenshot({ path: info.outputPath('religion-dashboard.png') });
+  const buy = dialog.getByRole('button', { name: /Buy Missionary in Colony · 120 Faith/ });
+  await expect(buy).toBeEnabled();
+  await buy.scrollIntoViewIfNeeded();
+  await dialog.screenshot({ path: info.outputPath('religion-faith-purchase.png') });
+  await buy.click();
+  await expect(dialog.getByText(/Faith: 380 · Per turn:/)).toBeVisible();
+  await expect(buy).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await expect(page.getByRole('button', { name: /^Missionary / })).toHaveCount(2);
+});
+
+test('WP-121j-AC3 UI-530: open the existing founding picker from the Religion dashboard', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, religionSmokeSave());
+  await page.getByRole('button', { name: /^Religion dashboard/ }).click();
+  const dashboard = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(dashboard.getByText('You: Fertility Rites')).toBeVisible();
+  await dashboard.getByRole('button', { name: 'Found a religion' }).click();
+  await expect(dashboard).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Found a religion' })).toBeVisible();
+});
+
 test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, spread and purge religion', async ({
   page,
 }, info) => {

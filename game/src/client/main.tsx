@@ -11,6 +11,7 @@ import {
   freeCityOffers,
   greatPeopleDashboard,
   promiseBreaks,
+  religionDashboard,
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
@@ -44,6 +45,7 @@ import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { PromiseWarning } from '#client/ui/promiseWarning.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
+import { ReligionDashboard } from '#client/ui/religionDashboard.tsx';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
 import {
@@ -326,6 +328,8 @@ function App() {
   const canChoosePantheon =
     !thinking && !showDedication && !villageOffer && pantheonChoices.length > 0;
   const [religionOpen, setReligionOpen] = useState<string>();
+  const [religionDashboardOpen, setReligionDashboardOpen] = useState(false);
+  const religionDashboardTrigger = useRef<HTMLButtonElement>(null);
   const foundingChoices = legal.filter((command) => command.type === 'FoundReligion');
   const religionChoices = foundingChoices.length
     ? foundingChoices
@@ -1449,6 +1453,47 @@ function App() {
                 if (await run(command, 'Proposal rejected.')) setDiplomacy({ request });
               }}
               validate={validate}
+            />
+          )}
+          <button
+            ref={religionDashboardTrigger}
+            type="button"
+            disabled={thinking}
+            onClick={() => setReligionDashboardOpen(true)}
+          >
+            Religion dashboard · {state.civs[human]!.faith / 10} Faith
+          </button>
+          {religionDashboardOpen && (
+            <ReligionDashboard
+              view={religionDashboard(state, displayContext, human)}
+              civ={human}
+              civName={leaderName}
+              cityName={(id) => cityName(state.cities[id]!)}
+              colour={(id) => String(rules.records[id]?.colour ?? 'currentColor')}
+              validate={validate}
+              unavailable={unavailable}
+              close={() => {
+                setReligionDashboardOpen(false);
+                requestAnimationFrame(() => religionDashboardTrigger.current?.focus());
+              }}
+              pantheon={
+                canChoosePantheon
+                  ? () => {
+                      setReligionDashboardOpen(false);
+                      setPantheonOpen(gameId);
+                    }
+                  : undefined
+              }
+              religion={
+                canChooseReligion
+                  ? () => {
+                      setReligionDashboardOpen(false);
+                      setReligionOpen(gameId);
+                    }
+                  : undefined
+              }
+              founding={foundingChoices.length > 0}
+              buy={(command, item) => void run(command, `${contentLabel(item)}: purchased.`)}
             />
           )}
           {canChoosePantheon && (
