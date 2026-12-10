@@ -4980,8 +4980,18 @@
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
+        "src/rules/cities/gpp.ts",
+        "src/rules/cities/system.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/effects/kinds/gpp.*.ts",
+        "data/schema/effects/gpp.*.schema.json",
+        "data/rules/constants/gp.json",
+        "src/data/ruleset.ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-116-offer-great-people-and-accumulate-points.test.ts",
+        "tests/acceptance/wp-062-buy-and-grant-social-policies.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/policySmokeSave.ts",
         "docs/progress/log/WP-116.md"
       ],
       "reads": [

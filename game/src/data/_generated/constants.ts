@@ -134,6 +134,18 @@ export interface Constants {
     TO_ARMS_PRODUCTION_PCT: Pct;
   };
   GP: {
+    GP_BASE_COST_CLASSICAL: number;
+    GP_BASE_COST_INDUSTRIAL: number;
+    GP_BASE_COST_MEDIEVAL: number;
+    GP_BASE_COST_MODERN: number;
+    GP_BASE_COST_RENAISSANCE: number;
+    GP_ERA_AHEAD_MIN_WORLD_ERA: number;
+    GP_ERA_AHEAD_PCT_0: Pct;
+    GP_ERA_AHEAD_PCT_1: Pct;
+    GP_ERA_AHEAD_PCT_2: Pct;
+    GP_ERA_AHEAD_PCT_3: Pct;
+    GP_ERA_AHEAD_PCT_4: Pct;
+    GP_FAITH_PER_POINT_PCT: Pct;
     PROPHET_COST_BASE: number;
     PROPHET_COST_FIRST: number;
     PROPHET_COST_STEP: number;

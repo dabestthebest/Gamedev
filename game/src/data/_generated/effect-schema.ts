@@ -1358,7 +1358,6 @@ export default {
           "const": "gpp.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "required": [
             "class",
@@ -1410,7 +1409,6 @@ export default {
           "const": "gpp.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "required": [
             "class",
@@ -1462,7 +1460,6 @@ export default {
           "const": "gpp.perDistrict"
         },
         "params": {
-          "$comment": "deferred-to-WP-116",
           "type": "object",
           "properties": {
             "amount": {

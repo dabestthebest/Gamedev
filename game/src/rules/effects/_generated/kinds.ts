@@ -5,20 +5,23 @@ import { apply as effectAppliers1 } from '../kinds/amenity.flat.ts';
 import { apply as effectAppliers2 } from '../kinds/border.pct.ts';
 import { apply as effectAppliers3 } from '../kinds/charges.flat.ts';
 import { apply as effectAppliers4 } from '../kinds/eureka.pct.ts';
-import { apply as effectAppliers5 } from '../kinds/growth.pct.ts';
-import { apply as effectAppliers6 } from '../kinds/housing.flat.ts';
-import { apply as effectAppliers7 } from '../kinds/moves.flat.ts';
-import { apply as effectAppliers8 } from '../kinds/policy.cityPermille.ts';
-import { apply as effectAppliers9 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers10 } from '../kinds/special.ts';
-import { apply as effectAppliers11 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers12 } from '../kinds/tradeRoute.capacity.ts';
-import { apply as effectAppliers13 } from '../kinds/tradeRoute.yield.ts';
-import { apply as effectAppliers14 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers15 } from '../kinds/yield.fromAdjacency.ts';
-import { apply as effectAppliers16 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers17 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers18 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers5 } from '../kinds/gpp.flat.ts';
+import { apply as effectAppliers6 } from '../kinds/gpp.pct.ts';
+import { apply as effectAppliers7 } from '../kinds/gpp.perDistrict.ts';
+import { apply as effectAppliers8 } from '../kinds/growth.pct.ts';
+import { apply as effectAppliers9 } from '../kinds/housing.flat.ts';
+import { apply as effectAppliers10 } from '../kinds/moves.flat.ts';
+import { apply as effectAppliers11 } from '../kinds/policy.cityPermille.ts';
+import { apply as effectAppliers12 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers13 } from '../kinds/special.ts';
+import { apply as effectAppliers14 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers15 } from '../kinds/tradeRoute.capacity.ts';
+import { apply as effectAppliers16 } from '../kinds/tradeRoute.yield.ts';
+import { apply as effectAppliers17 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers18 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers19 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers20 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers21 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -26,20 +29,23 @@ export const effectAppliers = {
   'border.pct': effectAppliers2,
   'charges.flat': effectAppliers3,
   'eureka.pct': effectAppliers4,
-  'growth.pct': effectAppliers5,
-  'housing.flat': effectAppliers6,
-  'moves.flat': effectAppliers7,
-  'policy.cityPermille': effectAppliers8,
-  'resource.copy': effectAppliers9,
-  'special': effectAppliers10,
-  'specialist.yield': effectAppliers11,
-  'tradeRoute.capacity': effectAppliers12,
-  'tradeRoute.yield': effectAppliers13,
-  'yield.flat': effectAppliers14,
-  'yield.fromAdjacency': effectAppliers15,
-  'yield.fromYield': effectAppliers16,
-  'yield.perPopulation': effectAppliers17,
-  'yield.perWonder': effectAppliers18,
+  'gpp.flat': effectAppliers5,
+  'gpp.pct': effectAppliers6,
+  'gpp.perDistrict': effectAppliers7,
+  'growth.pct': effectAppliers8,
+  'housing.flat': effectAppliers9,
+  'moves.flat': effectAppliers10,
+  'policy.cityPermille': effectAppliers11,
+  'resource.copy': effectAppliers12,
+  'special': effectAppliers13,
+  'specialist.yield': effectAppliers14,
+  'tradeRoute.capacity': effectAppliers15,
+  'tradeRoute.yield': effectAppliers16,
+  'yield.flat': effectAppliers17,
+  'yield.fromAdjacency': effectAppliers18,
+  'yield.fromYield': effectAppliers19,
+  'yield.perPopulation': effectAppliers20,
+  'yield.perWonder': effectAppliers21,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -52,9 +58,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "combat.strength": "deferred-to-WP-018",
   "cost.pct": "deferred-to-WP-017",
   "district.capacity": "deferred-to-WP-117",
-  "gpp.flat": "deferred-to-WP-116",
-  "gpp.pct": "deferred-to-WP-116",
-  "gpp.perDistrict": "deferred-to-WP-116",
   "grant": "deferred-to-WP-118",
   "influence.pct": "deferred-to-WP-128",
   "loyalty.flat": "deferred-to-WP-112",

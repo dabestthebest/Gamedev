@@ -3,12 +3,13 @@ import type { CommandOf, CommandType, GameEvent, GameState } from '#rules/_gener
 import { projectProduction } from '#rules/districts/projects.ts';
 import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, EngineSystem, RulesContext } from '#rules/engine/types.ts';
-import type { CityId, CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId, GreatPersonClassId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { cityTransferred, requiresCaptureResolution, resolveCapture } from './capture.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
+import { cityGreatPersonPoints } from './gpp.ts';
 import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
@@ -19,6 +20,7 @@ interface BorderScratch {
   borderCulture?: Partial<Record<CityId, number>>;
   culture?: Partial<Record<CivId, number>>;
   faith?: Partial<Record<CivId, number>>;
+  gpp?: Partial<Record<CivId, Partial<Record<GreatPersonClassId, number>>>>;
 }
 
 function applyTileGrant(
@@ -137,6 +139,7 @@ const system = {
       const science: Partial<Record<CivId, number>> = {};
       const culture: Partial<Record<CivId, number>> = {};
       const faith: Partial<Record<CivId, number>> = {};
+      const gpp: NonNullable<BorderScratch['gpp']> = {};
       const goldIncome: Partial<Record<CivId, number>> = {};
       const production: NonNullable<ProductionScratch['production']> = {};
       const cultureByCity: NonNullable<BorderScratch['borderCulture']> = {};
@@ -145,6 +148,11 @@ const system = {
         science[city.owner] = (science[city.owner] ?? 0) + yields.science.total;
         culture[city.owner] = (culture[city.owner] ?? 0) + yields.culture.total;
         faith[city.owner] = (faith[city.owner] ?? 0) + yields.faith.total;
+        const points = (gpp[city.owner] ??= {});
+        for (const [id, value] of Object.entries(cityGreatPersonPoints(state, ctx, city))) {
+          const cls = id as GreatPersonClassId;
+          if (value) points[cls] = (points[cls] ?? 0) + value.total;
+        }
         goldIncome[city.owner] = (goldIncome[city.owner] ?? 0) + yields.gold.total;
         const item = city.queue[0];
         production[city.id] =
@@ -153,9 +161,20 @@ const system = {
             : yields.production.total;
         cultureByCity[city.id] = borderCulture(state, ctx, city, yields.culture.total);
       }
+      for (const { id, alive, kind } of state.civs) {
+        if (!alive || kind !== 'major') continue;
+        const points = (gpp[id] ??= {});
+        for (const { effect } of ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: id }) ??
+          []) {
+          const { class: cls, amount } = effect.params;
+          if (effect.kind === 'gpp.flat' && typeof cls === 'string' && typeof amount === 'number')
+            points[cls as GreatPersonClassId] = (points[cls as GreatPersonClassId] ?? 0) + amount;
+        }
+      }
       scratch.science = science;
       scratch.culture = culture;
       scratch.faith = faith;
+      scratch.gpp = gpp;
       scratch.goldIncome = goldIncome;
       scratch.production = production;
       scratch.borderCulture = cultureByCity;

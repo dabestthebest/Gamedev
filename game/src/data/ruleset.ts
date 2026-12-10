@@ -482,6 +482,17 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
   checkUnlocks(records, order, problems);
   checkPolicyRosters(records, order, problems);
+  for (const id of order.person ?? []) {
+    const grants = records[id]?.grants;
+    if (!Array.isArray(grants)) continue;
+    for (const [index, grant] of grants.entries()) {
+      const eureka = isRecord(grant) ? grant.eureka : null;
+      if (isRecord(eureka) && (eureka.tech === 'tech.education' || eureka.tech === 'tech.rocketry'))
+        problems.push(
+          `ERROR ruleset /${id}/grants/${index}/eureka: ${eureka.tech} has a Great Person trigger`,
+        );
+    }
+  }
   deriveBuildingEras(records, order.bld ?? []);
   for (const file of Object.keys(raw).sort())
     if (file !== 'manifest.json' && !manifest.files.includes(file))

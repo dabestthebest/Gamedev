@@ -122,8 +122,8 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await page.screenshot({ path: info.outputPath('layout-accepted.png'), fullPage: true });
 });
 
-async function openPolicySmokeSave(page: Page) {
-  const { data, ...fixture } = await policySmokeSave();
+async function openPolicySmokeSave(page: Page, mode?: 'humanism') {
+  const { data, ...fixture } = await policySmokeSave(mode);
   await page.goto('/?seed=42');
   await page.evaluate(
     async ({ fixture, bytes }) => {
@@ -363,19 +363,58 @@ for (const failure of ['access', 'write'] as const) {
   });
 }
 
-test('WP-062 POL-300: the canonical roster shows deferred policies without enabling adoption', async ({
+test('WP-062 WP-116 POL-300 GP-110: Humanism can be adopted but Warrior Code remains deferred', async ({
   page,
 }, info) => {
-  await page.goto('/?seed=42');
-  await page.getByText('Social policies', { exact: true }).click();
+  await openPolicySmokeSave(page, 'humanism');
   const humanism = page.getByRole('listitem').filter({
     has: page.getByRole('button', { name: 'Humanism', exact: true }),
   });
-  await expect(humanism.getByRole('button')).toBeDisabled();
-  await expect(humanism).toContainText('deferred-to-WP-116');
+  const warriorCode = page.getByRole('listitem').filter({
+    has: page.getByRole('button', { name: 'Warrior Code', exact: true }),
+  });
+  await expect(warriorCode.getByRole('button')).toBeDisabled();
+  await expect(warriorCode).toContainText('deferred-to-WP-134');
   await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
-  await humanism.scrollIntoViewIfNeeded();
+  await warriorCode.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });
+  await expect(humanism.getByRole('button')).toBeEnabled();
+  await humanism.getByRole('button').click();
+  await page
+    .getByRole('dialog', { name: 'Adopt Humanism?' })
+    .getByRole('button', { name: 'Confirm' })
+    .click();
+  await expect(page.getByRole('status')).toHaveText('Adopted Humanism.');
+  await expect(humanism).toContainText('Adopted');
+  await page.screenshot({ path: info.outputPath('humanism-adopted.png') });
+  await page.getByRole('button', { name: 'Close policies' }).click();
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  await expect(page.getByText('Turn 2', { exact: true })).toBeVisible();
+  const quicksave = page.getByRole('button', { name: 'Quicksave' });
+  if (!(await quicksave.isVisible())) await page.getByText('Game menu', { exact: true }).click();
+  await quicksave.click();
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 2.');
+  const points = await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('game4x', 1);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    try {
+      const { data } = await new Promise<{ data: Blob }>((resolve, reject) => {
+        const request = db.transaction('saves').objectStore('saves').get('quick');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      const json = await new Response(
+        data.stream().pipeThrough(new DecompressionStream('gzip')),
+      ).json();
+      return json.state.greatPeople.points[0]['gp.great_scientist'];
+    } finally {
+      db.close();
+    }
+  });
+  expect(points).toBe(12);
 });
 
 async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmokeSave>) {

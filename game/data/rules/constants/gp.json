@@ -2,5 +2,17 @@
   "PROPHET_COST_FIRST": { "kind": "int", "value": 20 },
   "PROPHET_COST_BASE": { "kind": "int", "value": 30 },
   "PROPHET_COST_STEP": { "kind": "int", "value": 15 },
-  "PROPHET_LAST_WORLD_ERA": { "kind": "int", "value": 3 }
+  "PROPHET_LAST_WORLD_ERA": { "kind": "int", "value": 3 },
+  "GP_BASE_COST_CLASSICAL": { "kind": "int", "value": 25 },
+  "GP_BASE_COST_MEDIEVAL": { "kind": "int", "value": 50 },
+  "GP_BASE_COST_RENAISSANCE": { "kind": "int", "value": 100 },
+  "GP_BASE_COST_INDUSTRIAL": { "kind": "int", "value": 170 },
+  "GP_BASE_COST_MODERN": { "kind": "int", "value": 265 },
+  "GP_ERA_AHEAD_MIN_WORLD_ERA": { "kind": "int", "value": 1 },
+  "GP_ERA_AHEAD_PCT_0": { "kind": "pct", "value": 100 },
+  "GP_ERA_AHEAD_PCT_1": { "kind": "pct", "value": 130 },
+  "GP_ERA_AHEAD_PCT_2": { "kind": "pct", "value": 256 },
+  "GP_ERA_AHEAD_PCT_3": { "kind": "pct", "value": 686 },
+  "GP_ERA_AHEAD_PCT_4": { "kind": "pct", "value": 2343 },
+  "GP_FAITH_PER_POINT_PCT": { "kind": "pct", "value": 100 }
 }

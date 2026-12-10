@@ -6,6 +6,9 @@ const cityKinds = new Set([
   'amenity.flat',
   'border.pct',
   'growth.pct',
+  'gpp.flat',
+  'gpp.pct',
+  'gpp.perDistrict',
   'housing.flat',
   'specialist.yield',
   'tradeRoute.yield',
@@ -22,6 +25,8 @@ function wired(effect: Effect) {
     case 'civ':
       return (
         effect.kind === 'eureka.pct' ||
+        effect.kind === 'gpp.flat' ||
+        effect.kind === 'gpp.pct' ||
         effect.kind === 'policy.cityPermille' ||
         effect.kind === 'special' ||
         effect.kind === 'tradeRoute.capacity' ||

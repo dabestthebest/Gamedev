@@ -14,6 +14,8 @@
 
 **M3 pantheons:** [Great Prophet constants](log/WP-114a.md), [faith and pantheons](log/WP-114.md), [AI choice](log/WP-124b.md), and [browser picker](log/WP-121b.md).
 
+**M3 Great People:** [Point accumulation, offers, costs, and Prophet claims](log/WP-116.md).
+
 **Merged packages:** None.
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.

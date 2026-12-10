@@ -76,17 +76,53 @@ test('WP-062-AC1 POL-300: the canonical roster exposes deferred policies and app
   expect(policyDeferredOwners(state, rules, 0, freeThought.policy)).toEqual([]);
   expect(legalCommands(state, 0, ctx)).toContainEqual(freeThought);
   expect(applyCommand(state, freeThought, ctx)).toMatchObject({ ok: true });
-  for (const [policy, owners] of [['pol.rationalism_humanism', 'deferred-to-WP-116']] as const) {
-    const command = { type: 'AdoptPolicy', civ: 0, policy } as const;
-    expect(rules.order.pol).toContain(policy);
-    expect(policyDeferredOwners(state, rules, 0, policy)).toEqual([owners]);
-    expect(legalCommands(state, 0, ctx)).not.toContainEqual(command);
-    expect(applyCommand(state, command, ctx)).toMatchObject({
-      ok: false,
-      reason: 'ERR_POL_DEFERRED',
-      params: { owners },
-    });
+  for (const [tile, city, type] of [
+    [1, capital!, 'dist.campus'],
+    [3, other!, 'dist.industrial_zone'],
+  ] as const) {
+    state.districts.byTile[tile] = {
+      tile,
+      city: city.id,
+      type,
+      builtAs: type,
+      complete: true,
+      cost: 0,
+      progress: 0,
+      hp: 0,
+      strikeTurn: null,
+      pillaged: false,
+      buildings: [],
+    };
   }
+  const humanism = { type: 'AdoptPolicy', civ: 0, policy: 'pol.rationalism_humanism' } as const;
+  expect(rules.order.pol).toContain(humanism.policy);
+  expect(policyDeferredOwners(state, rules, 0, humanism.policy)).toEqual([]);
+  expect(legalCommands(state, 0, ctx)).toContainEqual(humanism);
+  expect(applyCommand(state, humanism, ctx)).toMatchObject({ ok: true });
+  processRound(
+    state,
+    ctx,
+    SYSTEMS,
+    { yields: ROUND_STEPS.yields, greatPeople: ROUND_STEPS.greatPeople },
+    {},
+  );
+  expect(state.greatPeople.points[0]).toMatchObject({
+    'gp.great_scientist': 12,
+    'gp.great_engineer': 12,
+  });
+  expect(culture.freePolicies).toBe(0);
+
+  culture.freePolicies = 1;
+  culture.policies.push('pol.honor_opener');
+  const unwired = { type: 'AdoptPolicy', civ: 0, policy: 'pol.honor_warrior_code' } as const;
+  const owners = policyDeferredOwners(state, rules, 0, unwired.policy);
+  expect(owners).toContain('deferred-to-WP-134');
+  expect(legalCommands(state, 0, ctx)).not.toContainEqual(unwired);
+  expect(applyCommand(state, unwired, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_POL_DEFERRED',
+    params: { owners: owners.join(', ') },
+  });
   expect(culture.freePolicies).toBe(1);
 });
 
