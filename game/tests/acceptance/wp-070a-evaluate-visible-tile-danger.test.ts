@@ -93,12 +93,13 @@ test('WP-070a-AC2 AI-190: siege reach and its unit penalty account for Expert Cr
   expect(read()(unit, tiles.Y!)).toBe(30);
 });
 
-test('WP-070a-AC2 AI-190: a hostile city and encampment add strikes only with standing walls', () => {
-  const { ctx, state, tiles, units } = makeState(['gSgEgX'], {
+function strikeFixture() {
+  const { ctx, state, tiles, units } = makeState(['gSgEgXg.g.g.g.gA'], {
     activeCiv: 1,
     units: {
       S: { owner: 1, type: 'unit.settler' },
       X: { owner: 0, type: 'unit.warrior' },
+      A: { owner: 1, type: 'unit.archer' },
     },
   });
   expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.S! }, ctx).ok).toBe(true);
@@ -122,12 +123,39 @@ test('WP-070a-AC2 AI-190: a hostile city and encampment add strikes only with st
     hp: 100,
   };
   state.districts.byTile[tiles.E!] = encampment;
-  ctx.cache.visible.set(0, new Set(state.map.tiles.keys()));
+  const visible = new Set([tiles.S!, tiles.E!, tiles.X!]);
+  ctx.cache.visible.set(0, visible);
   const danger = () => aiView(state, 0, ctx).dangerTo(state.units[units.X!]!, tiles.X!);
+  return { ctx, state, city, encampment, tiles, visible, danger };
+}
+
+test('WP-070a-AC2 AI-190: a hostile city and encampment add strikes only with standing walls', () => {
+  const { ctx, city, encampment, danger } = strikeFixture();
   const strike = damage(ctx.rules, Infinity, -5, 100);
   expect(danger()).toBe(0);
   city.wallHp = 75;
   expect(danger()).toBe(2 * strike);
   encampment.pillaged = true;
   expect(danger()).toBe(strike);
+});
+
+test('WP-070a-AC2 AI-040 AI-190: private unlocks do not change city or encampment danger', () => {
+  const { ctx, state, city, tiles, visible, danger } = strikeFixture();
+  city.wallHp = 75;
+  const strike = damage(ctx.rules, Infinity, -5, 100);
+  expect(danger()).toBe(2 * strike);
+  state.tech.civs[1] = {
+    known: ['tech.archery'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  expect(danger()).toBe(2 * strike);
+  visible.add(tiles.A!);
+  const observedStrike = damage(ctx.rules, Infinity, 5, 100);
+  expect(danger()).toBe(2 * observedStrike);
 });

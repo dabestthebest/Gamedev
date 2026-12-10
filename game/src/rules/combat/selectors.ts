@@ -3,7 +3,6 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { combatConstant, hostile, standingWalls } from '#rules/combat/cityDefense.ts';
 import { damage, defenseBase, naturalTerrainDefense, woundPenalty } from '#rules/combat/math.ts';
-import { structureStrikeStrength } from '#rules/combat/strike.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isCoastal, isWater, tileAt } from '#rules/map/selectors.ts';
 import type { Unit } from '#rules/state/types.ts';
@@ -24,11 +23,17 @@ export function dangerSelector(
   const visible = (tile: number) => isVisible(ctx, civ, tile);
   const known = (tile: number) => visible(tile) || explored(tile);
   const threats: Threat[] = [];
+  const observedRanged = new Map<number, number>();
+  const strikeGarrisons = new Map<number, number>();
   for (const unit of Object.values(state.units)) {
     if (!visible(unit.tile) || !hostile(state, civ, unit.owner)) continue;
     const slot = unitSlot(rules, unit.type);
     if (slot !== 'military' && slot !== 'ship') continue;
     const row = rules.records[unit.type]!;
+    if (row.class === 'uclass.ranged' && typeof row.rs === 'number')
+      observedRanged.set(unit.owner, Math.max(observedRanged.get(unit.owner) ?? 0, row.rs));
+    if (slot === 'military' && !unit.embarked && row.strikeSupport === true)
+      strikeGarrisons.set(unit.tile, unit.owner);
     const kind: Kind =
       row.class === 'uclass.siege'
         ? 'bombard'
@@ -54,18 +59,19 @@ export function dangerSelector(
       strength: base - woundPenalty(rules, unit.hp, constant('UNIT_MAX_HP', 100)),
     });
   }
-  const strike = (city: GameState['cities'][number], tile: number) => {
-    if (visible(tile))
-      threats.push({
-        tile,
-        kind: 'strike',
-        reach: constant('CITY_STRIKE_RANGE', 2),
-        strength: structureStrikeStrength(state, rules, city, tile).total,
-      });
+  const strike = (owner: number, tile: number) => {
+    const base = Math.max(constant('CITY_STRIKE_MIN_RS', 15), observedRanged.get(owner) ?? 0);
+    const garrison = strikeGarrisons.get(tile) === owner ? constant('GARRISON_STRIKE_BONUS', 5) : 0;
+    threats.push({
+      tile,
+      kind: 'strike',
+      reach: constant('CITY_STRIKE_RANGE', 2),
+      strength: base + garrison,
+    });
   };
   for (const city of Object.values(state.cities))
     if (visible(city.tile) && hostile(state, civ, city.owner) && standingWalls(city))
-      strike(city, city.tile);
+      strike(city.owner, city.tile);
   for (const district of Object.values(state.districts.byTile)) {
     if (
       !visible(district.tile) ||
@@ -77,7 +83,7 @@ export function dangerSelector(
       continue;
     const city = state.cities[district.city];
     if (city && visible(city.tile) && hostile(state, civ, city.owner) && standingWalls(city))
-      strike(city, district.tile);
+      strike(city.owner, district.tile);
   }
 
   const covered = new Map<number, { strongest: Threat[]; melee: boolean }>();

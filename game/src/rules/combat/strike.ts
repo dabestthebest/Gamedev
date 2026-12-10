@@ -60,7 +60,7 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
   return { ok: true as const, source, city, defender };
 }
 
-export function structureStrikeStrength(
+function structureStrikeStrength(
   state: Readonly<GameState>,
   rules: Ruleset,
   city: City,
