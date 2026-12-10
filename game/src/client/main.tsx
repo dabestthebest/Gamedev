@@ -32,6 +32,9 @@ import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { Diplomacy } from '#client/ui/diplomacy.tsx';
+import { diplomacyReason } from '#client/ui/dealEditor.tsx';
+import type { DealRequest } from '#client/ui/dealEditor.tsx';
 import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
@@ -192,6 +195,8 @@ function App() {
   }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   const [pendingPromise, setPendingPromise] = useState<{ command: Command; message: string }>();
+  const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest }>();
+  const [diplomacyReply, setDiplomacyReply] = useState('');
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -510,6 +515,14 @@ function App() {
               : [],
           )
         : [];
+    const reply =
+      result.ok && command.type === 'Propose'
+        ? result.events.find((event) => event.type === 'ProposalAnswered' && event.from === human)
+        : undefined;
+    if (reply?.type === 'ProposalAnswered') {
+      message = `${leaderName(reply.to)}: ${reply.accepted ? 'Proposal accepted.' : reply.reason ? diplomacyReason(reply.reason) : 'Proposal rejected.'}`;
+      setDiplomacyReply(message);
+    }
     setNotice(
       [
         result.ok
@@ -570,7 +583,10 @@ function App() {
         )
           return;
         const key = event.key.toLowerCase();
-        if (key === 'b' && unit) {
+        if (key === 'f1') {
+          event.preventDefault();
+          setDiplomacy({});
+        } else if (key === 'b' && unit) {
           const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
           if (!unavailable && validate(command).ok) {
             event.preventDefault();
@@ -623,6 +639,9 @@ function App() {
           <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
+      <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
+        Diplomacy
+      </button>
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -634,6 +653,8 @@ function App() {
           const next = createController({ ...setup, seed: value, mapType }, rules, workerHost());
           game.dispose();
           setGame(next);
+          setDiplomacy(undefined);
+          setDiplomacyReply('');
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -652,6 +673,8 @@ function App() {
         }}
         load={async (id) => {
           const record = await game.load(await (await saves).read(id));
+          setDiplomacy(undefined);
+          setDiplomacyReply('');
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -1346,6 +1369,9 @@ function App() {
               answer={(command) =>
                 void run(command, command.accept ? 'Proposal accepted.' : 'Proposal rejected.')
               }
+              counter={async (command, request) => {
+                if (await run(command, 'Proposal rejected.')) setDiplomacy({ request });
+              }}
               validate={validate}
             />
           )}
@@ -1402,6 +1428,23 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {diplomacy && (
+        <Diplomacy
+          {...diplomacy}
+          reply={diplomacyReply}
+          state={state}
+          ctx={displayContext}
+          civ={human}
+          leaderName={leaderName}
+          cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+          validate={validate}
+          submit={(command) => void run(command, 'Proposal sent.')}
+          close={() => {
+            setDiplomacy(undefined);
+            setDiplomacyReply('');
+          }}
+        />
+      )}
       {pendingPromise && (
         <PromiseWarning
           command={pendingPromise.command}

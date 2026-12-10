@@ -596,6 +596,45 @@ test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a pr
   await expect(page.getByRole('status')).toHaveText('Proposal accepted.');
 });
 
+test('WP-120e-AC1 WP-120e-AC2 WP-120e-AC3 WP-120e-AC4 WP-120e-AC5 WP-120e-AC6 UI-620 UI-630 UI-640 UI-670: edit a counter-offer and submit only valid terms', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, proposalSmokeSave(100));
+  const prompt = page.getByRole('dialog', { name: 'Gift from Korea' });
+  await prompt.getByRole('button', { name: 'Counter-offer' }).click();
+  await expect(prompt).toHaveCount(0);
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  const yourGold = diplomacy
+    .getByRole('group', { name: 'You give' })
+    .getByRole('spinbutton', { name: 'Gold', exact: true });
+  const theirGold = diplomacy
+    .getByRole('group', { name: 'Korea gives' })
+    .getByRole('spinbutton', { name: 'Gold', exact: true });
+  const propose = diplomacy.getByRole('button', { name: 'Propose', exact: true });
+  await expect(diplomacy.getByText('Treasury: 100 gold')).toBeVisible();
+  await expect(diplomacy.getByText('Treasury: 50 gold')).toBeVisible();
+  await expect(theirGold).toHaveValue('15');
+  await yourGold.fill('8');
+  await expect(propose).toHaveAttribute('aria-disabled', 'true');
+  await propose.focus();
+  await expect(
+    diplomacy.getByRole('tooltip').getByText('Gold cannot be exchanged for gold.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('counter-offer-invalid.png') });
+  await theirGold.fill('0');
+  await expect(propose).not.toHaveAttribute('aria-disabled', 'true');
+  await propose.click();
+  await expect(diplomacy.getByText('Korea: Proposal accepted.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('counter-offer-accepted.png') });
+  await page.keyboard.press('Escape');
+  await diplomacy.getByRole('button', { name: 'Close diplomacy' }).click();
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).focus();
+  await page.keyboard.press('F1');
+  await expect(diplomacy.getByRole('button', { name: 'Korea' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Diplomacy', exact: true })).toBeFocused();
+});
+
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
   page,
 }, info) => {

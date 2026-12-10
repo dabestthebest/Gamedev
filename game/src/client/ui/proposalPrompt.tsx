@@ -3,6 +3,7 @@ import type { Command, GameState } from '#rules/api.ts';
 import { ActionButton } from './actionButton.tsx';
 import { contentLabel } from './economyChoices.ts';
 import { formatNum } from './num.tsx';
+import type { DealRequest } from './dealEditor.tsx';
 
 type Proposal = GameState['diplomacy']['proposals'][number];
 type Answer = Extract<Command, { type: 'RespondProposal' }>;
@@ -42,6 +43,7 @@ interface Props {
   minimized: boolean;
   minimize(value: boolean): void;
   answer(command: Answer): void;
+  counter(command: Answer, request: DealRequest): void;
   validate: Parameters<typeof ActionButton>[0]['validate'];
 }
 
@@ -53,6 +55,7 @@ export function ProposalPrompt({
   minimized,
   minimize,
   answer,
+  counter,
   validate,
 }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -132,6 +135,27 @@ export function ProposalPrompt({
           {accept ? 'Accept' : 'Reject'}
         </ActionButton>
       ))}
+      {(terms.kind === 'deal' || terms.kind === 'peace' || terms.kind === 'demand') && (
+        <button
+          type="button"
+          onClick={() =>
+            counter(
+              { type: 'RespondProposal', civ: proposal.to, proposal: proposal.id, accept: false },
+              {
+                other: proposal.from,
+                mode: terms.kind === 'peace' ? 'peace' : 'trade',
+                preset: {
+                  kind: terms.kind === 'peace' ? 'peace' : 'deal',
+                  give: terms.take,
+                  take: terms.kind === 'demand' ? [] : terms.give,
+                },
+              },
+            )
+          }
+        >
+          Counter-offer
+        </button>
+      )}
       <button type="button" onClick={() => minimize(true)}>
         Later
       </button>

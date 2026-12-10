@@ -4,10 +4,10 @@ import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function proposalSmokeSave() {
+export function proposalSmokeSave(humanGold = 0) {
   const { state, ctx, units } = makeState(['gSg.g.g.g.g.'], {
     rules: loadRuleset(),
-    gold: { 1: 50 },
+    gold: { 0: humanGold, 1: 50 },
     civs: [
       { civType: 'civ.rome', human: true },
       { civType: 'civ.korea' },
