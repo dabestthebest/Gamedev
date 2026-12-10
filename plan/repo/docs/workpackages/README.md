@@ -167,6 +167,7 @@ Run all world systems and examine a seeded spectator report.
 |---|---|---|---|
 | <a id="wp-100a"></a>[WP-100a: Wire city lifecycle helpers](WP-100a-wire-city-lifecycle-helpers.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a), [WP-100a](#wp-100a) | `CITY-810..CITY-900` |
+| <a id="wp-030a"></a>[WP-030a: Resolve captured cities in the browser](WP-030a-resolve-captured-cities-in-the-browser.md) | F | [WP-100](#wp-100), [WP-113a](#wp-113a) | Capture choice portion of UI-970 |
 | <a id="wp-101"></a>[WP-101: Place city-states and natural wonders](WP-101-place-city-states-and-natural-wonders.md) | A | [WP-012](#wp-012), [WP-071](#wp-071) | `MAP-630..MAP-690`, `WORLD-600..WORLD-680` |
 | <a id="wp-102a"></a>[WP-102a: Snapshot district completion adjacency](WP-102a-snapshot-district-completion-adjacency.md) | H | [WP-054](#wp-054) | — |
 | <a id="wp-102b"></a>[WP-102b: Resolve world-era transitions](WP-102b-resolve-world-era-transitions.md) | C | [WP-061](#wp-061), [WP-071](#wp-071) | `ERA-010..ERA-140` |

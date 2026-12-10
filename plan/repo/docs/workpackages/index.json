@@ -1606,7 +1606,7 @@
         "WP-031"
       ],
       "owns": [
-        "src/client/ui/**/!(freeCityPrompt.tsx)",
+        "src/client/ui/**/!(freeCityPrompt.tsx|capturePrompt.tsx)",
         "src/client/state/**/!(signals.ts)",
         "tests/unit/client/ui/**",
         "tests/unit/client/state/**/!(signals.ts)",
@@ -1627,6 +1627,30 @@
       ],
       "goal": "Start the same seed twice, round-trip a save, and check the no-save case and invalid setup messaging.",
       "humanCheckpoint": "PT-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-030a",
+      "slug": "resolve-captured-cities-in-the-browser",
+      "title": "Resolve captured cities in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-100", "WP-113a"],
+      "unblocks": [],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/capturePrompt.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/captureSmokeSave.ts",
+        "docs/progress/log/WP-030a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/cities.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Resolve the capture hard blocker and confirm entry into a zero-HP enemy city.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },
@@ -4263,7 +4287,8 @@
         "WP-118",
         "WP-123",
         "WP-154",
-        "WP-107b"
+        "WP-107b",
+        "WP-030a"
       ],
       "owns": [
         "src/rules/cities/**/!(slice|commands|events).ts",
@@ -5383,7 +5408,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-130"],
-      "unblocks": ["WP-113"],
+      "unblocks": ["WP-113", "WP-030a"],
       "owns": [
         "data/rules/constants/loy.json",
         "src/data/_generated/constants.ts",
@@ -5401,6 +5426,8 @@
         "docs/workpackages/index.json",
         "docs/workpackages/README.md",
         "docs/workpackages/WP-030-expose-setup-and-save-menus.md",
+        "docs/workpackages/WP-030a-resolve-captured-cities-in-the-browser.md",
+        "docs/workpackages/WP-100-resolve-capture-razing-and-liberation.md",
         "docs/workpackages/WP-113-revolt-and-rejoin-through-free-cities.md",
         "docs/workpackages/WP-113a-expose-loyalty-forecasts.md",
         "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"

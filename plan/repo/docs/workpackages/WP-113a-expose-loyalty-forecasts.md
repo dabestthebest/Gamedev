@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-130](WP-130-tick-loyalty-and-enforce-occupation.md) |
-| Unblocks | [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md) |
+| Unblocks | [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-030a](WP-030a-resolve-captured-cities-in-the-browser.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | None independently; see WP-113. |
 
