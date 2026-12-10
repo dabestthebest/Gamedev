@@ -5166,9 +5166,8 @@
         "WP-110"
       ],
       "unblocks": [
-        "WP-112",
-        "WP-121",
-        "WP-124"
+        "WP-111a",
+        "WP-112"
       ],
       "owns": [
         "data/rules/constants/cs.json",
@@ -5199,6 +5198,40 @@
         "CS-800..CS-960"
       ],
       "goal": "Test who inherits or joins war, then conquer, liberate or eliminate a city-state and check envoy and suzerain state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-111a",
+      "slug": "expose-city-state-diplomacy-queries",
+      "title": "Expose city-state diplomacy queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111"],
+      "unblocks": ["WP-121", "WP-124"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-111a.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
+        "docs/workpackages/WP-111a-expose-city-state-diplomacy-queries.md",
+        "docs/workpackages/WP-121-expose-world-dashboards-and-event-notices.md",
+        "docs/workpackages/WP-124-resolve-world-system-and-diplomacy-decisions.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md",
+        "docs/design/city-states.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose pure city-state diplomacy and conquest queries.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5691,7 +5724,7 @@
       "size": "M",
       "deps": [
         "WP-077a",
-        "WP-111",
+        "WP-111a",
         "WP-113",
         "WP-117",
         "WP-118",
@@ -5903,7 +5936,7 @@
       "type": "ai",
       "size": "M",
       "deps": [
-        "WP-111",
+        "WP-111a",
         "WP-113",
         "WP-117",
         "WP-118",

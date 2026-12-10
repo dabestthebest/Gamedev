@@ -637,6 +637,9 @@ The exported file extension is `.civsave`.
 The public rules API exposes `promiseBreaks(state, rules, command)` (DIP-835). The selector reads existing promises without validating or dispatching the command; the explicit ruleset supplies the canonical settlement range.
 
 The public rules API exposes the DIP-965 planner queries: `wouldAccept(state, ctx, from, to, terms)`, `closeToVictoryStage(state, rules, civ)`, `isUntrustworthy`, `treaties`, `warRecord`, `attitudeHistory`, `cooldowns`, and `massingWarned`. They do not dispatch commands or write game state; AI-040 governs which facts the planner can use. `militaryPower(state, rules, civ)` is re-exported from the units selector used by diplomacy.
+
+The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
+
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |
 | 210 | abilities | `rules/abilities` | CIV | `special` effect handlers (ARCH-470) for civilisation, leader and unique abilities and for policies (culture-policies.md POL-540 to POL-570); emits `CampAlerted` (POL-560) |
 | 220 | victory | `rules/victory` | VIC | victory conditions, elimination, defeat, warnings, score, history records and markers; export `validateSetup` (VIC-020); its selector `difficultyRow` re-exports the engine helper (ARCH-450), which earlier systems call directly |

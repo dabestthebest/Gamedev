@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-105](WP-105-resolve-suzerainty-quests-and-levies.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
-| Unblocks | [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-800..CS-960` |
 
