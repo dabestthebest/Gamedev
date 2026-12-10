@@ -3547,7 +3547,8 @@
         "WP-070",
         "WP-077",
         "WP-077a",
-        "WP-124c"
+        "WP-124c",
+        "WP-122a"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -5123,6 +5124,7 @@
       ],
       "unblocks": [
         "WP-110b",
+        "WP-110c",
         "WP-111",
         "WP-119",
         "WP-120",
@@ -5228,6 +5230,28 @@
       ],
       "specRefs": [],
       "goal": "Expose the diplomacy planner queries and shared military power.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-110c",
+      "slug": "enforce-ai-war-grace-from-profiles",
+      "title": "Enforce AI war grace from profiles",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-110", "WP-122a"],
+      "unblocks": ["WP-122"],
+      "owns": [
+        "src/rules/diplomacy/war.ts",
+        "tests/acceptance/wp-110c-enforce-ai-war-grace-from-profiles.test.ts",
+        "docs/progress/log/WP-110c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/diplomacy.md", "docs/design/victory-flow.md"],
+      "specRefs": [],
+      "goal": "Use the registered difficulty profile for the AI war-grace gate.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6744,7 +6768,9 @@
         "WP-070",
         "WP-110b",
         "WP-070a",
-        "WP-070d"
+        "WP-070d",
+        "WP-122a",
+        "WP-110c"
       ],
       "unblocks": [
         "WP-123"
@@ -6769,6 +6795,53 @@
         "AI-440..AI-480"
       ],
       "goal": "Set preferred or adaptive focus, evaluate visible threats and refuse unqualified war deterministically.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-122a",
+      "slug": "register-ai-focus-and-posture-data",
+      "title": "Register AI focus and posture data",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-070c"],
+      "unblocks": ["WP-122", "WP-110c"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-070c-register-automation-scoring-constants.md",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md",
+        "docs/workpackages/WP-110c-enforce-ai-war-grace-from-profiles.md",
+        "docs/workpackages/WP-122-estimate-strength-and-plan-war-posture.md",
+        "docs/workpackages/WP-122a-register-ai-focus-and-posture-data.md",
+        "docs/architecture.md",
+        "data/rules/manifest.json",
+        "data/rules/ai-profiles.json",
+        "data/schema/ai-profiles.schema.json",
+        "data/rules/constants/aiplanning.json",
+        "src/data/ruleset.ts",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/ai-profiles.json",
+        "tests/fixtures/ruleset/constants/aiplanning.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-122a-register-ai-focus-and-posture-data.test.ts",
+        "docs/progress/log/WP-122a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/architecture.md",
+        "docs/design/ai.md",
+        "docs/design/civilizations.md",
+        "docs/design/victory-flow.md"
+      ],
+      "specRefs": [],
+      "goal": "Register canonical leader focus and personality and the tuning inputs needed by WP-122.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

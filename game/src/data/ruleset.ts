@@ -8,6 +8,26 @@ import effectSchema from './_generated/effect-schema.ts';
 type RecordData = Record<string, unknown>;
 type RecordGroup = Readonly<Record<string, Readonly<RecordData>>>;
 type Schemas = Readonly<Record<string, AnySchemaObject>>;
+type AiProfiles = {
+  readonly leaders: Readonly<
+    Record<
+      string,
+      Readonly<{
+        civ: string;
+        aiPersonality: Readonly<
+          Record<'expansion' | 'aggression' | 'science' | 'builder' | 'loyalty', number>
+        >;
+        focusPref: Readonly<Record<'domination' | 'science' | 'culture', number>>;
+      }>
+    >
+  >;
+  readonly difficulties: Readonly<
+    Record<
+      string,
+      Readonly<{ warGraceTurn: number; aiWarMotivation: number; ratioHumanDivisorPct: number }>
+    >
+  >;
+};
 interface Manifest {
   version: string;
   files: string[];
@@ -18,6 +38,7 @@ export interface Ruleset {
   readonly records: Readonly<Record<string, Readonly<RecordData>>>;
   readonly order: Readonly<Record<string, readonly string[]>>;
   readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  readonly aiProfiles?: AiProfiles;
   readonly cityStates?: RecordGroup;
   readonly cityStateKinds?: RecordGroup;
   readonly quests?: RecordGroup;
@@ -241,6 +262,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
   const rawConstants = new Map<string, { kind: string; value: number }>();
+  let aiProfiles: AiProfiles | undefined;
   const grouped: Partial<
     Record<(typeof cityStateGroups)[number] | (typeof diplomacyGroups)[number], RecordGroup>
   > = {};
@@ -394,6 +416,10 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
       continue;
     }
     const converted = walk(data, schema, schema, path);
+    if (file === 'ai-profiles.json') {
+      aiProfiles = converted as AiProfiles;
+      continue;
+    }
     const groupNames =
       file === 'city-states.json'
         ? cityStateGroups
@@ -501,5 +527,13 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   const hash = cyrb128(canonicalRaw(raw))
     .map((word) => word.toString(16).padStart(8, '0'))
     .join('');
-  return frozen({ version: manifest.version, hash, constants, records, order, ...grouped });
+  return frozen({
+    version: manifest.version,
+    hash,
+    constants,
+    records,
+    order,
+    ...(aiProfiles && { aiProfiles }),
+    ...grouped,
+  });
 }

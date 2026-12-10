@@ -192,6 +192,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-110a](#wp-110a) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
 | <a id="wp-110a"></a>[WP-110a: Register promise and demand contracts](WP-110a-register-promise-and-demand-contracts.md) | H | [WP-109](#wp-109) | — |
 | <a id="wp-110b"></a>[WP-110b: Expose diplomacy planner selectors](WP-110b-expose-diplomacy-planner-selectors.md) | H | [WP-110](#wp-110) | — |
+| <a id="wp-110c"></a>[WP-110c: Enforce AI war grace from profiles](WP-110c-enforce-ai-war-grace-from-profiles.md) | C | [WP-110](#wp-110), [WP-122a](#wp-122a) | — |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-111a"></a>[WP-111a: Expose city-state diplomacy queries](WP-111a-expose-city-state-diplomacy-queries.md) | H | [WP-111](#wp-111) | — |
 | <a id="wp-111b"></a>[WP-111b: Publish city-state bonus projections](WP-111b-publish-city-state-bonus-projections.md) | H | [WP-111a](#wp-111a) | — |
@@ -241,7 +242,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121l"></a>[WP-121l: Expose city-state bonus projections](WP-121l-expose-city-state-bonus-projections.md) | F | [WP-111b](#wp-111b), [WP-121f](#wp-121f) | Partial rule; see brief |
 | <a id="wp-121m"></a>[WP-121m: Classify visible notification events](WP-121m-classify-visible-notification-events.md) | F | [WP-119](#wp-119) | Partial rule; see brief |
 | <a id="wp-121n"></a>[WP-121n: Deliver notifications and the turn summary](WP-121n-deliver-notifications-and-turn-summary.md) | F | [WP-121m](#wp-121m) | Partial rule; see brief |
-| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
+| <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d), [WP-122a](#wp-122a), [WP-110c](#wp-110c) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
+| <a id="wp-122a"></a>[WP-122a: Register AI focus and posture data](WP-122a-register-ai-focus-and-posture-data.md) | H | [WP-070c](#wp-070c) | — |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
 | <a id="wp-124a"></a>[WP-124a: Choose AI dedications](WP-124a-choose-ai-dedications.md) | D | [WP-103](#wp-103), [WP-127a](#wp-127a) | `AI-760` |

@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-053a](WP-053a-ruleset-manifest-categories.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
-| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-070e](WP-070e-route-traders-from-viewer-knowledge.md), [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-124c](WP-124c-register-pantheon-scoring-constants.md) |
+| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-070e](WP-070e-route-traders-from-viewer-knowledge.md), [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-124c](WP-124c-register-pantheon-scoring-constants.md), [WP-122a](WP-122a-register-ai-focus-and-posture-data.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

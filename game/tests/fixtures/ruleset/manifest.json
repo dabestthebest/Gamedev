@@ -39,6 +39,8 @@
     "constants/gp.json",
     "constants/loy.json",
     "wonders.json",
-    "constants/vic.json"
+    "constants/vic.json",
+    "constants/aiplanning.json",
+    "ai-profiles.json"
   ]
 }

@@ -1,0 +1,116 @@
+{
+  "leaders": {
+    "ldr.montezuma": {
+      "civ": "civ.aztec",
+      "aiPersonality": {
+        "expansion": 115,
+        "aggression": 130,
+        "science": 85,
+        "builder": 95,
+        "loyalty": 80
+      },
+      "focusPref": {
+        "domination": 140,
+        "science": 80,
+        "culture": 80
+      }
+    },
+    "ldr.seondeok": {
+      "civ": "civ.korea",
+      "aiPersonality": {
+        "expansion": 95,
+        "aggression": 80,
+        "science": 130,
+        "builder": 110,
+        "loyalty": 115
+      },
+      "focusPref": {
+        "domination": 70,
+        "science": 140,
+        "culture": 90
+      }
+    },
+    "ldr.pericles": {
+      "civ": "civ.greece",
+      "aiPersonality": {
+        "expansion": 90,
+        "aggression": 80,
+        "science": 100,
+        "builder": 120,
+        "loyalty": 110
+      },
+      "focusPref": {
+        "domination": 70,
+        "science": 90,
+        "culture": 140
+      }
+    },
+    "ldr.victoria": {
+      "civ": "civ.england",
+      "aiPersonality": {
+        "expansion": 110,
+        "aggression": 95,
+        "science": 110,
+        "builder": 100,
+        "loyalty": 100
+      },
+      "focusPref": {
+        "domination": 100,
+        "science": 120,
+        "culture": 80
+      }
+    },
+    "ldr.saladin": {
+      "civ": "civ.arabia",
+      "aiPersonality": {
+        "expansion": 100,
+        "aggression": 90,
+        "science": 110,
+        "builder": 105,
+        "loyalty": 105
+      },
+      "focusPref": {
+        "domination": 80,
+        "science": 100,
+        "culture": 130
+      }
+    },
+    "ldr.trajan": {
+      "civ": "civ.rome",
+      "aiPersonality": {
+        "expansion": 130,
+        "aggression": 110,
+        "science": 95,
+        "builder": 100,
+        "loyalty": 90
+      },
+      "focusPref": {
+        "domination": 130,
+        "science": 80,
+        "culture": 110
+      }
+    }
+  },
+  "difficulties": {
+    "diff.chieftain": {
+      "warGraceTurn": 50,
+      "aiWarMotivation": -10,
+      "ratioHumanDivisorPct": 100
+    },
+    "diff.prince": {
+      "warGraceTurn": 24,
+      "aiWarMotivation": 0,
+      "ratioHumanDivisorPct": 100
+    },
+    "diff.king": {
+      "warGraceTurn": 16,
+      "aiWarMotivation": 0,
+      "ratioHumanDivisorPct": 123
+    },
+    "diff.emperor": {
+      "warGraceTurn": 10,
+      "aiWarMotivation": 0,
+      "ratioHumanDivisorPct": 148
+    }
+  }
+}

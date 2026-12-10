@@ -1,0 +1,186 @@
+{
+  "PERSONALITY_MIN": {
+    "kind": "pct",
+    "value": 70
+  },
+  "PERSONALITY_MAX": {
+    "kind": "pct",
+    "value": 130
+  },
+  "PERS_JITTER_PCT": {
+    "kind": "pct",
+    "value": 5
+  },
+  "FOCUS_JITTER": {
+    "kind": "int",
+    "value": 15
+  },
+  "FOCUS_REVIEW_TURNS": {
+    "kind": "int",
+    "value": 20
+  },
+  "FOCUS_SWITCH_MARGIN": {
+    "kind": "int",
+    "value": 25
+  },
+  "FOCUS_LOCK_TURN": {
+    "kind": "int",
+    "value": 150
+  },
+  "DOMINATION_W_FOOD": {
+    "kind": "pct",
+    "value": 150
+  },
+  "DOMINATION_W_PRODUCTION": {
+    "kind": "pct",
+    "value": 150
+  },
+  "DOMINATION_W_GOLD": {
+    "kind": "pct",
+    "value": 100
+  },
+  "DOMINATION_W_SCIENCE": {
+    "kind": "pct",
+    "value": 100
+  },
+  "DOMINATION_W_CULTURE": {
+    "kind": "pct",
+    "value": 80
+  },
+  "DOMINATION_W_FAITH": {
+    "kind": "pct",
+    "value": 50
+  },
+  "SCIENCE_W_FOOD": {
+    "kind": "pct",
+    "value": 150
+  },
+  "SCIENCE_W_PRODUCTION": {
+    "kind": "pct",
+    "value": 120
+  },
+  "SCIENCE_W_GOLD": {
+    "kind": "pct",
+    "value": 80
+  },
+  "SCIENCE_W_SCIENCE": {
+    "kind": "pct",
+    "value": 150
+  },
+  "SCIENCE_W_CULTURE": {
+    "kind": "pct",
+    "value": 80
+  },
+  "SCIENCE_W_FAITH": {
+    "kind": "pct",
+    "value": 50
+  },
+  "CULTURE_W_FOOD": {
+    "kind": "pct",
+    "value": 150
+  },
+  "CULTURE_W_PRODUCTION": {
+    "kind": "pct",
+    "value": 120
+  },
+  "CULTURE_W_GOLD": {
+    "kind": "pct",
+    "value": 80
+  },
+  "CULTURE_W_SCIENCE": {
+    "kind": "pct",
+    "value": 100
+  },
+  "CULTURE_W_CULTURE": {
+    "kind": "pct",
+    "value": 150
+  },
+  "CULTURE_W_FAITH": {
+    "kind": "pct",
+    "value": 80
+  },
+  "SCIENCE_PREP_VALUE": {
+    "kind": "int",
+    "value": 20
+  },
+  "VICTORY_PROJECT_UTILITY": {
+    "kind": "int",
+    "value": 100
+  },
+  "VICTORY_PROJECT_UTILITY_OTHER": {
+    "kind": "int",
+    "value": 50
+  },
+  "INFLUENCE_RADIUS": {
+    "kind": "int",
+    "value": 4
+  },
+  "THREAT_RADIUS": {
+    "kind": "int",
+    "value": 3
+  },
+  "THREAT_RATIO": {
+    "kind": "pct",
+    "value": 50
+  },
+  "MOT_FREE_CITY": {
+    "kind": "int",
+    "value": 20
+  },
+  "MOT_FREE_CITY_OWN": {
+    "kind": "int",
+    "value": 15
+  },
+  "MOT_DENIAL_WARNING": {
+    "kind": "int",
+    "value": 25
+  },
+  "MOT_DENIAL_CLOSE": {
+    "kind": "int",
+    "value": 15
+  },
+  "MOT_UNIQUE_WINDOW": {
+    "kind": "int",
+    "value": 10
+  },
+  "UNIQUE_WINDOW_UNITS": {
+    "kind": "int",
+    "value": 3
+  },
+  "AI_WAR_MIN_TURN": {
+    "kind": "int",
+    "value": 20
+  },
+  "WAR_PLAN_TURNS": {
+    "kind": "int",
+    "value": 10
+  },
+  "POSTURE_MIN_TURNS": {
+    "kind": "int",
+    "value": 3
+  },
+  "DEFEND_RADIUS": {
+    "kind": "int",
+    "value": 4
+  },
+  "DEFEND_RATIO": {
+    "kind": "pct",
+    "value": 75
+  },
+  "DEFEND_CITY_HP_PCT": {
+    "kind": "pct",
+    "value": 60
+  },
+  "DEFEND_QUIET_TURNS": {
+    "kind": "int",
+    "value": 3
+  },
+  "BUILDUP_MAX_TURNS": {
+    "kind": "int",
+    "value": 20
+  },
+  "RAZE_LOYALTY_CHANGE": {
+    "kind": "int",
+    "value": -5
+  }
+}
