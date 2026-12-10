@@ -10,17 +10,22 @@ export function eraConstant(rules: Ruleset, era: EraId, field: string) {
   return typeof name === 'string' ? rules.constants.ERA?.[name] : undefined;
 }
 
-export function thresholds(rules: Ruleset, era: EraId, age: CivEra['age'], cities: number) {
+export function thresholdModifiers(rules: Ruleset, age: CivEra['age']) {
   const { ERA } = rules.constants;
-  const dark = eraConstant(rules, era, 'darkBase');
-  const golden = eraConstant(rules, era, 'goldenBase');
   const shift =
     age === 'dark'
       ? -(ERA?.ERA_SHIFT_AFTER_DARK ?? 4)
       : age === 'normal'
         ? 0
         : (ERA?.ERA_SHIFT_AFTER_GOLDEN ?? 4);
-  const bonus = shift + cities * (ERA?.ERA_THRESHOLD_PER_CITY ?? 1);
+  return { shift, perCity: ERA?.ERA_THRESHOLD_PER_CITY ?? 1 };
+}
+
+export function thresholds(rules: Ruleset, era: EraId, age: CivEra['age'], cities: number) {
+  const dark = eraConstant(rules, era, 'darkBase');
+  const golden = eraConstant(rules, era, 'goldenBase');
+  const { shift, perCity } = thresholdModifiers(rules, age);
+  const bonus = shift + cities * perCity;
   return {
     darkBelow: dark === undefined ? null : dark + bonus,
     goldenAt: golden === undefined ? null : golden + bonus,
