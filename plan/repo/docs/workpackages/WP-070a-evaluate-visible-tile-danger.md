@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / M |
 | Depends on | [WP-060](WP-060-resolve-walls-bombardment-and-siege.md) |
-| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
+| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md), [WP-070e](WP-070e-route-traders-from-viewer-knowledge.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `AI-190` |
 

@@ -2946,7 +2946,8 @@
         "WP-070",
         "WP-102",
         "WP-115",
-        "WP-070b"
+        "WP-070b",
+        "WP-070e"
       ],
       "owns": [
         "src/rules/trade/**/!(slice|commands|events).ts",
@@ -3261,15 +3262,18 @@
         "WP-069",
         "WP-070a",
         "WP-070b",
-        "WP-070c"
+        "WP-070c",
+        "WP-070e"
       ],
       "unblocks": [
+        "WP-070d",
         "WP-122"
       ],
       "owns": [
         "src/ai/**",
         "src/host/controller.ts",
         "src/client/main.tsx",
+        "src/host/syncAIHost.ts",
         "tests/unit/ai/**",
         "tests/unit/host/controller.test.ts",
         "tests/unit/client/main.test.tsx",
@@ -3285,9 +3289,8 @@
         "docs/design/ai.md"
       ],
       "specRefs": [
-        "AI-380..AI-410",
-        "AI-660..AI-680",
-        "AI-740..AI-750"
+        "AI-380",
+        "AI-400..AI-410"
       ],
       "goal": "Show player and AI automation respects legal targets, slot limits, resource budgets and the fog view.",
       "humanCheckpoint": "PT-2",
@@ -3306,6 +3309,7 @@
         "WP-060"
       ],
       "unblocks": [
+        "WP-070e",
         "WP-070",
         "WP-122"
       ],
@@ -3401,12 +3405,15 @@
         "WP-070b"
       ],
       "unblocks": [
+        "WP-070e",
         "WP-070",
         "WP-077"
       ],
       "owns": [
         "data/rules/manifest.json",
         "data/rules/constants/ai.json",
+        "src/ai/civicEconomy.ts",
+        "src/ai/view.ts",
         "data/rules/constants/arch.json",
         "data/rules/constants/city.json",
         "data/rules/constants/dist.json",
@@ -3435,6 +3442,90 @@
       ],
       "specRefs": [],
       "goal": "Register the canonical automation scoring constants and the queue and placement limits used by WP-077 under ARCH-170 without changing behavior.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070d",
+      "slug": "complete-ai-unit-and-policy-management",
+      "title": "Complete AI unit and policy management",
+      "milestone": "M2",
+      "lane": "D",
+      "type": "ai",
+      "size": "M",
+      "deps": [
+        "WP-070"
+      ],
+      "unblocks": [
+        "WP-122"
+      ],
+      "owns": [
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "src/ai/unitManagement.ts",
+        "src/rules/units/selectors.ts",
+        "src/rules/units/upgrades.ts",
+        "tests/acceptance/wp-070d-complete-ai-unit-and-policy-management.test.ts",
+        "docs/progress/log/WP-070d.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-390",
+        "AI-395",
+        "AI-660..AI-680",
+        "AI-750"
+      ],
+      "goal": "Use read-only selectors for AI-only Builder charges, promotions, upgrades, disbanding, and policy adoption.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070e",
+      "slug": "route-traders-from-viewer-knowledge",
+      "title": "Route Traders from viewer knowledge",
+      "milestone": "M2",
+      "lane": "D",
+      "type": "ai",
+      "size": "M",
+      "deps": [
+        "WP-066",
+        "WP-070c",
+        "WP-070a"
+      ],
+      "unblocks": [
+        "WP-070"
+      ],
+      "owns": [
+        "src/ai/trader.ts",
+        "src/ai/tradeView.ts",
+        "src/rules/trade/paths.ts",
+        "src/rules/trade/selectors.ts",
+        "src/rules/trade/yields.ts",
+        "tests/acceptance/wp-070e-route-traders-from-viewer-knowledge.test.ts",
+        "docs/progress/log/WP-070e.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ai.md",
+        "docs/design/trade.md"
+      ],
+      "specRefs": [
+        "AI-740"
+      ],
+      "goal": "Select and score legal Trader options from explored territory, remembered Harbors and visible or remembered destinations.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -4681,7 +4772,8 @@
       "deps": [
         "WP-070",
         "WP-110",
-        "WP-070a"
+        "WP-070a",
+        "WP-070d"
       ],
       "unblocks": [
         "WP-123"
