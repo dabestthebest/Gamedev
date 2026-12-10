@@ -5290,7 +5290,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-111"],
-      "unblocks": ["WP-121", "WP-121f", "WP-124"],
+      "unblocks": ["WP-111b", "WP-121", "WP-121f", "WP-124"],
       "owns": [
         "src/rules/api.ts",
         "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
@@ -5312,6 +5312,31 @@
       ],
       "specRefs": [],
       "goal": "Expose pure city-state diplomacy and conquest queries.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-111b",
+      "slug": "publish-city-state-bonus-projections",
+      "title": "Publish city-state bonus projections",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111a"],
+      "unblocks": ["WP-121l"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/citystates/{bonuses,effects,envoys}.ts",
+        "tests/acceptance/wp-111b-publish-city-state-bonus-projections.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-111a-expose-city-state-diplomacy-queries.md,WP-111b-publish-city-state-bonus-projections.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121f-expose-city-state-actions.md,WP-121l-expose-city-state-bonus-projections.md}",
+        "docs/progress/log/WP-111b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Publish viewer-scoped envoy-tier and unique suzerain bonus projections.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6370,7 +6395,8 @@
         "WP-121h",
         "WP-121i",
         "WP-121j",
-        "WP-121k"
+        "WP-121k",
+        "WP-121l"
       ],
       "unblocks": [
         "WP-158"
@@ -6495,7 +6521,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-111a"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121l"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/cityStateActions.tsx",
@@ -6627,6 +6653,29 @@
       "reads": ["AGENTS.md", "docs/design/trade.md", "docs/design/ui-ux.md"],
       "specRefs": [],
       "goal": "Explain route refusals, capacity sources, partner yields and the range of each leg in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121l",
+      "slug": "expose-city-state-bonus-projections",
+      "title": "Expose city-state bonus projections",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-111b", "WP-121f"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/ui/{cityStateActions,cityStateBonuses}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/cityStateSmokeSave.ts",
+        "docs/progress/log/WP-121l.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/city-states.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Explain the current tier benefits, next envoy threshold and unique suzerain bonus in the browser.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

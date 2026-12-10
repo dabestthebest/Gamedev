@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121f](WP-121f-expose-city-state-actions.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-111b](WP-111b-publish-city-state-bonus-projections.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121f](WP-121f-expose-city-state-actions.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Owned rules | None independently; see WP-111. |
 | Human checkpoint | PT-3 |
 

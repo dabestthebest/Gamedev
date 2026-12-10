@@ -18,13 +18,37 @@ const pool = (state: GameState, civ: CivId) =>
 const hasCityStates = (state: Readonly<GameState>) =>
   Object.keys(state.cityStates.states).length > 0;
 
-function availableCityState(state: Readonly<GameState>, civ: CivId, cityState: CivId) {
+export function metCityState(state: Readonly<GameState>, civ: CivId, cityState: CivId) {
   const key = `${Math.min(civ, cityState)}:${Math.max(civ, cityState)}` as const;
-  return state.civs[cityState]?.alive &&
-    state.diplomacy.pairs[key]?.met != null &&
-    !atWar(state, civ, cityState)
+  return state.civs[cityState]?.alive && state.diplomacy.pairs[key]?.met != null
     ? state.cityStates.states[cityState]
     : undefined;
+}
+
+function availableCityState(state: Readonly<GameState>, civ: CivId, cityState: CivId) {
+  return atWar(state, civ, cityState) ? undefined : metCityState(state, civ, cityState);
+}
+
+export function envoyThresholds(rules: Ruleset) {
+  const cs = rules.constants.CS!;
+  return [cs.CS_TIER_ONE_ENVOYS!, cs.CS_TIER_TWO_ENVOYS!, cs.CS_TIER_THREE_ENVOYS!] as const;
+}
+
+export function envoyBenefit(rules: Ruleset, type: string) {
+  const kind = rules.cityStates?.[type]?.type;
+  const row = typeof kind === 'string' ? rules.cityStateKinds?.[kind] : undefined;
+  if (
+    typeof row?.tierAmount !== 'string' ||
+    typeof row.tierYield !== 'string' ||
+    typeof row.district !== 'string'
+  )
+    return undefined;
+  return {
+    district: row.district,
+    yield: row.tierYield,
+    amount: rules.constants.CS![row.tierAmount]!,
+    unitsOnly: row.unitsOnly === true,
+  };
 }
 
 export function countCityStates(
@@ -48,10 +72,7 @@ export function envoyTiers(
   cityState: CivId,
 ) {
   const placed = availableCityState(state, civ, cityState)?.envoys[civ] ?? 0;
-  const cs = rules.constants.CS!;
-  return [cs.CS_TIER_ONE_ENVOYS!, cs.CS_TIER_TWO_ENVOYS!, cs.CS_TIER_THREE_ENVOYS!].filter(
-    (n) => placed >= n,
-  ).length;
+  return envoyThresholds(rules).filter((n) => placed >= n).length;
 }
 
 export function influenceRate(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {

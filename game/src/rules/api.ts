@@ -68,6 +68,7 @@ export function religionDashboard(
     conversion,
   );
 }
+export { cityStateBonuses } from '#rules/citystates/bonuses.ts';
 export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/citystates/diplomacy.ts';
 export { envoyTiers, influenceRate, turnsToNextEnvoy } from '#rules/citystates/envoys.ts';
 export { levyPrice } from '#rules/citystates/levies.ts';

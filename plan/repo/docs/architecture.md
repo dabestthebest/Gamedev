@@ -654,6 +654,8 @@ The city-state public queries are `warTargets(state, cityState)` (CS-800), `peac
 
 The city-state dashboard reads `envoyTiers`, `influenceRate`, `turnsToNextEnvoy`, `suzerainOf`, `suzerainMargin`, and `levyPrice` through the public rules API, after confirming contact.
 
+`cityStateBonuses(state, ctx, viewer, cityState)` returns tier thresholds, eligible owned cities, current yield additions and the configured suzerain effects with their viewer-specific values and conditions. It returns null for an unmet city-state and does not send envoys or apply effects.
+
 The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human using the public rules API and live visibility context. Route options use current or last-seen city knowledge; commands still validate against authoritative state.
 
 The browser additionally reads `tradeCapacityBreakdown()` and `routeDiagnostics(trader, activeOnly?)`. Diagnostics describe known, met destinations, including observed refusals and valid route yield parts, destination gold, relay legs and trading-post timing. They do not dispatch commands or change the AI's valid-options-only `routeOptions` contract.
