@@ -1,8 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { captureSmokeSave } from '../support/captureSmokeSave.ts';
+import { cityStateSmokeSave } from '../support/cityStateSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { diplomacySmokeSave } from '../support/diplomacySmokeSave.ts';
+import { eraDashboardSmokeSave } from '../support/eraDashboardSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
 import {
   greatPeopleActivationSmokeSave,
@@ -14,6 +16,7 @@ import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
+import { tradeRouteSmokeSave } from '../support/tradeRouteSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 import { wonderSmokeSave } from '../support/wonderSmokeSave.ts';
 
@@ -454,6 +457,60 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
 
+test('WP-121h-AC1 WP-121h-AC2 UI-570 ERA-720: inspect era status and jump only to explored moments', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave());
+  const board = page.locator('svg[aria-label^="Hex map"]');
+  const initial = await board.getAttribute('viewBox');
+  await board.hover();
+  await page.mouse.wheel(0, -200);
+  await expect(board).not.toHaveAttribute('viewBox', initial!);
+  const zoomed = await board.getAttribute('viewBox');
+  await page
+    .getByRole('button', { name: /Era dashboard.*24 \/ 23.*Projected Golden Age.*6 turns left/ })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Ancient Era' });
+  await expect(dialog.getByText('Classical Era begins on turn 41.')).toBeVisible();
+  await expect(dialog.getByText('Era score breakdown: 24')).toBeVisible();
+  await dialog.getByText('Threshold breakdown', { exact: true }).click();
+  await expect(dialog.getByText('Golden at: 23')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('era-dashboard.png') });
+  await dialog.getByText('Threshold breakdown', { exact: true }).click();
+  await dialog.getByText('Timeline', { exact: true }).click();
+  await expect(dialog.getByText(/Barbarian camp destroyed/).last()).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /Barbarian camp destroyed/ })).toHaveCount(0);
+  await expect(dialog.getByText(/World's first to find a natural wonder/)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('era-timeline.png') });
+  await dialog.getByRole('button', { name: /Turn 30: Tribal village explored/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(board).not.toHaveAttribute('viewBox', zoomed!);
+});
+
+test('WP-121h-AC1 UI-570 ERA-110: the era time limit is the latest start, not the countdown trigger', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave(false, true));
+  await page.getByRole('button', { name: /^Era dashboard/ }).click();
+  const era = page.getByRole('dialog', { name: 'Ancient Era' });
+  await expect(era.getByText(/the new era begins by turn 61/i)).toBeVisible();
+  await era.screenshot({ path: info.outputPath('era-forecast.png') });
+});
+
+test('WP-121h-AC3 UI-570: review the era transition before choosing a dedication', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave(true));
+  const dialog = page.getByRole('dialog', { name: 'Choose a dedication' });
+  await expect(dialog.getByText('Entering the Classical Era')).toBeVisible();
+  await expect(dialog.getByText('Your score 24: Dark below 11, Golden at 23.')).toBeVisible();
+  await expect(dialog.getByText(/Golden Age · Loyalty pressure 150%/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('era-transition.png') });
+  await dialog.getByRole('checkbox', { name: 'Free Inquiry' }).check();
+  await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+});
+
 test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize offered Great People', async ({
   page,
 }, info) => {
@@ -478,6 +535,30 @@ test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize of
   await expect(page.getByRole('status')).toHaveText('Confucius patronized.');
   await expect(prophet).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Found a religion', exact: true })).toBeVisible();
+});
+
+test('WP-121i-AC1 WP-121i-AC2 WP-121i-AC3 UI-540: inspect Great People forecasts, quotes and recruited history', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleSmokeSave());
+  await page.getByText('Great People', { exact: true }).click();
+  const euclid = page.getByRole('region', { name: 'Euclid', exact: true });
+  await expect(euclid.getByText('Classical · Anywhere')).toBeVisible();
+  await expect(
+    euclid.getByText('Eligible for automatic recruitment at turn end unless you pass.'),
+  ).toBeVisible();
+  await euclid.getByRole('button', { name: 'Pass', exact: true }).click();
+  await expect(euclid.getByText(/Eligible for automatic recruitment/)).toHaveCount(0);
+  await euclid.getByText('Cost and patronage breakdown', { exact: true }).click();
+  await expect(euclid.getByText('Base (Classical): 25 points')).toBeVisible();
+  await expect(euclid.getByText(/Gold: base 80 \+ 1 missing points × 15 = 95/)).toBeVisible();
+  await euclid.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('great-people-offer.png') });
+  await euclid.getByRole('button', { name: 'Recruit', exact: true }).click();
+  await page.getByRole('button', { name: 'Recruited', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Recruited Great People' });
+  await expect(history.getByRole('row', { name: 'Euclid You 1 Colony' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('great-people-history.png') });
 });
 
 test('WP-027a-AC1 WP-027a-AC2 WP-027a-AC3 UI-350: activate and retire Great People and explain a blocked site', async ({
@@ -715,6 +796,169 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   await expect(diplomacy.getByText('Status: War')).toBeVisible();
 });
 
+test('WP-121f-AC1 WP-121f-AC2 WP-121f-AC3 UI-560 CS-700: spend envoys and levy a met city-state military', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, cityStateSmokeSave());
+  const open = page.getByRole('button', { name: /^City-states \(/ });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'City-states' });
+  const geneva = dialog.getByRole('region', { name: 'Geneva' });
+  await expect(dialog.getByText('Unspent envoys: 4')).toBeVisible();
+  await expect(dialog.getByText(/^Next envoy in /)).toBeVisible();
+  await expect(dialog.getByText('Brussels', { exact: false })).toHaveCount(0);
+  const levy = geneva.getByRole('button', { name: /Levy military \(\d+ gold\)/ });
+  await expect(levy).toHaveAttribute('aria-disabled', 'true');
+  await geneva.getByRole('button', { name: 'Send one envoy' }).click();
+  await expect(dialog.getByText('Unspent envoys: 3')).toBeVisible();
+  await geneva.getByRole('button', { name: 'Send multiple envoys' }).click();
+  const amount = geneva.getByRole('spinbutton', { name: 'Envoys to send' });
+  const send = geneva.getByRole('button', { name: 'Send envoys' });
+  await amount.fill('4');
+  await expect(send).toHaveAttribute('aria-disabled', 'true');
+  await amount.fill('2');
+  await send.click();
+  await expect(dialog.getByText('Unspent envoys: 1')).toBeVisible();
+  await expect(geneva.getByText('Suzerain by 3')).toBeVisible();
+  await expect(levy).not.toHaveAttribute('aria-disabled', 'true');
+  await levy.click();
+  await expect(geneva.getByText('Levy active: 12 turns left')).toBeVisible();
+  await expect(levy).toHaveAttribute('aria-disabled', 'true');
+  await dialog.getByRole('button', { name: 'Close city-states' }).focus();
+  await page.mouse.move(0, 0);
+  await expect(dialog.getByRole('tooltip')).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('city-state-levy.png') });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  await expect(page.getByRole('status')).toHaveText('Military levied from Geneva.');
+});
+
+test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see the unique bonus become active', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, cityStateSmokeSave(true));
+  await page.getByRole('button', { name: /^City-states \(/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'City-states' });
+  const geneva = dialog.getByRole('region', { name: 'Geneva' });
+  await geneva.getByText('Envoy tiers and suzerain bonus').click();
+  await expect(geneva.getByText('Current envoy bonus: +0 science per turn')).toBeVisible();
+  await expect(
+    geneva.getByText('3 envoys: +2 science in 1 city = +2 (Campus; locked)'),
+  ).toBeVisible();
+  await expect(geneva.getByText('Unique suzerain bonus (requires suzerainty)')).toBeVisible();
+  await expect(dialog.getByText('Brussels', { exact: false })).toHaveCount(0);
+  await geneva.getByRole('button', { name: 'Send multiple envoys' }).click();
+  await geneva.getByRole('spinbutton', { name: 'Envoys to send' }).fill('3');
+  await geneva.getByRole('button', { name: 'Send envoys' }).click();
+  await expect(geneva.getByText('Current envoy bonus: +4 science per turn')).toBeVisible();
+  await expect(
+    geneva.getByText('6 envoys: +2 science in 1 city = +2 (Campus; next tier)'),
+  ).toBeVisible();
+  await expect(
+    geneva.getByText('+10% science in all cities while at peace with all majors — active'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
+});
+
+test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and automate its Trader', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave());
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await expect(trade.getByText('Routes in use: 0 / 1')).toBeVisible();
+  await trade.getByRole('button', { name: 'Choose route' }).click();
+  const option = trade.getByRole('button', { name: 'Rome → Antium' });
+  await option.hover();
+  await expect(page.locator('svg title').filter({ hasText: 'Trade route preview' })).toHaveCount(5);
+  await page.screenshot({ path: info.outputPath('trade-route-picker.png') });
+  await option.click();
+  const route = trade.getByRole('region', { name: 'Rome to Antium' });
+  await expect(route.getByText('Locked: 10 turns')).toBeVisible();
+  await expect(route.getByRole('button', { name: 'Change' })).toBeDisabled();
+  await expect(route.getByRole('button', { name: 'Reassign' })).toBeDisabled();
+  await route.getByRole('button', { name: 'Auto', exact: true }).click();
+  await expect(route.getByRole('button', { name: 'Stop auto' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('trade-route-active.png') });
+});
+
+test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavailable paths, and relay legs', async ({
+  page,
+}, info) => {
+  const open = async (mode: 'range' | 'relay') => {
+    await loadQuickFixture(page, tradeRouteSmokeSave(mode));
+    await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+    const trade = page.getByRole('dialog', { name: 'Trade routes' });
+    await trade.getByRole('button', { name: 'Choose route' }).click();
+    return trade;
+  };
+  let trade = await open('range');
+  await trade.getByText('Trade capacity breakdown').click();
+  await expect(trade.getByText('Base: +1')).toBeVisible();
+  const refused = trade
+    .getByRole('list', { name: 'Unavailable routes' })
+    .locator('li')
+    .filter({ hasText: 'Rome → Cumae' });
+  await expect(refused.getByRole('button')).toBeDisabled();
+  await expect(refused).toContainText(
+    'Out of range: 22/20. A trading post in Antium would relay this route.',
+  );
+  await refused.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('trade-diagnostics-refusal.png') });
+  trade = await open('relay');
+  const route = trade.getByRole('button', { name: 'Rome → Cumae' });
+  await route.hover();
+  await expect(trade.getByText('Range per leg: 10/20 · 12/20')).toBeVisible();
+  await expect(page.locator('svg title').filter({ hasText: 'Trade route relay' })).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('trade-diagnostics-relay.png') });
+  await route.click();
+  await expect(
+    trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Post in 10 turns'),
+  ).toBeVisible();
+});
+
+test('WP-121g-AC3 UI-550 TRADE-420 TRADE-430: change a destination and reassign to a different home city', async ({
+  page,
+}, info) => {
+  const start = async () => {
+    await loadQuickFixture(page, tradeRouteSmokeSave('active'));
+    await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+    return page.getByRole('dialog', { name: 'Trade routes' });
+  };
+  let trade = await start();
+  await trade.getByRole('button', { name: 'Change', exact: true }).click();
+  const change = trade.getByRole('region', { name: 'Change route' });
+  await expect(change.getByRole('button', { name: 'Antium → Cumae' })).toHaveCount(0);
+  await change.getByRole('button', { name: 'Rome → Cumae' }).click();
+  await expect(
+    trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Locked: 10 turns'),
+  ).toBeVisible();
+  trade = await start();
+  await trade.getByRole('button', { name: 'Reassign' }).click();
+  const reassign = trade.getByRole('region', { name: 'Reassign Trader' });
+  await expect(reassign.getByRole('button', { name: 'Rome → Cumae' })).toHaveCount(0);
+  await reassign.getByRole('button', { name: 'Antium → Cumae' }).click();
+  await expect(
+    trade.getByRole('region', { name: 'Antium to Cumae' }).getByText('Locked: 10 turns'),
+  ).toBeVisible();
+  await expect(trade.getByRole('region', { name: 'Rome to Antium' })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('trade-route-reassigned.png') });
+});
+
+test('WP-121g-AC3 UI-550 TRADE-430: a refused reassignment leaves the Trader idle at its new home', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('blocked'));
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await trade.getByRole('button', { name: 'Reassign' }).click();
+  await trade.getByRole('button', { name: 'Antium → Cumae' }).click();
+  await expect(trade.getByRole('status')).toContainText('No passable trade path');
+  await expect(trade.getByText('Routes in use: 0 / 1')).toBeVisible();
+  await expect(trade.getByText('Idle Trader — Antium')).toBeVisible();
+});
+
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
   page,
 }, info) => {
@@ -811,6 +1055,62 @@ test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpo
   await enhance.getByRole('combobox', { name: 'Enhancer belief' }).selectOption('bel.scripture');
   await enhance.getByRole('button', { name: 'Enhance religion' }).click();
   await expect(page.getByRole('status')).toHaveText('Religion enhanced.');
+});
+
+test('WP-121j-AC1 WP-121j-AC2 UI-530: inspect Faith income, religions and purchase a Missionary', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave());
+  const open = page.getByRole('button', { name: /^Religion dashboard/ });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(dialog.getByText(/Faith: 500 · Per turn:/)).toBeVisible();
+  await dialog.getByText('Faith income breakdown').click();
+  await expect(dialog.getByText('Founder: You · Holy City: Colony')).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Islam' })).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: 'Great Prophet race' })).toBeVisible();
+  await dialog.screenshot({ path: info.outputPath('religion-dashboard.png') });
+  const buy = dialog.getByRole('button', { name: /Buy Missionary in Colony · 120 Faith/ });
+  await expect(buy).toBeEnabled();
+  await buy.scrollIntoViewIfNeeded();
+  await dialog.screenshot({ path: info.outputPath('religion-faith-purchase.png') });
+  await buy.click();
+  await expect(dialog.getByText(/Faith: 380 · Per turn:/)).toBeVisible();
+  await expect(buy).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(open).toBeFocused();
+  await expect(page.getByRole('button', { name: /^Missionary / })).toHaveCount(2);
+});
+
+test('WP-121i-AC2 WP-121j-AC1 UI-530 UI-540: read live foreign city visibility in both dashboards', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave(true));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /^Religion dashboard/ }).click();
+  const religion = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(religion.getByText(/Holy City: Mission Bay/)).toBeVisible();
+  await expect(religion.getByText('Known cities following: 1')).toHaveCount(2);
+  await religion.screenshot({ path: info.outputPath('visible-holy-city.png') });
+  await page.keyboard.press('Escape');
+  await page.getByText('Great People', { exact: true }).click();
+  await page.getByRole('button', { name: 'Recruited', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Recruited Great People' });
+  await expect(history.getByRole('row', { name: /Euclid.*Mission Bay/ })).toBeVisible();
+  await history.screenshot({ path: info.outputPath('visible-recruitment-city.png') });
+});
+
+test('WP-121j-AC3 UI-530: open the existing founding picker from the Religion dashboard', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, religionSmokeSave());
+  await page.getByRole('button', { name: /^Religion dashboard/ }).click();
+  const dashboard = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(dashboard.getByText('You: Fertility Rites')).toBeVisible();
+  await dashboard.getByRole('button', { name: 'Found a religion' }).click();
+  await expect(dashboard).toHaveCount(0);
+  await expect(page.getByRole('dialog', { name: 'Found a religion' })).toBeVisible();
 });
 
 test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, spread and purge religion', async ({

@@ -5,6 +5,7 @@ import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { ItemGate, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { breakdownPart } from '#rules/tiles/selectors.ts';
 
 export function traderCount(state: Readonly<GameState>, civ: CivId) {
   return Object.values(state.units).filter(
@@ -24,6 +25,15 @@ export const traderGate: ItemGate = (state, ctx, city, item, mode) => {
 };
 
 export function tradeCapacity(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+  return tradeCapacityBreakdown(state, ctx, civ).total;
+}
+
+export function tradeCapacityBreakdown(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+) {
+  const parts: ReturnType<typeof breakdownPart>[] = [];
   const seat = state.civs[civ];
   if (
     seat?.kind !== 'major' ||
@@ -33,26 +43,39 @@ export function tradeCapacity(state: Readonly<GameState>, ctx: RulesContext<Rule
       return Array.isArray(unlocks) && unlocks.includes('abl.trade_capacity');
     })
   )
-    return 0;
-  const cities = new Set(
-    Object.values(state.districts.byTile).flatMap(({ city, type, complete }) => {
-      const base = baseDistrictType(ctx.rules, type);
-      return complete &&
-        state.cities[city]?.owner === civ &&
-        (base === 'dist.commercial_hub' || base === 'dist.harbor')
-        ? [city]
-        : [];
-    }),
+    return { unit: 'integer' as const, total: 0, parts };
+  parts.push(
+    breakdownPart('BD_TRADE_CAP_BASE', ctx.rules.constants.TRADE?.TRADE_BASE_CAPACITY ?? 1),
   );
-  const extra = (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
-    (sum, { effect }) =>
+  const cities = new Set<number>();
+  for (const { city, type, complete } of Object.values(state.districts.byTile)) {
+    if (!complete || state.cities[city]?.owner !== civ || cities.has(city)) continue;
+    const base = baseDistrictType(ctx.rules, type);
+    if (base !== 'dist.commercial_hub' && base !== 'dist.harbor') continue;
+    cities.add(city);
+    parts.push({
+      ...breakdownPart('BD_TRADE_CAP_CITY', 1, 'add'),
+      params: { city, district: type },
+    });
+  }
+  for (const { effect, source } of ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? [])
+    if (
       effect.kind === 'tradeRoute.capacity' &&
       effect.scope === 'civ' &&
       !effect.when.length &&
       typeof effect.params.amount === 'number'
-        ? sum + effectAppliers['tradeRoute.capacity']({ amount: effect.params.amount })
-        : sum,
-    0,
-  );
-  return (ctx.rules.constants.TRADE?.TRADE_BASE_CAPACITY ?? 1) + cities.size + extra;
+    )
+      parts.push(
+        breakdownPart(
+          source.id,
+          effectAppliers['tradeRoute.capacity']({ amount: effect.params.amount }),
+          'add',
+          source,
+        ),
+      );
+  return {
+    unit: 'integer' as const,
+    total: parts.reduce((sum, { value }) => sum + value, 0),
+    parts,
+  };
 }

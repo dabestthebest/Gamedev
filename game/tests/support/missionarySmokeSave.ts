@@ -5,7 +5,7 @@ import { viewOf } from '#rules/diplomacy/selectors.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function missionarySmokeSave() {
+export function missionarySmokeSave(withRecruitmentHistory = false) {
   const { state, ctx, units, tiles } = makeState(['gSgHg.g.g.g.gYgM'], {
     rules: loadRuleset(),
     units: {
@@ -71,6 +71,13 @@ export function missionarySmokeSave() {
     state: 'active',
   });
   state.civs[0]!.faith = 5000;
+  if (withRecruitmentHistory) {
+    const person = 'person.euclid';
+    state.greatPeople.claimed[person] = { civ: 1, city: foreign, turn: 1 };
+    const offers = state.greatPeople.offers['gp.great_scientist'];
+    if (offers)
+      state.greatPeople.offers['gp.great_scientist'] = offers.filter((id) => id !== person);
+  }
   return createSave(
     state,
     { name: 'Missionary smoke', gameId: 'missionary-smoke', buildId: 'test', playSeconds: 0 },

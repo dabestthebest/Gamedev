@@ -652,6 +652,22 @@ The diplomacy screen reads `relationship`, `attitude`, `dealValue`, `dealSuggest
 
 The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
 
+The city-state dashboard reads `envoyTiers`, `influenceRate`, `turnsToNextEnvoy`, `suzerainOf`, `suzerainMargin`, and `levyPrice` through the public rules API, after confirming contact.
+
+`cityStateBonuses(state, ctx, viewer, cityState)` returns tier thresholds, eligible owned cities, current yield additions and the configured suzerain effects with their viewer-specific values and conditions. It returns null for an unmet city-state and does not send envoys or apply effects.
+
+The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human using the public rules API and live visibility context. Route options use current or last-seen city knowledge; commands still validate against authoritative state.
+
+The browser additionally reads `tradeCapacityBreakdown()` and `routeDiagnostics(trader, activeOnly?)`. Diagnostics describe known, met destinations, including observed refusals and valid route yield parts, destination gold, relay legs and trading-post timing. They do not dispatch commands or change the AI's valid-options-only `routeOptions` contract.
+
+The browser's `notificationEvents(events, state, human, cityName, levels?)` read maps delivered events to viewer-visible notification entries. Each entry retains its source sequence and turn, kind and group key, jump target, text and effective level. Sound and urgency flags are metadata; a consumer is responsible for delivery and suppression. The read never dispatches commands or infers events by comparing states.
+
+The Era dashboard uses public rules API selectors for score and thresholds, projected age, countdown, loyalty pressure, lifetime score and the viewer-scoped timeline. Its public moment list omits first-N availability, which depends on undisclosed rivals' achievements.
+
+The Great People dashboard uses `greatPeopleDashboard(state, ctx, viewer)` for banked points, per-turn point sources, recruitment and patronage quotes, and claims. It shares point and price calculations with turn settlement and commands. Only met rivals' point banks are returned; globally announced claims mask unknown owners and name cities from current sight or remembered city centers.
+
+The Religion dashboard uses `religionDashboard(state, ctx, viewer)` for recurring Faith income, religions, prophet points, pantheons and owned-city Faith purchase quotes. The purchase command determines eligibility and cost; otherwise eligible quotes remain available when funds are insufficient. Founder identities, pantheons and prophet points are contact-scoped. Holy City names require ownership, current sight or remembered city centers; follower-city counts cover own and currently visible cities.
+
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
 
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |

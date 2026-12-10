@@ -11,6 +11,7 @@ export type TileMark = {
   content?: string;
   ownerNumber?: number;
   tradingPost?: boolean;
+  tradeRelay?: boolean;
   adjacency?: ReturnType<typeof adjacency>;
   yields?: ReturnType<typeof tileYield>;
   founding?: { score: ReturnType<typeof siteValue>; housing: number; claimed: number };

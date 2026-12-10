@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / S |
 | Depends on | [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121j](WP-121j-expose-religion-dashboard.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

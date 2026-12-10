@@ -5290,7 +5290,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-111"],
-      "unblocks": ["WP-121", "WP-124"],
+      "unblocks": ["WP-111b", "WP-121", "WP-121f", "WP-124"],
       "owns": [
         "src/rules/api.ts",
         "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
@@ -5301,6 +5301,7 @@
         "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
         "docs/workpackages/WP-111a-expose-city-state-diplomacy-queries.md",
         "docs/workpackages/WP-121-expose-world-dashboards-and-event-notices.md",
+        "docs/workpackages/WP-121f-expose-city-state-actions.md",
         "docs/workpackages/WP-124-resolve-world-system-and-diplomacy-decisions.md"
       ],
       "reads": [
@@ -5311,6 +5312,31 @@
       ],
       "specRefs": [],
       "goal": "Expose pure city-state diplomacy and conquest queries.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-111b",
+      "slug": "publish-city-state-bonus-projections",
+      "title": "Publish city-state bonus projections",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111a"],
+      "unblocks": ["WP-121l"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/citystates/{bonuses,effects,envoys}.ts",
+        "tests/acceptance/wp-111b-publish-city-state-bonus-projections.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-111a-expose-city-state-diplomacy-queries.md,WP-111b-publish-city-state-bonus-projections.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121f-expose-city-state-actions.md,WP-121l-expose-city-state-bonus-projections.md}",
+        "docs/progress/log/WP-111b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Publish viewer-scoped envoy-tier and unique suzerain bonus projections.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6027,7 +6053,9 @@
         "WP-119a"
       ],
       "unblocks": [
+        "WP-119b",
         "WP-121",
+        "WP-121m",
         "WP-124",
         "WP-152"
       ],
@@ -6078,6 +6106,57 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/trade.md"],
       "specRefs": [],
       "goal": "Register the existing TRADE-730 effect and expose it to policy availability.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-119b",
+      "slug": "publish-browser-trade-route-queries",
+      "title": "Publish browser trade route queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119"],
+      "unblocks": ["WP-119c", "WP-121g"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/host/controller.ts",
+        "tests/acceptance/wp-119b-publish-browser-trade-route-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119-integrate-trade-with-diplomacy-and-religion.md,WP-119b-publish-browser-trade-route-queries.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121g-expose-trade-route-actions.md}",
+        "docs/progress/log/WP-119b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Read human trade capacity and visibility-filtered route options through the host.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-119c",
+      "slug": "publish-trade-route-diagnostics",
+      "title": "Publish trade route diagnostics",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119b"],
+      "unblocks": ["WP-121k"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/host/controller.ts",
+        "src/rules/trade/{capacity,diagnostics,paths,selectors,yields}.ts",
+        "tests/acceptance/wp-119c-publish-trade-route-diagnostics.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119b-publish-browser-trade-route-queries.md,WP-119c-publish-trade-route-diagnostics.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121g-expose-trade-route-actions.md,WP-121k-expose-trade-route-diagnostics.md}",
+        "docs/progress/log/WP-119c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Publish separate viewer-scoped trade diagnostics without changing the AI selector.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6311,7 +6390,15 @@
         "WP-121b",
         "WP-121c",
         "WP-121d",
-        "WP-121e"
+        "WP-121e",
+        "WP-121f",
+        "WP-121g",
+        "WP-121h",
+        "WP-121i",
+        "WP-121j",
+        "WP-121k",
+        "WP-121l",
+        "WP-121m"
       ],
       "unblocks": [
         "WP-158"
@@ -6353,7 +6440,8 @@
         "WP-127a"
       ],
       "unblocks": [
-        "WP-121"
+        "WP-121",
+        "WP-121h"
       ],
       "owns": [
         "src/client/main.tsx",
@@ -6383,7 +6471,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-114"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121j"],
       "owns": ["src/client/main.tsx", "src/client/ui/pantheonPicker.tsx", "tests/e2e/pantheon.spec.ts", "tests/support/pantheonSmokeSave.ts", "docs/progress/log/WP-121b.md"],
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
       "specRefs": [],
@@ -6405,7 +6493,8 @@
       ],
       "unblocks": [
         "WP-121",
-        "WP-124d"
+        "WP-124d",
+        "WP-121j"
       ],
       "owns": [
         "src/client/main.tsx",
@@ -6421,6 +6510,198 @@
       ],
       "specRefs": [],
       "goal": "Land the UI-530 founding and enhancement picker with blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121f",
+      "slug": "expose-city-state-actions",
+      "title": "Expose city-state actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-111a"],
+      "unblocks": ["WP-121", "WP-121l"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/cityStateActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/cityStateSmokeSave.ts",
+        "docs/progress/log/WP-121f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Expose spending envoys and levying a city-state military in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121g",
+      "slug": "expose-trade-route-actions",
+      "title": "Expose trade route actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-119b"],
+      "unblocks": ["WP-121", "WP-121k"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{actionButton,tradeRoutes}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/tradeRouteSmokeSave.ts",
+        "docs/progress/log/WP-121g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Start, change, and reassign trade routes in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121h",
+      "slug": "expose-era-dashboard-and-timeline",
+      "title": "Expose era dashboard and timeline",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121a", "WP-127b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/render/{board.tsx,useCamera.ts}",
+        "src/client/ui/{dedicationPicker,eraDashboard}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/eraDashboardSmokeSave.ts",
+        "docs/progress/log/WP-121h.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/eras-ages.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Show the current age, known timeline, and transition into dedication selection.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121i",
+      "slug": "expose-great-people-dashboard",
+      "title": "Expose Great People dashboard",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121e", "WP-134b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/greatPersonActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-121i.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Show offers, point and cost forecasts, and recruited history with known rival information.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121j",
+      "slug": "expose-religion-dashboard",
+      "title": "Expose religion dashboard",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121b", "WP-121c", "WP-121d", "WP-133b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/religionDashboard.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-121j.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Expose the Faith income breakdown, religions and beliefs, Prophet race, pantheons and Faith purchase list.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121k",
+      "slug": "expose-trade-route-diagnostics",
+      "title": "Expose trade route diagnostics",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-119c", "WP-121g"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/render/board.tsx",
+        "src/client/state/tileMark.ts",
+        "src/client/ui/{tradeRoutes,actionButton}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/tradeRouteSmokeSave.ts",
+        "docs/progress/log/WP-121k.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/trade.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Explain route refusals, capacity sources, partner yields and the range of each leg in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121l",
+      "slug": "expose-city-state-bonus-projections",
+      "title": "Expose city-state bonus projections",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-111b", "WP-121f"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/ui/{cityStateActions,cityStateBonuses}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/cityStateSmokeSave.ts",
+        "docs/progress/log/WP-121l.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/city-states.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Explain the current tier benefits, next envoy threshold and unique suzerain bonus in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121m",
+      "slug": "classify-visible-notification-events",
+      "title": "Classify visible notification events",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/ui/notificationEvents.ts",
+        "tests/unit/client/ui/notificationEvents.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119-integrate-trade-with-diplomacy-and-religion.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121m-classify-visible-notification-events.md}",
+        "docs/progress/log/WP-121m.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Share viewer-scoped notification entries between future stack, log and summary consumers.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6809,7 +7090,8 @@
         "WP-127a"
       ],
       "unblocks": [
-        "WP-121"
+        "WP-121",
+        "WP-127b"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
@@ -6829,6 +7111,30 @@
         "ERA-610..ERA-730"
       ],
       "goal": "Verify timeline labels and deterministic selector ordering without revealing hidden civilizations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-127b",
+      "slug": "publish-browser-era-queries",
+      "title": "Publish browser era queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-127"],
+      "unblocks": ["WP-121h"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-127b-publish-browser-era-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121a-expose-dedication-picker.md,WP-121h-expose-era-dashboard-and-timeline.md,WP-127-publish-era-timeline-and-selectors.md,WP-127b-publish-browser-era-queries.md}",
+        "docs/progress/log/WP-127b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": [],
+      "goal": "Publish deterministic era reads for the browser without revealing unknown firsts.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7199,7 +7505,8 @@
         "WP-119",
         "WP-119a",
         "WP-134",
-        "WP-121d"
+        "WP-121d",
+        "WP-133b"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
@@ -7229,6 +7536,33 @@
       "pr": null
     },
     {
+      "id": "WP-133b",
+      "slug": "publish-religion-dashboard-queries",
+      "title": "Publish religion dashboard queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-133", "WP-134b"],
+      "unblocks": ["WP-121j"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/greatpeople/{dashboard,offers,system}.ts",
+        "src/rules/religion/dashboard.ts",
+        "tests/acceptance/wp-133b-publish-religion-dashboard-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121b-expose-pantheon-picker.md,WP-121c-expose-religion-picker.md,WP-121d-expose-missionary-and-inquisition-actions.md,WP-121j-expose-religion-dashboard.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133b-publish-religion-dashboard-queries.md,WP-134b-publish-great-people-dashboard-queries.md}",
+        "docs/progress/log/WP-133b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Publish viewer-scoped religion status and exact Faith purchase quotes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-121d",
       "slug": "expose-missionary-and-inquisition-actions",
       "title": "Expose Missionary and Inquisition actions",
@@ -7237,7 +7571,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-133"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121j"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/{cityPanel,missionaryActions}.tsx",
@@ -7302,7 +7636,8 @@
         "WP-117e",
         "WP-117f",
         "WP-117g",
-        "WP-121e"
+        "WP-121e",
+        "WP-134b"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
@@ -7331,6 +7666,32 @@
       "pr": null
     },
     {
+      "id": "WP-134b",
+      "slug": "publish-great-people-dashboard-queries",
+      "title": "Publish Great People dashboard queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-121i", "WP-133b"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/cities/{gpp,system}.ts",
+        "src/rules/greatpeople/{dashboard,offers,recruitment}.ts",
+        "tests/acceptance/wp-134b-publish-great-people-dashboard-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121e-expose-great-person-actions.md,WP-121i-expose-great-people-dashboard.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134b-publish-great-people-dashboard-queries.md}",
+        "docs/progress/log/WP-134b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Publish Great People breakdowns and privacy-filtered history without mutating the state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-121e",
       "slug": "expose-great-person-actions",
       "title": "Expose Great Person actions",
@@ -7339,7 +7700,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-134"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121i"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/greatPersonActions.tsx",

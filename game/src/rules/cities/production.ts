@@ -556,6 +556,15 @@ export function goldPrice(
   return itemPrice(state, rules, city, item, 'gold', ctx);
 }
 
+export function faithPrice(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: SliceItem,
+) {
+  return itemPrice(state, ctx.rules, city, item, 'faith', ctx);
+}
+
 function faithAllowed(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,

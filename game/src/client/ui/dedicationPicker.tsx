@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import type { Command, GameState } from '#rules/api.ts';
 
 type Choice = Extract<Command, { type: 'ChooseDedication' }>;
@@ -19,11 +20,13 @@ export function DedicationPicker({
   forecast,
   choices,
   choose,
+  transition,
 }: {
   era: CivEra;
   forecast: Forecast;
   choices: readonly Choice[];
   choose(command: Choice): void;
+  transition?: ComponentChildren;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<string[]>([]);
@@ -54,6 +57,7 @@ export function DedicationPicker({
       <h2 id="dedication-title">
         Choose {era.dedicationChoice === 1 ? 'a dedication' : `${era.dedicationChoice} dedications`}
       </h2>
+      {transition}
       <p>
         {era.age[0]!.toUpperCase() + era.age.slice(1)} Age · {selected.length} of{' '}
         {era.dedicationChoice} selected

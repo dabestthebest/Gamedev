@@ -173,6 +173,17 @@ function routeEffect(
   };
 }
 
+export function partnerTradeGold(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  owner: CivId,
+  partner: CivId,
+) {
+  return owner !== partner && state.civs[partner]?.kind === 'major'
+    ? (rules.constants.TRADE?.INCOMING_ROUTE_GOLD ?? 20)
+    : 0;
+}
+
 export const tradeYields: EffectProvider = (state, ctx, target) => {
   if (target.kind !== 'city' || !hasRuleset(ctx.rules)) return [];
   const rules = ctx.rules;
@@ -187,20 +198,9 @@ export const tradeYields: EffectProvider = (state, ctx, target) => {
           : [],
       );
     }
-    if (
-      route.destination === city.id &&
-      route.owner !== city.owner &&
-      state.civs[city.owner]?.kind === 'major'
-    )
-      return [
-        routeEffect(
-          route,
-          city.id,
-          city.owner,
-          'gold',
-          rules.constants.TRADE?.INCOMING_ROUTE_GOLD ?? 20,
-        ),
-      ];
+    const incoming =
+      route.destination === city.id && partnerTradeGold(state, rules, route.owner, city.owner);
+    if (incoming) return [routeEffect(route, city.id, city.owner, 'gold', incoming)];
     return [];
   });
 };

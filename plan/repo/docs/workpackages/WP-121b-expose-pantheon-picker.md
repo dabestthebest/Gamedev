@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / S |
 | Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-121j](WP-121j-expose-religion-dashboard.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

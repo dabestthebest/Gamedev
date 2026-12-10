@@ -9,14 +9,14 @@ import {
   createContext,
   freeCityJoinPreview,
   freeCityOffers,
+  greatPeopleDashboard,
   promiseBreaks,
+  religionDashboard,
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
-import { classes as greatPersonClasses, greatPersonCost } from '#rules/greatpeople/offers.ts';
-import { patronagePrice } from '#rules/greatpeople/recruitment.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
@@ -29,9 +29,12 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
+import { CityStateActions } from '#client/ui/cityStateActions.tsx';
+import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { EraDashboard, EraTransition, eraStatus } from '#client/ui/eraDashboard.tsx';
 import { Diplomacy } from '#client/ui/diplomacy.tsx';
 import { LeaderMessage, leaderNotices } from '#client/ui/diplomacyPrompts.tsx';
 import type { LeaderNotice } from '#client/ui/diplomacyPrompts.tsx';
@@ -42,6 +45,7 @@ import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { PromiseWarning } from '#client/ui/promiseWarning.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
+import { ReligionDashboard } from '#client/ui/religionDashboard.tsx';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
 import {
@@ -200,6 +204,18 @@ function App() {
   const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
   const [diplomacyReply, setDiplomacyReply] = useState('');
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
+  const [cityStatesOpen, setCityStatesOpen] = useState(false);
+  const [trade, setTrade] = useState<{ initialTrader?: number }>();
+  const [tradePreview, setTradePreview] = useState<{
+    path: readonly number[];
+    relays: readonly number[];
+  }>();
+  const previewTradePath = (path: readonly number[], relays: readonly number[] = []) =>
+    setTradePreview(path.length ? { path, relays } : undefined);
+  const closeTrade = () => {
+    setTrade(undefined);
+    previewTradePath([]);
+  };
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -229,6 +245,7 @@ function App() {
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const { state, human } = game;
+  const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
   const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
@@ -252,6 +269,9 @@ function App() {
     state.meta.phase === 'player' &&
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
+  const [eraOpen, setEraOpen] = useState(false);
+  const [eraJump, setEraJump] = useState<{ tile: number }>();
+  const eraView = { state, ctx: displayContext, civ: human };
   const villageOffer = state.world.villageOffers[human];
   const [minimizedCapture, minimizeCapture] = useState<string>();
   const capturedCity =
@@ -313,6 +333,8 @@ function App() {
   const canChoosePantheon =
     !thinking && !showDedication && !villageOffer && pantheonChoices.length > 0;
   const [religionOpen, setReligionOpen] = useState<string>();
+  const [religionDashboardOpen, setReligionDashboardOpen] = useState(false);
+  const religionDashboardTrigger = useRef<HTMLButtonElement>(null);
   const foundingChoices = legal.filter((command) => command.type === 'FoundReligion');
   const religionChoices = foundingChoices.length
     ? foundingChoices
@@ -388,16 +410,14 @@ function App() {
     city && mapMode?.kind === 'purchase'
       ? purchaseTiles(state, displayContext, city, known)
       : undefined;
-  const placementContext =
-    city && districtMode
-      ? {
-          ...displayContext,
-          cache: {
-            ...displayContext.cache,
-            visible: new Map([[human, new Set(game.visibleTiles())]]),
-          },
-        }
-      : displayContext;
+  const visibleContext = () => ({
+    ...displayContext,
+    cache: {
+      ...displayContext.cache,
+      visible: new Map([[human, new Set(game.visibleTiles())]]),
+    },
+  });
+  const placementContext = city && districtMode ? visibleContext() : displayContext;
   const placements =
     city && districtMode ? districtTiles(state, placementContext, city, districtMode, known) : [];
   const best = placements
@@ -453,6 +473,14 @@ function App() {
     marks.set(tile, {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
+    });
+  for (const tile of tradePreview?.path ?? [])
+    marks.set(tile, {
+      ...marks.get(tile),
+      tint: '#71c9ac',
+      pattern: 'dots',
+      title: 'Trade route preview',
+      tradeRelay: tradePreview?.relays.includes(tile) ?? false,
     });
   const inspectedPin = inspection && marks.get(inspection.tile)?.pin;
   const inspectedMark =
@@ -545,7 +573,8 @@ function App() {
       [
         result.ok
           ? message
-          : command.type === 'SetQueue' && mapMode?.kind === 'district'
+          : (command.type === 'SetQueue' && mapMode?.kind === 'district') ||
+              result.reason.startsWith('ERR_TRADE_')
             ? refusal(result)
             : result.reason,
         ...automationNotices,
@@ -660,6 +689,17 @@ function App() {
       <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
         Diplomacy
       </button>
+      <button type="button" disabled={thinking} onClick={() => setCityStatesOpen(true)}>
+        City-states ({unspentEnvoys} {unspentEnvoys === 1 ? 'envoy' : 'envoys'})
+      </button>
+      <button type="button" disabled={thinking} onClick={() => setTrade({})}>
+        Trade routes
+      </button>
+      {dedication && (
+        <button type="button" disabled={thinking} onClick={() => setEraOpen(true)}>
+          Era dashboard · {eraStatus(eraView)}
+        </button>
+      )}
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -674,6 +714,10 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          setCityStatesOpen(false);
+          closeTrade();
+          setEraOpen(false);
+          setEraJump(undefined);
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -695,6 +739,10 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          setCityStatesOpen(false);
+          closeTrade();
+          setEraOpen(false);
+          setEraJump(undefined);
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -742,6 +790,7 @@ function App() {
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
+            jump={eraJump}
             targets={new Set(!mapMode && encampment === null ? moves.keys() : [])}
             modeTargets={
               mapMode
@@ -905,6 +954,22 @@ function App() {
           >
             Found City
           </ActionButton>
+          {unit?.type === 'unit.trader' && (
+            <button
+              type="button"
+              class="action"
+              disabled={thinking}
+              onClick={() =>
+                setTrade(
+                  Object.values(state.trade.routes).some(({ trader }) => trader === unit.id)
+                    ? {}
+                    : { initialTrader: unit.id },
+                )
+              }
+            >
+              Trade route
+            </button>
+          )}
           {unit && state.greatPeople.units[unit.id] && (
             <ActionButton
               className="action"
@@ -1242,12 +1307,10 @@ function App() {
             />
           </details>
           <GreatPersonActions
-            state={state}
-            classes={greatPersonClasses(rules)}
-            cost={(person) => greatPersonCost(state, rules, person)}
-            price={(person, currency) =>
-              patronagePrice(state, displayContext, human, person, currency).total
-            }
+            view={() => greatPeopleDashboard(state, visibleContext(), human)}
+            rules={rules}
+            cityName={(id) => cityName(state.cities[id]!)}
+            civName={leaderName}
             civ={human}
             validate={validate}
             unavailable={unavailable}
@@ -1307,6 +1370,7 @@ function App() {
               key={`${human}:${state.eras.world}:${gameId}`}
               era={dedication}
               forecast={dedicationForecast(state, displayContext, human)}
+              transition={<EraTransition {...eraView} civName={leaderName} />}
               choices={legal.filter((command) => command.type === 'ChooseDedication')}
               choose={(command) => void run(command, 'Dedication chosen.')}
             />
@@ -1395,6 +1459,47 @@ function App() {
               validate={validate}
             />
           )}
+          <button
+            ref={religionDashboardTrigger}
+            type="button"
+            disabled={thinking}
+            onClick={() => setReligionDashboardOpen(true)}
+          >
+            Religion dashboard · {state.civs[human]!.faith / 10} Faith
+          </button>
+          {religionDashboardOpen && (
+            <ReligionDashboard
+              view={religionDashboard(state, visibleContext(), human)}
+              civ={human}
+              civName={leaderName}
+              cityName={(id) => cityName(state.cities[id]!)}
+              colour={(id) => String(rules.records[id]?.colour ?? 'currentColor')}
+              validate={validate}
+              unavailable={unavailable}
+              close={() => {
+                setReligionDashboardOpen(false);
+                requestAnimationFrame(() => religionDashboardTrigger.current?.focus());
+              }}
+              pantheon={
+                canChoosePantheon
+                  ? () => {
+                      setReligionDashboardOpen(false);
+                      setPantheonOpen(gameId);
+                    }
+                  : undefined
+              }
+              religion={
+                canChooseReligion
+                  ? () => {
+                      setReligionDashboardOpen(false);
+                      setReligionOpen(gameId);
+                    }
+                  : undefined
+              }
+              founding={foundingChoices.length > 0}
+              buy={(command, item) => void run(command, `${contentLabel(item)}: purchased.`)}
+            />
+          )}
           {canChoosePantheon && (
             <button type="button" onClick={() => setPantheonOpen(gameId)}>
               Choose a pantheon
@@ -1448,6 +1553,44 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {eraOpen && (
+        <EraDashboard
+          {...eraView}
+          civName={leaderName}
+          explored={(tile) => game.fog(tile) !== 'unexplored'}
+          jump={(tile) => {
+            setEraJump({ tile });
+            setEraOpen(false);
+          }}
+          close={() => setEraOpen(false)}
+        />
+      )}
+      {trade && (
+        <TradeRoutes
+          {...trade}
+          state={state}
+          civ={human}
+          capacity={game.tradeCapacityBreakdown()}
+          feedback={notice}
+          diagnostics={game.routeDiagnostics}
+          isVisible={(tile) => game.fog(tile) === 'visible'}
+          preview={previewTradePath}
+          validate={validate}
+          submit={run}
+          close={closeTrade}
+        />
+      )}
+      {cityStatesOpen && (
+        <CityStateActions
+          state={state}
+          ctx={displayContext}
+          civ={human}
+          leaderName={leaderName}
+          validate={validate}
+          submit={(command, message) => void run(command, message)}
+          close={() => setCityStatesOpen(false)}
+        />
+      )}
       {diplomacy && (
         <Diplomacy
           key={diplomacy.leader ?? diplomacy.request?.other ?? 'overview'}

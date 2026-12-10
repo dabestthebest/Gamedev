@@ -25,6 +25,24 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
       return 'This tile is too close to another city.';
     case 'ERR_CITY_NOT_ENOUGH_GOLD':
       return `Not enough gold (needs ${result.params.needed}).`;
+    case 'ERR_TRADE_LOCKED':
+      return `This route is locked for ${result.params.turnsLeft} more turns.`;
+    case 'ERR_TRADE_BAD_HOME':
+      return 'Select a different city you own as the Trader’s home.';
+    case 'ERR_TRADE_NO_PATH':
+      return 'No passable trade path to this city.';
+    case 'ERR_TRADE_OUT_OF_RANGE':
+      return `Out of range: ${result.params.needed}/${result.params.range}.`;
+    case 'ERR_TRADE_CAPACITY':
+      return 'All trade route slots are in use.';
+    case 'ERR_TRADE_AT_WAR':
+      return 'Cannot trade with a city at war with you.';
+    case 'ERR_TRADE_DUPLICATE':
+      return 'A trade route already connects these cities in this direction.';
+    case 'ERR_TRADE_INVALID_OWNER':
+      return 'This city no longer has an eligible trade partner.';
+    case 'ERR_TRADE_NOT_DISCOVERED':
+      return 'This city has not been explored.';
     case 'ERR_GP_NOT_GREAT_PERSON':
       return 'This unit has no Great Person ability.';
     case 'ERR_GP_NO_MOVES':

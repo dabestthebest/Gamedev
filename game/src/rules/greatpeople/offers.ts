@@ -56,9 +56,36 @@ export function recomputeOffers(
   return announce;
 }
 
+export function pointsBecomeFaith(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  cls: GreatPersonClassId,
+) {
+  return (
+    (state.greatPeople.offers[cls] ?? offer(state, rules, cls)).length === 0 ||
+    (cls === prophet && hasClaimedProphet(state, rules, civ))
+  );
+}
+
+export function pointsFaithAmount(rules: Ruleset, amount: number) {
+  return Math.floor((amount * rules.constants.GP!.GP_FAITH_PER_POINT_PCT!) / 100);
+}
+
 export function greatPersonCost(state: Readonly<GameState>, rules: Ruleset, person: GreatPersonId) {
+  return greatPersonCostDetails(state, rules, person)?.total;
+}
+
+export function greatPersonCostDetails(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  person: GreatPersonId,
+) {
   const row = rules.records[person];
-  if (row?.class === prophet) return prophetCost(state, rules);
+  if (row?.class === prophet) {
+    const base = prophetCost(state, rules);
+    return { base, era: null, ahead: 0, total: base };
+  }
   if (typeof row?.era !== 'string') return undefined;
   const gp = rules.constants.GP!;
   const base = gp[`GP_BASE_COST_${row.era.slice(4).toUpperCase()}`];
@@ -67,7 +94,7 @@ export function greatPersonCost(state: Readonly<GameState>, rules: Ruleset, pers
     eraIndex(rules, row.era) -
       Math.max(eraIndex(rules, state.eras.world), gp.GP_ERA_AHEAD_MIN_WORLD_ERA!),
   );
-  return base === undefined
-    ? undefined
-    : Math.floor((base * gp[`GP_ERA_AHEAD_PCT_${delta}`]!) / 100);
+  if (base === undefined) return undefined;
+  const total = Math.floor((base * gp[`GP_ERA_AHEAD_PCT_${delta}`]!) / 100);
+  return { base, era: row.era, ahead: delta, total };
 }

@@ -234,16 +234,26 @@ export function patronagePrice(
   person: GreatPersonId,
   currency: Currency,
 ) {
+  const { missing, total } = patronagePriceDetails(state, ctx, civ, person, currency);
+  return { missing, total };
+}
+
+export function patronagePriceDetails(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  person: GreatPersonId,
+  currency: Currency,
+) {
   const cls = personClass(ctx.rules, person)!;
   const missing = Math.max(
     1,
     Math.ceil((cost10(state, ctx.rules, person) - points(state, civ, cls)) / 10),
   );
   const gp = ctx.rules.constants.GP!;
-  const base =
-    currency === 'gold'
-      ? gp.PATRONAGE_GOLD_BASE! + gp.PATRONAGE_GOLD_PER_POINT! * missing
-      : gp.PATRONAGE_FAITH_BASE! + gp.PATRONAGE_FAITH_PER_POINT! * missing;
+  const base = currency === 'gold' ? gp.PATRONAGE_GOLD_BASE! : gp.PATRONAGE_FAITH_BASE!;
+  const perPoint =
+    currency === 'gold' ? gp.PATRONAGE_GOLD_PER_POINT! : gp.PATRONAGE_FAITH_PER_POINT!;
   const effects = ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? [];
   const pct = effects.reduce(
     (sum, { effect: { kind, scope, params, when } }) =>
@@ -257,7 +267,13 @@ export function patronagePrice(
         : sum,
     0,
   );
-  return { missing, total: Math.max(1, Math.floor((base * (100 + pct)) / 100)) * 10 };
+  return {
+    base,
+    perPoint,
+    missing,
+    pct,
+    total: Math.max(1, Math.floor(((base + perPoint * missing) * (100 + pct)) / 100)) * 10,
+  };
 }
 
 export const patronizeGreatPerson: CommandHandler<CommandOf<'PatronizeGreatPerson'>, Ruleset> = {

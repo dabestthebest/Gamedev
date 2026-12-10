@@ -10,7 +10,7 @@ import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from '
 import { cityTransferred, requiresCaptureResolution, resolveCapture } from './capture.ts';
 import { assignCitizens, cityYields, grantPopulation, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
-import { cityGreatPersonPoints } from './gpp.ts';
+import { cityGreatPersonPoints, civGreatPersonBonuses } from './gpp.ts';
 import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
 import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
@@ -175,13 +175,11 @@ const system = {
       for (const { id, alive, kind } of state.civs) {
         if (!alive || kind !== 'major') continue;
         const points = (gpp[id] ??= {});
-        for (const { effect, source } of ctx.providedEffects?.(state, ctx, {
-          kind: 'civ',
-          civ: id,
-        }) ?? []) {
-          const { class: cls, amount, yield: yieldKind } = effect.params;
-          if (effect.kind === 'gpp.flat' && typeof cls === 'string' && typeof amount === 'number')
-            points[cls as GreatPersonClassId] = (points[cls as GreatPersonClassId] ?? 0) + amount;
+        const effects = ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: id }) ?? [];
+        for (const { cls, amount } of civGreatPersonBonuses(effects))
+          points[cls] = (points[cls] ?? 0) + amount;
+        for (const { effect, source } of effects) {
+          const { amount, yield: yieldKind } = effect.params;
           if (
             source.kind !== 'belief' ||
             effect.kind !== 'yield.flat' ||

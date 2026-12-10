@@ -194,6 +194,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-110b"></a>[WP-110b: Expose diplomacy planner selectors](WP-110b-expose-diplomacy-planner-selectors.md) | H | [WP-110](#wp-110) | — |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-111a"></a>[WP-111a: Expose city-state diplomacy queries](WP-111a-expose-city-state-diplomacy-queries.md) | H | [WP-111](#wp-111) | — |
+| <a id="wp-111b"></a>[WP-111b: Publish city-state bonus projections](WP-111b-publish-city-state-bonus-projections.md) | H | [WP-111a](#wp-111a) | — |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-112a](#wp-112a) | `LOY-010..LOY-260` |
 | <a id="wp-112a"></a>[WP-112a: Register loyalty effect kinds](WP-112a-register-loyalty-effect-kinds.md) | H | [WP-111](#wp-111) | Kind schemas and registry |
 | <a id="wp-113a"></a>[WP-113a: Expose loyalty forecasts](WP-113a-expose-loyalty-forecasts.md) | H | [WP-130](#wp-130) | — |
@@ -216,6 +217,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-118a"></a>[WP-118a: Register world wonder effect kinds](WP-118a-register-world-wonder-effect-kinds.md) | H | [WP-071](#wp-071) | — |
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
 | <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |
+| <a id="wp-119b"></a>[WP-119b: Publish browser trade route queries](WP-119b-publish-browser-trade-route-queries.md) | H | [WP-119](#wp-119) | — |
+| <a id="wp-119c"></a>[WP-119c: Publish trade route diagnostics](WP-119c-publish-trade-route-diagnostics.md) | H | [WP-119b](#wp-119b) | — |
 | <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110), [WP-120a](#wp-120a), [WP-120b](#wp-120b), [WP-120c](#wp-120c), [WP-120d](#wp-120d), [WP-120e](#wp-120e), [WP-120f](#wp-120f) | `UI-620..UI-680` |
 | <a id="wp-120a"></a>[WP-120a: Prompt for pending proposals](WP-120a-prompt-for-pending-proposals.md) | F | [WP-068b](#wp-068b), [WP-109](#wp-109) | — |
 | <a id="wp-120b"></a>[WP-120b: Publish diplomacy screen selectors](WP-120b-publish-diplomacy-screen-selectors.md) | H | [WP-120a](#wp-120a) | — |
@@ -229,6 +232,14 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121c"></a>[WP-121c: Expose religion picker](WP-121c-expose-religion-picker.md) | F | [WP-131](#wp-131) | Partial rule; see brief |
 | <a id="wp-121d"></a>[WP-121d: Expose Missionary and Inquisition actions](WP-121d-expose-missionary-and-inquisition-actions.md) | F | [WP-133](#wp-133) | Partial rules; see brief |
 | <a id="wp-121e"></a>[WP-121e: Expose Great Person actions](WP-121e-expose-great-person-actions.md) | F | [WP-134](#wp-134) | Partial rule; see brief |
+| <a id="wp-121f"></a>[WP-121f: Expose city-state actions](WP-121f-expose-city-state-actions.md) | F | [WP-111a](#wp-111a) | Partial rule; see brief |
+| <a id="wp-121g"></a>[WP-121g: Expose trade route actions](WP-121g-expose-trade-route-actions.md) | F | [WP-119b](#wp-119b) | Partial rule; see brief |
+| <a id="wp-121h"></a>[WP-121h: Expose era dashboard and timeline](WP-121h-expose-era-dashboard-and-timeline.md) | F | [WP-121a](#wp-121a), [WP-127b](#wp-127b) | Partial rule; see brief |
+| <a id="wp-121i"></a>[WP-121i: Expose Great People dashboard](WP-121i-expose-great-people-dashboard.md) | F | [WP-121e](#wp-121e), [WP-134b](#wp-134b) | Partial rule; see brief |
+| <a id="wp-121j"></a>[WP-121j: Expose religion dashboard](WP-121j-expose-religion-dashboard.md) | F | [WP-121b](#wp-121b), [WP-121c](#wp-121c), [WP-121d](#wp-121d), [WP-133b](#wp-133b) | Partial rule; see brief |
+| <a id="wp-121k"></a>[WP-121k: Expose trade route diagnostics](WP-121k-expose-trade-route-diagnostics.md) | F | [WP-119c](#wp-119c), [WP-121g](#wp-121g) | Partial rule; see brief |
+| <a id="wp-121l"></a>[WP-121l: Expose city-state bonus projections](WP-121l-expose-city-state-bonus-projections.md) | F | [WP-111b](#wp-111b), [WP-121f](#wp-121f) | Partial rule; see brief |
+| <a id="wp-121m"></a>[WP-121m: Classify visible notification events](WP-121m-classify-visible-notification-events.md) | F | [WP-119](#wp-119) | Partial rule; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
@@ -242,6 +253,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |
+| <a id="wp-127b"></a>[WP-127b: Publish browser era queries](WP-127b-publish-browser-era-queries.md) | H | [WP-127](#wp-127) | — |
 | <a id="wp-128"></a>[WP-128: Assign envoys and apply bonus tiers](WP-128-assign-envoys-and-apply-bonus-tiers.md) | C | [WP-104](#wp-104) | `CS-300..CS-420` |
 | <a id="wp-129"></a>[WP-129: Account for grievances and warmonger penalties](WP-129-account-for-grievances-and-warmonger-penalties.md) | C | [WP-106](#wp-106) | `DIP-170..DIP-260` |
 | <a id="wp-130"></a>[WP-130: Tick loyalty and enforce occupation](WP-130-tick-loyalty-and-enforce-occupation.md) | B | [WP-112](#wp-112) | `LOY-300..LOY-430`, `LOY-700..LOY-710` |
@@ -250,7 +262,9 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-132a"></a>[WP-132a: Register Missionary rules](WP-132a-register-missionary-rules.md) | H | [WP-115](#wp-115) | — |
 | <a id="wp-133a"></a>[WP-133a: Register faith purchase and belief contracts](WP-133a-register-faith-purchase-and-belief-contracts.md) | H | [WP-132](#wp-132) | — |
 | <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-133a](#wp-133a) | `REL-800..REL-990` |
+| <a id="wp-133b"></a>[WP-133b: Publish religion dashboard queries](WP-133b-publish-religion-dashboard-queries.md) | H | [WP-133](#wp-133), [WP-134b](#wp-134b) | — |
 | <a id="wp-134a"></a>[WP-134a: Register patronage rules](WP-134a-register-patronage-rules.md) | H | [WP-116](#wp-116) | — |
+| <a id="wp-134b"></a>[WP-134b: Publish Great People dashboard queries](WP-134b-publish-great-people-dashboard-queries.md) | H | [WP-134](#wp-134) | — |
 | <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-134a](#wp-134a), [WP-133](#wp-133) | `GP-300..GP-510` |
 
 ## M4: Victory and content (17 packages)

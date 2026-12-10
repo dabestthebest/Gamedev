@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect } from 'preact/hooks';
+import { useLayoutEffect, useMemo } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -38,6 +38,7 @@ export function Board({
   atlas,
   human,
   selected,
+  jump,
   targets,
   modeTargets,
   attackTargets,
@@ -53,6 +54,7 @@ export function Board({
   atlas?: MapAtlas | undefined;
   human: number;
   selected: number | null;
+  jump?: { tile: number } | undefined;
   targets: ReadonlySet<number>;
   modeTargets?: ((tile: number) => boolean) | undefined;
   attackTargets?: ReadonlySet<number>;
@@ -65,10 +67,12 @@ export function Board({
   grid?: boolean;
 }) {
   const { map } = state;
+  const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
   const { bounds, zoom, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
+    jumpPoint,
   );
   const svgRef = camera.ref;
   useLayoutEffect(() => {
@@ -217,6 +221,11 @@ export function Board({
                 {mark.tint && <polygon points={hexagon} fill={mark.tint} opacity=".35" />}
                 {mark.pattern && mark.pattern !== 'emblem' && (
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
+                )}
+                {mark.tradeRelay && (
+                  <circle r="17" fill="none" stroke="#a0ffe0" stroke-width="3">
+                    <title>Trade route relay</title>
+                  </circle>
                 )}
                 <text
                   x={modeTarget ? 0 : -14}

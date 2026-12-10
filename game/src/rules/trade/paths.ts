@@ -167,7 +167,12 @@ function routeTerrain(
         : [];
     });
   };
-  return { allowed, tileEdges, range };
+  return {
+    allowed,
+    tileEdges,
+    range,
+    stepCost: (tile: TileIndex) => (isWater(state, tile) ? sea : land),
+  };
 }
 
 export function traderRange(
@@ -245,6 +250,7 @@ export function routePath(
   destination: CityId,
   knowledge?: RouteKnowledge,
   legs: LegCache = new Map(),
+  additionalRelay?: CityId,
 ) {
   const seat = state.civs[civ];
   const cityAt = (id: CityId) => (knowledge ? knowledge.cities.get(id) : state.cities[id]);
@@ -258,7 +264,9 @@ export function routePath(
   const relays = (knowledge ? [...knowledge.cities.values()] : Object.values(state.cities)).filter(
     ({ id, tile }) =>
       id === destination ||
-      (id !== origin && state.trade.posts[id]?.includes(civ) && allowed(tile)),
+      (id !== origin &&
+        (id === additionalRelay || state.trade.posts[id]?.includes(civ)) &&
+        allowed(tile)),
   );
   const routes = shortest(
     origin,
@@ -325,4 +333,35 @@ export function tradeDestination(
   )
     return { ok: false, reason: 'ERR_TRADE_DUPLICATE' } as const;
   return routePath(state, rules, civ, origin, destination, knowledge, legs);
+}
+
+export function routeLegs(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  path: readonly TileIndex[],
+  knowledge: RouteKnowledge,
+) {
+  const { range, allowed, stepCost } = routeTerrain(state, rules, civ, knowledge);
+  const end = path.at(-1);
+  const posts = new Map(
+    [...knowledge.cities.values()]
+      .filter(({ id, tile }) => state.trade.posts[id]?.includes(civ) && allowed(tile))
+      .map(({ id, tile }) => [tile, id]),
+  );
+  const legs: { cost: number; relay: { city: CityId; tile: TileIndex } | null }[] = [];
+  let cost = 0;
+  for (const [index, tile] of path.entries()) {
+    if (index === 0) continue;
+    cost += stepCost(tile);
+    if (index === path.length - 1) {
+      legs.push({ cost, relay: null });
+    } else {
+      const city = tile === end ? undefined : posts.get(tile);
+      if (city === undefined) continue;
+      legs.push({ cost, relay: { city, tile } });
+      cost = 0;
+    }
+  }
+  return { legs, range };
 }

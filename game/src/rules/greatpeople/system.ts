@@ -7,7 +7,14 @@ import type { CivId, EraId, GreatPersonClassId } from '#rules/state/ids.ts';
 import { activateGreatPerson } from './activation.ts';
 import { greatPersonAura } from './aura.ts';
 import { greatPersonLegacy } from './legacy.ts';
-import { classes, hasClaimedProphet, offer, prophet, recomputeOffers } from './offers.ts';
+import {
+  classes,
+  offer,
+  pointsBecomeFaith,
+  pointsFaithAmount,
+  prophet,
+  recomputeOffers,
+} from './offers.ts';
 import {
   available,
   eligible,
@@ -32,17 +39,14 @@ function addPoints(
 ) {
   const { greatPeople: gp } = state;
   const pool = (gp.points[civ] ??= {});
-  const closed =
-    (gp.offers[cls] ?? offer(state, ctx.rules, cls)).length === 0 ||
-    (cls === prophet && hasClaimedProphet(state, ctx.rules, civ));
-  if (!closed) {
+  if (!pointsBecomeFaith(state, ctx.rules, civ, cls)) {
     pool[cls] = (pool[cls] ?? 0) + amount;
     return;
   }
   const converted = amount + (sweep ? (pool[cls] ?? 0) : 0);
   if (sweep) pool[cls] = 0;
   if (converted <= 0) return;
-  const faith = Math.floor((converted * ctx.rules.constants.GP!.GP_FAITH_PER_POINT_PCT!) / 100);
+  const faith = pointsFaithAmount(ctx.rules, converted);
   addFaith(state, ctx, civ, faith, 'greatPeopleConversion');
   ctx.emit(
     {
