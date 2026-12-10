@@ -8,10 +8,11 @@ import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { ActiveEffect, EffectProvider } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isWater } from '#rules/map/selectors.ts';
-import type { CityId, CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId, DistrictTypeId } from '#rules/state/ids.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import type { TradeRoute } from './slice.ts';
+import type { RouteKnowledge } from './paths.ts';
 
 type Yield = keyof YieldAmounts;
 const yields = ['food', 'production', 'science', 'culture', 'faith', 'gold'] as const;
@@ -30,9 +31,14 @@ export function routeYields(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   route: TradeRoute,
+  knowledge?: Pick<RouteKnowledge, 'cities'> & {
+    districtTypes: (city: CityId) => readonly DistrictTypeId[];
+  },
 ) {
   const { rules } = ctx;
-  const destination = state.cities[route.destination];
+  const destination = knowledge
+    ? knowledge.cities.get(route.destination)
+    : state.cities[route.destination];
   const domestic = destination?.owner === route.owner;
   const parts: Partial<Record<Yield, ReturnType<typeof breakdownPart>[]>> = {};
   const add = (
@@ -54,10 +60,16 @@ export function routeYields(
       add('production', 'BD_TRADE_BASE', constants?.DOM_BASE_PRODUCTION ?? 10);
     } else add('gold', 'BD_TRADE_BASE', constants?.INTL_BASE_GOLD ?? 30);
     let specialties = 0;
-    for (const district of Object.values(state.districts.byTile)) {
-      if (district.city !== destination.id || !districtActive(state, rules, district)) continue;
-      if (rules.records[district.type]?.specialty === true) specialties++;
-      const type = baseDistrictType(rules, district.type) as keyof typeof districts;
+    const types = knowledge
+      ? knowledge.districtTypes(destination.id)
+      : Object.values(state.districts.byTile).flatMap((district) =>
+          district.city === destination.id && districtActive(state, rules, district)
+            ? [district.type]
+            : [],
+        );
+    for (const id of types) {
+      if (rules.records[id]?.specialty === true) specialties++;
+      const type = baseDistrictType(rules, id) as keyof typeof districts;
       const match = districts[type];
       if (!match) continue;
       const amount = domestic
@@ -78,7 +90,9 @@ export function routeYields(
       if (route.path.some((tile) => isWater(state, tile)))
         add('gold', 'BD_TRADE_SEA', constants?.INTL_SEA_GOLD ?? 20);
       const path = new Set(route.path);
-      const count = Object.values(state.cities).filter(
+      const count = (
+        knowledge ? [...knowledge.cities.values()] : Object.values(state.cities)
+      ).filter(
         ({ id, tile }) =>
           id !== route.origin && path.has(tile) && state.trade.posts[id]?.includes(route.owner),
       ).length;
