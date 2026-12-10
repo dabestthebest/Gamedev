@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-076](WP-076-run-barbarian-units-and-village-choices.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
+| Depends on | [WP-076](WP-076-run-barbarian-units-and-village-choices.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md), [WP-070c](WP-070c-register-automation-scoring-constants.md) |
 | Unblocks | [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `AI-380..AI-410`, `AI-660..AI-680`, `AI-740..AI-750` |

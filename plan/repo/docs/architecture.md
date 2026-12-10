@@ -673,6 +673,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 The M2 ruleset manifest registers `constants/tile.json` after the existing categories. WP-053a owns both the registration and the registered file so the loader can validate the ruleset before WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
 
+WP-070c appends `constants/ai.json` for Builder jobs, scouting, gold reserves and route scoring. Scout and job scores and gold reserves are whole numbers, except `BUILDER_DISTANCE_COST`, which is stored in score tenths. Route weights are integer percentages so faith's 0.75 multiplier stays exact. Builder automation radius remains in the `TILE` namespace (TILE-680).
+
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
 WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster.

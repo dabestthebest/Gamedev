@@ -2062,7 +2062,8 @@
       ],
       "unblocks": [
         "WP-053",
-        "WP-053b"
+        "WP-053b",
+        "WP-070c"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -3259,7 +3260,8 @@
         "WP-066",
         "WP-069",
         "WP-070a",
-        "WP-070b"
+        "WP-070b",
+        "WP-070c"
       ],
       "unblocks": [
         "WP-122"
@@ -3351,7 +3353,8 @@
         "WP-066"
       ],
       "unblocks": [
-        "WP-070"
+        "WP-070",
+        "WP-070c"
       ],
       "owns": [
         "src/host/controller.ts",
@@ -3381,6 +3384,50 @@
         "UNIT-110"
       ],
       "goal": "Dispatch and log human automation before ending the turn, maintain standing automation orders, and enable legal unit disbanding.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070c",
+      "slug": "register-automation-scoring-constants",
+      "title": "Register automation scoring constants",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "M",
+      "deps": [
+        "WP-053a",
+        "WP-070b"
+      ],
+      "unblocks": [
+        "WP-070"
+      ],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/constants/ai.json",
+        "data/rules/constants/tile.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/ai.json",
+        "tests/fixtures/ruleset/constants/tile.json",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "docs/architecture.md",
+        "tests/unit/data/_generated/constants.test.ts",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts",
+        "docs/progress/log/WP-070c.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the canonical Builder, Scout, gold reserve and trade scoring constants under ARCH-170 without changing the planner.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

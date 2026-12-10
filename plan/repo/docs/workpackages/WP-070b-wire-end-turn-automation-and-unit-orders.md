@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | infra / M |
 | Depends on | [WP-021](WP-021-own-the-main-thread-game-controller.md), [WP-033](WP-033-find-paths-and-apply-movement-control.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-059](WP-059-promote-upgrade-and-resupply-units.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md) |
-| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md) |
+| Unblocks | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-070c](WP-070c-register-automation-scoring-constants.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `UNIT-110` |
 

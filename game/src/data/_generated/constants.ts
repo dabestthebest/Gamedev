@@ -3,7 +3,41 @@
 import type { T10, Q4, Pct } from '#core/types.ts';
 
 export interface Constants {
+  AI: {
+    AI_PURCHASES_PER_TURN: number;
+    AMENITY_JOB_BONUS: number;
+    BUILDER_DISTANCE_COST: T10;
+    BUILDER_JOBS_PER_BUILDER: number;
+    BUILDER_LUXURY_BONUS: number;
+    BUILDER_ROAD_SCORE: number;
+    BUILDER_STRATEGIC_BONUS: number;
+    BUILDER_VALUE: number;
+    EUREKA_BUILD_BONUS: number;
+    GOLD_RESERVE_BASE: number;
+    GOLD_RESERVE_PER_ERA: number;
+    HOUSING_JOB_BONUS: number;
+    QUEST_BONUS: number;
+    ROUTE_CAMP_PENALTY: number;
+    ROUTE_FOCUS_MULT: Pct;
+    ROUTE_FRIEND_BONUS: number;
+    ROUTE_NO_ROAD_BONUS: number;
+    ROUTE_SMALL_CITY_POP: number;
+    ROUTE_SWITCH_PCT: Pct;
+    ROUTE_WAR_HORIZON: number;
+    ROUTE_W_CULTURE: Pct;
+    ROUTE_W_FAITH: Pct;
+    ROUTE_W_FOOD: Pct;
+    ROUTE_W_FOOD_SMALL: Pct;
+    ROUTE_W_GOLD: Pct;
+    ROUTE_W_PRODUCTION: Pct;
+    ROUTE_W_SCIENCE: Pct;
+    SCOUT_DANGER_W: number;
+    SCOUT_RETIRE_TURN: number;
+    SCOUT_REVEAL_W: number;
+    SCOUT_VILLAGE_RADIUS: number;
+  };
   TILE: {
+    AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;
     ROAD_COST_TIER1: Q4;
     ROAD_COST_TIER2: Q4;
