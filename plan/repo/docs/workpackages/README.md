@@ -202,7 +202,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-115a"></a>[WP-115a: Calculate city followers and majority](WP-115a-calculate-city-followers.md) | C | [WP-114](#wp-114) | `REL-510`, `REL-515`, `REL-530..REL-550` |
 | <a id="wp-115b"></a>[WP-115b: Share religion pressure forecast](WP-115b-share-religion-pressure-forecast.md) | C | [WP-115a](#wp-115a), [WP-131](#wp-131) | — |
 | <a id="wp-116"></a>[WP-116: Offer great people and accumulate points](WP-116-offer-great-people-and-accumulate-points.md) | C | [WP-103](#wp-103), [WP-114](#wp-114) | `GP-010..GP-250` |
-| <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |
+| <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-117a](#wp-117a), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-720`, `GP-740..GP-760`, `GP-780..GP-960` |
+| <a id="wp-117a"></a>[WP-117a: Apply Great Person research grants](WP-117a-apply-great-person-research.md) | H | [WP-061](#wp-061) | `GP-730`, `GP-770` |
 | <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100) | `DIST-750..DIST-880` |
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
 | <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |

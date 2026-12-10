@@ -4,6 +4,7 @@ import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
 import { grantFreeTechs } from './freeTech.ts';
+import { applyGreatPersonResearch } from './greatPersonResearch.ts';
 import {
   availableResearch,
   futureTech,
@@ -110,6 +111,7 @@ const system = {
   },
   reactions: {
     EffectGranted(state, { target, effect, source }, ctx) {
+      if (source.kind === 'greatPerson') applyGreatPersonResearch(state, ctx, target, effect);
       if (
         target.kind === 'civ' &&
         effect.kind === 'science' &&

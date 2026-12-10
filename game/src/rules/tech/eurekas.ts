@@ -18,16 +18,27 @@ export function randomEurekaPool(
   civ: CivId,
   era: number,
 ) {
+  const maxEra = era + (rules.constants.TECH?.RANDOM_EUREKA_ERA_SPAN ?? 1);
+  return eurekaPool(state, rules, civ, (id) => {
+    const index = rules.records[id]?.eraIndex;
+    return typeof index === 'number' && index >= era && index <= maxEra;
+  });
+}
+
+export function eurekaPool(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  inEra: (era: string) => boolean,
+) {
   const research = state.tech.civs[civ];
   if (!research) return [];
-  const maxEra = era + (rules.constants.TECH?.RANDOM_EUREKA_ERA_SPAN ?? 1);
   return ((rules.order.tech ?? []) as readonly TechId[])
     .flatMap((id) => {
       const tech = techRow(rules, id);
       if (!tech || !hasEureka(id) || research.known.includes(id) || id in research.boosted)
         return [];
-      const index = rules.records[tech.era]?.eraIndex;
-      return typeof index === 'number' && index >= era && index <= maxEra ? [tech] : [];
+      return inEra(tech.era) ? [tech] : [];
     })
     .sort((a, b) => a.col - b.col || a.row - b.row);
 }
@@ -57,7 +68,7 @@ export function boostTech(
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   row: NonNullable<ReturnType<typeof techRow>>,
-  cause: 'trigger' | 'village' | 'alliance',
+  cause: 'trigger' | 'village' | 'alliance' | 'greatPerson',
 ) {
   const research = state.tech.civs[civ]!;
   const { TECH } = ctx.rules.constants;

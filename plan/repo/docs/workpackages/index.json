@@ -2817,7 +2817,8 @@
         "WP-067",
         "WP-070f",
         "WP-102",
-        "WP-102b"
+        "WP-102b",
+        "WP-117a"
       ],
       "owns": [
         "data/rules/techs.json",
@@ -5663,6 +5664,7 @@
       "size": "M",
       "deps": [
         "WP-063",
+        "WP-117a",
         "WP-133",
         "WP-134"
       ],
@@ -5685,9 +5687,37 @@
         "docs/design/great-people.md"
       ],
       "specRefs": [
-        "GP-600..GP-960"
+        "GP-600..GP-720",
+        "GP-740..GP-760",
+        "GP-780..GP-960"
       ],
       "goal": "Activate legal persons, reject invalid previews, and verify aura, great-work transfer and production refund effects.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117a",
+      "slug": "apply-great-person-research",
+      "title": "Apply Great Person research grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-061"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/architecture.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{061,117,117a}-*.md",
+        "src/rules/tech/{eurekas,greatPersonResearch,system}.ts",
+        "tests/acceptance/wp-117a-apply-great-person-research.test.ts",
+        "docs/progress/log/WP-117a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/technology.md"],
+      "specRefs": ["GP-730", "GP-770"],
+      "goal": "Connect Great Person science and eureka grants to the tech system before enabling activation.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
