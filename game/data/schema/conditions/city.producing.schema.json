@@ -1,0 +1,25 @@
+{
+  "type": "object",
+  "required": ["classes"],
+  "additionalProperties": false,
+  "properties": {
+    "classes": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "unitLand",
+          "unitNaval",
+          "unitCivilian",
+          "unitReligious",
+          "building",
+          "district",
+          "wonder",
+          "project",
+          "repair"
+        ]
+      }
+    }
+  }
+}

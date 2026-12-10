@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-104](WP-104-create-and-meet-neutral-city-states.md) |
+| Depends on | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-128a](WP-128a-register-envoy-effect-contracts.md) |
 | Unblocks | [WP-105](WP-105-resolve-suzerainty-quests-and-levies.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-300..CS-420` |
@@ -18,6 +18,7 @@ Award first-meeting and stored envoys, enforce assignment gates and verify the t
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/city-states.md](../design/city-states.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
+- **Shared consumers:** `cities/{economy,production}.ts` evaluate the queue condition and label tier breakdowns; `culture/availability.ts` enables Consulates. WP-105 owns suzerain recomputation and quest rewards; WP-111 owns direct-war/conquest removal and liberation. WP-134 supplies Great Person grant producers and WP-157 supplies difficulty effects.
 
 ## Spec, data and interfaces
 

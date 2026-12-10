@@ -3,6 +3,15 @@
   "oneOf": [
     {
       "type": "object",
+      "required": ["what", "count"],
+      "additionalProperties": false,
+      "properties": {
+        "what": { "const": "envoys" },
+        "count": { "type": "integer", "minimum": 1 }
+      }
+    },
+    {
+      "type": "object",
       "properties": {
         "unit": {
           "type": "string",

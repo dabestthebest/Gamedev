@@ -139,6 +139,46 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "city.producing"
+            },
+            "params": {
+              "type": "object",
+              "required": [
+                "classes"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "classes": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "unitLand",
+                      "unitNaval",
+                      "unitCivilian",
+                      "unitReligious",
+                      "building",
+                      "district",
+                      "wonder",
+                      "project",
+                      "repair"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "cityHasBuilding"
             },
             "params": {
@@ -1519,6 +1559,23 @@ export default {
           "oneOf": [
             {
               "type": "object",
+              "required": [
+                "what",
+                "count"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "const": "envoys"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            },
+            {
+              "type": "object",
               "properties": {
                 "unit": {
                   "type": "string",
@@ -1817,10 +1874,55 @@ export default {
       "additionalProperties": false,
       "properties": {
         "kind": {
+          "const": "influence.flat"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "integer"
+            }
+          }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
           "const": "influence.pct"
         },
         "params": {
-          "$comment": "deferred-to-WP-128",
           "type": "object",
           "required": [
             "pct"
@@ -3312,7 +3414,6 @@ export default {
           "const": "yield.perCityState"
         },
         "params": {
-          "$comment": "deferred-to-WP-128",
           "type": "object",
           "required": [
             "yield",

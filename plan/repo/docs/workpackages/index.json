@@ -4495,6 +4495,7 @@
       "unblocks": [
         "WP-106",
         "WP-124f",
+        "WP-128a",
         "WP-128",
         "WP-151"
       ],
@@ -5839,6 +5840,38 @@
       "pr": null
     },
     {
+      "id": "WP-128a",
+      "slug": "register-envoy-effect-contracts",
+      "title": "Register envoy effect contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-104"],
+      "unblocks": ["WP-128"],
+      "owns": [
+        "data/schema/conditions/city.producing.schema.json",
+        "data/schema/effects/grant.schema.json",
+        "data/schema/effects/influence.flat.schema.json",
+        "data/schema/effects/influence.pct.schema.json",
+        "data/schema/effects/yield.perCityState.schema.json",
+        "src/rules/effects/conditions/city.producing.ts",
+        "src/rules/effects/kinds/influence.flat.ts",
+        "src/rules/effects/kinds/influence.pct.ts",
+        "src/rules/effects/kinds/yield.perCityState.ts",
+        "tests/acceptance/wp-128a-register-envoy-effect-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0014-register-envoy-effects.md",
+        "docs/progress/log/WP-128a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Validate whole-count envoy grants and register the canonical influence and yield appliers.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-128",
       "slug": "assign-envoys-and-apply-bonus-tiers",
       "title": "Assign envoys and apply bonus tiers",
@@ -5847,13 +5880,19 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-104"
+        "WP-104",
+        "WP-128a"
       ],
       "unblocks": [
         "WP-105"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/cities/economy.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/culture/availability.ts",
+        "data/rules/constants/cs.json",
+        "data/i18n/en/city-states.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-128-assign-envoys-and-apply-bonus-tiers.test.ts",
         "docs/progress/log/WP-128.md"

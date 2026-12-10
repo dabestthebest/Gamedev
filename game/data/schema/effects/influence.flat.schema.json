@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "required": ["amount"],
+  "additionalProperties": false,
+  "properties": {
+    "amount": { "type": "integer" }
+  }
+}
