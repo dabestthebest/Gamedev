@@ -3,6 +3,32 @@ import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
+test('WP-071-AC1 WP-071-AC2 DIP-120 DIP-190: diplomacy preserves groups and loads fixed-point values and constant names', () => {
+  const { attitudeModifiers, promises, casusBelli, constants, order, records } = loadRuleset();
+  expect(order.attitude).toHaveLength(33);
+  expect(order.attitude?.[0]).toBe('attitude.years_of_peace');
+  expect(attitudeModifiers?.['attitude.denounced_us']).toBe(records['attitude.denounced_us']);
+  expect(attitudeModifiers?.['attitude.denounced_us']).toMatchObject({
+    holdTurns: 20,
+    value: -150,
+    decayPerTurn: 10,
+  });
+  expect(attitudeModifiers?.['attitude.denounced_friend']).toMatchObject({
+    value: null,
+    cap: -100,
+    decayPerTurn: 2,
+  });
+  expect(promises?.['promise.stop_converting']).toMatchObject({
+    trigger: 'converted',
+    breaksOn: 'ReligionSpread',
+  });
+  expect(casusBelli?.['casus.justified']).toMatchObject({
+    declarationGrievance: 'G_JUSTIFIED',
+    halvesCapture: true,
+  });
+  expect(constants.DIP?.G_FORMAL).toBe(400);
+});
+
 test('WP-071-AC1 WP-071-AC2 WORLD-610 WORLD-660: register canonical natural wonders and their exact yield parts', () => {
   const { order, records } = loadRuleset();
   expect(order.nw).toEqual([

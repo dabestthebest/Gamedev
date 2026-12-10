@@ -1,0 +1,18 @@
+{
+  "DENOUNCE_TURNS": {
+    "kind": "int",
+    "value": 20
+  },
+  "G_SURPRISE": {
+    "kind": "amount",
+    "value": 80
+  },
+  "G_FORMAL": {
+    "kind": "amount",
+    "value": 40
+  },
+  "G_JUSTIFIED": {
+    "kind": "amount",
+    "value": 0
+  }
+}

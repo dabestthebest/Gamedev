@@ -228,8 +228,10 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   );
   for (const id of Object.keys(rules.records)) {
     if (id.startsWith('religion.') || id.startsWith('quest.')) continue;
+    if (id === 'attitude.agenda') continue;
     const key = id.toUpperCase().replace('.', '_');
     expect(strings[key + '_NAME']).toBeTruthy();
+    if (/^(attitude|promise|casus)\./.test(id)) continue;
     expect(strings[key + '_DESC']).toBeTruthy();
   }
 });

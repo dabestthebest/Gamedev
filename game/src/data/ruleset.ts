@@ -21,9 +21,13 @@ export interface Ruleset {
   readonly cityStates?: RecordGroup;
   readonly cityStateKinds?: RecordGroup;
   readonly quests?: RecordGroup;
+  readonly attitudeModifiers?: RecordGroup;
+  readonly promises?: RecordGroup;
+  readonly casusBelli?: RecordGroup;
 }
 
 const cityStateGroups = ['cityStates', 'cityStateKinds', 'quests'] as const;
+const diplomacyGroups = ['attitudeModifiers', 'promises', 'casusBelli'] as const;
 
 export class RulesetError extends Error {
   readonly problems: readonly string[];
@@ -188,7 +192,9 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
   const rawConstants = new Map<string, number>();
-  const grouped: Partial<Record<(typeof cityStateGroups)[number], RecordGroup>> = {};
+  const grouped: Partial<
+    Record<(typeof cityStateGroups)[number] | (typeof diplomacyGroups)[number], RecordGroup>
+  > = {};
   const references: { id: string; path: string }[] = [];
   const convert = (value: number, kind: string, path: string) => {
     const result = Math.round(value * (kind === 'amount' ? 10 : kind === 'moves' ? 4 : 1));
@@ -345,16 +351,45 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       continue;
     }
     const converted = walk(data, schema, schema, path);
-    const groups = file === 'city-states.json' && isRecord(converted) ? converted : null;
-    if (groups) {
-      for (const group of cityStateGroups) {
+    const groupNames =
+      file === 'city-states.json'
+        ? cityStateGroups
+        : file === 'diplomacy.json'
+          ? diplomacyGroups
+          : null;
+    const groups = groupNames && isRecord(converted) ? converted : null;
+    const groupedRows: unknown[] = [];
+    if (groups && groupNames) {
+      for (const group of groupNames) {
         const entries = groups[group];
         if (!isRecord(entries)) continue;
         grouped[group] = entries as RecordGroup;
         if (group === 'cityStateKinds') continue;
         for (const [key, row] of Object.entries(entries)) {
+          groupedRows.push(row);
           if (!isRecord(row) || row.id !== key)
             problems.push(`ERROR data/rules/${file} /${group}/${key}: id must match its key`);
+          if (
+            group === 'attitudeModifiers' &&
+            isRecord(row) &&
+            row.holdTurns === 'DENOUNCE_TURNS'
+          ) {
+            const turns = constants.DIP?.DENOUNCE_TURNS;
+            if (turns === undefined)
+              problems.push(
+                `ERROR data/rules/${file} /${group}/${key}/holdTurns: missing constant DIP.DENOUNCE_TURNS`,
+              );
+            else row.holdTurns = turns;
+          }
+          if (
+            group === 'casusBelli' &&
+            isRecord(row) &&
+            typeof row.declarationGrievance === 'string' &&
+            !Object.hasOwn(constants.DIP ?? {}, row.declarationGrievance)
+          )
+            problems.push(
+              `ERROR data/rules/${file} /${group}/${key}/declarationGrievance: missing constant DIP.${row.declarationGrievance}`,
+            );
           if (
             group === 'cityStates' &&
             isRecord(row) &&
@@ -368,7 +403,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       }
     }
     const rows = groups
-      ? [grouped.cityStates, grouped.quests].flatMap((group) => Object.values(group ?? {}))
+      ? groupedRows
       : Array.isArray(converted)
         ? converted
         : isRecord(converted)

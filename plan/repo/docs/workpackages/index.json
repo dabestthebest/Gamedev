@@ -3624,6 +3624,8 @@
         "data/schema/city-states.schema.json",
         "data/schema/eras.schema.json",
         "data/schema/natural-wonders.schema.json",
+        "data/schema/diplomacy.schema.json",
+        "data/rules/constants/dip.json",
         "data/schema/effects/yield.terrainCopy.schema.json",
         "data/schema/effects/moves.ignoreTerrain.schema.json",
         "data/schema/conditions/combat.ownTile.schema.json",

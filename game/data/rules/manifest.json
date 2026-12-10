@@ -27,6 +27,8 @@
     "constants/trade.json",
     "constants/era.json",
     "constants/cs.json",
-    "natural-wonders.json"
+    "natural-wonders.json",
+    "diplomacy.json",
+    "constants/dip.json"
   ]
 }

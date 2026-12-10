@@ -86,6 +86,12 @@ export interface Constants {
     KABUL_XP_PCT: Pct;
     MOGADISHU_ROUTE_GOLD: T10;
   };
+  DIP: {
+    DENOUNCE_TURNS: number;
+    G_FORMAL: T10;
+    G_JUSTIFIED: T10;
+    G_SURPRISE: T10;
+  };
   DIST: {
     DIST_PLACE_RADIUS: number;
   };

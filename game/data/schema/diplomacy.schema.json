@@ -1,0 +1,139 @@
+{
+  "type": "object",
+  "required": ["attitudeModifiers", "promises", "casusBelli"],
+  "additionalProperties": false,
+  "properties": {
+    "attitudeModifiers": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^attitude\\.[a-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "if": {
+          "properties": { "holdTurns": { "type": "string" } },
+          "required": ["holdTurns"]
+        },
+        "then": {
+          "properties": { "id": { "const": "attitude.denounced_us" } }
+        },
+        "required": [
+          "id",
+          "kind",
+          "value",
+          "holdTurns",
+          "decayPerTurn",
+          "stack",
+          "cap",
+          "expiryTurns"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^attitude\\.[a-z0-9_]+$"
+          },
+          "kind": {
+            "enum": ["live", "event"]
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/amount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "holdTurns": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "const": "DENOUNCE_TURNS"
+              }
+            ]
+          },
+          "decayPerTurn": {
+            "$ref": "common.schema.json#/$defs/amount"
+          },
+          "stack": {
+            "enum": ["add", "refresh", "instance", null]
+          },
+          "cap": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/amount"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "expiryTurns": {
+            "anyOf": [
+              {
+                "$ref": "common.schema.json#/$defs/int"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "promises": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^promise\\.[a-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "trigger", "breaksOn"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^promise\\.[a-z0-9_]+$"
+          },
+          "trigger": {
+            "enum": ["settledNear", "troopsOnBorder", "converted"]
+          },
+          "breaksOn": {
+            "enum": ["CityFounded", "WarDeclared", "ReligionSpread"]
+          }
+        }
+      }
+    },
+    "casusBelli": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^casus\\.[a-z0-9_]+$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "declarationGrievance", "halvesCapture"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^casus\\.[a-z0-9_]+$"
+          },
+          "declarationGrievance": {
+            "enum": ["G_SURPRISE", "G_FORMAL", "G_JUSTIFIED"]
+          },
+          "halvesCapture": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
