@@ -59,9 +59,8 @@ export function deferredOwners(effects: readonly Effect[], grants: readonly Effe
     }
   }
   for (const { params } of grants) {
-    if (params.freeTech !== undefined) continue;
-    if (params.eraScore !== undefined) owners.add('deferred-to-WP-102');
-    else if (params.greatPerson !== undefined) owners.add('deferred-to-WP-134');
+    if (params.freeTech !== undefined || params.eraScore !== undefined) continue;
+    if (params.greatPerson !== undefined) owners.add('deferred-to-WP-134');
     else if (params.unit !== undefined) owners.add('deferred-to-WP-117');
     else owners.add('deferred-to-WP-063');
   }
