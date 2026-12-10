@@ -20,6 +20,8 @@
 
 **M3 city-states:** [Production blocker and AI choice](log/WP-124f.md).
 
+**M3 diplomacy:** [Contact and public attitude](log/WP-106.md).
+
 **Merged packages:** None.
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.

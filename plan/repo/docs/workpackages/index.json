@@ -4607,7 +4607,16 @@
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "src/rules/movement/selectors.ts",
+        "data/rules/constants/dip.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/dip.json",
+        "tests/fixtures/states/art-calibration.json",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
+        "tests/acceptance/wp-070g-correct-automation-routing-and-scoring.test.ts",
+        "tests/acceptance/wp-102-track-civilizations-world-eras-and-moments.test.ts",
         "tests/acceptance/wp-106-track-contact-and-public-attitude.test.ts",
         "docs/progress/log/WP-106.md"
       ],

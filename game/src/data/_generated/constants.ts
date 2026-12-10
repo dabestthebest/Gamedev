@@ -101,10 +101,16 @@ export interface Constants {
     MOGADISHU_ROUTE_GOLD: T10;
   };
   DIP: {
+    ATTITUDE_HISTORY_TURNS: number;
+    CLOSE_MIN: number;
     DENOUNCE_TURNS: number;
+    FRIENDLY_MIN: number;
     G_FORMAL: T10;
     G_JUSTIFIED: T10;
     G_SURPRISE: T10;
+    HOSTILE_MAX: number;
+    SETTLE_NEAR_RANGE: number;
+    UNFRIENDLY_MAX: number;
   };
   DIST: {
     DIST_PLACE_RADIUS: number;

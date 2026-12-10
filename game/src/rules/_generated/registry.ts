@@ -329,7 +329,7 @@ export const HANDLERS = {
   ChooseVillageReward: system16.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {
-  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system17.reactions.CityFounded],
+  CityFounded: [system1.reactions.CityFounded, system9.reactions.CityFounded, system11.reactions.CityFounded, system15.reactions.CityFounded, system17.reactions.CityFounded],
   CityGrew: [system9.reactions.CityGrew],
   PopulationChanged: [system11.reactions.PopulationChanged],
   ItemProduced: [system9.reactions.ItemProduced],
@@ -403,7 +403,7 @@ export const ROUND_STEPS = {
   units: system4.roundSteps.units,
   cityDefense: system5.roundSteps.cityDefense,
   warWeariness: system8.roundSteps.warWeariness,
-  diplomacy: noop,
+  diplomacy: system15.roundSteps.diplomacy,
   eras: system9.roundSteps.eras,
   victory: noop,
   history: noop,

@@ -1,0 +1,187 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import type { GameState } from '#rules/_generated/registry.ts';
+import { atWar } from '#rules/movement/selectors.ts';
+import { stateReligion } from '#rules/religion/founding.ts';
+import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
+import { pairKey } from './contact.ts';
+
+export { atWar };
+export const pairOf = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  state.diplomacy.pairs[pairKey(a, b)];
+export const viewOf = (state: Readonly<GameState>, from: CivId, to: CivId) =>
+  state.diplomacy.views[`${from}>${to}`];
+export const isMet = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  pairOf(state, a, b)?.met != null;
+export const allied = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  pairOf(state, a, b)?.alliance != null;
+export const friends = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  allied(state, a, b) || pairOf(state, a, b)?.friendship != null;
+export const pact = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  allied(state, a, b) || pairOf(state, a, b)?.defensivePact != null;
+export const hasTreaty = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  friends(state, a, b) || pact(state, a, b);
+export const allowsMultilateralTreaties = (state: Readonly<GameState>) =>
+  state.civs.filter(({ kind, alive }) => kind === 'major' && alive).length >= 3;
+export const grantsPassage = (state: Readonly<GameState>, owner: CivId, mover: CivId) =>
+  isMet(state, owner, mover) &&
+  (allied(state, owner, mover) || viewOf(state, owner, mover)?.openBorders === true);
+export const denounced = (state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) => {
+  const since = viewOf(state, from, to)?.denounced;
+  return since != null && state.meta.turn < since + rules.constants.DIP!.DENOUNCE_TURNS!;
+};
+export const denouncedEither = (state: Readonly<GameState>, rules: Ruleset, a: CivId, b: CivId) =>
+  denounced(state, rules, a, b) || denounced(state, rules, b, a);
+export const attitudeHistory = (state: Readonly<GameState>, from: CivId, to: CivId) => [
+  ...(viewOf(state, from, to)?.attitudeHistory ?? []),
+];
+
+function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) {
+  const pair = pairOf(state, from, to)!;
+  const value = (key: AttitudeModifierId) => Number(rules.attitudeModifiers?.[key]?.value ?? 0);
+  const cap = (key: AttitudeModifierId) => Number(rules.attitudeModifiers?.[key]?.cap ?? 0);
+  const peers = state.civs.filter(
+    ({ id, kind, alive }) =>
+      alive && kind === 'major' && id !== from && id !== to && isMet(state, from, id),
+  );
+  const common = peers.filter(({ id }) => atWar(state, from, id) && atWar(state, to, id)).length;
+  const enemyFriends = peers.reduce(
+    (points, { id }) =>
+      (atWar(state, from, id) || denounced(state, rules, from, id)) && friends(state, to, id)
+        ? points - (allied(state, to, id) ? 100 : 50)
+        : points,
+    0,
+  );
+  const connects = (a: CivId | undefined, b: CivId | undefined) =>
+    (a === from && b === to) || (a === to && b === from);
+  const routes = Object.values(state.trade.routes).filter(({ origin, destination }) =>
+    connects(state.cities[origin]?.owner, state.cities[destination]?.owner),
+  ).length;
+  const trade = Object.values(state.diplomacy.deals).some(
+    ({ origin, a, b, items }) =>
+      origin === 'trade' &&
+      connects(a, b) &&
+      items.some(({ item }) => ['goldPerTurn', 'resource', 'openBorders'].includes(item.kind)),
+  );
+  const myReligion = stateReligion(state, from);
+  return {
+    'attitude.years_of_peace':
+      pair.status === 'peace'
+        ? Math.min(
+            cap('attitude.years_of_peace'),
+            10 *
+              Math.floor(
+                (state.meta.turn - Math.max(pair.met!, pair.lastPeaceTurn ?? pair.met!)) / 5,
+              ),
+          )
+        : 0,
+    'attitude.open_borders':
+      value('attitude.open_borders') *
+      (Number(Boolean(viewOf(state, from, to)?.openBorders)) +
+        Number(Boolean(viewOf(state, to, from)?.openBorders))),
+    'attitude.trade_routes':
+      (rules.constants.TRADE?.TRADE_ATTITUDE_PER_ROUTE ?? 0) *
+      Math.min(routes, rules.constants.TRADE?.TRADE_ATTITUDE_MAX_ROUTES ?? 0),
+    'attitude.trading_partners': trade ? value('attitude.trading_partners') : 0,
+    'attitude.declared_friends': friends(state, from, to) ? value('attitude.declared_friends') : 0,
+    'attitude.defensive_pact': pact(state, from, to) ? value('attitude.defensive_pact') : 0,
+    'attitude.allied': allied(state, from, to) ? value('attitude.allied') : 0,
+    'attitude.common_enemy': Math.min(
+      common * value('attitude.common_enemy'),
+      cap('attitude.common_enemy'),
+    ),
+    'attitude.shared_faith':
+      myReligion && myReligion === stateReligion(state, to) ? value('attitude.shared_faith') : 0,
+    'attitude.at_war': atWar(state, from, to) ? value('attitude.at_war') : 0,
+    'attitude.holds_our_cities': Math.max(
+      cap('attitude.holds_our_cities'),
+      Object.values(state.cities).reduce(
+        (amount, city) =>
+          city.founder === from && city.owner === to
+            ? amount - (city.id === state.civs[from]?.originalCapital ? 200 : 100)
+            : amount,
+        0,
+      ),
+    ),
+    'attitude.friends_with_enemy': Math.max(cap('attitude.friends_with_enemy'), enemyFriends),
+  } as Partial<Record<AttitudeModifierId, number>>;
+}
+
+export function attitude(state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) {
+  const view = viewOf(state, from, to);
+  if (!isMet(state, from, to) || !view) return null;
+  const live = liveValues(state, rules, from, to);
+  const lines = ((rules.order.attitude as readonly AttitudeModifierId[] | undefined) ?? []).flatMap(
+    (key) => {
+      const def = rules.attitudeModifiers?.[key];
+      if (def?.kind === 'live') {
+        const value = live[key] ?? 0;
+        return value ? [{ key, value, shown: Math.trunc(value / 10), count: 1 }] : [];
+      }
+      const entries = view.modifiers.filter((entry) => entry.key === key);
+      if (!entries.length) return [];
+      const raw = entries.reduce((sum, entry) => sum + entry.value, 0);
+      const limit = typeof def?.cap === 'number' ? Math.abs(def.cap) : Infinity;
+      const value = Math.sign(raw) * Math.min(Math.abs(raw), limit);
+      const shown =
+        def?.stack === 'instance'
+          ? Math.sign(raw) *
+            Math.min(
+              Math.abs(entries.reduce((sum, entry) => sum + Math.trunc(entry.value / 10), 0)),
+              Math.trunc(limit / 10),
+            )
+          : Math.trunc(value / 10);
+      return [{ key, value, shown, count: entries.length }];
+    },
+  );
+  const total = Math.max(
+    -100,
+    Math.min(
+      100,
+      lines.reduce((sum, line) => sum + line.shown, 0),
+    ),
+  );
+  const bounds = rules.constants.DIP!;
+  const band =
+    total <= bounds.HOSTILE_MAX!
+      ? 'hostile'
+      : total <= bounds.UNFRIENDLY_MAX!
+        ? 'unfriendly'
+        : total < bounds.FRIENDLY_MIN!
+          ? 'neutral'
+          : total < bounds.CLOSE_MIN!
+            ? 'friendly'
+            : 'close';
+  return { total, band, lines };
+}
+
+export function relationship(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  viewer: CivId,
+  other: CivId,
+) {
+  const pair = pairOf(state, viewer, other);
+  if (pair?.met == null) return null;
+  const label =
+    pair.status === 'war'
+      ? 'war'
+      : pair.alliance
+        ? 'allied'
+        : pair.friendship
+          ? 'friends'
+          : denouncedEither(state, rules, viewer, other)
+            ? 'denounced'
+            : state.civs[viewer]?.isHuman && !state.civs[other]?.isHuman
+              ? (attitude(state, rules, other, viewer)?.band ?? 'peace')
+              : 'peace';
+  return {
+    label,
+    allianceLevel: pair.alliance?.level ?? null,
+    denouncedBy: [viewer, other].filter((id) =>
+      denounced(state, rules, id, id === viewer ? other : viewer),
+    ),
+    peaceTreatyTurns:
+      pair.peaceTreatyUntil === null ? 0 : Math.max(0, pair.peaceTreatyUntil - state.meta.turn),
+    defensivePact: pair.defensivePact,
+  };
+}

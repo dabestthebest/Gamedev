@@ -16,10 +16,12 @@ export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner:
   if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
   const pair = state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`];
   return Boolean(
-    pair?.status === 'war' ||
     state.civs[civ]?.kind === 'barbarian' ||
-    pair?.alliance ||
-    state.diplomacy.views[`${owner}>${civ}`]?.openBorders,
+    state.civs[civ]?.kind === 'freeCities' ||
+    (pair?.met != null &&
+      (pair.status === 'war' ||
+        pair.alliance ||
+        state.diplomacy.views[`${owner}>${civ}`]?.openBorders)),
   );
 }
 

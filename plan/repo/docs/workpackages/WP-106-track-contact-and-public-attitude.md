@@ -14,7 +14,7 @@
 
 Meet another seat, verify ordered visible reasons and never reveal an unmet party.
 
-- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-106-track-contact-and-public-attitude.test.ts`, `docs/progress/log/WP-106.md`.
+- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `src/rules/movement/selectors.ts`, `data/rules/constants/dip.json`, generated registry and constants, frozen ruleset and art-calibration fixtures, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-106-track-contact-and-public-attitude.test.ts`, `docs/progress/log/WP-106.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/diplomacy.md](../design/diplomacy.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
@@ -58,6 +58,10 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 6. **WP-106-AC6.** Run the package checks twice on the same fixture or input; outputs must agree.
 
 ## Verification and handoff
+
+- The demand-command portion of AC2 is `deferred-to-WP-110`; WP-106 covers the cooldown record lifecycle and WP-110 exercises setting and enforcing a demand cooldown through commands. WP-110 depends on WP-106 transitively via WP-129, WP-107, WP-108 and WP-109.
+- The attitude breakdown incorporates event and live reasons as their owner packages land. Agenda evaluation is `deferred-to-WP-153`, grievances/warmonger to WP-129, troop massing to WP-107, and the close-to-victory signal to WP-110. DIP-080's treaty/joint-war command gate and browser hiding are exercised by WP-108 and WP-120 respectively.
+- WP-070g and WP-102 acceptance fixtures account for activated first contact without changing their assertions.
 
 - Run `npm run test:acceptance -- -t WP-106` and the unit/property checks for the touched module.
 - Run the available milestone checks, then `npm run check:fast` and `npm run check` once the scripts’ owning packages have landed. Do not fake unavailable gates; report them and use the milestone verification scope.

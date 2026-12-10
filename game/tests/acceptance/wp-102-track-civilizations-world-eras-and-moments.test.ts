@@ -11,7 +11,7 @@ import { makeState } from '#tests/support/makeState.ts';
 const scope = { tiles: [], civs: [0, 1], global: false };
 
 function fixture(turn = 40, goldenScorePct?: number) {
-  const test = makeState(['gAg.g.g.gBg.g.g.gC'], {
+  const test = makeState(['gAg.g.g.gBg.g.g.g.g.gC'], {
     turn,
     units: {
       A: { owner: 0, type: 'unit.settler' },

@@ -1,21 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
-import type { PairKey } from '#rules/state/ids.ts';
-
-const addPair = (state: GameState, key: PairKey) =>
-  (state.diplomacy.pairs[key] ??= {
-    met: null,
-    status: 'peace',
-    war: null,
-    peaceTreatyUntil: null,
-    lastPeaceTurn: null,
-    friendship: null,
-    defensivePact: null,
-    alliance: null,
-    treatyEndedTurn: null,
-    treatyEndedBy: null,
-  });
+import { settledNear, updateAttitude } from './attitude.ts';
+import { addPair, pairKey, settleContact } from './contact.ts';
 
 const system = {
   id: 'diplomacy',
@@ -23,21 +9,16 @@ const system = {
   commands: {},
   deferredCommands: ['Propose', 'RespondProposal', 'DeclareWar', 'Denounce', 'CancelTreaty'],
   reactions: {
+    CityFounded(state, { civ, tile }, ctx) {
+      settledNear(state, ctx, civ, tile);
+    },
     CityStateMet(state, { cityState, civ }) {
-      const key = `${Math.min(civ, cityState)}:${Math.max(civ, cityState)}` as const;
-      addPair(state, key).met ??= state.meta.turn;
+      addPair(state, pairKey(civ, cityState)).met ??= state.meta.turn;
     },
   },
-  settle(state) {
-    for (const { id, kind } of state.civs) {
-      if (kind !== 'major') continue;
-      for (const other of state.civs) {
-        if (other.kind === 'cityState') addPair(state, `${id}:${other.id}`);
-      }
-    }
-  },
+  settle: settleContact,
   invariants: [],
-  roundSteps: {},
+  roundSteps: { diplomacy: updateAttitude },
   effectProviders: [],
   itemGates: [],
   blockers: null,
