@@ -6727,6 +6727,7 @@
         "src/rules/cities/{production,religiousPrice}.ts",
         "src/rules/diplomacy/{attitude,system}.ts",
         "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/culture/availability.ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-133-buy-with-faith-and-apply-belief-effects.test.ts",
         "docs/progress/log/WP-133.md"
