@@ -16,6 +16,8 @@ The Missionary spread action ships in [WP-121d](WP-121d-expose-missionary-and-in
 
 Show legal destinations, blocked actions and preview numbers for selected units; confirm and cancel targeting without stray commands.
 
+The Activate/Retire action and refusal from UI-350 ship with [WP-027a](WP-027a-activate-great-people-in-the-browser.md). This package retains activation tile highlights, aura indicators and Go to nearest.
+
 - **Owns in the game repo:** `src/client/ui/**`, `src/client/input/**`, `tests/unit/client/ui/**`, `tests/unit/client/input/**`, `tests/acceptance/wp-027-expose-unit-selection-and-combat-preview.test.ts`, `docs/progress/log/WP-027.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.

@@ -5,8 +5,8 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md), [WP-117a](WP-117a-apply-great-person-research.md), [WP-117b](WP-117b-apply-great-person-range-grants.md), [WP-117c](WP-117c-apply-great-person-auras.md), [WP-117d](WP-117d-great-person-legacies.md), [WP-117e](WP-117e-wonder-production-grants.md), [WP-117f](WP-117f-great-person-unit-grants.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Depends on | [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md), [WP-117a](WP-117a-apply-great-person-research.md), [WP-117b](WP-117b-apply-great-person-range-grants.md), [WP-117c](WP-117c-apply-great-person-auras.md), [WP-117d](WP-117d-great-person-legacies.md), [WP-117e](WP-117e-wonder-production-grants.md), [WP-117f](WP-117f-great-person-unit-grants.md), [WP-117g](WP-117g-activation-refusal-contract.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
+| Unblocks | [WP-027a](WP-027a-activate-great-people-in-the-browser.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-600..GP-720`, `GP-740`, `GP-790`, `GP-870..GP-960` |
 
@@ -24,7 +24,7 @@ WP-117e owns the city-side wonder production grant consumer (GP-760).
 
 WP-117f owns the unit grant consumer (GP-750).
 
-- **Owns in the game repo:** `src/rules/greatpeople/**/!(slice|commands|events).ts`, `tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-117-activate-great-people-and-transfer-great-works.test.ts`, `docs/progress/log/WP-117.md`.
+- **Owns in the game repo:** `src/rules/_generated/registry.ts`, `src/rules/{cities,culture}/system.ts`, `src/rules/greatpeople/**/!(slice|commands|events).ts`, `tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-117-activate-great-people-and-transfer-great-works.test.ts`, `docs/progress/log/WP-117.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/great-people.md](../design/great-people.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

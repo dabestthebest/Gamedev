@@ -91,6 +91,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-025"></a>[WP-025: Render the board, units and camera](WP-025-render-the-board-units-and-camera.md) | E | [WP-013](#wp-013), [WP-015](#wp-015), [WP-021](#wp-021), [WP-037](#wp-037) | `ARCH-790..ARCH-820`, `ART-100..ART-140`, `ART-200..ART-290` |
 | <a id="wp-026"></a>[WP-026: Build screens, map HUD and input routing](WP-026-build-screens-map-hud-and-input-routing.md) | F | [WP-021](#wp-021), [WP-025](#wp-025) | `ARCH-150`, `ARCH-830`, `ARCH-870`, `UI-010..UI-120`, `UI-180..UI-240`, `UI-860..UI-880` |
 | <a id="wp-027"></a>[WP-027: Expose unit selection and combat preview](WP-027-expose-unit-selection-and-combat-preview.md) | F | [WP-026](#wp-026), [WP-035](#wp-035) | `UI-250..UI-350` |
+| <a id="wp-027a"></a>[WP-027a: Activate Great People in the browser](WP-027a-activate-great-people-in-the-browser.md) | F | [WP-026](#wp-026), [WP-117](#wp-117) | — |
 | <a id="wp-028"></a>[WP-028: Expose cities, production and basic research](WP-028-expose-cities-production-and-basic-research.md) | F | [WP-017](#wp-017), [WP-019](#wp-019), [WP-027](#wp-027) | `UI-360..UI-420`, `UI-450..UI-470`, `UI-750..UI-780` |
 | <a id="wp-029"></a>[WP-029: Persist, reload and inspect games](WP-029-persist-reload-and-inspect-games.md) | H | [WP-023](#wp-023) | `ARCH-660..ARCH-680`, `ARCH-700..ARCH-720`, `VIC-900..VIC-950` |
 | <a id="wp-030"></a>[WP-030: Expose setup and save menus](WP-030-expose-setup-and-save-menus.md) | F | [WP-028](#wp-028), [WP-029](#wp-029) | `UI-130..UI-170`, `UI-960..UI-985` |
@@ -209,6 +210,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-117d"></a>[WP-117d: Apply Great Person legacies](WP-117d-great-person-legacies.md) | H | [WP-134](#wp-134) | `GP-800`, `GP-810` |
 | <a id="wp-117e"></a>[WP-117e: Apply Great Person wonder production grants](WP-117e-wonder-production-grants.md) | H | [WP-134](#wp-134) | `GP-760` |
 | <a id="wp-117f"></a>[WP-117f: Apply Great Person unit grants](WP-117f-great-person-unit-grants.md) | H | [WP-134](#wp-134) | `GP-750` |
+| <a id="wp-117g"></a>[WP-117g: Register Great Person activation refusals](WP-117g-activation-refusal-contract.md) | H | [WP-134](#wp-134) | — |
 | <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100), [WP-117e](#wp-117e) | `DIST-750..DIST-880` |
 | <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
 | <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |

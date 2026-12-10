@@ -825,10 +825,10 @@ export interface BreakdownPart {
 // ===== src/rules/engine/types.ts =====
 export type Validation =
   | { ok: true }
-  | { ok: false; reason: I18nKey; params: Record<string, string | number> };
+  | { ok: false; reason: I18nKey; params: Record<string, string | number | null> };
 export type ApplyResult =
   | { ok: true; events: GameEvent[] }
-  | { ok: false; reason: I18nKey; params: Record<string, string | number> };
+  | { ok: false; reason: I18nKey; params: Record<string, string | number | null> };
 export interface EmitScope { tiles: TileIndex[]; civs: CivId[]; global: boolean }
 export interface CommandBase { type: string; civ: CivId }
 export interface EventBase { type: string; seq: number; turn: Turn; seenBy: CivId[] }

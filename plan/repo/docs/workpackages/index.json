@@ -1430,6 +1430,7 @@
       ],
       "unblocks": [
         "WP-027",
+        "WP-027a",
         "WP-068"
       ],
       "owns": [
@@ -1499,6 +1500,24 @@
       ],
       "goal": "Show legal destinations, blocked actions and preview numbers for selected units; confirm and cancel targeting without stray commands.",
       "humanCheckpoint": "PT-1",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-027a",
+      "slug": "activate-great-people-in-the-browser",
+      "title": "Activate Great People in the browser",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-026", "WP-117"],
+      "unblocks": [],
+      "owns": ["src/client/main.tsx", "src/client/ui/actionButton.tsx", "tests/e2e/smoke.spec.ts", "tests/support/greatPeopleSmokeSave.ts", "docs/progress/log/WP-027a.md"],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Activate or retire a selected Great Person and present command refusals.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },
@@ -5671,14 +5690,18 @@
         "WP-117d",
         "WP-117e",
         "WP-117f",
+        "WP-117g",
         "WP-133",
         "WP-134"
       ],
       "unblocks": [
+        "WP-027a",
         "WP-121",
         "WP-124"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/{cities,culture}/system.ts",
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-117-activate-great-people-and-transfer-great-works.test.ts",
@@ -5861,6 +5884,30 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
       "specRefs": ["GP-750"],
       "goal": "Apply named and upgrade-line unit grants, with promotion and gold fallback.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117g",
+      "slug": "activation-refusal-contract",
+      "title": "Register Great Person activation refusals",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "src/rules/engine/{dispatch,types}.ts",
+        "tests/acceptance/wp-117g-activation-refusal-contract.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-117g-activation-refusal-contract.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-026-build-screens-map-hud-and-input-routing.md,WP-027-expose-unit-selection-and-combat-preview.md,WP-027a-activate-great-people-in-the-browser.md,WP-134-recruit-pass-and-patronize-great-people.md}",
+        "docs/progress/log/WP-117g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Preserve Great Person reason keys and nullable site parameters at the dispatch boundary.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7063,6 +7110,7 @@
         "WP-117d",
         "WP-117e",
         "WP-117f",
+        "WP-117g",
         "WP-121e"
       ],
       "owns": [

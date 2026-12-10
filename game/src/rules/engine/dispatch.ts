@@ -30,6 +30,8 @@ const invalid = (reason: string): Validation => ({ ok: false, reason, params: {}
 function references(state: Readonly<GameState>, cmd: Command): Validation {
   if ('unit' in cmd) {
     const unit = state.units[cmd.unit];
+    if (cmd.type === 'ActivateGreatPerson' && unit?.owner !== cmd.civ)
+      return invalid('ERR_GP_NOT_GREAT_PERSON');
     if (!unit) return invalid('ERR_ENGINE_NO_ENTITY');
     if (unit.owner !== cmd.civ) return invalid('ERR_ENGINE_NOT_OWNER');
   }

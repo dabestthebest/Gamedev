@@ -12,7 +12,11 @@ import type { CityId, CivId, I18nKey } from '#rules/state/ids.ts';
 import type { QueueItem } from '#rules/state/types.ts';
 import type { InvariantError } from '#rules/state/invariants.ts';
 
-export type Refusal = { ok: false; reason: I18nKey; params: Record<string, string | number> };
+export type Refusal = {
+  ok: false;
+  reason: I18nKey;
+  params: Record<string, string | number | null>;
+};
 export type Validation = { ok: true } | Refusal;
 export type ItemGateMode = 'queue' | 'purchase' | 'complete';
 export type ItemGate<R = unknown> = (
