@@ -472,6 +472,29 @@ test('WP-077 UI-430 review: a visible target enables Encampment strikes', async 
   await expect(page.getByRole('status')).toHaveText('Encampment struck.');
 });
 
+test('WP-077 UI-430 review: the Strike refusal is available on keyboard focus', async ({
+  page,
+}, testInfo) => {
+  await loadQuickFixture(page, layoutSmokeSave(false, 'used'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const strike = city.getByRole('button', { name: 'Strike', exact: true });
+  await expect(strike).toHaveAttribute('aria-disabled', 'true');
+  await strike.scrollIntoViewIfNeeded();
+  await strike.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(strike).toBeFocused();
+  await expect(strike).toHaveAccessibleDescription('Combat Strike Used');
+  await expect(city.getByRole('tooltip', { name: 'Combat Strike Used' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('strike-refusal.png') });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+});
+
 test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({
   page,
 }, info) => {

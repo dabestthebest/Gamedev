@@ -64,7 +64,7 @@ export function CityPanel({
   const repairs = tab === 'Buildings' && repairAll(state, context, city);
   const slots = tab === 'Buildings' ? slotsIn(state, rules, city.id) : [];
   const axial = (tile: number) => toAxial(tileOffset(tile, state.map.width));
-  function strikeReason(district: number) {
+  function strikeOption(district: number) {
     const targets = [
       ...new Set(
         Object.values(state.units)
@@ -75,11 +75,14 @@ export function CityPanel({
       (a, b) =>
         hexDistance(axial(district), axial(a)) - hexDistance(axial(district), axial(b)) || a - b,
     );
-    const results = targets.map((target) =>
-      validate({ type: 'EncampmentStrike', civ: city.owner, district, target }),
-    );
-    if (results.some(({ ok }) => ok)) return undefined;
-    return results[0] && !results[0].ok ? refusal(results[0]) : 'No target in range';
+    let reason: string | undefined;
+    for (const target of targets) {
+      const action = { type: 'EncampmentStrike', civ: city.owner, district, target } as const;
+      const result = validate(action);
+      if (result.ok) return { action };
+      reason ??= refusal(result);
+    }
+    return { reason: reason ?? 'No target in range' };
   }
   return (
     <section aria-label="City screen" class="economy-panel">
@@ -200,7 +203,7 @@ export function CityPanel({
             const production = yields.production.total;
             const turns =
               production > 0 ? Math.ceil(Math.max(0, cost - progress) / production) : null;
-            const strike = type === 'dist.encampment' ? strikeReason(tile) : undefined;
+            const strike = type === 'dist.encampment' ? strikeOption(tile) : undefined;
             return (
               <article key={tile}>
                 <h3>
@@ -239,15 +242,15 @@ export function CityPanel({
                   {' · '}Great-person points{' '}
                   {totals.reduce((sum, { id }) => sum + Number(rules.records[id]?.gpp ?? 0), 0)}
                 </p>
-                {type === 'dist.encampment' && (
-                  <button
-                    type="button"
-                    disabled={disabled || !!strike}
-                    title={strike}
-                    onClick={() => startStrike(tile)}
+                {strike && (
+                  <ActionButton
+                    action={strike.action}
+                    validate={validate}
+                    unavailable={disabled ? 'Please wait.' : strike.reason}
+                    dispatch={() => startStrike(tile)}
                   >
                     Strike
-                  </button>
+                  </ActionButton>
                 )}
                 <ul>
                   {buildings.map(({ id, pillaged }) => (
