@@ -5290,7 +5290,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-111"],
-      "unblocks": ["WP-121", "WP-124"],
+      "unblocks": ["WP-121", "WP-121f", "WP-124"],
       "owns": [
         "src/rules/api.ts",
         "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
@@ -5301,6 +5301,7 @@
         "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
         "docs/workpackages/WP-111a-expose-city-state-diplomacy-queries.md",
         "docs/workpackages/WP-121-expose-world-dashboards-and-event-notices.md",
+        "docs/workpackages/WP-121f-expose-city-state-actions.md",
         "docs/workpackages/WP-124-resolve-world-system-and-diplomacy-decisions.md"
       ],
       "reads": [
@@ -6311,7 +6312,8 @@
         "WP-121b",
         "WP-121c",
         "WP-121d",
-        "WP-121e"
+        "WP-121e",
+        "WP-121f"
       ],
       "unblocks": [
         "WP-158"
@@ -6421,6 +6423,30 @@
       ],
       "specRefs": [],
       "goal": "Land the UI-530 founding and enhancement picker with blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121f",
+      "slug": "expose-city-state-actions",
+      "title": "Expose city-state actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-111a"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/cityStateActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/cityStateSmokeSave.ts",
+        "docs/progress/log/WP-121f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Expose spending envoys and levying a city-state military in the browser.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

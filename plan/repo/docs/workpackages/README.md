@@ -229,6 +229,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121c"></a>[WP-121c: Expose religion picker](WP-121c-expose-religion-picker.md) | F | [WP-131](#wp-131) | Partial rule; see brief |
 | <a id="wp-121d"></a>[WP-121d: Expose Missionary and Inquisition actions](WP-121d-expose-missionary-and-inquisition-actions.md) | F | [WP-133](#wp-133) | Partial rules; see brief |
 | <a id="wp-121e"></a>[WP-121e: Expose Great Person actions](WP-121e-expose-great-person-actions.md) | F | [WP-134](#wp-134) | Partial rule; see brief |
+| <a id="wp-121f"></a>[WP-121f: Expose city-state actions](WP-121f-expose-city-state-actions.md) | F | [WP-111a](#wp-111a) | Partial rule; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
