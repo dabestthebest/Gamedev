@@ -146,7 +146,7 @@ export function readContentInputs() {
         return rows ? [[name, rows]] : [];
       }),
   );
-  return { catalog: checkDocumentation(docs), files };
+  return { catalog: checkDocumentation(docs), docs, files };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {

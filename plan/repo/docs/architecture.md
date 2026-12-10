@@ -673,6 +673,10 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
 
+The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
+
+`content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
+
 Building area effects use the shared effect schema, so yield amounts and references in `aoe.effects` receive the same validation and fixed-point conversion as local building effects.
 
 Effect and condition parameters may refer to manifest constants as `NAMESPACE.NAME`. Resolve the raw value before schema validation and apply the parameter's unit conversion once. The grouped city-state roster uses this contract for suzerain bonuses in `constants/cs.json`.

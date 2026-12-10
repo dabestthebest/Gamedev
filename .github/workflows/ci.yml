@@ -32,7 +32,7 @@ jobs:
           cache: npm
           cache-dependency-path: game/package-lock.json
       - run: npm ci
-      - name: Verify game
+      - name: Verify game and M2 roster
         run: |
           if ! (npm run check:fast && npm run test:property && npm run build) > game-checks.log 2>&1; then
             tail -20 game-checks.log | sed 's/^/ERROR game: /'

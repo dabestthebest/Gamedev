@@ -2,6 +2,57 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
+import { checkMilestoneRoster, milestoneReferences } from '#tools/check-content-m2.ts';
+import { checkDocumentation } from '#tools/check-content.ts';
+
+test('WP-071a-AC3 ARCH-745: M2 requires registered rows except explicit later-owner deferrals', () => {
+  const catalog = checkDocumentation({
+    'content-registry.md': [
+      '| `unit` | Units | `units.json` | per row |',
+      '## 3. Data tables',
+      '| ID | Name |',
+      '|---|---|',
+      '| `unit.warrior` | Warrior |',
+      '| `unit.settler` | Settler |',
+      '| `unit.builder` | Builder |',
+      '| `unit.missionary` | Missionary |',
+    ].join('\n'),
+  });
+  const files = { 'units.json': [{ id: 'unit.warrior' }, { id: 'unit.settler' }] };
+  const milestones = new Map([
+    ['WP-007', 'M0'],
+    ['WP-053', 'M2'],
+    ['WP-131', 'M3'],
+    ['WP-132', 'M3'],
+  ]);
+  const owners = {
+    categories: { unit: 'WP-053' },
+    records: { 'unit.missionary': 'WP-132', 'unit.settler': 'WP-007', 'unit.builder': 'WP-007' },
+  };
+  const references = milestoneReferences(
+    ['- **UNIT-020** Uses `unit.settler`.\n- **UNIT-070** Uses `unit.builder`.'],
+    ['Mentions `unit.missionary`.'],
+    ['UNIT-010..UNIT-030'],
+  );
+  const run = (registered: Record<string, unknown>, deferred: unknown) =>
+    checkMilestoneRoster({ catalog, files }, registered, deferred, milestones, owners, references)
+      .problems;
+  const loaded = { 'unit.warrior': {}, 'unit.settler': {} };
+  const later = { id: 'unit.missionary', status: 'deferred-to-WP-132' };
+  expect(run(loaded, [later])).toEqual([]);
+  expect(run({}, [later])).toEqual([
+    'ERROR M2 roster: unit.warrior: missing record (WP-053)',
+    'ERROR M2 roster: unit.settler: missing record (WP-007)',
+  ]);
+  for (const status of ['deferred-to-WP-053', 'deferred-to-WP-131'])
+    expect(run(loaded, [{ ...later, status }])).toEqual([
+      'ERROR M2 roster: unit.missionary must name its M3-or-later owning package',
+      'ERROR M2 roster: unit.missionary: missing deferral (WP-132)',
+    ]);
+  expect(run({ ...loaded, 'unit.missionary': {} }, [later])).toEqual([
+    'ERROR M2 roster: unit.missionary is loaded; remove its deferral',
+  ]);
+});
 
 function groupFixture() {
   return {
