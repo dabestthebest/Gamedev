@@ -28,7 +28,7 @@ All 52 catalog entries have a progress log. This audit reconciles those logs and
 | WP-062 | Deferred: era score WP-102, loyalty WP-112/WP-130, religion and faith WP-115/WP-132/WP-133, Great People WP-116/WP-134, wonders WP-118, trade WP-119, envoys WP-128, and uniques WP-151; remaining M2 consumers WP-063. |
 | WP-063 | Deferred: grant-unit placement and Great Work activation WP-117, Great Person recruitment WP-134, and live capture/raze integration WP-100. |
 | WP-064 | Deferred: full difficulty data (WP-153); camp clearing and re-homing landed in WP-076. |
-| WP-065 | Open: route leg cache and full war-detour coverage (WP-065). Automated route orders and planner landed in WP-070/WP-070e. |
+| WP-065 | M2 route legality includes the leg cache and war detour or cancellation. Automated orders shipped in WP-070/WP-070e. The WarDeclared producer is deferred to WP-107. |
 | WP-066 | Deferred: live diplomacy, immunity sources and religious trade integration (WP-119). |
 | WP-067 | Complete. |
 | WP-067a | Complete. |

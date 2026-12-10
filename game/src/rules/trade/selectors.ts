@@ -6,7 +6,7 @@ import { isImpassableTerrain } from '#rules/map/selectors.ts';
 import type { CityId, CivId, DistrictTypeId, UnitId } from '#rules/state/ids.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { tradeCapacity } from './capacity.ts';
-import { hostile, tradeDestination } from './paths.ts';
+import { cachedLegs, hostile, tradeDestination } from './paths.ts';
 import type { RouteKnowledge } from './paths.ts';
 import { routeYields } from './yields.ts';
 
@@ -82,6 +82,7 @@ export function routeOptions(
   const capacity = tradeCapacity(state, ctx, civ);
   if (!current && routes.length >= capacity) return [];
   const { own, knowledge } = routeKnowledge(state, ctx, civ);
+  const legs = cachedLegs(state, ctx, civ, 'observed');
   const turn = state.meta.turn;
   return own.flatMap((origin) =>
     [...knowledge.cities.values()].flatMap((destination) => {
@@ -89,7 +90,16 @@ export function routeOptions(
       if (!active && current && origin.id !== current.origin && routes.length > capacity) return [];
       const option = active
         ? { ok: true as const, path: current.path }
-        : tradeDestination(state, ctx.rules, civ, origin.id, destination.id, undefined, knowledge);
+        : tradeDestination(
+            state,
+            ctx.rules,
+            civ,
+            origin.id,
+            destination.id,
+            undefined,
+            knowledge,
+            legs,
+          );
       if (!option.ok) return [];
       const yields = routeYields(
         state,

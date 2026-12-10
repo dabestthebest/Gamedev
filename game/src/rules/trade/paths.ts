@@ -4,6 +4,7 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
+import type { DerivedCache, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CityId, CivId } from '#rules/state/ids.ts';
 
@@ -55,6 +56,47 @@ function chain(previous: ReadonlyMap<number, number>, destination: number) {
   for (let id: number | undefined = destination; id !== undefined; id = previous.get(id))
     path.push(id);
   return path.reverse();
+}
+
+type LegCache = Map<CityId, ReturnType<typeof shortest>>;
+const tradeLegs = new WeakMap<
+  DerivedCache,
+  {
+    state: Readonly<GameState>;
+    rules: Ruleset;
+    rev: number;
+    live: Map<CivId, LegCache>;
+    observed: Map<CivId, { visible: ReadonlySet<TileIndex>; legs: LegCache }>;
+  }
+>();
+
+export function cachedLegs(
+  state: Readonly<GameState>,
+  { cache, rules }: RulesContext<Ruleset>,
+  civ: CivId,
+  view: 'live' | 'observed',
+) {
+  let entry = tradeLegs.get(cache);
+  if (!entry || entry.state !== state || entry.rules !== rules || entry.rev !== cache.rev) {
+    entry = { state, rules, rev: cache.rev, live: new Map(), observed: new Map() };
+    tradeLegs.set(cache, entry);
+  }
+  if (view === 'live') {
+    let legs = entry.live.get(civ);
+    if (!legs) entry.live.set(civ, (legs = new Map()));
+    return legs;
+  }
+  const visible = cache.visible.get(civ);
+  let observed = entry.observed.get(civ);
+  if (
+    !observed ||
+    observed.visible.size !== (visible?.size ?? 0) ||
+    (visible && [...visible].some((tile) => !observed!.visible.has(tile)))
+  ) {
+    observed = { visible: new Set(visible), legs: new Map() };
+    entry.observed.set(civ, observed);
+  }
+  return observed.legs;
 }
 
 const pair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
@@ -202,6 +244,7 @@ export function routePath(
   origin: CityId,
   destination: CityId,
   knowledge?: RouteKnowledge,
+  legs: LegCache = new Map(),
 ) {
   const seat = state.civs[civ];
   const cityAt = (id: CityId) => (knowledge ? knowledge.cities.get(id) : state.cities[id]);
@@ -217,12 +260,11 @@ export function routePath(
       id === destination ||
       (id !== origin && state.trade.posts[id]?.includes(civ) && allowed(tile)),
   );
-  const legs = new Map<CityId, ReturnType<typeof shortest>>();
   const routes = shortest(
     origin,
     (city) => {
-      const leg = shortest(cityAt(city)!.tile, tileEdges, range);
-      legs.set(city, leg);
+      let leg = legs.get(city);
+      if (!leg) legs.set(city, (leg = shortest(cityAt(city)!.tile, tileEdges, range)));
       return relays.flatMap(({ id, tile }) => {
         const cost = leg.costs.get(tile);
         return id !== city && cost !== undefined ? [{ id, cost }] : [];
@@ -261,6 +303,7 @@ export function tradeDestination(
   destination: CityId,
   currentDestination?: CityId,
   knowledge?: RouteKnowledge,
+  legs?: LegCache,
 ) {
   if (origin === destination || currentDestination === destination)
     return { ok: false, reason: 'ERR_TRADE_SAME_CITY' } as const;
@@ -281,5 +324,5 @@ export function tradeDestination(
     )
   )
     return { ok: false, reason: 'ERR_TRADE_DUPLICATE' } as const;
-  return routePath(state, rules, civ, origin, destination, knowledge);
+  return routePath(state, rules, civ, origin, destination, knowledge, legs);
 }
