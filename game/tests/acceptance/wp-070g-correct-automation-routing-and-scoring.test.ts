@@ -4,6 +4,7 @@ import { planAutomation } from '#ai/plan.ts';
 import { roadJobs } from '#ai/unitJobs.ts';
 import { aiView } from '#ai/view.ts';
 import { applyCommand, isVisible, rebuildVisibility, validateCommand } from '#rules/api.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 function research(
@@ -196,4 +197,43 @@ test('WP-070g-AC3 AI-380: a Builder follows an open-border route to a later-turn
   expect(planAutomation(state, 0, ctx)).toEqual([
     { type: 'MoveUnit', civ: 0, unit: units.B, path: [tiles.A] },
   ]);
+});
+
+test('WP-070g-AC5 AI-410: Harbor recruitment requires entry to intervening waters', () => {
+  const { state, ctx, tiles, units } = makeState(['gCg.~H~X~.~.~.~.'], {
+    units: { C: { type: 'unit.settler', owner: 0 } },
+    owner: { X: 1 },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = state.civs[0]!.capital!;
+  const tile = tiles.H!;
+  Object.assign(state.map.tiles[tile]!, { city, owner: 0 });
+  state.districts.byTile[tile] = {
+    tile,
+    city,
+    type: 'dist.harbor',
+    builtAs: 'dist.harbor',
+    complete: true,
+    progress: 750,
+    cost: 750,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  state.meta.turn = ctx.rules.constants.AI!.SCOUT_RETIRE_TURN!;
+  state.tech.civs[0] = research('tech.sailing', 'tech.navigation');
+  initialVisibility(state, ctx);
+  const selected = () => {
+    const items: string[] = [];
+    recruitScouts(aiView(state, 0, ctx), (command) => {
+      if (command?.type !== 'SetQueue' || command.items[0]?.kind !== 'unit') return false;
+      items.push(command.items[0].id);
+      return true;
+    });
+    return items;
+  };
+  expect(selected()).toEqual([]);
+  state.diplomacy.views['1>0'] = borders(true);
+  expect(selected()).toEqual(['unit.galley']);
 });

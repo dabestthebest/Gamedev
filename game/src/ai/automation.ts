@@ -14,9 +14,10 @@ export function recruitScouts(view: View, attempt: Attempt) {
   const queued = view.cities.flatMap(({ queue }) =>
     queue.flatMap((item) => (item.kind === 'unit' ? [item.id] : [])),
   );
+  const reachableWater = (tile: number) => a.passable(tile, true) && a.canEnter(tile);
   const hasCoast = (tile: number) =>
-    [...routesFrom(view, tile, (next) => a.passable(next, true)).keys()].some(
-      (at) => a.passable(at, true) && view.scoutScore(at).reveals > 0,
+    [...routesFrom(view, tile, reachableWater).keys()].some(
+      (at) => reachableWater(at) && view.scoutScore(at).reveals > 0,
     );
   const target = a.mapSize === 'mapsize.large' ? ai.SCOUT_TARGET_LARGE! : ai.SCOUT_TARGET!;
   let scouts =

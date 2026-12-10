@@ -15,9 +15,9 @@ Owns the AI job, automation and view modules, the tile resource selector re-expo
 
 1. **WP-070g-AC1:** An interrupted Builder move must not apply the job at the stopping tile.
 2. **WP-070g-AC2:** Route road jobs around unbuildable missing road segments.
-3. **WP-070g-AC3:** An eligible Builder can follow a detour even when the first step does not reduce hex distance.
+3. **WP-070g-AC3:** An eligible Builder can follow a detour even when the first step does not reduce hex distance. Longer routes use movement's border permission with the known owner.
 4. **WP-070g-AC4:** A Scout with Shipbuilding can follow a known sea route to a frontier.
-5. **WP-070g-AC5:** Naval recruitment considers Harbor frontiers for inland cities.
+5. **WP-070g-AC5:** Naval recruitment considers Harbor frontiers for inland cities, using the same border permission as the exploring unit.
 6. **WP-070g-AC6:** A luxury supplied by a City Center is not missing.
 
 Run the focused WP-070/WP-070g acceptance tests and `npm run check:fast`.
