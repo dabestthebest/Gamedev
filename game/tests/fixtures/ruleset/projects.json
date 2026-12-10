@@ -1,5 +1,50 @@
 [
   {
+    "id": "proj.launch_booster",
+    "kind": "victory",
+    "victory": "science",
+    "tech": "tech.rocketry",
+    "requiresDistrict": "dist.industrial_zone",
+    "requiresBuilding": "bld.factory",
+    "requiresPolicies": 0,
+    "requiresEraIndex": null,
+    "oncePerCiv": true,
+    "onePerCivQueued": true,
+    "onePerCityGroup": "launch",
+    "repeats": false,
+    "purchasable": false
+  },
+  {
+    "id": "proj.launch_guidance",
+    "kind": "victory",
+    "victory": "science",
+    "tech": "tech.rocketry",
+    "requiresDistrict": "dist.industrial_zone",
+    "requiresBuilding": "bld.factory",
+    "requiresPolicies": 0,
+    "requiresEraIndex": null,
+    "oncePerCiv": true,
+    "onePerCivQueued": true,
+    "onePerCityGroup": "launch",
+    "repeats": false,
+    "purchasable": false
+  },
+  {
+    "id": "proj.launch_capsule",
+    "kind": "victory",
+    "victory": "science",
+    "tech": "tech.rocketry",
+    "requiresDistrict": "dist.industrial_zone",
+    "requiresBuilding": "bld.factory",
+    "requiresPolicies": 0,
+    "requiresEraIndex": null,
+    "oncePerCiv": true,
+    "onePerCivQueued": true,
+    "onePerCityGroup": "launch",
+    "repeats": false,
+    "purchasable": false
+  },
+  {
     "id": "proj.utopia",
     "kind": "victory",
     "victory": "culture",
@@ -13,6 +58,61 @@
     "onePerCivQueued": true,
     "onePerCityGroup": null,
     "repeats": false,
+    "purchasable": false
+  },
+  {
+    "id": "proj.campus_research_grants",
+    "kind": "district",
+    "requiresDistrict": "dist.campus",
+    "yield": "science",
+    "yieldPct": 25,
+    "gpClass": "gp.great_scientist",
+    "baseCost": 50,
+    "repeats": true,
+    "purchasable": false
+  },
+  {
+    "id": "proj.holy_site_prayers",
+    "kind": "district",
+    "requiresDistrict": "dist.holy_site",
+    "yield": "faith",
+    "yieldPct": 25,
+    "gpClass": "gp.great_prophet",
+    "baseCost": 50,
+    "repeats": true,
+    "purchasable": false
+  },
+  {
+    "id": "proj.theater_festival",
+    "kind": "district",
+    "requiresDistrict": "dist.theater_square",
+    "yield": "culture",
+    "yieldPct": 25,
+    "gpClass": "gp.great_artist",
+    "baseCost": 50,
+    "repeats": true,
+    "purchasable": false
+  },
+  {
+    "id": "proj.commercial_investment",
+    "kind": "district",
+    "requiresDistrict": "dist.commercial_hub",
+    "yield": "gold",
+    "yieldPct": 25,
+    "gpClass": "gp.great_merchant",
+    "baseCost": 50,
+    "repeats": true,
+    "purchasable": false
+  },
+  {
+    "id": "proj.harbor_shipping",
+    "kind": "district",
+    "requiresDistrict": "dist.harbor",
+    "yield": "gold",
+    "yieldPct": 25,
+    "gpClass": "gp.great_admiral",
+    "baseCost": 50,
+    "repeats": true,
     "purchasable": false
   }
 ]

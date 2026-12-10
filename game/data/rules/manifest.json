@@ -17,6 +17,26 @@
     "promotions.json",
     "village-rewards.json",
     "policies.json",
-    "constants/tile.json"
+    "religions.json",
+    "city-states.json",
+    "constants/tile.json",
+    "constants/ai.json",
+    "constants/arch.json",
+    "constants/city.json",
+    "constants/dist.json",
+    "constants/trade.json",
+    "constants/era.json",
+    "constants/cs.json",
+    "natural-wonders.json",
+    "diplomacy.json",
+    "constants/dip.json",
+    "abilities.json",
+    "factions.json",
+    "moments.json",
+    "dedications.json",
+    "beliefs.json",
+    "constants/rel.json",
+    "wonders.json",
+    "constants/vic.json"
   ]
 }

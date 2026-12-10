@@ -1,0 +1,47 @@
+{
+  "$comment": "deferred-to-WP-114",
+  "type": "object",
+  "properties": {
+    "district": {
+      "type": "string",
+      "idCategory": "dist"
+    },
+    "terrains": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "ter"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "features": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "feat"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "excludeMountain": {
+      "type": "boolean"
+    },
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/amount"
+    }
+  },
+  "required": ["district", "yield", "amount"],
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "anyOf": [
+        { "required": ["terrains"], "properties": { "terrains": true } },
+        { "required": ["features"], "properties": { "features": true } }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "$comment": "deferred-to-WP-118",
+  "type": "object",
+  "required": [],
+  "additionalProperties": false,
+  "properties": {}
+}

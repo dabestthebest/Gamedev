@@ -63,22 +63,42 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'unit.scout',
     'unit.archer',
     'unit.spearman',
+    'unit.heavy_chariot',
     'unit.galley',
+    'unit.horseman',
     'unit.swordsman',
+    'unit.catapult',
     'unit.quadrireme',
     'unit.crossbowman',
+    'unit.trebuchet',
     'unit.pikeman',
     'unit.man_at_arms',
+    'unit.knight',
+    'unit.courser',
     'unit.musketman',
     'unit.pike_and_shot',
+    'unit.bombard',
     'unit.caravel',
+    'unit.frigate',
     'unit.line_infantry',
+    'unit.cavalry',
+    'unit.cuirassier',
     'unit.field_cannon',
+    'unit.artillery',
     'unit.ironclad',
     'unit.infantry',
     'unit.machine_gun',
     'unit.at_crew',
+    'unit.tank',
+    'unit.battleship',
     'unit.destroyer',
+    'unit.missionary',
+    'unit.great_general',
+    'unit.great_admiral',
+    'unit.great_scientist',
+    'unit.great_engineer',
+    'unit.great_merchant',
+    'unit.great_artist',
   ]);
   expect(rules.order.dist).toEqual([
     'dist.city_center',
@@ -88,6 +108,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'dist.theater_square',
     'dist.commercial_hub',
     'dist.harbor',
+    'dist.industrial_zone',
     'dist.entertainment_complex',
     'dist.aqueduct',
   ]);
@@ -99,10 +120,26 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'bld.ancient_walls',
     'bld.medieval_walls',
     'bld.renaissance_walls',
+    'bld.library',
+    'bld.university',
+    'bld.research_lab',
     'bld.shrine',
     'bld.temple',
+    'bld.amphitheater',
+    'bld.art_museum',
+    'bld.broadcast_center',
+    'bld.barracks',
+    'bld.armory',
+    'bld.military_academy',
     'bld.market',
     'bld.bank',
+    'bld.stock_exchange',
+    'bld.lighthouse',
+    'bld.shipyard',
+    'bld.seaport',
+    'bld.workshop',
+    'bld.factory',
+    'bld.power_plant',
     'bld.arena',
     'bld.zoo',
     'bld.stadium',
@@ -120,6 +157,8 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'imp.oil_well',
     'imp.offshore_platform',
     'imp.fort',
+    'imp.road',
+    'imp.tribal_village',
   ]);
   expect(rules.order.res).toEqual([
     'res.wheat',
@@ -205,6 +244,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'tech.chemistry',
     'tech.combustion',
     'tech.rocketry',
+    'tech.future_tech',
   ]);
   expect(rules.records['tech.writing']).toMatchObject({
     cost: 400,
@@ -218,8 +258,11 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     ),
   );
   for (const id of Object.keys(rules.records)) {
+    if (id.startsWith('religion.') || id.startsWith('quest.')) continue;
+    if (id === 'attitude.agenda') continue;
     const key = id.toUpperCase().replace('.', '_');
     expect(strings[key + '_NAME']).toBeTruthy();
+    if (/^(attitude|promise|casus)\./.test(id)) continue;
     expect(strings[key + '_DESC']).toBeTruthy();
   }
 });

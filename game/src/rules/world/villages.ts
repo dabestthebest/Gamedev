@@ -7,7 +7,7 @@ import { grantPopulation } from '#rules/cities/economy.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand } from '#rules/map/selectors.ts';
-import { canEnterTerritory } from '#rules/movement/move.ts';
+import { canEnterTerritory } from '#rules/movement/selectors.ts';
 import type { CivId, TechId, UnitTypeId, VillageRewardId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { grantVillageEureka, randomEurekaFallback, randomEurekaPool } from '#rules/tech/eurekas.ts';

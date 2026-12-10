@@ -14,7 +14,7 @@
 
 Verify building eligibility, grants and refunds, construction, area effects and non-victory project completion.
 
-- **Owns in the game repo:** `src/rules/districts/**/!(slice|commands|events).ts`, `tests/unit/rules/districts/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-055-build-district-buildings-and-projects.test.ts`, `docs/progress/log/WP-055.md`.
+- **Owns in the game repo:** `src/rules/districts/**/!(slice|commands|events).ts`, `src/rules/cities/production.ts` (DIST-520 train and purchase integration), `tests/unit/rules/districts/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-055-build-district-buildings-and-projects.test.ts`, `docs/progress/log/WP-055.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

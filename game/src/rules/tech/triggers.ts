@@ -1,4 +1,5 @@
 import { decodeBitset, hasBit } from '#core/bitset.ts';
+import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -9,24 +10,29 @@ import { resourceVisible, techRow } from './selectors.ts';
 
 const wallBuildings = new Set(['bld.ancient_walls', 'bld.medieval_walls', 'bld.renaissance_walls']);
 
-export function evaluateEurekas(
-  state: GameState,
+type ImprovementBuilt = Extract<GameEvent, { type: 'ImprovementBuilt' }>;
+type ProspectiveImprovement = Pick<ImprovementBuilt, 'type' | 'tile' | 'improvement'>;
+
+function matchingEurekas(
+  state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   civ: CivId,
-  event: GameEvent,
+  event: GameEvent | ProspectiveImprovement,
 ) {
   const { rules } = ctx;
   const research = state.tech.civs[civ];
-  if (!research || !state.civs[civ]?.alive || state.civs[civ]?.kind !== 'major') return;
+  if (!research || !state.civs[civ]?.alive || state.civs[civ]?.kind !== 'major') return [];
 
   const type = event.type;
+  const prospect = type === 'ImprovementBuilt' && !('seq' in event) ? event : undefined;
   const checks = new Map<TechId, boolean>();
   const check = (tech: TechId, events: readonly GameEvent['type'][], test: () => boolean) => {
     if (research.known.includes(tech) || tech in research.boosted) return;
     if (type !== 'CityTransferred' && !events.includes(type)) return;
     if (!checks.get(tech)) checks.set(tech, test());
   };
-  const tiles = () => state.map.tiles.filter((tile) => tile.owner === civ);
+  const improvementAt = (tile: GameState['map']['tiles'][number], index: number) =>
+    prospect?.tile === index ? prospect.improvement : tile.improvement;
   const districts = Object.values(state.districts.byTile).filter(
     (district) => district.complete && state.cities[district.city]?.owner === civ,
   );
@@ -44,9 +50,10 @@ export function evaluateEurekas(
       );
     }).length >= count;
   const improvement = (id: string, count = 1, resource?: string) =>
-    tiles().filter(
-      (tile) =>
-        tile.improvement === id &&
+    state.map.tiles.filter(
+      (tile, index) =>
+        tile.owner === civ &&
+        improvementAt(tile, index) === id &&
         (!resource ||
           (tile.resource !== null &&
             (resource === 'any' || tile.resource === resource) &&
@@ -234,7 +241,29 @@ export function evaluateEurekas(
     const row = met ? techRow(rules, id) : undefined;
     return row ? [row] : [];
   });
-  for (const row of triggered.sort((a, b) => a.col - b.col || a.row - b.row)) {
+  return triggered.sort((a, b) => a.col - b.col || a.row - b.row);
+}
+
+export function evaluateEurekas(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  event: GameEvent,
+) {
+  for (const row of matchingEurekas(state, ctx, civ, event)) {
     boostTech(state, ctx, civ, row, 'trigger');
   }
+}
+
+export function improvementTriggersEureka(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  tile: TileIndex,
+  improvement: ImprovementBuilt['improvement'],
+) {
+  const current = state.map.tiles[tile];
+  if (current?.owner !== civ || current.improvement === improvement) return false;
+  const prospect = { type: 'ImprovementBuilt', tile, improvement } as const;
+  return matchingEurekas(state, ctx, civ, prospect).length > 0;
 }

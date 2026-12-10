@@ -1,0 +1,6 @@
+{
+  "$comment": "deferred-to-WP-105",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {}
+}

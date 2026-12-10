@@ -8,7 +8,7 @@ import type { CivId, UnitId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { tradeCapacity } from './capacity.ts';
 import type { TradeEventPayloads } from './events.ts';
-import { hostile, routePath, storedPathValid, tradeDestination } from './paths.ts';
+import { cachedLegs, hostile, routePath, storedPathValid, tradeDestination } from './paths.ts';
 import type { TradeRoute } from './slice.ts';
 
 type Handler<
@@ -236,11 +236,14 @@ export function traderNeedsOrders(
 ) {
   if (routesOf(state, civ).length >= tradeCapacity(state, ctx, civ)) return [];
   const idle = tradersOf(state, civ).filter((unit) => !unit.order && !routeOf(state, unit.id));
+  if (!idle.length) return [];
+  const legs = cachedLegs(state, ctx, civ, 'live');
   if (
-    !idle.length ||
     !citiesOf(state, civ).some(({ id: origin }) =>
       Object.values(state.cities).some(
-        ({ id: destination }) => tradeDestination(state, ctx.rules, civ, origin, destination).ok,
+        ({ id: destination }) =>
+          tradeDestination(state, ctx.rules, civ, origin, destination, undefined, undefined, legs)
+            .ok,
       ),
     )
   )

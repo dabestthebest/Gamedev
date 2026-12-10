@@ -1,10 +1,11 @@
 import { expect, test } from 'vitest';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
-import { transact } from '#rules/engine/transaction.ts';
+import { createDerivedCache, transact } from '#rules/engine/transaction.ts';
 import { tradeCapacity } from '#rules/trade/capacity.ts';
 import { tradeDestination } from '#rules/trade/paths.ts';
 import { traderNeedsOrders } from '#rules/trade/routes.ts';
+import { routeOptions } from '#rules/trade/selectors.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { createUnit } from '#rules/units/placement.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
@@ -83,6 +84,137 @@ test('WP-065-AC6 TRADE-300 TRADE-320 TRADE-330: a trading post relays an out-of-
   state.map.tiles[5]!.owner = state.civs.find(({ kind }) => kind === 'barbarian')!.id;
   expect(path()).toEqual({ ok: false, reason: 'ERR_TRADE_NO_PATH' });
 });
+
+test.each([true, false])(
+  'WP-065-AC7 TRADE-330 TRADE-350: war invalidates leg searches and revalidates routes (detour: %s)',
+  (detour) => {
+    const { state, ctx, units, tiles } = makeState(
+      ['gAg.g.gXg.g.gB', detour ? ' ' + 'g.'.repeat(7) : ' ' + 'm.'.repeat(7)],
+      {
+        units: {
+          A: { owner: 0, type: 'unit.settler' },
+          B: { owner: 0, type: 'unit.settler' },
+        },
+      },
+    );
+    for (const label of ['A', 'B'])
+      expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units[label]! }, ctx).ok).toBe(
+        true,
+      );
+    const origin = state.map.tiles[tiles.A!]!.city!;
+    const destination = state.map.tiles[tiles.B!]!.city!;
+    state.tech.civs[0] = {
+      known: ['tech.the_wheel'],
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+    state.diplomacy.pairs['0:1'] = {
+      met: 1,
+      status: 'peace',
+      war: null,
+      peaceTreatyUntil: null,
+      lastPeaceTurn: null,
+      friendship: null,
+      defensivePact: null,
+      alliance: null,
+      treatyEndedTurn: null,
+      treatyEndedBy: null,
+    };
+    state.map.tiles[tiles.X!]!.owner = 1;
+    let trader = -1;
+    const allTiles = [...state.map.tiles.keys()];
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => {
+        revealTiles(state, tx, 0, allTiles);
+        trader = createUnit(state, tx, {
+          owner: 0,
+          type: 'unit.trader',
+          tile: tiles.A!,
+          homeCity: origin,
+          cause: 'reward',
+          charges: 0,
+          xpBonusPct: 0,
+          movesBonus: 0,
+        })!;
+      },
+      { logged: new Set(), depthMax: 8, deliver: true },
+    );
+    ctx.cache.visible.set(0, new Set(allTiles));
+    const cached = () => routeOptions(state, ctx, 0, trader);
+    const fresh = () => {
+      const cache = createDerivedCache();
+      cache.visible = ctx.cache.visible;
+      return routeOptions(state, { ...ctx, cache }, 0, trader);
+    };
+    expect(cached().find((option) => option.origin === origin)?.path).toContain(tiles.X);
+    expect(cached()).toEqual(fresh());
+    const start = applyCommand(
+      state,
+      { type: 'StartTradeRoute', civ: 0, unit: trader, destination },
+      ctx,
+    );
+    expect(start.ok).toBe(true);
+    const route = Object.values(state.trade.routes)[0]!;
+    const { started, lockedUntil } = route;
+    state.units[trader]!.tile = route.path[1]!;
+    route.pathPos = 1;
+    ctx.cache.visible.set(0, new Set(allTiles));
+    expect(cached().find((option) => option.origin === destination)?.path).toContain(tiles.X);
+    const events = transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) => {
+        state.diplomacy.pairs['0:1']!.status = 'war';
+        tx.emit(
+          {
+            type: 'WarDeclared',
+            aggressor: 1,
+            target: 0,
+            casusBelli: 'casus.surprise',
+            joined: [],
+            reason: null,
+          },
+          { tiles: [], civs: [0, 1], global: false },
+        );
+      },
+      { logged: new Set(), depthMax: 8, deliver: true },
+    );
+    expect(state.units[trader]!.tile).toBe(tiles.A);
+    if (detour) {
+      expect(state.trade.routes[route.id]).toMatchObject({
+        started,
+        lockedUntil,
+        pathPos: 0,
+        dir: 1,
+      });
+      expect(route.path).not.toContain(tiles.X);
+      expect(route.path).toHaveLength(8);
+    } else {
+      expect(state.trade.routes[route.id]).toBeUndefined();
+      expect(events).toContainEqual(
+        expect.objectContaining({
+          type: 'TradeRouteEnded',
+          route: route.id,
+          owner: 0,
+          origin,
+          destination,
+          cause: 'war',
+          otherCiv: 1,
+        }),
+      );
+    }
+    expect(cached()).toEqual(fresh());
+  },
+);
 
 test('WP-065-AC4 WP-065-AC5 TRADE-150 TRADE-170 TRADE-200 TRADE-210: idle Traders can rehome to a legal origin and capacity blocks additional starts', () => {
   const { state, ctx, cities } = corridor('gA' + 'g.'.repeat(5) + 'gB', ['A', 'B']);

@@ -1,0 +1,15 @@
+{
+  "$comment": "deferred-to-WP-132",
+  "type": "object",
+  "properties": {
+    "unit": {
+      "type": "string",
+      "idCategory": "unit"
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/int"
+    }
+  },
+  "required": ["unit", "amount"],
+  "additionalProperties": false
+}

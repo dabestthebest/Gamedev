@@ -6,6 +6,13 @@ import { neighbours } from '#rules/map/selectors.ts';
 import { isLegalCampSite } from '#rules/visibility/selectors.ts';
 import world from '#rules/world/system.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
+
+test('WP-064-AC1 WORLD-010: Barbarians have a registered non-civilization owner', () => {
+  const rules = testRuleset();
+  expect(rules.order.faction).toEqual(['faction.barbarian']);
+  expect(rules.records['faction.barbarian']).toEqual({ id: 'faction.barbarian' });
+});
 
 test('WP-064-AC4 WORLD-130 UNIT-490 UNIT-990: a camp guard fortifies after a full turn', () => {
   const { state, ctx, tiles, units } = makeState(['gAgBg.'], {

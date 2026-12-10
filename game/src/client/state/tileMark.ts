@@ -1,3 +1,5 @@
+import type { siteValue, adjacency, tileYield } from '#rules/api.ts';
+
 export type TileMark = {
   tint?: string;
   pattern?: 'dots' | 'waves' | 'hatch' | 'emblem';
@@ -5,5 +7,11 @@ export type TileMark = {
   title?: string;
   yieldLabel?: string;
   resource?: string;
-  pin?: { label: string; title: string };
+  pin?: { label: string; title: string; content?: string };
+  content?: string;
+  ownerNumber?: number;
+  tradingPost?: boolean;
+  adjacency?: ReturnType<typeof adjacency>;
+  yields?: ReturnType<typeof tileYield>;
+  founding?: { score: ReturnType<typeof siteValue>; housing: number; claimed: number };
 };

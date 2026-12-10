@@ -1,7 +1,7 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { clearRazedSite } from '#rules/tiles/sites.ts';
-import { grantBuildings } from './buildings.ts';
+import { buildingTileEffects, grantBuildings } from './buildings.ts';
 import { pillage } from './pillage.ts';
 import { setPin } from './pins.ts';
 import { districtProject, projectCost } from './projects.ts';
@@ -76,13 +76,13 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: {},
-  effectProviders: [],
+  effectProviders: [buildingTileEffects],
   itemGates: [],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: [typeof buildingTileEffects];
   itemGates: [];
   blockers: null;
   init: null;

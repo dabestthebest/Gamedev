@@ -3,7 +3,115 @@
 import type { T10, Q4, Pct } from '#core/types.ts';
 
 export interface Constants {
+  AI: {
+    AI_PURCHASES_PER_TURN: number;
+    AMENITY_JOB_BONUS: number;
+    ATTACK_MIN_SCORE: number;
+    BALANCED_W_CULTURE: Pct;
+    BALANCED_W_FAITH: Pct;
+    BALANCED_W_FOOD: Pct;
+    BALANCED_W_GOLD: Pct;
+    BALANCED_W_PRODUCTION: Pct;
+    BALANCED_W_SCIENCE: Pct;
+    BUILDER_DISTANCE_COST: T10;
+    BUILDER_JOBS_PER_BUILDER: number;
+    BUILDER_LUXURY_BONUS: number;
+    BUILDER_RETREAT_RADIUS: number;
+    BUILDER_ROAD_RADIUS: number;
+    BUILDER_ROAD_SCORE: number;
+    BUILDER_STRATEGIC_BONUS: number;
+    BUILDER_VALUE: number;
+    BUILDER_WORKED_BONUS: number;
+    DEFICIT_DISBAND_MIN_TURNS: number;
+    EUREKA_BUILD_BONUS: number;
+    GOLD_RESERVE_BASE: number;
+    GOLD_RESERVE_PER_ERA: number;
+    HOUSING_JOB_BONUS: number;
+    HOUSING_VALUE_LOOSE: number;
+    HOUSING_VALUE_TIGHT: number;
+    LEGION_BORDER_RADIUS: number;
+    LEGION_FORT_SPACING: number;
+    MIL_CAP_BASE: number;
+    MIL_CAP_MAX: number;
+    MIL_CAP_PER_CITY: number;
+    MIL_DOMINATION_MULT: Pct;
+    MIL_RESERVE_PER_CITY_PCT: Pct;
+    POLICY_FINISH_BONUS: number;
+    POLICY_FOCUS_BONUS: number;
+    POLICY_SWITCH_MARGIN: number;
+    PROMOTE_HEAL_HP: number;
+    PURCHASE_MIN_TURNS: number;
+    QUEST_BONUS: number;
+    QUEST_MAX_TURNS: number;
+    ROUTE_CAMP_PENALTY: number;
+    ROUTE_CAMP_RADIUS: number;
+    ROUTE_FOCUS_MULT: Pct;
+    ROUTE_FRIEND_BONUS: number;
+    ROUTE_NO_ROAD_BONUS: number;
+    ROUTE_SMALL_CITY_POP: number;
+    ROUTE_SWITCH_PCT: Pct;
+    ROUTE_WAR_HORIZON: number;
+    ROUTE_W_CULTURE: Pct;
+    ROUTE_W_FAITH: Pct;
+    ROUTE_W_FOOD: Pct;
+    ROUTE_W_FOOD_SMALL: Pct;
+    ROUTE_W_GOLD: Pct;
+    ROUTE_W_PRODUCTION: Pct;
+    ROUTE_W_SCIENCE: Pct;
+    SCOUT_DANGER_W: number;
+    SCOUT_HILLS_BONUS: number;
+    SCOUT_NAVAL_TARGET: number;
+    SCOUT_RETIRE_TURN: number;
+    SCOUT_REVEAL_W: number;
+    SCOUT_TARGET: number;
+    SCOUT_TARGET_LARGE: number;
+    SCOUT_VILLAGE_RADIUS: number;
+    TILE_BUY_UPKEEP_TURNS: number;
+  };
+  ARCH: {
+    MAX_QUEUE_ITEMS: number;
+  };
+  CITY: {
+    CLAIM_RADIUS: number;
+    WORK_RADIUS: number;
+  };
+  CS: {
+    ANTANANARIVO_MAX_PCT: Pct;
+    ANTANANARIVO_PCT_PER_GP: Pct;
+    AUCKLAND_COAST_PRODUCTION: T10;
+    BRUSSELS_WONDER_PCT: Pct;
+    CS_TIER_GOLD: T10;
+    CS_TIER_YIELD: T10;
+    GENEVA_SCIENCE_PCT: Pct;
+    KABUL_XP_PCT: Pct;
+    MOGADISHU_ROUTE_GOLD: T10;
+  };
+  DIP: {
+    DENOUNCE_TURNS: number;
+    G_FORMAL: T10;
+    G_JUSTIFIED: T10;
+    G_SURPRISE: T10;
+  };
+  DIST: {
+    DIST_PLACE_RADIUS: number;
+    GPP_PER_DISTRICT: T10;
+  };
+  ERA: {
+    ERA_DARK_BASE: number;
+    ERA_DARK_BASE_ANCIENT: number;
+    ERA_GOLDEN_BASE: number;
+    ERA_GOLDEN_BASE_ANCIENT: number;
+    ERA_MAX_TURNS: number;
+    ERA_MAX_TURNS_ANCIENT: number;
+    ERA_MIN_TURNS: number;
+    ERA_MIN_TURNS_ANCIENT: number;
+    TO_ARMS_KILLS_PER_TURN: number;
+  };
+  REL: {
+    FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+  };
   TILE: {
+    AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;
     ROAD_COST_TIER1: Q4;
     ROAD_COST_TIER2: Q4;
@@ -12,5 +120,37 @@ export interface Constants {
     ROAD_TIER2_ERA: number;
     ROAD_TIER3_ERA: number;
     ROAD_TIER4_ERA: number;
+  };
+  TRADE: {
+    DOM_BASE_FOOD: T10;
+    DOM_BASE_PRODUCTION: T10;
+    DOM_DISTRICT_YIELD: T10;
+    DOM_ERA_BONUS: T10;
+    DOM_ERA_BONUS_ERA: number;
+    INCOMING_ROUTE_GOLD: T10;
+    INTL_BASE_GOLD: T10;
+    INTL_DISTRICT_YIELD: T10;
+    INTL_ERA_GOLD: T10;
+    INTL_HARBOR_GOLD: T10;
+    INTL_HUB_GOLD: T10;
+    INTL_POST_GOLD: T10;
+    INTL_SEA_GOLD: T10;
+    PLUNDER_GOLD_STEP: T10;
+    ROUTE_LAND_STEP: number;
+    ROUTE_LOCK_TURNS: number;
+    ROUTE_RANGE: number;
+    ROUTE_SEARCH_CAP: number;
+    ROUTE_WATER_STEP: number;
+    TRADER_BASE_COST: T10;
+    TRADER_COST_STEP: T10;
+    TRADER_SHUTTLE_POINTS: number;
+    TRADE_ALLIANCE_POINTS: T10;
+    TRADE_ATTITUDE_MAX_ROUTES: number;
+    TRADE_ATTITUDE_PER_ROUTE: T10;
+    TRADE_BASE_CAPACITY: number;
+    TRADING_POST_TURNS: number;
+  };
+  VIC: {
+    SPACE_COMPONENT_COST: T10;
   };
 }

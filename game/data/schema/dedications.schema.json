@@ -1,0 +1,23 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^ded\\.[a-z0-9_]+$"
+      },
+      "moments": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "idCategory": "moment"
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      }
+    },
+    "required": ["id", "moments"],
+    "additionalProperties": false
+  }
+}

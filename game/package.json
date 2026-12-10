@@ -22,6 +22,7 @@
     "gen:check": "node tools/gen.ts --check",
     "data:check": "node tools/validate-data.ts",
     "content:check": "node tools/check-content.ts",
+    "content:check:m2": "node tools/check-content-m2.ts",
     "vendor": "node tools/vendor-assets.ts",
     "art": "node tools/build-art.ts",
     "art:check": "node tools/build-art.ts --check",
@@ -49,7 +50,7 @@
     "e2e:update": "playwright test --update-snapshots",
     "build:e2e": "vite build --mode e2e --outDir dist-e2e",
     "preview:e2e": "vite preview --outDir dist-e2e --port 4174",
-    "check:fast": "npm run gen:check && npm run typecheck && npm run lint && npm run format:check && npm run test:unit && npm run test:acceptance"
+    "check:fast": "npm run gen:check && npm run typecheck && npm run lint && npm run format:check && npm run content:check:m2 && npm run test:unit && npm run test:acceptance"
   },
   "dependencies": {
     "@fontsource-variable/inter": "5.3.0",

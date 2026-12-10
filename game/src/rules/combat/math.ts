@@ -4,7 +4,7 @@ import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { CivId } from '#rules/state/ids.ts';
-import type { Unit } from '#rules/state/types.ts';
+import type { Tile, Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { canFortify, unitSlot } from '#rules/units/placement.ts';
 import { combatConstant as number } from './cityDefense.ts';
@@ -44,15 +44,22 @@ export function terrainDefense(
 ) {
   if (unit.embarked || unitSlot(rules, unit.type) !== 'military') return;
   const tile = state.map.tiles[unit.tile]!;
+  naturalTerrainDefense(tile, add);
+  const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
+  if ((fort || unit.fortifyTurns >= 1) && canFortify(rules, unit))
+    add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
+  if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
+}
+
+export function naturalTerrainDefense(
+  tile: Pick<Tile, 'relief' | 'feature'>,
+  add: (label: string, value: number) => void,
+) {
   if (tile.relief === 'hills') add('BD_COMBAT_HILLS', 3);
   if (tile.feature === 'feat.woods' || tile.feature === 'feat.rainforest')
     add('BD_COMBAT_FEATURE', 3);
   if (tile.feature === 'feat.marsh' || tile.feature === 'feat.floodplains')
     add('BD_COMBAT_FEATURE', -2);
-  const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
-  if ((fort || unit.fortifyTurns >= 1) && canFortify(rules, unit))
-    add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
-  if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));
 }
 
 export function defenseBase(state: Readonly<GameState>, rules: Ruleset, unit: Unit) {

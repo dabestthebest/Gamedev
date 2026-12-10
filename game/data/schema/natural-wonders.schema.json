@@ -1,0 +1,79 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": [
+      "id",
+      "tiles",
+      "passable",
+      "workable",
+      "relief",
+      "tileYields",
+      "adjacentYields",
+      "effects",
+      "site"
+    ],
+    "additionalProperties": false,
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^nw\\.[a-z0-9_]+$"
+      },
+      "tiles": {
+        "enum": [1, 2]
+      },
+      "passable": {
+        "type": "boolean"
+      },
+      "workable": {
+        "type": "boolean"
+      },
+      "relief": {
+        "enum": ["flat", "mountain"]
+      },
+      "tileYields": {
+        "$ref": "#/$defs/yields"
+      },
+      "adjacentYields": {
+        "$ref": "#/$defs/yields"
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "$ref": "effect.schema.json"
+        }
+      },
+      "site": {
+        "type": "string",
+        "idCategory": "nw"
+      }
+    }
+  },
+  "$defs": {
+    "yields": {
+      "type": "object",
+      "required": ["food", "production", "gold", "science", "culture", "faith"],
+      "additionalProperties": false,
+      "properties": {
+        "food": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "production": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "gold": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "science": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "culture": {
+          "$ref": "common.schema.json#/$defs/amount"
+        },
+        "faith": {
+          "$ref": "common.schema.json#/$defs/amount"
+        }
+      }
+    }
+  }
+}

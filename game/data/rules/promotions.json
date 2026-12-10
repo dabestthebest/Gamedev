@@ -1,8 +1,1059 @@
 [
   {
+    "id": "promo.battlecry",
+    "class": "uclass.melee",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["unit"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.tortoise",
+    "class": "uclass.melee",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.attackKind",
+            "params": {
+              "in": ["ranged", "bombard", "strike"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.amphibious",
+    "class": "uclass.melee",
+    "requires": ["promo.battlecry"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "ignoreRiverDefence"
+        },
+        "scope": "units",
+        "when": []
+      },
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "ignoreAmphibious"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.urban_warfare",
+    "class": "uclass.melee",
+    "requires": ["promo.tortoise"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.elite_guard",
+    "class": "uclass.melee",
+    "requires": ["promo.amphibious", "promo.urban_warfare"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "extraAttack"
+        },
+        "scope": "units",
+        "when": []
+      },
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "moveAfterAttack"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.echelon",
+    "class": "uclass.anti_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.opponentClass",
+            "params": {
+              "in": ["uclass.light_cavalry", "uclass.heavy_cavalry"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.thrust",
+    "class": "uclass.anti_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.opponentClass",
+            "params": {
+              "in": ["uclass.melee"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.square",
+    "class": "uclass.anti_cavalry",
+    "requires": ["promo.echelon"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "doubleSupport"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.schiltron",
+    "class": "uclass.anti_cavalry",
+    "requires": ["promo.thrust"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.attackKind",
+            "params": {
+              "in": ["melee"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.choke_points",
+    "class": "uclass.anti_cavalry",
+    "requires": ["promo.square", "promo.schiltron"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.ownTile",
+            "params": {
+              "in": ["hills", "woods", "rainforest"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.volley",
+    "class": "uclass.ranged",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["unit"]
+            }
+          },
+          {
+            "kind": "combat.opponentDomain",
+            "params": {
+              "in": ["land"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.garrison",
+    "class": "uclass.ranged",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.ownOnDistrictOrFort",
+            "params": {}
+          }
+        ]
+      },
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "strikeSupport"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.arrow_storm",
+    "class": "uclass.ranged",
+    "requires": ["promo.volley"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["unit"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.incendiaries",
+    "class": "uclass.ranged",
+    "requires": ["promo.garrison"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.suppression",
+    "class": "uclass.ranged",
+    "requires": ["promo.arrow_storm", "promo.incendiaries"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "exertZoc"
+        },
+        "scope": "units",
+        "when": []
+      },
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.grape_shot",
+    "class": "uclass.siege",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["unit"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.crew_weapons",
+    "class": "uclass.siege",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.shells",
+    "class": "uclass.siege",
+    "requires": ["promo.grape_shot"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.expert_crew",
+    "class": "uclass.siege",
+    "requires": ["promo.crew_weapons"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "attackAfterMove"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.forward_observers",
+    "class": "uclass.siege",
+    "requires": ["promo.shells", "promo.expert_crew"],
+    "effects": [
+      {
+        "kind": "range.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.caparison",
+    "class": "uclass.light_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.opponentClass",
+            "params": {
+              "in": ["uclass.anti_cavalry"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.coursers",
+    "class": "uclass.light_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.opponentClass",
+            "params": {
+              "in": ["uclass.ranged", "uclass.siege"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.depredation",
+    "class": "uclass.light_cavalry",
+    "requires": ["promo.caparison"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "cheapPillage"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.double_envelopment",
+    "class": "uclass.light_cavalry",
+    "requires": ["promo.coursers"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "doubleFlanking"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.pursuit",
+    "class": "uclass.light_cavalry",
+    "requires": ["promo.depredation", "promo.double_envelopment"],
+    "effects": [
+      {
+        "kind": "moves.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.charge",
+    "class": "uclass.heavy_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentFortified",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.barding",
+    "class": "uclass.heavy_cavalry",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.attackKind",
+            "params": {
+              "in": ["ranged", "bombard", "strike"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.rout",
+    "class": "uclass.heavy_cavalry",
+    "requires": ["promo.charge"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 5
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentDamaged",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.marauding",
+    "class": "uclass.heavy_cavalry",
+    "requires": ["promo.barding"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["unit"]
+            }
+          },
+          {
+            "kind": "combat.opponentOnDistrictOrFort",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.breakthrough",
+    "class": "uclass.heavy_cavalry",
+    "requires": ["promo.rout", "promo.marauding"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "extraAttack"
+        },
+        "scope": "units",
+        "when": []
+      },
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "moveAfterAttack"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.ranger",
+    "class": "uclass.recon",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "moves.ignoreTerrain",
+        "params": {
+          "what": "woods"
+        },
+        "scope": "units",
+        "when": []
+      },
+      {
+        "kind": "moves.ignoreTerrain",
+        "params": {
+          "what": "rainforest"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.alpine",
+    "class": "uclass.recon",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "moves.ignoreTerrain",
+        "params": {
+          "what": "hills"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.spyglass",
+    "class": "uclass.recon",
+    "requires": ["promo.ranger"],
+    "effects": [
+      {
+        "kind": "sight.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.guerrilla",
+    "class": "uclass.recon",
+    "requires": ["promo.alpine"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "moveAfterAttack"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.ambush",
+    "class": "uclass.recon",
+    "requires": ["promo.spyglass", "promo.guerrilla"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 20
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
     "id": "promo.helmsman",
     "class": "uclass.naval_melee",
     "requires": [],
-    "effects": [{ "kind": "moves.flat", "scope": "units", "params": { "amount": 1 }, "when": [] }]
+    "effects": [
+      {
+        "kind": "moves.flat",
+        "scope": "units",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.embolon",
+    "class": "uclass.naval_melee",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.opponentDomain",
+            "params": {
+              "in": ["naval", "embarked"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.rutter",
+    "class": "uclass.naval_melee",
+    "requires": ["promo.helmsman"],
+    "effects": [
+      {
+        "kind": "sight.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.reinforced_hull",
+    "class": "uclass.naval_melee",
+    "requires": ["promo.embolon"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "combat.attackKind",
+            "params": {
+              "in": ["ranged", "bombard", "strike"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.auxiliary_ships",
+    "class": "uclass.naval_melee",
+    "requires": ["promo.rutter", "promo.reinforced_hull"],
+    "effects": [
+      {
+        "kind": "capability.flag",
+        "params": {
+          "flag": "healAnywhere"
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "promo.line_of_battle",
+    "class": "uclass.naval_ranged",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentDomain",
+            "params": {
+              "in": ["naval", "embarked"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.bombardment",
+    "class": "uclass.naval_ranged",
+    "requires": [],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.preparatory_fire",
+    "class": "uclass.naval_ranged",
+    "requires": ["promo.line_of_battle"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 7
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentDomain",
+            "params": {
+              "in": ["land"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.rolling_barrage",
+    "class": "uclass.naval_ranged",
+    "requires": ["promo.bombardment"],
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "params": {
+          "amount": 10
+        },
+        "scope": "units",
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.opponentKind",
+            "params": {
+              "in": ["city", "encampment"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "promo.coincidence_rangefinding",
+    "class": "uclass.naval_ranged",
+    "requires": ["promo.preparatory_fire", "promo.rolling_barrage"],
+    "effects": [
+      {
+        "kind": "range.flat",
+        "params": {
+          "amount": 1
+        },
+        "scope": "units",
+        "when": []
+      }
+    ]
   }
 ]

@@ -1,0 +1,6 @@
+{
+  "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
+    "kind": "int",
+    "value": 4
+  }
+}

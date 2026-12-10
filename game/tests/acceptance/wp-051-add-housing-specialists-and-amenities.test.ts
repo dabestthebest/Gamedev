@@ -1,11 +1,39 @@
 import { expect, test } from 'vitest';
 import { applyCommand } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
-import { cityYields, foodToGrow, housingMultiplier } from '#rules/cities/economy.ts';
+import { cityHousing, cityYields, foodToGrow, housingMultiplier } from '#rules/cities/economy.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test.each([
+  ['B', 2],
+  ['C', 1],
+] as const)(
+  'WP-051-AC3 CITY-400 review 1c3a_0001: Lighthouse housing at City Center %s adds %i',
+  (center, bonus) => {
+    const { state, ctx, tiles, units } = makeState(['~AgBgC'], {
+      rivers: [['B', 'C']],
+      units: { [center]: { owner: 0, type: 'unit.settler' } },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units[center]! }, ctx).ok).toBe(
+      true,
+    );
+    const city = state.cities[state.civs[0]!.capital!]!;
+    const before = cityHousing(state, ctx, city);
+    expect(before).toBe(6);
+    const harbor = tiles.A!;
+    state.districts.byTile[harbor] = {
+      ...state.districts.byTile[city.tile]!,
+      tile: harbor,
+      type: 'dist.harbor',
+      builtAs: 'dist.harbor',
+      buildings: [{ id: 'bld.lighthouse', builtAs: 'bld.lighthouse', pillaged: false, turn: 1 }],
+    };
+    expect(cityHousing(state, ctx, city)).toBe(before + bonus);
+  },
+);
 
 test('WP-051-AC2 CITY-310: specialists stack generic policy bonuses with matching building bonuses', () => {
   const effect = (district: string, amount: number) => ({

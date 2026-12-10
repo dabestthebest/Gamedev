@@ -36,5 +36,9 @@
   "UCLASS_RANGED_NAME": "Ranged",
   "UCLASS_RANGED_DESC": "Archer line; attacks at range.",
   "IMP_BARBARIAN_CAMP_NAME": "Barbarian Camp",
-  "IMP_BARBARIAN_CAMP_DESC": "A camp that spawns barbarian units."
+  "IMP_BARBARIAN_CAMP_DESC": "A camp that spawns barbarian units.",
+  "FACTION_BARBARIAN_NAME": "Barbarians",
+  "FACTION_BARBARIAN_DESC": "Camp-spawned hostile units; sack instead of capturing.",
+  "IMP_TRIBAL_VILLAGE_NAME": "Tribal Village",
+  "IMP_TRIBAL_VILLAGE_DESC": "One-time reward when entered; not buildable."
 }

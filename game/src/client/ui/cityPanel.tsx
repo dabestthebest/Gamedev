@@ -1,9 +1,19 @@
-import { useRef, useState } from 'preact/hooks';
-import { cityYields } from '#rules/api.ts';
-import type { createContext, Command, GameState } from '#rules/api.ts';
+import { useState } from 'preact/hooks';
+import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
+import {
+  adjacency,
+  baseDistrictType,
+  cityYields,
+  districtActive,
+  repairCost,
+  slotsIn,
+} from '#rules/api.ts';
+import type { createContext, Command, GameState, validateCommand } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
-import { contentEntry } from './empireContent.ts';
+import { ActionButton, refusal } from './actionButton.tsx';
+import { repairAll } from './cityRepair.ts';
+import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
 import { Num } from './num.tsx';
 
 type City = GameState['cities'][number];
@@ -23,6 +33,9 @@ interface Props {
   close(): void;
   step(offset: number): void;
   submit(command: Command, message: string): void;
+  validate(command: Command): ReturnType<typeof validateCommand>;
+  startStrike(tile: number): void;
+  visible(tile: number): boolean;
 }
 
 export function CityPanel({
@@ -36,12 +49,41 @@ export function CityPanel({
   close,
   step,
   submit,
+  validate,
+  startStrike,
+  visible,
 }: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [name, setName] = useState(() => cityName(city));
-  const [entry, setEntry] = useState<ReturnType<typeof contentEntry>>();
-  const civilopedia = useRef<HTMLDialogElement>(null);
-  const districts = Object.values(state.districts.byTile).filter(({ city: id }) => id === city.id);
+  const civilopedia = useCivilopedia(context.rules);
+  const rename = { type: 'RenameCity', civ: city.owner, city: city.id, name } as const;
+  const rules = context.rules;
+  const districts = Object.values(state.districts.byTile)
+    .filter(({ city: id }) => id === city.id)
+    .sort((a, b) => Number(b.tile === city.tile) - Number(a.tile === city.tile) || a.tile - b.tile);
+  const repairs = tab === 'Buildings' && repairAll(state, context, city);
+  const slots = tab === 'Buildings' ? slotsIn(state, rules, city.id) : [];
+  const axial = (tile: number) => toAxial(tileOffset(tile, state.map.width));
+  function strikeOption(district: number) {
+    const targets = [
+      ...new Set(
+        Object.values(state.units)
+          .filter(({ owner, tile }) => owner !== city.owner && visible(tile))
+          .map(({ tile }) => tile),
+      ),
+    ].sort(
+      (a, b) =>
+        hexDistance(axial(district), axial(a)) - hexDistance(axial(district), axial(b)) || a - b,
+    );
+    let reason: string | undefined;
+    for (const target of targets) {
+      const action = { type: 'EncampmentStrike', civ: city.owner, district, target } as const;
+      const result = validate(action);
+      if (result.ok) return { action };
+      reason ??= refusal(result);
+    }
+    return { reason: reason ?? 'No target in range' };
+  }
   return (
     <section aria-label="City screen" class="economy-panel">
       <header>
@@ -60,20 +102,26 @@ export function CityPanel({
         </button>
       </header>
       <p>
-        City {position + 1} of {count} · Population {city.population}
+        City <Num value={position + 1} /> of <Num value={count} /> · Population{' '}
+        <Num value={city.population} />
       </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          submit({ type: 'RenameCity', civ: city.owner, city: city.id, name }, 'City renamed.');
+          if (!disabled && validate(rename).ok) submit(rename, 'City renamed.');
         }}
       >
         <label>
           City name <input value={name} onInput={(event) => setName(event.currentTarget.value)} />
         </label>{' '}
-        <button disabled={disabled} type="submit">
+        <ActionButton
+          action={rename}
+          submit
+          validate={validate}
+          unavailable={disabled ? 'City controls are unavailable.' : undefined}
+        >
           Rename
-        </button>
+        </ActionButton>
       </form>
       <nav aria-label="City tabs">
         {(['Overview', 'Citizens', 'Buildings'] as const).map((value) => (
@@ -99,42 +147,26 @@ export function CityPanel({
                   ? cityYields(state, context, state.cities[id]!)[kind as keyof typeof yields]
                   : undefined
               }
-              openSource={(id) => {
-                const source = contentEntry(context.rules, id);
-                if (!source) return;
-                setEntry(source);
-                civilopedia.current?.showModal();
-              }}
+              openSource={civilopedia.open}
             />
           ))}
           <p>
-            Stored food: {city.food / 10} · City HP: {city.hp} · Walls: {city.wallHp}
+            Stored food: <Num value={city.food} unit="T10" /> · City HP: <Num value={city.hp} /> ·
+            Walls: <Num value={city.wallHp} />
           </p>
-          <dialog ref={civilopedia} aria-label="Civilopedia" class="empire-entry">
-            {entry && (
-              <>
-                <h2>{entry.name}</h2>
-                {entry.era && <p>{entry.era}</p>}
-                {entry.description && <p>{entry.description}</p>}
-                {entry.unlockedBy.length > 0 && <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>}
-              </>
-            )}
-            <button type="button" onClick={() => civilopedia.current?.close()}>
-              Close
-            </button>
-          </dialog>
         </div>
       )}
       {tab === 'Citizens' && (
         <section aria-label="Citizen assignments">
           <p>
-            Focus: {contentLabel(city.focus)} · {city.locked.length} of {city.population} locked
+            Focus: {contentLabel(city.focus)} · <Num value={city.locked.length} /> of{' '}
+            <Num value={city.population} /> locked
           </p>
           {city.worked.length ? (
             <ul>
               {city.worked.map((tile) => (
                 <li key={tile}>
-                  Tile {tile}
+                  Tile <Num value={tile} />
                   {city.locked.includes(tile) ? ' (locked)' : ''}
                 </li>
               ))}
@@ -146,25 +178,149 @@ export function CityPanel({
       )}
       {tab === 'Buildings' && (
         <section aria-label="City buildings">
-          {districts.map(({ tile, type, buildings }) => (
-            <div key={tile}>
-              <h3>{contentLabel(type)}</h3>
-              {buildings.length ? (
+          {repairs && (
+            <ActionButton
+              action={repairs.action}
+              validate={validate}
+              unavailable={disabled ? 'City controls are unavailable.' : undefined}
+              dispatch={(command) => submit(command, repairs.message)}
+            >
+              Repair all
+            </ActionButton>
+          )}
+          {districts.map((district) => {
+            const { tile, type, buildings, complete, cost, progress, pillaged } = district;
+            const active = districtActive(state, rules, district);
+            const row = rules.records[type];
+            const maintenance = complete
+              ? Number(row?.maintenance ?? 0) +
+                buildings.reduce(
+                  (sum, { id }) => sum + Number(rules.records[id]?.maintenance ?? 0),
+                  0,
+                )
+              : 0;
+            const totals = buildings.filter((building) => active && !building.pillaged);
+            const production = yields.production.total;
+            const turns =
+              production > 0 ? Math.ceil(Math.max(0, cost - progress) / production) : null;
+            const strike = type === 'dist.encampment' ? strikeOption(tile) : undefined;
+            return (
+              <article key={tile}>
+                <h3>
+                  <ContentTooltip rules={rules} id={type} open={civilopedia.open} />
+                </h3>
+                <p>
+                  {!complete ? (
+                    <>
+                      Site · <Num value={progress} unit="T10" /> / <Num value={cost} unit="T10" />{' '}
+                      locked cost · {turns ?? '—'} turns
+                    </>
+                  ) : pillaged ? (
+                    <>
+                      Pillaged · Repair{' '}
+                      <Num
+                        value={repairCost(state, rules, { kind: 'repair', tile, building: null })}
+                        unit="T10"
+                      />
+                    </>
+                  ) : (
+                    'Complete'
+                  )}
+                </p>
+                <p>
+                  <Num
+                    label="Adjacency"
+                    value={adjacency(state, context, city.owner, type, tile, [], visible)}
+                    openSource={civilopedia.open}
+                  />
+                  {' · '}Maintenance <Num value={maintenance} unit="T10" />
+                  {' · '}Slots{' '}
+                  {totals.reduce(
+                    (sum, { id }) => sum + Number(rules.records[id]?.specialistSlots ?? 0),
+                    0,
+                  )}
+                  {' · '}Great-person points{' '}
+                  {totals.reduce((sum, { id }) => sum + Number(rules.records[id]?.gpp ?? 0), 0)}
+                </p>
+                {strike && (
+                  <ActionButton
+                    action={strike.action}
+                    validate={validate}
+                    unavailable={disabled ? 'Please wait.' : strike.reason}
+                    dispatch={() => startStrike(tile)}
+                  >
+                    Strike
+                  </ActionButton>
+                )}
                 <ul>
                   {buildings.map(({ id, pillaged }) => (
                     <li key={id}>
-                      {contentLabel(id)}
-                      {pillaged ? ' (pillaged)' : ''}
+                      <ContentTooltip rules={rules} id={id} open={civilopedia.open} />
+                      {pillaged ? (
+                        <>
+                          {' '}
+                          (pillaged · repair{' '}
+                          <Num
+                            value={repairCost(state, rules, { kind: 'repair', tile, building: id })}
+                            unit="T10"
+                          />
+                          )
+                        </>
+                      ) : (
+                        ' (built)'
+                      )}
+                      {slots
+                        .filter(({ building }) => building === id)
+                        .map(({ slots, works }) => (
+                          <div key={id}>
+                            Great Works {works.length}/{slots}
+                            {works.map(({ id, person }) => (
+                              <div key={id}>{contentLabel(person)}</div>
+                            ))}
+                          </div>
+                        ))}
                     </li>
                   ))}
+                  {(rules.order.bld ?? []).flatMap((id) => {
+                    if (
+                      rules.records[id]?.district !== baseDistrictType(rules, type) ||
+                      buildings.some((building) => building.id === id)
+                    )
+                      return [];
+                    const item = {
+                      kind: 'building',
+                      id,
+                    } as GameState['cities'][number]['queue'][number];
+                    const action: Command = {
+                      type: 'SetQueue',
+                      civ: city.owner,
+                      city: city.id,
+                      items: [item],
+                      repeat: false,
+                    };
+                    return validate(action).ok
+                      ? [
+                          <li key={id}>
+                            <ContentTooltip rules={rules} id={id} open={civilopedia.open} />{' '}
+                            (buildable)
+                          </li>,
+                        ]
+                      : [];
+                  })}
                 </ul>
-              ) : (
-                <p>No buildings.</p>
-              )}
-            </div>
-          ))}
+              </article>
+            );
+          })}
+          {Object.entries(state.wonders.built)
+            .filter(([, wonder]) => wonder.city === city.id)
+            .map(([id]) => (
+              <p key={id}>
+                <ContentTooltip rules={rules} id={id} open={civilopedia.open} /> (wonder)
+              </p>
+            ))}
         </section>
       )}
+      {civilopedia.view}
     </section>
   );
 }

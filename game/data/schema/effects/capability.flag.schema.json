@@ -1,0 +1,44 @@
+{
+  "$comment": "deferred-to-WP-059",
+  "type": "object",
+  "properties": {
+    "flag": {
+      "enum": [
+        "ignoreZoc",
+        "exertZoc",
+        "moveAfterAttack",
+        "extraAttack",
+        "attackAfterMove",
+        "ignoreRiverDefence",
+        "ignoreAmphibious",
+        "doubleSupport",
+        "doubleFlanking",
+        "cheapPillage",
+        "healAnywhere",
+        "strikeSupport"
+      ]
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "uclass"
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "unit"
+      }
+    },
+    "domain": {
+      "enum": ["land", "naval"]
+    },
+    "military": {
+      "type": "boolean"
+    }
+  },
+  "required": ["flag"],
+  "additionalProperties": false
+}

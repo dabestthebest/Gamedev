@@ -1,0 +1,4 @@
+{
+  "DIST_PLACE_RADIUS": { "kind": "int", "value": 3 },
+  "GPP_PER_DISTRICT": { "kind": "amount", "value": 1 }
+}

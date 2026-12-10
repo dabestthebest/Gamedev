@@ -34,7 +34,17 @@
         }
       }
     },
-    "required": ["id", "era", "col", "row", "prerequisites", "cost", "unlocks"],
+    "required": ["id", "era", "col", "cost", "unlocks"],
+    "if": { "properties": { "id": { "const": "tech.future_tech" } } },
+    "then": {
+      "properties": {
+        "col": { "const": 14 },
+        "row": false,
+        "prerequisites": false,
+        "unlocks": { "type": "array", "maxItems": 0 }
+      }
+    },
+    "else": { "required": ["row", "prerequisites"] },
     "additionalProperties": false
   }
 }

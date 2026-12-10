@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-020](WP-020-wire-setup-dispatch-and-end-turn-blockers.md) |
-| Unblocks | [WP-023](WP-023-integrate-worker-planning-and-replay-checks.md), [WP-025](WP-025-render-the-board-units-and-camera.md), [WP-026](WP-026-build-screens-map-hud-and-input-routing.md) |
+| Unblocks | [WP-023](WP-023-integrate-worker-planning-and-replay-checks.md), [WP-025](WP-025-render-the-board-units-and-camera.md), [WP-026](WP-026-build-screens-map-hud-and-input-routing.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
 | Human checkpoint | PT-1 |
 | Owned rules | `ARCH-140`, `ARCH-620`, `ARCH-880` |
 

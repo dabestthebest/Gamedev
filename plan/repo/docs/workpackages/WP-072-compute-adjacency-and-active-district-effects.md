@@ -14,7 +14,7 @@
 
 Assert exact adjacency per neighbor and output changes as enemy occupation or pillage disables the district.
 
-- **Owns in the game repo:** `src/rules/districts/**/!(slice|commands|events).ts`, `tests/unit/rules/districts/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-072-compute-adjacency-and-active-district-effects.test.ts`, `docs/progress/log/WP-072.md`.
+- **Owns in the game repo:** `src/rules/districts/**/!(slice|commands|events).ts`, `src/rules/cities/economy.ts` (DIST-370 city yield integration), `src/rules/cities/specialists.ts` (DIST-410 active specialist yields), `src/rules/effects/kinds/yield.fromAdjacency.ts`, `data/schema/effects/yield.fromAdjacency.schema.json`, `data/rules/constants/dist.json`, `tests/unit/rules/districts/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-072-compute-adjacency-and-active-district-effects.test.ts`, `docs/progress/log/WP-072.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

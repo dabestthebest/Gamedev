@@ -15,9 +15,10 @@ import { apply as effectAppliers11 } from '../kinds/specialist.yield.ts';
 import { apply as effectAppliers12 } from '../kinds/tradeRoute.capacity.ts';
 import { apply as effectAppliers13 } from '../kinds/tradeRoute.yield.ts';
 import { apply as effectAppliers14 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers15 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers16 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers17 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers15 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers16 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers17 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers18 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -35,9 +36,10 @@ export const effectAppliers = {
   'tradeRoute.capacity': effectAppliers12,
   'tradeRoute.yield': effectAppliers13,
   'yield.flat': effectAppliers14,
-  'yield.fromYield': effectAppliers15,
-  'yield.perPopulation': effectAppliers16,
-  'yield.perWonder': effectAppliers17,
+  'yield.fromAdjacency': effectAppliers15,
+  'yield.fromYield': effectAppliers16,
+  'yield.perPopulation': effectAppliers17,
+  'yield.perWonder': effectAppliers18,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/hasDistrict.ts';
 
@@ -46,27 +48,66 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "capability.flag": "deferred-to-WP-059",
   "combat.strength": "deferred-to-WP-018",
   "cost.pct": "deferred-to-WP-017",
+  "district.capacity": "deferred-to-WP-117",
+  "gpp.flat": "deferred-to-WP-116",
   "gpp.pct": "deferred-to-WP-116",
+  "gpp.perDistrict": "deferred-to-WP-116",
+  "grant": "deferred-to-WP-118",
   "influence.pct": "deferred-to-WP-128",
   "loyalty.flat": "deferred-to-WP-112",
   "loyalty.occupationImmune": "deferred-to-WP-112",
+  "moves.ignoreTerrain": "deferred-to-WP-014",
   "production.pct": "deferred-to-WP-017",
+  "purchase.allow": "deferred-to-WP-133",
+  "range.flat": "deferred-to-WP-018",
   "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
+  "tile.fort": "deferred-to-WP-118",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
+  "unitCap.flat": "deferred-to-WP-132",
   "xp.pct": "deferred-to-WP-059",
-  "yield.perCityState": "deferred-to-WP-128"
+  "yield.pct": "deferred-to-WP-055",
+  "yield.pctPerCount": "deferred-to-WP-105",
+  "yield.perCityState": "deferred-to-WP-128",
+  "yield.perDistrictNeighbour": "deferred-to-WP-114",
+  "yield.perFollowingCity": "deferred-to-WP-131",
+  "yield.perForeignFollowers": "deferred-to-WP-131",
+  "yield.perTile": "deferred-to-WP-055",
+  "yield.terrainCopy": "deferred-to-WP-101"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.acquired": "deferred-to-WP-112",
   "city.garrisoned": "deferred-to-WP-112",
+  "city.hasActiveBuilding": "deferred-to-WP-133",
+  "city.holySiteOnRiver": "deferred-to-WP-114",
+  "city.noSpecialtyDistrict": "deferred-to-WP-114",
   "cityHasBuilding": "deferred-to-WP-117",
+  "civ.eraAtLeast": "deferred-to-WP-102",
+  "civ.noMajorWar": "deferred-to-WP-105",
   "coastal": "deferred-to-WP-063",
+  "combat.attackKind": "deferred-to-WP-059",
+  "combat.opponentClass": "deferred-to-WP-059",
+  "combat.opponentDamaged": "deferred-to-WP-059",
+  "combat.opponentDomain": "deferred-to-WP-059",
+  "combat.opponentFortified": "deferred-to-WP-059",
+  "combat.opponentKind": "deferred-to-WP-059",
+  "combat.opponentOnDistrictOrFort": "deferred-to-WP-059",
   "combat.opponentOwner": "deferred-to-WP-018",
+  "combat.ownOnDistrictOrFort": "deferred-to-WP-059",
+  "combat.ownTile": "deferred-to-WP-059",
+  "combat.role": "deferred-to-WP-059",
+  "combat.targetFollowsOwnReligion": "deferred-to-WP-133",
+  "item.era": "deferred-to-WP-114",
+  "owner.knowsTech": "deferred-to-WP-131",
   "self.adjacentMilitary": "deferred-to-WP-018",
-  "self.class": "deferred-to-WP-013"
+  "self.class": "deferred-to-WP-013",
+  "self.embarked": "deferred-to-WP-117",
+  "tile.followsOwnReligion": "deferred-to-WP-133",
+  "tile.improvement": "deferred-to-WP-114",
+  "tile.terrain": "deferred-to-WP-105"
 };
 
 export type EffectKindId = keyof typeof effectAppliers;

@@ -1,4 +1,10 @@
 {
+  "PROJ_LAUNCH_BOOSTER_NAME": "Space Launch: Booster",
+  "PROJ_LAUNCH_BOOSTER_DESC": "Build the Booster component for the science victory.",
+  "PROJ_LAUNCH_GUIDANCE_NAME": "Space Launch: Guidance",
+  "PROJ_LAUNCH_GUIDANCE_DESC": "Build the Guidance component for the science victory.",
+  "PROJ_LAUNCH_CAPSULE_NAME": "Space Launch: Capsule",
+  "PROJ_LAUNCH_CAPSULE_DESC": "Build the Capsule component for the science victory.",
   "PROJ_UTOPIA_NAME": "Utopia Project",
   "PROJ_UTOPIA_DESC": "Complete the Utopia Project to win a culture victory."
 }

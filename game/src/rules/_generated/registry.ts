@@ -314,6 +314,7 @@ export const HANDLERS = {
   SetUnitOrder: system4.commands.SetUnitOrder,
   Promote: system4.commands.Promote,
   UpgradeUnit: system4.commands.UpgradeUnit,
+  DisbandUnit: system4.commands.DisbandUnit,
   ChooseVillageReward: system11.commands.ChooseVillageReward,
 } as const;
 export const REACTIONS = {

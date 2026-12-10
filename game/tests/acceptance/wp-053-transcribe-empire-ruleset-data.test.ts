@@ -1,7 +1,193 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
+import { applyCommand, availableResearch } from '#rules/api.ts';
 import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
+import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test('WP-053-AC1 TECH-040 DIST-590 UNIT-010: empire records resolve their canonical unlocks and effects', () => {
+  const { order, records } = loadRuleset();
+  expect(order.abl).toHaveLength(24);
+  expect(records['abl.urban_defenses']).toEqual({
+    id: 'abl.urban_defenses',
+    tech: 'tech.steel',
+  });
+  expect(records['unit.catapult']).toMatchObject({
+    class: 'uclass.siege',
+    tech: 'tech.mathematics',
+    bombard: 35,
+    cost: 950,
+    upgradesTo: 'unit.trebuchet',
+  });
+  expect(records['bld.art_museum']).toMatchObject({
+    requires: 'bld.amphitheater',
+    greatWorkSlots: ['art', 'art', 'art'],
+    effects: [{ kind: 'yield.flat', params: { yield: 'culture', amount: 20 } }],
+  });
+  expect(records['proj.campus_research_grants']).toMatchObject({
+    kind: 'district',
+    requiresDistrict: 'dist.campus',
+    baseCost: 500,
+    yieldPct: 25,
+    gpClass: 'gp.great_scientist',
+    purchasable: false,
+  });
+  expect(records['imp.road']).toMatchObject({ tech: null, buildable: false, loot: false });
+});
+
+test('WP-053-AC1 UNIT-860: all nine promotion trees retain their alternative prerequisites and strict effects', () => {
+  const rules = testRuleset();
+  expect(rules.order.promo).toHaveLength(45);
+  expect(rules.records['promo.marauding']).toMatchObject({
+    requires: ['promo.barding'],
+    effects: [
+      { kind: 'combat.strength', params: { amount: 7 } },
+      {
+        kind: 'combat.strength',
+        params: { amount: 7 },
+        when: [
+          { kind: 'combat.role', params: { is: 'attack' } },
+          { kind: 'combat.opponentKind', params: { in: ['unit'] } },
+          { kind: 'combat.opponentOnDistrictOrFort', params: {} },
+        ],
+      },
+    ],
+  });
+  expect(rules.records['promo.breakthrough']).toMatchObject({
+    requires: ['promo.rout', 'promo.marauding'],
+    effects: [
+      { kind: 'capability.flag', params: { flag: 'extraAttack' } },
+      { kind: 'capability.flag', params: { flag: 'moveAfterAttack' } },
+    ],
+  });
+  expect(() =>
+    withRules(rules, {
+      'promotions.json': {
+        'promo.echelon': {
+          effects: [
+            {
+              kind: 'combat.strength',
+              scope: 'units',
+              params: { amount: 5 },
+              when: [{ kind: 'combat.opponentClass', params: { in: ['uclass.unknown'] } }],
+            },
+          ],
+        },
+      },
+    }),
+  ).toThrow(/unknown reference uclass.unknown/);
+});
+
+test('WP-053-AC1 DIST-370: Shipyard resolves strictly typed district adjacency and owned terrain yields', () => {
+  const base = testRuleset();
+  const shipyard = base.records['bld.shipyard']!;
+  expect(shipyard).toMatchObject({
+    district: 'dist.harbor',
+    requires: 'bld.lighthouse',
+    cost: 2300,
+    maintenance: 20,
+    effects: [
+      { kind: 'yield.fromAdjacency', params: { yield: 'production', district: 'dist.harbor' } },
+      {
+        kind: 'yield.perTile',
+        params: { yield: 'production', amount: 10, terrain: 'ter.coast', unimproved: true },
+      },
+    ],
+  });
+  const change = (kind: string, params: object) =>
+    withRules(base, {
+      'buildings.json': {
+        'bld.shipyard': { effects: [{ kind, params, scope: 'thisCity', when: [] }] },
+      },
+    });
+  expect(() =>
+    change('yield.fromAdjacency', { yield: 'production', district: 'dist.unknown' }),
+  ).toThrow(/unknown reference dist.unknown/);
+  expect(() =>
+    change('yield.perTile', { yield: 'production', amount: 1, terrain: 'dist.harbor' }),
+  ).toThrow(/terrain.*idCategory/);
+  expect(() => change('yield.perTile', { yield: 'production', amount: 1 })).toThrow(/oneOf/);
+});
+
+test('WP-053-AC1 DIST-520: Library and Barracks retain their canonical requirements and effects', () => {
+  const { records } = loadRuleset();
+  expect(records['bld.library']).toMatchObject({
+    district: 'dist.campus',
+    tech: 'tech.writing',
+    cost: 700,
+    maintenance: 10,
+    effects: [{ kind: 'yield.flat', params: { yield: 'science', amount: 20 } }],
+  });
+  expect(records['bld.barracks']).toMatchObject({
+    district: 'dist.encampment',
+    tech: 'tech.bronze_working',
+    cost: 700,
+    maintenance: 10,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'production', amount: 20 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+      { kind: 'xp.pct', params: { domain: 'land', pct: 25 } },
+    ],
+  });
+});
+
+test('WP-053-AC1 DIST-010 DIST-330 DIST-550: world-system building prerequisites use canonical districts and effects', () => {
+  const { records } = loadRuleset();
+  expect(records['bld.university']).toMatchObject({
+    district: 'dist.campus',
+    requires: 'bld.library',
+    tech: 'tech.education',
+    cost: 2000,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'science', amount: 40 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+    ],
+  });
+  expect(records['bld.lighthouse']).toMatchObject({
+    district: 'dist.harbor',
+    cost: 950,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'food', amount: 10 } },
+      { kind: 'yield.flat', params: { yield: 'gold', amount: 10 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+      { kind: 'housing.flat', params: { amount: 10 }, when: [{ kind: 'coastal', params: {} }] },
+      { kind: 'xp.pct', params: { domain: 'naval', pct: 25 } },
+    ],
+  });
+  expect(records['dist.industrial_zone']).toMatchObject({
+    adjacencyYield: 'production',
+    gpClass: 'gp.great_engineer',
+    adjacency: [
+      { match: 'district:dist.aqueduct', value: 20 },
+      { match: 'strategicResource', value: 10 },
+      { match: 'improvement:imp.quarry', value: 10 },
+      { match: 'relief:mountain', value: 10, requiresWonder: 'won.machu_picchu' },
+      { match: 'improvement:imp.mine', value: 5 },
+      { match: 'improvement:imp.lumber_mill', value: 5 },
+      { match: 'district', value: 5 },
+    ],
+  });
+  expect(records['bld.workshop']).toMatchObject({
+    district: 'dist.industrial_zone',
+    cost: 1550,
+    effects: [{ kind: 'yield.flat', params: { yield: 'production', amount: 30 } }],
+  });
+  for (const [id, requires, cost, amount] of [
+    ['bld.factory', 'bld.workshop', 2650, 30],
+    ['bld.power_plant', 'bld.factory', 4650, 40],
+  ] as const) {
+    expect(records[id]).toMatchObject({
+      district: 'dist.industrial_zone',
+      requires,
+      cost,
+      aoe: {
+        range: 6,
+        effects: [{ kind: 'yield.flat', params: { yield: 'production', amount } }],
+      },
+    });
+  }
+});
 
 test('WP-053-AC1 WORLD-240: the whole barbarian roster is registered with matching tech unlocks', () => {
   const { records } = loadRuleset();
@@ -67,7 +253,7 @@ test('WP-053-AC1 WP-053-AC2 WP-053-AC3 WP-053-AC4 TECH-010 TECH-020 TECH-030 TEC
     ids.push(id);
   }
   expect(ids).toHaveLength(40);
-  expect(rules.order.tech).toEqual(ids);
+  expect(rules.order.tech).toEqual([...ids, 'tech.future_tech']);
   const seen = new Set<string>();
   const visit = (id: string) => {
     if (seen.has(id)) return;
@@ -76,6 +262,55 @@ test('WP-053-AC1 WP-053-AC2 WP-053-AC3 WP-053-AC4 TECH-010 TECH-020 TECH-030 TEC
   };
   visit('tech.rocketry');
   expect(seen).toEqual(new Set(ids));
+});
+
+test('WP-053-AC2 TECH-030 TECH-040: research keeps learned technologies and requires both prerequisites', () => {
+  const { state, ctx } = makeState(['g.']);
+  const research = (state.tech.civs[0] = {
+    known: [],
+    queue: [] as NonNullable<(typeof state.tech.civs)[number]>['queue'],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  });
+  const round = () =>
+    state.civs
+      .filter(({ alive }) => alive)
+      .flatMap(({ id: civ }) => {
+        const result = applyCommand(state, { type: 'EndTurn', civ, force: true }, ctx);
+        if (!result.ok) throw new Error(result.reason);
+        return result.events;
+      });
+  const setResearch = (queue: typeof research.queue) =>
+    applyCommand(state, { type: 'SetResearch', civ: 0, queue }, ctx);
+
+  expect(setResearch(['tech.pottery', 'tech.writing'])).toMatchObject({
+    ok: false,
+    reason: 'ERR_RESEARCH_PREREQUISITE',
+    params: { prerequisite: 'tech.astrology' },
+  });
+  expect(research.queue).toEqual([]);
+  expect(setResearch(['tech.pottery', 'tech.astrology', 'tech.writing']).ok).toBe(true);
+  for (const [tech, cost] of [
+    ['tech.pottery', 160],
+    ['tech.astrology', 160],
+    ['tech.writing', 400],
+  ] as const) {
+    research.overflow = cost;
+    expect(round()).toContainEqual(
+      expect.objectContaining({ type: 'TechResearched', civ: 0, tech }),
+    );
+    expect(availableResearch(state, ctx.rules, 0)).not.toContain(tech);
+    expect(availableResearch(state, ctx.rules, 0).includes('tech.writing')).toBe(
+      tech === 'tech.astrology',
+    );
+  }
+  round();
+  expect(research.known).toEqual(['tech.pottery', 'tech.astrology', 'tech.writing']);
+  expect(state.tech.civs[1]?.known ?? []).toEqual([]);
 });
 
 test('WP-053-AC4 WP-053-AC5 WP-053-AC6: shipped empire records resolve costs, prerequisites and English text', () => {

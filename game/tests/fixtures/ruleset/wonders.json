@@ -1,0 +1,731 @@
+[
+  {
+    "id": "won.stonehenge",
+    "era": "era.ancient",
+    "tech": "tech.astrology",
+    "cost": 150,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentResource",
+        "resource": "res.stone"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "kind": "prophetPoints",
+          "fallbackFaith": 60
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.hanging_gardens",
+    "era": "era.ancient",
+    "tech": "tech.pottery",
+    "cost": 150,
+    "placement": [
+      {
+        "kind": "river"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "growth.pct",
+        "scope": "allCities",
+        "params": {
+          "pct": 15
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "citiesInRange",
+        "params": {
+          "amount": 1,
+          "range": 6,
+          "excludeSource": true,
+          "noStack": true
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.pyramids",
+    "era": "era.ancient",
+    "tech": "tech.masonry",
+    "cost": 170,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "terrain",
+        "terrains": ["ter.desert"]
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "charges.flat",
+        "scope": "units",
+        "params": {
+          "unitType": "unit.builder",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "kind": "builderCharges",
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.oracle",
+    "era": "era.classical",
+    "tech": "tech.drama_poetry",
+    "cost": 205,
+    "placement": [
+      {
+        "kind": "hills"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.perDistrict",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "civ",
+        "params": {
+          "class": "patronage",
+          "currency": "faith",
+          "pct": -25
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.great_library",
+    "era": "era.classical",
+    "tech": "tech.mathematics",
+    "cost": 260,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.campus",
+        "building": "bld.library"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_scientist",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "kind": "eurekas",
+          "eras": ["era.ancient", "era.classical"]
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.colossus",
+    "era": "era.classical",
+    "tech": "tech.shipbuilding",
+    "cost": 260,
+    "placement": [
+      {
+        "kind": "coast"
+      },
+      {
+        "kind": "adjacentLand"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.harbor"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_admiral",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "tradeRoute.capacity",
+        "scope": "civ",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "thisCity",
+        "params": {
+          "kind": "unit",
+          "type": "unit.trader",
+          "promotionLevels": 0
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.colosseum",
+    "era": "era.classical",
+    "tech": "tech.horseback_riding",
+    "cost": 260,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.entertainment_complex",
+        "building": "bld.arena"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "citiesInRange",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.terracotta_army",
+    "era": "era.classical",
+    "tech": "tech.iron_working",
+    "cost": 260,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "terrain",
+        "terrains": ["ter.grassland", "ter.plains"]
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.encampment",
+        "building": "bld.barracks"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_general",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "kind": "promotionLevel",
+          "levels": 1,
+          "domain": "land"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.machu_picchu",
+    "era": "era.classical",
+    "tech": "tech.currency",
+    "cost": 260,
+    "placement": [],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 4
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.angkor_wat",
+    "era": "era.medieval",
+    "tech": "tech.theology",
+    "cost": 415,
+    "placement": [
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.aqueduct"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "allCities",
+        "params": {
+          "kind": "population",
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.alhambra",
+    "era": "era.medieval",
+    "tech": "tech.castles",
+    "cost": 415,
+    "placement": [
+      {
+        "kind": "hills"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.encampment"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "amenity.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_general",
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "tile.fort",
+        "scope": "thisTile",
+        "params": {},
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "freePolicy": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.forbidden_city",
+    "era": "era.renaissance",
+    "tech": "tech.printing_press",
+    "cost": 520,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentCityCenter"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 5
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "freePolicy": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.venetian_arsenal",
+    "era": "era.renaissance",
+    "tech": "tech.mass_production",
+    "cost": 520,
+    "placement": [
+      {
+        "kind": "coast"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.industrial_zone"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_engineer",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "special",
+        "scope": "civ",
+        "params": {
+          "handler": "doubleNavalUnits"
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.oxford_university",
+    "era": "era.industrial",
+    "tech": "tech.scientific_theory",
+    "cost": 680,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "terrain",
+        "terrains": ["ter.grassland", "ter.plains"]
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.campus",
+        "building": "bld.university"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.pct",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "pct": 20
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.ruhr_valley",
+    "era": "era.industrial",
+    "tech": "tech.industrialization",
+    "cost": 680,
+    "placement": [
+      {
+        "kind": "river"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.industrial_zone",
+        "building": "bld.factory"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.pct",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "pct": 20
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perTile",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 1,
+          "improvement": "imp.mine"
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perTile",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 1,
+          "improvement": "imp.quarry"
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.big_ben",
+    "era": "era.industrial",
+    "tech": "tech.steam_power",
+    "cost": 785,
+    "placement": [
+      {
+        "kind": "river"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.commercial_hub",
+        "building": "bld.bank"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 6
+        },
+        "when": []
+      }
+    ],
+    "onComplete": [
+      {
+        "kind": "grant",
+        "scope": "civ",
+        "params": {
+          "kind": "treasuryPct",
+          "pct": 50
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "won.broadway",
+    "era": "era.modern",
+    "tech": "tech.electricity",
+    "cost": 870,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.theater_square"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.pct",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "pct": 20
+        },
+        "when": []
+      },
+      {
+        "kind": "gpp.flat",
+        "scope": "thisCity",
+        "params": {
+          "class": "gp.great_artist",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  },
+  {
+    "id": "won.estadio_do_maracana",
+    "era": "era.modern",
+    "tech": "tech.steel",
+    "cost": 930,
+    "placement": [
+      {
+        "kind": "flat"
+      },
+      {
+        "kind": "adjacentDistrict",
+        "district": "dist.entertainment_complex",
+        "building": "bld.stadium"
+      }
+    ],
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 6
+        },
+        "when": []
+      },
+      {
+        "kind": "amenity.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "onComplete": []
+  }
+]

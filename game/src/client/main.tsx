@@ -3,24 +3,39 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { createContext } from '#rules/api.ts';
+import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { requestLayout } from '#host/layoutWorker.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
+import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
+import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
+import {
+  districtTiles,
+  placementDetails,
+  purchaseTiles,
+  queuePlacement,
+  submitPlacement,
+} from '#client/ui/cityMap.ts';
+import type { CityMapMode } from '#client/ui/cityMap.ts';
+import { CityMapControls, PlacementDialog } from '#client/ui/cityMapControls.tsx';
+import { ContentDetails, ContentTooltip, useCivilopedia } from '#client/ui/contentTooltip.tsx';
+import { Num } from '#client/ui/num.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
 import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
 import { LensBar, lensMarks, useMapLenses } from '#client/ui/mapLenses.tsx';
+import { MapReadout, renderMapMark } from '#client/ui/mapReadout.tsx';
 import { empireName } from '#client/ui/empireContent.ts';
 import {
   cityChoices,
@@ -96,6 +111,15 @@ function rememberPolicyConfirmationOptOut() {
   }
 }
 
+function districtConfirmationRequired(skip = false) {
+  try {
+    if (skip) localStorage.setItem('confirmDistrictPlacement', 'false');
+    return localStorage.getItem('confirmDistrictPlacement') !== 'false';
+  } catch {
+    return true;
+  }
+}
+
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
@@ -125,11 +149,34 @@ function App() {
   }, []);
   const [selected, select] = useState<number | null>(null);
   const [cityId, setCityId] = useState<number | null>(null);
+  const [encampment, setEncampment] = useState<number | null>(null);
+  const [mapMode, setMapMode] = useState<CityMapMode | null>(null);
+  const [pinTile, setPinTile] = useState<number | null>(null);
+  const [placement, setPlacement] = useState<ReturnType<typeof districtTiles>[number] | null>(null);
+  function changeMapMode(mode: CityMapMode | null) {
+    setMapMode(mode);
+    setEncampment(null);
+    setPinTile(null);
+    setPlacement(null);
+    setPendingAttack(null);
+    inspectTile(null);
+  }
   const [suggestions, suggest] = useState<ReturnType<typeof game.suggestLayout> | null>(null);
+  const [layoutPending, setLayoutPending] = useState(false);
+  const layoutRequest = useRef(0);
+  function clearLayout() {
+    layoutRequest.current++;
+    setLayoutPending(false);
+    suggest(null);
+  }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   function showCity(id: number | null) {
     if (id !== cityId) {
-      suggest(null);
+      setEncampment(null);
+      setMapMode(null);
+      setPinTile(null);
+      setPlacement(null);
+      clearLayout();
       setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
       setCityId(id);
     }
@@ -139,6 +186,12 @@ function App() {
     name: string;
   } | null>(null);
   const policyDialog = useRef<HTMLDialogElement>(null);
+  const [inspection, inspectTile] = useState<{
+    tile: number;
+    mark: Omit<TileMark, 'pin'>;
+    fog: ReturnType<typeof game.fog>;
+  } | null>(null);
+  const inspectedTile = inspection?.tile ?? null;
   useEffect(() => {
     if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
   }, [pendingPolicy]);
@@ -146,6 +199,7 @@ function App() {
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const { state, human } = game;
+  const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
@@ -194,7 +248,24 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
-  const founding = legal.find((action) => action.type === 'FoundCity' && action.unit === selected);
+  const validate = (action: Command) => validateCommand(state, action, displayContext);
+  const unavailable = thinking
+    ? 'Wait for the other civilizations to finish their turns.'
+    : undefined;
+  const layoutCommands = (suggestions ?? []).map(({ kind, tile }): Command => ({
+    type: 'SetPin',
+    civ: human,
+    kind,
+    tile,
+  }));
+  function validateLayout() {
+    const preview = structuredClone(state);
+    for (const command of layoutCommands) {
+      const result = applyCommand(preview, command, displayContext);
+      if (!result.ok) return result;
+    }
+    return { ok: true } as const;
+  }
   const moves = new Map(
     legal.flatMap((action) =>
       action.type === 'MoveUnit' && action.unit === selected
@@ -205,27 +276,103 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
+  const districtMode = mapMode?.kind === 'district' ? mapMode.id : undefined;
+  const known = (tile: number) => game.fog(tile) !== 'unexplored';
+  const purchases =
+    city && mapMode?.kind === 'purchase'
+      ? purchaseTiles(state, displayContext, city, known)
+      : undefined;
+  const placementContext =
+    city && districtMode
+      ? {
+          ...displayContext,
+          cache: {
+            ...displayContext.cache,
+            visible: new Map([[human, new Set(game.visibleTiles())]]),
+          },
+        }
+      : displayContext;
+  const placements =
+    city && districtMode ? districtTiles(state, placementContext, city, districtMode, known) : [];
+  const best = placements
+    .filter((entry) => entry.line)
+    .sort((a, b) => b.line!.total - a.line!.total || a.tile - b.tile)[0];
+  for (const [tile, { price, validation, claimOnly }] of purchases ?? []) {
+    const label = `◉ ${price / 10}${claimOnly ? ' · claim only' : ''}`;
+    marks.set(tile, {
+      label,
+      title: validation.ok ? label : `${label} · ${refusal(validation)}`,
+      tint: '#e0bd63',
+      ...(!validation.ok && { pattern: 'hatch' }),
+    });
+  }
+  for (const { tile, line, reason, buy } of placements) {
+    const kind = String(rules.records[districtMode!]?.adjacencyYield ?? '');
+    const icon =
+      (
+        { science: '⚗', culture: '♫', faith: '✦', gold: '◉', production: '⚒' } as Record<
+          string,
+          string
+        >
+      )[kind] ?? '';
+    const label = reason
+      ? '×'
+      : buy
+        ? `Buy ${buy.price / 10} gold${tile === best?.tile ? ' ★' : ''}`
+        : `${line!.total / 10} ${icon}${tile === best?.tile ? ' ★' : ''}`.trim();
+    const details =
+      line && game.fog(tile) === 'visible'
+        ? placementDetails(state, placementContext, city!, districtMode!, tile)
+        : '';
+    const rows = line?.parts
+      .map(({ label, value }) => `${contentLabel(label)} ${value / 10}`)
+      .join(' · ');
+    marks.set(tile, {
+      label,
+      title: reason ?? [label, rows, details].filter(Boolean).join(' · '),
+      tint: reason ? '#9d4545' : '#50b88d',
+      ...(reason && { pattern: 'hatch' }),
+    });
+  }
   if (city || lens.active === 2)
     for (const [tile, kind] of Object.entries(state.districts.pins[human] ?? {})) {
       const at = Number(tile);
       if (game.fog(at) !== 'unexplored')
         marks.set(at, {
           ...marks.get(at),
-          pin: { label: '●', title: `Pin: ${empireName(kind)}` },
+          pin: { label: '●', title: `Pin: ${empireName(kind)}`, content: kind },
         });
     }
   for (const { tile, kind } of suggestions ?? [])
     marks.set(tile, {
       ...marks.get(tile),
-      pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}` },
+      pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
-  const mapAttacks = city ? strikes : attacks;
+  const inspectedPin = inspection && marks.get(inspection.tile)?.pin;
+  const inspectedMark =
+    inspection && game.fog(inspection.tile) === inspection.fog
+      ? { ...inspection.mark, ...(inspectedPin && { pin: inspectedPin }) }
+      : undefined;
+  const mapAttacks = mapMode
+    ? []
+    : encampment === null
+      ? city
+        ? strikes
+        : attacks
+      : strikes.filter(
+          (strike) => strike.type === 'EncampmentStrike' && strike.district === encampment,
+        );
+  async function place(entry: NonNullable<typeof placement>, skip: boolean) {
+    setPlacement(null);
+    if (skip) districtConfirmationRequired(true);
+    if (await submitPlacement(entry, run)) changeMapMode(null);
+  }
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
   async function run(command: Command, message: string) {
     if (thinking) return;
-    if (command.type !== 'SetPin') suggest(null);
+    if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
     let result;
@@ -234,13 +381,39 @@ function App() {
     } finally {
       setThinking(false);
     }
-    setNotice(result.ok ? message : result.reason);
+    const automationNotices =
+      command.type === 'EndTurn' && 'events' in result
+        ? [
+            ...new Set(
+              result.events.flatMap((event) =>
+                event.type === 'UnitOrderChanged' && event.order === 'sleep'
+                  ? event.from === 'automate'
+                    ? ['Builder has nothing to do.']
+                    : event.from === 'explore'
+                      ? ['Explorer has no frontier left.']
+                      : []
+                  : [],
+              ),
+            ),
+          ]
+        : [];
+    setNotice(
+      [
+        result.ok
+          ? message
+          : command.type === 'SetQueue' && mapMode?.kind === 'district'
+            ? refusal(result)
+            : result.reason,
+        ...automationNotices,
+      ].join(' '),
+    );
     if (result.ok && command.type === 'FoundCity') select(null);
-    if (result.ok) setRevision((n) => n + 1);
+    if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (result.ok && command.type === 'EndTurn') {
       void save('auto').catch(() => setNotice('Autosave failed.'));
       if (game.errors.length) setNotice(game.errors.at(-1)!);
     }
+    return result.ok;
   }
   async function refreshSaves() {
     const records = await (await saves).list();
@@ -292,7 +465,20 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
-      else if (suggestions) suggest(null);
+      else if (encampment !== null) setEncampment(null);
+      else if (mapMode) changeMapMode(null);
+      else if (
+        inspectedTile !== null &&
+        inspectedMark &&
+        document.activeElement?.closest('svg[aria-label^="Hex map"], .map-readout')
+      ) {
+        const board = main.current.querySelector<SVGSVGElement>('svg[aria-label^="Hex map"]');
+        if (document.activeElement.closest('.map-readout'))
+          (
+            board?.querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`) ?? board
+          )?.focus();
+        inspectTile(null);
+      } else if (suggestions || layoutPending) clearLayout();
       else if (city) showCity(null);
       else if (pendingAttack) setPendingAttack(null);
       else if (lens.active) lens.choose(0);
@@ -311,7 +497,9 @@ function App() {
           <h1>Browser 4X</h1>
         </div>
         <div class="turn">
-          <strong>Turn {state.meta.turn}</strong>
+          <strong>
+            Turn <Num value={state.meta.turn} />
+          </strong>
           <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
@@ -329,6 +517,7 @@ function App() {
           select(null);
           showCity(null);
           setPendingAttack(null);
+          inspectTile(null);
           setGameId(crypto.randomUUID());
           setStarted(performance.now());
           setElapsed(0);
@@ -348,6 +537,7 @@ function App() {
           select(null);
           showCity(null);
           setPendingAttack(null);
+          inspectTile(null);
           setNotice(`Loaded Turn ${game.state.meta.turn}.`);
           setRevision((n) => n + 1);
         }}
@@ -357,7 +547,7 @@ function App() {
           <div class="board-title">
             <h2>{contentLabel(state.meta.setup.mapType)}</h2>
             <span>
-              {state.map.width} × {state.map.height} hexes
+              <Num value={state.map.width} /> × <Num value={state.map.height} /> hexes
             </span>
           </div>
           <LensBar
@@ -371,13 +561,43 @@ function App() {
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
+            inspect={(tile) => {
+              if (mapMode) return;
+              const mark = tile === null ? undefined : marks.get(tile);
+              if (tile === null || tile === inspectedTile || !mark) {
+                inspectTile(null);
+                return;
+              }
+              const details = { ...mark };
+              delete details.pin;
+              inspectTile({ tile, mark: details, fog: game.fog(tile) });
+            }}
+            renderMark={renderMapMark}
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
-            targets={new Set(moves.keys())}
+            targets={new Set(!mapMode && encampment === null ? moves.keys() : [])}
+            modeTargets={
+              mapMode
+                ? (tile) =>
+                    mapMode.kind === 'pin'
+                      ? known(tile)
+                      : !!purchases?.has(tile) || placements.some((entry) => entry.tile === tile)
+                : undefined
+            }
             attackTargets={new Set(mapAttacks.map(({ target }) => target))}
             fog={game.fog}
             contextAction={(tile) => {
+              if (encampment !== null) {
+                setEncampment(null);
+                return;
+              }
+              if (mapMode) {
+                if (mapMode.kind === 'pin' && state.districts.pins[human]?.[tile])
+                  void run({ type: 'SetPin', civ: human, tile, kind: null }, 'Pin removed.');
+                else changeMapMode(null);
+                return;
+              }
               if (pendingAttack) {
                 setPendingAttack(null);
                 return;
@@ -390,12 +610,46 @@ function App() {
               const move = moves.get(tile);
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
-            choose={(tile) => {
+            choose={(tile, modifiers) => {
+              if (encampment !== null) {
+                const strike = mapAttacks.find(({ target }) => target === tile);
+                if (strike) {
+                  setEncampment(null);
+                  void run(strike, 'Encampment struck.');
+                }
+                return;
+              }
+              if (mapMode?.kind === 'district' && city) {
+                const choice = placements.find((row) => row.tile === tile);
+                if (!choice) return;
+                const entry = queuePlacement(choice, state, placementContext, city, modifiers);
+                if (entry.reason) {
+                  setNotice(entry.reason);
+                  return;
+                }
+                if (entry.buy || districtConfirmationRequired()) setPlacement(entry);
+                else void place(entry, false);
+                return;
+              }
+              if (mapMode?.kind === 'purchase') {
+                const entry = purchases?.get(tile);
+                if (!entry) return;
+                if (entry.validation.ok) void run(entry.command, 'Tile purchased.');
+                else setNotice(refusal(entry.validation));
+                return;
+              }
+              if (mapMode?.kind === 'pin') {
+                if (known(tile)) setPinTile(tile);
+                return;
+              }
+              if (!mapMode && city && suggestions?.some((suggestion) => suggestion.tile === tile))
+                return;
               const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
                 return;
               }
+              if (mapMode) return;
               setPendingAttack(null);
               const move = moves.get(tile);
               if (move) run(move, `Unit moved to tile ${tile}.`);
@@ -405,75 +659,123 @@ function App() {
               }
             }}
           />
+          {city && (
+            <CityMapControls
+              mode={mapMode}
+              setMode={changeMapMode}
+              pinTile={pinTile}
+              city={city}
+              state={state}
+              rules={rules}
+              validate={validate}
+              onPin={(command) => {
+                setPinTile(null);
+                void run(command, 'Pin set.');
+              }}
+            />
+          )}
+          {placement && (
+            <PlacementDialog
+              entry={placement}
+              close={() => setPlacement(null)}
+              confirm={(skip) => void place(placement, skip)}
+            />
+          )}
           <div class="legend">
             <span>Visible terrain</span>
             <span>Explored fog</span>
             <span>Unexplored</span>
           </div>
+          {inspectedMark && inspectedTile !== null && (
+            <MapReadout
+              key={inspectedTile}
+              tile={inspectedTile}
+              mark={inspectedMark}
+              rules={rules}
+              open={civilopedia.open}
+            />
+          )}
         </section>
         <aside aria-label="Turn controls">
           <h2>Units</h2>
           <div class="roster">
             {own.map((entry) => (
-              <button
-                type="button"
+              <ContentTooltip
                 key={entry.id}
-                aria-pressed={entry.id === selected}
-                onClick={() => {
-                  showCity(null);
-                  select(entry.id);
-                  setPendingAttack(null);
-                }}
-              >
-                <strong>{entry.type.split('.')[1]}</strong>
-                <span>
-                  {entry.moves / 4} / {entry.maxMoves / 4} MP
-                </span>
-              </button>
+                rules={rules}
+                id={entry.type}
+                trigger={(props) => (
+                  <button
+                    {...props}
+                    type="button"
+                    aria-pressed={entry.id === selected}
+                    onClick={(event) => {
+                      if (event.shiftKey) {
+                        civilopedia.open(entry.type);
+                        return;
+                      }
+                      showCity(null);
+                      select(entry.id);
+                      setPendingAttack(null);
+                    }}
+                  >
+                    <strong>{empireName(entry.type)}</strong>
+                    <span>
+                      <Num value={entry.moves} unit="Q4" /> /{' '}
+                      <Num value={entry.maxMoves} unit="Q4" /> MP
+                    </span>
+                  </button>
+                )}
+              />
             ))}
           </div>
-          <button
-            type="button"
-            class="action"
-            disabled={thinking || !founding}
-            onClick={() => {
-              if (founding) run(founding, 'City founded.');
-            }}
+          <ActionButton
+            className="action"
+            action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
+            validate={validate}
+            unavailable={unavailable}
+            dispatch={(action) => void run(action, 'City founded.')}
           >
             Found City
-          </button>
+          </ActionButton>
           {preview && targeting && (
             <section aria-label="Combat preview">
               <h2>Combat preview</h2>
               <p>
-                Attack {preview.strength.attacker.total} vs defence{' '}
-                {preview.strength.defender.total}
+                Attack <Num value={preview.strength.attacker.total} /> vs defence{' '}
+                <Num value={preview.strength.defender.total} />
               </p>
               <p>
-                Expected damage {preview.expected.defender.damage}; retaliation{' '}
-                {preview.expected.attacker.damage}
+                Expected damage <Num value={preview.expected.defender.damage} />; retaliation{' '}
+                <Num value={preview.expected.attacker.damage} />
               </p>
               {preview.expected.wallsDamage > 0 && (
-                <p>Expected wall damage: {preview.expected.wallsDamage}</p>
+                <p>
+                  Expected wall damage: <Num value={preview.expected.wallsDamage} />
+                </p>
               )}
               <p>
-                Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
-                {preview.expected.defender.hpAfter}
+                Expected remaining HP: <Num value={preview.expected.attacker.hpAfter} /> vs{' '}
+                <Num value={preview.expected.defender.hpAfter} />
               </p>
               <button type="button" onClick={() => setPendingAttack(null)}>
                 Cancel attack
               </button>
-              <button
-                type="button"
-                disabled={thinking}
-                onClick={() => void run(targeting, 'Attack resolved.')}
+              <ActionButton
+                action={targeting}
+                validate={validate}
+                unavailable={unavailable}
+                dispatch={(action) => void run(action, 'Attack resolved.')}
               >
                 Confirm attack
-              </button>
+              </ActionButton>
             </section>
           )}
           <h2>
-            Cities <small>{cities.length}</small>
+            Cities{' '}
+            <small>
+              <Num value={cities.length} />
+            </small>
           </h2>
           {cities.length ? (
             <ul>
@@ -486,7 +788,7 @@ function App() {
                   >
                     {cityName(city)}
                   </button>{' '}
-                  · Pop. {city.population}
+                  · Pop. <Num value={city.population} />
                 </li>
               ))}
             </ul>
@@ -497,31 +799,54 @@ function App() {
             <section aria-label="City layout suggestions">
               <button
                 type="button"
-                disabled={thinking}
-                onClick={() => suggest(game.suggestLayout(city.id))}
+                disabled={thinking || layoutPending}
+                aria-busy={layoutPending}
+                onClick={async () => {
+                  const request = ++layoutRequest.current;
+                  setLayoutPending(true);
+                  try {
+                    const layout = await requestLayout(state, rules, human, city.id);
+                    if (request === layoutRequest.current) suggest(layout);
+                  } catch {
+                    if (request === layoutRequest.current) setNotice('Could not suggest a layout.');
+                  } finally {
+                    if (request === layoutRequest.current) setLayoutPending(false);
+                  }
+                }}
               >
                 Suggest layout
               </button>
+              {layoutPending && (
+                <span class="layout-spinner" role="progressbar" aria-label="Planning layout" />
+              )}
               {suggestions && (
                 <>
                   <p>
                     {suggestions.length
-                      ? suggestions
-                          .map(({ kind, tile }) => `${empireName(kind)} · tile ${tile}`)
-                          .join(', ')
+                      ? suggestions.map(({ kind, tile }, index) => (
+                          <span key={tile}>
+                            {index > 0 && ', '}
+                            <ContentTooltip rules={rules} id={kind} open={civilopedia.open} />
+                            {' · tile '}
+                            <Num value={tile} />
+                          </span>
+                        ))
                       : 'No layout suggestions.'}
                   </p>
-                  <button
-                    type="button"
-                    disabled={thinking || !suggestions.length}
-                    onClick={async () => {
+                  <ActionButton
+                    action={layoutCommands[0]}
+                    validate={validateLayout}
+                    unavailable={
+                      unavailable ?? (!layoutCommands.length ? 'No layout suggestions.' : undefined)
+                    }
+                    dispatch={async () => {
+                      if (!validateLayout().ok) return;
                       suggest(null);
-                      for (const { kind, tile } of suggestions)
-                        await run({ type: 'SetPin', civ: human, kind, tile }, 'Layout pin set.');
+                      for (const command of layoutCommands) await run(command, 'Layout pin set.');
                     }}
                   >
                     Accept all
-                  </button>
+                  </ActionButton>
                   <button type="button" onClick={() => suggest(null)}>
                     Dismiss
                   </button>
@@ -544,6 +869,12 @@ function App() {
                 showCity(cities[(cityPosition + cities.length + offset) % cities.length]!.id)
               }
               submit={(command, message) => void run(command, message)}
+              validate={game.validate}
+              startStrike={(tile) => {
+                changeMapMode(null);
+                setEncampment(tile);
+              }}
+              visible={(tile) => game.fog(tile) === 'visible'}
             />
           )}
           {strikes.map((strike) => (
@@ -553,42 +884,90 @@ function App() {
               disabled={thinking}
               onClick={() => setPendingAttack(strike)}
             >
-              {strike.type === 'CityStrike'
-                ? 'City strike'
-                : `Encampment ${strike.district} strike`}{' '}
-              on tile {strike.target}
+              {strike.type === 'CityStrike' ? (
+                'City strike'
+              ) : (
+                <>
+                  Encampment <Num value={strike.district} /> strike
+                </>
+              )}{' '}
+              on tile <Num value={strike.target} />
             </button>
           ))}
           {cities.map((city) => (
             <details key={city.id}>
               <summary>Production · {cityName(city)}</summary>
-              <p>Queue: {city.queue.length ? city.queue.map(queueLabel).join(', ') : 'Empty'}</p>
+              <p>
+                Queue:{' '}
+                {city.queue.length
+                  ? city.queue.map((item, index) => {
+                      const id =
+                        item.kind === 'repair'
+                          ? (item.building ?? state.districts.byTile[item.tile]?.type)
+                          : item.id;
+                      return (
+                        <span key={index}>
+                          {index > 0 && ', '}
+                          {item.kind === 'repair' && 'Repair '}
+                          {id ? (
+                            <ContentTooltip rules={rules} id={id} open={civilopedia.open} />
+                          ) : (
+                            'district'
+                          )}
+                          {'tile' in item && (
+                            <>
+                              {' '}
+                              (tile <Num value={item.tile} />)
+                            </>
+                          )}
+                        </span>
+                      );
+                    })
+                  : 'Empty'}
+              </p>
               {cityChoices(legal, city.id).map((command) => {
                 const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
                 const label = queueLabel(item);
+                const id =
+                  item.kind === 'repair'
+                    ? (item.building ?? state.districts.byTile[item.tile]?.type)
+                    : item.id;
+                if (item.kind === 'district') return null;
+                const replace =
+                  command.type === 'SetQueue'
+                    ? { ...command, items: [item, ...city.queue.slice(1)] }
+                    : command;
                 return (
-                  <button
+                  <ActionButton
                     key={`${verb}-${label}`}
-                    type="button"
-                    disabled={thinking}
-                    onClick={() => {
-                      if (
-                        item.kind === 'district' &&
-                        !state.districts.byTile[item.tile] &&
-                        !window.confirm(
-                          `Place ${label}? The site is permanent and clears eligible features, improvements, and bonus resources.`,
-                        )
-                      )
-                        return;
-                      void run(
-                        command,
-                        `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`,
-                      );
-                    }}
+                    action={replace}
+                    {...(command.type === 'SetQueue'
+                      ? {
+                          shiftAction: { ...command, items: [...city.queue, item] },
+                          onRefusal: setNotice,
+                        }
+                      : {})}
+                    validate={validate}
+                    unavailable={unavailable}
+                    details={id && <ContentDetails rules={rules} id={id} />}
+                    openSource={
+                      command.type === 'PurchaseItem' && id ? () => civilopedia.open(id) : undefined
+                    }
+                    dispatch={(action) =>
+                      void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`)
+                    }
                   >
-                    {verb} {label}
-                  </button>
+                    {verb}{' '}
+                    {'tile' in item ? (
+                      <>
+                        {label.slice(0, label.lastIndexOf(' (tile '))} (tile{' '}
+                        <Num value={item.tile} />)
+                      </>
+                    ) : (
+                      label
+                    )}
+                  </ActionButton>
                 );
               })}
             </details>
@@ -598,14 +977,16 @@ function App() {
             {researchChoices(legal).map((command) => {
               const label = contentLabel(command.queue[0]!);
               return (
-                <button
+                <ActionButton
                   key={label}
-                  type="button"
-                  disabled={thinking}
-                  onClick={() => void run(command, `Researching ${label}.`)}
+                  action={command}
+                  validate={validate}
+                  unavailable={unavailable}
+                  details={<ContentDetails rules={rules} id={command.queue[0]!} />}
+                  dispatch={(action) => void run(action, `Researching ${label}.`)}
                 >
                   Research {label}
-                </button>
+                </ActionButton>
               );
             })}
             <ResearchTree
@@ -613,6 +994,7 @@ function App() {
               rules={rules}
               civ={human}
               disabled={thinking}
+              validate={validate}
               submit={(command, message) => void run(command, message)}
             />
           </details>
@@ -639,6 +1021,7 @@ function App() {
                 method="dialog"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (thinking || !validate(pendingPolicy.command).ok) return;
                   const skip = new FormData(event.currentTarget).has('skip');
                   policyDialog.current?.close();
                   if (skip) rememberPolicyConfirmationOptOut();
@@ -653,13 +1036,23 @@ function App() {
                 <button type="button" onClick={() => policyDialog.current?.close()}>
                   Cancel
                 </button>{' '}
-                <button type="submit">Confirm</button>
+                <ActionButton
+                  action={pendingPolicy.command}
+                  validate={validate}
+                  unavailable={unavailable}
+                  submit
+                >
+                  Confirm
+                </ActionButton>
               </form>
             </dialog>
           )}
           {!thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward
               key={villageOffer.tile}
+              rules={rules}
+              validate={validate}
+              openSource={civilopedia.open}
               choices={villageChoices}
               excluded={
                 lastVillageReward && !villageOffer.options.includes(lastVillageReward)
@@ -672,17 +1065,19 @@ function App() {
               choose={(command, message) => void run(command, message)}
             />
           )}
-          <button
-            type="button"
-            class="action end"
-            disabled={thinking || Boolean(villageOffer)}
-            onClick={() => run({ type: 'EndTurn', civ: human, force: true }, 'New turn started.')}
+          <ActionButton
+            className="action end"
+            action={{ type: 'EndTurn', civ: human, force: true }}
+            validate={validate}
+            unavailable={unavailable}
+            dispatch={(action) => void run(action, 'New turn started.')}
           >
             End Turn
-          </button>
+          </ActionButton>
           <p role="status">{notice}</p>
         </aside>
       </div>
+      {civilopedia.view}
     </main>
   );
 }

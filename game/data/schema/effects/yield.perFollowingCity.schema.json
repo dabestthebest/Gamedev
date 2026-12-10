@@ -1,0 +1,14 @@
+{
+  "$comment": "deferred-to-WP-131",
+  "type": "object",
+  "properties": {
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/amount"
+    }
+  },
+  "required": ["yield", "amount"],
+  "additionalProperties": false
+}

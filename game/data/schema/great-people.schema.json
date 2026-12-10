@@ -1,11 +1,468 @@
 {
   "type": "array",
   "items": {
-    "type": "object",
-    "properties": {
-      "id": { "type": "string", "pattern": "^gp\\.[a-z0-9_]+$" }
+    "oneOf": [
+      {
+        "$ref": "#/$defs/class"
+      },
+      {
+        "$ref": "#/$defs/person"
+      }
+    ]
+  },
+  "$defs": {
+    "class": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^gp\\.[a-z0-9_]+$"
+        },
+        "unitType": {
+          "anyOf": [
+            {
+              "type": "string",
+              "idCategory": "unit"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "district": {
+          "type": "string",
+          "idCategory": "dist"
+        },
+        "aura": {
+          "enum": ["land", "naval", null]
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
     },
-    "required": ["id"],
-    "additionalProperties": false
+    "person": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^person\\.[a-z0-9_]+$"
+        },
+        "class": {
+          "type": "string",
+          "idCategory": "gp"
+        },
+        "era": {
+          "type": "string",
+          "idCategory": "era"
+        },
+        "order": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "enum": ["anywhere", "ownCity", "wonderSite", "coastalCity", "greatWorkSlot"]
+                },
+                "district": {
+                  "anyOf": [
+                    {
+                      "type": "null"
+                    },
+                    {
+                      "type": "string",
+                      "idCategory": "dist"
+                    }
+                  ]
+                }
+              },
+              "required": ["kind", "district"],
+              "additionalProperties": false
+            }
+          ]
+        },
+        "grants": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "eureka": {
+                    "type": "object",
+                    "properties": {
+                      "tech": {
+                        "type": "string",
+                        "idCategory": "tech"
+                      }
+                    },
+                    "required": ["tech"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["eureka"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "randomEureka": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      },
+                      "eras": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "idCategory": "era"
+                        },
+                        "minItems": 1,
+                        "uniqueItems": true
+                      }
+                    },
+                    "required": ["count", "eras"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["randomEureka"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "science": {
+                    "type": "object",
+                    "properties": {
+                      "pct": {
+                        "$ref": "common.schema.json#/$defs/pct"
+                      },
+                      "perMountain": {
+                        "$ref": "common.schema.json#/$defs/pct"
+                      },
+                      "perNaturalWonder": {
+                        "$ref": "common.schema.json#/$defs/pct"
+                      }
+                    },
+                    "required": ["pct"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["science"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "building": {
+                    "type": "object",
+                    "properties": {
+                      "buildings": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "id": {
+                              "type": "string",
+                              "idCategory": "bld"
+                            },
+                            "tech": {
+                              "type": "string",
+                              "idCategory": "tech"
+                            }
+                          },
+                          "required": ["id"],
+                          "additionalProperties": false
+                        },
+                        "minItems": 1
+                      },
+                      "cities": {
+                        "oneOf": [
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "const": "target"
+                              }
+                            },
+                            "required": ["kind"],
+                            "additionalProperties": false
+                          },
+                          {
+                            "type": "object",
+                            "properties": {
+                              "kind": {
+                                "const": "targetAndNearest"
+                              },
+                              "count": {
+                                "type": "integer",
+                                "minimum": 1
+                              }
+                            },
+                            "required": ["kind", "count"],
+                            "additionalProperties": false
+                          }
+                        ]
+                      },
+                      "goldFallback": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": ["buildings", "cities", "goldFallback"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["building"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "wonderProduction": {
+                    "type": "object",
+                    "properties": {
+                      "matchPct": {
+                        "$ref": "common.schema.json#/$defs/pct"
+                      },
+                      "matchEras": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "idCategory": "era"
+                        }
+                      },
+                      "otherPct": {
+                        "$ref": "common.schema.json#/$defs/pct"
+                      }
+                    },
+                    "required": ["matchPct", "matchEras", "otherPct"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["wonderProduction"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "unit": {
+                    "type": "object",
+                    "properties": {
+                      "type": {
+                        "type": "string",
+                        "idCategory": "unit"
+                      },
+                      "line": {
+                        "type": "string",
+                        "idCategory": "uclass"
+                      },
+                      "promotionLevels": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": ["promotionLevels"],
+                    "additionalProperties": false,
+                    "allOf": [
+                      {
+                        "oneOf": [
+                          {
+                            "required": ["type"],
+                            "properties": {
+                              "type": true
+                            }
+                          },
+                          {
+                            "required": ["line"],
+                            "properties": {
+                              "line": true
+                            }
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "required": ["unit"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "gold": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "$ref": "common.schema.json#/$defs/amount"
+                      }
+                    },
+                    "required": ["amount"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["gold"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "culture": {
+                    "type": "object",
+                    "properties": {
+                      "amount": {
+                        "$ref": "common.schema.json#/$defs/amount"
+                      }
+                    },
+                    "required": ["amount"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["culture"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "envoys": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": ["count"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["envoys"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "tiles": {
+                    "type": "object",
+                    "properties": {
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": ["count"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["tiles"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "loyalty": {
+                    "type": "object",
+                    "properties": {
+                      "target": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "other": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    },
+                    "required": ["target", "other"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["loyalty"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "promote": {
+                    "type": "object",
+                    "properties": {
+                      "domain": {
+                        "enum": ["land", "naval"]
+                      },
+                      "levels": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": ["domain", "levels"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["promote"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "heal": {
+                    "type": "object",
+                    "properties": {
+                      "domain": {
+                        "enum": ["land", "naval"]
+                      }
+                    },
+                    "required": ["domain"],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["heal"],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "greatWork": {
+                    "type": "object",
+                    "properties": {},
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": ["greatWork"],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "legacy": {
+          "type": "array",
+          "items": {
+            "$ref": "effect.schema.json"
+          }
+        },
+        "greatWorkCulture": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
+          ]
+        }
+      },
+      "required": ["id", "class", "era", "order", "site", "grants", "legacy", "greatWorkCulture"],
+      "additionalProperties": false
+    }
   }
 }

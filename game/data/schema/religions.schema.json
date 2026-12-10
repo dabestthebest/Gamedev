@@ -1,0 +1,12 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": { "type": "string", "pattern": "^religion\\.[a-z0-9_]+$" },
+      "colour": { "type": "string", "pattern": "^#[A-Fa-f0-9]{6}$" }
+    },
+    "required": ["id", "colour"],
+    "additionalProperties": false
+  }
+}

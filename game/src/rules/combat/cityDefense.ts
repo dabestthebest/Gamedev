@@ -5,6 +5,7 @@ import { isLand, isPassable, neighbours, riverBetween } from '#rules/map/selecto
 import { atWar, unitExertsZoc } from '#rules/movement/zoc.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
+import { isHalfKnown } from '#rules/tech/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 
 const walls = ['bld.ancient_walls', 'bld.medieval_walls', 'bld.renaissance_walls'];
@@ -20,10 +21,9 @@ export const wallTier = (state: Readonly<GameState>, city: City) =>
   );
 
 export function urbanWalls(state: Readonly<GameState>, owner: CivId) {
-  const knows = (id: CivId) => state.tech.civs[id]?.known.includes('tech.steel');
-  if (state.civs[owner]?.kind === 'major') return knows(owner);
-  const majors = state.civs.filter(({ kind, alive }) => kind === 'major' && alive);
-  return majors.length > 0 && majors.filter(({ id }) => knows(id)).length * 2 >= majors.length;
+  const kind = state.civs[owner]?.kind;
+  if (kind === 'major') return state.tech.civs[owner]?.known.includes('tech.steel') ?? false;
+  return (kind === 'cityState' || kind === 'freeCities') && isHalfKnown(state, 'tech.steel');
 }
 
 function tierMaximum(rules: Ruleset, tier: number) {
@@ -52,9 +52,21 @@ export function addWallBuilding(state: GameState, rules: Ruleset, city: City, bu
     city.wallHp = Math.min(wallMaximum(state, rules, city), city.wallHp + tierMaximum(rules, 1));
 }
 
-export function applySteel(state: GameState, rules: Ruleset, researcher: CivId) {
+export function applySteel(
+  state: GameState,
+  rules: Ruleset,
+  researcher: CivId,
+  becameHalfKnown: boolean,
+) {
   for (const city of Object.values(state.cities)) {
-    if (city.owner !== researcher) continue;
+    const kind = state.civs[city.owner]?.kind;
+    if (
+      !(kind === 'major'
+        ? city.owner === researcher
+        : becameHalfKnown && (kind === 'cityState' || kind === 'freeCities')) ||
+      !urbanWalls(state, city.owner)
+    )
+      continue;
     const maximum = wallMaximum(state, rules, city);
     city.wallHp = Math.min(
       maximum,

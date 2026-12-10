@@ -1,0 +1,139 @@
+{
+  "$comment": "deferred-to-WP-118",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "unit": {
+          "type": "string",
+          "idCategory": "unit"
+        }
+      },
+      "required": ["unit"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "prophetPoints"
+        },
+        "fallbackFaith": {
+          "$ref": "common.schema.json#/$defs/amount"
+        }
+      },
+      "required": ["kind", "fallbackFaith"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "builderCharges"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["kind", "amount"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "eurekas"
+        },
+        "eras": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "idCategory": "era"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      },
+      "required": ["kind", "eras"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "unit"
+        },
+        "type": {
+          "type": "string",
+          "idCategory": "unit"
+        },
+        "line": {
+          "type": "string",
+          "idCategory": "uclass"
+        },
+        "promotionLevels": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": ["kind", "type", "promotionLevels"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "promotionLevel"
+        },
+        "levels": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "domain": {
+          "enum": ["land", "naval"]
+        }
+      },
+      "required": ["kind", "levels", "domain"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "population"
+        },
+        "amount": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["kind", "amount"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "freePolicy": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["freePolicy"],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "const": "treasuryPct"
+        },
+        "pct": {
+          "$ref": "common.schema.json#/$defs/pct"
+        }
+      },
+      "required": ["kind", "pct"],
+      "additionalProperties": false
+    }
+  ]
+}

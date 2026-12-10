@@ -1,0 +1,12 @@
+{
+  "$comment": "deferred-to-WP-133",
+  "type": "object",
+  "properties": {
+    "building": {
+      "type": "string",
+      "idCategory": "bld"
+    }
+  },
+  "required": ["building"],
+  "additionalProperties": false
+}

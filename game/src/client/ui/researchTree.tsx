@@ -2,7 +2,10 @@ import { useRef, useState } from 'preact/hooks';
 import type { Ruleset } from '#data/ruleset.ts';
 import { researchCost, researchPath } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
-import { contentEntry, empireName, eurekaDescriptions } from './empireContent.ts';
+import { empireName, eurekaDescriptions } from './empireContent.ts';
+import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
+import { Num } from './num.tsx';
+import { ActionButton } from './actionButton.tsx';
 
 type Research = Extract<Command, { type: 'SetResearch' }>;
 type Tech = Research['queue'][number];
@@ -54,20 +57,20 @@ export function ResearchTree({
   rules,
   civ,
   disabled,
+  validate,
   submit,
 }: {
   state: Readonly<GameState>;
   rules: Ruleset;
   civ: number;
   disabled: boolean;
+  validate: Parameters<typeof ActionButton>[0]['validate'];
   submit(command: Research, message: string): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const entryDialog = useRef<HTMLDialogElement>(null);
+  const encyclopedia = useCivilopedia(rules, 'Back to technology');
   const [search, setSearch] = useState('');
-  const [entryId, setEntryId] = useState<string>();
-  const entry = entryId && contentEntry(rules, entryId);
   const research = state.tech.civs[civ];
   const queue = research?.queue ?? [];
   const current = queue[0];
@@ -105,11 +108,11 @@ export function ResearchTree({
       y(target.row) + cardHeight / 2 - viewport.current.clientHeight / 2,
     );
   }
-  function replaceQueue(next: Tech[]) {
-    submit(
-      { type: 'SetResearch', civ, queue: next },
-      next[0] ? `Researching ${empireName(next[0])}.` : 'Research queue emptied.',
-    );
+  const researchCommand = (queue: Tech[]): Research => ({ type: 'SetResearch', civ, queue });
+  function replaceQueue(command: Command) {
+    if (command.type !== 'SetResearch' || disabled || !validate(command).ok) return;
+    const [next] = command.queue;
+    submit(command, next ? `Researching ${empireName(next)}.` : 'Research queue emptied.');
   }
   return (
     <>
@@ -131,11 +134,31 @@ export function ResearchTree({
         <div class="empire-toolbar">
           <div>
             <p>
-              Current research: {currentChoice?.name ?? 'None'}
-              {currentChoice && ` · Turns left: ${turns(currentChoice) ?? '—'}`}
+              Current research:{' '}
+              {currentChoice ? (
+                <ContentTooltip rules={rules} id={currentChoice.tech} open={encyclopedia.open} />
+              ) : (
+                'None'
+              )}
+              {currentChoice && (
+                <>
+                  {' '}
+                  · Turns left: <Num value={turns(currentChoice) ?? '—'} />
+                </>
+              )}
             </p>
             {current && eurekaDescriptions[current] && <p>Eureka: {eurekaDescriptions[current]}</p>}
-            <p>Queue: {queue.map(empireName).join(', ') || 'Empty'}</p>
+            <p>
+              Queue:{' '}
+              {queue.length
+                ? queue.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 && ', '}
+                      <ContentTooltip rules={rules} id={id} open={encyclopedia.open} />
+                    </span>
+                  ))
+                : 'Empty'}
+            </p>
             {locked && <p>Future Tech is automatic. The research queue cannot be changed.</p>}
           </div>
           <label>
@@ -146,13 +169,22 @@ export function ResearchTree({
               onInput={(event) => setSearch(event.currentTarget.value)}
             />
           </label>
-          <button
-            type="button"
-            disabled={disabled || locked || queue.length < 2}
-            onClick={() => current && replaceQueue([current])}
+          <ActionButton
+            action={current ? researchCommand([current]) : undefined}
+            validate={validate}
+            unavailable={
+              disabled
+                ? 'Wait for the other civilizations to finish their turns.'
+                : locked
+                  ? 'Future Tech is automatic.'
+                  : queue.length < 2
+                    ? 'There are no planned technologies to clear.'
+                    : undefined
+            }
+            dispatch={replaceQueue}
           >
             Clear queue
-          </button>
+          </ActionButton>
         </div>
         {query && !options.some(matches) && <p>No matching technologies or unlocks.</p>}
         <div class="tech-viewport" ref={viewport} tabIndex={0} aria-label="Technology grid">
@@ -192,6 +224,11 @@ export function ResearchTree({
                   const completed = known.has(tech);
                   const position = queue.indexOf(tech);
                   const canPlan = !disabled && !locked && !completed && path.length > 0;
+                  const plan = researchCommand(path);
+                  const append = researchCommand([
+                    ...queue,
+                    ...path.filter((id) => !queue.includes(id)),
+                  ]);
                   const status = completed
                     ? 'Completed'
                     : position === 0
@@ -223,29 +260,45 @@ export function ResearchTree({
                       }}
                       onClick={(event) => {
                         if (!canPlan) return;
-                        replaceQueue(
-                          event.shiftKey
-                            ? [...queue, ...path.filter((id) => !queue.includes(id))]
-                            : path,
-                        );
+                        replaceQueue(event.shiftKey ? append : plan);
                       }}
                       onContextMenu={(event) => {
                         if (!canPlan || position < 0) return;
                         event.preventDefault();
                         replaceQueue(
-                          queue.filter((id) => id !== tech && !byTech.get(id)?.path.includes(tech)),
+                          researchCommand(
+                            queue.filter(
+                              (id) => id !== tech && !byTech.get(id)?.path.includes(tech),
+                            ),
+                          ),
                         );
                       }}
                     >
-                      <strong title={name}>{name}</strong>
+                      <strong>
+                        <ContentTooltip rules={rules} id={tech} />
+                      </strong>
                       <span class="tech-meta">
-                        {cost === undefined ? '—' : `${cost / 10} science`} · {turnCount ?? '—'}{' '}
-                        turns · {status}
+                        {cost === undefined ? (
+                          '—'
+                        ) : (
+                          <>
+                            <Num value={cost} unit="T10" /> science
+                          </>
+                        )}{' '}
+                        · <Num value={turnCount ?? '—'} /> turns · {status}
                       </span>
                       {canPlan && (
-                        <button type="button" class="tech-plan" aria-label={`Plan ${name}`}>
+                        <ActionButton
+                          action={plan}
+                          shiftAction={append}
+                          stopPropagation
+                          validate={validate}
+                          dispatch={replaceQueue}
+                          className="tech-plan"
+                          label={`Plan ${name}`}
+                        >
                           ↵
-                        </button>
+                        </ActionButton>
                       )}
                       {path.length > 1 && (
                         <span class="empire-reader">Path: {path.map(empireName).join(' → ')}</span>
@@ -257,20 +310,21 @@ export function ResearchTree({
                           onContextMenu={(event) => event.stopPropagation()}
                         >
                           {unlocks.map(({ id, name: unlockName }) => (
-                            <button
-                              type="button"
+                            <ContentTooltip
                               key={id}
-                              title={unlockName}
-                              aria-label={`Civilopedia: ${unlockName}`}
-                              onClick={(event) => {
-                                if (event.shiftKey || event.detail === 0) {
-                                  setEntryId(id);
-                                  entryDialog.current?.showModal();
-                                }
-                              }}
-                            >
-                              {unlockIcon[id.split('.')[0]!] ?? '✦'}
-                            </button>
+                              id={id}
+                              rules={rules}
+                              trigger={(props) => (
+                                <button
+                                  {...props}
+                                  type="button"
+                                  aria-label={`Civilopedia: ${unlockName}`}
+                                  onClick={() => encyclopedia.open(id)}
+                                >
+                                  {unlockIcon[id.split('.')[0]!] ?? '✦'}
+                                </button>
+                              )}
+                            />
                           ))}
                         </span>
                       )}
@@ -283,7 +337,14 @@ export function ResearchTree({
                             data-boosted={boost !== undefined}
                           />
                           <span>
-                            {boost === undefined ? 'Eureka' : `Boosted ${boost}%`}: {condition}
+                            {boost === undefined ? (
+                              'Eureka'
+                            ) : (
+                              <>
+                                Boosted <Num value={boost} />%
+                              </>
+                            )}
+                            : {condition}
                           </span>
                         </div>
                       )}
@@ -295,20 +356,7 @@ export function ResearchTree({
           </div>
         </div>
       </dialog>
-      <dialog ref={entryDialog} class="empire-entry" aria-label="Civilopedia">
-        {entry && (
-          <>
-            <p>Civilopedia</p>
-            <h2>{entry.name}</h2>
-            {entry.era && <p>Era: {entry.era}</p>}
-            {entry.description && <p>{entry.description}</p>}
-            <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>
-          </>
-        )}
-        <button type="button" onClick={() => entryDialog.current?.close()}>
-          Back to technology
-        </button>
-      </dialog>
+      {encyclopedia.view}
     </>
   );
 }

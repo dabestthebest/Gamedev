@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
 import { applyCommand, fogState, hashState, legalCommands, predict } from '#rules/api.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
+import { createCityStateCity } from '#rules/cities/founding.ts';
+import { transact } from '#rules/engine/transaction.ts';
 import { processRound } from '#rules/turn/order.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
@@ -87,6 +89,57 @@ test('WP-060 UNIT-650 UNIT-730: Steel grants urban wall HP and obsoletes queued 
   ]);
   expect(city.queue).toEqual([]);
   expect(city.wallHp).toBe(300);
+});
+
+test('WP-060-AC3 UNIT-730: the half-known Steel transition adds only the increase in wall capacity', () => {
+  const { state, ctx, tiles } = makeState(['gCg.g.g.gFg.'], {
+    civs: [
+      { civType: 'civ.rome' },
+      { civType: 'civ.korea' },
+      { civType: 'civ.greece' },
+      { kind: 'cityState' },
+    ],
+  });
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (tx) => {
+      createCityStateCity(state, tx, 3, tiles.C!, []);
+      createCityStateCity(state, tx, 4, tiles.F!, []);
+    },
+    { logged: new Set(), depthMax: 8, deliver: true },
+  );
+  const cityState = state.cities[state.map.tiles[tiles.C!]!.city!]!;
+  const freeCity = state.cities[state.map.tiles[tiles.F!]!.city!]!;
+  state.districts.byTile[cityState.tile]!.buildings.push({
+    id: 'bld.ancient_walls',
+    builtAs: 'bld.ancient_walls',
+    pillaged: false,
+    turn: 1,
+  });
+  cityState.wallHp = 20;
+  const researchSteel = (civ: number) => {
+    state.tech.civs[civ] = {
+      known: [],
+      queue: ['tech.steel'],
+      progress: {},
+      boosted: {},
+      overflow: 100000,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+    return processRound(state, ctx, SYSTEMS, { research: ROUND_STEPS.research }, {});
+  };
+  expect(researchSteel(0)).toContainEqual(
+    expect.objectContaining({ type: 'TechResearched', tech: 'tech.steel', civ: 0 }),
+  );
+  expect([cityState.wallHp, freeCity.wallHp]).toEqual([20, 0]);
+  researchSteel(1);
+  expect([cityState.wallHp, freeCity.wallHp]).toEqual([245, 300]);
+  researchSteel(2);
+  expect([cityState.wallHp, freeCity.wallHp]).toEqual([245, 300]);
 });
 
 test('WP-060-AC1 UNIT-660 UNIT-700 UNIT-710 UNIT-720: walls absorb and discard excess damage, and siege prevents recovery', () => {
@@ -491,6 +544,30 @@ test.each(['MoveUnit', 'MeleeAttack'] as const)(
     expect(state.map.tiles[tile]!.owner).toBe(1);
   },
 );
+
+test('WP-060-AC1 WP-060-AC5 UNIT-440 UNIT-660: a Catapult bombards walls only if it has not moved', () => {
+  const { state, ctx, units } = makeState(['gSg.gC'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, C: { owner: 3, type: 'unit.catapult' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.wallHp = 75;
+  state.meta.activeCiv = 3;
+  ctx.cache.visible.set(3, new Set([city.tile]));
+  const unit = state.units[units.C!]!;
+  const attack = { type: 'RangedAttack', civ: 3, unit: unit.id, target: city.tile } as const;
+  unit.movedTurn = state.meta.turn;
+  expect(applyCommand(state, attack, ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_COMBAT_SIEGE_MOVED',
+  });
+  expect(city.wallHp).toBe(75);
+  unit.movedTurn = state.meta.turn - 1;
+  expect(applyCommand(state, attack, ctx).ok).toBe(true);
+  expect(city.wallHp).toBeLessThan(75);
+  expect(city.hp).toBe(200);
+  expect(unit.hp).toBe(100);
+});
 
 test('WP-060-AC1 UNIT-350 UNIT-400 UNIT-670: a naval melee unit can hit a coastal city and be struck from shore', () => {
   const { state, ctx, units, tiles } = makeState(['gS~W'], {

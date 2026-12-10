@@ -1,0 +1,16 @@
+{
+  "NW_MOUNT_KILIMANJARO_NAME": "Mount Kilimanjaro",
+  "NW_MOUNT_KILIMANJARO_DESC": "Impassable mountain. Adjacent tiles gain +2 food.",
+  "NW_TORRES_DEL_PAINE_NAME": "Torres del Paine",
+  "NW_TORRES_DEL_PAINE_DESC": "Adjacent tiles gain their base terrain and hill yields again.",
+  "NW_GREAT_BARRIER_REEF_NAME": "Great Barrier Reef",
+  "NW_GREAT_BARRIER_REEF_DESC": "Each tile adds +2 food, +1 production and +2 science, and gives a Campus +2 adjacency.",
+  "NW_MATTERHORN_NAME": "Matterhorn",
+  "NW_MATTERHORN_DESC": "Adjacent tiles gain +1 culture. Visiting land military units gain Alpine Training.",
+  "NW_CRATER_LAKE_NAME": "Crater Lake",
+  "NW_CRATER_LAKE_DESC": "Adds +1 food, +1 science and +5 faith; provides fresh water.",
+  "NW_CERRO_DE_POTOSI_NAME": "Cerro de Potosi",
+  "NW_CERRO_DE_POTOSI_DESC": "Adjacent tiles gain +2 gold. Cities owning an adjacent tile gain +3 gold per international trade route.",
+  "NW_ULURU_NAME": "Uluru",
+  "NW_ULURU_DESC": "Adjacent tiles gain +2 culture and +2 faith."
+}

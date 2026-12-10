@@ -1,6 +1,10 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { Command, villageOfferPreview } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
+import { ActionButton } from './actionButton.tsx';
+import { ContentDetails } from './contentTooltip.tsx';
+import { Num } from './num.tsx';
 
 type Choice = Extract<Command, { type: 'ChooseVillageReward' }>;
 type Preview = NonNullable<ReturnType<typeof villageOfferPreview>>;
@@ -24,21 +28,48 @@ function amount(preview: Preview, cityName: (id: number) => string) {
     case 'faith':
     case 'culture':
     case 'science':
-      return `+${preview.amount / 10} ${preview.kind}`;
+      return (
+        <>
+          +<Num value={preview.amount} unit="T10" /> {preview.kind}
+        </>
+      );
     case 'population':
-      return `+1 population in ${cityName(preview.city)}`;
+      return (
+        <>
+          +<Num value={1} /> population in {cityName(preview.city)}
+        </>
+      );
     case 'xp':
-      return `+${preview.amount} XP`;
+      return (
+        <>
+          +<Num value={preview.amount} /> XP
+        </>
+      );
     case 'map':
-      return `Reveal ${preview.amount} unexplored tiles`;
+      return (
+        <>
+          Reveal <Num value={preview.amount} /> unexplored tiles
+        </>
+      );
     case 'unit':
-      return `+1 ${contentLabel(preview.type)}`;
+      return (
+        <>
+          +<Num value={1} /> {contentLabel(preview.type)}
+        </>
+      );
     case 'eureka':
-      return '+1 random eureka';
+      return (
+        <>
+          +<Num value={1} /> random eureka
+        </>
+      );
   }
 }
 
 interface Props {
+  rules: Ruleset;
+  validate: Parameters<typeof ActionButton>[0]['validate'];
+  openSource(id: string): void;
   choices: { command: Choice; preview: Preview }[];
   excluded: Choice['reward'] | undefined;
   minimized: boolean;
@@ -47,7 +78,17 @@ interface Props {
   choose(command: Choice, message: string): void;
 }
 
-export function VillageReward({ choices, excluded, minimized, minimize, cityName, choose }: Props) {
+export function VillageReward({
+  rules,
+  validate,
+  openSource,
+  choices,
+  excluded,
+  minimized,
+  minimize,
+  cityName,
+  choose,
+}: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const jump = useRef<HTMLButtonElement>(null);
   useEffect(() => {
@@ -61,7 +102,7 @@ export function VillageReward({ choices, excluded, minimized, minimize, cityName
 
   function select(index: number) {
     const choice = choices[index];
-    if (choice)
+    if (choice && validate(choice.command).ok)
       choose(choice.command, `Village reward chosen: ${rewardName(choice.command.reward)}.`);
   }
 
@@ -88,10 +129,23 @@ export function VillageReward({ choices, excluded, minimized, minimize, cityName
         <h2 id="village-reward-heading">Tribal village rewards</h2>
         <div class="village-cards">
           {choices.map(({ command, preview }, index) => (
-            <button key={command.reward} class="action" type="button" onClick={() => select(index)}>
-              <kbd>{index + 1}</kbd> {rewardName(command.reward)}
+            <ActionButton
+              key={command.reward}
+              className="action"
+              action={command}
+              validate={validate}
+              hotkey={String(index + 1)}
+              details={
+                preview.kind === 'unit' ? (
+                  <ContentDetails rules={rules} id={preview.type} />
+                ) : undefined
+              }
+              openSource={preview.kind === 'unit' ? () => openSource(preview.type) : undefined}
+              dispatch={() => select(index)}
+            >
+              {rewardName(command.reward)}
               <strong>{amount(preview, cityName)}</strong>
-            </button>
+            </ActionButton>
           ))}
         </div>
         {excluded && <p>Excluded last reward: {rewardName(excluded)}.</p>}

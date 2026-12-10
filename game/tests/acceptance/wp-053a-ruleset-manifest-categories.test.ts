@@ -36,14 +36,14 @@ test('WP-053a-AC3 ARCH-730: the manifest appends its owned and loadable tile con
     files: string[];
   };
   expect(files.filter((file) => file === 'constants/tile.json')).toEqual(['constants/tile.json']);
-  expect(files.slice(-1)).toEqual(['constants/tile.json']);
+  const tileConstants = files.indexOf('constants/tile.json');
   expect(loadRuleset().constants.TILE).toMatchObject({
     ROAD_COST_TIER1: 4,
     ROAD_COST_TIER2: 4,
     ROAD_COST_TIER3: 2,
     ROAD_COST_TIER4: 1,
   });
-  expect(files.slice(0, -1)).toEqual([
+  expect(files.slice(0, tileConstants)).toEqual([
     'terrains.json',
     'features.json',
     'maps.json',
@@ -60,5 +60,7 @@ test('WP-053a-AC3 ARCH-730: the manifest appends its owned and loadable tile con
     'promotions.json',
     'village-rewards.json',
     'policies.json',
+    'religions.json',
+    'city-states.json',
   ]);
 });

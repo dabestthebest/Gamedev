@@ -6,6 +6,7 @@ import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'jso
 import effectSchema from './_generated/effect-schema.ts';
 
 type RecordData = Record<string, unknown>;
+type RecordGroup = Readonly<Record<string, Readonly<RecordData>>>;
 type Schemas = Readonly<Record<string, AnySchemaObject>>;
 interface Manifest {
   version: string;
@@ -17,7 +18,16 @@ export interface Ruleset {
   readonly records: Readonly<Record<string, Readonly<RecordData>>>;
   readonly order: Readonly<Record<string, readonly string[]>>;
   readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  readonly cityStates?: RecordGroup;
+  readonly cityStateKinds?: RecordGroup;
+  readonly quests?: RecordGroup;
+  readonly attitudeModifiers?: RecordGroup;
+  readonly promises?: RecordGroup;
+  readonly casusBelli?: RecordGroup;
 }
+
+const cityStateGroups = ['cityStates', 'cityStateKinds', 'quests'] as const;
+const diplomacyGroups = ['attitudeModifiers', 'promises', 'casusBelli'] as const;
 
 export class RulesetError extends Error {
   readonly problems: readonly string[];
@@ -162,8 +172,13 @@ function deriveBuildingEras(records: Record<string, RecordData>, buildings: read
   }
 }
 
-export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): Ruleset {
-  const ajv = new Ajv2020({ strict: true, allErrors: true, multipleOfPrecision: 10 });
+function compileSchemas(schemas: Schemas, names: readonly string[]) {
+  const ajv = new Ajv2020({
+    strict: true,
+    allErrors: true,
+    multipleOfPrecision: 10,
+    inlineRefs: false,
+  });
   ajv.addKeyword({
     keyword: 'idCategory',
     schemaType: 'string',
@@ -172,8 +187,52 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   });
   ajv.addSchema(common);
   ajv.addSchema(effectSchema);
-  for (const file of Object.keys(schemas).sort()) ajv.addSchema(schemas[file]!, file);
-  const validateManifest = ajv.compile<Manifest>(manifestSchema);
+  for (const file of names) ajv.addSchema(schemas[file]!, file);
+  return {
+    ajv,
+    schemas,
+    validateManifest: ajv.compile<Manifest>(manifestSchema),
+    convertConstants: ajv.compile(constantsSchema),
+    alternativesBySchema: new WeakMap<
+      AnySchemaObject,
+      WeakMap<AnySchemaObject, AnySchemaObject[]>
+    >(),
+  };
+}
+
+const schemaCompilers = new Map<string, ReturnType<typeof compileSchemas>>();
+
+function schemaCompiler(schemas: Schemas) {
+  const names = Object.keys(schemas).sort();
+  let cacheable = true;
+  const key = JSON.stringify(
+    names.map((name) => [name, schemas[name]]),
+    (_key, value: unknown) => {
+      if (
+        typeof value === 'undefined' ||
+        typeof value === 'function' ||
+        typeof value === 'symbol' ||
+        typeof value === 'bigint' ||
+        (typeof value === 'number' && !Number.isFinite(value))
+      ) {
+        cacheable = false;
+        return null;
+      }
+      return value;
+    },
+  );
+  if (!cacheable) return compileSchemas(schemas, names);
+  const cached = schemaCompilers.get(key);
+  if (cached) return cached;
+  const snapshot = Object.fromEntries(JSON.parse(key) as [string, AnySchemaObject][]);
+  const compiler = compileSchemas(snapshot, names);
+  schemaCompilers.set(key, compiler);
+  return compiler;
+}
+
+export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = {}): Ruleset {
+  const { ajv, schemas, validateManifest, convertConstants, alternativesBySchema } =
+    schemaCompiler(inputSchemas);
   const manifest = raw['manifest.json'];
   if (!validateManifest(manifest))
     throw new RulesetError(schemaErrors('manifest.json', validateManifest.errors));
@@ -181,13 +240,16 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const records: Record<string, RecordData> = Object.create(null);
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
+  const rawConstants = new Map<string, { kind: string; value: number }>();
+  const grouped: Partial<
+    Record<(typeof cityStateGroups)[number] | (typeof diplomacyGroups)[number], RecordGroup>
+  > = {};
   const references: { id: string; path: string }[] = [];
   const convert = (value: number, kind: string, path: string) => {
     const result = Math.round(value * (kind === 'amount' ? 10 : kind === 'moves' ? 4 : 1));
     if (!Number.isSafeInteger(result)) problems.push(path + ': exceeds safe integer range');
     return result || 0;
   };
-  const convertConstants = ajv.compile(constantsSchema);
   for (const file of manifest.files.filter((name) => name.startsWith('constants/'))) {
     const source = raw[file];
     if (!convertConstants(source)) {
@@ -198,9 +260,35 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     const values: Record<string, number> = Object.create(null);
     for (const [name, cell] of Object.entries(
       source as Record<string, { kind: string; value: number }>,
-    ))
+    )) {
+      rawConstants.set(namespace + '.' + name, cell);
       values[name] = convert(cell.value, cell.kind, `ERROR data/rules/${file} /${name}/value`);
+    }
     constants[namespace] = values;
+  }
+
+  function resolveEffectConstants(value: unknown, path: string, inParams = false): unknown {
+    if (inParams && typeof value === 'string' && constantRef.test(value)) {
+      const number = rawConstants.get(value)?.value;
+      if (number === undefined) problems.push(path + ': unknown constant ' + value);
+      return number ?? value;
+    }
+    if (Array.isArray(value))
+      return value.map((item, index) =>
+        resolveEffectConstants(item, childPath(path, String(index)), inParams),
+      );
+    if (isRecord(value))
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          resolveEffectConstants(
+            item,
+            childPath(path, key),
+            inParams || (key === 'params' && typeof value.kind === 'string'),
+          ),
+        ]),
+      );
+    return value;
   }
 
   function resolveSchema(ref: string, base: AnySchemaObject): AnySchemaObject | undefined {
@@ -220,11 +308,6 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
           : undefined;
     return isRecord(target) ? target : undefined;
   }
-
-  const alternativesBySchema = new WeakMap<
-    AnySchemaObject,
-    WeakMap<AnySchemaObject, AnySchemaObject[]>
-  >();
 
   function walk(
     value: unknown,
@@ -303,18 +386,72 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       problems.push(`ERROR data/rules/${file} /: missing schema`);
       continue;
     }
-    const data = raw[file];
+    const path = `ERROR data/rules/${file} `;
+    const data = resolveEffectConstants(raw[file], path);
     const validate = ajv.getSchema(schemaName)!;
     if (!validate(data)) {
       problems.push(...schemaErrors(file, validate.errors));
       continue;
     }
-    const converted = walk(data, schema, schema, `ERROR data/rules/${file} `);
-    const rows = Array.isArray(converted)
-      ? converted
-      : isRecord(converted)
-        ? Object.values(converted)
-        : [];
+    const converted = walk(data, schema, schema, path);
+    const groupNames =
+      file === 'city-states.json'
+        ? cityStateGroups
+        : file === 'diplomacy.json'
+          ? diplomacyGroups
+          : null;
+    const groups = groupNames && isRecord(converted) ? converted : null;
+    const groupedRows: unknown[] = [];
+    if (groups && groupNames) {
+      for (const group of groupNames) {
+        const entries = groups[group];
+        if (!isRecord(entries)) continue;
+        grouped[group] = entries as RecordGroup;
+        if (group === 'cityStateKinds') continue;
+        for (const [key, row] of Object.entries(entries)) {
+          groupedRows.push(row);
+          if (!isRecord(row) || row.id !== key)
+            problems.push(`ERROR data/rules/${file} /${group}/${key}: id must match its key`);
+          if (
+            group === 'attitudeModifiers' &&
+            isRecord(row) &&
+            row.holdTurns === 'DENOUNCE_TURNS'
+          ) {
+            const turns = constants.DIP?.DENOUNCE_TURNS;
+            if (turns === undefined)
+              problems.push(
+                `ERROR data/rules/${file} /${group}/${key}/holdTurns: missing constant DIP.DENOUNCE_TURNS`,
+              );
+            else row.holdTurns = turns;
+          }
+          if (
+            group === 'casusBelli' &&
+            isRecord(row) &&
+            typeof row.declarationGrievance === 'string' &&
+            !Object.hasOwn(constants.DIP ?? {}, row.declarationGrievance)
+          )
+            problems.push(
+              `ERROR data/rules/${file} /${group}/${key}/declarationGrievance: missing constant DIP.${row.declarationGrievance}`,
+            );
+          if (
+            group === 'cityStates' &&
+            isRecord(row) &&
+            typeof row.type === 'string' &&
+            (!isRecord(groups.cityStateKinds) || !Object.hasOwn(groups.cityStateKinds, row.type))
+          )
+            problems.push(
+              `ERROR data/rules/${file} /${group}/${key}/type: unknown kind ${row.type}`,
+            );
+        }
+      }
+    }
+    const rows = groups
+      ? groupedRows
+      : Array.isArray(converted)
+        ? converted
+        : isRecord(converted)
+          ? Object.values(converted)
+          : [];
     for (const row of rows) {
       if (!isRecord(row) || typeof row.id !== 'string' || !idPattern.test(row.id)) {
         problems.push(`ERROR data/rules/${file} /: invalid or missing id`);
@@ -323,6 +460,19 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       if (Object.hasOwn(records, row.id)) {
         problems.push(`ERROR data/rules/${file} /: duplicate id ${row.id}`);
         continue;
+      }
+      if (file === 'projects.json' && row.kind === 'victory' && row.victory === 'science') {
+        const cell = rawConstants.get('VIC.SPACE_COMPONENT_COST');
+        const cost = constants.VIC?.SPACE_COMPONENT_COST;
+        if (cell === undefined || cost === undefined)
+          problems.push(
+            `ERROR ruleset /${row.id}/baseCost: missing constant VIC.SPACE_COMPONENT_COST`,
+          );
+        else if (cell.kind !== 'amount' || !(cost > 0))
+          problems.push(
+            `ERROR ruleset /${row.id}/baseCost: VIC.SPACE_COMPONENT_COST must be a positive amount`,
+          );
+        else row.baseCost = cost;
       }
       records[row.id] = row;
       (order[row.id.split('.')[0]!] ??= []).push(row.id);
@@ -340,5 +490,5 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const hash = cyrb128(canonicalRaw(raw))
     .map((word) => word.toString(16).padStart(8, '0'))
     .join('');
-  return frozen({ version: manifest.version, hash, constants, records, order });
+  return frozen({ version: manifest.version, hash, constants, records, order, ...grouped });
 }

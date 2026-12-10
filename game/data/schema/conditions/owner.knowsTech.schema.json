@@ -1,0 +1,12 @@
+{
+  "$comment": "deferred-to-WP-131",
+  "type": "object",
+  "properties": {
+    "tech": {
+      "type": "string",
+      "idCategory": "tech"
+    }
+  },
+  "required": ["tech"],
+  "additionalProperties": false
+}

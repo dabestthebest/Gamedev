@@ -14,6 +14,86 @@
   font-size: 12px;
 }
 
+.lens-overlay text.lens-number {
+  font-size: calc(12px * var(--lens-number-scale, 1));
+  stroke-width: calc(2px * var(--lens-number-scale, 1));
+}
+
+.hide-yield-labels .lens-yield {
+  display: none;
+}
+
+.layout-spinner {
+  display: inline-block;
+  inline-size: 0.8rem;
+  block-size: 0.8rem;
+  margin-inline-start: 0.5rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 50%;
+  animation: layout-spin 0.8s linear infinite;
+}
+
+@keyframes layout-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layout-spinner {
+    animation: none;
+  }
+}
+
+.pin-wheel-container {
+  container-type: inline-size;
+}
+
+.pin-wheel {
+  position: relative;
+  width: min(100%, 28rem);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.pin-wheel-option {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  transform: translate(-50%, -50%) rotate(var(--pin-angle)) translateY(-8rem)
+    rotate(calc(-1 * var(--pin-angle)));
+}
+
+.pin-wheel-option button {
+  max-inline-size: 8.5rem;
+  overflow-wrap: anywhere;
+}
+
+.pin-wheel-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@container (width < 22rem) {
+  .pin-wheel {
+    aspect-ratio: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .pin-wheel-option {
+    position: static;
+    transform: none;
+  }
+
+  .pin-wheel-pages {
+    grid-column: 1 / -1;
+  }
+}
+
 .lens-legend {
   display: flex;
   flex-wrap: wrap;
@@ -48,7 +128,7 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='6'%3E%3Cpath d='M0 3Q2 0 4 3T8 3' fill='none' stroke='%23172331'/%3E%3C/svg%3E");
 }
 
-.number-tooltip {
+.tooltip {
   position: fixed;
   z-index: 10;
   box-sizing: border-box;
@@ -57,4 +137,21 @@
   color: #f3f6fc;
   background: #172331;
   border: 1px solid #758297;
+}
+
+.tooltip-anchor > .action {
+  width: 100%;
+}
+
+.content-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+}
+
+.roster .tooltip-anchor > button {
+  width: 100%;
 }

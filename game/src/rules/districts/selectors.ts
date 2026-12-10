@@ -7,7 +7,13 @@ import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext, Validation } from '#rules/engine/types.ts';
 import { hasRiver, isCoastal, isWater, neighbours } from '#rules/map/selectors.ts';
-import type { CityId, CivId, DistrictTypeId, WonderId } from '#rules/state/ids.ts';
+import type {
+  CityId,
+  CivId,
+  DistrictTypeId,
+  GreatPersonClassId,
+  WonderId,
+} from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, resourceVisible, tileYield } from '#rules/tiles/selectors.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
@@ -274,6 +280,39 @@ export function districtActive(state: Readonly<GameState>, rules: Ruleset, distr
 export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city: CityId) {
   return Object.values(state.districts.byTile).filter(
     (district) => district.city === city && districtActive(state, rules, district),
+  );
+}
+
+export function districtGreatPersonPoints(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: CityId,
+): Partial<Record<GreatPersonClassId, ReturnType<typeof breakdown>>> {
+  const owner = state.cities[city]?.owner;
+  if (owner === undefined) return {};
+  const classes = new Map<GreatPersonClassId, ReturnType<typeof breakdownPart>[]>();
+  for (const { type, buildings } of activeDistricts(state, rules, city)) {
+    const row = rules.records[type];
+    if (!row?.specialty || typeof row.gpClass !== 'string') continue;
+    const gpClass = row.gpClass as GreatPersonClassId;
+    const parts = classes.get(gpClass) ?? [];
+    classes.set(gpClass, parts);
+    parts.push(
+      breakdownPart(type, rules.constants.DIST?.GPP_PER_DISTRICT ?? 10, 'base', {
+        kind: 'district',
+        id: type,
+        civ: owner,
+        city,
+      }),
+    );
+    for (const { id, pillaged } of buildings) {
+      const value = rules.records[id]?.gpp;
+      if (!pillaged && typeof value === 'number' && value > 0)
+        parts.push(breakdownPart(id, value, 'add', { kind: 'building', id, civ: owner, city }));
+    }
+  }
+  return Object.fromEntries(
+    [...classes].map(([gpClass, parts]) => [gpClass, breakdown('T10', parts)]),
   );
 }
 

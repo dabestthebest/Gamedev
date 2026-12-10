@@ -19,3 +19,17 @@ export function villageSmokeSave() {
     'quick',
   );
 }
+
+export function explorerSmokeSave(village: boolean) {
+  const { state, tiles, units } = makeState(['gSgVg.'], {
+    rules: loadRuleset(),
+    units: { S: { owner: 0, type: 'unit.scout' } },
+  });
+  state.units[units.S!]!.order = { kind: 'explore' };
+  if (village) state.world.villages.push(tiles.V!);
+  return createSave(
+    state,
+    { name: 'Explorer smoke', gameId: 'explorer-smoke', buildId: 'test', playSeconds: 0 },
+    'quick',
+  );
+}

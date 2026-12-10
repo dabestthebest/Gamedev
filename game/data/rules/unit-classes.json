@@ -26,5 +26,25 @@
   {
     "id": "uclass.civilian",
     "military": false
+  },
+  {
+    "id": "uclass.siege",
+    "military": true
+  },
+  {
+    "id": "uclass.light_cavalry",
+    "military": true
+  },
+  {
+    "id": "uclass.heavy_cavalry",
+    "military": true
+  },
+  {
+    "id": "uclass.religious",
+    "military": false
+  },
+  {
+    "id": "uclass.great_person",
+    "military": false
   }
 ]

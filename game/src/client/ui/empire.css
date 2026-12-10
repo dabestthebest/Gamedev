@@ -85,14 +85,14 @@
   background: #213447;
   line-height: 1.2;
 }
-.tech-node strong,
+.tech-node > strong,
 .tech-meta {
   display: block;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.tech-node strong {
+.tech-node > strong {
   margin-right: 22px;
 }
 .tech-meta,

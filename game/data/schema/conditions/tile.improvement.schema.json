@@ -1,0 +1,12 @@
+{
+  "$comment": "deferred-to-WP-114",
+  "type": "object",
+  "properties": {
+    "improvement": {
+      "type": "string",
+      "idCategory": "imp"
+    }
+  },
+  "required": ["improvement"],
+  "additionalProperties": false
+}

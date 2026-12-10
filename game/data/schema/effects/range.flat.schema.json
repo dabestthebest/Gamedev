@@ -1,0 +1,31 @@
+{
+  "$comment": "deferred-to-WP-018",
+  "type": "object",
+  "properties": {
+    "amount": {
+      "$ref": "common.schema.json#/$defs/int"
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "uclass"
+      }
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "unit"
+      }
+    },
+    "domain": {
+      "enum": ["land", "naval"]
+    },
+    "military": {
+      "type": "boolean"
+    }
+  },
+  "required": ["amount"],
+  "additionalProperties": false
+}

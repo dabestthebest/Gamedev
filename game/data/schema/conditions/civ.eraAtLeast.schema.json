@@ -1,0 +1,12 @@
+{
+  "$comment": "deferred-to-WP-102",
+  "type": "object",
+  "required": ["era"],
+  "additionalProperties": false,
+  "properties": {
+    "era": {
+      "type": "string",
+      "idCategory": "era"
+    }
+  }
+}

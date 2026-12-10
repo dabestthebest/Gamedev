@@ -1,0 +1,368 @@
+{
+  "attitudeModifiers": {
+    "attitude.years_of_peace": {
+      "id": "attitude.years_of_peace",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": 10,
+      "expiryTurns": null
+    },
+    "attitude.open_borders": {
+      "id": "attitude.open_borders",
+      "kind": "live",
+      "value": 3,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.trade_routes": {
+      "id": "attitude.trade_routes",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.trading_partners": {
+      "id": "attitude.trading_partners",
+      "kind": "live",
+      "value": 3,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.declared_friends": {
+      "id": "attitude.declared_friends",
+      "kind": "live",
+      "value": 20,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.defensive_pact": {
+      "id": "attitude.defensive_pact",
+      "kind": "live",
+      "value": 10,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.allied": {
+      "id": "attitude.allied",
+      "kind": "live",
+      "value": 10,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.common_enemy": {
+      "id": "attitude.common_enemy",
+      "kind": "live",
+      "value": 5,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": 10,
+      "expiryTurns": null
+    },
+    "attitude.agenda": {
+      "id": "attitude.agenda",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.shared_faith": {
+      "id": "attitude.shared_faith",
+      "kind": "live",
+      "value": 3,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.at_war": {
+      "id": "attitude.at_war",
+      "kind": "live",
+      "value": -20,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.grievances": {
+      "id": "attitude.grievances",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.warmonger": {
+      "id": "attitude.warmonger",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.holds_our_cities": {
+      "id": "attitude.holds_our_cities",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": -30,
+      "expiryTurns": null
+    },
+    "attitude.friends_with_enemy": {
+      "id": "attitude.friends_with_enemy",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": -10,
+      "expiryTurns": null
+    },
+    "attitude.troops_on_border": {
+      "id": "attitude.troops_on_border",
+      "kind": "live",
+      "value": -2,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.close_to_victory": {
+      "id": "attitude.close_to_victory",
+      "kind": "live",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": null,
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.past_friendship": {
+      "id": "attitude.past_friendship",
+      "kind": "event",
+      "value": 20,
+      "holdTurns": 0,
+      "decayPerTurn": 1,
+      "stack": "refresh",
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.denounced_us": {
+      "id": "attitude.denounced_us",
+      "kind": "event",
+      "value": -15,
+      "holdTurns": "DENOUNCE_TURNS",
+      "decayPerTurn": 1,
+      "stack": "refresh",
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.denounced_friend": {
+      "id": "attitude.denounced_friend",
+      "kind": "event",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": -10,
+      "expiryTurns": null
+    },
+    "attitude.denounced_enemy": {
+      "id": "attitude.denounced_enemy",
+      "kind": "event",
+      "value": 5,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": 10,
+      "expiryTurns": null
+    },
+    "attitude.gifts": {
+      "id": "attitude.gifts",
+      "kind": "event",
+      "value": null,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": 8,
+      "expiryTurns": null
+    },
+    "attitude.liberated_city": {
+      "id": "attitude.liberated_city",
+      "kind": "event",
+      "value": 20,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": 40,
+      "expiryTurns": null
+    },
+    "attitude.kept_promise": {
+      "id": "attitude.kept_promise",
+      "kind": "event",
+      "value": 5,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": 10,
+      "expiryTurns": null
+    },
+    "attitude.betrayed_us": {
+      "id": "attitude.betrayed_us",
+      "kind": "event",
+      "value": -40,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "refresh",
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.backstabber": {
+      "id": "attitude.backstabber",
+      "kind": "event",
+      "value": -15,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "refresh",
+      "cap": null,
+      "expiryTurns": null
+    },
+    "attitude.broke_deal": {
+      "id": "attitude.broke_deal",
+      "kind": "event",
+      "value": -10,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": -20,
+      "expiryTurns": null
+    },
+    "attitude.settled_near": {
+      "id": "attitude.settled_near",
+      "kind": "event",
+      "value": -3,
+      "holdTurns": 0,
+      "decayPerTurn": 0.1,
+      "stack": "add",
+      "cap": -9,
+      "expiryTurns": null
+    },
+    "attitude.refused_promise": {
+      "id": "attitude.refused_promise",
+      "kind": "event",
+      "value": -6,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": -12,
+      "expiryTurns": null
+    },
+    "attitude.broke_promise": {
+      "id": "attitude.broke_promise",
+      "kind": "event",
+      "value": -10,
+      "holdTurns": 0,
+      "decayPerTurn": 0.1,
+      "stack": "add",
+      "cap": -20,
+      "expiryTurns": null
+    },
+    "attitude.made_demands": {
+      "id": "attitude.made_demands",
+      "kind": "event",
+      "value": -10,
+      "holdTurns": 0,
+      "decayPerTurn": 0.2,
+      "stack": "add",
+      "cap": -20,
+      "expiryTurns": null
+    },
+    "attitude.converted_our_cities": {
+      "id": "attitude.converted_our_cities",
+      "kind": "event",
+      "value": -2,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": "instance",
+      "cap": -6,
+      "expiryTurns": 30
+    },
+    "attitude.converted_our_holy_city": {
+      "id": "attitude.converted_our_holy_city",
+      "kind": "event",
+      "value": -8,
+      "holdTurns": 0,
+      "decayPerTurn": 0,
+      "stack": "refresh",
+      "cap": null,
+      "expiryTurns": 50
+    }
+  },
+  "promises": {
+    "promise.no_settling": {
+      "id": "promise.no_settling",
+      "trigger": "settledNear",
+      "breaksOn": "CityFounded"
+    },
+    "promise.no_war": {
+      "id": "promise.no_war",
+      "trigger": "troopsOnBorder",
+      "breaksOn": "WarDeclared"
+    },
+    "promise.stop_converting": {
+      "id": "promise.stop_converting",
+      "trigger": "converted",
+      "breaksOn": "ReligionSpread"
+    }
+  },
+  "casusBelli": {
+    "casus.surprise": {
+      "id": "casus.surprise",
+      "declarationGrievance": "G_SURPRISE",
+      "halvesCapture": false
+    },
+    "casus.formal": {
+      "id": "casus.formal",
+      "declarationGrievance": "G_FORMAL",
+      "halvesCapture": false
+    },
+    "casus.justified": {
+      "id": "casus.justified",
+      "declarationGrievance": "G_JUSTIFIED",
+      "halvesCapture": true
+    }
+  }
+}

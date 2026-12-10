@@ -37,6 +37,7 @@ export function useCamera(width: number, height: number, selection: Point | null
   const bounds = cameraBounds(camera, map);
   return {
     bounds,
+    zoom: camera.zoom,
     ref,
     viewBox: `${bounds.x} ${bounds.y} ${bounds.width} ${bounds.height}`,
     onPointerDown(event: PointerEvent) {

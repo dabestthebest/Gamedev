@@ -1,0 +1,38 @@
+{
+  "CS_TIER_YIELD": {
+    "kind": "amount",
+    "value": 2
+  },
+  "CS_TIER_GOLD": {
+    "kind": "amount",
+    "value": 4
+  },
+  "GENEVA_SCIENCE_PCT": {
+    "kind": "pct",
+    "value": 10
+  },
+  "ANTANANARIVO_PCT_PER_GP": {
+    "kind": "pct",
+    "value": 3
+  },
+  "ANTANANARIVO_MAX_PCT": {
+    "kind": "pct",
+    "value": 30
+  },
+  "MOGADISHU_ROUTE_GOLD": {
+    "kind": "amount",
+    "value": 2
+  },
+  "KABUL_XP_PCT": {
+    "kind": "pct",
+    "value": 100
+  },
+  "BRUSSELS_WONDER_PCT": {
+    "kind": "pct",
+    "value": 15
+  },
+  "AUCKLAND_COAST_PRODUCTION": {
+    "kind": "amount",
+    "value": 1
+  }
+}

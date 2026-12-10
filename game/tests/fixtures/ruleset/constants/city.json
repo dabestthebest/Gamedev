@@ -1,0 +1,4 @@
+{
+  "CLAIM_RADIUS": { "kind": "int", "value": 4 },
+  "WORK_RADIUS": { "kind": "int", "value": 3 }
+}

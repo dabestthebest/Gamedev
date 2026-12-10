@@ -4,10 +4,18 @@ import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
+import type { DerivedCache, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CityId, CivId } from '#rules/state/ids.ts';
 
 type Node = { id: number; cost: number };
+type RouteCity = Pick<GameState['cities'][number], 'id' | 'owner' | 'tile'>;
+export interface RouteKnowledge {
+  cities: ReadonlyMap<CityId, RouteCity>;
+  ownerAt: (tile: TileIndex) => CivId | null | undefined;
+  harborAt: (tile: TileIndex) => boolean;
+  passableAt: (tile: TileIndex) => boolean;
+}
 const compare = (a: Node, b: Node) => a.cost - b.cost || a.id - b.id;
 
 function shortest(
@@ -50,6 +58,47 @@ function chain(previous: ReadonlyMap<number, number>, destination: number) {
   return path.reverse();
 }
 
+type LegCache = Map<CityId, ReturnType<typeof shortest>>;
+const tradeLegs = new WeakMap<
+  DerivedCache,
+  {
+    state: Readonly<GameState>;
+    rules: Ruleset;
+    rev: number;
+    live: Map<CivId, LegCache>;
+    observed: Map<CivId, { visible: ReadonlySet<TileIndex>; legs: LegCache }>;
+  }
+>();
+
+export function cachedLegs(
+  state: Readonly<GameState>,
+  { cache, rules }: RulesContext<Ruleset>,
+  civ: CivId,
+  view: 'live' | 'observed',
+) {
+  let entry = tradeLegs.get(cache);
+  if (!entry || entry.state !== state || entry.rules !== rules || entry.rev !== cache.rev) {
+    entry = { state, rules, rev: cache.rev, live: new Map(), observed: new Map() };
+    tradeLegs.set(cache, entry);
+  }
+  if (view === 'live') {
+    let legs = entry.live.get(civ);
+    if (!legs) entry.live.set(civ, (legs = new Map()));
+    return legs;
+  }
+  const visible = cache.visible.get(civ);
+  let observed = entry.observed.get(civ);
+  if (
+    !observed ||
+    observed.visible.size !== (visible?.size ?? 0) ||
+    (visible && [...visible].some((tile) => !observed!.visible.has(tile)))
+  ) {
+    observed = { visible: new Set(visible), legs: new Map() };
+    entry.observed.set(civ, observed);
+  }
+  return observed.legs;
+}
+
 const pair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
   state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
 
@@ -62,7 +111,12 @@ export function hostile(state: Readonly<GameState>, civ: CivId, other: CivId) {
   );
 }
 
-function routeTerrain(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+function routeTerrain(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  knowledge?: RouteKnowledge,
+) {
   const seat = state.civs[civ]!;
   const explored = decodeBitset(seat.explored, state.map.tiles.length);
   const unlocks = new Set(
@@ -74,19 +128,26 @@ function routeTerrain(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
   const range = constants?.ROUTE_RANGE ?? 20;
   const land = constants?.ROUTE_LAND_STEP ?? 2;
   const sea = constants?.ROUTE_WATER_STEP ?? 1;
-  const centers = new Set(Object.values(state.cities).map(({ tile }) => tile));
+  const centers = new Set(
+    (knowledge ? [...knowledge.cities.values()] : Object.values(state.cities)).map(
+      ({ tile }) => tile,
+    ),
+  );
   const allowed = (tile: TileIndex) => {
     const row = state.map.tiles[tile];
+    const owner = knowledge ? knowledge.ownerAt(tile) : row?.owner;
     return (
       row &&
-      isPassable(state, tile) &&
+      (knowledge ? knowledge.passableAt(tile) : isPassable(state, tile)) &&
       hasBit(explored, tile) &&
-      (row.owner === null || !hostile(state, civ, row.owner)) &&
+      owner !== undefined &&
+      (owner === null || !hostile(state, civ, owner)) &&
       (!isWater(state, tile) ||
         (unlocks.has('abl.sea_trade') && (row.terrain !== 'ter.ocean' || unlocks.has('abl.ocean'))))
     );
   };
   const harbor = (tile: TileIndex) => {
+    if (knowledge) return knowledge.harborAt(tile);
     const district = state.districts.byTile[tile];
     const city = district && state.cities[district.city];
     return (
@@ -182,26 +243,28 @@ export function routePath(
   civ: CivId,
   origin: CityId,
   destination: CityId,
+  knowledge?: RouteKnowledge,
+  legs: LegCache = new Map(),
 ) {
   const seat = state.civs[civ];
-  const from = state.cities[origin];
-  const to = state.cities[destination];
+  const cityAt = (id: CityId) => (knowledge ? knowledge.cities.get(id) : state.cities[id]);
+  const from = cityAt(origin);
+  const to = cityAt(destination);
   const noPath = { ok: false, reason: 'ERR_TRADE_NO_PATH' } as const;
   if (seat?.kind !== 'major' || !seat.alive || !from || !to) return noPath;
-  const { allowed, tileEdges, range } = routeTerrain(state, rules, civ);
+  const { allowed, tileEdges, range } = routeTerrain(state, rules, civ, knowledge);
   if (!allowed(from.tile) || !allowed(to.tile)) return noPath;
 
-  const relays = Object.values(state.cities).filter(
+  const relays = (knowledge ? [...knowledge.cities.values()] : Object.values(state.cities)).filter(
     ({ id, tile }) =>
       id === destination ||
       (id !== origin && state.trade.posts[id]?.includes(civ) && allowed(tile)),
   );
-  const legs = new Map<CityId, ReturnType<typeof shortest>>();
   const routes = shortest(
     origin,
     (city) => {
-      const leg = shortest(state.cities[city]!.tile, tileEdges, range);
-      legs.set(city, leg);
+      let leg = legs.get(city);
+      if (!leg) legs.set(city, (leg = shortest(cityAt(city)!.tile, tileEdges, range)));
       return relays.flatMap(({ id, tile }) => {
         const cost = leg.costs.get(tile);
         return id !== city && cost !== undefined ? [{ id, cost }] : [];
@@ -226,7 +289,7 @@ export function routePath(
   const cities = chain(routes.previous, destination);
   const path = [from.tile];
   for (let i = 1; i < cities.length; i++) {
-    const end = state.cities[cities[i]!]!.tile;
+    const end = cityAt(cities[i]!)!.tile;
     path.push(...chain(legs.get(cities[i - 1]!)!.previous, end).slice(1));
   }
   return { ok: true, path, cost, usesWater: path.some((tile) => isWater(state, tile)) } as const;
@@ -239,10 +302,12 @@ export function tradeDestination(
   origin: CityId,
   destination: CityId,
   currentDestination?: CityId,
+  knowledge?: RouteKnowledge,
+  legs?: LegCache,
 ) {
   if (origin === destination || currentDestination === destination)
     return { ok: false, reason: 'ERR_TRADE_SAME_CITY' } as const;
-  const city = state.cities[destination];
+  const city = knowledge ? knowledge.cities.get(destination) : state.cities[destination];
   const owner = city && state.civs[city.owner];
   if (!city || !owner?.alive || (owner.kind !== 'major' && owner.kind !== 'cityState'))
     return { ok: false, reason: 'ERR_TRADE_INVALID_OWNER' } as const;
@@ -259,5 +324,5 @@ export function tradeDestination(
     )
   )
     return { ok: false, reason: 'ERR_TRADE_DUPLICATE' } as const;
-  return routePath(state, rules, civ, origin, destination);
+  return routePath(state, rules, civ, origin, destination, knowledge, legs);
 }

@@ -33,6 +33,15 @@ type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Building = Extract<Queue['items'][number], { kind: 'building' }>['id'];
 type CivicEffect = { kind: string; scope: string; when: unknown[]; params: { amount?: number } };
 
+export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => boolean) {
+  let remaining = rules.constants.AI!.AI_PURCHASES_PER_TURN!;
+  return (command: Extract<Command, { type: 'UpgradeUnit' | 'PurchaseTile' | 'PurchaseItem' }>) => {
+    if (remaining <= 0 || !attempt(command)) return false;
+    remaining--;
+    return true;
+  };
+}
+
 export function manageCity(
   state: Readonly<GameState>,
   ctx: Context,
@@ -208,13 +217,13 @@ export function planCityProduction(
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
   attempt: (command: Command | undefined) => boolean,
+  wantedBuilders = 0,
+  purchase = purchaseBudget(ctx.rules, attempt),
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
   const { AI } = ctx.rules.constants;
   const gold = () => state.civs[civ]!.gold;
-  const max = AI?.AI_PURCHASES_PER_TURN ?? 2;
-  let bought = 0;
   const clean = (city: City, item?: Queue['items'][number]) =>
     !(
       item?.kind === 'unit' &&
@@ -233,31 +242,37 @@ export function planCityProduction(
     const local = options.filter(
       (command) => command.city === city.id && clean(city, command.items[0]),
     );
-    const building = local
+    const best = local
       .flatMap((command) => {
         const item = command.items[0];
-        return item?.kind === 'building'
-          ? [{ command, value: buildingUtility(state, ctx, city, item.id) }]
-          : [];
+        if (item?.kind === 'building')
+          return [{ command, value: buildingUtility(state, ctx, city, item.id) }];
+        if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
+        const have =
+          Object.values(state.units).filter(
+            (unit) => unit.owner === civ && unit.type === 'unit.builder',
+          ).length +
+          cities
+            .flatMap((entry) => entry.queue)
+            .filter((queued) => queued.kind === 'unit' && queued.id === 'unit.builder').length;
+        const value = 10 * AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
+        return value > 0 ? [{ command, value }] : [];
       })
       .sort((a, b) => b.value - a.value)[0];
     for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus)) {
-      if (!priority && value <= (building?.value ?? 0)) break;
+      if (!priority && value <= (best?.value ?? 0)) break;
       if (state.map.tiles[item.tile]?.city !== city.id) {
         if (
-          bought >= max ||
           gold() <
-            tilePrice(state, ctx, city, item.tile) +
-              (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense() ||
-          !attempt({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
+            tilePrice(state, ctx, city, item.tile) + AI!.TILE_BUY_UPKEEP_TURNS! * expense() ||
+          !purchase({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
         )
           continue;
-        bought++;
       }
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
     attempt(
-      building?.command ??
+      best?.command ??
         local[0] ??
         (city.queue.length
           ? { type: 'SetQueue', civ, city: city.id, items: [], repeat: false }
@@ -289,7 +304,7 @@ export function planCityProduction(
         1,
         Math.ceil((productionRemaining(state, ctx.rules, city, item) - city.overflow) / production),
       );
-      if (turns < (AI?.PURCHASE_MIN_TURNS ?? 3)) return [];
+      if (turns < AI!.PURCHASE_MIN_TURNS!) return [];
       return [
         {
           city,
@@ -301,12 +316,10 @@ export function planCityProduction(
     })
     .sort((a, b) => b.value * a.turns - a.value * b.turns || a.city.id - b.city.id);
   for (const { city, item } of purchases) {
-    if (bought >= max) break;
     if (
       gold() - goldPrice(state, ctx.rules, city, item) >= reserve &&
-      attempt({ type: 'PurchaseItem', civ, city: city.id, item, currency: 'gold' })
+      purchase({ type: 'PurchaseItem', civ, city: city.id, item, currency: 'gold' })
     ) {
-      bought++;
       if (!city.queue.length) fillQueue(city, queueOptions());
     }
   }

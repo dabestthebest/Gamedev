@@ -2,7 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
-import { villageSmokeSave } from '../support/villageSmokeSave.ts';
+import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 
 test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost until explicitly accepted', async ({
   page,
@@ -46,10 +46,28 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await expect(pin).toHaveCount(0);
   const markedTile = map.locator(`[data-tile="${await tileFor(ghost).getAttribute('data-tile')}"]`);
   await page.screenshot({ path: info.outputPath('layout-ghost.png'), fullPage: true });
+  await markedTile.locator(':scope > polygon').first().click();
+  await expect(map.getByLabel('Tile preview')).toContainText('Pin: Campus');
+  await expect(page.getByRole('region', { name: 'City screen' })).toBeVisible();
+  await expect(ghost).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('suggested-pin-preview.png'), fullPage: true });
+  await panel.getByRole('button', { name: 'Suggest layout' }).focus();
   await page.keyboard.press('Escape');
   await expect(ghost).toHaveCount(0);
   await expect(pin).toHaveCount(0);
+  await expect(map.getByLabel('Tile preview')).not.toContainText('Pin: Campus');
+  await expect(map.getByLabel('Tile preview')).toContainText('Adjacency: 0.5');
   await expect(markedTile.locator('.lens-overlay text').filter({ hasText: /▦/ })).toHaveCount(1);
+  await panel.getByRole('button', { name: 'Suggest layout' }).click();
+  await expect(ghost).toHaveCount(1);
+  await map.getByRole('button', { name: 'Select units on tile 8' }).press('Enter');
+  await expect(page.getByRole('button', { name: /warrior/i })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await expect(panel).toHaveCount(0);
+  await expect(ghost).toHaveCount(0);
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
   await panel.getByRole('button', { name: 'Suggest layout' }).click();
   const suggestedTile = await tileFor(ghost).getAttribute('data-tile');
   await panel.getByRole('button', { name: 'Accept all' }).click();
@@ -144,6 +162,63 @@ test('WP-067-AC2 UI-510 TECH-120: queue gestures work on the tech name', async (
   await expect(queue).toHaveText('Queue: Sailing, Astrology, Pottery, Animal Husbandry, Archery');
   await queue.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('tech-name-gestures.png') });
+});
+
+test('WP-068a-AC2 UI-850: clicking a technology tooltip does not change the queue', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const screen = page.getByRole('dialog', { name: 'Technology' });
+  const writing = screen.locator('[data-tech="tech.writing"]');
+  await writing.getByRole('button', { name: 'Writing', exact: true }).hover();
+  await writing.getByRole('tooltip').getByText('Unlocked by:', { exact: false }).click();
+  await expect(screen.getByText('Queue: Empty')).toBeVisible();
+});
+
+test('WP-068a-AC2 UI-840: Escape dismisses a tooltip inside the active dialog first', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const technologies = page.getByRole('dialog', { name: 'Technology' });
+  await technologies.getByRole('button', { name: 'Writing', exact: true }).hover();
+  await expect(technologies.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(technologies).toBeVisible();
+  await expect(technologies.getByRole('tooltip')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(technologies).toBeHidden();
+  await page.getByRole('button', { name: 'Social policies' }).click();
+  const policies = page.getByRole('dialog', { name: 'Policy trees' });
+  await policies.getByRole('button', { name: 'Monarchy', exact: true }).hover();
+  await expect(policies.getByRole('tooltip')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(policies).toBeVisible();
+  await expect(policies.getByRole('tooltip')).toHaveCount(0);
+});
+
+test('WP-068a-AC2 UI-850: technology and policy tooltips show their direct prerequisites', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Research', { exact: true }).click();
+  await page.getByText('Research tree', { exact: true }).click();
+  const technologies = page.getByRole('dialog', { name: 'Technology' });
+  await technologies.getByRole('button', { name: 'Writing', exact: true }).hover();
+  await expect(technologies.getByRole('tooltip').getByText(/^Unlocked by:/)).toHaveText(
+    'Unlocked by: Pottery, Astrology',
+  );
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Social policies' }).click();
+  const policies = page.getByRole('dialog', { name: 'Policy trees' });
+  await policies.getByRole('button', { name: 'Monarchy', exact: true }).hover();
+  await expect(policies.getByRole('tooltip').getByText(/^Unlocked by:/)).toHaveText(
+    'Unlocked by: Legalism',
+  );
 });
 
 test('WP-067-AC1 UI-500 UI-510: search the full technology grid and open an unlock', async ({
@@ -260,10 +335,8 @@ test('WP-062 POL-300: the canonical roster shows deferred policies without enabl
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });
 });
 
-test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
-  page,
-}, info) => {
-  const { data, ...fixture } = await villageSmokeSave();
+async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmokeSave>) {
+  const { data, ...fixture } = await save;
   await page.goto('/?seed=42');
   await page.evaluate(
     async ({ fixture, bytes }) => {
@@ -285,6 +358,213 @@ test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending villag
   await page.reload();
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
+}
+
+test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave('repairs'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const cards = city.getByRole('article');
+  await expect(cards.first()).toContainText('City Center');
+  await expect(cards.nth(1)).toContainText(/Entertainment Complex.*Pillaged.*Arena.*pillaged/);
+  await city.getByRole('button', { name: 'Repair all' }).click();
+  await expect(page.getByRole('status')).toHaveText('Repairs queued.');
+  await city.screenshot({ path: info.outputPath('district-repairs.png') });
+});
+
+test('WP-077 UI-440 review: Repair all prioritizes repairs already queued', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave('queued-repairs'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await page.getByText('Production · Colony').click();
+  await expect(page.getByText(/^Queue: Warrior, Repair Entertainment Complex/)).toBeVisible();
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await city.getByRole('button', { name: 'Repair all' }).click();
+  await expect(page.getByRole('status')).toHaveText('Repairs queued.');
+  const queue = page.getByText(
+    /^Queue: Repair Entertainment Complex \(tile \d+\), Repair Arena \(tile \d+\), Warrior$/,
+  );
+  await expect(queue).toBeVisible();
+  await queue.screenshot({ path: info.outputPath('repair-priority.png') });
+});
+
+test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 UI-490: place a district on bought land and manage pins', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave('placement'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const map = page.getByRole('region', { name: 'World map' });
+  const hex = (tile: number) => map.locator(`[data-tile="${tile}"]`);
+  let release!: () => void;
+  const holdWorker = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/layout.worker-*.js', async (route) => {
+    await holdWorker;
+    await route.continue();
+  });
+  const layout = page.getByRole('region', { name: 'City layout suggestions' });
+  const suggest = layout.getByRole('button', { name: 'Suggest layout' });
+  await suggest.click();
+  try {
+    await expect(suggest).toBeDisabled();
+    await expect(layout.getByRole('progressbar', { name: 'Planning layout' })).toBeVisible();
+    await layout.screenshot({ path: info.outputPath('layout-pending.png') });
+  } finally {
+    release();
+  }
+  await expect(suggest).toBeEnabled();
+  await layout.getByRole('button', { name: 'Dismiss' }).click();
+  const controls = map.getByRole('region', { name: 'City map controls' });
+  await controls.getByRole('button', { name: 'Pin mode' }).click();
+  await hex(4).press('Enter');
+  await map
+    .getByRole('group', { name: 'Choose pin for tile 4' })
+    .screenshot({ path: info.outputPath('pin-wheel.png') });
+  const wheel = map.getByRole('group', { name: 'Choose pin for tile 4' });
+  const next = wheel.getByRole('button', { name: 'Next pin choices' });
+  const previous = wheel.getByRole('button', { name: 'Previous pin choices' });
+  const wonder = wheel.getByRole('button', { name: 'Estadio Do Maracana' });
+  let pages = 0;
+  while ((await next.isEnabled()) && !(await wonder.isVisible())) {
+    await next.click();
+    pages++;
+  }
+  await wonder.click({ trial: true });
+  await wheel.screenshot({ path: info.outputPath('pin-wheel-wonders.png') });
+  for (let index = 0; index < pages; index++) await previous.click();
+  await map
+    .getByRole('group', { name: 'Choose pin for tile 4' })
+    .getByRole('button', { name: 'Campus', exact: true })
+    .click();
+  await expect(
+    hex(4)
+      .locator('title')
+      .filter({ hasText: /^Pin: Campus$/ }),
+  ).toHaveCount(1);
+  await hex(4).locator(':scope > polygon').first().click({ button: 'right' });
+  await expect(
+    hex(4)
+      .locator('title')
+      .filter({ hasText: /^Pin: Campus$/ }),
+  ).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(controls.getByRole('button', { name: 'Pin mode' })).toHaveAttribute(
+    'aria-pressed',
+    'false',
+  );
+  await controls.getByRole('button', { name: 'Purchase tiles' }).click();
+  await expect(map.locator('title').filter({ hasText: /◉ 20/ }).first()).toBeAttached();
+  await map.screenshot({ path: info.outputPath('tile-prices.png') });
+  await controls.getByRole('combobox', { name: 'Place district' }).selectOption('dist.campus');
+  await expect(hex(4)).toHaveAttribute('data-fog', 'visible');
+  await expect(
+    map
+      .locator('title')
+      .filter({ hasText: /Rainforest 0\.5/ })
+      .first(),
+  ).toBeAttached();
+  await expect(map.locator('title').filter({ hasText: '★' })).toHaveCount(1);
+  const buy = map
+    .locator('title')
+    .filter({ hasText: /^Buy 20 gold/ })
+    .first();
+  await expect(buy).toBeAttached();
+  await map.screenshot({ path: info.outputPath('district-placement.png') });
+  await buy.locator('xpath=ancestor::*[@data-tile][1]').press('Shift+Enter');
+  const dialog = page.getByRole('dialog', { name: 'Confirm district placement' });
+  await expect(dialog).toContainText(
+    'Buy this tile for 20 gold and place Campus? Districts are permanent.',
+  );
+  await dialog.getByRole('button', { name: 'Confirm' }).click();
+  await expect(page.getByRole('status')).toHaveText('District site placed.');
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const cards = city.getByRole('article');
+  await expect(cards.first()).toContainText('City Center');
+  await expect(cards.nth(1)).toContainText(/Campus.*Site.*locked cost/);
+  await city.screenshot({ path: info.outputPath('district-buildings.png') });
+  await page.getByText('Production · Colony').click();
+  await expect(page.getByText(/^Queue: Warrior, Campus/)).toBeVisible();
+});
+
+test('WP-077 UI-430 review: a visible target enables Encampment strikes', async ({ page }) => {
+  await loadQuickFixture(page, layoutSmokeSave('strike-ready'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const strike = city.getByRole('button', { name: 'Strike', exact: true });
+  await expect(strike).toBeEnabled();
+  await strike.click();
+  await page.getByRole('button', { name: 'Preview attack on tile 8' }).press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Encampment struck.');
+});
+
+test('WP-077 UI-430 review: the Strike refusal is available on keyboard focus', async ({
+  page,
+}, testInfo) => {
+  await loadQuickFixture(page, layoutSmokeSave('strike-used'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const strike = city.getByRole('button', { name: 'Strike', exact: true });
+  await expect(strike).toHaveAttribute('aria-disabled', 'true');
+  await strike.scrollIntoViewIfNeeded();
+  await strike.focus();
+  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await expect(strike).toBeFocused();
+  await expect(strike).toHaveAccessibleDescription('Combat Strike Used');
+  await expect(city.getByRole('tooltip', { name: 'Combat Strike Used' })).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('strike-refusal.png') });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+});
+
+test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, explorerSmokeSave(true));
+  const modal = page.getByRole('dialog', { name: 'Tribal village rewards' });
+  await expect(modal).toBeHidden();
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  await expect(modal).toBeVisible();
+  await expect(page.getByRole('status')).toHaveText('ERR_TURN_BLOCKED');
+  await page.screenshot({ path: info.outputPath('automation-refusal.png') });
+});
+
+test('WP-070-AC3 AI-410: an explorer without a frontier goes to sleep and notifies the player', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 1000 });
+  await loadQuickFixture(page, explorerSmokeSave(false));
+  await page.getByRole('button', { name: 'End Turn' }).click();
+  const status = page.getByRole('status');
+  await expect(status).toContainText('Explorer has no frontier left.');
+  await status.scrollIntoViewIfNeeded();
+  await expect(status).toBeInViewport({ ratio: 1 });
+  await page.screenshot({ path: info.outputPath('explorer-sleep.png'), fullPage: true });
+});
+
+test('WP-076-AC5 UI-970: restore, minimize, reopen and choose the pending village reward', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, villageSmokeSave());
   const modal = page.getByRole('dialog', { name: 'Tribal village rewards' });
   await expect(modal).toBeVisible();
   await expect(modal.getByText('+50 gold')).toBeVisible();
@@ -481,6 +761,272 @@ test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the
   await expect(city).toHaveCount(0);
 });
 
+test('WP-068a-AC2 ARCH-860 UI-840: a disabled action explains the command refusal on focus', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const found = page.getByRole('button', { name: 'Found City' });
+  await expect(found).toBeDisabled();
+  await found.focus();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toHaveText('Only a Settler can found a city.');
+  await page.screenshot({ path: info.outputPath('found-city-action-tooltip.png') });
+  await page.keyboard.press('Enter');
+  await expect(page.getByText('No city founded yet.')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await page.getByRole('button', { name: /settler/i }).click();
+  await expect(found).toBeEnabled();
+});
+
+test('WP-068a-AC2 UI-850: unit hover explains content and Shift-click opens its Civilopedia', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.hover();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toContainText('Unlocked by:');
+  await expect(tooltip).toContainText('Settler');
+  await page.screenshot({ path: info.outputPath('unit-content-tooltip.png') });
+  await settler.click({ modifiers: ['Shift'] });
+  await expect(
+    page.getByRole('dialog', { name: 'Civilopedia' }).getByRole('heading', { name: 'Settler' }),
+  ).toBeVisible();
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+});
+
+test('WP-068b-AC2 ARCH-860 UI-850: an explored map tile exposes its site score breakdown', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('combobox', { name: 'Map lens' }).selectOption('1');
+  const tiles = page
+    .locator('[data-fog="visible"]:not([data-target])')
+    .filter({ has: page.locator('title', { hasText: 'Site value:' }) });
+  const index = await tiles.evaluateAll((entries) =>
+    entries.findIndex((tile) => {
+      const { left, top, width, height } = tile.querySelector('polygon')!.getBoundingClientRect();
+      return (
+        !tile.querySelector('.unit-marker, .city-marker') &&
+        tile.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+      );
+    }),
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  await tiles.nth(index).locator(':scope > polygon').first().click();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toContainText('Water housing:');
+  const value = preview.getByRole('button', { name: /site value/i });
+  await value.scrollIntoViewIfNeeded();
+  await page.mouse.move(1, 1);
+  await value.hover();
+  const tooltip = preview.getByRole('tooltip');
+  await expect(tooltip).toContainText(/Ring [123]/i);
+  await expect(tooltip).toContainText('Total:');
+  await page.screenshot({ path: info.outputPath('map-site-breakdown.png') });
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Map lens' })).toHaveValue('1');
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+});
+
+test('WP-068b-AC2 ARCH-860 UI-850: production Shift-click appends without opening Civilopedia', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByText(/^Production · /).click();
+  await page.getByRole('button', { name: 'Produce Warrior' }).click();
+  await page.getByRole('button', { name: 'Produce Scout' }).click({ modifiers: ['Shift'] });
+  const queue = page
+    .getByText('Queue:', { exact: false })
+    .filter({ has: page.getByRole('button', { name: 'Warrior', exact: true }) });
+  await expect(queue).toHaveText('Queue: Warrior, Scout');
+  await expect(page.getByRole('dialog', { name: 'Civilopedia' })).toBeHidden();
+});
+
+test('WP-068b review: crossing the board keeps the inspected site reachable', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('combobox', { name: 'Map lens' }).selectOption('1');
+  const sites = page.locator('[data-fog="visible"]:not([data-target])').filter({
+    has: page.locator('title', { hasText: /^Site value:/ }),
+  });
+  const site = sites.first();
+  const tile = await site.getAttribute('data-tile');
+  await site.locator(':scope > polygon').first().hover();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toHaveCount(0);
+  await site.locator(':scope > polygon').first().click();
+  await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
+  const value = preview.getByRole('button', { name: /site value/i });
+  await value.scrollIntoViewIfNeeded();
+  const other = sites.nth(1);
+  await other.locator(':scope > polygon').first().hover();
+  await page.waitForTimeout(350);
+  await expect(preview).toHaveText(new RegExp(`^Tile ${tile} ·`));
+  const box = (await value.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+  await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
+  await value.hover();
+  await expect(preview.getByRole('tooltip')).toContainText('Total:');
+  await page.screenshot({ path: info.outputPath('retained-site-preview.png') });
+  await site.locator(':scope > polygon').first().click();
+  await expect(preview).toHaveCount(0);
+});
+
+test('WP-068b review: Tab reaches a resource hex without a map action', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  const tile = await board.locator('[data-fog="visible"]:not([data-target])').evaluateAll((hexes) =>
+    hexes
+      .find((hex) => {
+        const { left, top, width, height } = hex.querySelector('polygon')!.getBoundingClientRect();
+        return (
+          !hex.querySelector('.unit-marker, .city-marker') &&
+          hex.querySelector('title') &&
+          hex.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+        );
+      })
+      ?.getAttribute('data-tile'),
+  );
+  expect(tile).toBeTruthy();
+  const hex = board.locator(`[data-tile="${tile}"]`);
+  await board.focus();
+  for (let i = 0; i < 30 && !(await hex.evaluate((node) => node === document.activeElement)); i++)
+    await page.keyboard.press('Tab');
+  await expect(hex).toBeFocused();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await hex.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(preview.getByRole('button')).toBeFocused();
+  await preview.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('keyboard-resource-preview.png') });
+});
+
+test('WP-068b review: choosing an unmarked hex clears the tile preview', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  const resource = board
+    .locator('[data-fog="visible"]')
+    .filter({ has: page.locator('title') })
+    .first();
+  const blank = board
+    .locator('[data-fog="visible"]:not([data-target])')
+    .filter({ hasNot: page.locator('title') })
+    .first();
+  await resource.locator(':scope > polygon').first().click();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toBeVisible();
+  await blank.locator(':scope > polygon').first().click();
+  await expect(preview).toHaveCount(0);
+});
+
+test('WP-068b review: an empty yield hex deselects the unit and opens its preview', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const warrior = page.getByRole('button', { name: /warrior/i });
+  await warrior.click();
+  const hex = page.getByRole('button', { name: 'Inspect tile 149', exact: true });
+  await hex.locator(':scope > polygon').first().click();
+  await expect(warrior).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.getByLabel('Tile preview')).toContainText('Tile 149');
+});
+
+test('WP-068b review: inspecting a site keeps its Settler breakdown after deselecting', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.click();
+  await page.getByRole('button', { name: 'Inspect tile 149', exact: true }).press('Enter');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await expect(lens).toHaveValue('0');
+  await lens.selectOption('3');
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview.getByRole('button', { name: /site value/i })).toBeVisible();
+  await expect(preview).toContainText('Water housing:');
+  await page.screenshot({
+    path: info.outputPath('settler-preview-after-deselection.png'),
+    fullPage: true,
+  });
+});
+
+test('WP-068b review: Escape returns focus to the board when the source hex lost its tab stop', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  await page.getByRole('button', { name: /settler/i }).click();
+  const hex = board.locator('[data-tile="149"]');
+  await hex.press('Space');
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview).toBeFocused();
+  await expect(hex).not.toHaveAttribute('tabindex');
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await expect(board).toBeFocused();
+});
+
+test('WP-068b review: Tab after clicking a hex reaches its preview', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const hex = page.getByRole('button', { name: 'Inspect tile 236', exact: true });
+  await hex.locator(':scope > polygon').first().click();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByLabel('Tile preview').getByRole('button', { name: 'Spices' }),
+  ).toBeFocused();
+});
+
+test('WP-068b review: Escape in the city screen leaves the map preview open', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  await page.getByRole('button', { name: /^Open city on tile/ }).click();
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview).toBeVisible();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByLabel('City name').press('Escape');
+  await expect(city).toHaveCount(0);
+  await expect(preview).toBeVisible();
+  await preview.press('Escape');
+  await expect(preview).toHaveCount(0);
+});
+
+test('WP-068b review: Shift-click explains a full production queue without changing it', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByText(/^Production · /).click();
+  const warrior = page.getByRole('button', { name: 'Produce Warrior' });
+  const scout = page.getByRole('button', { name: 'Produce Scout' });
+  await warrior.click();
+  for (let i = 0; i < 4; i++) await warrior.click({ modifiers: ['Shift'] });
+  const queue = page.getByText(/^Queue: Warrior/);
+  await expect(queue).toHaveText('Queue: Warrior, Warrior, Warrior, Warrior, Warrior');
+  await scout.click({ modifiers: ['Shift'] });
+  await expect(page.getByRole('status')).toHaveText('The production queue is full.');
+  await expect(queue).toHaveText('Queue: Warrior, Warrior, Warrior, Warrior, Warrior');
+  await scout.click();
+  await expect(page.getByText(/^Queue: Scout/)).toHaveText(
+    'Queue: Scout, Warrior, Warrior, Warrior, Warrior',
+  );
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {
@@ -495,6 +1041,72 @@ test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic len
   await expect(settler).toHaveAttribute('aria-pressed', 'false');
   await settler.click();
   await expect(lens).toHaveValue('1');
+});
+
+test('WP-068-AC2 UI-800 UI-820: legend keys match their overlays and yield numbers stay 12px at zoom', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const legend = page.locator('[aria-label="Lens legend"]');
+  const resources = page.getByRole('button', { name: 'Resource icons (Q)', exact: true });
+  await expect(legend).toContainText('◆ Luxury');
+  await resources.click();
+  await expect(legend).toHaveCount(0);
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  await expect(legend).toContainText('f Food · p Production · g Gold');
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await lens.selectOption('3');
+  await expect(legend).toContainText('◆ Luxury');
+  await expect(legend).toContainText('✓ Owned source');
+  await lens.selectOption('1');
+  await page.getByRole('combobox', { name: 'Colour-blind mode' }).selectOption('Tritanopia');
+  await expect(legend).not.toContainText('◆ Luxury');
+  await resources.click();
+  await expect(legend).toContainText('◆ Luxury');
+  await expect(legend.locator('.dots')).toHaveCSS('background-color', 'rgb(0, 158, 115)');
+  await expect(legend.locator('.waves')).toHaveCSS('background-color', 'rgb(204, 204, 204)');
+  await expect(legend.locator('.hatch')).toHaveCSS('background-color', 'rgb(213, 94, 0)');
+
+  const board = page.getByLabel(/^Hex map/);
+  const text = board.locator('text.lens-number').filter({ hasText: /\d/ }).first();
+  const fontSize = () =>
+    text.evaluate(
+      (node) =>
+        parseFloat(getComputedStyle(node).fontSize) * (node as SVGTextElement).getScreenCTM()!.a,
+    );
+  await expect.poll(fontSize).toBeCloseTo(12, 1);
+  const initial = await board.getAttribute('viewBox');
+  await board.hover();
+  await page.mouse.wheel(0, -300);
+  await expect(board).not.toHaveAttribute('viewBox', initial!);
+  await expect.poll(fontSize).toBeCloseTo(12, 1);
+  await page.screenshot({ path: info.outputPath('tritanopia-legend-yields.png') });
+});
+
+test('WP-068 review: hide overlapping yield labels when zoomed out', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const label = board.locator('text.lens-yield').filter({ hasText: /\d/ }).first();
+  await board.hover();
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200);
+  await expect(label).toBeHidden();
+  await page.screenshot({ path: info.outputPath('uncluttered-overview.png') });
+  for (let i = 0; i < 16; i++) await page.mouse.wheel(0, -200);
+  await expect(label).toBeVisible();
+});
+
+test('WP-068 review: maximum zoom shows yield labels at 900px', async ({ page }, info) => {
+  await page.setViewportSize({ width: 900, height: 720 });
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const label = board.locator('text.lens-yield').filter({ hasText: /\d/ }).first();
+  await expect(label).toBeHidden();
+  await board.hover();
+  for (let i = 0; i < 10; i++) await page.mouse.wheel(0, -200);
+  await expect(label).toBeVisible();
+  await page.screenshot({ path: info.outputPath('narrow-zoom-yields.png') });
 });
 
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({

@@ -5,7 +5,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectProduction } from '#rules/districts/projects.ts';
-import { cityAdjacency } from '#rules/districts/selectors.ts';
+import { baseDistrictType, cityAdjacency } from '#rules/districts/selectors.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
@@ -32,7 +32,7 @@ const citizensEat = (ctx: RulesContext<Ruleset>, city: City) =>
 function buildingEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const local = activeBuildings(state, ctx.rules, city).flatMap(({ id }) =>
     ((ctx.rules.records[id]?.effects ?? []) as Effect[])
-      .filter((effect) => effect.scope === 'thisCity' && !effect.when.length)
+      .filter((effect) => effect.scope === 'thisCity')
       .map((effect) => ({ id, effect, city: city.id })),
   );
   return [...local, ...areaBuildingEffects(state, ctx.rules, city)].sort((a, b) =>
@@ -57,7 +57,12 @@ export function centerYields(
   };
 }
 
-function flatCityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+function flatCityYields(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  adjacency?: ReturnType<typeof cityAdjacency>,
+) {
   const effects = collectEffects(
     state,
     ctx,
@@ -76,11 +81,25 @@ function flatCityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, 
   let completedWonders: number | undefined;
   for (const { effect, source } of effects) {
     const { yield: kind, amount, per } = effect.params;
-    if (typeof amount !== 'number') continue;
     const match = kinds.find((yieldKind) => yieldKind === kind);
     if (!match) continue;
     let value: number;
-    if (effect.kind === 'yield.flat') value = amount;
+    if (effect.kind === 'yield.fromAdjacency') {
+      const { district, pct } = effect.params;
+      if (typeof district !== 'string') continue;
+      adjacency ??= cityAdjacency(state, ctx, city.id);
+      const actual =
+        adjacency.find(
+          ({ part }) =>
+            part.label === district || baseDistrictType(ctx.rules, part.label) === district,
+        )?.part.value ?? 0;
+      value = effectAppliers['yield.fromAdjacency'](
+        { pct: typeof pct === 'number' ? pct : undefined },
+        actual,
+      );
+      if (value === 0) continue;
+    } else if (typeof amount !== 'number') continue;
+    else if (effect.kind === 'yield.flat') value = amount;
     else if (effect.kind === 'yield.perPopulation' && typeof per === 'number' && per > 0)
       value = effectAppliers['yield.perPopulation']({ amount, per }, city.population);
     else if (effect.kind === 'yield.perWonder') {
@@ -97,8 +116,8 @@ function flatCityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, 
 export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const center = centerYields(state, ctx, city);
   const worked = city.worked.map((tile) => tileYield(state, ctx, tile, city.owner));
-  const flat = flatCityYields(state, ctx, city);
   const adjacency = cityAdjacency(state, ctx, city.id);
+  const flat = flatCityYields(state, ctx, city, adjacency);
   const item = city.queue[0];
   const project =
     item?.kind === 'project' &&
@@ -193,7 +212,7 @@ export function cityHousing(state: Readonly<GameState>, ctx: RulesContext<Rulese
   const flat = effects.reduce(
     (sum, { effect }) =>
       effect.kind === 'housing.flat' &&
-      !effect.when.length &&
+      effect.when.every(({ kind }) => kind === 'coastal' && isCoastal(state, city.tile)) &&
       typeof effect.params.amount === 'number'
         ? sum + effect.params.amount
         : sum,

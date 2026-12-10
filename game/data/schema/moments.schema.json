@@ -1,0 +1,189 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^moment\\.[a-z0-9_]+$"
+      },
+      "score": {
+        "type": ["integer", "null"]
+      },
+      "limit": {
+        "enum": ["each", "once", "first", "maxPerTurn", "oncePerEra"]
+      },
+      "limitN": {
+        "anyOf": [
+          {
+            "type": "integer",
+            "minimum": 1
+          },
+          {
+            "const": "ERA.TO_ARMS_KILLS_PER_TURN"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "subject": {
+        "enum": [
+          "otherCiv",
+          "naturalWonder",
+          "landmass",
+          "city",
+          "districtType",
+          "era",
+          "policyTree",
+          "partnerCiv",
+          "cityState",
+          "destinationCity",
+          null
+        ]
+      },
+      "eraFrom": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "eraTo": {
+        "type": "string",
+        "idCategory": "era"
+      },
+      "triggers": {
+        "type": "array",
+        "items": {
+          "enum": [
+            "BuildingCompleted",
+            "CampDestroyed",
+            "CityConverted",
+            "CityFounded",
+            "CityGrew",
+            "CityTransferred",
+            "CivEliminated",
+            "CivEraEntered",
+            "CivsMet",
+            "DistrictCompleted",
+            "EffectGranted",
+            "EurekaTriggered",
+            "FreeCityJoined",
+            "GreatPersonRecruited",
+            "ItemProduced",
+            "ItemPurchased",
+            "NaturalWonderDiscovered",
+            "PantheonFounded",
+            "PolicyTreeCompleted",
+            "ProjectCompleted",
+            "ReligionEnhanced",
+            "ReligionFounded",
+            "SuzerainChanged",
+            "TradeRouteChanged",
+            "TradeRouteStarted",
+            "UnitRemoved",
+            "VillageRewardGranted",
+            "WonderCompleted"
+          ]
+        },
+        "uniqueItems": true,
+        "minItems": 1
+      },
+      "dedication": {
+        "anyOf": [
+          {
+            "type": "string",
+            "idCategory": "ded"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      }
+    },
+    "required": [
+      "id",
+      "score",
+      "limit",
+      "limitN",
+      "subject",
+      "eraFrom",
+      "eraTo",
+      "triggers",
+      "dedication"
+    ],
+    "additionalProperties": false,
+    "allOf": [
+      {
+        "if": {
+          "properties": {
+            "id": {
+              "const": "moment.granted"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "score": {
+              "type": "null"
+            }
+          }
+        },
+        "else": {
+          "properties": {
+            "score": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "limit": {
+              "const": "first"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "limitN": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "limit": {
+              "const": "maxPerTurn"
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "limitN": {
+              "const": "ERA.TO_ARMS_KILLS_PER_TURN"
+            }
+          }
+        }
+      },
+      {
+        "if": {
+          "properties": {
+            "limit": {
+              "enum": ["each", "once", "oncePerEra"]
+            }
+          }
+        },
+        "then": {
+          "properties": {
+            "limitN": {
+              "type": "null"
+            }
+          }
+        }
+      }
+    ]
+  }
+}

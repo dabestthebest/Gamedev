@@ -1,7 +1,17 @@
+import type { ComponentChildren } from 'preact';
+import { useLayoutEffect } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
-import { hexagon, hexIntersectsViewport, rowPitch, textureBounds, tileCenter } from './geometry.ts';
+import { maxZoom } from './camera.ts';
+import {
+  hexagon,
+  hexIntersectsViewport,
+  hexWidth,
+  rowPitch,
+  textureBounds,
+  tileCenter,
+} from './geometry.ts';
 import { useCamera } from './useCamera.ts';
 
 const terrain: Record<string, string> = {
@@ -29,11 +39,14 @@ export function Board({
   human,
   selected,
   targets,
+  modeTargets,
   attackTargets,
   fog,
   choose,
   contextAction,
   marks,
+  inspect,
+  renderMark,
   grid = true,
 }: {
   state: Readonly<GameState>;
@@ -41,19 +54,40 @@ export function Board({
   human: number;
   selected: number | null;
   targets: ReadonlySet<number>;
+  modeTargets?: ((tile: number) => boolean) | undefined;
   attackTargets?: ReadonlySet<number>;
   fog(tile: number): Fog;
-  choose(tile: number): void;
+  choose(tile: number, event: MouseEvent | KeyboardEvent): void;
   contextAction?(tile: number): void;
   marks?: ReadonlyMap<number, TileMark>;
+  inspect?(tile: number | null): void;
+  renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
 }) {
   const { map } = state;
-  const { bounds, ...camera } = useCamera(
+  const { bounds, zoom, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
   );
+  const svgRef = camera.ref;
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    if (!svg) return;
+    function syncScale() {
+      const scale = svg?.getScreenCTM()?.a;
+      if (scale && svg) {
+        svg.style.setProperty('--lens-number-scale', String(1 / scale));
+        const width = scale * hexWidth;
+        const cutoff = Math.min(24, (width * maxZoom * 0.85) / zoom);
+        svg.classList.toggle('hide-yield-labels', width < cutoff);
+      }
+    }
+    syncScale();
+    const observer = new ResizeObserver(syncScale);
+    observer.observe(svg);
+    return () => observer.disconnect();
+  }, [svgRef, zoom]);
   const unitTiles = new Map<number, GameState['units'][number][]>();
   for (const unit of Object.values(state.units)) {
     if (fog(unit.tile) !== 'visible') continue;
@@ -90,6 +124,7 @@ export function Board({
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
         const mark = known ? marks?.get(tile) : undefined;
+        const modeTarget = modeTargets?.(tile);
         const baseTerrain = known ? entry.terrain : undefined;
         const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
@@ -99,17 +134,25 @@ export function Board({
         const target = targets.has(tile);
         const attackTarget = attackTargets?.has(tile) ?? false;
         const ownCity = city?.owner === human && city.tile === tile;
-        const actionable =
-          (target || attackTarget || own || ownCity) && hexIntersectsViewport({ x, y }, bounds);
-        const label = attackTarget
-          ? `Preview attack on tile ${tile}`
-          : target
-            ? `Move to tile ${tile}`
-            : ownCity
-              ? `Open city on tile ${tile}`
-              : own
-                ? `Select units on tile ${tile}`
-                : `Tile ${tile}`;
+        const onCamera = hexIntersectsViewport({ x, y }, bounds);
+        const actionable = (target || attackTarget || own || ownCity) && onCamera;
+        const inspectable = (!!mark || modeTarget) && onCamera;
+        const activate = (event: MouseEvent | KeyboardEvent) => {
+          inspect?.(mark ? tile : null);
+          choose(tile, event);
+        };
+        const label =
+          modeTarget && mark?.title
+            ? mark.title
+            : attackTarget
+              ? `Preview attack on tile ${tile}`
+              : target
+                ? `Move to tile ${tile}`
+                : ownCity
+                  ? `Open city on tile ${tile}`
+                  : own
+                    ? `Select units on tile ${tile}`
+                    : `Inspect tile ${tile}`;
         return (
           <g
             key={tile}
@@ -117,19 +160,19 @@ export function Board({
             data-fog={visible}
             data-target={target || attackTarget ? 'true' : undefined}
             transform={`translate(${x} ${y})`}
-            role={actionable ? 'button' : undefined}
-            aria-label={actionable ? label : undefined}
-            tabindex={actionable ? 0 : undefined}
-            onClick={() => choose(tile)}
+            role={actionable || inspectable ? 'button' : undefined}
+            aria-label={actionable || inspectable ? label : undefined}
+            tabindex={actionable || inspectable ? 0 : undefined}
+            onClick={activate}
             onContextMenu={(event) => {
               if (!contextAction) return;
               event.preventDefault();
               contextAction(tile);
             }}
             onKeyDown={(e) => {
-              if (actionable && (e.key === 'Enter' || e.key === ' ')) {
+              if ((actionable || inspectable) && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                choose(tile);
+                if (!e.repeat) activate(e);
               }
             }}
           >
@@ -175,14 +218,23 @@ export function Board({
                 {mark.pattern && mark.pattern !== 'emblem' && (
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
                 )}
-                <text x="-14" y="-6">
-                  {mark.label}
+                <text
+                  x={modeTarget ? 0 : -14}
+                  y={modeTarget ? -10 : -6}
+                  text-anchor={modeTarget ? 'middle' : undefined}
+                  class={
+                    modeTarget || mark.adjacency || mark.ownerNumber !== undefined
+                      ? 'lens-number'
+                      : undefined
+                  }
+                >
+                  {renderMark ? renderMark(mark, 'label') : mark.label}
                 </text>
                 <text x="6" y="-6">
                   {mark.resource}
                 </text>
-                <text x="-17" y="18">
-                  {mark.yieldLabel}
+                <text x="-17" y="18" class="lens-number lens-yield">
+                  {renderMark ? renderMark(mark, 'yields') : mark.yieldLabel}
                 </text>
               </g>
             )}
@@ -192,6 +244,14 @@ export function Board({
                 <title>{mark.pin.title}</title>
                 <text x="13" y="9">
                   {mark.pin.label}
+                </text>
+              </g>
+            )}
+            {visible === 'visible' && state.districts.byTile[tile]?.complete === false && (
+              <g class="lens-overlay" pointer-events="none">
+                <title>District site</title>
+                <text x="-13" y="10">
+                  ⚒
                 </text>
               </g>
             )}

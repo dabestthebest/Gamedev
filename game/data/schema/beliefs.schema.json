@@ -1,0 +1,47 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^bel\\.[a-z0-9_]+$"
+      },
+      "class": {
+        "enum": ["pantheon", "founder", "follower", "enhancer", "worship"]
+      },
+      "effects": {
+        "type": "array",
+        "items": {
+          "$ref": "effect.schema.json"
+        },
+        "minItems": 1,
+        "uniqueItems": true
+      },
+      "worshipBuilding": {
+        "type": "string",
+        "idCategory": "bld"
+      }
+    },
+    "required": ["id", "class", "effects"],
+    "additionalProperties": false,
+    "if": {
+      "properties": {
+        "class": {
+          "const": "worship"
+        }
+      }
+    },
+    "then": {
+      "required": ["worshipBuilding"],
+      "properties": {
+        "worshipBuilding": true
+      }
+    },
+    "else": {
+      "properties": {
+        "worshipBuilding": false
+      }
+    }
+  }
+}

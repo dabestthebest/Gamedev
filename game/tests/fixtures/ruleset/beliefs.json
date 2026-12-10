@@ -1,0 +1,579 @@
+[
+  {
+    "id": "bel.earth_spirits",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "yield.perDistrictNeighbour",
+        "scope": "allCities",
+        "params": {
+          "district": "dist.holy_site",
+          "terrains": ["ter.desert", "ter.tundra", "ter.snow"],
+          "excludeMountain": true,
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.sacred_path",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "yield.perDistrictNeighbour",
+        "scope": "allCities",
+        "params": {
+          "district": "dist.holy_site",
+          "features": ["feat.rainforest", "feat.marsh"],
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.stone_circles",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "faith",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "tile.improvement",
+            "params": {
+              "improvement": "imp.quarry"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.fertility_rites",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "growth.pct",
+        "scope": "allCities",
+        "params": {
+          "pct": 10
+        },
+        "when": []
+      },
+      {
+        "kind": "grant",
+        "scope": "capital",
+        "params": {
+          "unit": "unit.builder"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.river_goddess",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "amenity.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.holySiteOnRiver",
+            "params": {}
+          }
+        ]
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "allCities",
+        "params": {
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.holySiteOnRiver",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.city_patron_goddess",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "district",
+          "pct": 25
+        },
+        "when": [
+          {
+            "kind": "city.noSpecialtyDistrict",
+            "params": {}
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.divine_spark",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "gpp.perDistrict",
+        "scope": "allCities",
+        "params": {
+          "amount": 1,
+          "districts": ["dist.holy_site", "dist.campus", "dist.theater_square"]
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.god_of_the_forge",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitLand",
+          "pct": 25
+        },
+        "when": [
+          {
+            "kind": "item.era",
+            "params": {
+              "in": ["era.ancient", "era.classical"]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "production.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitNaval",
+          "pct": 25
+        },
+        "when": [
+          {
+            "kind": "item.era",
+            "params": {
+              "in": ["era.ancient", "era.classical"]
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.god_of_the_sea",
+    "class": "pantheon",
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "allCities",
+        "params": {
+          "yield": "production",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "tile.improvement",
+            "params": {
+              "improvement": "imp.fishing_boats"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.tithe",
+    "class": "founder",
+    "effects": [
+      {
+        "kind": "yield.perFollowingCity",
+        "scope": "civ",
+        "params": {
+          "yield": "gold",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perFollowingCity",
+        "scope": "civ",
+        "params": {
+          "yield": "gold",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "owner.knowsTech",
+            "params": {
+              "tech": "tech.theology"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.pilgrimage",
+    "class": "founder",
+    "effects": [
+      {
+        "kind": "yield.perFollowingCity",
+        "scope": "civ",
+        "params": {
+          "yield": "faith",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perFollowingCity",
+        "scope": "civ",
+        "params": {
+          "yield": "faith",
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "owner.knowsTech",
+            "params": {
+              "tech": "tech.theology"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.world_church",
+    "class": "founder",
+    "effects": [
+      {
+        "kind": "yield.perForeignFollowers",
+        "scope": "civ",
+        "params": {
+          "yield": "culture",
+          "per": "REL.FOUNDER_FOREIGN_FOLLOWERS_PER_POINT"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.cross_cultural_dialogue",
+    "class": "founder",
+    "effects": [
+      {
+        "kind": "yield.perForeignFollowers",
+        "scope": "civ",
+        "params": {
+          "yield": "science",
+          "per": "REL.FOUNDER_FOREIGN_FOLLOWERS_PER_POINT"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.work_ethic",
+    "class": "follower",
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 4
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.choral_music",
+    "class": "follower",
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 4
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.feed_the_world",
+    "class": "follower",
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "food",
+          "amount": 2
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "food",
+          "amount": 4
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.shrine"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": [
+          {
+            "kind": "city.hasActiveBuilding",
+            "params": {
+              "building": "bld.temple"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.jesuit_education",
+    "class": "follower",
+    "effects": [
+      {
+        "kind": "purchase.allow",
+        "scope": "thisCity",
+        "params": {
+          "districts": ["dist.campus", "dist.theater_square"],
+          "currency": "faith"
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.scripture",
+    "class": "enhancer",
+    "effects": [
+      {
+        "kind": "religionPressure.pct",
+        "scope": "civ",
+        "params": {
+          "pct": 25,
+          "from": "religionCities"
+        },
+        "when": []
+      },
+      {
+        "kind": "religionPressure.pct",
+        "scope": "civ",
+        "params": {
+          "pct": 25,
+          "from": "religionCities"
+        },
+        "when": [
+          {
+            "kind": "owner.knowsTech",
+            "params": {
+              "tech": "tech.printing_press"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.holy_order",
+    "class": "enhancer",
+    "effects": [
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "unitReligious",
+          "currency": "faith",
+          "pct": -25
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "allCities",
+        "params": {
+          "class": "inquisition",
+          "currency": "faith",
+          "pct": -25
+        },
+        "when": []
+      },
+      {
+        "kind": "unitCap.flat",
+        "scope": "civ",
+        "params": {
+          "unit": "unit.missionary",
+          "amount": 1
+        },
+        "when": []
+      }
+    ]
+  },
+  {
+    "id": "bel.defender_of_the_faith",
+    "class": "enhancer",
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "scope": "units",
+        "params": {
+          "amount": 3
+        },
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "defend"
+            }
+          },
+          {
+            "kind": "tile.followsOwnReligion",
+            "params": {
+              "owner": "friendly"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bel.crusade",
+    "class": "enhancer",
+    "effects": [
+      {
+        "kind": "combat.strength",
+        "scope": "units",
+        "params": {
+          "amount": 5
+        },
+        "when": [
+          {
+            "kind": "combat.role",
+            "params": {
+              "is": "attack"
+            }
+          },
+          {
+            "kind": "combat.targetFollowsOwnReligion",
+            "params": {
+              "owner": "foreign"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

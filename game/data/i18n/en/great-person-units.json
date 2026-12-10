@@ -1,0 +1,16 @@
+{
+  "UCLASS_GREAT_PERSON_NAME": "Great person",
+  "UCLASS_GREAT_PERSON_DESC": "Civilian units earned with Great Person points.",
+  "UNIT_GREAT_GENERAL_NAME": "Great General",
+  "UNIT_GREAT_GENERAL_DESC": "A civilian Great General earned through recruitment.",
+  "UNIT_GREAT_ADMIRAL_NAME": "Great Admiral",
+  "UNIT_GREAT_ADMIRAL_DESC": "A civilian Great Admiral earned through recruitment.",
+  "UNIT_GREAT_SCIENTIST_NAME": "Great Scientist",
+  "UNIT_GREAT_SCIENTIST_DESC": "A civilian Great Scientist earned through recruitment.",
+  "UNIT_GREAT_ENGINEER_NAME": "Great Engineer",
+  "UNIT_GREAT_ENGINEER_DESC": "A civilian Great Engineer earned through recruitment.",
+  "UNIT_GREAT_MERCHANT_NAME": "Great Merchant",
+  "UNIT_GREAT_MERCHANT_DESC": "A civilian Great Merchant earned through recruitment.",
+  "UNIT_GREAT_ARTIST_NAME": "Great Artist",
+  "UNIT_GREAT_ARTIST_DESC": "A civilian Great Artist earned through recruitment."
+}

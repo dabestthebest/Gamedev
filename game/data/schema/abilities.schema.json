@@ -1,0 +1,18 @@
+{
+  "type": "array",
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "string",
+        "pattern": "^abl\\.[a-z0-9_]+$"
+      },
+      "tech": {
+        "type": "string",
+        "idCategory": "tech"
+      }
+    },
+    "required": ["id", "tech"],
+    "additionalProperties": false
+  }
+}

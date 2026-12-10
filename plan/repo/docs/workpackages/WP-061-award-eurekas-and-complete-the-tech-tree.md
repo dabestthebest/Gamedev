@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-019](WP-019-choose-and-advance-research.md), [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-057](WP-057-connect-roads-and-read-resource-stocks.md) |
-| Unblocks | [WP-062](WP-062-buy-and-grant-social-policies.md), [WP-067](WP-067-expose-the-technology-tree.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md) |
+| Unblocks | [WP-060a](WP-060a-record-steel-transition.md), [WP-062](WP-062-buy-and-grant-social-policies.md), [WP-067](WP-067-expose-the-technology-tree.md), [WP-070f](WP-070f-expose-read-only-builder-score-inputs.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TECH-400..TECH-470`, `TECH-600`, `TECH-700..TECH-720`, `TECH-900..TECH-910` |
 
@@ -14,7 +14,7 @@
 
 Track eureka triggers and partial progress, prove deterministic free tech, verify all prerequisites reach Rocketry, and show Future Tech behaviour.
 
-- **Owns in the game repo:** `src/rules/tech/**/!(slice|commands|events).ts`, `tests/unit/rules/tech/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-061-award-eurekas-and-complete-the-tech-tree.test.ts`, `docs/progress/log/WP-061.md`.
+- **Owns in the game repo:** `data/rules/techs.json`, `data/i18n/en/empire-roster.json`, `tests/fixtures/ruleset/techs.json`, `tests/acceptance/wp-061-repeat-future-tech.test.ts`, `tests/acceptance/wp-061-ordinary-triggers-and-free-tech.test.ts`, `tests/acceptance/wp-061-village-eureka-completion.test.ts`, `src/rules/tech/**/!(slice|commands|events).ts`, `tests/unit/rules/tech/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-061-award-eurekas-and-complete-the-tech-tree.test.ts`, `docs/progress/log/WP-061.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/technology.md](../design/technology.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

@@ -663,7 +663,7 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 | `docs/architecture.md`, `AGENTS.md`, `REVIEW.md`, `.github/**`, `docs/workpackages/index.json` | process (`AGENTS.md`, `.github/**` and `docs/workpackages/index.json` are human-owned through CODEOWNERS) |
 | `src/core/**` (after the core work package) | used by everything |
 | `src/data/types.ts`, `src/data/build.ts`, `src/data/convert.ts`, `data/schema/**` (existing files), `data/rules/manifest.json` | ruleset contract |
-| `src/rules/state/**`, `src/rules/engine/**`, `src/rules/api.ts`, `src/rules/effects/{types,collect,apply}.ts`, `src/rules/turn/order.ts` | engine contract and the round order |
+| `src/rules/state/**`, `src/rules/engine/**`, `src/rules/api.ts`, `src/rules/effects/{types,collect,apply}.ts`, `src/rules/turn/order.ts` | engine contract and the round order; the public facade exposes district availability, activity, base type and repair items/cost for WP-077 and WP-077a ([ADR-0012](adr/0012-expose-read-only-district-selectors.md)) |
 | every `src/rules/<system>/slice.ts`, `commands.ts`, `events.ts` | `GameState`, commands and events (sections 3.6, 3.9, 3.10) |
 | `src/host/types.ts`, `src/host/workerProtocol.ts` | host interfaces used by client and tests |
 | `src/client/state/signals.ts`, `src/client/debug/gameApi.ts` (the `window.__game` interface) | shared by lanes E, F, H and the end-to-end tests |
@@ -671,7 +671,27 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 ### 3.4 Generated registries
 
+WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
+
+The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
+
+`content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
+
+Building area effects use the shared effect schema, so yield amounts and references in `aoe.effects` receive the same validation and fixed-point conversion as local building effects.
+
+Effect and condition parameters may refer to manifest constants as `NAMESPACE.NAME`. Resolve the raw value before schema validation and apply the parameter's unit conversion once. The grouped city-state roster uses this contract for suzerain bonuses in `constants/cs.json`.
+
+The natural wonder registry validates terrain relief, passability, tile counts, site IDs, and shared effects. Its tile and adjacent yield vectors are authored as whole units and load in tenths. The map and world consumers belong to WP-101.
+
+The diplomacy registry preserves `attitudeModifiers`, `promises` and `casusBelli` as named maps and indexes their records by ID. Attitude values and decay load in tenths; the sole named hold duration is resolved from `DIP.DENOUNCE_TURNS`. Casus belli rows retain their validated grievance constant names.
+
 The M2 ruleset manifest registers `constants/tile.json` after the existing categories. WP-053a owns both the registration and the registered file so the loader can validate the ruleset before WP-053. See [ADR 0009](adr/0009-empire-ruleset-manifest.md).
+
+WP-070c appends `constants/ai.json` for Builder jobs, scouting, gold reserves and route scoring. Scout and job scores and gold reserves are whole numbers, except `BUILDER_DISTANCE_COST`, which is stored in score tenths. Route weights are integer percentages so faith's 0.75 multiplier stays exact. Builder automation radius remains in the `TILE` namespace (TILE-680).
+
+WP-070c also registers the balanced AI yield weights as integer percentages, the housing values, promotion thresholds, and the remaining automation selection thresholds in `AI`. For the district-management UI, `ARCH.MAX_QUEUE_ITEMS`, `CITY.WORK_RADIUS`, `CITY.CLAIM_RADIUS`, and `DIST.DIST_PLACE_RADIUS` use the same ruleset entries as the underlying rules.
+
+AI purchase and quest thresholds use whole turns (`TILE_BUY_UPKEEP_TURNS`, `PURCHASE_MIN_TURNS`, `QUEST_MAX_TURNS`). `MIL_DOMINATION_MULT` uses a whole percent (150 for 1.5×), like `MIL_RESERVE_PER_CITY_PCT`.
 
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
@@ -1744,7 +1764,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 
 | Event | Owner | Payload | Log | Consumers |
 |---|---|---|---|---|
-| `TechResearched` | tech | `civ, tech, cause: 'research' \| 'eureka' \| 'free'` | yes | S, N, R |
+| `TechResearched` | tech | `civ, tech, cause: 'research' \| 'eureka' \| 'free', steelBecameHalfKnown?: true` (present only on the Steel completion that crosses the living-major threshold in TECH-900, measured before and after learning, for UNIT-730) | yes | S, N, R |
 | `EurekaTriggered` | tech | `civ, tech, cause: 'trigger' \| 'village' \| 'greatPerson' \| 'alliance' \| 'wonder'` | yes | S, N |
 | `ResearchGranted` | tech | `civ, amount: T10, cause: 'greatPerson' \| 'free' \| 'village' \| 'alliance' \| 'wonder'` (the eureka fallback, TECH-470, and great-people.md GP-730's science grant without `amount`, applied by TECH-310; a `science {amount}` grant such as DIST-650's pillage loot emits none) | yes | N |
 | `FutureTechResearched` | tech | `civ, count` | yes | N |

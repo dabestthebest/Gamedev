@@ -16,7 +16,7 @@ import type { createContext, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { empireName } from './empireContent.ts';
-import { formatNum } from './num.tsx';
+import { formatNum, Num } from './num.tsx';
 
 const lenses = [
   'Settler',
@@ -32,7 +32,7 @@ const deferred = { 7: 'deferred-to-WP-115', 8: 'deferred-to-WP-113' } as const;
 const legends = [
   'No tint: inland without fresh water',
   'Best placeable district and its adjacency bonus',
-  '◇ Bonus · ◆ Luxury · ▲ Strategic · ✓ Owned source',
+  '',
   '⚒ Available improvement · ◇ Unimproved resource · × Pillaged',
   'Owner tint and owner number',
   'Route tint and owner number · ◆ Trading post · · Trader range',
@@ -50,6 +50,13 @@ const foundingStyles = [
   ['Coast', '≈', 'waves'],
   ['Invalid', '×', 'hatch'],
 ] as const;
+const resourceStyles = [
+  ['◇', 'Bonus'],
+  ['◆', 'Luxury'],
+  ['▲', 'Strategic'],
+  ['✓', 'Owned source'],
+] as const;
+const yieldStyles = ['Food', 'Production', 'Gold', 'Science', 'Culture', 'Faith'] as const;
 const settingsKey = 'map-lens-toggles';
 const defaults = { yields: false, resources: true, grid: true, strategic: false };
 type Toggles = typeof defaults;
@@ -125,10 +132,11 @@ export function LensBar({
   marks: ReadonlyMap<number, TileMark>;
 }) {
   const ownerStyles = new Map(
-    [...marks.values()].flatMap(({ pattern, label, tint }) =>
-      pattern === 'emblem' && label && tint ? [[label.split(' ')[0]!, tint] as const] : [],
+    [...marks.values()].flatMap(({ ownerNumber, tint }) =>
+      ownerNumber !== undefined && tint ? [[ownerNumber, tint] as const] : [],
     ),
   );
+  const showResources = toggles.resources || active === 3;
   return (
     <div class="lens-bar" aria-label="Map lenses">
       <label>
@@ -181,7 +189,7 @@ export function LensBar({
           {name}
         </button>
       ))}
-      {active > 0 && (
+      {(active > 0 || toggles.yields || showResources) && (
         <div class="lens-legend" aria-label="Lens legend">
           {active === 1 &&
             foundingStyles.map(([name, glyph, pattern], i) => (
@@ -195,15 +203,28 @@ export function LensBar({
                 {name}
               </span>
             ))}
-          {[...ownerStyles].map(([glyph, tint]) => (
-            <span key={glyph}>
-              <i class="lens-swatch emblem" style={{ backgroundColor: tint }}>
-                {glyph}
-              </i>
-              Owner {glyph}
+          {[...ownerStyles]
+            .sort(([a], [b]) => a - b)
+            .map(([owner, tint]) => (
+              <span key={owner}>
+                <i class="lens-swatch emblem" style={{ backgroundColor: tint }}>
+                  <Num value={owner} />
+                </i>
+                Owner <Num value={owner} />
+              </span>
+            ))}
+          {!!legends[active - 1] && <span>{legends[active - 1]}</span>}
+          {showResources &&
+            resourceStyles.map(([glyph, name]) => (
+              <span key={name}>
+                {glyph} {name}
+              </span>
+            ))}
+          {toggles.yields && (
+            <span>
+              Yields: {yieldStyles.map((name) => `${name[0]!.toLowerCase()} ${name}`).join(' · ')}
             </span>
-          ))}
-          <span>{legends[active - 1]}</span>
+          )}
         </div>
       )}
     </div>
@@ -251,12 +272,14 @@ export function lensMarks(
     if (resource && (toggles.resources || active === 3)) {
       const kind = rules.records[resource]?.class;
       mark.resource =
-        (kind === 'strategic' ? '▲' : kind === 'luxury' ? '◆' : '◇') +
-        (visible && isSource(state, ctx, tile, civ) ? '✓' : '');
+        resourceStyles[kind === 'strategic' ? 2 : kind === 'luxury' ? 1 : 0][0] +
+        (visible && isSource(state, ctx, tile, civ) ? resourceStyles[3][0] : '');
       mark.title = empireName(resource);
+      mark.content = resource;
     }
     if (toggles.yields) {
       const amounts = tileYield(state, ctx, tile, civ, 'worked', visibility);
+      mark.yields = amounts;
       mark.yieldLabel = Object.entries(amounts)
         .flatMap(([kind, n]) => (n.total ? [`${formatNum(n.unit, n.total)}${kind[0]}`] : []))
         .join(' ');
@@ -273,6 +296,7 @@ export function lensMarks(
       if (!site.ok) mark.title = site.reason;
       else {
         const score = siteValue(state, ctx, civ, tile, fog);
+        mark.founding = { score, housing: site.housing, claimed: site.claimed.length };
         const parts = score.parts.map(({ label, value }) => `${label}: ${value}`);
         mark.title = [
           `Site value: ${score.total}`,
@@ -284,7 +308,7 @@ export function lensMarks(
     } else if (active === 2 && visible && owner === civ && terrain.city !== null) {
       const city = state.cities[terrain.city];
       const options = districtFilter ? [districtFilter] : (rules.order.dist ?? []);
-      let best: { id: string; total: number } | undefined;
+      let best: { id: string; value: ReturnType<typeof adjacency> } | undefined;
       if (city)
         for (const id of options) {
           if (
@@ -297,13 +321,15 @@ export function lensMarks(
             ).ok
           )
             continue;
-          const { total } = adjacency(state, ctx, civ, id as District, tile);
-          if (!best || total > best.total) best = { id, total };
+          const value = adjacency(state, ctx, civ, id as District, tile);
+          if (!best || value.total > best.value.total) best = { id, value };
         }
       if (best)
         Object.assign(mark, {
-          label: `+${formatNum('T10', best.total)} ▦`,
+          label: `+${formatNum('T10', best.value.total)} ▦`,
           title: empireName(best.id),
+          content: best.id,
+          adjacency: best.value,
         });
     } else if (active === 4 && visible && owner === civ) {
       const embarked = isWater(state, tile);
@@ -318,6 +344,7 @@ export function lensMarks(
         Object.assign(mark, {
           label: resource && !view?.improvement ? '◇⚒' : '⚒',
           title: empireName(available),
+          content: available,
         });
       else if (resource && !view?.improvement) mark.label = '◇';
     } else if (
@@ -329,6 +356,7 @@ export function lensMarks(
       Object.assign(mark, {
         tint: palette[owner % palette.length],
         label: String(owner + 1),
+        ownerNumber: owner + 1,
         pattern: 'emblem',
       });
     } else if (active === 6) {
@@ -341,10 +369,13 @@ export function lensMarks(
         Object.assign(mark, {
           tint: palette[route % palette.length],
           label: String(route + 1),
+          ownerNumber: route + 1,
           pattern: 'emblem',
         });
-      if (post) mark.label = mark.label ? `${mark.label} ◆` : '◆';
-      else if (range?.has(tile) && !mark.label) mark.label = '·';
+      if (post) {
+        mark.label = mark.label ? `${mark.label} ◆` : '◆';
+        mark.tradingPost = true;
+      } else if (range?.has(tile) && !mark.label) mark.label = '·';
     }
     if (Object.keys(mark).length) marks.set(tile, mark);
   }

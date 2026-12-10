@@ -9,7 +9,18 @@
       },
       "eraIndex": {
         "$ref": "common.schema.json#/$defs/int"
-      }
+      },
+      "columns": {
+        "type": "array",
+        "items": { "type": "integer", "minimum": 1, "maximum": 13 },
+        "minItems": 2,
+        "maxItems": 2
+      },
+      "minTurns": { "enum": ["ERA_MIN_TURNS_ANCIENT", "ERA_MIN_TURNS", null] },
+      "maxTurns": { "enum": ["ERA_MAX_TURNS_ANCIENT", "ERA_MAX_TURNS", null] },
+      "darkBase": { "enum": ["ERA_DARK_BASE_ANCIENT", "ERA_DARK_BASE", null] },
+      "goldenBase": { "enum": ["ERA_GOLDEN_BASE_ANCIENT", "ERA_GOLDEN_BASE", null] },
+      "scored": { "type": "boolean" }
     },
     "required": ["id", "eraIndex"],
     "additionalProperties": false

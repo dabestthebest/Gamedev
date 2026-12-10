@@ -1,25 +1,51 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import { applyCommand } from '#rules/api.ts';
-import type { Command, GameState, createContext } from '#rules/api.ts';
+import { applyCommand, createContext, rebuildVisibility } from '#rules/api.ts';
+import type { Command, GameState } from '#rules/api.ts';
+import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
-import { manageCity, planCityProduction } from './civicEconomy.ts';
+import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
+import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
 
 export { planCity };
 
-export function planCivTurn(
-  state: GameState,
-  civ: number,
-  ctx: ReturnType<typeof createContext<Ruleset>>,
-) {
+function collector(state: GameState, ctx: ReturnType<typeof createContext<Ruleset>>) {
   const commands: Command[] = [];
   function attempt(command: Command | undefined) {
     if (!command || !applyCommand(state, command, ctx).ok) return false;
     commands.push(command);
     return true;
   }
+  function batch(actions: Command[]) {
+    if (actions.length > 1) {
+      const copy = JSON.parse(JSON.stringify(state)) as GameState;
+      const scratch = createContext(ctx.rules);
+      rebuildVisibility(copy, scratch);
+      if (!actions.every((action) => applyCommand(copy, action, scratch).ok)) return;
+    }
+    actions.forEach(attempt);
+  }
+  return { commands, attempt, batch };
+}
+
+export function planAutomation(
+  state: GameState,
+  civ: number,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+) {
+  const { commands, attempt, batch } = collector(state, ctx);
+  automateUnits(() => aiView(state, civ, ctx), civ, true, attempt, batch);
+  return commands;
+}
+
+export function planCivTurn(
+  state: GameState,
+  civ: number,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+) {
+  const { commands, attempt, batch } = collector(state, ctx);
   const view = () => aiView(state, civ, ctx);
   const initial = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
@@ -62,6 +88,7 @@ export function planCivTurn(
           .legal()
           .find(({ type }) => type === 'SetResearch'),
       );
+    adoptPolicies(view, attempt);
     const { cities, turn, explored } = view();
     for (const id of Object.keys(cityPlans).map(Number)) {
       if (state.cities[id]?.owner === civ) continue;
@@ -103,20 +130,21 @@ export function planCivTurn(
     }
     const focus = initial.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
-    planCityProduction(state, ctx, cities, cityPlans, focus, attempt);
-    for (const { id } of view().scouts) {
-      const current = view();
-      const best = current
-        .legal()
-        .flatMap((command) => {
-          if (command.type !== 'MoveUnit' || command.unit !== id) return [];
-          const tile = command.path[0]!;
-          if (!current.visible(tile)) return [];
-          return [{ command, tile, ...current.scoutScore(tile) }];
-        })
-        .sort((a, b) => b.reveals - a.reveals || b.hills - a.hills || a.tile - b.tile)[0];
-      if (attempt(best?.command)) chooseReward();
-    }
+    recruitScouts(view(), attempt);
+    const purchase = purchaseBudget(ctx.rules, attempt);
+    manageUnits(view, civ, attempt, purchase);
+    planCityProduction(
+      state,
+      ctx,
+      cities,
+      cityPlans,
+      focus,
+      attempt,
+      wantedBuilders(view(), civ, cityPlans),
+      purchase,
+    );
+    spendCharges(view(), civ, cityPlans, attempt);
+    automateUnits(view, civ, false, attempt, batch, chooseReward);
     chooseReward();
   }
   const current = view();

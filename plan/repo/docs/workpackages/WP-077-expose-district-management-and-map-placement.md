@@ -5,16 +5,16 @@
 | Milestone | M2 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068a](WP-068a-explain-numbers-content-and-actions.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070c](WP-070c-register-automation-scoring-constants.md), [WP-077b](WP-077b-expose-read-only-district-selectors.md) |
+| Unblocks | [WP-077a](WP-077a-expose-city-map-placement-modes.md) |
 | Human checkpoint | PT-2 |
-| Owned rules | `UI-430..UI-440`, `UI-480..UI-490` |
+| Owned rules | `UI-430..UI-440` |
 
 ## Scope and deliverables
 
-Show district costs and pins, repair eligible items, enter and exit tile purchase or placement, and retain the exact rejection reasons.
+Show district cards and repair costs, and queue eligible repairs. [WP-077a](WP-077a-expose-city-map-placement-modes.md) implements UI-440 pins and layout, tile purchase, and district placement.
 
-- **Owns in the game repo:** `src/client/ui/**`, `src/client/input/**`, `tests/unit/client/ui/**`, `tests/unit/client/input/**`, `tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts`, `docs/progress/log/WP-077.md`.
+- **Owns in the game repo:** `src/client/ui/cityPanel.tsx`, `src/client/ui/cityRepair.ts`, `src/client/ui/actionButton.tsx`, `src/client/main.tsx`, `src/host/controller.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/layoutSmokeSave.ts`, `tests/unit/client/ui/cityRepair.test.ts`, `tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts`, `docs/progress/log/WP-077.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
@@ -39,8 +39,8 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 
 ## Acceptance checks
 
-1. **WP-077-AC1 — Package outcome.** Show district costs and pins, repair eligible items, enter and exit tile purchase or placement, and retain the exact rejection reasons.
-2. **WP-077-AC2 — `UI-430`, `UI-440`, `UI-480`, `UI-490`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Placement (UI-490). Given valid Campus tiles 812, 760 and 905 with adjacency 25, 30 and 30 tenths, the labels read "2.5", "3" and "3" and the star is on 760; a tile adjacent to another city's centre shows `ERR_DIST_NEAR_OTHER_CITY`'s text on hover. An unowned tile 3 away that `PurchaseTile` accepts at `tilePrice` 600 tenths and for which `districtPlacements(city, dist.campus, {assumeOwned: true})` reports `valid` shows "Buy 60 gold"; Confirm sends `PurchaseTile`, then `SetQueue`.
+1. **WP-077-AC1 — Package outcome.** Show district cards, their costs and states.
+2. **WP-077-AC2 — `UI-430`, `UI-440`.** Enable the Encampment Strike control for legal targets and queue eligible repairs in order. Truncate a full queue and name any dropped entries. Map-mode checks belong to WP-077a.
 3. **WP-077-AC3.** Run the package checks twice on the same fixture or input; outputs must agree.
 4. **WP-077-AC4.** Exercise one documented invalid input or edge case; reject or handle it as specified without a partial write.
 5. **WP-077-AC5.** Confirm the integration input/output uses the existing consumer interface and names from the linked source.

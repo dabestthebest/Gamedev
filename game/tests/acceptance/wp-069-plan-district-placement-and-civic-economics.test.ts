@@ -74,7 +74,6 @@ test('WP-069-AC2 AI-340 CITY-270: focus reacts to capped growth and food deficit
 test('WP-069-AC2 AI-345: science specialists unlock and relock when slots shrink, then unlock when growth recovers', () => {
   const { state, ctx, city, tiles } = cityFixture(false);
   const tile = tiles.A!;
-  city.population = 7;
   const library = { id: 'bld.library', builtAs: 'bld.library', pillaged: false, turn: 1 } as const;
   const district = {
     ...state.districts.byTile[city.tile]!,
@@ -84,6 +83,7 @@ test('WP-069-AC2 AI-345: science specialists unlock and relock when slots shrink
     buildings: [{ ...library }, { ...library, id: 'bld.university', builtAs: 'bld.university' }],
   } as const;
   state.districts.byTile[tile] = { ...district, buildings: [...district.buildings] };
+  city.population = cityHousing(state, ctx, city) + 4;
   const { commands, attempt } = recorder(state, ctx);
   const manage = () => manageCity(state, ctx, city, 'science', attempt);
   const locks = () => commands.flatMap((cmd) => (cmd.type === 'SetSpecialists' ? [cmd.count] : []));

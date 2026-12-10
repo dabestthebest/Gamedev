@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md) |
+| Depends on | [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md) |
 | Unblocks | [WP-158](WP-158-present-victory-progress-and-game-end.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |

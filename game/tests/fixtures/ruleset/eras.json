@@ -1,26 +1,62 @@
 [
   {
     "id": "era.ancient",
-    "eraIndex": 0
+    "eraIndex": 0,
+    "columns": [1, 2],
+    "minTurns": "ERA_MIN_TURNS_ANCIENT",
+    "maxTurns": "ERA_MAX_TURNS_ANCIENT",
+    "darkBase": "ERA_DARK_BASE_ANCIENT",
+    "goldenBase": "ERA_GOLDEN_BASE_ANCIENT",
+    "scored": true
   },
   {
     "id": "era.classical",
-    "eraIndex": 1
+    "eraIndex": 1,
+    "columns": [3, 4],
+    "minTurns": "ERA_MIN_TURNS",
+    "maxTurns": "ERA_MAX_TURNS",
+    "darkBase": "ERA_DARK_BASE",
+    "goldenBase": "ERA_GOLDEN_BASE",
+    "scored": true
   },
   {
     "id": "era.medieval",
-    "eraIndex": 2
+    "eraIndex": 2,
+    "columns": [5, 6],
+    "minTurns": "ERA_MIN_TURNS",
+    "maxTurns": "ERA_MAX_TURNS",
+    "darkBase": "ERA_DARK_BASE",
+    "goldenBase": "ERA_GOLDEN_BASE",
+    "scored": true
   },
   {
     "id": "era.renaissance",
-    "eraIndex": 3
+    "eraIndex": 3,
+    "columns": [7, 8],
+    "minTurns": "ERA_MIN_TURNS",
+    "maxTurns": "ERA_MAX_TURNS",
+    "darkBase": "ERA_DARK_BASE",
+    "goldenBase": "ERA_GOLDEN_BASE",
+    "scored": true
   },
   {
     "id": "era.industrial",
-    "eraIndex": 4
+    "eraIndex": 4,
+    "columns": [9, 10],
+    "minTurns": "ERA_MIN_TURNS",
+    "maxTurns": "ERA_MAX_TURNS",
+    "darkBase": "ERA_DARK_BASE",
+    "goldenBase": "ERA_GOLDEN_BASE",
+    "scored": true
   },
   {
     "id": "era.modern",
-    "eraIndex": 5
+    "eraIndex": 5,
+    "columns": [11, 13],
+    "minTurns": null,
+    "maxTurns": null,
+    "darkBase": null,
+    "goldenBase": null,
+    "scored": false
   }
 ]

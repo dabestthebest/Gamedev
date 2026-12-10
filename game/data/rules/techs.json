@@ -392,5 +392,12 @@
     "prerequisites": ["tech.combustion", "tech.chemistry"],
     "cost": 925,
     "unlocks": ["proj.launch_booster", "proj.launch_guidance", "proj.launch_capsule"]
+  },
+  {
+    "id": "tech.future_tech",
+    "era": "era.modern",
+    "col": 14,
+    "cost": 1110,
+    "unlocks": []
   }
 ]

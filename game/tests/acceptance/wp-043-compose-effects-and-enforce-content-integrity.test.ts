@@ -6,7 +6,12 @@ import { collectEffects } from '#rules/effects/collect.ts';
 import type { ActiveEffect, EffectSourceKind } from '#rules/effects/types.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { createContext } from '#rules/engine/transaction.ts';
-import { checkContentRecords, checkDocumentation } from '#tools/check-content.ts';
+import {
+  checkContentRecords,
+  checkDocumentation,
+  contentRows,
+  readContentInputs,
+} from '#tools/check-content.ts';
 import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
 import { dispatch, expectInvariants, makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
@@ -75,6 +80,27 @@ test('WP-043-AC3 WP-043-AC5 ARCH-745 REG-400 REG-420: invalid records and unknow
   ]);
   expect(checkContentRecords({ 'terrains.json': [{ id: 'unit.warrior' }] }, catalog)).toEqual([
     'ERROR content data/rules/terrains.json: unit.warrior: expected in units.json',
+  ]);
+});
+
+test('WP-043-AC3 ARCH-745 review f4dd_0001: content checks read the three diplomacy map keys', () => {
+  const { catalog, files } = readContentInputs();
+  const name = 'diplomacy.json';
+  const required = new Set([
+    'attitude.years_of_peace',
+    'promise.stop_converting',
+    'casus.justified',
+  ]);
+  expect(checkContentRecords({ [name]: files[name]! }, catalog, required)).toEqual([]);
+
+  const rows = contentRows(name, {
+    attitudeModifiers: { 'attitude.not_documented': { id: 'attitude.years_of_peace' } },
+    promises: { 'promise.stop_converting': { id: 'promise.stop_converting' } },
+    casusBelli: { 'casus.justified': { id: 'casus.justified' } },
+  });
+  expect(checkContentRecords({ [name]: rows! }, catalog, required)).toEqual([
+    'ERROR content data/rules/diplomacy.json: attitude.not_documented: no documented ID row',
+    'ERROR content data/rules: attitude.years_of_peace: missing record',
   ]);
 });
 

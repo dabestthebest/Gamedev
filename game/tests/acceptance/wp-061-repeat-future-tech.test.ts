@@ -5,10 +5,17 @@ import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-061-AC4 TECH-700 TECH-710 TECH-720: the last ordinary tech starts repeatable Future Tech', () => {
   const { state, ctx } = makeState(['g.']);
-  const ordinary = ctx.rules.order.tech as TechId[];
-  expect(ordinary).toHaveLength(40);
   const last = 'tech.rocketry';
   const future = 'tech.future_tech';
+  const ordinary = (ctx.rules.order.tech as TechId[]).filter((id) => id !== future);
+  expect(ordinary).toHaveLength(40);
+  expect(ctx.rules.records[future]).toEqual({
+    id: future,
+    era: 'era.modern',
+    col: 14,
+    cost: 11100,
+    unlocks: [],
+  });
   const research = (state.tech.civs[0] = {
     known: ordinary.filter((id) => id !== last),
     queue: [last] as TechId[],

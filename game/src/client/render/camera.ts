@@ -14,7 +14,7 @@ export interface Camera extends Point {
 
 export const defaultZoom = 0.6;
 const minZoom = 0.12;
-const maxZoom = 1;
+export const maxZoom = 1;
 
 export function initialCamera({ width, height }: Extent): Camera {
   return { x: width / 2, y: height / 2, zoom: defaultZoom };

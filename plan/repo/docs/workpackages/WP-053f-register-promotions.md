@@ -12,6 +12,8 @@
 
 Register the schema, manifest and frozen sources before the live promotion content and behavior.
 
+The contract also owns the promotion effect and condition schemas and their generated registries listed in the index. WP-053 owns the roster; runtime handlers stay with their rules owners.
+
 1. **WP-053f-AC1** Register the file once and freeze the registered sources.
 2. **WP-053f-AC2** Validate class and prerequisite references.
 3. **WP-053f-AC3** Reject IDs outside the promotion category.

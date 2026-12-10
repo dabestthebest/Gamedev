@@ -2,6 +2,7 @@ import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import { barbarianBorderProtected, isCampGuard } from '#rules/movement/barbarian.ts';
@@ -41,6 +42,15 @@ const rangedClass = (value: unknown) =>
   value === 'uclass.ranged' || value === 'uclass.siege' || value === 'uclass.naval_ranged';
 const fail = (reason: string) => ({ ok: false as const, reason, params: {} });
 
+function hasAttackFlag(rules: Ruleset, unit: Unit, flag: 'extraAttack' | 'moveAfterAttack') {
+  return unit.promotions.some((id) =>
+    (rules.records[id]?.effects as Effect[] | undefined)?.some(
+      ({ kind, params, when }) =>
+        kind === 'capability.flag' && params.flag === flag && !when.length,
+    ),
+  );
+}
+
 function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: Attack) {
   const { rules } = ctx;
   const attacker = state.units[cmd.unit];
@@ -55,7 +65,10 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
     melee === rangedClass(unitClass(rules, attacker))
   )
     return fail('ERR_COMBAT_CANNOT_ATTACK');
-  if (attacker.moves <= 0 || attacker.attacksThisTurn >= number(rules, 'ATTACKS_PER_TURN', 1))
+  const attackLimit = hasAttackFlag(rules, attacker, 'extraAttack')
+    ? number(rules, 'ATTACKS_WITH_EXTRA', 2)
+    : number(rules, 'ATTACKS_PER_TURN', 1);
+  if (attacker.moves <= 0 || attacker.attacksThisTurn >= attackLimit)
     return fail('ERR_COMBAT_NO_ATTACKS');
   const bombard = unitClass(rules, attacker) === 'uclass.siege';
   if (bombard && attacker.movedTurn === state.meta.turn) return fail('ERR_COMBAT_SIEGE_MOVED');
@@ -436,7 +449,12 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
     },
     scope,
   );
-  attacker.moves = 0;
+  const moveAfterAttack =
+    unitClass(rules, attacker) === 'uclass.light_cavalry' ||
+    hasAttackFlag(rules, attacker, 'moveAfterAttack');
+  attacker.moves = moveAfterAttack
+    ? Math.max(0, attacker.moves - number(rules, 'ATTACK_COST_MOVE_AFTER', 4))
+    : 0;
   attacker.attackedTurn = state.meta.turn;
   attacker.fortifyTurns = 0;
   attacker.attacksThisTurn++;

@@ -4,14 +4,13 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { removeUnit, transferUnit } from '#rules/engine/units.ts';
 import { isWater, neighbours } from '#rules/map/selectors.ts';
-import type { CivId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { reportBarbarianApproach } from './approach.ts';
 import { barbarianBorderProtected, canSackCity, isCampGuard } from './barbarian.ts';
 import { canEmbark, canEnterOcean, maxMovement, ownCoastalCenter } from './naval.ts';
-import { stepCost } from './selectors.ts';
+import { canEnterTerritory, stepCost } from './selectors.ts';
 import { atWar, zocEffect } from './zoc.ts';
 
 function slot(rules: Ruleset, unit: Unit) {
@@ -98,17 +97,6 @@ function villageBlocked(state: Readonly<GameState>, unit: Unit, tile: TileIndex)
     state.civs[unit.owner]?.kind === 'major' &&
     state.world.villages.includes(tile) &&
     Boolean(state.world.villageOffers[unit.owner])
-  );
-}
-
-export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner: CivId | null) {
-  if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
-  const pair = state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`];
-  return Boolean(
-    pair?.status === 'war' ||
-    state.civs[civ]?.kind === 'barbarian' ||
-    pair?.alliance ||
-    state.diplomacy.views[`${owner}>${civ}`]?.openBorders,
   );
 }
 
@@ -375,7 +363,8 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
         break;
     }
     const pending = sack === null ? path.slice(walked.length) : [];
-    unit.order = pending.length ? { kind: 'goto', target: pending.at(-1)!, path: pending } : null;
+    if (fromOrder !== 'automate' && fromOrder !== 'explore')
+      unit.order = pending.length ? { kind: 'goto', target: pending.at(-1)!, path: pending } : null;
     const scope = { tiles, civs: [unit.owner], global: false };
     if (walked.length > 0 || sack === null)
       ctx.emit(

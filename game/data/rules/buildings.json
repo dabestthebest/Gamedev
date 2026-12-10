@@ -254,6 +254,104 @@
     "pillageable": false
   },
   {
+    "id": "bld.library",
+    "district": "dist.campus",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.writing",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 70,
+    "maintenance": 1,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "science", "amount": 2 },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.university",
+    "district": "dist.campus",
+    "tier": 2,
+    "requires": "bld.library",
+    "requiresDistrict": null,
+    "tech": "tech.education",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 200,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "science", "amount": 4 },
+        "when": []
+      },
+      { "kind": "housing.flat", "scope": "thisCity", "params": { "amount": 1 }, "when": [] }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.research_lab",
+    "district": "dist.campus",
+    "tier": 3,
+    "requires": "bld.university",
+    "requiresDistrict": null,
+    "tech": "tech.chemistry",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 350,
+    "maintenance": 3,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "amount": 5
+        },
+        "when": []
+      },
+      {
+        "kind": "specialist.yield",
+        "scope": "thisCity",
+        "params": {
+          "district": "dist.campus",
+          "yield": "science",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
     "id": "bld.shrine",
     "district": "dist.holy_site",
     "tier": 1,
@@ -307,6 +405,233 @@
         "params": {
           "yield": "faith",
           "amount": 4
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.amphitheater",
+    "district": "dist.theater_square",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.drama_poetry",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 120,
+    "maintenance": 1,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": ["art", "art"],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 3
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.art_museum",
+    "district": "dist.theater_square",
+    "tier": 2,
+    "requires": "bld.amphitheater",
+    "requiresDistrict": null,
+    "tech": "tech.printing_press",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 230,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": ["art", "art", "art"],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.broadcast_center",
+    "district": "dist.theater_square",
+    "tier": 3,
+    "requires": "bld.art_museum",
+    "requiresDistrict": null,
+    "tech": "tech.electricity",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 350,
+    "maintenance": 3,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": ["art"],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "culture",
+          "amount": 4
+        },
+        "when": []
+      },
+      {
+        "kind": "specialist.yield",
+        "scope": "thisCity",
+        "params": {
+          "district": "dist.theater_square",
+          "yield": "culture",
+          "amount": 1
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.barracks",
+    "district": "dist.encampment",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.bronze_working",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 70,
+    "maintenance": 1,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "production", "amount": 2 },
+        "when": []
+      },
+      { "kind": "housing.flat", "scope": "thisCity", "params": { "amount": 1 }, "when": [] },
+      {
+        "kind": "xp.pct",
+        "scope": "thisCity",
+        "params": { "domain": "land", "pct": 25 },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.armory",
+    "district": "dist.encampment",
+    "tier": 2,
+    "requires": "bld.barracks",
+    "requiresDistrict": null,
+    "tech": "tech.machinery",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 155,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 3
+        },
+        "when": []
+      },
+      {
+        "kind": "xp.pct",
+        "scope": "thisCity",
+        "params": {
+          "domain": "land",
+          "pct": 25
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.military_academy",
+    "district": "dist.encampment",
+    "tier": 3,
+    "requires": "bld.armory",
+    "requiresDistrict": null,
+    "tech": "tech.military_science",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 265,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 4
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "cost.pct",
+        "scope": "thisCity",
+        "params": {
+          "class": "unitLand",
+          "currency": "production",
+          "pct": -15
         },
         "when": []
       }
@@ -373,6 +698,281 @@
         "when": []
       }
     ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.stock_exchange",
+    "district": "dist.commercial_hub",
+    "tier": 3,
+    "requires": "bld.bank",
+    "requiresDistrict": null,
+    "tech": "tech.steam_power",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 265,
+    "maintenance": 0,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 7
+        },
+        "when": []
+      },
+      {
+        "kind": "specialist.yield",
+        "scope": "thisCity",
+        "params": {
+          "district": "dist.commercial_hub",
+          "yield": "gold",
+          "amount": 2
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.lighthouse",
+    "district": "dist.harbor",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.shipbuilding",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 95,
+    "maintenance": 0,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "food", "amount": 1 },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "gold", "amount": 1 },
+        "when": []
+      },
+      { "kind": "housing.flat", "scope": "thisCity", "params": { "amount": 1 }, "when": [] },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": { "amount": 1 },
+        "when": [{ "kind": "coastal", "params": {} }]
+      },
+      {
+        "kind": "xp.pct",
+        "scope": "thisCity",
+        "params": { "domain": "naval", "pct": 25 },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.shipyard",
+    "district": "dist.harbor",
+    "tier": 2,
+    "requires": "bld.lighthouse",
+    "requiresDistrict": null,
+    "tech": "tech.mass_production",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 230,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.fromAdjacency",
+        "scope": "thisCity",
+        "params": { "yield": "production", "district": "dist.harbor" },
+        "when": []
+      },
+      {
+        "kind": "yield.perTile",
+        "scope": "thisCity",
+        "params": {
+          "yield": "production",
+          "amount": 1,
+          "terrain": "ter.coast",
+          "unimproved": true
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.seaport",
+    "district": "dist.harbor",
+    "tier": 3,
+    "requires": "bld.shipyard",
+    "requiresDistrict": null,
+    "tech": "tech.electricity",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 350,
+    "maintenance": 0,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "food",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 2
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": 1
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.perTile",
+        "scope": "thisCity",
+        "params": {
+          "yield": "gold",
+          "amount": 1,
+          "terrain": "ter.coast"
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.workshop",
+    "district": "dist.industrial_zone",
+    "tier": 1,
+    "requires": null,
+    "requiresDistrict": null,
+    "tech": "tech.apprenticeship",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 155,
+    "maintenance": 1,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": { "yield": "production", "amount": 3 },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.factory",
+    "district": "dist.industrial_zone",
+    "tier": 2,
+    "requires": "bld.workshop",
+    "requiresDistrict": null,
+    "tech": "tech.industrialization",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 265,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": {
+      "range": 6,
+      "effects": [
+        {
+          "kind": "yield.flat",
+          "scope": "citiesInRange",
+          "params": { "yield": "production", "amount": 3 },
+          "when": []
+        }
+      ]
+    },
+    "effects": [],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
+    "id": "bld.power_plant",
+    "district": "dist.industrial_zone",
+    "tier": 3,
+    "requires": "bld.factory",
+    "requiresDistrict": null,
+    "tech": "tech.electricity",
+    "belief": null,
+    "replaces": null,
+    "civ": null,
+    "cost": 465,
+    "maintenance": 3,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": {
+      "range": 6,
+      "effects": [
+        {
+          "kind": "yield.flat",
+          "scope": "citiesInRange",
+          "params": { "yield": "production", "amount": 4 },
+          "when": []
+        }
+      ]
+    },
+    "effects": [],
     "buildable": true,
     "goldPurchase": true,
     "pillageable": true

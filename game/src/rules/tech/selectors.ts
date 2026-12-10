@@ -30,7 +30,7 @@ export function futureTechCost(rules: Ruleset, repeats: number) {
 }
 
 export function techRow(rules: Ruleset, tech: TechId): Readonly<TechRow> | undefined {
-  return tech.startsWith('tech.')
+  return tech !== futureTech && tech.startsWith('tech.')
     ? (rules.records[tech] as unknown as Readonly<TechRow> | undefined)
     : undefined;
 }

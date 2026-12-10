@@ -1,0 +1,11 @@
+{
+  "ERA_MIN_TURNS_ANCIENT": { "kind": "int", "value": 40 },
+  "ERA_MAX_TURNS_ANCIENT": { "kind": "int", "value": 60 },
+  "ERA_MIN_TURNS": { "kind": "int", "value": 20 },
+  "ERA_MAX_TURNS": { "kind": "int", "value": 40 },
+  "ERA_DARK_BASE_ANCIENT": { "kind": "int", "value": 10 },
+  "ERA_GOLDEN_BASE_ANCIENT": { "kind": "int", "value": 22 },
+  "ERA_DARK_BASE": { "kind": "int", "value": 7 },
+  "ERA_GOLDEN_BASE": { "kind": "int", "value": 16 },
+  "TO_ARMS_KILLS_PER_TURN": { "kind": "int", "value": 3 }
+}

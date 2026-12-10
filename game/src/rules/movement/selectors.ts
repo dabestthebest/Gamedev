@@ -5,9 +5,22 @@ import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
-import type { UnitId } from '#rules/state/ids.ts';
+import type { CivId, UnitId } from '#rules/state/ids.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { ownCityCenter, ownHarbor } from './naval.ts';
+
+export { canEmbark, canEnterOcean } from './naval.ts';
+
+export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner: CivId | null) {
+  if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
+  const pair = state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`];
+  return Boolean(
+    pair?.status === 'war' ||
+    state.civs[civ]?.kind === 'barbarian' ||
+    pair?.alliance ||
+    state.diplomacy.views[`${owner}>${civ}`]?.openBorders,
+  );
+}
 
 const rough = ['feat.woods', 'feat.rainforest', 'feat.marsh'];
 const eras = [
