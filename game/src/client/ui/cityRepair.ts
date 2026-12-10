@@ -1,4 +1,4 @@
-import { repairItems } from '#rules/api.ts';
+import { repairItems, validateCommand } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { queueLabel } from './economyChoices.ts';
@@ -8,10 +8,31 @@ export function repairAll(
   ctx: ReturnType<typeof createContext<Ruleset>>,
   city: GameState['cities'][number],
 ) {
-  const repairs = repairItems(state, city);
-  if (!repairs.length) return;
-  const items = [...repairs, ...city.queue.filter((item) => item.kind !== 'repair')];
+  const candidates = repairItems(state, city);
+  if (!candidates.length) return;
   const max = ctx.rules.constants.ARCH!.MAX_QUEUE_ITEMS!;
+  const repairs: typeof candidates = [];
+  const existing = city.queue.filter((item) => item.kind !== 'repair');
+  const fresh = { ...state, cities: { ...state.cities, [city.id]: { ...city, queue: existing } } };
+  for (const item of candidates) {
+    const prerequisite = repairs.find(
+      (other) => other.tile === item.tile && other.building === null,
+    );
+    const result = validateCommand(
+      fresh,
+      {
+        type: 'SetQueue',
+        civ: city.owner,
+        city: city.id,
+        items: prerequisite ? [prerequisite, item] : [item],
+        repeat: city.repeat,
+      },
+      ctx,
+    );
+    if (result.ok) repairs.push(item);
+  }
+  if (!repairs.length) return;
+  const items = [...repairs, ...existing];
   const action: Extract<Command, { type: 'SetQueue' }> = {
     type: 'SetQueue',
     civ: city.owner,
