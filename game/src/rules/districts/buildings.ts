@@ -1,14 +1,91 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import type { Effect, EffectSource } from '#rules/effects/types.ts';
+import type { Effect, EffectProvider, EffectSource } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import type { BuildingId } from '#rules/state/ids.ts';
+import type { BuildingId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
-import { baseDistrictType, districtActive } from './selectors.ts';
+import { activeDistricts, baseDistrictType, districtActive } from './selectors.ts';
 import type { District } from './slice.ts';
 
 const family = (rules: Ruleset, id: string) => rules.records[id]?.replaces ?? id;
+
+export function trainingExperience(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  unit: UnitTypeId,
+) {
+  const { class: unitClass, domain } = rules.records[unit]!;
+  if (typeof unitClass !== 'string' || rules.records[unitClass]?.military !== true) return 0;
+  let bonus = 0;
+  for (const { buildings } of activeDistricts(state, rules, city.id))
+    for (const { id, pillaged } of buildings) {
+      if (pillaged) continue;
+      for (const { kind, scope, params, when } of (rules.records[id]?.effects ?? []) as Effect[])
+        if (
+          kind === 'xp.pct' &&
+          scope === 'thisCity' &&
+          !when.length &&
+          (params.domain === undefined || params.domain === domain) &&
+          typeof params.pct === 'number'
+        )
+          bonus += params.pct;
+    }
+  return bonus;
+}
+
+export const buildingTileEffects: EffectProvider = (state, { rules }, target) => {
+  if (
+    target.kind !== 'tile' ||
+    typeof rules !== 'object' ||
+    rules === null ||
+    !('records' in rules) ||
+    !('constants' in rules)
+  )
+    return [];
+  const defs = rules as Ruleset;
+  const tile = state.map.tiles[target.tile];
+  if (!tile || tile.owner !== target.civ || tile.city === null) return [];
+  const city = state.cities[tile.city];
+  if (
+    !city ||
+    city.owner !== target.civ ||
+    state.districts.byTile[target.tile] ||
+    state.wonders.sites[target.tile] ||
+    Object.values(state.wonders.built).some(({ tile }) => tile === target.tile)
+  )
+    return [];
+  return activeDistricts(state, defs, city.id).flatMap(({ buildings }) =>
+    buildings.flatMap(({ id, pillaged }) => {
+      if (pillaged) return [];
+      return ((defs.records[id]?.effects ?? []) as Effect[]).flatMap((effect) => {
+        const { terrain, improvement, unimproved, yield: yieldKind, amount } = effect.params;
+        if (
+          effect.kind !== 'yield.perTile' ||
+          effect.scope !== 'thisCity' ||
+          typeof yieldKind !== 'string' ||
+          typeof amount !== 'number' ||
+          (terrain !== undefined && terrain !== tile.terrain) ||
+          (improvement !== undefined && (improvement !== tile.improvement || tile.pillaged)) ||
+          (unimproved === true && tile.improvement !== null)
+        )
+          return [];
+        return [
+          {
+            effect: {
+              kind: 'yield.flat',
+              scope: 'thisTile',
+              params: { yield: yieldKind, amount },
+              when: effect.when,
+            },
+            source: { kind: 'building', id, civ: city.owner, city: city.id },
+          },
+        ];
+      });
+    }),
+  );
+};
 
 export function areaBuildingEffects(state: Readonly<GameState>, rules: Ruleset, city: City) {
   const { width } = state.map;

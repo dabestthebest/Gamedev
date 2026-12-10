@@ -17,7 +17,7 @@ All 51 catalog entries have a progress log. This audit reconciles those logs and
 | WP-053g | Complete. |
 | WP-053h | Complete (policy registration); policy roster and effect consumers are WP-062/WP-063. |
 | WP-054 | Complete for the district roster available to it; map placement landed in WP-077a. |
-| WP-055 | Open: outstanding building effect application, including Shipyard per-tile yields (WP-055); Great Person consumer WP-116; faith-purchase permissions WP-133. |
+| WP-055 | M2 building and district-project runtime includes Coast tile yields and persistent training bonuses. Shipyard adjacency-derived production is WP-072. Deferred: city-state purchase permissions WP-105, Great Person point consumption WP-116, worship buildings WP-131, and faith purchases WP-133. |
 | WP-056 | Deferred: Pyramids completion effect producer (WP-118). Feature harvest and shared automation landed in WP-073/WP-070. |
 | WP-057 | Deferred: live resource copies from deals (WP-109) and Zanzibar (WP-105). |
 | WP-058 | Complete. |

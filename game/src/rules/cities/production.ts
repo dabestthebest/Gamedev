@@ -8,6 +8,7 @@ import {
   canQueueBuilding,
   completeBuilding,
   hasBuilding,
+  trainingExperience,
 } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
@@ -285,7 +286,7 @@ function finish(
       item.id,
       ctx.rules.records[item.id]!.charges as number,
     ),
-    xpBonusPct: 0,
+    xpBonusPct: trainingExperience(state, ctx.rules, city, item.id),
     movesBonus: 0,
     homeCity: item.id === 'unit.trader' ? city.id : null,
   });

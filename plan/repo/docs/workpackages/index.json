@@ -2514,6 +2514,7 @@
         "src/rules/districts/**/!(slice|commands|events).ts",
         "tests/unit/rules/districts/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-055-build-district-buildings-and-projects.test.ts",
+        "src/rules/cities/production.ts",
         "docs/progress/log/WP-055.md"
       ],
       "reads": [
