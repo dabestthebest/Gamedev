@@ -652,6 +652,8 @@ The diplomacy screen reads `relationship`, `attitude`, `dealValue`, `dealSuggest
 
 The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
 
+The city-state dashboard reads `envoyTiers`, `influenceRate`, `turnsToNextEnvoy`, `suzerainOf`, `suzerainMargin`, and `levyPrice` through the public rules API, after confirming contact.
+
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
 
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |

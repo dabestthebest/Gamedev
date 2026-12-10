@@ -46,6 +46,9 @@ export {
 } from '#rules/loyalty/selectors.ts';
 export { pressureBreakdown } from '#rules/religion/pressure.ts';
 export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/citystates/diplomacy.ts';
+export { envoyTiers, influenceRate, turnsToNextEnvoy } from '#rules/citystates/envoys.ts';
+export { levyPrice } from '#rules/citystates/levies.ts';
+export { suzerainMargin, suzerainOf } from '#rules/citystates/suzerain.ts';
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {
