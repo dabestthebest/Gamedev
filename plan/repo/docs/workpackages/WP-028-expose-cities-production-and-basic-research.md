@@ -12,6 +12,8 @@
 
 ## Scope and deliverables
 
+Faith purchase entry points ship in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md).
+
 Select basic city, production and research entries and resolve blockers through the visible UI; full empire tabs can follow their systems.
 
 - **Owns in the game repo:** `src/client/ui/**`, `src/client/input/**`, `tests/unit/client/ui/**`, `tests/unit/client/input/**`, `tests/acceptance/wp-028-expose-cities-production-and-basic-research.test.ts`, `docs/progress/log/WP-028.md`.

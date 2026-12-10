@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-133a](WP-133a-register-faith-purchase-and-belief-contracts.md) |
-| Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
+| Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md), [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-800..REL-990` |
 

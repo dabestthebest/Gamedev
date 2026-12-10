@@ -157,7 +157,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-077b"></a>[WP-077b: Expose read-only district selectors](WP-077b-expose-read-only-district-selectors.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
-## M3: World systems (38 packages)
+## M3: World systems (39 packages)
 
 Run all world systems and examine a seeded spectator report.
 
@@ -210,6 +210,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121a"></a>[WP-121a: Expose dedication picker](WP-121a-expose-dedication-picker.md) | F | [WP-103](#wp-103), [WP-127a](#wp-127a) | Partial rule; see brief |
 | <a id="wp-121b"></a>[WP-121b: Expose pantheon picker](WP-121b-expose-pantheon-picker.md) | F | [WP-114](#wp-114) | Partial rule; see brief |
 | <a id="wp-121c"></a>[WP-121c: Expose religion picker](WP-121c-expose-religion-picker.md) | F | [WP-131](#wp-131) | Partial rule; see brief |
+| <a id="wp-121d"></a>[WP-121d: Expose Missionary and Inquisition actions](WP-121d-expose-missionary-and-inquisition-actions.md) | F | [WP-133](#wp-133) | Partial rules; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |

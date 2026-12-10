@@ -12,6 +12,8 @@
 
 ## Scope and deliverables
 
+The UI-655 warning for `SpreadReligion` ships in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md); the other warning entry points remain here.
+
 Render exact reasons, send and edit deals, accept or refuse proposals and protect keyboard focus and unmet information.
 
 [WP-120a](WP-120a-prompt-for-pending-proposals.md) delivers the read-only prompt and turn blocker. This package retains UI-670, including the counter-offer editor and presentation for proposals that depend on WP-110.

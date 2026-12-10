@@ -5833,7 +5833,8 @@
         "WP-127",
         "WP-121a",
         "WP-121b",
-        "WP-121c"
+        "WP-121c",
+        "WP-121d"
       ],
       "unblocks": [
         "WP-158"
@@ -6696,7 +6697,7 @@
         "tests/acceptance/wp-133a-register-faith-purchase-and-belief-contracts.test.ts",
         "docs/architecture.md",
         "docs/progress/log/WP-133a.md",
-        "docs/workpackages/{index.json,README.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133a-register-faith-purchase-and-belief-contracts.md}"
+        "docs/workpackages/{index.json,README.md,WP-027-expose-unit-selection-and-combat-preview.md,WP-028-expose-cities-production-and-basic-research.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121d-expose-missionary-and-inquisition-actions.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133a-register-faith-purchase-and-belief-contracts.md}"
       ],
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
       "specRefs": [],
@@ -6719,7 +6720,8 @@
       "unblocks": [
         "WP-117",
         "WP-119",
-        "WP-134"
+        "WP-134",
+        "WP-121d"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
@@ -6744,6 +6746,30 @@
         "REL-800..REL-990"
       ],
       "goal": "Debit exact faith, check refusal priorities and test cross-system belief effects.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121d",
+      "slug": "expose-missionary-and-inquisition-actions",
+      "title": "Expose Missionary and Inquisition actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-133"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{cityPanel,missionaryActions}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/missionarySmokeSave.ts",
+        "docs/progress/log/WP-121d.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Expose faith purchases, Missionary spread with the promise warning, and Inquisition.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

@@ -12,6 +12,8 @@
 
 ## Scope and deliverables
 
+The Missionary spread action ships in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md).
+
 Show legal destinations, blocked actions and preview numbers for selected units; confirm and cancel targeting without stray commands.
 
 - **Owns in the game repo:** `src/client/ui/**`, `src/client/input/**`, `tests/unit/client/ui/**`, `tests/unit/client/input/**`, `tests/acceptance/wp-027-expose-unit-selection-and-combat-preview.test.ts`, `docs/progress/log/WP-027.md`.
