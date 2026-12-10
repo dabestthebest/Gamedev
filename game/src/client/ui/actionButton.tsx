@@ -19,6 +19,8 @@ function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok: false
       return 'This tile is occupied.';
     case 'ERR_CITY_FOUND_TOO_CLOSE':
       return 'This tile is too close to another city.';
+    case 'ERR_CITY_QUEUE_LENGTH':
+      return 'The production queue is full.';
     case 'ERR_TURN_BLOCKED':
       if (result.params.kind === 'villageReward') return 'Choose a village reward first.';
       if (result.params.kind === 'captureChoice') return 'Resolve the captured city first.';
@@ -38,6 +40,7 @@ export function ActionButton({
   hotkey,
   submit = false,
   shiftAction,
+  onRefusal,
   stopPropagation = false,
   label,
 }: {
@@ -52,6 +55,7 @@ export function ActionButton({
   hotkey?: string;
   submit?: boolean;
   shiftAction?: Command;
+  onRefusal?(reason: string): void;
   stopPropagation?: boolean;
   label?: string;
 }) {
@@ -75,7 +79,14 @@ export function ActionButton({
         } else if (reason) event.preventDefault();
         else if (!submit && action) {
           const command = event.shiftKey && shiftAction ? shiftAction : action;
-          if (command === action || validate(command).ok) dispatch?.(command);
+          if (command !== action) {
+            const shifted = validate(command);
+            if (!shifted.ok) {
+              onRefusal?.(refusal(shifted));
+              return;
+            }
+          }
+          dispatch?.(command);
         }
       }}
     >

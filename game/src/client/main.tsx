@@ -674,7 +674,10 @@ function App() {
                     key={`${verb}-${label}`}
                     action={replace}
                     {...(command.type === 'SetQueue'
-                      ? { shiftAction: { ...command, items: [...city.queue, item] } }
+                      ? {
+                          shiftAction: { ...command, items: [...city.queue, item] },
+                          onRefusal: setNotice,
+                        }
                       : {})}
                     validate={validate}
                     unavailable={unavailable}

@@ -644,6 +644,28 @@ test('WP-068b review: crossing the board keeps the inspected site reachable', as
   await page.screenshot({ path: info.outputPath('retained-site-preview.png') });
 });
 
+test('WP-068b review: Shift-click explains a full production queue without changing it', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByText(/^Production · /).click();
+  const warrior = page.getByRole('button', { name: 'Produce Warrior' });
+  const scout = page.getByRole('button', { name: 'Produce Scout' });
+  await warrior.click();
+  for (let i = 0; i < 4; i++) await warrior.click({ modifiers: ['Shift'] });
+  const queue = page.getByText(/^Queue: Warrior/);
+  await expect(queue).toHaveText('Queue: Warrior, Warrior, Warrior, Warrior, Warrior');
+  await scout.click({ modifiers: ['Shift'] });
+  await expect(page.getByRole('status')).toHaveText('The production queue is full.');
+  await expect(queue).toHaveText('Queue: Warrior, Warrior, Warrior, Warrior, Warrior');
+  await scout.click();
+  await expect(page.getByText(/^Queue: Scout/)).toHaveText(
+    'Queue: Scout, Warrior, Warrior, Warrior, Warrior',
+  );
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {
