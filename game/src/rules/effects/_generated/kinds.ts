@@ -18,20 +18,21 @@ import { apply as effectAppliers14 } from '../kinds/loyalty.occupationImmune.ts'
 import { apply as effectAppliers15 } from '../kinds/loyalty.pressurePct.ts';
 import { apply as effectAppliers16 } from '../kinds/moves.flat.ts';
 import { apply as effectAppliers17 } from '../kinds/policy.cityPermille.ts';
-import { apply as effectAppliers18 } from '../kinds/religionPressure.pct.ts';
-import { apply as effectAppliers19 } from '../kinds/resource.copy.ts';
-import { apply as effectAppliers20 } from '../kinds/special.ts';
-import { apply as effectAppliers21 } from '../kinds/specialist.yield.ts';
-import { apply as effectAppliers22 } from '../kinds/tradeRoute.capacity.ts';
-import { apply as effectAppliers23 } from '../kinds/tradeRoute.yield.ts';
-import { apply as effectAppliers24 } from '../kinds/unitCap.flat.ts';
-import { apply as effectAppliers25 } from '../kinds/yield.flat.ts';
-import { apply as effectAppliers26 } from '../kinds/yield.fromAdjacency.ts';
-import { apply as effectAppliers27 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers28 } from '../kinds/yield.pctPerCount.ts';
-import { apply as effectAppliers29 } from '../kinds/yield.perCityState.ts';
-import { apply as effectAppliers30 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers31 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers18 } from '../kinds/purchase.allow.ts';
+import { apply as effectAppliers19 } from '../kinds/religionPressure.pct.ts';
+import { apply as effectAppliers20 } from '../kinds/resource.copy.ts';
+import { apply as effectAppliers21 } from '../kinds/special.ts';
+import { apply as effectAppliers22 } from '../kinds/specialist.yield.ts';
+import { apply as effectAppliers23 } from '../kinds/tradeRoute.capacity.ts';
+import { apply as effectAppliers24 } from '../kinds/tradeRoute.yield.ts';
+import { apply as effectAppliers25 } from '../kinds/unitCap.flat.ts';
+import { apply as effectAppliers26 } from '../kinds/yield.flat.ts';
+import { apply as effectAppliers27 } from '../kinds/yield.fromAdjacency.ts';
+import { apply as effectAppliers28 } from '../kinds/yield.fromYield.ts';
+import { apply as effectAppliers29 } from '../kinds/yield.pctPerCount.ts';
+import { apply as effectAppliers30 } from '../kinds/yield.perCityState.ts';
+import { apply as effectAppliers31 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers32 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -52,39 +53,46 @@ export const effectAppliers = {
   'loyalty.pressurePct': effectAppliers15,
   'moves.flat': effectAppliers16,
   'policy.cityPermille': effectAppliers17,
-  'religionPressure.pct': effectAppliers18,
-  'resource.copy': effectAppliers19,
-  'special': effectAppliers20,
-  'specialist.yield': effectAppliers21,
-  'tradeRoute.capacity': effectAppliers22,
-  'tradeRoute.yield': effectAppliers23,
-  'unitCap.flat': effectAppliers24,
-  'yield.flat': effectAppliers25,
-  'yield.fromAdjacency': effectAppliers26,
-  'yield.fromYield': effectAppliers27,
-  'yield.pctPerCount': effectAppliers28,
-  'yield.perCityState': effectAppliers29,
-  'yield.perPopulation': effectAppliers30,
-  'yield.perWonder': effectAppliers31,
+  'purchase.allow': effectAppliers18,
+  'religionPressure.pct': effectAppliers19,
+  'resource.copy': effectAppliers20,
+  'special': effectAppliers21,
+  'specialist.yield': effectAppliers22,
+  'tradeRoute.capacity': effectAppliers23,
+  'tradeRoute.yield': effectAppliers24,
+  'unitCap.flat': effectAppliers25,
+  'yield.flat': effectAppliers26,
+  'yield.fromAdjacency': effectAppliers27,
+  'yield.fromYield': effectAppliers28,
+  'yield.pctPerCount': effectAppliers29,
+  'yield.perCityState': effectAppliers30,
+  'yield.perPopulation': effectAppliers31,
+  'yield.perWonder': effectAppliers32,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/city.acquired.ts';
 import { evaluate as conditionEvaluators1 } from '../conditions/city.garrisoned.ts';
-import { evaluate as conditionEvaluators2 } from '../conditions/city.producing.ts';
-import { evaluate as conditionEvaluators3 } from '../conditions/civ.eraAtLeast.ts';
-import { evaluate as conditionEvaluators4 } from '../conditions/civ.noMajorWar.ts';
-import { evaluate as conditionEvaluators5 } from '../conditions/combat.opponentCommonEnemy.ts';
-import { evaluate as conditionEvaluators6 } from '../conditions/hasDistrict.ts';
-import { evaluate as conditionEvaluators7 } from '../conditions/tile.terrain.ts';
+import { evaluate as conditionEvaluators2 } from '../conditions/city.hasActiveBuilding.ts';
+import { evaluate as conditionEvaluators3 } from '../conditions/city.producing.ts';
+import { evaluate as conditionEvaluators4 } from '../conditions/civ.eraAtLeast.ts';
+import { evaluate as conditionEvaluators5 } from '../conditions/civ.noMajorWar.ts';
+import { evaluate as conditionEvaluators6 } from '../conditions/combat.opponentCommonEnemy.ts';
+import { evaluate as conditionEvaluators7 } from '../conditions/combat.targetFollowsOwnReligion.ts';
+import { evaluate as conditionEvaluators8 } from '../conditions/hasDistrict.ts';
+import { evaluate as conditionEvaluators9 } from '../conditions/tile.followsOwnReligion.ts';
+import { evaluate as conditionEvaluators10 } from '../conditions/tile.terrain.ts';
 
 export const conditionEvaluators = {
   'city.acquired': conditionEvaluators0,
   'city.garrisoned': conditionEvaluators1,
-  'city.producing': conditionEvaluators2,
-  'civ.eraAtLeast': conditionEvaluators3,
-  'civ.noMajorWar': conditionEvaluators4,
-  'combat.opponentCommonEnemy': conditionEvaluators5,
-  'hasDistrict': conditionEvaluators6,
-  'tile.terrain': conditionEvaluators7,
+  'city.hasActiveBuilding': conditionEvaluators2,
+  'city.producing': conditionEvaluators3,
+  'civ.eraAtLeast': conditionEvaluators4,
+  'civ.noMajorWar': conditionEvaluators5,
+  'combat.opponentCommonEnemy': conditionEvaluators6,
+  'combat.targetFollowsOwnReligion': conditionEvaluators7,
+  'hasDistrict': conditionEvaluators8,
+  'tile.followsOwnReligion': conditionEvaluators9,
+  'tile.terrain': conditionEvaluators10,
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
@@ -95,7 +103,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "grant": "deferred-to-WP-118",
   "moves.ignoreTerrain": "deferred-to-WP-014",
   "production.pct": "deferred-to-WP-017",
-  "purchase.allow": "deferred-to-WP-133",
   "range.flat": "deferred-to-WP-018",
   "sight.flat": "deferred-to-WP-013",
   "tile.fort": "deferred-to-WP-118",
@@ -109,7 +116,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "yield.terrainCopy": "deferred-to-WP-101"
 };
 export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
-  "city.hasActiveBuilding": "deferred-to-WP-133",
   "city.holySiteOnRiver": "deferred-to-WP-114",
   "city.noSpecialtyDistrict": "deferred-to-WP-114",
   "cityHasBuilding": "deferred-to-WP-117",
@@ -125,13 +131,11 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "combat.ownOnDistrictOrFort": "deferred-to-WP-059",
   "combat.ownTile": "deferred-to-WP-059",
   "combat.role": "deferred-to-WP-059",
-  "combat.targetFollowsOwnReligion": "deferred-to-WP-133",
   "item.era": "deferred-to-WP-114",
   "owner.knowsTech": "deferred-to-WP-131",
   "self.adjacentMilitary": "deferred-to-WP-018",
   "self.class": "deferred-to-WP-013",
   "self.embarked": "deferred-to-WP-117",
-  "tile.followsOwnReligion": "deferred-to-WP-133",
   "tile.improvement": "deferred-to-WP-114"
 };
 

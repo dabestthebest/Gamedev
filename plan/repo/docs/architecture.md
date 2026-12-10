@@ -406,6 +406,8 @@ WP-113a exposes the LOY-800 selectors through `rules/api.ts`. Forecasts return l
 
 WP-132a registers the whole-unit `unitCap.flat` effect and the REL constants for Missionaries and Inquisitions. Faith prices round in whole faith before conversion to treasury tenths.
 
+WP-133a activates `purchase.allow` and the existing `city.hasActiveBuilding`, `tile.followsOwnReligion`, and `combat.targetFollowsOwnReligion` condition contracts. WP-133 resolves their targets at purchase, city effect, and combat evaluation time.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

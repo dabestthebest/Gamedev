@@ -73,7 +73,6 @@ export default {
               "const": "city.hasActiveBuilding"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "building": {
@@ -620,7 +619,6 @@ export default {
               "const": "combat.targetFollowsOwnReligion"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "owner": {
@@ -810,7 +808,6 @@ export default {
               "const": "tile.followsOwnReligion"
             },
             "params": {
-              "$comment": "deferred-to-WP-133",
               "type": "object",
               "properties": {
                 "owner": {
@@ -2439,7 +2436,6 @@ export default {
           "const": "purchase.allow"
         },
         "params": {
-          "$comment": "deferred-to-WP-133",
           "type": "object",
           "required": [
             "currency"

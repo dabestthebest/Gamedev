@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-132](WP-132-execute-missionary-and-inquisition-actions.md) |
+| Depends on | [WP-133a](WP-133a-register-faith-purchase-and-belief-contracts.md) |
 | Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-800..REL-990` |
@@ -14,7 +14,7 @@
 
 Debit exact faith, check refusal priorities and test cross-system belief effects.
 
-- **Owns in the game repo:** `src/rules/religion/**/!(slice|commands|events).ts`, `tests/unit/rules/religion/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-133-buy-with-faith-and-apply-belief-effects.test.ts`, `docs/progress/log/WP-133.md`.
+- **Owns in the game repo:** Religion runtime and acceptance, the city purchase, diplomatic conversion and combat consumers listed in the package index, and `docs/progress/log/WP-133.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/religion.md](../design/religion.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

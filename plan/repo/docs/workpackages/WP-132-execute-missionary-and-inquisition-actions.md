@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-132a](WP-132a-register-missionary-rules.md) |
-| Unblocks | [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
+| Unblocks | [WP-133a](WP-133a-register-faith-purchase-and-belief-contracts.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-600..REL-720` |
 

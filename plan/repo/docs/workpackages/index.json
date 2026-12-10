@@ -6617,7 +6617,7 @@
         "WP-132a"
       ],
       "unblocks": [
-        "WP-133"
+        "WP-133a"
       ],
       "owns": [
         "src/rules/_generated/registry.ts",
@@ -6677,6 +6677,35 @@
       "pr": null
     },
     {
+      "id": "WP-133a",
+      "slug": "register-faith-purchase-and-belief-contracts",
+      "title": "Register faith purchase and belief contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-132"],
+      "unblocks": ["WP-133"],
+      "owns": [
+        "data/schema/effects/purchase.allow.schema.json",
+        "data/schema/conditions/{city.hasActiveBuilding,tile.followsOwnReligion,combat.targetFollowsOwnReligion}.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "src/rules/effects/kinds/purchase.allow.ts",
+        "src/rules/effects/conditions/{city.hasActiveBuilding,tile.followsOwnReligion,combat.targetFollowsOwnReligion}.ts",
+        "tests/acceptance/wp-133a-register-faith-purchase-and-belief-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-133a.md",
+        "docs/workpackages/{index.json,README.md,WP-132-execute-missionary-and-inquisition-actions.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133a-register-faith-purchase-and-belief-contracts.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Activate the existing faith permission and belief condition contracts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-133",
       "slug": "buy-with-faith-and-apply-belief-effects",
       "title": "Buy with faith and apply belief effects",
@@ -6685,7 +6714,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-132"
+        "WP-133a"
       ],
       "unblocks": [
         "WP-117",
@@ -6694,6 +6723,10 @@
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/{production,religiousPrice}.ts",
+        "src/rules/diplomacy/{attitude,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-133-buy-with-faith-and-apply-belief-effects.test.ts",
         "docs/progress/log/WP-133.md"
