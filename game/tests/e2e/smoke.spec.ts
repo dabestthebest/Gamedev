@@ -458,6 +458,20 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await city.screenshot({ path: info.outputPath('district-buildings.png') });
 });
 
+test('WP-077 UI-430 review: a visible target enables Encampment strikes', async ({ page }) => {
+  await loadQuickFixture(page, layoutSmokeSave(undefined, 'ready'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const strike = city.getByRole('button', { name: 'Strike', exact: true });
+  await expect(strike).toBeEnabled();
+  await strike.click();
+  await page.getByRole('button', { name: 'Preview attack on tile 8' }).press('Enter');
+  await expect(page.getByRole('status')).toHaveText('Encampment struck.');
+});
+
 test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({
   page,
 }, info) => {

@@ -3,10 +3,13 @@ import { applyCommand } from '#rules/api.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function layoutSmokeSave(mode?: 'placement' | 'repairs') {
+export function layoutSmokeSave(mode?: 'placement' | 'repairs', strike?: 'ready' | 'used') {
   const { state, ctx, units, tiles } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
-    units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 0, type: 'unit.warrior' } },
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      W: { owner: strike ? 3 : 0, type: 'unit.warrior' },
+    },
     gold: { 0: mode === 'placement' ? 20 : 0 },
   });
   if (!applyCommand(state, { type: 'FoundCity', unit: units.S!, civ: 0 }, ctx).ok)
@@ -36,6 +39,24 @@ export function layoutSmokeSave(mode?: 'placement' | 'repairs') {
       strikeTurn: null,
       pillaged: true,
       buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: true, turn: 1 }],
+    };
+  }
+  if (strike) {
+    const tile = tiles.A!;
+    const city = state.civs[0]!.capital!;
+    state.cities[city]!.wallHp = 75;
+    state.districts.byTile[tile] = {
+      tile,
+      city,
+      type: 'dist.encampment',
+      builtAs: 'dist.encampment',
+      complete: true,
+      progress: 750,
+      cost: 750,
+      hp: 100,
+      strikeTurn: strike === 'used' ? state.meta.turn : null,
+      pillaged: false,
+      buildings: [],
     };
   }
   return createSave(

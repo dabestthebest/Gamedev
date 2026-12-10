@@ -853,6 +853,7 @@ function App() {
                 showCity(cities[(cityPosition + cities.length + offset) % cities.length]!.id)
               }
               submit={(command, message) => void run(command, message)}
+              validate={game.validate}
               startStrike={(tile) => {
                 changeMapMode(null);
                 setEncampment(tile);

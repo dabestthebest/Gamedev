@@ -7,9 +7,8 @@ import {
   districtActive,
   repairCost,
   slotsIn,
-  validateCommand,
 } from '#rules/api.ts';
-import type { createContext, Command, GameState } from '#rules/api.ts';
+import type { createContext, Command, GameState, validateCommand } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
 import { ActionButton, refusal } from './actionButton.tsx';
@@ -34,6 +33,7 @@ interface Props {
   close(): void;
   step(offset: number): void;
   submit(command: Command, message: string): void;
+  validate(command: Command): ReturnType<typeof validateCommand>;
   startStrike(tile: number): void;
   visible(tile: number): boolean;
 }
@@ -49,6 +49,7 @@ export function CityPanel({
   close,
   step,
   submit,
+  validate,
   startStrike,
   visible,
 }: Props) {
@@ -56,7 +57,6 @@ export function CityPanel({
   const [name, setName] = useState(() => cityName(city));
   const civilopedia = useCivilopedia(context.rules);
   const rename = { type: 'RenameCity', civ: city.owner, city: city.id, name } as const;
-  const validate = (command: Command) => validateCommand(state, command, context);
   const rules = context.rules;
   const districts = Object.values(state.districts.byTile)
     .filter(({ city: id }) => id === city.id)
