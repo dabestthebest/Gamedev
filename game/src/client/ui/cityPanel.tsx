@@ -1,9 +1,10 @@
-import { useRef, useState } from 'preact/hooks';
-import { cityYields } from '#rules/api.ts';
+import { useState } from 'preact/hooks';
+import { cityYields, validateCommand } from '#rules/api.ts';
 import type { createContext, Command, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
-import { contentEntry } from './empireContent.ts';
+import { ActionButton } from './actionButton.tsx';
+import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
 import { Num } from './num.tsx';
 
 type City = GameState['cities'][number];
@@ -39,8 +40,9 @@ export function CityPanel({
 }: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [name, setName] = useState(() => cityName(city));
-  const [entry, setEntry] = useState<ReturnType<typeof contentEntry>>();
-  const civilopedia = useRef<HTMLDialogElement>(null);
+  const civilopedia = useCivilopedia(context.rules);
+  const rename = { type: 'RenameCity', civ: city.owner, city: city.id, name } as const;
+  const validate = (command: Command) => validateCommand(state, command, context);
   const districts = Object.values(state.districts.byTile).filter(({ city: id }) => id === city.id);
   return (
     <section aria-label="City screen" class="economy-panel">
@@ -60,20 +62,26 @@ export function CityPanel({
         </button>
       </header>
       <p>
-        City {position + 1} of {count} · Population {city.population}
+        City <Num value={position + 1} /> of <Num value={count} /> · Population{' '}
+        <Num value={city.population} />
       </p>
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          submit({ type: 'RenameCity', civ: city.owner, city: city.id, name }, 'City renamed.');
+          if (!disabled && validate(rename).ok) submit(rename, 'City renamed.');
         }}
       >
         <label>
           City name <input value={name} onInput={(event) => setName(event.currentTarget.value)} />
         </label>{' '}
-        <button disabled={disabled} type="submit">
+        <ActionButton
+          action={rename}
+          validate={validate}
+          unavailable={disabled ? 'City controls are unavailable.' : undefined}
+          dispatch={(command) => submit(command, 'City renamed.')}
+        >
           Rename
-        </button>
+        </ActionButton>
       </form>
       <nav aria-label="City tabs">
         {(['Overview', 'Citizens', 'Buildings'] as const).map((value) => (
@@ -99,42 +107,26 @@ export function CityPanel({
                   ? cityYields(state, context, state.cities[id]!)[kind as keyof typeof yields]
                   : undefined
               }
-              openSource={(id) => {
-                const source = contentEntry(context.rules, id);
-                if (!source) return;
-                setEntry(source);
-                civilopedia.current?.showModal();
-              }}
+              openSource={civilopedia.open}
             />
           ))}
           <p>
-            Stored food: {city.food / 10} · City HP: {city.hp} · Walls: {city.wallHp}
+            Stored food: <Num value={city.food} unit="T10" /> · City HP: <Num value={city.hp} /> ·
+            Walls: <Num value={city.wallHp} />
           </p>
-          <dialog ref={civilopedia} aria-label="Civilopedia" class="empire-entry">
-            {entry && (
-              <>
-                <h2>{entry.name}</h2>
-                {entry.era && <p>{entry.era}</p>}
-                {entry.description && <p>{entry.description}</p>}
-                {entry.unlockedBy.length > 0 && <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>}
-              </>
-            )}
-            <button type="button" onClick={() => civilopedia.current?.close()}>
-              Close
-            </button>
-          </dialog>
         </div>
       )}
       {tab === 'Citizens' && (
         <section aria-label="Citizen assignments">
           <p>
-            Focus: {contentLabel(city.focus)} · {city.locked.length} of {city.population} locked
+            Focus: {contentLabel(city.focus)} · <Num value={city.locked.length} /> of{' '}
+            <Num value={city.population} /> locked
           </p>
           {city.worked.length ? (
             <ul>
               {city.worked.map((tile) => (
                 <li key={tile}>
-                  Tile {tile}
+                  Tile <Num value={tile} />
                   {city.locked.includes(tile) ? ' (locked)' : ''}
                 </li>
               ))}
@@ -148,12 +140,14 @@ export function CityPanel({
         <section aria-label="City buildings">
           {districts.map(({ tile, type, buildings }) => (
             <div key={tile}>
-              <h3>{contentLabel(type)}</h3>
+              <h3>
+                <ContentTooltip rules={context.rules} id={type} open={civilopedia.open} />
+              </h3>
               {buildings.length ? (
                 <ul>
                   {buildings.map(({ id, pillaged }) => (
                     <li key={id}>
-                      {contentLabel(id)}
+                      <ContentTooltip rules={context.rules} id={id} open={civilopedia.open} />
                       {pillaged ? ' (pillaged)' : ''}
                     </li>
                   ))}
@@ -165,6 +159,7 @@ export function CityPanel({
           ))}
         </section>
       )}
+      {civilopedia.view}
     </section>
   );
 }

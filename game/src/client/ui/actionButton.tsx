@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import type { Command, validateCommand } from '#rules/api.ts';
 import { contentLabel } from './economyChoices.ts';
 import { Tooltip } from './tooltip.tsx';
+import type { TooltipTrigger } from './tooltip.tsx';
 
 function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok: false }>) {
   switch (result.reason) {
@@ -32,6 +33,8 @@ export function ActionButton({
   unavailable,
   className,
   children,
+  details,
+  openSource,
 }: {
   action: Command | undefined;
   validate(command: Command): ReturnType<typeof validateCommand>;
@@ -39,25 +42,31 @@ export function ActionButton({
   unavailable?: string | undefined;
   className?: string;
   children: ComponentChildren;
+  details?: ComponentChildren;
+  openSource?: (() => void) | undefined;
 }) {
   const result = action && validate(action);
   const reason =
     unavailable ?? (!result ? 'Select a unit first.' : result.ok ? null : refusal(result));
-  if (!reason)
-    return (
-      <button type="button" class={className} onClick={() => action && dispatch(action)}>
-        {children}
-      </button>
-    );
-  return (
-    <Tooltip
-      trigger={(props) => (
-        <button {...props} type="button" class={className} aria-disabled="true">
-          {children}
-        </button>
-      )}
+  const trigger = (props: TooltipTrigger = {}) => (
+    <button
+      {...props}
+      type="button"
+      class={className}
+      aria-disabled={reason ? 'true' : undefined}
+      onClick={(event) => {
+        if (event.shiftKey && openSource) openSource();
+        else if (!reason && action) dispatch(action);
+      }}
     >
-      {reason}
+      {children}
+    </button>
+  );
+  if (!reason && !details) return trigger();
+  return (
+    <Tooltip trigger={trigger} keyboardFocusOnly={!reason}>
+      {details}
+      {reason && (details ? <p>{reason}</p> : reason)}
     </Tooltip>
   );
 }

@@ -7,10 +7,14 @@ import {
   policyDeferredOwners,
   policyStates,
   turnsToNextPolicy,
+  validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { cityName } from './cityPanel.tsx';
 import { empireDescription, empireName } from './empireContent.ts';
+import { ActionButton } from './actionButton.tsx';
+import { ContentDetails, useCivilopedia } from './contentTooltip.tsx';
+import { Num } from './num.tsx';
 
 type Adoption = Extract<Command, { type: 'AdoptPolicy' }>;
 
@@ -29,6 +33,7 @@ export function PolicyTrees({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { rules } = ctx;
+  const encyclopedia = useCivilopedia(rules);
   const pool = state.culture.civs[civ];
   const status = new Map(policyStates(state, ctx, civ).map(({ policy, state }) => [policy, state]));
   const progress = cultureVictoryProgress(state, ctx, civ);
@@ -42,7 +47,16 @@ export function PolicyTrees({
   );
   const utopia = progress?.utopia;
   const host = utopia ? state.cities[utopia.city] : undefined;
-  const forecast = turns === null ? '—' : turns === 0 ? 'Now' : `${turns} turns`;
+  const forecast =
+    turns === null ? (
+      '—'
+    ) : turns === 0 ? (
+      'Now'
+    ) : (
+      <>
+        <Num value={turns} /> turns
+      </>
+    );
   const adopted = pool?.policies.length ?? 0;
   const total = rules.order.pol?.length ?? 0;
   return (
@@ -56,10 +70,18 @@ export function PolicyTrees({
         Social policies
       </button>
       <p>
-        Culture: {(pool?.culture ?? 0) / 10} (+{income / 10}/turn) · Next policy: {cost.total / 10}
+        Culture: <Num value={pool?.culture ?? 0} unit="T10" /> (+
+        <Num value={income} unit="T10" />
+        /turn) · Next policy: <Num value={cost.total} unit="T10" />
         {' · '}
-        {forecast} · Free policies: {pool?.freePolicies ?? 0} · Adopted: {adopted} / {total}
-        {progress && ` · Victory: ${progress.policies} / ${progress.required}`}
+        {forecast} · Free policies: <Num value={pool?.freePolicies ?? 0} /> · Adopted:{' '}
+        <Num value={adopted} /> / <Num value={total} />
+        {progress && (
+          <>
+            {' '}
+            · Victory: <Num value={progress.policies} /> / <Num value={progress.required} />
+          </>
+        )}
       </p>
       <dialog
         ref={dialog}
@@ -75,14 +97,21 @@ export function PolicyTrees({
         </div>
         <div class="empire-toolbar">
           <p>
-            Culture: {(pool?.culture ?? 0) / 10} · Per turn: {income / 10}
+            Culture: <Num value={pool?.culture ?? 0} unit="T10" /> · Per turn:{' '}
+            <Num value={income} unit="T10" />
           </p>
           <p>
-            Next policy: {cost.total / 10} culture · {forecast}
+            Next policy: <Num value={cost.total} unit="T10" /> culture · {forecast}
           </p>
           <p>
-            Free policies: {pool?.freePolicies ?? 0} · Adopted: {adopted} / {total}
-            {progress && ` · Victory: ${progress.policies} / ${progress.required}`}
+            Free policies: <Num value={pool?.freePolicies ?? 0} /> · Adopted:{' '}
+            <Num value={adopted} /> / <Num value={total} />
+            {progress && (
+              <>
+                {' '}
+                · Victory: <Num value={progress.policies} /> / <Num value={progress.required} />
+              </>
+            )}
           </p>
         </div>
         <div class="policy-grid">
@@ -101,7 +130,7 @@ export function PolicyTrees({
                   {roster.map((policy) => {
                     const name = empireName(policy);
                     const entry = rules.records[policy]!;
-                    const command = commands.get(policy);
+                    const command = { type: 'AdoptPolicy', civ, policy } as const;
                     const owners = policyDeferredOwners(state, rules, civ, policy);
                     const reason = status.get(policy);
                     const needed = ((entry.requires ?? []) as Adoption['policy'][]).filter(
@@ -121,14 +150,20 @@ export function PolicyTrees({
                                 : 'Unavailable';
                     return (
                       <li key={policy} data-slot={String(entry.slot)} data-state={reason}>
-                        <button
-                          type="button"
-                          disabled={!command}
-                          title={empireDescription(policy)}
-                          onClick={() => command && adopt(command, name)}
+                        <ActionButton
+                          action={command}
+                          validate={() => validateCommand(state, command, ctx)}
+                          unavailable={
+                            !commands.has(policy) && reason === 'adoptable'
+                              ? 'Policy adoption is unavailable.'
+                              : undefined
+                          }
+                          dispatch={() => adopt(command, name)}
+                          details={<ContentDetails rules={rules} id={policy} />}
+                          openSource={() => encyclopedia.open(policy)}
                         >
                           {name}
-                        </button>
+                        </ActionButton>
                         <small>{caption}</small>
                         {owners.length > 0 && reason !== 'adopted' && (
                           <small>{owners.join(', ')}</small>
@@ -139,7 +174,13 @@ export function PolicyTrees({
                   <li data-slot="finisher" data-state={completed ? 'adopted' : 'locked'}>
                     <strong>Finisher</strong>
                     <small>
-                      {completed ? '✓ Completed' : `${count} / ${roster.length} adopted`}
+                      {completed ? (
+                        '✓ Completed'
+                      ) : (
+                        <>
+                          <Num value={count} /> / <Num value={roster.length} /> adopted
+                        </>
+                      )}
                     </small>
                   </li>
                 </ul>
@@ -151,18 +192,25 @@ export function PolicyTrees({
           <div class="policy-progress" aria-label="Culture victory progress">
             <strong>Culture victory</strong>
             <span>
-              Policies {progress.policies} / {progress.required}
+              Policies <Num value={progress.policies} /> / <Num value={progress.required} />
             </span>
             <span>Industrial era {progress.eraMet ? 'reached' : 'not reached'}</span>
             <span>
               Utopia:{' '}
-              {utopia && host
-                ? `${cityName(host)} · ${utopia.progress / 10} / ${utopia.cost / 10} · Turns left: ${utopia.turnsLeft ?? '—'}`
-                : 'Not started'}
+              {utopia && host ? (
+                <>
+                  {cityName(host)} · <Num value={utopia.progress} unit="T10" /> /{' '}
+                  <Num value={utopia.cost} unit="T10" /> · Turns left:{' '}
+                  <Num value={utopia.turnsLeft ?? '—'} />
+                </>
+              ) : (
+                'Not started'
+              )}
             </span>
           </div>
         )}
       </dialog>
+      {encyclopedia.view}
     </>
   );
 }

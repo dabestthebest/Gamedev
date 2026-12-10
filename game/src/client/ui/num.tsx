@@ -22,12 +22,16 @@ export function Num({
   value,
   explainCity,
   openSource,
+  unit = 'integer',
 }: {
-  label: string;
-  value: Quantity;
+  label?: string;
+  value: Quantity | number | '—';
+  unit?: Quantity['unit'];
   explainCity?(id: number): Quantity | undefined;
   openSource?(id: string): void;
 }) {
+  if (typeof value !== 'object')
+    return <>{typeof value === 'number' ? formatNum(unit, value) : value}</>;
   const signed = (n: number, unit: Quantity['unit']) => `${n > 0 ? '+' : ''}${formatNum(unit, n)}`;
   function lines(quantity: Quantity, nested = false) {
     return (

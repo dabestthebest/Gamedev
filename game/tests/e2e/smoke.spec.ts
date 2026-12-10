@@ -500,6 +500,23 @@ test('WP-068a-AC2 ARCH-860 UI-840: a disabled action explains the command refusa
   await expect(found).toBeEnabled();
 });
 
+test('WP-068a-AC2 UI-850: unit hover explains content and Shift-click opens its Civilopedia', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.hover();
+  const tooltip = page.getByRole('tooltip');
+  await expect(tooltip).toContainText('Unlocked by:');
+  await expect(tooltip).toContainText('Settler');
+  await page.screenshot({ path: info.outputPath('unit-content-tooltip.png') });
+  await settler.click({ modifiers: ['Shift'] });
+  await expect(
+    page.getByRole('dialog', { name: 'Civilopedia' }).getByRole('heading', { name: 'Settler' }),
+  ).toBeVisible();
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {

@@ -2,19 +2,21 @@
 import type { ComponentChildren, JSX } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 
-type Trigger = Pick<
+export type TooltipTrigger = Pick<
   JSX.IntrinsicElements['button'],
-  'aria-describedby' | 'onMouseEnter' | 'onFocus'
+  'aria-describedby' | 'onMouseEnter' | 'onFocus' | 'onPointerDown'
 >;
 
 export function Tooltip({
   trigger,
   children,
   className = '',
+  keyboardFocusOnly = false,
 }: {
-  trigger(props: Trigger): ComponentChildren;
+  trigger(props: TooltipTrigger): ComponentChildren;
   children: ComponentChildren;
   className?: string;
+  keyboardFocusOnly?: boolean;
 }) {
   const id = useId();
   const timer = useRef(0);
@@ -59,11 +61,12 @@ export function Tooltip({
       class="tooltip-anchor"
       onMouseLeave={later}
       onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) later();
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) hide();
       }}
     >
       {trigger({
         'aria-describedby': anchor ? id : undefined,
+        onPointerDown: keyboardFocusOnly ? hide : undefined,
         onMouseEnter: (event) => {
           clear();
           if (anchor) return;
@@ -71,6 +74,7 @@ export function Tooltip({
           timer.current = window.setTimeout(() => setAnchor({ x, y }), 300);
         },
         onFocus: (event) => {
+          if (keyboardFocusOnly && !event.currentTarget.matches(':focus-visible')) return;
           const { left: x, bottom: y } = event.currentTarget.getBoundingClientRect();
           clear();
           setAnchor({ x, y });

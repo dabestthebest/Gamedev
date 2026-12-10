@@ -2,7 +2,9 @@ import { useRef, useState } from 'preact/hooks';
 import type { Ruleset } from '#data/ruleset.ts';
 import { researchCost, researchPath } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
-import { contentEntry, empireName, eurekaDescriptions } from './empireContent.ts';
+import { empireName, eurekaDescriptions } from './empireContent.ts';
+import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
+import { Num } from './num.tsx';
 
 type Research = Extract<Command, { type: 'SetResearch' }>;
 type Tech = Research['queue'][number];
@@ -64,10 +66,8 @@ export function ResearchTree({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const entryDialog = useRef<HTMLDialogElement>(null);
+  const encyclopedia = useCivilopedia(rules, 'Back to technology');
   const [search, setSearch] = useState('');
-  const [entryId, setEntryId] = useState<string>();
-  const entry = entryId && contentEntry(rules, entryId);
   const research = state.tech.civs[civ];
   const queue = research?.queue ?? [];
   const current = queue[0];
@@ -131,11 +131,31 @@ export function ResearchTree({
         <div class="empire-toolbar">
           <div>
             <p>
-              Current research: {currentChoice?.name ?? 'None'}
-              {currentChoice && ` · Turns left: ${turns(currentChoice) ?? '—'}`}
+              Current research:{' '}
+              {currentChoice ? (
+                <ContentTooltip rules={rules} id={currentChoice.tech} open={encyclopedia.open} />
+              ) : (
+                'None'
+              )}
+              {currentChoice && (
+                <>
+                  {' '}
+                  · Turns left: <Num value={turns(currentChoice) ?? '—'} />
+                </>
+              )}
             </p>
             {current && eurekaDescriptions[current] && <p>Eureka: {eurekaDescriptions[current]}</p>}
-            <p>Queue: {queue.map(empireName).join(', ') || 'Empty'}</p>
+            <p>
+              Queue:{' '}
+              {queue.length
+                ? queue.map((id, index) => (
+                    <span key={id}>
+                      {index > 0 && ', '}
+                      <ContentTooltip rules={rules} id={id} open={encyclopedia.open} />
+                    </span>
+                  ))
+                : 'Empty'}
+            </p>
             {locked && <p>Future Tech is automatic. The research queue cannot be changed.</p>}
           </div>
           <label>
@@ -237,10 +257,18 @@ export function ResearchTree({
                         );
                       }}
                     >
-                      <strong title={name}>{name}</strong>
+                      <strong>
+                        <ContentTooltip rules={rules} id={tech} />
+                      </strong>
                       <span class="tech-meta">
-                        {cost === undefined ? '—' : `${cost / 10} science`} · {turnCount ?? '—'}{' '}
-                        turns · {status}
+                        {cost === undefined ? (
+                          '—'
+                        ) : (
+                          <>
+                            <Num value={cost} unit="T10" /> science
+                          </>
+                        )}{' '}
+                        · <Num value={turnCount ?? '—'} /> turns · {status}
                       </span>
                       {canPlan && (
                         <button type="button" class="tech-plan" aria-label={`Plan ${name}`}>
@@ -257,20 +285,21 @@ export function ResearchTree({
                           onContextMenu={(event) => event.stopPropagation()}
                         >
                           {unlocks.map(({ id, name: unlockName }) => (
-                            <button
-                              type="button"
+                            <ContentTooltip
                               key={id}
-                              title={unlockName}
-                              aria-label={`Civilopedia: ${unlockName}`}
-                              onClick={(event) => {
-                                if (event.shiftKey || event.detail === 0) {
-                                  setEntryId(id);
-                                  entryDialog.current?.showModal();
-                                }
-                              }}
-                            >
-                              {unlockIcon[id.split('.')[0]!] ?? '✦'}
-                            </button>
+                              id={id}
+                              rules={rules}
+                              trigger={(props) => (
+                                <button
+                                  {...props}
+                                  type="button"
+                                  aria-label={`Civilopedia: ${unlockName}`}
+                                  onClick={() => encyclopedia.open(id)}
+                                >
+                                  {unlockIcon[id.split('.')[0]!] ?? '✦'}
+                                </button>
+                              )}
+                            />
                           ))}
                         </span>
                       )}
@@ -283,7 +312,14 @@ export function ResearchTree({
                             data-boosted={boost !== undefined}
                           />
                           <span>
-                            {boost === undefined ? 'Eureka' : `Boosted ${boost}%`}: {condition}
+                            {boost === undefined ? (
+                              'Eureka'
+                            ) : (
+                              <>
+                                Boosted <Num value={boost} />%
+                              </>
+                            )}
+                            : {condition}
                           </span>
                         </div>
                       )}
@@ -295,20 +331,7 @@ export function ResearchTree({
           </div>
         </div>
       </dialog>
-      <dialog ref={entryDialog} class="empire-entry" aria-label="Civilopedia">
-        {entry && (
-          <>
-            <p>Civilopedia</p>
-            <h2>{entry.name}</h2>
-            {entry.era && <p>Era: {entry.era}</p>}
-            {entry.description && <p>{entry.description}</p>}
-            <p>Unlocked by: {entry.unlockedBy.join(', ')}</p>
-          </>
-        )}
-        <button type="button" onClick={() => entryDialog.current?.close()}>
-          Back to technology
-        </button>
-      </dialog>
+      {encyclopedia.view}
     </>
   );
 }

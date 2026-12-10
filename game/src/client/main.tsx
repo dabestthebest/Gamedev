@@ -16,6 +16,8 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton } from '#client/ui/actionButton.tsx';
+import { ContentDetails, ContentTooltip, useCivilopedia } from '#client/ui/contentTooltip.tsx';
+import { Num } from '#client/ui/num.tsx';
 import { ResearchTree } from '#client/ui/researchTree.tsx';
 import { PolicyTrees } from '#client/ui/policyTrees.tsx';
 import { unitAttacks } from '#client/ui/combatPreview.ts';
@@ -147,6 +149,7 @@ function App() {
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const { state, human } = game;
+  const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
@@ -315,7 +318,9 @@ function App() {
           <h1>Browser 4X</h1>
         </div>
         <div class="turn">
-          <strong>Turn {state.meta.turn}</strong>
+          <strong>
+            Turn <Num value={state.meta.turn} />
+          </strong>
           <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
@@ -361,7 +366,7 @@ function App() {
           <div class="board-title">
             <h2>{contentLabel(state.meta.setup.mapType)}</h2>
             <span>
-              {state.map.width} × {state.map.height} hexes
+              <Num value={state.map.width} /> × <Num value={state.map.height} /> hexes
             </span>
           </div>
           <LensBar
@@ -419,21 +424,33 @@ function App() {
           <h2>Units</h2>
           <div class="roster">
             {own.map((entry) => (
-              <button
-                type="button"
+              <ContentTooltip
                 key={entry.id}
-                aria-pressed={entry.id === selected}
-                onClick={() => {
-                  showCity(null);
-                  select(entry.id);
-                  setPendingAttack(null);
-                }}
-              >
-                <strong>{entry.type.split('.')[1]}</strong>
-                <span>
-                  {entry.moves / 4} / {entry.maxMoves / 4} MP
-                </span>
-              </button>
+                rules={rules}
+                id={entry.type}
+                trigger={(props) => (
+                  <button
+                    {...props}
+                    type="button"
+                    aria-pressed={entry.id === selected}
+                    onClick={(event) => {
+                      if (event.shiftKey) {
+                        civilopedia.open(entry.type);
+                        return;
+                      }
+                      showCity(null);
+                      select(entry.id);
+                      setPendingAttack(null);
+                    }}
+                  >
+                    <strong>{empireName(entry.type)}</strong>
+                    <span>
+                      <Num value={entry.moves} unit="Q4" /> /{' '}
+                      <Num value={entry.maxMoves} unit="Q4" /> MP
+                    </span>
+                  </button>
+                )}
+              />
             ))}
           </div>
           <ActionButton
@@ -449,34 +466,40 @@ function App() {
             <section aria-label="Combat preview">
               <h2>Combat preview</h2>
               <p>
-                Attack {preview.strength.attacker.total} vs defence{' '}
-                {preview.strength.defender.total}
+                Attack <Num value={preview.strength.attacker.total} /> vs defence{' '}
+                <Num value={preview.strength.defender.total} />
               </p>
               <p>
-                Expected damage {preview.expected.defender.damage}; retaliation{' '}
-                {preview.expected.attacker.damage}
+                Expected damage <Num value={preview.expected.defender.damage} />; retaliation{' '}
+                <Num value={preview.expected.attacker.damage} />
               </p>
               {preview.expected.wallsDamage > 0 && (
-                <p>Expected wall damage: {preview.expected.wallsDamage}</p>
+                <p>
+                  Expected wall damage: <Num value={preview.expected.wallsDamage} />
+                </p>
               )}
               <p>
-                Expected remaining HP: {preview.expected.attacker.hpAfter} vs{' '}
-                {preview.expected.defender.hpAfter}
+                Expected remaining HP: <Num value={preview.expected.attacker.hpAfter} /> vs{' '}
+                <Num value={preview.expected.defender.hpAfter} />
               </p>
               <button type="button" onClick={() => setPendingAttack(null)}>
                 Cancel attack
               </button>
-              <button
-                type="button"
-                disabled={thinking}
-                onClick={() => void run(targeting, 'Attack resolved.')}
+              <ActionButton
+                action={targeting}
+                validate={validate}
+                unavailable={unavailable}
+                dispatch={(action) => void run(action, 'Attack resolved.')}
               >
                 Confirm attack
-              </button>
+              </ActionButton>
             </section>
           )}
           <h2>
-            Cities <small>{cities.length}</small>
+            Cities{' '}
+            <small>
+              <Num value={cities.length} />
+            </small>
           </h2>
           {cities.length ? (
             <ul>
@@ -489,7 +512,7 @@ function App() {
                   >
                     {cityName(city)}
                   </button>{' '}
-                  · Pop. {city.population}
+                  · Pop. <Num value={city.population} />
                 </li>
               ))}
             </ul>
@@ -571,11 +594,20 @@ function App() {
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
                 const label = queueLabel(item);
                 return (
-                  <button
+                  <ActionButton
                     key={`${verb}-${label}`}
-                    type="button"
-                    disabled={thinking}
-                    onClick={() => {
+                    action={command}
+                    validate={validate}
+                    unavailable={unavailable}
+                    details={
+                      item.kind !== 'repair' && <ContentDetails rules={rules} id={item.id} />
+                    }
+                    openSource={
+                      command.type === 'PurchaseItem' && item.kind !== 'repair'
+                        ? () => civilopedia.open(item.id)
+                        : undefined
+                    }
+                    dispatch={() => {
                       if (
                         item.kind === 'district' &&
                         !state.districts.byTile[item.tile] &&
@@ -591,7 +623,7 @@ function App() {
                     }}
                   >
                     {verb} {label}
-                  </button>
+                  </ActionButton>
                 );
               })}
             </details>
@@ -601,14 +633,16 @@ function App() {
             {researchChoices(legal).map((command) => {
               const label = contentLabel(command.queue[0]!);
               return (
-                <button
+                <ActionButton
                   key={label}
-                  type="button"
-                  disabled={thinking}
-                  onClick={() => void run(command, `Researching ${label}.`)}
+                  action={command}
+                  validate={validate}
+                  unavailable={unavailable}
+                  details={<ContentDetails rules={rules} id={command.queue[0]!} />}
+                  dispatch={(action) => void run(action, `Researching ${label}.`)}
                 >
                   Research {label}
-                </button>
+                </ActionButton>
               );
             })}
             <ResearchTree
@@ -687,6 +721,7 @@ function App() {
           <p role="status">{notice}</p>
         </aside>
       </div>
+      {civilopedia.view}
     </main>
   );
 }
