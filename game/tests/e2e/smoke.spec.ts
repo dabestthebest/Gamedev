@@ -512,6 +512,10 @@ test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must 
   await page.keyboard.press('Escape');
   await expect(prompt).toBeHidden();
   await expect(page.getByRole('button', { name: 'End Turn' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await expect(prompt).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(prompt).toBeHidden();
   await page.getByRole('button', { name: 'Resolve Antium' }).click();
   await prompt.getByRole('button', { name: 'Keep' }).click();
   await expect(prompt).toBeHidden();

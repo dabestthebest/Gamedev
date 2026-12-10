@@ -632,6 +632,7 @@ function App() {
         }}
         load={async (id) => {
           const record = await game.load(await (await saves).read(id));
+          minimizeCapture(undefined);
           setGameId(record.gameId);
           setStarted(performance.now());
           setElapsed(record.playSeconds);
