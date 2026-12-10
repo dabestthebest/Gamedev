@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
+import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
@@ -467,6 +468,20 @@ test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a pr
   await expect(prompt).toHaveCount(0);
   await expect(sticky).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Proposal accepted.');
+});
+
+test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {
+  await loadQuickFixture(page, freeCitySmokeSave());
+  const prompt = page.getByRole('dialog', { name: 'The Free City of Antium offers to join you' });
+  await expect(prompt.getByText('Population: 1')).toBeVisible();
+  await expect(prompt.getByRole('button', { name: /Loyalty change per turn/ })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('free-city-offer.png') });
+  await page.keyboard.press('Escape');
+  await expect(prompt).toHaveCount(0);
+  await page.getByRole('button', { name: 'Answer Antium' }).click();
+  await prompt.getByRole('button', { name: 'Accept' }).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Antium joined you.');
 });
 
 test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpone, found and enhance', async ({

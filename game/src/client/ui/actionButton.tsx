@@ -29,6 +29,7 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
       if (result.params.kind === 'villageReward') return 'Choose a village reward first.';
       if (result.params.kind === 'captureChoice') return 'Resolve the captured city first.';
       if (result.params.kind === 'proposal') return 'Answer the pending proposal first.';
+      if (result.params.kind === 'freeCityOffer') return 'Answer the Free City offer first.';
   }
   return contentLabel(result.reason.replace(/^ERR_/, '').toLowerCase());
 }

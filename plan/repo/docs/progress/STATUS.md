@@ -24,6 +24,8 @@
 
 **M3 proposals:** [Deals and gifts](log/WP-109.md) and [browser prompt and soft blocker](log/WP-120a.md).
 
+**M3 loyalty:** [Pressure](log/WP-112.md), [round step and occupation](log/WP-130.md), [forecast contract](log/WP-113a.md), and [Free City revolt, join and prompt](log/WP-113.md).
+
 **Merged packages:** None.
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.

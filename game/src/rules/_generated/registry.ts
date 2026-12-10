@@ -313,6 +313,7 @@ export const HANDLERS = {
   Pillage: system6.commands.Pillage,
   SetPin: system6.commands.SetPin,
   ChooseDedication: system9.commands.ChooseDedication,
+  AnswerFreeCity: system14.commands.AnswerFreeCity,
   SetAIMemory: system21.commands.SetAIMemory,
   MoveUnit: system3.commands.MoveUnit,
   SwapUnits: system3.commands.SwapUnits,

@@ -3,14 +3,16 @@ import type { GameEvent } from '#rules/_generated/registry.ts';
 import type { EngineSystem, Reaction } from '#rules/engine/types.ts';
 import { tickLoyalty } from './change.ts';
 import { loyaltyEffects } from './effects.ts';
+import { answerFreeCity } from './freeCities.ts';
+import { checkLoyalty } from './invariants.ts';
 import { cityDistance } from './pressure.ts';
+import { transferLoyaltyStart } from './selectors.ts';
 
 const transferred: Reaction<Extract<GameEvent, { type: 'CityTransferred' }>, Ruleset> = (
   state,
   { city, from, to, how },
   ctx,
 ) => {
-  const loy = ctx.rules.constants.LOY!;
   const slice = state.loyalty;
   if (state.civs[from]?.kind === 'freeCities') {
     delete slice.joinOffers[city];
@@ -21,26 +23,17 @@ const transferred: Reaction<Extract<GameEvent, { type: 'CityTransferred' }>, Rul
     delete slice.cities[city];
     return;
   }
-  const returned = how === 'returned' || (how === 'ceded' && state.cities[city]!.founder === to);
-  const revolt = slice.revolted[city];
-  const recent =
-    revolt?.from === to && state.meta.turn - revolt.turn < loy.LOYALTY_REVOLT_MEMORY_TURNS!;
-  const key =
-    seat.kind === 'freeCities'
-      ? 'FREE_CITY'
-      : returned
-        ? recent
-          ? 'CAPTURED'
-          : 'RETURNED'
-        : how.toUpperCase();
-  slice.cities[city] = { value: loy[`LOYALTY_START_${key}`]!, lastDelta: 0 };
+  slice.cities[city] = {
+    value: transferLoyaltyStart(state, ctx.rules, state.cities[city]!, to, how),
+    lastDelta: 0,
+  };
 };
 
 export default {
   id: 'loyalty',
   order: 170,
-  commands: {},
-  deferredCommands: ['AnswerFreeCity'],
+  commands: { AnswerFreeCity: answerFreeCity },
+  deferredCommands: [],
   reactions: {
     CityFounded(state, { city, civ }, ctx) {
       if (state.civs[civ]?.kind === 'major' && state.civs[civ]?.alive)
@@ -85,9 +78,9 @@ export default {
   init: null,
   effectProviders: [loyaltyEffects],
   itemGates: [],
-  invariants: [],
+  invariants: [checkLoyalty],
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: ['AnswerFreeCity'];
+  deferredCommands: [];
   roundSteps: object;
   blockers: null;
   init: null;

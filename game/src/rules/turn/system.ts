@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { pendingDedications } from '#rules/eras/dedications.ts';
+import { freeCityOffers } from '#rules/loyalty/pressure.ts';
 import { canFoundReligion } from '#rules/religion/founding.ts';
 import { canFoundPantheon } from '#rules/religion/pantheons.ts';
 import type { CivId } from '#rules/state/ids.ts';
@@ -24,6 +25,8 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesCo
   const cities = Object.values(state.cities).filter((city) => city.owner === civ);
   for (const { id, captureChoice } of cities)
     if (captureChoice) blockers.push({ kind: 'captureChoice', city: id, hard: true });
+  for (const city of freeCityOffers(state, civ))
+    blockers.push({ kind: 'freeCityOffer', city, hard: true });
   if (!state.tech.civs[civ]?.queue.length) blockers.push({ kind: 'chooseResearch', hard: false });
   for (const { id, queue } of cities)
     if (!queue.length) blockers.push({ kind: 'chooseProduction', city: id, hard: false });

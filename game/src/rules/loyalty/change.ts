@@ -4,7 +4,8 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
-import { citizenPressure } from './pressure.ts';
+import { offerOrJoin, replaceDefenders, revolt } from './freeCities.ts';
+import { citizenPressure, freeCityChange } from './pressure.ts';
 import { localLoyalty } from './sources.ts';
 
 export function majorChange(
@@ -49,20 +50,31 @@ export function tickLoyalty(state: GameState, ctx: RulesContext<Ruleset>) {
   const changes = Object.keys(state.loyalty.cities)
     .map(Number)
     .sort((a, b) => a - b)
-    .flatMap((id) => {
+    .flatMap<{ city: City; delta: number; target: number | null; free: boolean }>((id) => {
       const city = state.cities[id];
-      return city && state.civs[city.owner]?.kind === 'major'
-        ? [{ city, delta: city.captureChoice ? 0 : majorChange(state, ctx, city).total }]
-        : [];
+      if (!city) return [];
+      const free = state.civs[city.owner]?.kind === 'freeCities';
+      if (city.captureChoice || state.loyalty.joinOffers[id] !== undefined)
+        return [{ city, delta: 0, target: null, free }];
+      if (!free) return [{ city, delta: majorChange(state, ctx, city).total, target: null, free }];
+      const { change, target } = freeCityChange(state, ctx, city);
+      return [{ city, delta: change.total, target, free }];
     });
-  for (const { city, delta } of changes) {
+  const changedOwner = new Set<number>();
+  for (const { city, delta, target, free } of changes) {
     const record = state.loyalty.cities[city.id]!;
     const floor = protectedCity(state, city) ? loy.LOYALTY_PROTECTED_FLOOR! : 0;
     const next = clamp(record.value + delta, floor, loy.LOYALTY_MAX!);
     record.lastDelta = next - record.value;
     record.value = next;
+    if (next !== 0 || delta >= 0) continue;
+    if (!free) {
+      revolt(state, ctx, city);
+      changedOwner.add(city.id);
+    } else if (target !== null) offerOrJoin(state, ctx, city, target);
   }
-  for (const { city } of changes) {
+  for (const { city, free } of changes) {
+    if (free || changedOwner.has(city.id)) continue;
     const { value, lastDelta } = state.loyalty.cities[city.id]!;
     const turnsToRevolt = turnsToZero(value, lastDelta, protectedCity(state, city));
     if (turnsToRevolt !== null && turnsToRevolt <= loy.LOYALTY_WARN_TURNS!)
@@ -71,4 +83,5 @@ export function tickLoyalty(state: GameState, ctx: RulesContext<Ruleset>) {
         { tiles: [], civs: [city.owner], global: false },
       );
   }
+  replaceDefenders(state, ctx);
 }

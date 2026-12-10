@@ -3,7 +3,13 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
+import {
+  applyCommand,
+  createContext,
+  freeCityJoinPreview,
+  freeCityOffers,
+  validateCommand,
+} from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
@@ -20,6 +26,7 @@ import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
@@ -228,9 +235,28 @@ function App() {
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
+  const [minimizedFreeCity, minimizeFreeCity] = useState<string>();
+  const freeCityId = freeCityOffers(state, human)[0];
+  const freeCity =
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    state.meta.activeCiv === human &&
+    !Object.values(state.cities).some(
+      ({ owner, captureChoice }) => owner === human && captureChoice,
+    ) &&
+    freeCityId !== undefined
+      ? state.cities[freeCityId]
+      : undefined;
+  const freeCityKey = freeCity && `${gameId}:${freeCity.id}`;
+  const freeCityDistricts = freeCity
+    ? Object.values(state.districts.byTile).filter(
+        ({ city, complete }) => city === freeCity.id && complete,
+      )
+    : [];
   const [minimizedProposal, minimizeProposal] = useState<string>();
   const proposal =
-    !thinking && !showDedication && !villageOffer && state.meta.activeCiv === human
+    !thinking && !showDedication && !villageOffer && !freeCity && state.meta.activeCiv === human
       ? Object.values(state.diplomacy.proposals)
           .filter(({ to }) => to === human)
           .sort((a, b) => a.turn - b.turn || a.id - b.id)[0]
@@ -1126,6 +1152,34 @@ function App() {
               minimize={(value) => minimizeVillage(value ? villageOffer : null)}
               cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
               choose={(command, message) => void run(command, message)}
+            />
+          )}
+          {freeCity && (
+            <FreeCityPrompt
+              key={freeCityKey}
+              city={freeCity.id}
+              civ={human}
+              name={cityName(freeCity)}
+              population={freeCity.population}
+              districts={freeCityDistricts.map(({ type }) => type)}
+              buildings={freeCityDistricts.flatMap(({ buildings }) =>
+                buildings.map(({ id }) => id),
+              )}
+              wonders={Object.entries(state.wonders.built)
+                .filter(([, built]) => built.city === freeCity.id)
+                .map(([id]) => id)}
+              change={freeCityJoinPreview(state, displayContext, freeCity, human)}
+              minimized={minimizedFreeCity === freeCityKey}
+              minimize={(value) => minimizeFreeCity(value ? freeCityKey : undefined)}
+              answer={(command) =>
+                void run(
+                  command,
+                  command.accept
+                    ? `${cityName(freeCity)} joined you.`
+                    : 'Free City offer rejected.',
+                )
+              }
+              validate={validate}
             />
           )}
           {proposal && (
