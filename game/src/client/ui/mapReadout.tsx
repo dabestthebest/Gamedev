@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { ContentTooltip } from './contentTooltip.tsx';
@@ -35,14 +36,20 @@ export function MapReadout({
   mark,
   rules,
   open,
+  focus,
 }: {
   tile: number;
   mark: TileMark;
   rules: Ruleset;
   open(id: string): void;
+  focus: boolean;
 }) {
+  const preview = useRef<HTMLParagraphElement>(null);
+  useLayoutEffect(() => {
+    if (focus) preview.current?.focus();
+  }, [focus]);
   return (
-    <p class="map-readout" aria-label="Tile preview">
+    <p ref={preview} tabIndex={-1} class="map-readout" aria-label="Tile preview">
       Tile <Num value={tile} />
       {mark.content && (
         <>

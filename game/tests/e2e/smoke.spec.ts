@@ -580,16 +580,19 @@ test('WP-068b-AC2 ARCH-860 UI-850: an explored map tile exposes its site score b
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /settler/i }).click();
   const tiles = page
-    .locator('[data-fog="visible"]')
+    .locator('[data-fog="visible"]:not([data-target])')
     .filter({ has: page.locator('title', { hasText: 'Site value:' }) });
   const index = await tiles.evaluateAll((entries) =>
     entries.findIndex((tile) => {
       const { left, top, width, height } = tile.querySelector('polygon')!.getBoundingClientRect();
-      return tile.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+      return (
+        !tile.querySelector('.unit-marker, .city-marker') &&
+        tile.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+      );
     }),
   );
   expect(index).toBeGreaterThanOrEqual(0);
-  await tiles.nth(index).locator(':scope > polygon').hover();
+  await tiles.nth(index).locator(':scope > polygon').first().click();
   const preview = page.locator('[aria-label="Tile preview"]');
   await expect(preview).toContainText('Water housing:');
   const value = preview.getByRole('button', { name: /site value/i });
@@ -603,6 +606,8 @@ test('WP-068b-AC2 ARCH-860 UI-850: an explored map tile exposes its site score b
   await page.keyboard.press('Escape');
   await expect(tooltip).toHaveCount(0);
   await expect(page.getByRole('combobox', { name: 'Map lens' })).toHaveValue('1');
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
 });
 
 test('WP-068b-AC2 ARCH-860 UI-850: production Shift-click appends without opening Civilopedia', async ({
@@ -626,35 +631,41 @@ test('WP-068b review: crossing the board keeps the inspected site reachable', as
 }, info) => {
   await page.goto('/?seed=42');
   await page.getByRole('button', { name: /settler/i }).click();
-  const site = page
-    .locator('[data-fog="visible"]')
-    .filter({
-      has: page.locator('title', { hasText: /^Site value:/ }),
-    })
-    .first();
+  const sites = page.locator('[data-fog="visible"]:not([data-target])').filter({
+    has: page.locator('title', { hasText: /^Site value:/ }),
+  });
+  const site = sites.first();
   const tile = await site.getAttribute('data-tile');
   await site.locator(':scope > polygon').first().hover();
   const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toHaveCount(0);
+  await site.locator(':scope > polygon').first().click();
   await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
   const value = preview.getByRole('button', { name: /site value/i });
   await value.scrollIntoViewIfNeeded();
-  await site.locator(':scope > polygon').first().hover();
+  const other = sites.nth(1);
+  await other.locator(':scope > polygon').first().hover();
+  await page.waitForTimeout(350);
+  await expect(preview).toHaveText(new RegExp(`^Tile ${tile} ·`));
   const box = (await value.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
   await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
   await value.hover();
   await expect(preview.getByRole('tooltip')).toContainText('Total:');
   await page.screenshot({ path: info.outputPath('retained-site-preview.png') });
+  await site.locator(':scope > polygon').first().click();
+  await expect(preview).toHaveCount(0);
 });
 
 test('WP-068b review: Tab reaches a resource hex without a map action', async ({ page }, info) => {
   await page.goto('/?seed=42');
   const board = page.getByLabel(/^Hex map/);
-  const tile = await board.locator('[data-fog="visible"]:not([role])').evaluateAll((hexes) =>
+  const tile = await board.locator('[data-fog="visible"]:not([data-target])').evaluateAll((hexes) =>
     hexes
       .find((hex) => {
         const { left, top, width, height } = hex.querySelector('polygon')!.getBoundingClientRect();
         return (
+          !hex.querySelector('.unit-marker, .city-marker') &&
           hex.querySelector('title') &&
           hex.contains(document.elementFromPoint(left + width / 2, top + height / 2))
         );
@@ -668,9 +679,29 @@ test('WP-068b review: Tab reaches a resource hex without a map action', async ({
     await page.keyboard.press('Tab');
   await expect(hex).toBeFocused();
   const preview = page.locator('[aria-label="Tile preview"]');
-  await expect(preview.getByRole('button')).toHaveCount(1);
+  await hex.press('Space');
+  await page.keyboard.press('Tab');
+  await expect(preview.getByRole('button')).toBeFocused();
   await preview.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('keyboard-resource-preview.png') });
+});
+
+test('WP-068b review: choosing an unmarked hex clears the tile preview', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  const resource = board
+    .locator('[data-fog="visible"]')
+    .filter({ has: page.locator('title') })
+    .first();
+  const blank = board
+    .locator('[data-fog="visible"]:not([data-target])')
+    .filter({ hasNot: page.locator('title') })
+    .first();
+  await resource.locator(':scope > polygon').first().click();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toBeVisible();
+  await blank.locator(':scope > polygon').first().click();
+  await expect(preview).toHaveCount(0);
 });
 
 test('WP-068b review: Shift-click explains a full production queue without changing it', async ({

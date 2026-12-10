@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -57,7 +57,7 @@ export function Board({
   choose(tile: number): void;
   contextAction?(tile: number): void;
   marks?: ReadonlyMap<number, TileMark>;
-  inspect?(tile: number | null): void;
+  inspect?(tile: number | null, keyboard: boolean): void;
   renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
 }) {
@@ -91,28 +91,12 @@ export function Board({
     unitTiles.set(unit.tile, stack);
   }
   const shown = map.tiles.filter((_, tile) => fog(tile) !== 'unexplored').length;
-  const hovered = useRef<number | null>(null);
-  const hoverTimer = useRef<number | undefined>(undefined);
-  function clearHover() {
-    window.clearTimeout(hoverTimer.current);
-    hovered.current = null;
-  }
-  useEffect(() => clearHover, []);
   return (
     <svg
       aria-label={`Hex map, ${shown} explored tiles`}
       tabindex={0}
       style={{ touchAction: 'none' }}
       {...camera}
-      onPointerLeave={() => {
-        clearHover();
-        camera.onPointerLeave();
-      }}
-      onFocusIn={(event) => {
-        clearHover();
-        const tile = (event.target as Element).getAttribute('data-tile');
-        if (tile !== null) inspect?.(marks?.has(Number(tile)) ? Number(tile) : null);
-      }}
     >
       <defs>
         <pattern id="lens-dots" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -147,6 +131,10 @@ export function Board({
         const onCamera = hexIntersectsViewport({ x, y }, bounds);
         const actionable = (target || attackTarget || own || ownCity) && onCamera;
         const inspectable = !!mark && onCamera;
+        const activate = (keyboard: boolean) => {
+          inspect?.(mark ? tile : null, keyboard);
+          if (actionable || !mark || !inspect) choose(tile);
+        };
         const label = attackTarget
           ? `Preview attack on tile ${tile}`
           : target
@@ -155,7 +143,7 @@ export function Board({
               ? `Open city on tile ${tile}`
               : own
                 ? `Select units on tile ${tile}`
-                : `Tile ${tile}`;
+                : `Inspect tile ${tile}`;
         return (
           <g
             key={tile}
@@ -163,25 +151,19 @@ export function Board({
             data-fog={visible}
             data-target={target || attackTarget ? 'true' : undefined}
             transform={`translate(${x} ${y})`}
-            role={actionable ? 'button' : undefined}
+            role={actionable || inspectable ? 'button' : undefined}
             aria-label={actionable || inspectable ? label : undefined}
             tabindex={actionable || inspectable ? 0 : undefined}
-            onPointerMove={() => {
-              if (hovered.current === tile) return;
-              clearHover();
-              hovered.current = tile;
-              if (mark) hoverTimer.current = window.setTimeout(() => inspect?.(tile), 300);
-            }}
-            onClick={() => choose(tile)}
+            onClick={() => activate(false)}
             onContextMenu={(event) => {
               if (!contextAction) return;
               event.preventDefault();
               contextAction(tile);
             }}
             onKeyDown={(e) => {
-              if (actionable && (e.key === 'Enter' || e.key === ' ')) {
+              if ((actionable || inspectable) && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                choose(tile);
+                if (!e.repeat) activate(true);
               }
             }}
           >

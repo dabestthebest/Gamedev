@@ -144,6 +144,7 @@ function App() {
   } | null>(null);
   const policyDialog = useRef<HTMLDialogElement>(null);
   const [inspectedTile, inspectTile] = useState<number | null>(null);
+  const [focusPreview, setFocusPreview] = useState(false);
   useEffect(() => {
     if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
   }, [pendingPolicy]);
@@ -316,7 +317,13 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
-      else if (suggestions) suggest(null);
+      else if (inspectedTile !== null && inspectedMark) {
+        if (main.current.querySelector('.map-readout')?.contains(document.activeElement))
+          main.current
+            .querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`)
+            ?.focus();
+        inspectTile(null);
+      } else if (suggestions) suggest(null);
       else if (city) showCity(null);
       else if (pendingAttack) setPendingAttack(null);
       else if (lens.active) lens.choose(0);
@@ -399,7 +406,11 @@ function App() {
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
-            inspect={inspectTile}
+            inspect={(tile, keyboard) => {
+              const next = tile === inspectedTile ? null : tile;
+              setFocusPreview(next !== null && keyboard);
+              inspectTile(next);
+            }}
             renderMark={renderMapMark}
             grid={lens.toggles.grid}
             human={human}
@@ -442,10 +453,12 @@ function App() {
           </div>
           {inspectedMark && inspectedTile !== null && (
             <MapReadout
+              key={inspectedTile}
               tile={inspectedTile}
               mark={inspectedMark}
               rules={rules}
               open={civilopedia.open}
+              focus={focusPreview}
             />
           )}
         </section>
