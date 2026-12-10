@@ -3,6 +3,7 @@ import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
+import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
@@ -517,6 +518,48 @@ test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpo
   await enhance.getByRole('combobox', { name: 'Enhancer belief' }).selectOption('bel.scripture');
   await enhance.getByRole('button', { name: 'Enhance religion' }).click();
   await expect(page.getByRole('status')).toHaveText('Religion enhanced.');
+});
+
+test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, spread and purge religion', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave());
+  await page.getByRole('button', { name: /^Missionary / }).click();
+  const actions = page.getByRole('region', { name: 'Missionary actions' });
+  await expect(actions.getByText(/Buddhism · Charges: 2 · Strength: 100%/)).toBeVisible();
+  const spread = actions.getByRole('button', { name: 'Spread religion' });
+  await spread.click();
+  const targets = page.getByRole('dialog', { name: 'Spread religion' });
+  await targets.screenshot({ path: info.outputPath('missionary-target.png') });
+  await targets.getByRole('button', { name: 'Mission Bay' }).click();
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await expect(
+    warning.getByText(/Stop converting our cities.*Grievance \+40, attitude -10 /i),
+  ).toBeVisible();
+  await warning.screenshot({ path: info.outputPath('missionary-promise.png') });
+  await warning.getByRole('button', { name: 'Cancel' }).click();
+  await expect(actions.getByText(/Charges: 2/)).toBeVisible();
+  await spread.click();
+  await targets.getByRole('button', { name: 'Mission Bay' }).click();
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(page.getByRole('status')).toHaveText('Religion spread.');
+  await expect(actions.getByText(/Charges: 1/)).toBeVisible();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Religion', exact: true }).click();
+  await expect(city.getByText('Majority: Buddhism')).toBeVisible();
+  await city.getByRole('button', { name: /Launch Inquisition .* Faith/ }).click();
+  await expect(page.getByRole('status')).toHaveText('Inquisition launched.');
+  await expect(city.getByText('Inquisition cooldown: 10 turns')).toBeVisible();
+  await expect(city.getByText('Inquisition immunity: 10 turns')).toBeVisible();
+  await city.screenshot({ path: info.outputPath('city-inquisition.png') });
+  await page.getByText('Production · Colony', { exact: true }).click();
+  const buy = page.getByRole('button', { name: 'Buy Missionary with Faith' });
+  await buy.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('missionary-purchase.png') });
+  await buy.click();
+  await expect(page.getByRole('status')).toHaveText('Missionary: purchased.');
+  await expect(page.getByRole('button', { name: /^Missionary / })).toHaveCount(2);
 });
 
 test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({

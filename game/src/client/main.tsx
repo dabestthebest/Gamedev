@@ -8,9 +8,11 @@ import {
   createContext,
   freeCityJoinPreview,
   freeCityOffers,
+  promiseBreaks,
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
+import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -30,6 +32,7 @@ import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
+import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -818,6 +821,26 @@ function App() {
           >
             Found City
           </ActionButton>
+          {unit?.type === 'unit.missionary' && (
+            <MissionaryActions
+              key={unit.id}
+              unit={unit}
+              state={state}
+              rules={rules}
+              targets={legal.flatMap((command) =>
+                command.type === 'SpreadReligion' &&
+                command.unit === unit.id &&
+                game.fog(state.cities[command.city]!.tile) === 'visible'
+                  ? [command]
+                  : [],
+              )}
+              breaks={(command) => promiseBreaks(state, rules, command)}
+              leaderName={leaderName}
+              validate={validate}
+              unavailable={unavailable}
+              spread={(command) => void run(command, 'Religion spread.')}
+            />
+          )}
           {preview && targeting && (
             <section aria-label="Combat preview">
               <h2>Combat preview</h2>
@@ -941,6 +964,7 @@ function App() {
               city={city}
               state={state}
               yields={game.cityYields(city.id)}
+              inquisitionPrice={religiousPrice(state, displayContext, city, 'inquisition')}
               disabled={thinking || !!city.captureChoice}
               position={cityPosition}
               count={cities.length}
@@ -1008,6 +1032,7 @@ function App() {
               {cityChoices(legal, city.id).map((command) => {
                 const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
+                const currency = command.type === 'PurchaseItem' ? command.currency : null;
                 const label = queueLabel(item);
                 const id =
                   item.kind === 'repair'
@@ -1020,7 +1045,7 @@ function App() {
                     : command;
                 return (
                   <ActionButton
-                    key={`${verb}-${label}`}
+                    key={`${verb}-${label}-${currency}`}
                     action={replace}
                     {...(command.type === 'SetQueue'
                       ? {
@@ -1047,6 +1072,7 @@ function App() {
                     ) : (
                       label
                     )}
+                    {currency === 'faith' && ' with Faith'}
                   </ActionButton>
                 );
               })}

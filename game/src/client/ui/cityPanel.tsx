@@ -11,13 +11,14 @@ import {
 import type { createContext, Command, GameState, validateCommand } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentLabel } from './economyChoices.ts';
+import { empireName } from './empireContent.ts';
 import { ActionButton, refusal } from './actionButton.tsx';
 import { repairAll } from './cityRepair.ts';
 import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
 import { Num } from './num.tsx';
 
 type City = GameState['cities'][number];
-type Tab = 'Overview' | 'Citizens' | 'Buildings';
+type Tab = 'Overview' | 'Citizens' | 'Buildings' | 'Religion';
 
 export const cityName = (city: City) =>
   city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey) ?? 'City';
@@ -26,6 +27,7 @@ interface Props {
   city: City;
   state: Readonly<GameState>;
   yields: ReturnType<typeof cityYields>;
+  inquisitionPrice: number;
   context: ReturnType<typeof createContext<Ruleset>>;
   disabled: boolean;
   position: number;
@@ -42,6 +44,7 @@ export function CityPanel({
   city,
   state,
   yields,
+  inquisitionPrice,
   context,
   disabled,
   position,
@@ -58,6 +61,8 @@ export function CityPanel({
   const civilopedia = useCivilopedia(context.rules);
   const rename = { type: 'RenameCity', civ: city.owner, city: city.id, name } as const;
   const rules = context.rules;
+  const religion = state.religion.cities[city.id];
+  const majority = religion?.majority && state.religion.religions[religion.majority];
   const districts = Object.values(state.districts.byTile)
     .filter(({ city: id }) => id === city.id)
     .sort((a, b) => Number(b.tile === city.tile) - Number(a.tile === city.tile) || a.tile - b.tile);
@@ -124,10 +129,11 @@ export function CityPanel({
         </ActionButton>
       </form>
       <nav aria-label="City tabs">
-        {(['Overview', 'Citizens', 'Buildings'] as const).map((value) => (
+        {(['Overview', 'Citizens', 'Buildings', 'Religion'] as const).map((value) => (
           <button
             type="button"
             key={value}
+            data-ui-id={value === 'Religion' ? 'city.religion' : undefined}
             aria-pressed={value === tab}
             onClick={() => setTab(value)}
           >
@@ -135,6 +141,28 @@ export function CityPanel({
           </button>
         ))}
       </nav>
+      {tab === 'Religion' && (
+        <section aria-label="City religion">
+          <p>Majority: {majority ? (majority.customName ?? empireName(majority.id)) : 'None'}</p>
+          <p>
+            Inquisition cooldown:{' '}
+            <Num value={Math.max(0, (religion?.inquisitionReadyTurn ?? 0) - state.meta.turn)} />{' '}
+            turns
+          </p>
+          <p>
+            Inquisition immunity:{' '}
+            <Num value={Math.max(0, (religion?.immuneUntil ?? 0) - state.meta.turn)} /> turns
+          </p>
+          <ActionButton
+            action={{ type: 'LaunchInquisition', civ: city.owner, city: city.id }}
+            validate={validate}
+            unavailable={disabled ? 'City controls are unavailable.' : undefined}
+            dispatch={(command) => submit(command, 'Inquisition launched.')}
+          >
+            Launch Inquisition (<Num value={inquisitionPrice} unit="T10" /> Faith)
+          </ActionButton>
+        </section>
+      )}
       {tab === 'Overview' && (
         <div class="city-yields" aria-label="City yields">
           {Object.entries(yields).map(([kind, line]) => (
