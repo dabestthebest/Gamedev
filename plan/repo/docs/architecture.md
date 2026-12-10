@@ -1745,7 +1745,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 | `CapitalMoved` | cities | `civ, from: CityId \| null, to: CityId` | yes | N |
 | `WallsDestroyed` | combat | `city` | yes | A, S, N |
 | `DistrictPlaced` | districts | `city, district: DistrictTypeId, tile, cost: T10` | yes | D |
-| `DistrictCompleted` | districts | `city, district, tile` | yes | A, S, N |
+| `DistrictCompleted` | districts | `city, district, tile, adjacency?` (T10 own adjacency at completion for districts with an adjacency yield; WP-102a, ERA-210) | yes | A, S, N |
 | `BuildingCompleted` | districts | `city, building, tile` | yes | N |
 | `DistrictRepaired` | districts | `tile, building: BuildingId \| null` | yes | D, N |
 | `DistrictCaptured` | combat | `tile, by: CivId` | yes | A, N |

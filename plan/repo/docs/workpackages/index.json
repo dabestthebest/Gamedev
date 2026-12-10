@@ -2465,7 +2465,8 @@
       ],
       "unblocks": [
         "WP-056",
-        "WP-072"
+        "WP-072",
+        "WP-102a"
       ],
       "owns": [
         "src/rules/districts/**/!(slice|commands|events).ts",
@@ -4328,6 +4329,30 @@
       "pr": null
     },
     {
+      "id": "WP-102a",
+      "slug": "snapshot-district-completion-adjacency",
+      "title": "Snapshot district completion adjacency",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-054"],
+      "unblocks": ["WP-102"],
+      "owns": [
+        "src/rules/districts/events.ts",
+        "src/rules/districts/sites.ts",
+        "tests/acceptance/wp-102a-snapshot-district-completion-adjacency.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-102a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": [],
+      "goal": "Preserve the district's completion-time adjacency for the historic moment reaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-102",
       "slug": "track-civilizations-world-eras-and-moments",
       "title": "Track civilizations, world eras and moments",
@@ -4339,7 +4364,8 @@
         "WP-061",
         "WP-064",
         "WP-066",
-        "WP-071"
+        "WP-071",
+        "WP-102a"
       ],
       "unblocks": [
         "WP-103"

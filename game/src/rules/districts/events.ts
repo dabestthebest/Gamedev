@@ -14,7 +14,7 @@ export interface DistrictsEventPayloads {
     healed: number;
   };
   DistrictPlaced: { city: CityId; district: DistrictTypeId; tile: TileIndex; cost: T10 };
-  DistrictCompleted: { city: CityId; district: DistrictTypeId; tile: TileIndex };
+  DistrictCompleted: { city: CityId; district: DistrictTypeId; tile: TileIndex; adjacency?: T10 };
   BuildingCompleted: { city: CityId; building: BuildingId; tile: TileIndex };
   DistrictRepaired: { tile: TileIndex; building: BuildingId | null };
 }

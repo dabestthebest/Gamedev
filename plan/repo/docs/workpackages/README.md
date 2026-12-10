@@ -168,7 +168,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-100a"></a>[WP-100a: Wire city lifecycle helpers](WP-100a-wire-city-lifecycle-helpers.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-100"></a>[WP-100: Resolve capture, razing and liberation](WP-100-resolve-capture-razing-and-liberation.md) | B | [WP-052](#wp-052), [WP-060](#wp-060), [WP-074a](#wp-074a), [WP-100a](#wp-100a) | `CITY-810..CITY-900` |
 | <a id="wp-101"></a>[WP-101: Place city-states and natural wonders](WP-101-place-city-states-and-natural-wonders.md) | A | [WP-012](#wp-012), [WP-071](#wp-071) | `MAP-630..MAP-690`, `WORLD-600..WORLD-680` |
-| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071) | `ERA-010..ERA-290` |
+| <a id="wp-102a"></a>[WP-102a: Snapshot district completion adjacency](WP-102a-snapshot-district-completion-adjacency.md) | H | [WP-054](#wp-054) | — |
+| <a id="wp-102"></a>[WP-102: Track civilizations, world eras and moments](WP-102-track-civilizations-world-eras-and-moments.md) | C | [WP-061](#wp-061), [WP-064](#wp-064), [WP-066](#wp-066), [WP-071](#wp-071), [WP-102a](#wp-102a) | `ERA-010..ERA-290` |
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
 | <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-115](#wp-115) | `CS-010..CS-220` |
 | <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128) | `CS-500..CS-740` |

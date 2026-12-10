@@ -11,6 +11,7 @@ import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selector
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { adjacency } from './selectors.ts';
 import type { District } from './slice.ts';
 
 export type DistrictItem = Extract<QueueItem, { kind: 'district' }>;
@@ -43,9 +44,17 @@ export function setSiteProgress(state: GameState, tile: TileIndex, progress: num
 export function completeDistrict(state: GameState, ctx: RulesContext<Ruleset>, tile: TileIndex) {
   const site = state.districts.byTile[tile]!;
   site.complete = true;
+  const civ = state.cities[site.city]!.owner;
+  const hasAdjacency = !!ctx.rules.records[site.type]?.adjacencyYield;
   ctx.emit(
-    { type: 'DistrictCompleted', city: site.city, district: site.type, tile },
-    { tiles: [tile], civs: [state.cities[site.city]!.owner], global: false },
+    {
+      type: 'DistrictCompleted',
+      city: site.city,
+      district: site.type,
+      tile,
+      ...(hasAdjacency ? { adjacency: adjacency(state, ctx, civ, site.type, tile).total } : {}),
+    },
+    { tiles: [tile], civs: [civ], global: false },
   );
 }
 
