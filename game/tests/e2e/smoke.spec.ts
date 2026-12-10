@@ -432,6 +432,18 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await map
     .getByRole('group', { name: 'Choose pin for tile 4' })
     .screenshot({ path: info.outputPath('pin-wheel.png') });
+  const wheel = map.getByRole('group', { name: 'Choose pin for tile 4' });
+  const next = wheel.getByRole('button', { name: 'Next pin choices' });
+  const previous = wheel.getByRole('button', { name: 'Previous pin choices' });
+  const wonder = wheel.getByRole('button', { name: 'Estadio Do Maracana' });
+  let pages = 0;
+  while ((await next.isEnabled()) && !(await wonder.isVisible())) {
+    await next.click();
+    pages++;
+  }
+  await wonder.click({ trial: true });
+  await wheel.screenshot({ path: info.outputPath('pin-wheel-wonders.png') });
+  for (let index = 0; index < pages; index++) await previous.click();
   await map
     .getByRole('group', { name: 'Choose pin for tile 4' })
     .getByRole('button', { name: 'Campus', exact: true })

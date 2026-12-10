@@ -46,17 +46,52 @@
   }
 }
 
+.pin-wheel-container {
+  container-type: inline-size;
+}
+
 .pin-wheel {
   position: relative;
   width: min(100%, 28rem);
   aspect-ratio: 1;
+  display: grid;
+  place-items: center;
 }
 
-.pin-wheel > span {
+.pin-wheel-option {
   position: absolute;
   inset: 50% auto auto 50%;
   transform: translate(-50%, -50%) rotate(var(--pin-angle)) translateY(-8rem)
     rotate(calc(-1 * var(--pin-angle)));
+}
+
+.pin-wheel-option button {
+  max-inline-size: 8.5rem;
+  overflow-wrap: anywhere;
+}
+
+.pin-wheel-pages {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+@container (width < 22rem) {
+  .pin-wheel {
+    aspect-ratio: auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+    padding-block: 0.5rem;
+  }
+
+  .pin-wheel-option {
+    position: static;
+    transform: none;
+  }
+
+  .pin-wheel-pages {
+    grid-column: 1 / -1;
+  }
 }
 
 .lens-legend {

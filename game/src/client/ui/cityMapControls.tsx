@@ -6,6 +6,71 @@ import type { CityMapMode, districtTiles } from './cityMap.ts';
 import { contentLabel } from './economyChoices.ts';
 import { ActionButton } from './actionButton.tsx';
 
+type Pin = Extract<Command, { type: 'SetPin' }>;
+
+function PinWheel({
+  choices,
+  civ,
+  tile,
+  validate,
+  onPin,
+}: {
+  choices: NonNullable<Pin['kind']>[];
+  civ: Pin['civ'];
+  tile: Pin['tile'];
+  validate(command: Command): ReturnType<typeof validateCommand>;
+  onPin(command: Command): void;
+}) {
+  const pageSize = 5;
+  const [page, setPage] = useState(0);
+  const pages = Math.ceil(choices.length / pageSize);
+  const shown = choices.slice(page * pageSize, (page + 1) * pageSize);
+  return (
+    <div class="pin-wheel-container">
+      <div role="group" aria-label={`Choose pin for tile ${tile}`} class="pin-wheel">
+        {shown.map((kind, index) => (
+          <span
+            key={kind}
+            class="pin-wheel-option"
+            style={{ '--pin-angle': `${(index * 360) / shown.length}deg` }}
+          >
+            <ActionButton
+              action={{ type: 'SetPin', civ, tile, kind }}
+              validate={validate}
+              dispatch={onPin}
+            >
+              {contentLabel(kind)}
+            </ActionButton>
+          </span>
+        ))}
+        {pages > 1 && (
+          <div class="pin-wheel-pages">
+            <button
+              type="button"
+              aria-label="Previous pin choices"
+              aria-disabled={page === 0}
+              onClick={() => setPage(Math.max(0, page - 1))}
+            >
+              ‹
+            </button>
+            <span aria-live="polite">
+              {page + 1} / {pages}
+            </span>
+            <button
+              type="button"
+              aria-label="Next pin choices"
+              aria-disabled={page + 1 === pages}
+              onClick={() => setPage(Math.min(pages - 1, page + 1))}
+            >
+              ›
+            </button>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 export function CityMapControls({
   mode,
   setMode,
@@ -67,22 +132,17 @@ export function CityMapControls({
         </button>
       )}
       {mode?.kind === 'pin' && pinTile !== null && (
-        <div role="group" aria-label={`Choose pin for tile ${pinTile}`} class="pin-wheel">
-          {[
+        <PinWheel
+          key={`${city.id}:${pinTile}`}
+          choices={[
             ...types.filter((id) => id !== 'dist.city_center'),
-            ...((rules.order.won ?? []) as Extract<Command, { type: 'SetPin' }>['kind'][]),
-          ].map((kind, index, choices) => (
-            <span key={kind} style={{ '--pin-angle': `${(index * 360) / choices.length}deg` }}>
-              <ActionButton
-                action={{ type: 'SetPin', civ: city.owner, tile: pinTile, kind }}
-                validate={validate}
-                dispatch={onPin}
-              >
-                {contentLabel(kind!)}
-              </ActionButton>
-            </span>
-          ))}
-        </div>
+            ...((rules.order.won ?? []) as NonNullable<Pin['kind']>[]),
+          ]}
+          civ={city.owner}
+          tile={pinTile}
+          validate={validate}
+          onPin={onPin}
+        />
       )}
     </section>
   );
