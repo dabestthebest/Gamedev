@@ -4,6 +4,7 @@ import type { Command, GameState } from '#rules/api.ts';
 import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
+import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { aiView } from './view.ts';
@@ -50,6 +51,7 @@ export function planCivTurn(
   const view = () => aiView(state, civ, ctx);
   const initial = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
+  if (state.civs[civ]?.kind === 'cityState') planCityStateProduction(state, civ, ctx, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
     Object.entries(initial.memory?.numbers ?? {}).filter(

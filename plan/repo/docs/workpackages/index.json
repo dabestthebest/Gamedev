@@ -4494,6 +4494,7 @@
       ],
       "unblocks": [
         "WP-106",
+        "WP-124f",
         "WP-128",
         "WP-151"
       ],
@@ -5484,7 +5485,8 @@
         "WP-123",
         "WP-124a",
         "WP-124b",
-        "WP-124d"
+        "WP-124d",
+        "WP-124f"
       ],
       "unblocks": [
         "WP-125",
@@ -5648,6 +5650,33 @@
       ],
       "specRefs": [],
       "goal": "Register the canonical belief horizon and focus multiplier in the existing AI namespace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124f",
+      "slug": "choose-city-state-production",
+      "title": "Choose city-state production",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-104"],
+      "unblocks": ["WP-124"],
+      "owns": [
+        "src/ai/cityStates.ts",
+        "src/ai/plan.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/cities/selectors.ts",
+        "src/rules/movement/selectors.ts",
+        "src/rules/turn/system.ts",
+        "tests/acceptance/wp-124f-choose-city-state-production.test.ts",
+        "docs/progress/log/WP-124f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ai.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Activate the city-state production blocker with its AI choice.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

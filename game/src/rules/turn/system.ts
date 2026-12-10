@@ -14,6 +14,10 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesCo
   if (canFoundReligion(state, ctx.rules, civ))
     blockers.push({ kind: 'foundReligion', hard: false });
   if (!state.civs[civ]?.isHuman) {
+    if (state.civs[civ]?.kind === 'cityState')
+      for (const { id, owner, queue } of Object.values(state.cities))
+        if (owner === civ && !queue.length)
+          blockers.push({ kind: 'chooseProduction', city: id, hard: false });
     if (canFoundPantheon(state, ctx.rules, civ)) blockers.push({ kind: 'pantheon', hard: false });
     return blockers;
   }

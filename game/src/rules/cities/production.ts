@@ -33,6 +33,7 @@ import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
+import { cityStateBelowUnitCap } from './selectors.ts';
 
 export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
@@ -184,28 +185,6 @@ function buildable(
       availableSuccessors(state, ctx, city, item.id).length === 0
     );
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
-}
-
-function cityStateCanCompleteUnit(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  city: City,
-  item: QueueItem,
-) {
-  if (item.kind !== 'unit' || state.civs[city.owner]?.kind !== 'cityState') return true;
-  const era = Number(rules.records[state.eras.world]?.eraIndex ?? 0);
-  const constants = rules.constants.CS!;
-  const cap =
-    era <= 0
-      ? constants.CS_UNIT_CAP_ANCIENT!
-      : era < 4
-        ? constants.CS_UNIT_CAP_CLASSICAL_TO_RENAISSANCE!
-        : constants.CS_UNIT_CAP_INDUSTRIAL_AND_LATER!;
-  return (
-    Object.values(state.units).filter(
-      ({ owner, type }) => owner === city.owner && unitSlot(rules, type) === 'military',
-    ).length < cap
-  );
 }
 
 export function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
@@ -720,7 +699,9 @@ export function produceItems(
         : cost(state, ctx.rules, city, item);
     const tile =
       !blocked.has(item) &&
-      cityStateCanCompleteUnit(state, ctx.rules, city, item) &&
+      (item.kind !== 'unit' ||
+        state.civs[city.owner]?.kind !== 'cityState' ||
+        cityStateBelowUnitCap(state, ctx.rules, city.owner)) &&
       !unrestBlocks(state, ctx, city, item) &&
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'

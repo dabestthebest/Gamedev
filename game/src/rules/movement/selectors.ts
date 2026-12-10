@@ -10,6 +10,7 @@ import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { ownCityCenter, ownHarbor } from './naval.ts';
 
 export { canEmbark, canEnterOcean } from './naval.ts';
+export { atWar } from './zoc.ts';
 
 export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner: CivId | null) {
   if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
