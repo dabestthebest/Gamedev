@@ -1,13 +1,14 @@
 import { createSave } from '#host/persistence/save.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
+import { foodToGrow } from '#rules/cities/economy.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
 export function tradeRouteSmokeSave(
-  mode: 'idle' | 'active' | 'blocked' | 'range' | 'relay' = 'idle',
+  mode: 'idle' | 'active' | 'blocked' | 'range' | 'relay' | 'growth' = 'idle',
 ) {
   const extended = mode === 'range' || mode === 'relay';
   const { state, ctx, units, tiles } = makeState(
@@ -42,6 +43,13 @@ export function tradeRouteSmokeSave(
     lifetime: 0,
     lastScience: 0,
   };
+  if (mode === 'growth') {
+    for (const city of Object.values(state.cities)) {
+      city.food = foodToGrow(ctx, city.population) - 1;
+      city.queue = [{ kind: 'unit', id: 'unit.warrior' }];
+    }
+    state.tech.civs[0]!.queue = ['tech.pottery'];
+  }
   const trader = state.units[units.T!]!;
   trader.homeCity = state.map.tiles[tiles.A!]!.city;
   trader.tile = tiles.A!;

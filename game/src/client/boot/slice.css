@@ -2,6 +2,7 @@
 @import '../ui/empire.css';
 @import '../ui/policyTrees.css';
 @import '../ui/mapLenses.css';
+@import '../ui/notificationCenter.css';
 
 :root {
   color: var(--text);

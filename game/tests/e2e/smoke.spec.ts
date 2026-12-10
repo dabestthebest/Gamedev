@@ -883,6 +883,51 @@ test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and 
   await page.screenshot({ path: info.outputPath('trade-route-active.png') });
 });
 
+test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged growth, log route changes and reopen the turn summary', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 16.');
+  await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+  const trade = page.getByRole('dialog', { name: 'Trade routes' });
+  await trade.getByRole('button', { name: 'Choose route' }).click();
+  await trade.getByRole('button', { name: 'Rome → Antium' }).click();
+  await expect(trade.getByRole('region', { name: 'Rome to Antium' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  await expect(stack).toHaveCount(0);
+  await page.keyboard.press('F7');
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await expect(
+    log.getByRole('button', { name: 'Trade route started: Rome to Antium' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+
+  await page.clock.install();
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await expect(summary.getByRole('button', { name: /Trade route started/ })).toHaveCount(0);
+  await summary.screenshot({ path: info.outputPath('turn-summary.png') });
+  await page.keyboard.press('Escape');
+  await expect(summary).toHaveCount(0);
+  await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await stack.screenshot({ path: info.outputPath('notification-stack.png') });
+  await page.clock.fastForward(4000);
+  await expect(stack).toHaveCount(0);
+
+  await page.keyboard.press('F7');
+  await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await log.screenshot({ path: info.outputPath('notification-log.png') });
+  await log.getByRole('button', { name: 'Since your last turn' }).click();
+  await summary.getByRole('button', { name: 'Rome grew to 2' }).click();
+  await expect(
+    page
+      .getByRole('region', { name: 'City screen' })
+      .getByRole('heading', { name: '★ Rome', exact: true }),
+  ).toBeVisible();
+});
+
 test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavailable paths, and relay legs', async ({
   page,
 }, info) => {
