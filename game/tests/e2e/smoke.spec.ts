@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { captureSmokeSave } from '../support/captureSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
@@ -496,6 +497,26 @@ test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a pr
   await expect(prompt).toHaveCount(0);
   await expect(sticky).toHaveCount(0);
   await expect(page.getByRole('status')).toHaveText('Proposal accepted.');
+});
+
+test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, captureSmokeSave(true));
+  const prompt = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  await expect(prompt.getByText('Population: 3')).toBeVisible();
+  await expect(prompt.getByRole('button', { name: 'Keep' })).toBeFocused();
+  await expect(prompt.getByRole('button', { name: 'Raze' })).toBeEnabled();
+  await expect(prompt.getByRole('button', { name: 'Liberate' })).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('capture-choice.png') });
+  await page.keyboard.press('Escape');
+  await expect(prompt).toBeHidden();
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Resolve Antium' }).click();
+  await prompt.getByRole('button', { name: 'Keep' }).click();
+  await expect(prompt).toBeHidden();
+  await expect(page.getByRole('status')).toHaveText('Antium kept.');
+  await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
 });
 
 test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {

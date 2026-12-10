@@ -5,6 +5,7 @@ import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import {
   applyCommand,
+  captureLoyaltyPreview,
   createContext,
   freeCityJoinPreview,
   freeCityOffers,
@@ -29,6 +30,7 @@ import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
+import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
@@ -241,6 +243,12 @@ function App() {
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
+  const [minimizedCapture, minimizeCapture] = useState<string>();
+  const capturedCity =
+    !thinking && !showDedication && !villageOffer && state.meta.activeCiv === human
+      ? Object.values(state.cities).find(({ captureChoice }) => captureChoice?.captor === human)
+      : undefined;
+  const captureKey = capturedCity && `${gameId}:${capturedCity.id}:${capturedCity.acquired.turn}`;
   const [minimizedFreeCity, minimizeFreeCity] = useState<string>();
   const freeCityId = freeCityOffers(state, human)[0];
   const freeCity =
@@ -248,9 +256,7 @@ function App() {
     !showDedication &&
     !villageOffer &&
     state.meta.activeCiv === human &&
-    !Object.values(state.cities).some(
-      ({ owner, captureChoice }) => owner === human && captureChoice,
-    ) &&
+    !capturedCity &&
     freeCityId !== undefined
       ? state.cities[freeCityId]
       : undefined;
@@ -262,7 +268,12 @@ function App() {
     : [];
   const [minimizedProposal, minimizeProposal] = useState<string>();
   const proposal =
-    !thinking && !showDedication && !villageOffer && !freeCity && state.meta.activeCiv === human
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    !capturedCity &&
+    !freeCity &&
+    state.meta.activeCiv === human
       ? Object.values(state.diplomacy.proposals)
           .filter(({ to }) => to === human)
           .sort((a, b) => a.turn - b.turn || a.id - b.id)[0]
@@ -1193,6 +1204,26 @@ function App() {
               minimize={(value) => minimizeVillage(value ? villageOffer : null)}
               cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
               choose={(command, message) => void run(command, message)}
+            />
+          )}
+          {capturedCity && (
+            <CapturePrompt
+              key={captureKey}
+              city={capturedCity.id}
+              civ={human}
+              name={cityName(capturedCity)}
+              population={capturedCity.population}
+              founder={leaderName(capturedCity.founder)}
+              loyalty={captureLoyaltyPreview(state, displayContext, capturedCity.id, human)}
+              minimized={minimizedCapture === captureKey}
+              minimize={(value) => minimizeCapture(value ? captureKey : undefined)}
+              resolve={(command) =>
+                void run(
+                  command,
+                  `${cityName(capturedCity)} ${{ keep: 'kept', raze: 'razed', liberate: 'liberated' }[command.choice]}.`,
+                )
+              }
+              validate={validate}
             />
           )}
           {freeCity && (
