@@ -1,0 +1,104 @@
+{
+  "type": "object",
+  "properties": {
+    "leaders": {
+      "type": "object",
+      "patternProperties": {
+        "^ldr\\.[a-z0-9_]+$": {
+          "$ref": "#/$defs/leaders"
+        }
+      },
+      "additionalProperties": false
+    },
+    "difficulties": {
+      "type": "object",
+      "patternProperties": {
+        "^diff\\.[a-z0-9_]+$": {
+          "$ref": "#/$defs/difficulties"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": ["leaders", "difficulties"],
+  "additionalProperties": false,
+  "$defs": {
+    "leaders": {
+      "type": "object",
+      "properties": {
+        "civ": {
+          "type": "string",
+          "pattern": "^civ\\.[a-z0-9_]+$"
+        },
+        "aiPersonality": {
+          "type": "object",
+          "properties": {
+            "expansion": {
+              "type": "integer",
+              "minimum": 70,
+              "maximum": 130
+            },
+            "aggression": {
+              "type": "integer",
+              "minimum": 70,
+              "maximum": 130
+            },
+            "science": {
+              "type": "integer",
+              "minimum": 70,
+              "maximum": 130
+            },
+            "builder": {
+              "type": "integer",
+              "minimum": 70,
+              "maximum": 130
+            },
+            "loyalty": {
+              "type": "integer",
+              "minimum": 70,
+              "maximum": 130
+            }
+          },
+          "required": ["expansion", "aggression", "science", "builder", "loyalty"],
+          "additionalProperties": false
+        },
+        "focusPref": {
+          "type": "object",
+          "properties": {
+            "domination": {
+              "type": "integer"
+            },
+            "science": {
+              "type": "integer"
+            },
+            "culture": {
+              "type": "integer"
+            }
+          },
+          "required": ["domination", "science", "culture"],
+          "additionalProperties": false
+        }
+      },
+      "required": ["civ", "aiPersonality", "focusPref"],
+      "additionalProperties": false
+    },
+    "difficulties": {
+      "type": "object",
+      "properties": {
+        "warGraceTurn": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "aiWarMotivation": {
+          "type": "integer"
+        },
+        "ratioHumanDivisorPct": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": ["warGraceTurn", "aiWarMotivation", "ratioHumanDivisorPct"],
+      "additionalProperties": false
+    }
+  }
+}

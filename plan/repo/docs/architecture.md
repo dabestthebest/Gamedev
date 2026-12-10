@@ -744,6 +744,10 @@ WP-070c also registers the balanced AI yield weights as integer percentages, the
 
 AI purchase and quest thresholds use whole turns (`TILE_BUY_UPKEEP_TURNS`, `PURCHASE_MIN_TURNS`, `QUEST_MAX_TURNS`). `MIL_DOMINATION_MULT` uses a whole percent (150 for 1.5×), like `MIL_RESERVE_PER_CITY_PCT`.
 
+WP-122a registers `ai-profiles.json` as non-display data. The loader validates and freezes it as `Ruleset.aiProfiles`, outside `records` and `order`. Its leader map is keyed by canonical `ldr.*` ID and contains `civ`, `aiPersonality` and `focusPref`. Its difficulty map is keyed by `diff.*` ID and contains `warGraceTurn`, `aiWarMotivation` and `ratioHumanDivisorPct`. The setup contract does not change.
+
+Focus and posture constants in `AIPLANNING` retain their authored integer turns, scores, distances and percentages. They do not change the existing `AI` namespace. `RAZE_LOYALTY_CHANGE` is whole loyalty per turn; consumers convert it to tenths to compare with the capture preview.
+
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
 WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster.
