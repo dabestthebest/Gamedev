@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -81,13 +81,25 @@ export function Board({
     unitTiles.set(unit.tile, stack);
   }
   const shown = map.tiles.filter((_, tile) => fog(tile) !== 'unexplored').length;
+  const hovered = useRef<number | null>(null);
+  const hoverTimer = useRef<number>();
+  function clearHover() {
+    window.clearTimeout(hoverTimer.current);
+    hovered.current = null;
+  }
+  useEffect(() => clearHover, []);
   return (
     <svg
       aria-label={`Hex map, ${shown} explored tiles`}
       tabindex={0}
       style={{ touchAction: 'none' }}
       {...camera}
+      onPointerLeave={() => {
+        clearHover();
+        camera.onPointerLeave();
+      }}
       onFocusIn={(event) => {
+        clearHover();
         const tile = (event.target as Element).getAttribute('data-tile');
         if (tile !== null) inspect?.(marks?.has(Number(tile)) ? Number(tile) : null);
       }}
@@ -143,7 +155,12 @@ export function Board({
             role={actionable ? 'button' : undefined}
             aria-label={actionable ? label : undefined}
             tabindex={actionable ? 0 : undefined}
-            onPointerMove={() => inspect?.(mark ? tile : null)}
+            onPointerMove={() => {
+              if (hovered.current === tile) return;
+              clearHover();
+              hovered.current = tile;
+              if (mark) hoverTimer.current = window.setTimeout(() => inspect?.(tile), 300);
+            }}
             onClick={() => choose(tile)}
             onContextMenu={(event) => {
               if (!contextAction) return;

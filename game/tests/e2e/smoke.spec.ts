@@ -621,6 +621,29 @@ test('WP-068b-AC2 ARCH-860 UI-850: production Shift-click appends without openin
   await expect(page.getByRole('dialog', { name: 'Civilopedia' })).toBeHidden();
 });
 
+test('WP-068b review: crossing the board keeps the inspected site reachable', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  const site = page
+    .locator('[data-fog="visible"]')
+    .filter({
+      has: page.locator('title', { hasText: /^Site value:/ }),
+    })
+    .first();
+  const tile = await site.getAttribute('data-tile');
+  await site.locator(':scope > polygon').first().hover();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
+  const value = preview.getByRole('button', { name: /site value/i });
+  const box = (await value.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
+  await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
+  await expect(preview.getByRole('tooltip')).toContainText('Total:');
+  await page.screenshot({ path: info.outputPath('retained-site-preview.png') });
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {
