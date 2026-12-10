@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md) |
-| Unblocks | [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md) |
+| Unblocks | [WP-113a](WP-113a-expose-loyalty-forecasts.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `LOY-300..LOY-430`, `LOY-700..LOY-710` |
 

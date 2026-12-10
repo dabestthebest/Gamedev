@@ -33,6 +33,16 @@ export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
+export { freeCityOffers } from '#rules/loyalty/pressure.ts';
+export {
+  captureLoyaltyPreview,
+  foundingLoyalty,
+  freeCityJoinPreview,
+  freeCityStatus,
+  loyaltyLens,
+  loyaltyOf,
+  pressureDetails,
+} from '#rules/loyalty/selectors.ts';
 export { pressureBreakdown } from '#rules/religion/pressure.ts';
 export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/citystates/diplomacy.ts';
 export { stepCost } from '#rules/movement/selectors.ts';

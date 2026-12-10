@@ -157,7 +157,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-077b"></a>[WP-077b: Expose read-only district selectors](WP-077b-expose-read-only-district-selectors.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
-## M3: World systems (35 packages)
+## M3: World systems (36 packages)
 
 Run all world systems and examine a seeded spectator report.
 
@@ -193,7 +193,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-111a"></a>[WP-111a: Expose city-state diplomacy queries](WP-111a-expose-city-state-diplomacy-queries.md) | H | [WP-111](#wp-111) | — |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-112a](#wp-112a) | `LOY-010..LOY-260` |
 | <a id="wp-112a"></a>[WP-112a: Register loyalty effect kinds](WP-112a-register-loyalty-effect-kinds.md) | H | [WP-111](#wp-111) | Kind schemas and registry |
-| <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
+| <a id="wp-113a"></a>[WP-113a: Expose loyalty forecasts](WP-113a-expose-loyalty-forecasts.md) | H | [WP-130](#wp-130) | — |
+| <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-113a](#wp-113a) | `LOY-500..LOY-640`, `LOY-800..LOY-920`; Free City offer portion of UI-970 |
 | <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103), [WP-114a](#wp-114a) | `REL-010..REL-290` |
 | <a id="wp-114a"></a>[WP-114a: Register Great Prophet constants](WP-114a-register-great-prophet-constants.md) | H | [WP-071](#wp-071) | — |
 | <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066), [WP-115b](#wp-115b) | `REL-500`, `REL-520`, `REL-560..REL-595` |

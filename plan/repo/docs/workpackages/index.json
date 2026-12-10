@@ -1606,7 +1606,7 @@
         "WP-031"
       ],
       "owns": [
-        "src/client/ui/**",
+        "src/client/ui/**/!(freeCityPrompt.tsx)",
         "src/client/state/**/!(signals.ts)",
         "tests/unit/client/ui/**",
         "tests/unit/client/state/**/!(signals.ts)",
@@ -5338,16 +5338,23 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-130"
+        "WP-113a"
       ],
       "unblocks": [
         "WP-121",
         "WP-124"
       ],
       "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/{freeCityPrompt,actionButton}.tsx",
+        "src/rules/_generated/registry.ts",
+        "src/rules/turn/system.ts",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-113-revolt-and-rejoin-through-free-cities.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/freeCitySmokeSave.ts",
+        "docs/progress/STATUS.md",
         "docs/progress/log/WP-113.md"
       ],
       "reads": [
@@ -5363,6 +5370,44 @@
         "LOY-800..LOY-920"
       ],
       "goal": "Run a revolt and subsequent join offer including refusal, visibility and ownership fixtures.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-113a",
+      "slug": "expose-loyalty-forecasts",
+      "title": "Expose loyalty forecasts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-130"],
+      "unblocks": ["WP-113"],
+      "owns": [
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/api.ts",
+        "src/rules/cities/founding.ts",
+        "src/rules/culture/effects.ts",
+        "src/rules/loyalty/change.ts",
+        "src/rules/loyalty/{pressure,selectors,sources}.ts",
+        "tests/acceptance/wp-113a-expose-loyalty-forecasts.test.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/progress/log/WP-113a.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-030-expose-setup-and-save-menus.md",
+        "docs/workpackages/WP-113-revolt-and-rejoin-through-free-cities.md",
+        "docs/workpackages/WP-113a-expose-loyalty-forecasts.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Expose pure loyalty reads and visibility-aware forecasts for WP-113.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6468,7 +6513,7 @@
         "WP-112"
       ],
       "unblocks": [
-        "WP-113"
+        "WP-113a"
       ],
       "owns": [
         "data/schema/effects/loyalty.growthPct.schema.json",

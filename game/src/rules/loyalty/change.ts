@@ -7,9 +7,14 @@ import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { citizenPressure } from './pressure.ts';
 import { localLoyalty } from './sources.ts';
 
-export function majorChange(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  const { pressure } = citizenPressure(state, ctx, city);
-  const local = localLoyalty(state, ctx, city);
+export function majorChange(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  localConditions?: Parameters<typeof localLoyalty>[3],
+) {
+  const { pressure } = citizenPressure(state, ctx, city, localConditions?.viewer);
+  const local = localLoyalty(state, ctx, city, localConditions);
   const parts = [breakdownPart('BD_LOY_PRESSURE', pressure * 10)];
   for (const [label, value] of [
     ['BD_LOY_AMENITIES', local.amenities],

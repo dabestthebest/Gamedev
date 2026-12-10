@@ -15,7 +15,15 @@ export function hasRuleset(rules: unknown): rules is Ruleset {
   );
 }
 
-export const policyEffects: EffectProvider = (state, ctx, target) => {
+export const policyEffects: EffectProvider = (state, ctx, target) =>
+  policyEffectsWithGarrison(state, ctx, target);
+
+export function policyEffectsWithGarrison(
+  state: Parameters<EffectProvider>[0],
+  ctx: Parameters<EffectProvider>[1],
+  target: Parameters<EffectProvider>[2],
+  garrisoned?: boolean,
+): ReturnType<EffectProvider> {
   if (target.kind === 'tile') return [];
   const city = target.kind === 'city' ? state.cities[target.city] : undefined;
   const civ =
@@ -40,7 +48,7 @@ export const policyEffects: EffectProvider = (state, ctx, target) => {
       effect.when.every(({ kind, params }) => {
         if (!city) return false;
         if (kind === 'city.garrisoned')
-          return conditionEvaluators['city.garrisoned'](state, rules, city);
+          return garrisoned ?? conditionEvaluators['city.garrisoned'](state, rules, city);
         if (kind === 'city.acquired')
           return (
             Array.isArray(params.in) &&
@@ -67,4 +75,4 @@ export const policyEffects: EffectProvider = (state, ctx, target) => {
       return from(id, 'policyTree', finisher?.effects);
     }),
   ];
-};
+}

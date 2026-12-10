@@ -5,8 +5,10 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import type { CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
+import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
+import { isExplored } from '#rules/visibility/selectors.ts';
 
 export function cityDistance(state: Readonly<GameState>, a: TileIndex, b: TileIndex) {
   const { width } = state.map;
@@ -26,10 +28,10 @@ function pressurePercent(state: Readonly<GameState>, ctx: RulesContext<Ruleset>,
   return Math.max(0, pct);
 }
 
-export function pressureSources(
+export function pressureContributions(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
-  city: City,
+  city: Pick<City, 'tile'>,
 ) {
   const loy = ctx.rules.constants.LOY!;
   const pct = new Map<CivId, number>();
@@ -46,6 +48,9 @@ export function pressureSources(
           city: source.id,
           civ: owner.id,
           distance,
+          population: source.population,
+          factor: loy.LOYALTY_PRESSURE_FALLOFF_BASE! - distance,
+          pct: pct.get(owner.id)!,
           amount: Math.floor(
             (source.population *
               (loy.LOYALTY_PRESSURE_FALLOFF_BASE! - distance) *
@@ -57,33 +62,88 @@ export function pressureSources(
     });
 }
 
+export function pressureSources(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: Pick<City, 'tile'>,
+) {
+  return pressureContributions(state, ctx, city).map(({ city, civ, distance, amount }) => ({
+    city,
+    civ,
+    distance,
+    amount,
+  }));
+}
+
+export function rawPressure(ctx: RulesContext<Ruleset>, own: number, foreign: number) {
+  const loy = ctx.rules.constants.LOY!;
+  return Math.trunc(
+    (loy.LOYALTY_PRESSURE_SCALE! * (own - foreign)) /
+      (Math.min(own, foreign) + loy.LOYALTY_PRESSURE_OFFSET!),
+  );
+}
+
 export function netPressure(ctx: RulesContext<Ruleset>, own: number, foreign: number) {
   const loy = ctx.rules.constants.LOY!;
   const cap = loy.LOYALTY_PRESSURE_CAP!;
-  return clamp(
-    Math.trunc(
-      (loy.LOYALTY_PRESSURE_SCALE! * (own - foreign)) /
-        (Math.min(own, foreign) + loy.LOYALTY_PRESSURE_OFFSET!),
-    ),
-    -cap,
-    cap,
-  );
+  return clamp(rawPressure(ctx, own, foreign), -cap, cap);
+}
+
+export function isAllied(state: Readonly<GameState>, a: CivId, b: CivId) {
+  return Boolean(state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`]?.alliance);
 }
 
 export function citizenPressure(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,
+  viewer?: CivId,
 ) {
   let own = 0;
   let foreign = 0;
-  for (const source of pressureSources(state, ctx, city)) {
+  for (const source of pressureContributions(state, ctx, city)) {
+    if (
+      viewer !== undefined &&
+      source.city !== city.id &&
+      !isExplored(state, viewer, state.cities[source.city]!.tile)
+    )
+      continue;
     if (source.civ === city.owner) own += source.amount;
-    else {
-      const key =
-        `${Math.min(city.owner, source.civ)}:${Math.max(city.owner, source.civ)}` as const;
-      if (!state.diplomacy.pairs[key]?.alliance) foreign += source.amount;
-    }
+    else if (!isAllied(state, city.owner, source.civ)) foreign += source.amount;
   }
   return { own, foreign, pressure: netPressure(ctx, own, foreign) };
+}
+
+export function freeCityOffers(state: Readonly<GameState>, civ: CivId): CityId[] {
+  return Object.keys(state.loyalty.joinOffers)
+    .map(Number)
+    .filter((city) => state.loyalty.joinOffers[city] === civ)
+    .sort((a, b) => a - b);
+}
+
+export function freeCityChange(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const loy = ctx.rules.constants.LOY!;
+  const barred = state.loyalty.barred[city.id] ?? [];
+  const totals = new Map<CivId, number>();
+  for (const { civ, amount } of pressureContributions(state, ctx, city)) {
+    if (!barred.includes(civ)) totals.set(civ, (totals.get(civ) ?? 0) + amount);
+  }
+  let target: CivId | null = null;
+  let foreign = 0;
+  for (const civ of [...totals.keys()].sort((a, b) => a - b)) {
+    const total = totals.get(civ)!;
+    if (total <= foreign) continue;
+    foreign = total;
+    target = civ;
+  }
+  const own = city.population * loy.LOYALTY_PRESSURE_FALLOFF_BASE! * 10;
+  const parts = [
+    breakdownPart('BD_LOY_FREE_CITY_BASE', loy.FREE_CITY_BASE_CHANGE!),
+    breakdownPart('BD_LOY_PRESSURE', 10 * netPressure(ctx, own, foreign), 'add'),
+  ];
+  const raw = breakdown('T10', parts).total;
+  const cap = loy.LOYALTY_CHANGE_CAP!;
+  const change = clamp(raw, -cap, cap);
+  if (change !== raw) parts.push(breakdownPart('BD_LOY_CAP', change - raw, 'clamp'));
+  return { change: breakdown('T10', parts), target };
 }

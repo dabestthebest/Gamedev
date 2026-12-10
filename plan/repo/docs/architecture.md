@@ -402,6 +402,8 @@ A kind whose runtime is deferred may register only its validation schema with a 
 
 WP-128a registers `influence.flat`, `influence.pct`, `yield.perCityState`, and `city.producing` and adds the whole-count `grant {what: 'envoys', count}` schema alternative. The city-state system owns the grant reaction; other `grant` alternatives keep their previous owners ([ADR 0014](adr/0014-register-envoy-effects.md)).
 
+WP-113a exposes the LOY-800 selectors through `rules/api.ts`. Forecasts return loyalty in tenths and limit citizen-pressure sources to tiles the forecast owner has explored. The lens exposes its city and tile values in whole loyalty and arrow contributions in tenths. `freeCityOffers` reads pending offers in CityId order; `freeCityJoinPreview` computes the offered city's change under the recipient.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

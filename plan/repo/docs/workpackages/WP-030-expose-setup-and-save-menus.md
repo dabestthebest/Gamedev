@@ -14,7 +14,9 @@
 
 Start the same seed twice, round-trip a save, and check the no-save case and invalid setup messaging.
 
-- **Owns in the game repo:** `src/client/ui/**`, `src/client/state/**/!(signals.ts)`, `tests/unit/client/ui/**`, `tests/unit/client/state/**/!(signals.ts)`, `tests/acceptance/wp-030-expose-setup-and-save-menus.test.ts`, `docs/progress/log/WP-030.md`.
+The Free City offer portion of UI-970 moves to [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), alongside its hard blocker.
+
+- **Owns in the game repo:** `src/client/ui/**/!(freeCityPrompt.tsx)`, `src/client/state/**/!(signals.ts)`, `tests/unit/client/ui/**`, `tests/unit/client/state/**/!(signals.ts)`, `tests/acceptance/wp-030-expose-setup-and-save-menus.test.ts`, `docs/progress/log/WP-030.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
