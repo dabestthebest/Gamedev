@@ -2597,7 +2597,8 @@
         "WP-059",
         "WP-061",
         "WP-065",
-        "WP-068"
+        "WP-068",
+        "WP-109a"
       ],
       "owns": [
         "src/rules/tiles/**/!(slice|commands|events).ts",
@@ -2614,7 +2615,8 @@
         "docs/design/tiles-improvements.md"
       ],
       "specRefs": [
-        "TILE-400..TILE-480",
+        "TILE-400..TILE-440",
+        "TILE-460..TILE-480",
         "TILE-800..TILE-950"
       ],
       "goal": "Track resource eligibility and connected roads, and test controlled pillage, repair and fort restrictions.",
@@ -4731,7 +4733,7 @@
         "WP-107b"
       ],
       "unblocks": [
-        "WP-107a"
+        "WP-109a"
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
@@ -4767,7 +4769,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-107"
+        "WP-109a"
       ],
       "unblocks": [
         "WP-108"
@@ -4861,10 +4863,52 @@
       ],
       "specRefs": [
         "ARCH-410",
-        "DIP-630..DIP-670",
-        "DIP-710..DIP-780"
+        "DIP-630",
+        "DIP-650..DIP-670",
+        "DIP-710",
+        "DIP-730..DIP-780"
       ],
       "goal": "Offer mixed legal terms, reject invalid deals atomically, and verify AI answer and treaty expiration without hidden valuation state.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-109a",
+      "slug": "share-deal-item-and-resource-rules",
+      "title": "Share deal item and resource rules",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-057",
+        "WP-107"
+      ],
+      "unblocks": [
+        "WP-107a"
+      ],
+      "owns": [
+        "src/rules/diplomacy/dealItems.ts",
+        "src/rules/tiles/resources.ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-109a-share-deal-item-and-resource-rules.test.ts",
+        "docs/progress/log/WP-109a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "TILE-450",
+        "DIP-640",
+        "DIP-720"
+      ],
+      "goal": "Share own-source eligibility, resource copies and income scaling with peace and trade.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

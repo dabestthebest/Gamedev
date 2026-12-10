@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-129](WP-129-account-for-grievances-and-warmonger-penalties.md), [WP-107b](WP-107b-settle-illegal-unit-positions.md) |
-| Unblocks | [WP-107a](WP-107a-settle-peace-and-deliver-deals.md) |
+| Unblocks | [WP-109a](WP-109a-share-deal-item-and-resource-rules.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-280..DIP-390`, `DIP-870..DIP-930` |
 

@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-107](WP-107-declare-wars-and-settle-peace.md) |
+| Depends on | [WP-109a](WP-109a-share-deal-item-and-resource-rules.md) |
 | Unblocks | [WP-108](WP-108-enforce-treaties-and-handle-joint-wars.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-410..DIP-460`, `DIP-680..DIP-700` |
@@ -13,6 +13,8 @@
 ## Scope and deliverables
 
 Implement [peace terms and valuation](../design/diplomacy.md#27-peace), including suggestions, plus [delivery and end of continuing deals](../design/diplomacy.md#211-deals). Keep non-peace proposal kinds with their canonical treaty, trade, demand and promise packages. Consume the war lifecycle and expulsion implemented in WP-107.
+
+Uses WP-109a's shared resource-copy, eligibility and income selectors.
 
 ## Acceptance checks
 
