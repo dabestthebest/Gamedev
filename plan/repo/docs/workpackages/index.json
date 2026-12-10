@@ -3470,6 +3470,8 @@
         "src/ai/plan.ts",
         "src/ai/view.ts",
         "src/ai/unitManagement.ts",
+        "src/ai/unitJobs.ts",
+        "src/ai/civicEconomy.ts",
         "src/rules/units/selectors.ts",
         "src/rules/units/upgrades.ts",
         "tests/acceptance/wp-070d-complete-ai-unit-and-policy-management.test.ts",

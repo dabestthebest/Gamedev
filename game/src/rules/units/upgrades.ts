@@ -69,7 +69,7 @@ function upgradeCost(
   );
 }
 
-function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+export function upgradePreview(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
   const civ = state.civs[unit.owner]!;
   const fail = (reason: string, params = {}): Extract<Validation, { ok: false }> => ({
     ok: false,
@@ -124,16 +124,16 @@ export function applyUpgrade(
 
 export const upgradeUnit: CommandHandler<CommandOf<'UpgradeUnit'>, Ruleset> = {
   validate(state, { unit }, ctx) {
-    return inspect(state, ctx, state.units[unit]!);
+    return upgradePreview(state, ctx, state.units[unit]!);
   },
   apply(state, { unit: id }, ctx) {
     const unit = state.units[id]!;
-    const check = inspect(state, ctx, unit);
+    const check = upgradePreview(state, ctx, unit);
     if (check.ok) applyUpgrade(state, ctx, unit, check.target, check.gold);
   },
   legal(state, civ, ctx) {
     return Object.values(state.units)
-      .filter((unit) => unit.owner === civ && inspect(state, ctx, unit).ok)
+      .filter((unit) => unit.owner === civ && upgradePreview(state, ctx, unit).ok)
       .map((unit) => ({ type: 'UpgradeUnit', civ, unit: unit.id }));
   },
 };

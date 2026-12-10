@@ -14,7 +14,7 @@
 
 Use read-only selectors for AI-only Builder charges, promotions, upgrades, disbanding, and policy adoption.
 
-- **Owns in the game repo:** `src/ai/plan.ts`, `src/ai/view.ts`, `src/ai/unitManagement.ts`, `src/rules/units/selectors.ts`, `src/rules/units/upgrades.ts`, `tests/acceptance/wp-070d-complete-ai-unit-and-policy-management.test.ts`, `docs/progress/log/WP-070d.md`.
+- **Owns in the game repo:** `src/ai/plan.ts`, `src/ai/view.ts`, `src/ai/unitManagement.ts`, `src/ai/unitJobs.ts`, `src/ai/civicEconomy.ts`, `src/rules/units/selectors.ts`, `src/rules/units/upgrades.ts`, `tests/acceptance/wp-070d-complete-ai-unit-and-policy-management.test.ts`, `docs/progress/log/WP-070d.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [status](../progress/STATUS.md), [architecture](../architecture.md), and [AI design](../design/ai.md).
 - Foreign attitude and tactical commitments use WP-106 and WP-123 when available; don't import implementations or read hidden state.
 

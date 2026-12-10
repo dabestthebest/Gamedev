@@ -7,6 +7,7 @@ import { cityPlanTypes, planCity } from './cityPlan.ts';
 import { manageCity, planCityProduction } from './civicEconomy.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
+import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
 
 export { planCity };
 
@@ -87,6 +88,7 @@ export function planCivTurn(
           .legal()
           .find(({ type }) => type === 'SetResearch'),
       );
+    adoptPolicies(view, attempt);
     const { cities, turn, explored } = view();
     for (const id of Object.keys(cityPlans).map(Number)) {
       if (state.cities[id]?.owner === civ) continue;
@@ -129,7 +131,17 @@ export function planCivTurn(
     const focus = initial.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
     recruitScouts(view(), attempt);
-    planCityProduction(state, ctx, cities, cityPlans, focus, attempt);
+    manageUnits(view, civ, attempt);
+    planCityProduction(
+      state,
+      ctx,
+      cities,
+      cityPlans,
+      focus,
+      attempt,
+      wantedBuilders(view(), civ, cityPlans),
+    );
+    spendCharges(view(), civ, cityPlans, attempt);
     automateUnits(view, civ, false, attempt, batch, chooseReward);
     chooseReward();
   }

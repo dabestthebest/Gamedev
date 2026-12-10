@@ -208,6 +208,7 @@ export function planCityProduction(
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
   attempt: (command: Command | undefined) => boolean,
+  wantedBuilders = 0,
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
@@ -233,16 +234,25 @@ export function planCityProduction(
     const local = options.filter(
       (command) => command.city === city.id && clean(city, command.items[0]),
     );
-    const building = local
+    const best = local
       .flatMap((command) => {
         const item = command.items[0];
-        return item?.kind === 'building'
-          ? [{ command, value: buildingUtility(state, ctx, city, item.id) }]
-          : [];
+        if (item?.kind === 'building')
+          return [{ command, value: buildingUtility(state, ctx, city, item.id) }];
+        if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
+        const have =
+          Object.values(state.units).filter(
+            (unit) => unit.owner === civ && unit.type === 'unit.builder',
+          ).length +
+          cities
+            .flatMap((entry) => entry.queue)
+            .filter((queued) => queued.kind === 'unit' && queued.id === 'unit.builder').length;
+        const value = AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
+        return value > 0 ? [{ command, value }] : [];
       })
       .sort((a, b) => b.value - a.value)[0];
     for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus)) {
-      if (!priority && value <= (building?.value ?? 0)) break;
+      if (!priority && value <= (best?.value ?? 0)) break;
       if (state.map.tiles[item.tile]?.city !== city.id) {
         if (
           bought >= max ||
@@ -256,7 +266,7 @@ export function planCityProduction(
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
     attempt(
-      building?.command ??
+      best?.command ??
         local[0] ??
         (city.queue.length
           ? { type: 'SetQueue', civ, city: city.id, items: [], repeat: false }

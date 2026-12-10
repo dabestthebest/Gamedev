@@ -132,16 +132,14 @@ export function roadJobs(view: View, civ: number) {
   return jobs;
 }
 
-export function builderJob(
-  getView: () => View,
+export function builderJobs(
+  view: View,
   unit: Unit,
-  human: boolean,
-  reserved: Set<number>,
+  reserved: ReadonlySet<number>,
   roads: ReadonlySet<number>,
-  attempt: Attempt,
+  ends: ReturnType<View['automation']['reachable']>,
+  plans = view.automation.plans,
 ) {
-  if (unit.moves <= 0 || unit.movementLocked) return;
-  const view = getView();
   const a = view.automation;
   const ai = a.rules.constants.AI!;
   const yieldValue = (yields: unknown) => {
@@ -154,37 +152,9 @@ export function builderJob(
     );
   };
   const radius = a.rules.constants.TILE!.AUTOMATION_SEARCH_RADIUS!;
-  const ends = a.reachable(unit.id);
-  const safeRoute = (tile: number) => {
-    const owner = a.known(tile)?.owner;
-    return (
-      a.canTravel(unit, tile) &&
-      (owner == null || owner === unit.owner) &&
-      view.dangerTo(unit, tile) === 0
-    );
-  };
-  if (
-    a
-      .hostileMilitary()
-      .some(({ tile }) => a.distance(tile, unit.tile) <= ai.BUILDER_RETREAT_RADIUS!)
-  ) {
-    const home = [...view.cities].sort(
-      (x, y) => a.distance(x.tile, unit.tile) - a.distance(y.tile, unit.tile) || x.id - y.id,
-    )[0];
-    if (!home || home.tile === unit.tile) return;
-    const fallback = [...ends]
-      .filter(
-        ([tile]) =>
-          a.distance(tile, home.tile) < a.distance(unit.tile, home.tile) &&
-          view.dangerTo(unit, tile) === 0,
-      )
-      .sort(([x], [y]) => a.distance(x, home.tile) - a.distance(y, home.tile) || x - y)[0];
-    if (fallback) attempt(move(unit, fallback[1].path));
-    return;
-  }
-  const planned = new Set(Object.values(a.plans).flatMap((plan) => Object.keys(plan).map(Number)));
+  const planned = new Set(Object.values(plans).flatMap((plan) => Object.keys(plan).map(Number)));
   const visibleTiles = a.knownTiles().filter((tile) => a.visibleTile(tile));
-  const jobs = visibleTiles
+  return visibleTiles
     .flatMap((tile) => {
       const target = a.visibleTile(tile)!;
       if (
@@ -260,6 +230,50 @@ export function builderJob(
     })
     .filter(({ score }) => score > 0)
     .sort((a, b) => b.score - a.score || a.tile - b.tile);
+}
+
+export function builderJob(
+  getView: () => View,
+  unit: Unit,
+  human: boolean,
+  reserved: Set<number>,
+  roads: ReadonlySet<number>,
+  attempt: Attempt,
+) {
+  if (unit.moves <= 0 || unit.movementLocked) return;
+  const view = getView();
+  const a = view.automation;
+  const ends = a.reachable(unit.id);
+  if (
+    a
+      .hostileMilitary()
+      .some(
+        ({ tile }) => a.distance(tile, unit.tile) <= a.rules.constants.AI!.BUILDER_RETREAT_RADIUS!,
+      )
+  ) {
+    const home = [...view.cities].sort(
+      (x, y) => a.distance(x.tile, unit.tile) - a.distance(y.tile, unit.tile) || x.id - y.id,
+    )[0];
+    if (!home || home.tile === unit.tile) return;
+    const fallback = [...ends]
+      .filter(
+        ([tile]) =>
+          a.distance(tile, home.tile) < a.distance(unit.tile, home.tile) &&
+          view.dangerTo(unit, tile) === 0,
+      )
+      .sort(([x], [y]) => a.distance(x, home.tile) - a.distance(y, home.tile) || x - y)[0];
+    if (fallback) attempt(move(unit, fallback[1].path));
+    return;
+  }
+  const jobs = builderJobs(view, unit, reserved, roads, ends);
+  const safeRoute = (tile: number) => {
+    const owner = a.known(tile)?.owner;
+    return (
+      a.canTravel(unit, tile) &&
+      (owner == null || owner === unit.owner) &&
+      view.dangerTo(unit, tile) === 0
+    );
+  };
   for (const job of jobs) {
     const route = ends.get(job.tile);
     if (job.tile === unit.tile) {

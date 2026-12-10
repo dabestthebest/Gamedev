@@ -6,9 +6,14 @@ import {
   canBuildImprovement,
   canPlunderTrader,
   cityHousing,
+  cityYields,
+  chopAmount,
+  districtEra,
+  goldBalance,
   isVisible,
   legalCommands,
   predict,
+  productionRemaining,
   reachablePaths,
   resourceVisible,
   unitSlot,
@@ -16,11 +21,12 @@ import {
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
+import { districtCost } from '#rules/districts/selectors.ts';
 import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
 import { canEmbark, canEnterOcean } from '#rules/movement/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
-import { hasFreeResourceSlot } from '#rules/units/selectors.ts';
+import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
 
@@ -100,6 +106,50 @@ export function aiView(
     memory: state.ai[civ],
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
+    management: {
+      gold: () => own?.gold ?? 0,
+      deficitTurns: own?.deficitTurns ?? 0,
+      era: () => districtEra(state, ctx.rules, civ),
+      culture: state.culture.civs[civ],
+      policyOrder: (own?.leader && ctx.rules.records[own.leader]?.policyOrder) as
+        readonly string[] | undefined,
+      isGarrison: (unit: GameState['units'][number]) => {
+        const type = ctx.rules.records[unit.type]?.class;
+        return (
+          !unit.embarked &&
+          (type === 'uclass.melee' || type === 'uclass.anti_cavalry') &&
+          cities.some((city) => city.tile === unit.tile)
+        );
+      },
+      upgrade: (unit: GameState['units'][number]) => upgradePreview(state, ctx, unit),
+      shortages: () => shortages(state, ctx, civ),
+      goldBalance: () => goldBalance(state, ctx, civ).total,
+      hostileMajor: (owner: number) => state.civs[owner]?.kind === 'major' && hostile(owner),
+      chopSavesTurn: (city: GameState['cities'][number], tile: number) => {
+        const item = city.queue[0];
+        if (
+          !item ||
+          (item.kind !== 'district' && (item.kind !== 'unit' || item.id !== 'unit.settler'))
+        )
+          return false;
+        const site = item.kind === 'district' ? state.districts.byTile[item.tile] : undefined;
+        const remaining =
+          (item.kind === 'district'
+            ? site && !site.complete
+              ? site.cost - site.progress
+              : districtCost(state, ctx, city, item.id).total
+            : productionRemaining(state, ctx.rules, city, item)) - city.overflow;
+        const gain = chopAmount(state, ctx, civ, tile).production;
+        const production = cityYields(state, ctx, city).production.total;
+        return (
+          remaining > 0 &&
+          gain > 0 &&
+          (gain >= remaining ||
+            (production > 0 &&
+              Math.ceil((remaining - gain) / production) < Math.ceil(remaining / production)))
+        );
+      },
+    },
     automation: {
       rules: ctx.rules,
       ownUnits,
