@@ -34,6 +34,7 @@ import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
+import { EraDashboard, EraTransition, eraStatus } from '#client/ui/eraDashboard.tsx';
 import { Diplomacy } from '#client/ui/diplomacy.tsx';
 import { LeaderMessage, leaderNotices } from '#client/ui/diplomacyPrompts.tsx';
 import type { LeaderNotice } from '#client/ui/diplomacyPrompts.tsx';
@@ -262,6 +263,9 @@ function App() {
     state.meta.phase === 'player' &&
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
+  const [eraOpen, setEraOpen] = useState(false);
+  const [eraJump, setEraJump] = useState<{ tile: number }>();
+  const eraView = { state, ctx: displayContext, civ: human };
   const villageOffer = state.world.villageOffers[human];
   const [minimizedCapture, minimizeCapture] = useState<string>();
   const capturedCity =
@@ -684,6 +688,11 @@ function App() {
       <button type="button" disabled={thinking} onClick={() => setTrade({})}>
         Trade routes
       </button>
+      {dedication && (
+        <button type="button" disabled={thinking} onClick={() => setEraOpen(true)}>
+          Era dashboard · {eraStatus(eraView)}
+        </button>
+      )}
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -700,6 +709,8 @@ function App() {
           setLeaderMessages([]);
           setCityStatesOpen(false);
           closeTrade();
+          setEraOpen(false);
+          setEraJump(undefined);
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -723,6 +734,8 @@ function App() {
           setLeaderMessages([]);
           setCityStatesOpen(false);
           closeTrade();
+          setEraOpen(false);
+          setEraJump(undefined);
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -770,6 +783,7 @@ function App() {
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
+            jump={eraJump}
             targets={new Set(!mapMode && encampment === null ? moves.keys() : [])}
             modeTargets={
               mapMode
@@ -1351,6 +1365,7 @@ function App() {
               key={`${human}:${state.eras.world}:${gameId}`}
               era={dedication}
               forecast={dedicationForecast(state, displayContext, human)}
+              transition={<EraTransition {...eraView} civName={leaderName} />}
               choices={legal.filter((command) => command.type === 'ChooseDedication')}
               choose={(command) => void run(command, 'Dedication chosen.')}
             />
@@ -1492,6 +1507,18 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {eraOpen && (
+        <EraDashboard
+          {...eraView}
+          civName={leaderName}
+          explored={(tile) => game.fog(tile) !== 'unexplored'}
+          jump={(tile) => {
+            setEraJump({ tile });
+            setEraOpen(false);
+          }}
+          close={() => setEraOpen(false)}
+        />
+      )}
       {trade && (
         <TradeRoutes
           {...trade}

@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { useLayoutEffect } from 'preact/hooks';
+import { useLayoutEffect, useMemo } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -38,6 +38,7 @@ export function Board({
   atlas,
   human,
   selected,
+  jump,
   targets,
   modeTargets,
   attackTargets,
@@ -53,6 +54,7 @@ export function Board({
   atlas?: MapAtlas | undefined;
   human: number;
   selected: number | null;
+  jump?: { tile: number } | undefined;
   targets: ReadonlySet<number>;
   modeTargets?: ((tile: number) => boolean) | undefined;
   attackTargets?: ReadonlySet<number>;
@@ -65,10 +67,12 @@ export function Board({
   grid?: boolean;
 }) {
   const { map } = state;
+  const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
   const { bounds, zoom, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
+    jumpPoint,
   );
   const svgRef = camera.ref;
   useLayoutEffect(() => {

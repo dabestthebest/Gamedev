@@ -4,6 +4,7 @@ import { cityStateSmokeSave } from '../support/cityStateSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { diplomacySmokeSave } from '../support/diplomacySmokeSave.ts';
+import { eraDashboardSmokeSave } from '../support/eraDashboardSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
 import {
   greatPeopleActivationSmokeSave,
@@ -455,6 +456,50 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
+
+test('WP-121h-AC1 WP-121h-AC2 UI-570 ERA-720: inspect era status and jump only to explored moments', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave());
+  const board = page.locator('svg[aria-label^="Hex map"]');
+  const initial = await board.getAttribute('viewBox');
+  await board.hover();
+  await page.mouse.wheel(0, -200);
+  await expect(board).not.toHaveAttribute('viewBox', initial!);
+  const zoomed = await board.getAttribute('viewBox');
+  await page
+    .getByRole('button', { name: /Era dashboard.*24 \/ 23.*Projected Golden Age.*6 turns left/ })
+    .click();
+  const dialog = page.getByRole('dialog', { name: 'Ancient Era' });
+  await expect(dialog.getByText('Classical Era begins on turn 41.')).toBeVisible();
+  await expect(dialog.getByText('Era score breakdown: 24')).toBeVisible();
+  await dialog.getByText('Threshold breakdown', { exact: true }).click();
+  await expect(dialog.getByText('Golden at: 23')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('era-dashboard.png') });
+  await dialog.getByText('Threshold breakdown', { exact: true }).click();
+  await dialog.getByText('Timeline', { exact: true }).click();
+  await expect(dialog.getByText(/Barbarian camp destroyed/).last()).toBeVisible();
+  await expect(dialog.getByRole('button', { name: /Barbarian camp destroyed/ })).toHaveCount(0);
+  await expect(dialog.getByText(/World's first to find a natural wonder/)).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('era-timeline.png') });
+  await dialog.getByRole('button', { name: /Turn 30: Tribal village explored/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(board).not.toHaveAttribute('viewBox', zoomed!);
+});
+
+test('WP-121h-AC3 UI-570: review the era transition before choosing a dedication', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, eraDashboardSmokeSave(true));
+  const dialog = page.getByRole('dialog', { name: 'Choose a dedication' });
+  await expect(dialog.getByText('Entering the Classical Era')).toBeVisible();
+  await expect(dialog.getByText('Your score 24: Dark below 11, Golden at 23.')).toBeVisible();
+  await expect(dialog.getByText(/Golden Age · Loyalty pressure 150%/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('era-transition.png') });
+  await dialog.getByRole('checkbox', { name: 'Free Inquiry' }).check();
+  await dialog.getByRole('button', { name: 'Confirm', exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+});
 
 test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize offered Great People', async ({
   page,

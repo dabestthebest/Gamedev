@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { cameraBounds, initialCamera, panCamera, revealPoint, zoomCamera } from './camera.ts';
 import type { Camera, Point } from './camera.ts';
 
-export function useCamera(width: number, height: number, selection: Point | null) {
+export function useCamera(width: number, height: number, selection: Point | null, jump?: Point) {
   const map = { width, height };
   const ref = useRef<SVGSVGElement>(null);
   const [camera, setCamera] = useState(() => initialCamera(map));
@@ -18,6 +18,9 @@ export function useCamera(width: number, height: number, selection: Point | null
         revealPoint(previous, { width, height }, { x: selectedX, y: selectedY }),
       );
   }, [selectedX, selectedY, width, height]);
+  useEffect(() => {
+    if (jump) setCamera((previous) => panCamera(previous, { width, height }, jump));
+  }, [jump, width, height]);
   useEffect(() => {
     const svg = ref.current;
     if (!svg) return;
