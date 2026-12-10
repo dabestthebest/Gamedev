@@ -11,6 +11,7 @@ import {
   trainingExperience,
 } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
 import type { RepairItem } from '#rules/districts/repair.ts';
 import {
@@ -21,7 +22,7 @@ import {
   placeDistrictSite,
   setSiteProgress,
 } from '#rules/districts/sites.ts';
-import { addGold } from '#rules/engine/treasury.ts';
+import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand, isWater } from '#rules/map/selectors.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
@@ -431,9 +432,92 @@ export function productionRemaining(
   return Math.max(0, cost(state, rules, city, item) - (city.progress[key(item)] ?? 0));
 }
 
-export function goldPrice(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+function unitItemClass(rules: Ruleset, id: UnitTypeId) {
+  const row = rules.records[id];
+  const type = row?.replaces ?? id;
+  if (type === 'unit.settler' || type === 'unit.builder' || type === 'unit.trader')
+    return 'unitCivilian';
+  if (type === 'unit.missionary') return 'unitReligious';
+  if (row?.class === 'uclass.naval_melee' || row?.class === 'uclass.naval_ranged')
+    return 'unitNaval';
+  if (
+    ['melee', 'anti_cavalry', 'ranged', 'siege', 'light_cavalry', 'heavy_cavalry', 'recon'].some(
+      (cls) => row?.class === `uclass.${cls}`,
+    )
+  )
+    return 'unitLand';
+  return null;
+}
+
+function cityItemEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).filter(
+    ({ effect }) => effect.when.length === 0,
+  );
+}
+
+function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {
+  if (!Array.isArray(ids)) return true;
+  if (item.kind === 'repair') return false;
+  const base = rules.records[item.id]?.replaces;
+  return ids.includes(item.id) || (typeof base === 'string' && ids.includes(base));
+}
+
+function itemPrice(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: SliceItem,
+  currency: 'gold' | 'faith',
+  ctx?: RulesContext<Ruleset>,
+) {
   const remaining = productionRemaining(state, rules, city, item);
-  return (rules.constants.CITY?.GOLD_PER_PRODUCTION ?? 4) * Math.ceil(remaining / 10) * 10;
+  const cls = item.kind === 'unit' ? unitItemClass(rules, item.id) : item.kind;
+  const pct = (ctx ? cityItemEffects(state, ctx, city) : []).reduce((sum, { effect }) => {
+    const { class: kind, item: items, currency: money, pct } = effect.params;
+    return effect.kind === 'cost.pct' &&
+      kind === cls &&
+      money === currency &&
+      typeof pct === 'number' &&
+      effect.params.district === undefined &&
+      matchesItem(rules, item, items)
+      ? sum + pct
+      : sum;
+  }, 0);
+  const rate =
+    currency === 'gold'
+      ? (rules.constants.CITY?.GOLD_PER_PRODUCTION ?? 4)
+      : (rules.constants.CITY?.FAITH_PER_PRODUCTION ?? 2);
+  return Math.floor((rate * Math.ceil(remaining / 10) * Math.max(0, 100 + pct)) / 100) * 10;
+}
+
+export function goldPrice(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: SliceItem,
+  ctx?: RulesContext<Ruleset>,
+) {
+  return itemPrice(state, rules, city, item, 'gold', ctx);
+}
+
+function faithAllowed(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: SliceItem,
+) {
+  return (
+    item.kind !== 'repair' &&
+    cityItemEffects(state, ctx, city).some(({ effect }) => {
+      const { currency, items } = effect.params;
+      return (
+        effect.kind === 'purchase.allow' &&
+        currency === 'faith' &&
+        Array.isArray(items) &&
+        matchesItem(ctx.rules, item, items)
+      );
+    })
+  );
 }
 
 export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = {
@@ -452,19 +536,20 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
       return refuse(item.kind === 'unit' ? 'ERR_UNITS_NO_SPACE' : 'ERR_CITY_NOT_BUILDABLE');
     if (
       state.civs[civ]?.kind !== 'major' ||
-      currency !== 'gold' ||
-      (item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true)
+      (currency === 'gold'
+        ? item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true
+        : currency !== 'faith' || !faithAllowed(state, ctx, city, item))
     )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
-    return state.civs[civ]!.gold < goldPrice(state, ctx.rules, city, item)
+    return state.civs[civ]![currency] < itemPrice(state, ctx.rules, city, item, currency, ctx)
       ? refuse('ERR_CITY_PURCHASE_FUNDS')
       : { ok: true };
   },
   apply(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
     if (item.kind !== 'unit' && item.kind !== 'building' && item.kind !== 'repair') return;
-    const price = goldPrice(state, ctx.rules, city, item);
-    addGold(state, ctx, civ, -price, 'item');
+    const price = itemPrice(state, ctx.rules, city, item, currency, ctx);
+    (currency === 'gold' ? addGold : addFaith)(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
     const position = city.queue.findIndex(
@@ -477,13 +562,18 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        [...candidates(state, ctx, city), ...repairItems(state, city)].map((item) => ({
-          type: 'PurchaseItem',
-          civ,
-          city: city.id,
-          item,
-          currency: 'gold',
-        })),
+        [...candidates(state, ctx, city), ...repairItems(state, city)].flatMap((item) =>
+          (faithAllowed(state, ctx, city, item)
+            ? (['gold', 'faith'] as const)
+            : (['gold'] as const)
+          ).map((currency) => ({
+            type: 'PurchaseItem',
+            civ,
+            city: city.id,
+            item,
+            currency,
+          })),
+        ),
       ),
 };
 
@@ -494,7 +584,7 @@ export function produceItems(
 ) {
   for (const city of Object.values(state.cities).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
     if (city.captureChoice) continue;
-    const production = scratch.production?.[city.id] ?? 0;
+    let production = scratch.production?.[city.id] ?? 0;
     const hadQueue = city.queue.length > 0;
     const blocked = new Set<QueueItem>();
     city.queue = city.queue.flatMap((item): QueueItem[] => {
@@ -529,6 +619,22 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
+    if (item?.kind === 'unit') {
+      const cls = unitItemClass(ctx.rules, item.id);
+      const pct = cityItemEffects(state, ctx, city).reduce(
+        (sum, { effect }) =>
+          effect.kind === 'production.pct' &&
+          cls !== null &&
+          effect.params.class === cls &&
+          effect.params.district === undefined &&
+          matchesItem(ctx.rules, item, effect.params.item) &&
+          typeof effect.params.pct === 'number'
+            ? sum + effect.params.pct
+            : sum,
+        0,
+      );
+      production = Math.floor((production * Math.max(0, 100 + pct)) / 100);
+    }
     if (item?.kind === 'district') {
       const site = state.districts.byTile[item.tile];
       if (!site || site.complete || site.type !== item.id || site.city !== city.id) {

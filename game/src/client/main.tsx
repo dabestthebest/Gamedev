@@ -5,6 +5,7 @@ import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
+import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
@@ -18,6 +19,7 @@ import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
+import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -216,6 +218,12 @@ function App() {
     lens.colourBlind,
   );
   const legal = game.legal();
+  const dedication = state.eras.civs[human];
+  const showDedication =
+    !thinking &&
+    state.meta.phase === 'player' &&
+    state.meta.activeCiv === human &&
+    !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
   const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
   const villageChoices = legal.flatMap((command) => {
@@ -1047,7 +1055,16 @@ function App() {
               </form>
             </dialog>
           )}
-          {!thinking && villageOffer && villageChoices.length > 0 && (
+          {showDedication && dedication && (
+            <DedicationPicker
+              key={`${human}:${state.eras.world}:${gameId}`}
+              era={dedication}
+              forecast={dedicationForecast(state, displayContext, human)}
+              choices={legal.filter((command) => command.type === 'ChooseDedication')}
+              choose={(command) => void run(command, 'Dedication chosen.')}
+            />
+          )}
+          {!showDedication && !thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward
               key={villageOffer.tile}
               rules={rules}

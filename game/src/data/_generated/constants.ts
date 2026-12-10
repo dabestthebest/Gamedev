@@ -73,6 +73,7 @@ export interface Constants {
   };
   CITY: {
     CLAIM_RADIUS: number;
+    FAITH_PER_PRODUCTION: number;
     WORK_RADIUS: number;
   };
   CS: {
@@ -97,6 +98,10 @@ export interface Constants {
     GPP_PER_DISTRICT: T10;
   };
   ERA: {
+    AGE_LOYALTY_PCT_DARK: Pct;
+    AGE_LOYALTY_PCT_GOLDEN: Pct;
+    AGE_LOYALTY_PCT_NORMAL: Pct;
+    COINAGE_GOLD_PER_DISTRICT: T10;
     DEDICATIONS_PER_AGE: number;
     DEDICATION_GOLDEN_SCORE_PCT: Pct;
     ERA_ANCIENT_CITIES: number;
@@ -116,8 +121,14 @@ export interface Constants {
     ERA_SHIFT_AFTER_DARK: number;
     ERA_SHIFT_AFTER_GOLDEN: number;
     ERA_THRESHOLD_PER_CITY: number;
+    FREE_INQUIRY_ADJ_PCT: Pct;
+    FREE_INQUIRY_EUREKA_BONUS: Pct;
     HEROIC_DEDICATIONS: number;
+    MONUMENTALITY_BUILDER_MOVES: Q4;
+    MONUMENTALITY_DISCOUNT_PCT: Pct;
+    TO_ARMS_CITY_ATTACK_CS: number;
     TO_ARMS_KILLS_PER_TURN: number;
+    TO_ARMS_PRODUCTION_PCT: Pct;
   };
   REL: {
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;

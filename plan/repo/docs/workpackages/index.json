@@ -4396,7 +4396,8 @@
         "WP-102b"
       ],
       "unblocks": [
-        "WP-103"
+        "WP-103",
+        "WP-127a"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
@@ -4439,13 +4440,24 @@
         "WP-112",
         "WP-114",
         "WP-116",
-        "WP-127"
+        "WP-127",
+        "WP-124a",
+        "WP-121a"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
         "tests/unit/rules/eras/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-103-apply-ages-and-dedications.test.ts",
-        "docs/progress/log/WP-103.md"
+        "docs/progress/log/WP-103.md",
+        "data/rules/constants/era.json",
+        "data/rules/constants/city.json",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/turn/system.ts",
+        "src/rules/units/system.ts",
+        "src/ai/civicEconomy.ts",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts"
       ],
       "reads": [
         "AGENTS.md",
@@ -5127,7 +5139,8 @@
         "WP-118",
         "WP-119",
         "WP-120",
-        "WP-127"
+        "WP-127",
+        "WP-121a"
       ],
       "unblocks": [
         "WP-158"
@@ -5152,6 +5165,40 @@
         "UI-690..UI-730"
       ],
       "goal": "Drive religion, city-state, trade, ages and great-person actions and verify notifications and the turn summary with seeded fixtures.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121a",
+      "slug": "expose-dedication-picker",
+      "title": "Expose dedication picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-103",
+        "WP-127a"
+      ],
+      "unblocks": [
+        "WP-121"
+      ],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/dedicationPicker.tsx",
+        "data/i18n/en/era-moments.json",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/dedicationSmokeSave.ts",
+        "docs/progress/log/WP-121a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [],
+      "goal": "Deliver the UI-570 picker, landing with ERA-530 blocker activation. WP-121 retains the full rule, including transition presentation.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5250,7 +5297,8 @@
         "WP-117",
         "WP-118",
         "WP-119",
-        "WP-123"
+        "WP-123",
+        "WP-124a"
       ],
       "unblocks": [
         "WP-125",
@@ -5273,9 +5321,43 @@
       "specRefs": [
         "AI-320",
         "AI-690..AI-730",
-        "AI-760..AI-910"
+        "AI-770..AI-910"
       ],
       "goal": "Use legal choices for world-system blockers and assert the one-wonder-site budget; verify hard blockers clear.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124a",
+      "slug": "choose-ai-dedications",
+      "title": "Choose AI dedications",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-103",
+        "WP-127a"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/dedications.ts",
+        "src/ai/plan.ts",
+        "tests/acceptance/wp-124a-choose-ai-dedications.test.ts",
+        "docs/progress/log/WP-124a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [
+        "AI-760"
+      ],
+      "goal": "Implement AI-760 and land with ERA-530 blocker activation.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5367,7 +5449,8 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-103"
+        "WP-103",
+        "WP-127a"
       ],
       "unblocks": [
         "WP-121"
@@ -5390,6 +5473,39 @@
         "ERA-610..ERA-730"
       ],
       "goal": "Verify timeline labels and deterministic selector ordering without revealing hidden civilizations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-127a",
+      "slug": "forecast-dedications",
+      "title": "Forecast dedications",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-102"
+      ],
+      "unblocks": [
+        "WP-127",
+        "WP-124a",
+        "WP-121a"
+      ],
+      "owns": [
+        "src/rules/eras/forecast.ts",
+        "src/rules/eras/selectors.ts",
+        "tests/acceptance/wp-124a-choose-ai-dedications.test.ts",
+        "docs/progress/log/WP-127a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "docs/design/eras-ages.md"
+      ],
+      "specRefs": [],
+      "goal": "Deliver the forecast portion of ERA-730. WP-127 retains the full rule and its other selectors.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

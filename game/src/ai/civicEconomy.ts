@@ -317,7 +317,7 @@ export function planCityProduction(
     .sort((a, b) => b.value * a.turns - a.value * b.turns || a.city.id - b.city.id);
   for (const { city, item } of purchases) {
     if (
-      gold() - goldPrice(state, ctx.rules, city, item) >= reserve &&
+      gold() - goldPrice(state, ctx.rules, city, item, ctx) >= reserve &&
       purchase({ type: 'PurchaseItem', civ, city: city.id, item, currency: 'gold' })
     ) {
       if (!city.queue.length) fillQueue(city, queueOptions());

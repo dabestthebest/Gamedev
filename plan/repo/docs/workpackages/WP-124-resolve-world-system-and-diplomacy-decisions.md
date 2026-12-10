@@ -5,10 +5,10 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md) |
+| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md) |
 | Unblocks | [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-153](WP-153-apply-leader-personalities-and-difficulty.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `AI-320`, `AI-690..AI-730`, `AI-760..AI-910` |
+| Owned rules | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
 
 ## Scope and deliverables
 
@@ -46,7 +46,7 @@ Canonical input: [ai.md](../design/ai.md#218-religion).
 
 Canonical input: [ai.md](../design/ai.md#219-trade-policies-and-dedications).
 
-- **AI-760** **Dedications.** Golden or Heroic: `ded.to_arms` (domination focus or at war with a major), `ded.free_inquiry` (science), `ded.monumentality` (culture), else `ded.reform_the_coinage`; Heroic adds the best remaining `dedicationForecast`. Normal or Dark: best forecast, ties in eras-ages.md table 3.3 order.
+Dedication selection is implemented in [WP-124a](WP-124a-choose-ai-dedications.md).
 
 ### 2.20 Great people
 

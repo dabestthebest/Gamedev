@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-064](WP-064-place-and-spawn-barbarian-camps.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-102a](WP-102a-snapshot-district-completion-adjacency.md), [WP-102b](WP-102b-resolve-world-era-transitions.md) |
-| Unblocks | [WP-103](WP-103-apply-ages-and-dedications.md) |
+| Unblocks | [WP-103](WP-103-apply-ages-and-dedications.md), [WP-127a](WP-127a-forecast-dedications.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `ERA-200..ERA-290`, `ERA-600` |
 

@@ -1,8 +1,51 @@
 import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
+import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
+
+test('WP-121a-AC1 WP-121a-AC2 WP-121a-AC3 UI-570: a loaded Heroic Age requires two dedication choices', async ({
+  page,
+}, info) => {
+  const { data, ...fixture } = await dedicationSmokeSave();
+  await page.goto('/?seed=42');
+  await page.evaluate(
+    async ({ fixture, bytes }) => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x', 1);
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction('saves', 'readwrite');
+        tx.objectStore('saves').put({ ...fixture, data: new Blob([new Uint8Array(bytes)]) });
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { fixture, bytes: Array.from(new Uint8Array(await data.arrayBuffer())) },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  const dialog = page.getByRole('dialog', { name: 'Choose 2 dedications' });
+  const confirm = dialog.getByRole('button', { name: 'Confirm' });
+  await expect(dialog.getByRole('checkbox')).toHaveCount(4);
+  await expect(dialog.getByText('Last era: 6 specialty districts, +6 era score')).toBeVisible();
+  await expect(dialog.locator('strong').filter({ hasText: /Builders \+1 movement/ })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('checkbox', { name: 'Monumentality' }).check();
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('checkbox', { name: 'Free Inquiry' }).check();
+  await expect(dialog.getByRole('checkbox', { name: 'To Arms!' })).toBeDisabled();
+  await page.screenshot({ path: info.outputPath('heroic-dedication-picker.png') });
+  await confirm.click();
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Dedication chosen.');
+});
 
 test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost until explicitly accepted', async ({
   page,

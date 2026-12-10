@@ -64,7 +64,7 @@
   "MOMENT_GRANTED_NAME": "Era score granted",
   "MOMENT_GRANTED_DESC": "EffectGranted of kind grant with eraScore for the civ (ERA-260)",
   "DED_MONUMENTALITY_NAME": "Monumentality",
-  "DED_MONUMENTALITY_DESC": "Normal or Dark age: +1 era score per specialty district completed (eras-ages.md ERA-250); Golden or Heroic: faith-buy Settlers and Builders, -20% gold and faith purchase cost, Builders +1 movement",
+  "DED_MONUMENTALITY_DESC": "Normal or Dark age: +1 era score per specialty district completed; Golden or Heroic: faith-buy Settlers and Builders, -20% gold and faith purchase cost, Builders +1 movement",
   "DED_FREE_INQUIRY_NAME": "Free Inquiry",
   "DED_FREE_INQUIRY_DESC": "Normal or Dark age: +1 era score per eureka; Golden or Heroic: eurekas +10 percentage points, Commercial Hubs and Harbors yield science equal to their gold adjacency",
   "DED_REFORM_THE_COINAGE_NAME": "Reform the Coinage",

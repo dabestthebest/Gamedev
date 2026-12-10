@@ -1,11 +1,13 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
+import { pendingDedications } from '#rules/eras/dedications.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { traderNeedsOrders } from '#rules/trade/routes.ts';
 
 export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesContext<Ruleset>) {
   const blockers = [];
+  if (pendingDedications(state, civ)) blockers.push({ kind: 'dedication', hard: true });
   if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
   if (!state.civs[civ]?.isHuman) return blockers;
   const cities = Object.values(state.cities).filter((city) => city.owner === civ);

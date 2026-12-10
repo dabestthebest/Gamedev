@@ -2,14 +2,15 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { initialEra } from './ages.ts';
+import { chooseDedication } from './dedications.ts';
+import { eraEffects } from './effects.ts';
 import { onMomentEvent } from './moments.ts';
 import { advanceWorldEra, livingMajors } from './world.ts';
 
 const system = {
   id: 'eras',
   order: 120,
-  commands: {},
-  deferredCommands: ['ChooseDedication'],
+  commands: { ChooseDedication: chooseDedication },
   reactions: {
     VillageRewardGranted: onMomentEvent,
     CampDestroyed: onMomentEvent,
@@ -47,14 +48,13 @@ const system = {
   settle: null,
   invariants: [],
   itemGates: [],
-  effectProviders: [],
+  effectProviders: [eraEffects],
   blockers: null,
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: string[];
   init: unknown;
   roundSteps: object;
   itemGates: [];
-  effectProviders: [];
+  effectProviders: [typeof eraEffects];
   blockers: null;
 };
 

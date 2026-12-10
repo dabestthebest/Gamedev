@@ -52,6 +52,28 @@ export function wonderStrength(state: Readonly<GameState>, ctx: RulesContext<Rul
   );
 }
 
+export function cityAttackStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: unit.id }) ?? []).flatMap(
+    ({ effect, source }) =>
+      source.kind === 'dedication' &&
+      effect.kind === 'combat.strength' &&
+      typeof effect.params.amount === 'number' &&
+      effect.when.every(
+        ({ kind, params }) =>
+          (kind === 'combat.role' && params.is === 'attack') ||
+          (kind === 'combat.opponentKind' &&
+            Array.isArray(params.in) &&
+            params.in.includes('city')),
+      )
+        ? [breakdownPart(source.id, effect.params.amount, 'add', source)]
+        : [],
+  );
+}
+
 export function terrainDefense(
   state: Readonly<GameState>,
   rules: Ruleset,

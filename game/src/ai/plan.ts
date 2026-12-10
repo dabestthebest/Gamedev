@@ -5,6 +5,7 @@ import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
+import { chooseAIDedication } from './dedications.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
@@ -58,6 +59,8 @@ export function planCivTurn(
   const cityPlans = { ...initial.memory?.cityPlans };
   const timers = { ...initial.memory?.timers };
   if (view().major) {
+    if (state.eras.civs[civ]?.dedicationChoice)
+      attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
     const chooseReward = () => attempt(view().villageChoice());
     chooseReward();
     for (const { id } of initial.settlers) {
