@@ -1,0 +1,11 @@
+{
+  "$comment": "deferred-to-WP-072",
+  "type": "object",
+  "required": ["yield", "district"],
+  "additionalProperties": false,
+  "properties": {
+    "yield": { "enum": ["food", "production", "gold", "science", "culture", "faith"] },
+    "district": { "type": "string", "idCategory": "dist" },
+    "pct": { "$ref": "common.schema.json#/$defs/pct" }
+  }
+}

@@ -25,6 +25,7 @@
     "constants/city.json",
     "constants/dist.json",
     "constants/trade.json",
-    "constants/era.json"
+    "constants/era.json",
+    "constants/cs.json"
   ]
 }

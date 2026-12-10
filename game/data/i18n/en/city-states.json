@@ -4,5 +4,21 @@
   "QUEST_EUREKA_DESC": "Trigger the eureka for {tech}.",
   "QUEST_DISTRICT_DESC": "Build a {district}.",
   "QUEST_GREAT_PERSON_DESC": "Recruit a {class}.",
-  "QUEST_CONVERT_DESC": "Convert {S} to your religion."
+  "QUEST_CONVERT_DESC": "Convert {S} to your religion.",
+  "CS_GENEVA_NAME": "Geneva",
+  "CS_GENEVA_DESC": "+10% science in all cities while not at war with a major civilization.",
+  "CS_ANTANANARIVO_NAME": "Antananarivo",
+  "CS_ANTANANARIVO_DESC": "+3% culture in all cities per Great Person ever recruited, up to +30%.",
+  "CS_JERUSALEM_NAME": "Jerusalem",
+  "CS_JERUSALEM_DESC": "Buy City Center and Encampment buildings with faith.",
+  "CS_ZANZIBAR_NAME": "Zanzibar",
+  "CS_ZANZIBAR_DESC": "Grants Cinnamon and Cloves, two extra luxury types.",
+  "CS_MOGADISHU_NAME": "Mogadishu",
+  "CS_MOGADISHU_DESC": "Traders cannot be plundered. International trade routes grant +2 gold.",
+  "CS_KABUL_NAME": "Kabul",
+  "CS_KABUL_DESC": "Double experience from combat your units initiate.",
+  "CS_BRUSSELS_NAME": "Brussels",
+  "CS_BRUSSELS_DESC": "+15% production toward wonders.",
+  "CS_AUCKLAND_NAME": "Auckland",
+  "CS_AUCKLAND_DESC": "+1 production on Coast tiles, and +1 more in the Industrial Era."
 }

@@ -383,6 +383,61 @@
     }
   },
   {
+    "id": "dist.industrial_zone",
+    "tech": "tech.apprenticeship",
+    "replaces": null,
+    "civ": null,
+    "specialty": true,
+    "baseCost": 75,
+    "maintenance": 1,
+    "placement": {
+      "domain": "land",
+      "waterTerrains": [],
+      "hillsOnly": false,
+      "notAdjacentOwnCenter": false,
+      "adjacentOwnCenter": false,
+      "freshWater": false
+    },
+    "adjacencyYield": "production",
+    "adjacency": [
+      { "match": "district:dist.aqueduct", "value": 20 },
+      { "match": "strategicResource", "value": 10 },
+      { "match": "improvement:imp.quarry", "value": 10 },
+      { "match": "relief:mountain", "value": 10, "requiresWonder": "won.machu_picchu" },
+      { "match": "improvement:imp.mine", "value": 5 },
+      { "match": "improvement:imp.lumber_mill", "value": 5 },
+      { "match": "district", "value": 5 }
+    ],
+    "gpClass": "gp.great_engineer",
+    "specialistYield": {
+      "food": 0,
+      "production": 2,
+      "gold": 0,
+      "science": 0,
+      "culture": 0,
+      "faith": 0
+    },
+    "lootYield": "science",
+    "flags": {
+      "spawnsLand": false,
+      "spawnsNaval": false,
+      "navalProduction": false,
+      "tradeCapacity": false,
+      "pillageable": true
+    },
+    "effects": [],
+    "plan": {
+      "weights": {
+        "science": 100,
+        "culture": 100,
+        "domination": 130,
+        "none": 100
+      },
+      "minAdjacency": 10,
+      "synergyPairs": ["dist.aqueduct"]
+    }
+  },
+  {
     "id": "dist.entertainment_complex",
     "tech": "tech.horseback_riding",
     "replaces": null,

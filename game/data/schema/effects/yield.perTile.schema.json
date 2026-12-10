@@ -1,0 +1,21 @@
+{
+  "$comment": "deferred-to-WP-055",
+  "type": "object",
+  "required": ["yield", "amount"],
+  "additionalProperties": false,
+  "properties": {
+    "yield": { "enum": ["food", "production", "gold", "science", "culture", "faith"] },
+    "amount": { "$ref": "common.schema.json#/$defs/amount" },
+    "terrain": { "type": "string", "idCategory": "ter" },
+    "improvement": { "type": "string", "idCategory": "imp" },
+    "unimproved": { "type": "boolean" }
+  },
+  "allOf": [
+    {
+      "oneOf": [
+        { "properties": { "terrain": true }, "required": ["terrain"] },
+        { "properties": { "improvement": true }, "required": ["improvement"] }
+      ]
+    }
+  ]
+}

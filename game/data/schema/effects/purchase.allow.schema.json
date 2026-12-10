@@ -1,0 +1,53 @@
+{
+  "$comment": "deferred-to-WP-133",
+  "type": "object",
+  "required": ["currency"],
+  "additionalProperties": false,
+  "properties": {
+    "currency": {
+      "const": "faith"
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "idCategory": "unit"
+          },
+          {
+            "type": "string",
+            "idCategory": "bld"
+          }
+        ]
+      }
+    },
+    "districts": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "idCategory": "dist"
+      }
+    }
+  },
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "items": true
+      },
+      "required": ["items"]
+    },
+    {
+      "type": "object",
+      "properties": {
+        "districts": true
+      },
+      "required": ["districts"]
+    }
+  ]
+}

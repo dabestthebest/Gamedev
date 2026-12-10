@@ -187,6 +187,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const records: Record<string, RecordData> = Object.create(null);
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
+  const rawConstants = new Map<string, number>();
   const grouped: Partial<Record<(typeof cityStateGroups)[number], RecordGroup>> = {};
   const references: { id: string; path: string }[] = [];
   const convert = (value: number, kind: string, path: string) => {
@@ -205,9 +206,35 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
     const values: Record<string, number> = Object.create(null);
     for (const [name, cell] of Object.entries(
       source as Record<string, { kind: string; value: number }>,
-    ))
+    )) {
+      rawConstants.set(namespace + '.' + name, cell.value);
       values[name] = convert(cell.value, cell.kind, `ERROR data/rules/${file} /${name}/value`);
+    }
     constants[namespace] = values;
+  }
+
+  function resolveEffectConstants(value: unknown, path: string, inParams = false): unknown {
+    if (inParams && typeof value === 'string' && constantRef.test(value)) {
+      const number = rawConstants.get(value);
+      if (number === undefined) problems.push(path + ': unknown constant ' + value);
+      return number ?? value;
+    }
+    if (Array.isArray(value))
+      return value.map((item, index) =>
+        resolveEffectConstants(item, childPath(path, String(index)), inParams),
+      );
+    if (isRecord(value))
+      return Object.fromEntries(
+        Object.entries(value).map(([key, item]) => [
+          key,
+          resolveEffectConstants(
+            item,
+            childPath(path, key),
+            inParams || (key === 'params' && typeof value.kind === 'string'),
+          ),
+        ]),
+      );
+    return value;
   }
 
   function resolveSchema(ref: string, base: AnySchemaObject): AnySchemaObject | undefined {
@@ -310,13 +337,14 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       problems.push(`ERROR data/rules/${file} /: missing schema`);
       continue;
     }
-    const data = raw[file];
+    const path = `ERROR data/rules/${file} `;
+    const data = resolveEffectConstants(raw[file], path);
     const validate = ajv.getSchema(schemaName)!;
     if (!validate(data)) {
       problems.push(...schemaErrors(file, validate.errors));
       continue;
     }
-    const converted = walk(data, schema, schema, `ERROR data/rules/${file} `);
+    const converted = walk(data, schema, schema, path);
     const groups = file === 'city-states.json' && isRecord(converted) ? converted : null;
     if (groups) {
       for (const group of cityStateGroups) {

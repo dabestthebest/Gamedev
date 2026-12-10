@@ -1,6 +1,250 @@
 {
-  "cityStates": {},
-  "cityStateKinds": {},
+  "cityStates": {
+    "cs.geneva": {
+      "id": "cs.geneva",
+      "type": "scientific",
+      "effects": [
+        {
+          "kind": "yield.pct",
+          "scope": "allCities",
+          "params": {
+            "yield": "science",
+            "pct": "CS.GENEVA_SCIENCE_PCT"
+          },
+          "when": [
+            {
+              "kind": "civ.noMajorWar",
+              "params": {}
+            }
+          ]
+        }
+      ]
+    },
+    "cs.antananarivo": {
+      "id": "cs.antananarivo",
+      "type": "cultural",
+      "effects": [
+        {
+          "kind": "yield.pctPerCount",
+          "scope": "allCities",
+          "params": {
+            "yield": "culture",
+            "each": "CS.ANTANANARIVO_PCT_PER_GP",
+            "max": "CS.ANTANANARIVO_MAX_PCT",
+            "count": "greatPeopleRecruited"
+          },
+          "when": []
+        }
+      ]
+    },
+    "cs.jerusalem": {
+      "id": "cs.jerusalem",
+      "type": "religious",
+      "effects": [
+        {
+          "kind": "purchase.allow",
+          "scope": "allCities",
+          "params": {
+            "districts": ["dist.city_center", "dist.encampment"],
+            "currency": "faith"
+          },
+          "when": []
+        }
+      ]
+    },
+    "cs.zanzibar": {
+      "id": "cs.zanzibar",
+      "type": "trade",
+      "effects": [
+        {
+          "kind": "resource.copy",
+          "scope": "civ",
+          "params": {
+            "resource": "res.cinnamon",
+            "count": 1
+          },
+          "when": []
+        },
+        {
+          "kind": "resource.copy",
+          "scope": "civ",
+          "params": {
+            "resource": "res.cloves",
+            "count": 1
+          },
+          "when": []
+        }
+      ]
+    },
+    "cs.mogadishu": {
+      "id": "cs.mogadishu",
+      "type": "trade",
+      "effects": [
+        {
+          "kind": "tradeRoute.plunderImmune",
+          "scope": "civ",
+          "params": {
+            "where": "everywhere"
+          },
+          "when": []
+        },
+        {
+          "kind": "tradeRoute.yield",
+          "scope": "civ",
+          "params": {
+            "routeKind": "international",
+            "partner": "any",
+            "yield": "gold",
+            "amount": "CS.MOGADISHU_ROUTE_GOLD",
+            "per": "route"
+          },
+          "when": []
+        }
+      ]
+    },
+    "cs.kabul": {
+      "id": "cs.kabul",
+      "type": "militaristic",
+      "effects": [
+        {
+          "kind": "xp.pct",
+          "scope": "units",
+          "params": {
+            "pct": "CS.KABUL_XP_PCT"
+          },
+          "when": [
+            {
+              "kind": "combat.role",
+              "params": {
+                "is": "attack"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "cs.brussels": {
+      "id": "cs.brussels",
+      "type": "industrial",
+      "effects": [
+        {
+          "kind": "production.pct",
+          "scope": "allCities",
+          "params": {
+            "class": "wonder",
+            "pct": "CS.BRUSSELS_WONDER_PCT"
+          },
+          "when": []
+        }
+      ]
+    },
+    "cs.auckland": {
+      "id": "cs.auckland",
+      "type": "industrial",
+      "effects": [
+        {
+          "kind": "yield.flat",
+          "scope": "civ",
+          "params": {
+            "yield": "production",
+            "amount": "CS.AUCKLAND_COAST_PRODUCTION"
+          },
+          "when": [
+            {
+              "kind": "tile.terrain",
+              "params": {
+                "terrain": "ter.coast"
+              }
+            }
+          ]
+        },
+        {
+          "kind": "yield.flat",
+          "scope": "civ",
+          "params": {
+            "yield": "production",
+            "amount": "CS.AUCKLAND_COAST_PRODUCTION"
+          },
+          "when": [
+            {
+              "kind": "tile.terrain",
+              "params": {
+                "terrain": "ter.coast"
+              }
+            },
+            {
+              "kind": "civ.eraAtLeast",
+              "params": {
+                "era": "era.industrial"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "cityStateKinds": {
+    "scientific": {
+      "district": "dist.campus",
+      "tierYield": "science",
+      "tierAmount": "CS_TIER_YIELD",
+      "unitsOnly": false,
+      "preferredQuest": "quest.eureka",
+      "gpClass": "gp.great_scientist",
+      "colourIndex": 8,
+      "glyph": "cstype/scientific"
+    },
+    "cultural": {
+      "district": "dist.theater_square",
+      "tierYield": "culture",
+      "tierAmount": "CS_TIER_YIELD",
+      "unitsOnly": false,
+      "preferredQuest": "quest.great_person",
+      "gpClass": "gp.great_artist",
+      "colourIndex": 9,
+      "glyph": "cstype/cultural"
+    },
+    "religious": {
+      "district": "dist.holy_site",
+      "tierYield": "faith",
+      "tierAmount": "CS_TIER_YIELD",
+      "unitsOnly": false,
+      "preferredQuest": "quest.convert",
+      "gpClass": null,
+      "colourIndex": 10,
+      "glyph": "cstype/religious"
+    },
+    "trade": {
+      "district": "dist.commercial_hub",
+      "tierYield": "gold",
+      "tierAmount": "CS_TIER_GOLD",
+      "unitsOnly": false,
+      "preferredQuest": "quest.trade_route",
+      "gpClass": "gp.great_merchant",
+      "colourIndex": 11,
+      "glyph": "cstype/trade"
+    },
+    "militaristic": {
+      "district": "dist.encampment",
+      "tierYield": "production",
+      "tierAmount": "CS_TIER_YIELD",
+      "unitsOnly": true,
+      "preferredQuest": "quest.clear_camp",
+      "gpClass": "gp.great_general",
+      "colourIndex": 12,
+      "glyph": "cstype/militaristic"
+    },
+    "industrial": {
+      "district": "dist.industrial_zone",
+      "tierYield": "production",
+      "tierAmount": "CS_TIER_YIELD",
+      "unitsOnly": false,
+      "preferredQuest": "quest.district",
+      "gpClass": "gp.great_engineer",
+      "colourIndex": 13,
+      "glyph": "cstype/industrial"
+    }
+  },
   "quests": {
     "quest.trade_route": {
       "id": "quest.trade_route",

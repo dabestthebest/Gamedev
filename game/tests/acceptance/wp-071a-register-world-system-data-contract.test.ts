@@ -77,6 +77,7 @@ test('WP-071a-AC4 WP-071a-AC5: freeze source bytes and resolve English labels an
     'city-states.json',
     'constants/era.json',
     'constants/trade.json',
+    'constants/cs.json',
   ]) {
     expect(readFileSync(new URL('../fixtures/ruleset/' + file, import.meta.url))).toEqual(
       readFileSync(new URL('../../data/rules/' + file, import.meta.url)),
@@ -98,12 +99,9 @@ test('WP-071a-AC4 WP-071a-AC5: freeze source bytes and resolve English labels an
     'Taoism',
     'Zoroastrianism',
   ]);
-  expect(Object.values(quests).map((text) => String(text).match(/\{[A-Za-z]+\}/)?.[0])).toEqual([
-    '{S}',
-    '{S}',
-    '{tech}',
-    '{district}',
-    '{class}',
-    '{S}',
-  ]);
+  expect(
+    Object.keys(quests)
+      .filter((key) => key.startsWith('QUEST_'))
+      .map((key) => String(quests[key]).match(/\{[A-Za-z]+\}/)?.[0]),
+  ).toEqual(['{S}', '{S}', '{tech}', '{district}', '{class}', '{S}']);
 });

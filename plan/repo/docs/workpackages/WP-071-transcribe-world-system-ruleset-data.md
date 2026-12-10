@@ -14,7 +14,7 @@
 
 Populate eras, beliefs, religion labels, city-states, great people, trade, diplomacy, natural and world wonders using their canonical tables.
 
-- **Owns in the game repo:** `data/rules/**/!(manifest).json`, `data/i18n/en/**`, `tests/fixtures/ruleset/**`, `tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts`, `docs/progress/log/WP-071.md`.
+- **Owns in the game repo:** `data/rules/**/!(manifest).json`, `data/i18n/en/**`, `tests/fixtures/ruleset/**`, `tests/fixtures/states/art-calibration.json`, `tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts`, `docs/progress/log/WP-071.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/content-registry.md](../design/content-registry.md), [docs/design/eras-ages.md](../design/eras-ages.md), [docs/design/religion.md](../design/religion.md), [docs/design/city-states.md](../design/city-states.md), [docs/design/great-people.md](../design/great-people.md), [docs/design/trade.md](../design/trade.md), [docs/design/diplomacy.md](../design/diplomacy.md), [docs/design/world.md](../design/world.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

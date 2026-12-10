@@ -2,6 +2,117 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test('WP-053-AC1 DIST-370: Shipyard resolves strictly typed district adjacency and owned terrain yields', () => {
+  const base = testRuleset();
+  const shipyard = base.records['bld.shipyard']!;
+  expect(shipyard).toMatchObject({
+    district: 'dist.harbor',
+    requires: 'bld.lighthouse',
+    cost: 2300,
+    maintenance: 20,
+    effects: [
+      { kind: 'yield.fromAdjacency', params: { yield: 'production', district: 'dist.harbor' } },
+      {
+        kind: 'yield.perTile',
+        params: { yield: 'production', amount: 10, terrain: 'ter.coast', unimproved: true },
+      },
+    ],
+  });
+  const change = (kind: string, params: object) =>
+    withRules(base, {
+      'buildings.json': {
+        'bld.shipyard': { effects: [{ kind, params, scope: 'thisCity', when: [] }] },
+      },
+    });
+  expect(() =>
+    change('yield.fromAdjacency', { yield: 'production', district: 'dist.unknown' }),
+  ).toThrow(/unknown reference dist.unknown/);
+  expect(() =>
+    change('yield.perTile', { yield: 'production', amount: 1, terrain: 'dist.harbor' }),
+  ).toThrow(/terrain.*idCategory/);
+  expect(() => change('yield.perTile', { yield: 'production', amount: 1 })).toThrow(/oneOf/);
+});
+
+test('WP-053-AC1 DIST-520: Library and Barracks retain their canonical requirements and effects', () => {
+  const { records } = loadRuleset();
+  expect(records['bld.library']).toMatchObject({
+    district: 'dist.campus',
+    tech: 'tech.writing',
+    cost: 700,
+    maintenance: 10,
+    effects: [{ kind: 'yield.flat', params: { yield: 'science', amount: 20 } }],
+  });
+  expect(records['bld.barracks']).toMatchObject({
+    district: 'dist.encampment',
+    tech: 'tech.bronze_working',
+    cost: 700,
+    maintenance: 10,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'production', amount: 20 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+      { kind: 'xp.pct', params: { domain: 'land', pct: 25 } },
+    ],
+  });
+});
+
+test('WP-053-AC1 DIST-010 DIST-330 DIST-550: world-system building prerequisites use canonical districts and effects', () => {
+  const { records } = loadRuleset();
+  expect(records['bld.university']).toMatchObject({
+    district: 'dist.campus',
+    requires: 'bld.library',
+    tech: 'tech.education',
+    cost: 2000,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'science', amount: 40 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+    ],
+  });
+  expect(records['bld.lighthouse']).toMatchObject({
+    district: 'dist.harbor',
+    cost: 950,
+    effects: [
+      { kind: 'yield.flat', params: { yield: 'food', amount: 10 } },
+      { kind: 'yield.flat', params: { yield: 'gold', amount: 10 } },
+      { kind: 'housing.flat', params: { amount: 10 } },
+      { kind: 'housing.flat', params: { amount: 10 }, when: [{ kind: 'coastal', params: {} }] },
+      { kind: 'xp.pct', params: { domain: 'naval', pct: 25 } },
+    ],
+  });
+  expect(records['dist.industrial_zone']).toMatchObject({
+    adjacencyYield: 'production',
+    gpClass: 'gp.great_engineer',
+    adjacency: [
+      { match: 'district:dist.aqueduct', value: 20 },
+      { match: 'strategicResource', value: 10 },
+      { match: 'improvement:imp.quarry', value: 10 },
+      { match: 'relief:mountain', value: 10, requiresWonder: 'won.machu_picchu' },
+      { match: 'improvement:imp.mine', value: 5 },
+      { match: 'improvement:imp.lumber_mill', value: 5 },
+      { match: 'district', value: 5 },
+    ],
+  });
+  expect(records['bld.workshop']).toMatchObject({
+    district: 'dist.industrial_zone',
+    cost: 1550,
+    effects: [{ kind: 'yield.flat', params: { yield: 'production', amount: 30 } }],
+  });
+  for (const [id, requires, cost, amount] of [
+    ['bld.factory', 'bld.workshop', 2650, 30],
+    ['bld.power_plant', 'bld.factory', 4650, 40],
+  ] as const) {
+    expect(records[id]).toMatchObject({
+      district: 'dist.industrial_zone',
+      requires,
+      cost,
+      aoe: {
+        range: 6,
+        effects: [{ kind: 'yield.flat', params: { yield: 'production', amount } }],
+      },
+    });
+  }
+});
 
 test('WP-053-AC1 WORLD-240: the whole barbarian roster is registered with matching tech unlocks', () => {
   const { records } = loadRuleset();

@@ -75,6 +75,17 @@ export interface Constants {
     CLAIM_RADIUS: number;
     WORK_RADIUS: number;
   };
+  CS: {
+    ANTANANARIVO_MAX_PCT: Pct;
+    ANTANANARIVO_PCT_PER_GP: Pct;
+    AUCKLAND_COAST_PRODUCTION: T10;
+    BRUSSELS_WONDER_PCT: Pct;
+    CS_TIER_GOLD: T10;
+    CS_TIER_YIELD: T10;
+    GENEVA_SCIENCE_PCT: Pct;
+    KABUL_XP_PCT: Pct;
+    MOGADISHU_ROUTE_GOLD: T10;
+  };
   DIST: {
     DIST_PLACE_RADIUS: number;
   };

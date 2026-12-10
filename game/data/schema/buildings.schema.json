@@ -115,7 +115,16 @@
       "aoe": {
         "anyOf": [
           {
-            "type": "object"
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["range", "effects"],
+            "properties": {
+              "range": { "type": "integer", "minimum": 0 },
+              "effects": {
+                "type": "array",
+                "items": { "$ref": "effect.schema.json" }
+              }
+            }
           },
           {
             "type": "null"

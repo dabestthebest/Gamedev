@@ -1,0 +1,140 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { buildRuleset } from '#data/ruleset.ts';
+import { loadRuleset } from '#tools/validate-data.ts';
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 CS-520: load the eight suzerain bonuses with resolved effect constants', () => {
+  const rules = loadRuleset();
+  expect(rules.order.cs).toEqual([
+    'cs.geneva',
+    'cs.antananarivo',
+    'cs.jerusalem',
+    'cs.zanzibar',
+    'cs.mogadishu',
+    'cs.kabul',
+    'cs.brussels',
+    'cs.auckland',
+  ]);
+  expect(rules.constants.CS).toMatchObject({ CS_TIER_YIELD: 20, CS_TIER_GOLD: 40 });
+  expect(rules.cityStates!['cs.geneva']).toMatchObject({
+    effects: [{ kind: 'yield.pct', params: { pct: 10 }, when: [{ kind: 'civ.noMajorWar' }] }],
+  });
+  expect(rules.cityStates!['cs.mogadishu']).toMatchObject({
+    effects: [
+      { kind: 'tradeRoute.plunderImmune' },
+      { kind: 'tradeRoute.yield', params: { amount: 20 } },
+    ],
+  });
+  expect(rules.cityStates!['cs.auckland']).toMatchObject({
+    effects: [
+      {
+        params: { amount: 10 },
+        when: [{ kind: 'tile.terrain', params: { terrain: 'ter.coast' } }],
+      },
+      {
+        params: { amount: 10 },
+        when: [
+          { kind: 'tile.terrain' },
+          { kind: 'civ.eraAtLeast', params: { era: 'era.industrial' } },
+        ],
+      },
+    ],
+  });
+});
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 CS-040: register the six city-state kinds in canonical order', () => {
+  const rules = loadRuleset();
+  const cityStateKinds = rules.cityStateKinds!;
+  expect(Object.keys(cityStateKinds)).toEqual([
+    'scientific',
+    'cultural',
+    'religious',
+    'trade',
+    'militaristic',
+    'industrial',
+  ]);
+  expect(Object.values(cityStateKinds).map(({ colourIndex }) => colourIndex)).toEqual([
+    8, 9, 10, 11, 12, 13,
+  ]);
+  expect(cityStateKinds.trade).toMatchObject({
+    district: 'dist.commercial_hub',
+    tierAmount: 'CS_TIER_GOLD',
+  });
+  expect(cityStateKinds.militaristic).toMatchObject({ unitsOnly: true });
+  expect(cityStateKinds.industrial).toMatchObject({
+    district: 'dist.industrial_zone',
+    gpClass: 'gp.great_engineer',
+  });
+  for (const { district, gpClass, preferredQuest } of Object.values(cityStateKinds)) {
+    expect(rules.records[String(district)]).toBeDefined();
+    if (gpClass !== null) expect(rules.records[String(gpClass)]).toBeDefined();
+    expect(rules.quests?.[String(preferredQuest)]).toBeDefined();
+  }
+});
+
+test('WP-071-AC1 WP-071-AC2 WP-071-AC6 ERA-010: the six eras retain canonical column ranges and threshold references', () => {
+  const rules = loadRuleset();
+  expect(rules.order.era?.map((id) => rules.records[id]?.columns)).toEqual([
+    [1, 2],
+    [3, 4],
+    [5, 6],
+    [7, 8],
+    [9, 10],
+    [11, 13],
+  ]);
+  const thresholds = ['minTurns', 'maxTurns', 'darkBase', 'goldenBase'];
+  expect(
+    rules.order.era?.map((id) =>
+      thresholds.map((field) => rules.constants.ERA?.[String(rules.records[id]?.[field])] ?? null),
+    ),
+  ).toEqual([
+    [40, 60, 10, 22],
+    [20, 40, 7, 16],
+    [20, 40, 7, 16],
+    [20, 40, 7, 16],
+    [20, 40, 7, 16],
+    [null, null, null, null],
+  ]);
+  expect(rules.order.era?.map((id) => rules.records[id]?.scored)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+  ]);
+  expect(loadRuleset()).toEqual(rules);
+});
+
+test('WP-071-AC3 WP-071-AC4 WP-071-AC5 ARCH-730: Era names resolve and frozen rows retain strict threshold references', () => {
+  const text = readFileSync(new URL('../../data/rules/eras.json', import.meta.url), 'utf8');
+  expect(readFileSync(new URL('../fixtures/ruleset/eras.json', import.meta.url), 'utf8')).toBe(
+    text,
+  );
+  const rows = JSON.parse(text);
+  const schema = JSON.parse(
+    readFileSync(new URL('../../data/schema/eras.schema.json', import.meta.url), 'utf8'),
+  );
+  const labels = JSON.parse(
+    readFileSync(new URL('../../data/i18n/en/empire.json', import.meta.url), 'utf8'),
+  );
+  const ancientLabels = JSON.parse(
+    readFileSync(new URL('../../data/i18n/en/ancient.json', import.meta.url), 'utf8'),
+  );
+  expect(
+    loadRuleset().order.era?.map((id) => {
+      const key = id.toUpperCase().replace('.', '_') + '_NAME';
+      return labels[key] ?? ancientLabels[key];
+    }),
+  ).toEqual(['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern']);
+  rows[0].minTurns = 'ERA_MAX_TURNS';
+  expect(() =>
+    buildRuleset(
+      {
+        'manifest.json': { version: '0.1.0', files: ['eras.json'] },
+        'eras.json': rows,
+      },
+      { 'eras.schema.json': schema },
+    ),
+  ).toThrow(/eras.json \/0\/minTurns:.*allowed values/i);
+});
