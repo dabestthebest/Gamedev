@@ -15,6 +15,7 @@ import type { ProductionScratch } from './production.ts';
 import { setSpecialists } from './specialists.ts';
 import { settleTreasury } from './treasury.ts';
 import type { TreasuryScratch } from './treasury.ts';
+import { grantWonderProduction } from './wonderGrants.ts';
 
 interface BorderScratch {
   borderCulture?: Partial<Record<CityId, number>>;
@@ -98,7 +99,7 @@ const system = {
       if (city)
         claimTiles(state, ctx, city, ctx.rules.constants.CITY?.WONDER_CLAIM_TILES ?? 2, 'wonder');
     },
-    EffectGranted(state, { target, effect }, ctx) {
+    EffectGranted(state, { target, effect, source }, ctx) {
       if (
         target.kind === 'civ' &&
         effect.kind === 'gold' &&
@@ -108,14 +109,13 @@ const system = {
         addGold(state, ctx, target.civ, effect.params.amount, 'grant');
         return;
       }
-      if (
-        target.kind !== 'city' ||
-        effect.kind !== 'tiles' ||
-        typeof effect.params.count !== 'number'
-      )
-        return;
+      if (target.kind !== 'city') return;
       const city = state.cities[target.city];
-      if (city) claimTiles(state, ctx, city, effect.params.count, 'reward');
+      if (!city) return;
+      if (effect.kind === 'tiles' && typeof effect.params.count === 'number')
+        claimTiles(state, ctx, city, effect.params.count, 'reward');
+      if (source.kind === 'greatPerson' && effect.kind === 'wonderProduction')
+        grantWonderProduction(state, ctx, city, effect);
     },
     BuildingCompleted(state, { city, building }) {
       const record = state.cities[city];

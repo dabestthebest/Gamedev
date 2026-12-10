@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | B |
 | Type / size | rules / M |
-| Depends on | [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md) |
+| Depends on | [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-117e](WP-117e-wonder-production-grants.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-155](WP-155-complete-science-and-culture-projects.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIST-750..DIST-880` |
@@ -13,6 +13,8 @@
 ## Scope and deliverables
 
 Race two civilizations to the same wonder; verify moved sites, refunds, placement and unique effects.
+
+WP-117e supplies GP-760's mid-turn completion path; reuse its city-side completion and refund handling for regular production.
 
 - **Owns in the game repo:** `src/rules/wonders/**/!(slice|commands|events).ts`, `tests/unit/rules/wonders/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-118-race-for-world-wonders.test.ts`, `docs/progress/log/WP-118.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/districts-buildings-wonders.md](../design/districts-buildings-wonders.md).
