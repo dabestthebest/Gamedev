@@ -54,7 +54,7 @@ export function deferredOwners(effects: readonly Effect[], grants: readonly Effe
       effect.kind === 'cost.pct' &&
       effect.params.currency === 'faith' &&
       (effect.params.class === 'unitReligious' || effect.params.class === 'inquisition') &&
-      (effect.scope === 'capital' || effect.scope === 'allCities');
+      (effect.scope === 'capital' || effect.scope === 'allCities' || effect.scope === 'civ');
     const owner = deferredEffects[effect.kind];
     if (!religiousPrice) {
       if (owner) owners.add(owner);

@@ -83,6 +83,51 @@ export function allianceStrength(
   );
 }
 
+export function beliefStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  opponentTile: number,
+  role: 'attack' | 'defend',
+) {
+  const religion = Object.values(state.religion.religions).find(
+    ({ founder }) => founder === unit.owner,
+  );
+  if (!religion) return [];
+  return (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: unit.id }) ?? []).flatMap(
+    ({ effect, source }) => {
+      const { amount } = effect.params;
+      if (
+        source.kind !== 'belief' ||
+        effect.kind !== 'combat.strength' ||
+        typeof amount !== 'number'
+      )
+        return [];
+      const matches = effect.when.every(({ kind, params }) => {
+        if (kind === 'combat.role') return params.is === role;
+        const tile = kind === 'tile.followsOwnReligion' ? unit.tile : opponentTile;
+        const city = state.cities[state.map.tiles[tile]?.city ?? -1];
+        if (!city) return false;
+        const following = state.religion.cities[city.id]?.majority ?? null;
+        if (kind === 'tile.followsOwnReligion' && params.owner === 'friendly') {
+          const a = Math.min(unit.owner, city.owner);
+          const b = Math.max(unit.owner, city.owner);
+          return conditionEvaluators[kind](
+            religion.id,
+            following,
+            city.owner,
+            state.diplomacy.pairs[`${a}:${b}`]?.alliance ? [unit.owner, city.owner] : [unit.owner],
+          );
+        }
+        if (kind === 'combat.targetFollowsOwnReligion' && params.owner === 'foreign')
+          return conditionEvaluators[kind](religion.id, following, city.owner, unit.owner);
+        return false;
+      });
+      return matches ? [breakdownPart(source.id, amount, 'add', source)] : [];
+    },
+  );
+}
+
 export function cityAttackStrength(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,

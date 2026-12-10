@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import { activeBuildings } from '#rules/cities/specialists.ts';
 import { hasRuleset } from '#rules/culture/effects.ts';
 import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
+import { conditionEvaluators } from '#rules/effects/_generated/kinds.ts';
 import type { ActiveEffect, Effect, EffectProvider } from '#rules/effects/types.ts';
 import type { ItemGate } from '#rules/engine/types.ts';
 import type { ReligionId, TechId } from '#rules/state/ids.ts';
@@ -22,6 +23,16 @@ function beliefEffects(
   );
 }
 
+const shrineAndTemple = {
+  effect: {
+    kind: 'purchase.allow',
+    scope: 'allCities',
+    params: { items: ['bld.shrine', 'bld.temple'], currency: 'faith' },
+    when: [],
+  },
+  source: { kind: 'system', id: 'religion', civ: null, city: null },
+} satisfies ActiveEffect;
+
 export const cityBeliefEffects: EffectProvider = (state, { rules }, target) => {
   if (!hasRuleset(rules)) return [];
   if (target.kind === 'civ') return founderEffects(state, rules, target.civ);
@@ -29,17 +40,20 @@ export const cityBeliefEffects: EffectProvider = (state, { rules }, target) => {
   const city = state.cities[target.city];
   const religion = majority(state, target.city);
   if (!city) return [];
-  const buildings = religion ? activeBuildings(state, rules, city) : [];
+  const buildings = religion
+    ? activeBuildings(state, rules, city).flatMap(({ id }) => {
+        const base = rules.records[id]?.replaces;
+        return typeof base === 'string' ? [id, base] : [id];
+      })
+    : [];
   const following = (
     religion ? beliefEffects(rules, religion, state, ['follower', 'worship']) : []
-  ).flatMap(({ id, effect }) =>
+  ).flatMap<ActiveEffect>(({ id, effect }) =>
     effect.when.every(
       ({ kind, params }) =>
         kind === 'city.hasActiveBuilding' &&
-        buildings.some(
-          ({ id: building }) =>
-            building === params.building || rules.records[building]?.replaces === params.building,
-        ),
+        typeof params.building === 'string' &&
+        conditionEvaluators['city.hasActiveBuilding']({ building: params.building }, buildings),
     )
       ? [
           {
@@ -49,6 +63,13 @@ export const cityBeliefEffects: EffectProvider = (state, { rules }, target) => {
         ]
       : [],
   );
+  if (
+    state.civs[city.owner]?.kind === 'major' &&
+    activeDistricts(state, rules, city.id).some(
+      ({ type }) => baseDistrictType(rules, type) === 'dist.holy_site',
+    )
+  )
+    following.push(shrineAndTemple);
   const founded = foundedReligion(state, city.owner);
   if (!founded || !state.civs[city.owner]?.alive) return following;
   return [
@@ -60,6 +81,21 @@ export const cityBeliefEffects: EffectProvider = (state, { rules }, target) => {
         source: { kind: 'belief' as const, id, civ: city.owner, city: null },
       })),
   ];
+};
+
+export const unitBeliefEffects: EffectProvider = (state, { rules }, target) => {
+  if (!hasRuleset(rules) || target.kind !== 'unit') return [];
+  const unit = state.units[target.unit];
+  if (!unit || !state.civs[unit.owner]?.alive) return [];
+  const cls = rules.records[String(rules.records[unit.type]?.class)];
+  const religion = foundedReligion(state, unit.owner);
+  if (!religion || cls?.military !== true) return [];
+  return beliefEffects(rules, religion.id, state, ['enhancer'])
+    .filter(({ effect }) => effect.scope === 'units' && effect.kind === 'combat.strength')
+    .map(({ id, effect }) => ({
+      effect,
+      source: { kind: 'belief', id, civ: unit.owner, city: null },
+    }));
 };
 
 function founderEffects(state: Readonly<GameState>, rules: Ruleset, civ: number) {

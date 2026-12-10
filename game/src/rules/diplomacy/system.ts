@@ -3,7 +3,12 @@ import { finishCityStateLiberation } from '#rules/citystates/conquest.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { allianceEffects } from './alliances.ts';
-import { applyAttitudeModifier, settledNear, updateAttitude } from './attitude.ts';
+import {
+  applyAttitudeModifier,
+  conversionAttitude,
+  settledNear,
+  updateAttitude,
+} from './attitude.ts';
 import { addPair, pairKey, settleContact } from './contact.ts';
 import { deliverDeals } from './delivery.ts';
 import { denounce } from './denounce.ts';
@@ -76,6 +81,7 @@ const system = {
         )
           breakPromise(state, ctx, id, civ, 'promise.no_settling');
     },
+    CityConverted: conversionAttitude,
     ReligionSpread(state, { civ, city }, ctx) {
       const owner = state.cities[city]?.owner;
       if (owner !== undefined && owner !== civ)

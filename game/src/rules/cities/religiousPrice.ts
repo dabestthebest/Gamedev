@@ -13,13 +13,21 @@ export function religiousPrice(
   const rel = ctx.rules.constants.REL!;
   const era = Number(ctx.rules.records[civEra(state, ctx, city.owner)]?.eraIndex ?? 0);
   const base = rel.MISSIONARY_BASE_FAITH! + rel.MISSIONARY_FAITH_PER_ERA! * Math.max(0, era - 1);
-  const discount = (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? [])
+  const discount = [
+    ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
+    ...(ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: city.owner }) ?? []),
+  ]
     .filter(({ effect }) => effect.when.length === 0)
     .reduce(
       (total, { effect: { kind: effect, params } }) =>
         effect === 'cost.pct' &&
         params.class === kind &&
         params.currency === 'faith' &&
+        params.district === undefined &&
+        (params.item === undefined ||
+          (kind === 'unitReligious' &&
+            Array.isArray(params.item) &&
+            params.item.includes('unit.missionary'))) &&
         typeof params.pct === 'number'
           ? total + params.pct
           : total,

@@ -11,6 +11,7 @@ const opposed = (key: string, religion: string | null) => key !== 'none' && key 
 
 export const launchInquisition: CommandHandler<CommandOf<'LaunchInquisition'>, Ruleset> = {
   validate(state, { civ, city }, ctx) {
+    if (state.civs[civ]?.kind !== 'major') return refuse('ERR_ENGINE_UNIMPLEMENTED_COMMAND');
     const record = state.religion.cities[city];
     if ((record?.inquisitionReadyTurn ?? 0) > state.meta.turn)
       return refuse('ERR_REL_INQUISITION_COOLDOWN');

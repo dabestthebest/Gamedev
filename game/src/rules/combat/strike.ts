@@ -10,6 +10,7 @@ import { isVisible } from '#rules/visibility/selectors.ts';
 import { combatConstant as number, hostile, standingWalls } from './cityDefense.ts';
 import {
   allianceStrength,
+  beliefStrength,
   damage,
   defenseBase,
   drawCombat,
@@ -124,6 +125,7 @@ function strengths(
   if (rules.records[defender.type]?.class === 'uclass.siege')
     add('BD_COMBAT_SIEGE_STRIKE', number(rules, 'SIEGE_VS_STRIKE_BONUS', 10));
   defense.push(...wonderStrength(state, ctx, defender));
+  defense.push(...beliefStrength(state, ctx, defender, source.tile, 'defend'));
   defense.push(...allianceStrength(state, ctx, defender.owner, city.owner));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
   return {

@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
-import { cityBeliefEffects, gateWorshipBuilding } from './beliefs.ts';
+import { cityBeliefEffects, gateWorshipBuilding, unitBeliefEffects } from './beliefs.ts';
 import { pantheonEffects } from './effects.ts';
 import { createCityReligion } from './followers.ts';
 import { enhanceReligion, foundReligion } from './founding.ts';
@@ -25,6 +25,9 @@ const system = {
     CityFounded(state, { city }, ctx) {
       createCityReligion(state, ctx, city);
     },
+    CityRazed(state, { city }) {
+      delete state.religion.cities[city];
+    },
     PopulationChanged: populationPressure,
     GreatPersonRecruited: recordProphetClaim,
     ItemPurchased: recordMissionary,
@@ -38,14 +41,14 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: { faith: settleFaith, religionSpread: settlePressure },
-  effectProviders: [pantheonEffects, cityBeliefEffects],
+  effectProviders: [pantheonEffects, cityBeliefEffects, unitBeliefEffects],
   itemGates: [gateWorshipBuilding, gateMissionary],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   deferredCommands: string[];
   roundSteps: object;
-  effectProviders: [typeof pantheonEffects, typeof cityBeliefEffects];
+  effectProviders: [typeof pantheonEffects, typeof cityBeliefEffects, typeof unitBeliefEffects];
   itemGates: [typeof gateWorshipBuilding, typeof gateMissionary];
   blockers: null;
   init: null;

@@ -1,8 +1,9 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import type { GameState } from '#rules/_generated/registry.ts';
+import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
+import { foundedReligion, stateReligion } from '#rules/religion/founding.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
 import { updateAlliances } from './alliances.ts';
 import { expireDeals } from './delivery.ts';
@@ -10,6 +11,37 @@ import { decayGrievances } from './grievances.ts';
 import { expirePromises } from './promises.ts';
 import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
 import { updateTreaties } from './treaties.ts';
+
+export function conversionAttitude(
+  state: GameState,
+  { city, from, to, cause, by }: Extract<GameEvent, { type: 'CityConverted' }>,
+  ctx: RulesContext<Ruleset>,
+) {
+  const victim = state.cities[city]?.owner;
+  if (
+    cause !== 'missionary' ||
+    by === null ||
+    to === null ||
+    victim === undefined ||
+    victim === by ||
+    state.civs[by]?.kind !== 'major' ||
+    state.civs[victim]?.kind !== 'major'
+  )
+    return;
+  const founder = foundedReligion(state, victim);
+  const previous =
+    founder?.id ?? (state.civs[victim]?.capital === city ? from : stateReligion(state, victim));
+  if (previous === to) return;
+  applyAttitudeModifier(
+    state,
+    ctx,
+    victim,
+    by,
+    founder?.holyCity === city
+      ? 'attitude.converted_our_holy_city'
+      : 'attitude.converted_our_cities',
+  );
+}
 
 export function applyAttitudeModifier(
   state: GameState,

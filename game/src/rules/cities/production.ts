@@ -11,6 +11,7 @@ import {
   trainingExperience,
 } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import { baseDistrictType } from '#rules/districts/selectors.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
 import type { RepairItem } from '#rules/districts/repair.ts';
@@ -23,6 +24,7 @@ import {
   setSiteProgress,
 } from '#rules/districts/sites.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isPassableLand, isWater } from '#rules/map/selectors.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
@@ -493,13 +495,15 @@ function itemPrice(
     return religiousPrice(state, ctx, city, 'unitReligious');
   const remaining = productionRemaining(state, rules, city, item);
   const cls = item.kind === 'unit' ? unitItemClass(rules, item.id) : item.kind;
-  const pct = (ctx ? cityItemEffects(state, ctx, city) : []).reduce((sum, { effect }) => {
-    const { class: kind, item: items, currency: money, pct } = effect.params;
+  const pct = (ctx ? cityItemEffects(state, ctx, city, item) : []).reduce((sum, { effect }) => {
+    const { class: kind, item: items, district, currency: money, pct } = effect.params;
     return effect.kind === 'cost.pct' &&
       kind === cls &&
       money === currency &&
       typeof pct === 'number' &&
-      effect.params.district === undefined &&
+      (district === undefined ||
+        (item.kind === 'building' &&
+          district === baseDistrictType(rules, String(rules.records[item.id]?.district)))) &&
       matchesItem(rules, item, items)
       ? sum + pct
       : sum;
@@ -527,20 +531,22 @@ function faithAllowed(
   city: City,
   item: SliceItem,
 ) {
-  return (
-    item.kind !== 'repair' &&
-    cityItemEffects(state, ctx, city).some(({ effect }) => {
-      const { currency, items, districts } = effect.params;
-      return (
-        effect.kind === 'purchase.allow' &&
-        currency === 'faith' &&
-        ((Array.isArray(items) && matchesItem(ctx.rules, item, items)) ||
-          (item.kind === 'building' &&
-            Array.isArray(districts) &&
-            districts.includes(String(ctx.rules.records[item.id]?.district))))
-      );
-    })
-  );
+  if (item.kind === 'repair') return false;
+  const row = ctx.rules.records[item.id];
+  const district =
+    item.kind === 'building' ? baseDistrictType(ctx.rules, String(row?.district)) : null;
+  const base = typeof row?.replaces === 'string' ? row.replaces : item.id;
+  const ids = (value: Effect['params'][string] | undefined) =>
+    Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : [];
+  return cityItemEffects(state, ctx, city, item).some(({ effect }) => {
+    const { currency, items, districts } = effect.params;
+    return (
+      effect.kind === 'purchase.allow' &&
+      currency === 'faith' &&
+      (ids(items).includes(item.id) ||
+        effectAppliers['purchase.allow'](base, district, ids(items), ids(districts)))
+    );
+  });
 }
 
 export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = {
@@ -565,11 +571,15 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
       state.civs[civ]?.kind !== 'major' ||
       (currency === 'gold'
         ? item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true
-        : currency !== 'faith' || (!religious && !faithAllowed(state, ctx, city, item)))
+        : currency !== 'faith')
     )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
+    if (currency === 'faith' && !religious && !faithAllowed(state, ctx, city, item))
+      return refuse(
+        item.kind === 'building' ? 'ERR_CITY_NOT_PURCHASABLE' : 'ERR_CITY_PURCHASE_CURRENCY',
+      );
     return state.civs[civ]![currency] < itemPrice(state, ctx.rules, city, item, currency, ctx)
-      ? refuse(religious ? 'ERR_CITY_NOT_ENOUGH_FAITH' : 'ERR_CITY_PURCHASE_FUNDS')
+      ? refuse(currency === 'faith' ? 'ERR_CITY_NOT_ENOUGH_FAITH' : 'ERR_CITY_PURCHASE_FUNDS')
       : { ok: true };
   },
   apply(state, { civ, city: id, item, currency }, ctx) {
