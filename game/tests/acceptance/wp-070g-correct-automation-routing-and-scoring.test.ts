@@ -145,3 +145,18 @@ test('WP-070g-AC5 AI-410: an inland city recruits an explorer for its Harbor fro
   });
   expect(selected).toEqual(['unit.galley']);
 });
+
+test('WP-070g-AC6 AI-380: a City Center luxury does not receive a missing-luxury bonus', () => {
+  const { state, ctx, tiles, units } = makeState(['gLgCgF', ' gBg.g.'], {
+    units: { C: { type: 'unit.settler', owner: 0 }, B: { type: 'unit.builder', owner: 0 } },
+    tiles: { C: { resource: 'res.wine' }, L: { resource: 'res.wine' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  state.cities[state.civs[0]!.capital!]!.worked = [tiles.F!];
+  state.map.tiles[tiles.B!]!.improvement = 'imp.farm';
+  state.tech.civs[0] = research('tech.pottery');
+  state.units[units.B!]!.order = { kind: 'automate' };
+  const commands = planAutomation(state, 0, ctx);
+  expect(commands[0]).toMatchObject({ type: 'MoveUnit' });
+  expect(state.units[units.B!]!.tile).toBe(tiles.F);
+});

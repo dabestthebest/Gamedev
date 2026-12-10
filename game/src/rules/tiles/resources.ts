@@ -6,7 +6,7 @@ import { collectEffects } from '#rules/effects/collect.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isWater, isWorkable } from '#rules/map/selectors.ts';
 import type { CivId, ResourceId } from '#rules/state/ids.ts';
-import { resourceVisible } from './selectors.ts';
+import { resourceVisible } from '#rules/tech/selectors.ts';
 
 export function isSource(
   state: Readonly<GameState>,

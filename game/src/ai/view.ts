@@ -19,6 +19,7 @@ import { dangerSelector } from '#rules/combat/selectors.ts';
 import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
 import { canEmbark, canEnterOcean } from '#rules/movement/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
+import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot } from '#rules/units/selectors.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
@@ -59,6 +60,7 @@ export function aiView(
       state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`]?.status === 'war');
   let danger: ReturnType<typeof dangerSelector> | undefined;
   const resourceSlots = new Map<Parameters<typeof hasFreeResourceSlot>[3], boolean>();
+  let resources: ReturnType<typeof resourcesOf> | undefined;
   const landMilitary = () =>
     ownUnits().filter((unit) => unitSlot(ctx.rules, unit.type) === 'military');
   const militaryTarget = () => {
@@ -170,6 +172,8 @@ export function aiView(
           resourceSlots.set(resource, hasFreeResourceSlot(state, ctx, civ, resource));
         return resourceSlots.get(resource)!;
       },
+      hasResourceSource: (id: keyof ReturnType<typeof resourcesOf>) =>
+        ((resources ??= resourcesOf(state, ctx, civ))[id] ?? 0) > 0,
       housing: (city: GameState['cities'][number]) => cityHousing(state, ctx, city),
       amenities: (city: GameState['cities'][number]) => amenitySurplus(state, ctx, city),
       trade: (unit: number) => tradeView(state, civ, unit, ctx),

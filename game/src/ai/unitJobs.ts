@@ -184,20 +184,6 @@ export function builderJob(
   }
   const planned = new Set(Object.values(a.plans).flatMap((plan) => Object.keys(plan).map(Number)));
   const visibleTiles = a.knownTiles().filter((tile) => a.visibleTile(tile));
-  const connected = new Set(
-    visibleTiles.flatMap((tile) => {
-      const target = a.visibleTile(tile)!;
-      const resource = a.resource(tile);
-      return target.owner === unit.owner &&
-        target.improvement &&
-        !target.pillaged &&
-        resource &&
-        (a.rules.records[resource]?.landImprovement === target.improvement ||
-          a.rules.records[resource]?.waterImprovement === target.improvement)
-        ? [resource]
-        : [];
-    }),
-  );
   const jobs = visibleTiles
     .flatMap((tile) => {
       const target = a.visibleTile(tile)!;
@@ -252,7 +238,7 @@ export function builderJob(
           const bonus =
             (city?.worked.includes(tile) ? ai.BUILDER_WORKED_BONUS! : 0) +
             (tight && improvement === 'imp.farm' ? ai.HOUSING_JOB_BONUS! : 0) +
-            (source && !connected.has(source) && res?.class === 'luxury'
+            (source && res?.class === 'luxury' && !a.hasResourceSource(source)
               ? ai.BUILDER_LUXURY_BONUS! +
                 (view.cities.some((c) => a.amenities(c) < 0) ? ai.AMENITY_JOB_BONUS! : 0)
               : 0) +
