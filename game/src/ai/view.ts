@@ -140,13 +140,25 @@ export function aiView(
               : districtCost(state, ctx, city, item.id).total
             : productionRemaining(state, ctx.rules, city, item)) - city.overflow;
         const gain = chopAmount(state, ctx, civ, tile).production;
+        if (remaining <= 0 || gain <= 0) return false;
+        if (gain >= remaining) return true;
         const production = cityYields(state, ctx, city).production.total;
+        const ground = tiles[tile];
+        const nextProduction =
+          ground?.feature && city.worked.includes(tile)
+            ? cityYields(
+                {
+                  ...state,
+                  map: { ...state.map, tiles: tiles.with(tile, { ...ground, feature: null }) },
+                },
+                ctx,
+                city,
+              ).production.total
+            : production;
         return (
-          remaining > 0 &&
-          gain > 0 &&
-          (gain >= remaining ||
-            (production > 0 &&
-              Math.ceil((remaining - gain) / production) < Math.ceil(remaining / production)))
+          nextProduction > 0 &&
+          (production <= 0 ||
+            Math.ceil((remaining - gain) / nextProduction) < Math.ceil(remaining / production))
         );
       },
     },

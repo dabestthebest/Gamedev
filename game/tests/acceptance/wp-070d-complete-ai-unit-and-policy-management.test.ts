@@ -2,10 +2,45 @@ import { expect, test } from 'vitest';
 import { planCivTurn } from '#ai/plan.ts';
 import { manageUnits, spendCharges, wantedBuilders } from '#ai/unitManagement.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand, hashState } from '#rules/api.ts';
+import {
+  applyCommand,
+  chopAmount,
+  cityYields,
+  hashState,
+  productionRemaining,
+} from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
+
+test('WP-070d-AC1 AI-390: a chop that loses worked production must still save a turn', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgB'], {
+    units: { C: { owner: 0, type: 'unit.settler' }, B: { owner: 0, type: 'unit.builder' } },
+    tiles: { B: { feature: 'feat.woods' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.population = 2;
+  const item = { kind: 'unit', id: 'unit.settler' } as const;
+  city.queue = [item];
+  const tile = tiles.B!;
+  city.worked = [tile];
+  const rate = cityYields(state, ctx, city).production.total;
+  const gain = chopAmount(state, ctx, 0, tile).production;
+  city.overflow = productionRemaining(state, ctx.rules, city, item) - (gain + rate * 2);
+  expect(aiView(state, 0, ctx).management.chopSavesTurn(city, tile)).toBe(true);
+  const projected = structuredClone(state);
+  projected.map.tiles[tile]!.feature = null;
+  const nextRate = cityYields(projected, ctx, projected.cities[city.id]!).production.total;
+  const remaining = rate * Math.ceil(gain / (rate - nextRate));
+  city.overflow = 0;
+  city.progress['unit:unit.settler'] =
+    productionRemaining(state, ctx.rules, city, item) - remaining;
+  expect(Math.ceil((remaining - gain) / nextRate)).toBe(Math.ceil(remaining / rate));
+  const before = hashState(state);
+  expect(aiView(state, 0, ctx).management.chopSavesTurn(city, tile)).toBe(false);
+  expect(hashState(state)).toBe(before);
+});
 
 test('WP-070d-AC3 AI-750: AI adopts an available free policy without spending banked culture', () => {
   const { state, ctx, units } = makeState(['gC'], {
