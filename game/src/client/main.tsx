@@ -270,7 +270,7 @@ function App() {
     }
     setNotice(result.ok ? message : result.reason);
     if (result.ok && command.type === 'FoundCity') select(null);
-    if (result.ok) setRevision((n) => n + 1);
+    if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (result.ok && command.type === 'EndTurn') {
       void save('auto').catch(() => setNotice('Autosave failed.'));
       if (game.errors.length) setNotice(game.errors.at(-1)!);

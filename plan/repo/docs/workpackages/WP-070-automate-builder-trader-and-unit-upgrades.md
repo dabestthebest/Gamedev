@@ -14,7 +14,7 @@
 
 Show player and AI automation respects legal targets, slot limits, resource budgets and the fog view.
 
-- **Owns in the game repo:** `src/ai/**`, `src/host/controller.ts`, `tests/unit/ai/**`, `tests/unit/host/controller.test.ts`, `tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts`, `docs/progress/log/WP-070.md`.
+- **Owns in the game repo:** `src/ai/**`, `src/host/controller.ts`, `src/client/main.tsx`, `tests/unit/ai/**`, `tests/unit/host/controller.test.ts`, `tests/unit/client/main.test.tsx`, `tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts`, `docs/progress/log/WP-070.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ai.md](../design/ai.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

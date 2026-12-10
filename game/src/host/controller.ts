@@ -116,8 +116,8 @@ export function createController(
       if (result.ok) events.push(...result.events);
     }
     const result = applyHuman(command);
-    if (result.ok) result.events.unshift(...events);
-    return result;
+    if (!events.length) return result;
+    return result.ok ? { ...result, events: [...events, ...result.events] } : { ...result, events };
   }
   return {
     get human() {

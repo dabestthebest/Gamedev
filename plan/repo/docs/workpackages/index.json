@@ -3267,8 +3267,10 @@
       "owns": [
         "src/ai/**",
         "src/host/controller.ts",
+        "src/client/main.tsx",
         "tests/unit/ai/**",
         "tests/unit/host/controller.test.ts",
+        "tests/unit/client/main.test.tsx",
         "tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts",
         "docs/progress/log/WP-070.md"
       ],
