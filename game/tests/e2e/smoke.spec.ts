@@ -46,6 +46,12 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await expect(pin).toHaveCount(0);
   const markedTile = map.locator(`[data-tile="${await tileFor(ghost).getAttribute('data-tile')}"]`);
   await page.screenshot({ path: info.outputPath('layout-ghost.png'), fullPage: true });
+  await markedTile.locator(':scope > polygon').first().click();
+  await expect(map.getByLabel('Tile preview')).toContainText('Pin: Campus');
+  await expect(page.getByRole('region', { name: 'City screen' })).toBeVisible();
+  await expect(ghost).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('suggested-pin-preview.png'), fullPage: true });
+  await panel.getByRole('button', { name: 'Suggest layout' }).focus();
   await page.keyboard.press('Escape');
   await expect(ghost).toHaveCount(0);
   await expect(pin).toHaveCount(0);
@@ -717,6 +723,43 @@ test('WP-068b review: an empty yield hex deselects the unit and opens its previe
   await hex.locator(':scope > polygon').first().click();
   await expect(warrior).toHaveAttribute('aria-pressed', 'false');
   await expect(page.getByLabel('Tile preview')).toContainText('Tile 149');
+});
+
+test('WP-068b review: inspecting a site keeps its Settler breakdown after deselecting', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const settler = page.getByRole('button', { name: /settler/i });
+  await settler.click();
+  await page.getByRole('button', { name: 'Inspect tile 149', exact: true }).press('Enter');
+  await expect(settler).toHaveAttribute('aria-pressed', 'false');
+  const lens = page.getByRole('combobox', { name: 'Map lens' });
+  await expect(lens).toHaveValue('0');
+  await lens.selectOption('3');
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview.getByRole('button', { name: /site value/i })).toBeVisible();
+  await expect(preview).toContainText('Water housing:');
+  await page.screenshot({
+    path: info.outputPath('settler-preview-after-deselection.png'),
+    fullPage: true,
+  });
+});
+
+test('WP-068b review: Escape returns focus to the board when the source hex lost its tab stop', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  await page.getByRole('button', { name: /settler/i }).click();
+  const hex = board.locator('[data-tile="149"]');
+  await hex.press('Space');
+  const preview = page.getByLabel('Tile preview');
+  await expect(preview).toBeFocused();
+  await expect(hex).not.toHaveAttribute('tabindex');
+  await page.keyboard.press('Escape');
+  await expect(preview).toHaveCount(0);
+  await expect(board).toBeFocused();
 });
 
 test('WP-068b review: Tab after clicking a hex reaches its preview', async ({ page }) => {

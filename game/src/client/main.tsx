@@ -148,7 +148,6 @@ function App() {
     tile: number;
     mark: TileMark;
     fog: ReturnType<typeof game.fog>;
-    revision: number;
   } | null>(null);
   const inspectedTile = inspection?.tile ?? null;
   useEffect(() => {
@@ -249,12 +248,8 @@ function App() {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
-  const inspectedMark = inspection
-    ? (marks.get(inspection.tile) ??
-      (revision === inspection.revision && game.fog(inspection.tile) === inspection.fog
-        ? inspection.mark
-        : undefined))
-    : undefined;
+  const inspectedMark =
+    inspection && game.fog(inspection.tile) === inspection.fog ? inspection.mark : undefined;
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
@@ -333,10 +328,11 @@ function App() {
         inspectedMark &&
         document.activeElement?.closest('svg[aria-label^="Hex map"], .map-readout')
       ) {
+        const board = main.current.querySelector<SVGSVGElement>('svg[aria-label^="Hex map"]');
         if (document.activeElement.closest('.map-readout'))
-          main.current
-            .querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`)
-            ?.focus();
+          (
+            board?.querySelector<SVGElement>(`[data-tile="${inspectedTile}"][tabindex]`) ?? board
+          )?.focus();
         inspectTile(null);
       } else if (suggestions) suggest(null);
       else if (city) showCity(null);
@@ -425,7 +421,7 @@ function App() {
               const mark = tile === null ? undefined : marks.get(tile);
               inspectTile(
                 tile !== null && tile !== inspectedTile && mark
-                  ? { tile, mark, fog: game.fog(tile), revision }
+                  ? { tile, mark, fog: game.fog(tile) }
                   : null,
               );
             }}
@@ -450,6 +446,7 @@ function App() {
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
             choose={(tile) => {
+              if (city && suggestions?.length) return;
               const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
                 setPendingAttack(attack);
