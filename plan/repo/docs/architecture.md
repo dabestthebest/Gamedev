@@ -646,6 +646,8 @@ The public rules API exposes `promiseBreaks(state, rules, command)` (DIP-835). T
 
 The public rules API exposes the DIP-965 planner queries: `wouldAccept(state, ctx, from, to, terms)`, `closeToVictoryStage(state, rules, civ)`, `isUntrustworthy`, `treaties`, `warRecord`, `attitudeHistory`, `cooldowns`, and `massingWarned`. They do not dispatch commands or write game state; AI-040 governs which facts the planner can use. `militaryPower(state, rules, civ)` is re-exported from the units selector used by diplomacy.
 
+The diplomacy screen reads `relationship`, `attitude`, `dealValue`, `dealSuggest`, `peaceSuggest`, and `warScore` through `rules/api.ts`, without mutating game state.
+
 The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
 
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).

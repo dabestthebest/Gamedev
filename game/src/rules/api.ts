@@ -129,15 +129,21 @@ export { availableResearch, researchCost, researchPath } from '#rules/tech/selec
 export { predict } from '#rules/combat/land.ts';
 export {
   allianceLevel,
+  attitude,
   attitudeHistory,
   closeToVictoryStage,
   cooldowns,
   isUntrustworthy,
   massingWarned,
+  relationship,
   treaties,
   warRecord,
 } from '#rules/diplomacy/selectors.ts';
 export { wouldAccept } from '#rules/diplomacy/proposals.ts';
+export { dealValue } from '#rules/diplomacy/dealValue.ts';
+export { dealSuggest } from '#rules/diplomacy/dealSuggest.ts';
+export { peaceSuggest } from '#rules/diplomacy/peaceValue.ts';
+export { warScore } from '#rules/diplomacy/warScore.ts';
 export { promiseBreaks } from '#rules/diplomacy/promisePreview.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';

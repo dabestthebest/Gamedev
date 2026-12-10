@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / S |
 | Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-109](WP-109-exchange-price-and-cancel-deals.md) |
-| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md) |
+| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md) |
 | Owned rules | None independently; see parent package. |
 | Human checkpoint | PT-3 |
 

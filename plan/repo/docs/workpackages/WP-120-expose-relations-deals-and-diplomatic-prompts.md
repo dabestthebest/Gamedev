@@ -5,20 +5,20 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-620..UI-680` |
 
 ## Scope and deliverables
 
-The UI-655 warning for `SpreadReligion` ships in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md); the other warning entry points remain here.
+The UI-655 warning for `SpreadReligion` ships in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md). [WP-120c](WP-120c-confirm-promise-breaking-commands.md) covers founding and submitting or answering joint-war proposals. The warning within the war preview remains here.
 
 Render exact reasons, send and edit deals, accept or refuse proposals and protect keyboard focus and unmet information.
 
 [WP-120a](WP-120a-prompt-for-pending-proposals.md) delivers the read-only prompt and turn blocker. This package retains UI-670, including the counter-offer editor and presentation for proposals that depend on WP-110.
 
-- **Owns in the game repo:** `src/client/ui/**`, `tests/unit/client/ui/**`, `tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts`, `docs/progress/log/WP-120.md`.
+- **Owns in the game repo:** `src/client/ui/**`, `src/client/main.tsx`, `tests/unit/client/ui/**`, `tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/diplomacySmokeSave.ts`, `docs/progress/log/WP-120.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

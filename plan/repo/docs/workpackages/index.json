@@ -6093,15 +6093,20 @@
       "deps": [
         "WP-068b",
         "WP-110",
-        "WP-120a"
+        "WP-120a",
+        "WP-120b",
+        "WP-120c"
       ],
       "unblocks": [
         "WP-121"
       ],
       "owns": [
         "src/client/ui/**",
+        "src/client/main.tsx",
         "tests/unit/client/ui/**",
         "tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts",
+        "tests/support/diplomacySmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
         "docs/progress/log/WP-120.md"
       ],
       "reads": [
@@ -6133,7 +6138,8 @@
         "WP-109"
       ],
       "unblocks": [
-        "WP-120"
+        "WP-120",
+        "WP-120b"
       ],
       "owns": [
         "src/rules/turn/system.ts",
@@ -6155,6 +6161,54 @@
       ],
       "specRefs": [],
       "goal": "Let a human read, answer and minimize pending proposals before activating their soft turn blocker.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120b",
+      "slug": "publish-diplomacy-screen-selectors",
+      "title": "Publish diplomacy screen selectors",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-120a"],
+      "unblocks": ["WP-120", "WP-120c"],
+      "owns": [
+        "src/rules/api.ts",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120a-prompt-for-pending-proposals.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120c-confirm-promise-breaking-commands.md}",
+        "docs/architecture.md",
+        "docs/progress/log/WP-120b.md",
+        "tests/acceptance/wp-120b-publish-diplomacy-screen-selectors.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Expose existing diplomacy reads without making the client depend on private modules.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120c",
+      "slug": "confirm-promise-breaking-commands",
+      "title": "Confirm promise-breaking commands",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-120b"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/promiseWarning.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/promiseSmokeSave.ts",
+        "docs/progress/log/WP-120c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Confirm breaking diplomatic promises before founding or agreeing to joint war.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
