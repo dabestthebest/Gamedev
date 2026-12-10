@@ -4962,7 +4962,7 @@
         "WP-108"
       ],
       "unblocks": [
-        "WP-110",
+        "WP-110a",
         "WP-120a"
       ],
       "owns": [
@@ -5040,7 +5040,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-109"
+        "WP-110a"
       ],
       "unblocks": [
         "WP-111",
@@ -5051,9 +5051,12 @@
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "src/rules/units/selectors.ts",
+        "src/rules/_generated/registry.ts",
         "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts",
-        "docs/progress/log/WP-110.md"
+        "docs/progress/log/WP-110.md",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -5068,6 +5071,51 @@
         "DIP-940..DIP-990"
       ],
       "goal": "Resolve an enforced promise up to expiration, and compare AI treaty gates to the documented fixture standings.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-110a",
+      "slug": "register-promise-and-demand-contracts",
+      "title": "Register promise and demand contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-109"
+      ],
+      "unblocks": [
+        "WP-110"
+      ],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/rules/api.ts",
+        "src/rules/diplomacy/promisePreview.ts",
+        "tests/acceptance/wp-110a-register-promise-and-demand-contracts.test.ts",
+        "docs/progress/log/WP-110a.md",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/dip.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/workpackages/README.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-109-exchange-price-and-cancel-deals.md",
+        "docs/workpackages/WP-110-apply-demands-and-diplomacy-gates.md",
+        "docs/workpackages/WP-110a-register-promise-and-demand-contracts.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the diplomacy constants and expose the pure promise-break preview.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

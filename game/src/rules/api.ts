@@ -115,6 +115,7 @@ export {
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict } from '#rules/combat/land.ts';
 export { allianceLevel } from '#rules/diplomacy/selectors.ts';
+export { promiseBreaks } from '#rules/diplomacy/promisePreview.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';

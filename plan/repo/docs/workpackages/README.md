@@ -186,7 +186,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-108c](#wp-108c) | `DIP-510..DIP-540`, `DIP-580..DIP-620` |
 | <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630`, `DIP-650..DIP-670`, `DIP-710`, `DIP-730..DIP-780` |
 | <a id="wp-109a"></a>[WP-109a: Share deal item and resource rules](WP-109a-share-deal-item-and-resource-rules.md) | C | [WP-057](#wp-057), [WP-107](#wp-107) | `TILE-450`, `DIP-640`, `DIP-720` |
-| <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-109](#wp-109) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
+| <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-110a](#wp-110a) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
+| <a id="wp-110a"></a>[WP-110a: Register promise and demand contracts](WP-110a-register-promise-and-demand-contracts.md) | H | [WP-109](#wp-109) | — |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-111](#wp-111) | `LOY-010..LOY-260` |
 | <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
