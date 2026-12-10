@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
-| Unblocks | [WP-121i](WP-121i-expose-great-people-dashboard.md) |
+| Unblocks | [WP-121i](WP-121i-expose-great-people-dashboard.md), [WP-133b](WP-133b-publish-religion-dashboard-queries.md) |
 | Owned rules | None independently; see parent package. |
 | Human checkpoint | PT-3 |
 

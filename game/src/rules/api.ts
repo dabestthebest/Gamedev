@@ -15,6 +15,7 @@ import {
 import type { Command, CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { describeDeclaration } from '#rules/diplomacy/warPreview.ts';
 import { pairKey } from '#rules/diplomacy/contact.ts';
+import { religionDashboard as dashboardReligion } from '#rules/religion/dashboard.ts';
 import { availableMoments } from '#rules/eras/selectors.ts';
 import { greatPeopleDashboard as dashboardGreatPeople } from '#rules/greatpeople/dashboard.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
@@ -48,6 +49,25 @@ export {
   pressureDetails,
 } from '#rules/loyalty/selectors.ts';
 export { pressureBreakdown } from '#rules/religion/pressure.ts';
+
+export function religionDashboard(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  viewer: number,
+) {
+  const conversion = greatPeopleDashboard(state, ctx, viewer).rows.reduce(
+    (sum, { faithPerTurn }) => sum + faithPerTurn,
+    0,
+  );
+  return dashboardReligion(
+    state,
+    ctx,
+    viewer,
+    (id) => id === viewer || state.diplomacy.pairs[pairKey(viewer, id)]?.met != null,
+    (command) => validateCommand(state, command, ctx),
+    conversion,
+  );
+}
 export { heldEnvoysBeforeConquest, peaceAnswer, warTargets } from '#rules/citystates/diplomacy.ts';
 export { envoyTiers, influenceRate, turnsToNextEnvoy } from '#rules/citystates/envoys.ts';
 export { levyPrice } from '#rules/citystates/levies.ts';

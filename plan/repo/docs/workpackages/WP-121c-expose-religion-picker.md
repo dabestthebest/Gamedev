@@ -6,7 +6,7 @@
 | Lane | F |
 | Type / size | ui / S |
 | Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124d](WP-124d-choose-ai-religions.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124d](WP-124d-choose-ai-religions.md), [WP-121j](WP-121j-expose-religion-dashboard.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

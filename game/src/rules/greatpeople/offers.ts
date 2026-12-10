@@ -56,6 +56,22 @@ export function recomputeOffers(
   return announce;
 }
 
+export function pointsBecomeFaith(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  cls: GreatPersonClassId,
+) {
+  return (
+    (state.greatPeople.offers[cls] ?? offer(state, rules, cls)).length === 0 ||
+    (cls === prophet && hasClaimedProphet(state, rules, civ))
+  );
+}
+
+export function pointsFaithAmount(rules: Ruleset, amount: number) {
+  return Math.floor((amount * rules.constants.GP!.GP_FAITH_PER_POINT_PCT!) / 100);
+}
+
 export function greatPersonCost(state: Readonly<GameState>, rules: Ruleset, person: GreatPersonId) {
   return greatPersonCostDetails(state, rules, person)?.total;
 }

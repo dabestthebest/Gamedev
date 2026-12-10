@@ -660,6 +660,8 @@ The Era dashboard uses public rules API selectors for score and thresholds, proj
 
 The Great People dashboard uses `greatPeopleDashboard(state, ctx, viewer)` for banked points, per-turn point sources, recruitment and patronage quotes, and claims. It shares point and price calculations with turn settlement and commands. Only met rivals' point banks are returned; globally announced claims mask unknown owners and name cities from current sight or remembered city centers.
 
+The Religion dashboard uses `religionDashboard(state, ctx, viewer)` for recurring Faith income, religions, prophet points, pantheons and owned-city Faith purchase quotes. The purchase command determines eligibility and cost; otherwise eligible quotes remain available when funds are insufficient. Founder identities, pantheons and prophet points are contact-scoped. Holy City names require ownership, current sight or remembered city centers; follower-city counts cover own and currently visible cities.
+
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
 
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |

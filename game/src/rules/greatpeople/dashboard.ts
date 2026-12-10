@@ -4,7 +4,13 @@ import { cityGreatPersonPoints, civGreatPersonBonuses } from '#rules/cities/gpp.
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, GreatPersonId } from '#rules/state/ids.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
-import { classes, greatPersonCostDetails, prophet } from './offers.ts';
+import {
+  classes,
+  greatPersonCostDetails,
+  pointsBecomeFaith,
+  pointsFaithAmount,
+  prophet,
+} from './offers.ts';
 import { available, major, patronagePriceDetails, points } from './recruitment.ts';
 import { canStillGetProphet } from './selectors.ts';
 
@@ -40,6 +46,9 @@ export function greatPeopleDashboard(
       cityPoints,
       civPoints,
       perTurn,
+      faithPerTurn: pointsBecomeFaith(state, rules, civ, cls)
+        ? pointsFaithAmount(rules, Math.max(0, perTurn))
+        : 0,
       closed: open.length === 0 || (cls === prophet && !canStillGetProphet(state, rules, civ)),
       rivals: rivals.map(({ id }) => ({ civ: id, points: points(state, id, cls) })),
       offers: open.map((person) => {

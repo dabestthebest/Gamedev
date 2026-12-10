@@ -6342,7 +6342,8 @@
         "WP-121f",
         "WP-121g",
         "WP-121h",
-        "WP-121i"
+        "WP-121i",
+        "WP-121j"
       ],
       "unblocks": [
         "WP-158"
@@ -6415,7 +6416,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-114"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121j"],
       "owns": ["src/client/main.tsx", "src/client/ui/pantheonPicker.tsx", "tests/e2e/pantheon.spec.ts", "tests/support/pantheonSmokeSave.ts", "docs/progress/log/WP-121b.md"],
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
       "specRefs": [],
@@ -6437,7 +6438,8 @@
       ],
       "unblocks": [
         "WP-121",
-        "WP-124d"
+        "WP-124d",
+        "WP-121j"
       ],
       "owns": [
         "src/client/main.tsx",
@@ -6549,6 +6551,29 @@
       "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/ui-ux.md"],
       "specRefs": [],
       "goal": "Show offers, point and cost forecasts, and recruited history with known rival information.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121j",
+      "slug": "expose-religion-dashboard",
+      "title": "Expose religion dashboard",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121b", "WP-121c", "WP-121d", "WP-133b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/religionDashboard.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-121j.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Expose the Faith income breakdown, religions and beliefs, Prophet race, pantheons and Faith purchase list.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7352,7 +7377,8 @@
         "WP-119",
         "WP-119a",
         "WP-134",
-        "WP-121d"
+        "WP-121d",
+        "WP-133b"
       ],
       "owns": [
         "src/rules/religion/**/!(slice|commands|events).ts",
@@ -7382,6 +7408,33 @@
       "pr": null
     },
     {
+      "id": "WP-133b",
+      "slug": "publish-religion-dashboard-queries",
+      "title": "Publish religion dashboard queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-133", "WP-134b"],
+      "unblocks": ["WP-121j"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/greatpeople/{dashboard,offers,system}.ts",
+        "src/rules/religion/dashboard.ts",
+        "tests/acceptance/wp-133b-publish-religion-dashboard-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121b-expose-pantheon-picker.md,WP-121c-expose-religion-picker.md,WP-121d-expose-missionary-and-inquisition-actions.md,WP-121j-expose-religion-dashboard.md,WP-133-buy-with-faith-and-apply-belief-effects.md,WP-133b-publish-religion-dashboard-queries.md,WP-134b-publish-great-people-dashboard-queries.md}",
+        "docs/progress/log/WP-133b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Publish viewer-scoped religion status and exact Faith purchase quotes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-121d",
       "slug": "expose-missionary-and-inquisition-actions",
       "title": "Expose Missionary and Inquisition actions",
@@ -7390,7 +7443,7 @@
       "type": "ui",
       "size": "S",
       "deps": ["WP-133"],
-      "unblocks": ["WP-121"],
+      "unblocks": ["WP-121", "WP-121j"],
       "owns": [
         "src/client/main.tsx",
         "src/client/ui/{cityPanel,missionaryActions}.tsx",
@@ -7493,7 +7546,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-134"],
-      "unblocks": ["WP-121i"],
+      "unblocks": ["WP-121i", "WP-133b"],
       "owns": [
         "src/rules/api.ts",
         "src/rules/cities/{gpp,system}.ts",
