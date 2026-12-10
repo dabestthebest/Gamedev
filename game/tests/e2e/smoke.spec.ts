@@ -523,6 +523,14 @@ test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must 
   await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
 });
 
+test('WP-030a UI-970: the capture prompt labels public loyalty information as an estimate', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, captureSmokeSave(true));
+  const prompt = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  await expect(prompt.getByText(/Loyalty change estimate from known cities/)).toBeVisible();
+});
+
 test('WP-030a UNIT-740 CITY-820: confirm a capture on a zero-HP city from the map', async ({
   page,
 }, info) => {

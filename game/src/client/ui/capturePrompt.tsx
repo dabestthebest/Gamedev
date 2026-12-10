@@ -58,11 +58,11 @@ export function CapturePrompt(props: Props) {
           </ActionButton>
           {loyalty && (
             <p>
-              Loyalty: <Num unit="T10" value={loyalty.start} />. Change per turn:{' '}
-              <Num unit="T10" value={loyalty.changeGarrisoned} /> with a garrison,{' '}
+              Loyalty: <Num unit="T10" value={loyalty.start} />. Loyalty change estimate from known
+              cities, per turn: <Num unit="T10" value={loyalty.changeGarrisoned} /> with a garrison,{' '}
               <Num unit="T10" value={loyalty.changeUngarrisoned} /> without.
               {loyalty.turnsToRevoltUngarrisoned !== null &&
-                ` Revolts in ${loyalty.turnsToRevoltUngarrisoned} turns without a garrison.`}
+                ` Estimated revolt in ${loyalty.turnsToRevoltUngarrisoned} turns without a garrison.`}
             </p>
           )}
         </div>
