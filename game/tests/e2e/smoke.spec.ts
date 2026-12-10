@@ -637,11 +637,40 @@ test('WP-068b review: crossing the board keeps the inspected site reachable', as
   const preview = page.locator('[aria-label="Tile preview"]');
   await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
   const value = preview.getByRole('button', { name: /site value/i });
+  await value.scrollIntoViewIfNeeded();
+  await site.locator(':scope > polygon').first().hover();
   const box = (await value.boundingBox())!;
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 12 });
   await expect(preview).toContainText(new RegExp(`^Tile ${tile} ·`));
+  await value.hover();
   await expect(preview.getByRole('tooltip')).toContainText('Total:');
   await page.screenshot({ path: info.outputPath('retained-site-preview.png') });
+});
+
+test('WP-068b review: Tab reaches a resource hex without a map action', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  const board = page.getByLabel(/^Hex map/);
+  const tile = await board.locator('[data-fog="visible"]:not([role])').evaluateAll((hexes) =>
+    hexes
+      .find((hex) => {
+        const { left, top, width, height } = hex.querySelector('polygon')!.getBoundingClientRect();
+        return (
+          hex.querySelector('title') &&
+          hex.contains(document.elementFromPoint(left + width / 2, top + height / 2))
+        );
+      })
+      ?.getAttribute('data-tile'),
+  );
+  expect(tile).toBeTruthy();
+  const hex = board.locator(`[data-tile="${tile}"]`);
+  await board.focus();
+  for (let i = 0; i < 30 && !(await hex.evaluate((node) => node === document.activeElement)); i++)
+    await page.keyboard.press('Tab');
+  await expect(hex).toBeFocused();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview.getByRole('button')).toHaveCount(1);
+  await preview.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('keyboard-resource-preview.png') });
 });
 
 test('WP-068b review: Shift-click explains a full production queue without changing it', async ({

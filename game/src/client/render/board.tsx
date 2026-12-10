@@ -82,7 +82,7 @@ export function Board({
   }
   const shown = map.tiles.filter((_, tile) => fog(tile) !== 'unexplored').length;
   const hovered = useRef<number | null>(null);
-  const hoverTimer = useRef<number>();
+  const hoverTimer = useRef<number | undefined>(undefined);
   function clearHover() {
     window.clearTimeout(hoverTimer.current);
     hovered.current = null;
@@ -134,8 +134,9 @@ export function Board({
         const target = targets.has(tile);
         const attackTarget = attackTargets?.has(tile) ?? false;
         const ownCity = city?.owner === human && city.tile === tile;
-        const actionable =
-          (target || attackTarget || own || ownCity) && hexIntersectsViewport({ x, y }, bounds);
+        const onCamera = hexIntersectsViewport({ x, y }, bounds);
+        const actionable = (target || attackTarget || own || ownCity) && onCamera;
+        const inspectable = !!mark && onCamera;
         const label = attackTarget
           ? `Preview attack on tile ${tile}`
           : target
@@ -153,8 +154,8 @@ export function Board({
             data-target={target || attackTarget ? 'true' : undefined}
             transform={`translate(${x} ${y})`}
             role={actionable ? 'button' : undefined}
-            aria-label={actionable ? label : undefined}
-            tabindex={actionable ? 0 : undefined}
+            aria-label={actionable || inspectable ? label : undefined}
+            tabindex={actionable || inspectable ? 0 : undefined}
             onPointerMove={() => {
               if (hovered.current === tile) return;
               clearHover();
