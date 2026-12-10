@@ -93,9 +93,17 @@ export interface Constants {
     CS_INFLUENCE_LATE: T10;
     CS_INFLUENCE_MIDDLE: T10;
     CS_LEASH: number;
+    CS_LEVY_COOLDOWN: number;
+    CS_LEVY_GOLD_PCT: Pct;
+    CS_LEVY_MIN_GOLD: T10;
+    CS_LEVY_TURNS: number;
     CS_QUEST_CAMP_RADIUS: number;
+    CS_QUEST_ENVOYS: number;
+    CS_QUEST_MAX_TURNS: number;
+    CS_QUEST_REFILL_TURNS: number;
     CS_QUEST_WEIGHT_OTHER: number;
     CS_QUEST_WEIGHT_PREFERRED: number;
+    CS_SUZERAIN_MIN_ENVOYS: number;
     CS_TIER_GOLD: T10;
     CS_TIER_ONE_ENVOYS: number;
     CS_TIER_THREE_ENVOYS: number;

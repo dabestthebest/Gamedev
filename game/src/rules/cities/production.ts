@@ -523,12 +523,14 @@ function faithAllowed(
   return (
     item.kind !== 'repair' &&
     cityItemEffects(state, ctx, city).some(({ effect }) => {
-      const { currency, items } = effect.params;
+      const { currency, items, districts } = effect.params;
       return (
         effect.kind === 'purchase.allow' &&
         currency === 'faith' &&
-        Array.isArray(items) &&
-        matchesItem(ctx.rules, item, items)
+        ((Array.isArray(items) && matchesItem(ctx.rules, item, items)) ||
+          (item.kind === 'building' &&
+            Array.isArray(districts) &&
+            districts.includes(String(ctx.rules.records[item.id]?.district))))
       );
     })
   );
@@ -633,13 +635,15 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
-    if (item?.kind === 'unit' || item?.kind === 'district') {
+    if (item?.kind === 'unit' || item?.kind === 'district' || item?.kind === 'wonder') {
       const cls =
         item.kind === 'unit'
           ? unitItemClass(ctx.rules, item.id)
-          : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
-            ? 'district'
-            : null;
+          : item.kind === 'wonder'
+            ? 'wonder'
+            : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
+              ? 'district'
+              : null;
       const pct = cityItemEffects(state, ctx, city, item).reduce(
         (sum, { effect }) =>
           effect.kind === 'production.pct' &&

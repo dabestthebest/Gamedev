@@ -62,24 +62,21 @@ export function improveTerritory(
   }
 }
 
-export function maintainCityStates(state: GameState, ctx: RulesContext<Ruleset>) {
+export function maintainCityState(state: GameState, ctx: RulesContext<Ruleset>, id: CivId) {
   const { width } = state.map;
-  for (const { kind, id, alive } of state.civs) {
-    if (kind !== 'cityState' || !alive) continue;
-    for (const unit of Object.values(state.units).sort((a, b) => a.id - b.id)) {
-      if (unit.owner !== id || unitSlot(ctx.rules, unit.type) !== 'military') continue;
-      const target = upgradeTarget(state, ctx, unit);
-      if (target) applyUpgrade(state, ctx, unit, target, 0);
-    }
-    improveTerritory(state, ctx, id, true);
-    const enemies = Object.values(state.units)
-      .filter(({ owner }) => atWar(state, id, owner))
-      .map(({ tile }) => toAxial(tileOffset(tile, width)));
-    for (const [at, tile] of state.map.tiles.entries()) {
-      if (tile.owner !== id || !tile.pillaged || !tile.improvement) continue;
-      const target = toAxial(tileOffset(at, width));
-      if (!enemies.some((source) => hexDistance(source, target) <= 1))
-        repairImprovementAt(state, ctx, at);
-    }
+  for (const unit of Object.values(state.units).sort((a, b) => a.id - b.id)) {
+    if (unit.owner !== id || unitSlot(ctx.rules, unit.type) !== 'military') continue;
+    const target = upgradeTarget(state, ctx, unit);
+    if (target) applyUpgrade(state, ctx, unit, target, 0);
+  }
+  improveTerritory(state, ctx, id, true);
+  const enemies = Object.values(state.units)
+    .filter(({ owner }) => atWar(state, id, owner))
+    .map(({ tile }) => toAxial(tileOffset(tile, width)));
+  for (const [at, tile] of state.map.tiles.entries()) {
+    if (tile.owner !== id || !tile.pillaged || !tile.improvement) continue;
+    const target = toAxial(tileOffset(at, width));
+    if (!enemies.some((source) => hexDistance(source, target) <= 1))
+      repairImprovementAt(state, ctx, at);
   }
 }

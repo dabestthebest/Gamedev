@@ -18,7 +18,7 @@
 
 **M3 religion:** [City followers and majority](log/WP-115a.md), [passive pressure](log/WP-115.md), [founding and enhancement](log/WP-131.md), [AI choice](log/WP-124d.md), [AI scoring constants](log/WP-124e.md), and [browser picker](log/WP-121c.md).
 
-**M3 city-states:** [Production blocker and AI choice](log/WP-124f.md), [envoy effect contracts](log/WP-128a.md), and [envoys and tier bonuses](log/WP-128.md).
+**M3 city-states:** [Production blocker and AI choice](log/WP-124f.md), [envoy effect contracts](log/WP-128a.md), [envoys and tier bonuses](log/WP-128.md), [suzerainty and levy contracts](log/WP-105a.md), and [suzerainty, quests and levies](log/WP-105.md).
 
 **M3 diplomacy:** [Contact and public attitude](log/WP-106.md), [grievances and warmonger](log/WP-129.md).
 

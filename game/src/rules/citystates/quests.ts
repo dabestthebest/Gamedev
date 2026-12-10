@@ -1,7 +1,7 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import { pick, weighted } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import type { GameState } from '#rules/_generated/registry.ts';
+import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { isLand, neighbours } from '#rules/map/selectors.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -12,6 +12,10 @@ import type { CivId, QuestKindId, TechId } from '#rules/state/ids.ts';
 import { hasEureka } from '#rules/tech/eurekas.ts';
 import { knowsTech, techRow } from '#rules/tech/selectors.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
+import { placeEnvoys } from './envoys.ts';
+import type { Quest } from './slice.ts';
+
+const issueSequences = new WeakMap<Quest, number>();
 
 export function issueQuest(
   state: GameState,
@@ -20,7 +24,14 @@ export function issueQuest(
   civ: CivId,
 ) {
   const record = state.cityStates.states[cityState];
-  if (!record || record.city === null || record.quests[civ]) return;
+  if (
+    !record ||
+    record.city === null ||
+    record.quests[civ] ||
+    !state.civs[cityState]?.alive ||
+    !state.civs[civ]?.alive
+  )
+    return;
   const city = state.cities[record.city];
   if (!city) return;
   const { rules } = ctx;
@@ -138,9 +149,158 @@ export function issueQuest(
   const target = draw ? pick(rng, targets) : targets[0]!;
   const quest = { kind: id, target, issued: state.meta.turn };
   record.quests[civ] = quest;
+  issueSequences.set(quest, state.log.nextSeq);
   ctx.emit(
     { type: 'QuestIssued', cityState, civ, quest },
     { tiles: [], civs: [civ], global: false },
   );
   if (id === 'quest.clear_camp') revealTiles(state, ctx, civ, [Number(target)]);
+}
+
+type QuestEvent = Extract<
+  GameEvent,
+  {
+    type:
+      | 'TradeRouteStarted'
+      | 'TradeRouteChanged'
+      | 'CampDestroyed'
+      | 'EurekaTriggered'
+      | 'TechResearched'
+      | 'DistrictCompleted'
+      | 'GreatPersonRecruited'
+      | 'CityConverted';
+  }
+>;
+
+type QuestOutcome = 'completed' | 'war' | 'impossible' | 'otherCompleted' | 'expired';
+
+function finishQuest(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  cityState: CivId,
+  civ: CivId,
+  outcome: QuestOutcome,
+) {
+  const record = state.cityStates.states[cityState]!;
+  const quest = record.quests[civ];
+  if (!quest) return;
+  const scope = { tiles: [], civs: [civ], global: false };
+  record.quests[civ] = null;
+  record.questEmptied[civ] = state.meta.turn;
+  if (outcome === 'completed') {
+    ctx.emit({ type: 'QuestCompleted', cityState, civ, quest }, scope);
+    const stats = (state.stats[civ] ??= {});
+    stats['citystates.quests_completed'] = (stats['citystates.quests_completed'] ?? 0) + 1;
+    placeEnvoys(state, ctx, civ, cityState, ctx.rules.constants.CS!.CS_QUEST_ENVOYS!, 'quest');
+  } else ctx.emit({ type: 'QuestEnded', cityState, civ, quest, cause: outcome }, scope);
+}
+
+export function onQuestEvent(state: GameState, event: QuestEvent, ctx: RulesContext<Ruleset>) {
+  for (const { id: cityState, alive, kind } of state.civs) {
+    if (!alive || kind !== 'cityState') continue;
+    const record = state.cityStates.states[cityState];
+    if (!record || record.city === null) continue;
+    for (const { id: civ, alive, kind } of state.civs) {
+      const quest = record.quests[civ];
+      if (
+        !quest ||
+        !alive ||
+        kind !== 'major' ||
+        atWar(state, civ, cityState) ||
+        event.turn < quest.issued ||
+        (event.seq >= 0 && event.seq <= (issueSequences.get(quest) ?? -1))
+      )
+        continue;
+      let outcome: QuestOutcome | null = null;
+      switch (quest.kind) {
+        case 'quest.clear_camp':
+          if (event.type === 'CampDestroyed' && event.tile === Number(quest.target))
+            outcome = event.by === civ ? 'completed' : 'otherCompleted';
+          break;
+        case 'quest.trade_route':
+          if (
+            (event.type === 'TradeRouteStarted' || event.type === 'TradeRouteChanged') &&
+            event.destination === record.city &&
+            (event.type === 'TradeRouteStarted'
+              ? event.owner
+              : state.trade.routes[event.route]?.owner) === civ
+          )
+            outcome = 'completed';
+          break;
+        case 'quest.eureka':
+          if (
+            (event.type === 'EurekaTriggered' || event.type === 'TechResearched') &&
+            event.civ === civ &&
+            event.tech === quest.target
+          ) {
+            if (event.type === 'EurekaTriggered') outcome = 'completed';
+            else if (
+              !Object.hasOwn(state.tech.civs[civ]?.boosted ?? {}, event.tech) &&
+              event.cause !== 'eureka'
+            )
+              outcome = 'impossible';
+          }
+          break;
+        case 'quest.district':
+          if (
+            event.type === 'DistrictCompleted' &&
+            state.cities[event.city]?.owner === civ &&
+            baseDistrictType(ctx.rules, event.district) === quest.target
+          )
+            outcome = 'completed';
+          break;
+        case 'quest.great_person':
+          if (event.type === 'GreatPersonRecruited') {
+            if (event.civ === civ && ctx.rules.records[event.person]?.class === quest.target)
+              outcome = 'completed';
+            else {
+              const cls = classes(ctx.rules).find((id) => id === quest.target);
+              if (cls && !offer(state, ctx.rules, cls).length) outcome = 'impossible';
+            }
+          }
+          break;
+        case 'quest.convert':
+          if (
+            event.type === 'CityConverted' &&
+            event.city === record.city &&
+            event.to === quest.target
+          )
+            outcome = 'completed';
+      }
+      if (outcome) finishQuest(state, ctx, cityState, civ, outcome);
+    }
+  }
+}
+
+export function updateQuests(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  cityState: CivId,
+  refill: boolean,
+) {
+  const record = state.cityStates.states[cityState]!;
+  const turn = state.meta.turn;
+  const cs = ctx.rules.constants.CS!;
+  for (const { id: civ, alive, kind } of state.civs) {
+    if (!alive || kind !== 'major' || !Object.hasOwn(record.quests, civ)) continue;
+    const quest = record.quests[civ];
+    if (quest) {
+      if (atWar(state, civ, cityState)) finishQuest(state, ctx, cityState, civ, 'war');
+      else if (
+        refill &&
+        quest.kind === 'quest.clear_camp' &&
+        !state.world.camps[Number(quest.target)] &&
+        state.map.tiles[Number(quest.target)]?.improvement !== 'imp.barbarian_camp'
+      )
+        finishQuest(state, ctx, cityState, civ, 'impossible');
+      else if (refill && turn >= quest.issued + cs.CS_QUEST_MAX_TURNS!)
+        finishQuest(state, ctx, cityState, civ, 'expired');
+    } else if (refill && turn >= (record.questEmptied[civ] ?? turn) + cs.CS_QUEST_REFILL_TURNS!)
+      issueQuest(state, ctx, cityState, civ);
+  }
+}
+
+export function endConqueredQuests(state: GameState, ctx: RulesContext<Ruleset>, cityState: CivId) {
+  for (const { id, kind, alive } of state.civs)
+    if (kind === 'major' && alive) finishQuest(state, ctx, cityState, id, 'impossible');
 }

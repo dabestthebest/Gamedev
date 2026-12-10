@@ -10,6 +10,7 @@ import { civEra } from '#rules/tech/selectors.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import type { CitystatesCommand } from './commands.ts';
 import type { CitystatesEventPayloads } from './events.ts';
+import { updateSuzerain } from './suzerain.ts';
 
 const scope = (civ: CivId) => ({ civs: [civ], tiles: [], global: false });
 const pool = (state: GameState, civ: CivId) =>
@@ -145,6 +146,7 @@ export function placeEnvoys(
   record.envoys[civ] = (record.envoys[civ] ?? 0) + count;
   if (source) ctx.emit({ type: 'EnvoysEarned', civ, count, source }, scope(civ));
   ctx.emit({ type: 'EnvoysSent', civ, cityState, count }, scope(civ));
+  updateSuzerain(state, ctx, cityState);
 }
 
 export function accrueInfluence(state: GameState, ctx: RulesContext<Ruleset>) {

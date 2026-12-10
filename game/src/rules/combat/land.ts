@@ -264,13 +264,25 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
 
 function outcome(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   fight: Fight,
   delta: number,
   hit: number,
   retaliation: number,
 ) {
+  const { rules } = ctx;
   const { attacker, defender, melee, bombard, baseA, baseB } = fight;
+  const attackerXp =
+    attacker.xpBonusPct +
+    (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: attacker.id }) ?? []).reduce(
+      (sum, { effect }) =>
+        effect.kind === 'xp.pct' &&
+        typeof effect.params.pct === 'number' &&
+        effect.when.every(({ kind, params }) => kind === 'combat.role' && params.is === 'attack')
+          ? sum + effect.params.pct
+          : sum,
+      0,
+    );
   const cls = unitClass(rules, attacker);
   const standing = 'wallHp' in defender && standingWalls(defender);
   const ancient =
@@ -315,7 +327,7 @@ function outcome(
         number(rules, melee ? 'XP_MELEE_BONUS' : 'XP_RANGED_BONUS', melee ? 2 : 1) +
         (attacking ? number(rules, 'XP_ATTACKER_BONUS', 1) : 0),
     );
-    const gained = Math.floor((base * (100 + unit.xpBonusPct)) / 100);
+    const gained = Math.floor((base * (100 + (attacking ? attackerXp : unit.xpBonusPct))) / 100);
     const capped =
       state.civs[opponent.owner]?.kind === 'barbarian' && unit.xp >= XP_THRESHOLDS[0]
         ? Math.min(gained, number(rules, 'XP_BARBARIAN_AFTER_LEVEL_2', 1))
@@ -339,7 +351,7 @@ function outcome(
                     defenderHp === 0 ? 'XP_CITY_ZERO' : 'XP_ATTACK_CITY',
                     defenderHp === 0 ? 10 : 3,
                   ) *
-                    (100 + attacker.xpBonusPct)) /
+                    (100 + attackerXp)) /
                     100,
                 ),
               )
@@ -368,9 +380,9 @@ export function predict(
   if ('wallHp' in fight.defender && fight.defender.hp === 0) return null;
   const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;
-  const low = outcome(state, ctx.rules, fight, delta, 90, 90);
-  const expected = outcome(state, ctx.rules, fight, delta, 100, 100);
-  const high = outcome(state, ctx.rules, fight, delta, 110, 110);
+  const low = outcome(state, ctx, fight, delta, 90, 90);
+  const expected = outcome(state, ctx, fight, delta, 100, 100);
+  const high = outcome(state, ctx, fight, delta, 110, 110);
   return {
     strength,
     low,
@@ -415,7 +427,7 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   const rolls = melee ? [draw(), draw()] : [draw()];
   const result = outcome(
     state,
-    rules,
+    ctx,
     fight,
     strength.attacker.total - strength.defender.total,
     rolls[0]!,
