@@ -8,7 +8,7 @@ import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
 export function tradeRouteSmokeSave(
-  mode: 'idle' | 'active' | 'blocked' | 'range' | 'relay' | 'growth' = 'idle',
+  mode: 'idle' | 'active' | 'blocked' | 'range' | 'relay' | 'growth' | 'growth-and-post' = 'idle',
 ) {
   const extended = mode === 'range' || mode === 'relay';
   const { state, ctx, units, tiles } = makeState(
@@ -43,7 +43,7 @@ export function tradeRouteSmokeSave(
     lifetime: 0,
     lastScience: 0,
   };
-  if (mode === 'growth') {
+  if (mode === 'growth' || mode === 'growth-and-post') {
     for (const city of Object.values(state.cities)) {
       city.food = foodToGrow(ctx, city.population) - 1;
       city.queue = [{ kind: 'unit', id: 'unit.warrior' }];
@@ -58,7 +58,7 @@ export function tradeRouteSmokeSave(
     depthMax: 8,
     deliver: true,
   });
-  if (mode === 'active' || mode === 'blocked') {
+  if (mode === 'active' || mode === 'blocked' || mode === 'growth-and-post') {
     if (
       !applyCommand(
         state,

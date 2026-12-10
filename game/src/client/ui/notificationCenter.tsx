@@ -67,12 +67,12 @@ export function useNotifications() {
     return () => window.clearTimeout(timer);
   }, [cards]);
 
-  const startVisibleToasts = useCallback((visible: readonly Card[]) => {
-    if (!visible.some(({ expires }) => expires === undefined)) return;
+  const startShownToasts = useCallback((shown: readonly Card[]) => {
+    if (!shown.some(({ expires }) => expires === undefined)) return;
     const expires = Date.now() + toastMs;
     setCards((list) =>
       list.map((card) =>
-        card.expires === undefined && visible.includes(card) ? { ...card, expires } : card,
+        card.expires === undefined && shown.includes(card) ? { ...card, expires } : card,
       ),
     );
   }, []);
@@ -117,7 +117,7 @@ export function useNotifications() {
     preferences,
     currentPreferences: () => latestPreferences.current,
     deliver,
-    startVisibleToasts,
+    startShownToasts,
     dismiss(card: Card, all: boolean) {
       const first = card.entries[0]!;
       setCards((list) =>
@@ -170,16 +170,14 @@ export function NotificationStack({
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
-  const { cards, startVisibleToasts } = center;
-  const visible = cards.length > slots ? slots - 1 : slots;
-  useEffect(
-    () => startVisibleToasts(cards.slice(0, visible)),
-    [cards, startVisibleToasts, visible],
-  );
+  const { cards, startShownToasts } = center;
+  const visible = cards.length > slots ? slots - 1 : cards.length;
+  const overflow = cards.length - visible;
+  useEffect(() => startShownToasts(cards.slice(0, visible)), [cards, startShownToasts, visible]);
   if (!cards.length) return null;
   return (
     <section class="notification-stack" aria-label="Notifications" aria-live="polite">
-      {center.cards.slice(0, visible).map((card) => {
+      {cards.slice(0, visible).map((card) => {
         const first = card.entries[0]!;
         return (
           <article
@@ -222,9 +220,15 @@ export function NotificationStack({
           </article>
         );
       })}
-      {center.cards.length > slots && (
-        <button type="button" onClick={() => center.setOpen(true)}>
-          +{center.cards.length - visible} more
+      {overflow > 0 && (
+        <button
+          type="button"
+          onClick={() => {
+            center.setOpen(true);
+            startShownToasts(cards.slice(visible));
+          }}
+        >
+          +{overflow} more
         </button>
       )}
     </section>

@@ -932,6 +932,36 @@ test('WP-121n UI-690: a growth toast waits for the stack after the summary and c
   await expect(stack).toHaveCount(0);
 });
 
+test('WP-121n UI-690 UI-700: reading overflow notices clears one-slot toast overflow', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1280, height: 460 });
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth-and-post'));
+  await page.clock.install();
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await expect(
+    summary.getByRole('button', { name: 'Trading post established in Antium' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  const more = stack.getByRole('button', { name: '+2 more' });
+  await page.clock.fastForward(5000);
+  await expect(more).toBeVisible();
+  await stack.screenshot({ path: info.outputPath('one-slot-overflow.png') });
+  await more.click();
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await expect(log.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await expect(
+    log.getByRole('button', { name: 'Trading post established in Antium' }),
+  ).toBeVisible();
+  await log.screenshot({ path: info.outputPath('one-slot-overflow-log.png') });
+  await page.keyboard.press('Escape');
+  await page.clock.fastForward(4000);
+  await expect(stack).toHaveCount(0);
+});
+
 test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged growth, log route changes and reopen the turn summary', async ({
   page,
 }, info) => {
