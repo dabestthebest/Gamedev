@@ -16,7 +16,7 @@ export function recruitScouts(view: View, attempt: Attempt) {
   );
   const hasCoast = (tile: number) =>
     [...routesFrom(view, tile, (next) => a.passable(next, true)).keys()].some(
-      (at) => at !== tile && view.scoutScore(at).reveals > 0,
+      (at) => a.passable(at, true) && view.scoutScore(at).reveals > 0,
     );
   const target = a.mapSize === 'mapsize.large' ? ai.SCOUT_TARGET_LARGE! : ai.SCOUT_TARGET!;
   let scouts =
@@ -40,7 +40,12 @@ export function recruitScouts(view: View, attempt: Attempt) {
         continue;
       }
     }
-    if (ships >= ai.SCOUT_NAVAL_TARGET! || !recruitSea || !hasCoast(city.tile)) continue;
+    if (
+      ships >= ai.SCOUT_NAVAL_TARGET! ||
+      !recruitSea ||
+      ![city.tile, ...a.harborTiles(city.id)].some(hasCoast)
+    )
+      continue;
     const ship = local.find(({ items: [item] }) => item?.kind === 'unit' && naval(item.id));
     if (attempt(ship)) ships++;
   }

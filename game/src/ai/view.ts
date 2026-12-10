@@ -102,6 +102,15 @@ export function aiView(
       rules: ctx.rules,
       ownUnits,
       mapSize: state.meta.setup.mapSize,
+      harborTiles: (city: number) =>
+        Object.values(state.districts.byTile).flatMap(({ tile, city: id, complete, type }) =>
+          id === city &&
+          state.cities[id]?.owner === civ &&
+          complete &&
+          (ctx.rules.records[type]?.flags as Record<string, boolean> | undefined)?.spawnsNaval
+            ? [tile]
+            : [],
+        ),
       knownTiles: () => tiles.flatMap((_, tile) => (explored(tile) ? [tile] : [])),
       known,
       visibleTile: (tile: number) => (visible(tile) ? tiles[tile] : undefined),

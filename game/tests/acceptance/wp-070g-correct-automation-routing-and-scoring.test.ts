@@ -112,3 +112,36 @@ test('WP-070g-AC4 AI-410: a Scout with Shipbuilding follows a sea-only frontier 
     { type: 'MoveUnit', civ: 0, unit: units.S, path: [tiles.A] },
   ]);
 });
+
+test('WP-070g-AC5 AI-410: an inland city recruits an explorer for its Harbor frontier', () => {
+  const { state, ctx, tiles, units } = makeState(['gCg.~H~.~.~.~.~.'], {
+    units: { C: { type: 'unit.settler', owner: 0 } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  const city = state.civs[0]!.capital!;
+  const tile = tiles.H!;
+  Object.assign(state.map.tiles[tile]!, { city, owner: 0 });
+  state.districts.byTile[tile] = {
+    tile,
+    city,
+    type: 'dist.harbor',
+    builtAs: 'dist.harbor',
+    complete: true,
+    progress: 750,
+    cost: 750,
+    pillaged: false,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  state.meta.turn = ctx.rules.constants.AI!.SCOUT_RETIRE_TURN!;
+  state.tech.civs[0] = research('tech.sailing', 'tech.navigation');
+  rebuildVisibility(state, ctx);
+  const selected: string[] = [];
+  recruitScouts(aiView(state, 0, ctx), (command) => {
+    if (command?.type !== 'SetQueue' || command.items[0]?.kind !== 'unit') return false;
+    selected.push(command.items[0].id);
+    return true;
+  });
+  expect(selected).toEqual(['unit.galley']);
+});
