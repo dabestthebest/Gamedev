@@ -1,0 +1,13 @@
+{
+  "type": "object",
+  "properties": {
+    "allies": {
+      "type": "array",
+      "items": { "type": "integer", "minimum": 0 },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["allies"],
+  "additionalProperties": false
+}

@@ -60,15 +60,17 @@ export const effectAppliers = {
 import { evaluate as conditionEvaluators0 } from '../conditions/city.producing.ts';
 import { evaluate as conditionEvaluators1 } from '../conditions/civ.eraAtLeast.ts';
 import { evaluate as conditionEvaluators2 } from '../conditions/civ.noMajorWar.ts';
-import { evaluate as conditionEvaluators3 } from '../conditions/hasDistrict.ts';
-import { evaluate as conditionEvaluators4 } from '../conditions/tile.terrain.ts';
+import { evaluate as conditionEvaluators3 } from '../conditions/combat.opponentCommonEnemy.ts';
+import { evaluate as conditionEvaluators4 } from '../conditions/hasDistrict.ts';
+import { evaluate as conditionEvaluators5 } from '../conditions/tile.terrain.ts';
 
 export const conditionEvaluators = {
   'city.producing': conditionEvaluators0,
   'civ.eraAtLeast': conditionEvaluators1,
   'civ.noMajorWar': conditionEvaluators2,
-  'hasDistrict': conditionEvaluators3,
-  'tile.terrain': conditionEvaluators4,
+  'combat.opponentCommonEnemy': conditionEvaluators3,
+  'hasDistrict': conditionEvaluators4,
+  'tile.terrain': conditionEvaluators5,
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {

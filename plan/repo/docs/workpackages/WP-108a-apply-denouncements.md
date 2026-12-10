@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / S |
 | Depends on | [WP-107a](WP-107a-settle-peace-and-deliver-deals.md) |
-| Unblocks | [WP-108](WP-108-enforce-treaties-and-handle-joint-wars.md) |
+| Unblocks | [WP-108b](WP-108b-register-alliance-contracts.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-480..DIP-500` |
 

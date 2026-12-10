@@ -396,6 +396,8 @@ Culture and science credited by a system that does not own them (DIST-650 and TI
 
 Condition schemas live in `data/schema/conditions/`. Kind names can be unqualified (such as `special` and `hasDistrict`) or namespaced (such as `yield.flat` and `city.garrisoned`).
 
+WP-108b registers `combat.opponentCommonEnemy { allies }` (DIP-560) and exports `allianceLevel(state, rules, a, b)` through `rules/api.ts` (DIP-555). The condition takes the opponent and a war predicate from the combat context. It is false without a living major opponent at war with both the owner and a listed ally. The query reads alliance progress and rate without advancing the round.
+
 A kind whose runtime is deferred may register only its validation schema with a top-level `$comment` of `deferred-to-WP-NNN`. The generator publishes those owners separately from the runtime registries. Policy adoption checks the deferred owners before spending culture or a free policy, including the finisher if this adoption would complete the tree.
 
 WP-128a registers `influence.flat`, `influence.pct`, `yield.perCityState`, and `city.producing` and adds the whole-count `grant {what: 'envoys', count}` schema alternative. The city-state system owns the grant reaction; other `grant` alternatives keep their previous owners ([ADR 0014](adr/0014-register-envoy-effects.md)).

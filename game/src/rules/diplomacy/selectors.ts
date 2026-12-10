@@ -36,6 +36,56 @@ export const attitudeHistory = (state: Readonly<GameState>, from: CivId, to: Civ
   ...(viewOf(state, from, to)?.attitudeHistory ?? []),
 ];
 
+export const routesBetween = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  Object.values(state.trade.routes).filter(({ origin, destination }) => {
+    const from = state.cities[origin]?.owner;
+    const to = state.cities[destination]?.owner;
+    return (from === a && to === b) || (from === b && to === a);
+  }).length;
+
+export const commonEnemy = (state: Readonly<GameState>, a: CivId, b: CivId, target: CivId) =>
+  state.civs[target]?.alive &&
+  state.civs[target]?.kind === 'major' &&
+  atWar(state, a, target) &&
+  atWar(state, b, target);
+
+export function allianceLevel(state: Readonly<GameState>, rules: Ruleset, a: CivId, b: CivId) {
+  const alliance = pairOf(state, a, b)?.alliance;
+  if (!alliance) return null;
+  const { DIP, TRADE } = rules.constants;
+  const { level, points, since } = alliance;
+  const next =
+    level === 1 ? DIP!.ALLIANCE_LEVEL2_POINTS! : level === 2 ? DIP!.ALLIANCE_LEVEL3_POINTS! : null;
+  const perTurn = breakdown(
+    'T10',
+    [
+      breakdownPart('BD_DIP_ALLIANCE_BASE', DIP!.ALLIANCE_POINTS_BASE!, 'add'),
+      breakdownPart(
+        'BD_DIP_ALLIANCE_TRADE',
+        routesBetween(state, a, b) ? TRADE!.TRADE_ALLIANCE_POINTS! : 0,
+        'add',
+      ),
+      breakdownPart(
+        'BD_DIP_ALLIANCE_SHARED_WAR',
+        state.civs.some(({ id }) => commonEnemy(state, a, b, id))
+          ? DIP!.ALLIANCE_POINTS_SHARED_WAR!
+          : 0,
+        'add',
+      ),
+    ].filter(({ value }) => value !== 0),
+  );
+  return {
+    level,
+    points,
+    next,
+    perTurn,
+    turnsToNext:
+      next === null
+        ? null
+        : Math.ceil((next - points) / perTurn.total) + Number(state.meta.turn === since),
+  };
+}
+
 export function grievances(state: Readonly<GameState>, from: CivId, to: CivId) {
   const parts = isMet(state, from, to) && viewOf(state, from, to)?.grievanceParts;
   return breakdown(
@@ -105,9 +155,7 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
   );
   const connects = (a: CivId | undefined, b: CivId | undefined) =>
     (a === from && b === to) || (a === to && b === from);
-  const routes = Object.values(state.trade.routes).filter(({ origin, destination }) =>
-    connects(state.cities[origin]?.owner, state.cities[destination]?.owner),
-  ).length;
+  const routes = routesBetween(state, from, to);
   const trade = Object.values(state.diplomacy.deals).some(
     ({ origin, a, b, items }) =>
       origin === 'trade' &&

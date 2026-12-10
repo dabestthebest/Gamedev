@@ -1,4 +1,8 @@
 {
+  "ALLIANCE_POINTS_BASE": { "kind": "amount", "value": 1 },
+  "ALLIANCE_POINTS_SHARED_WAR": { "kind": "amount", "value": 0.5 },
+  "ALLIANCE_LEVEL2_POINTS": { "kind": "amount", "value": 20 },
+  "ALLIANCE_LEVEL3_POINTS": { "kind": "amount", "value": 50 },
   "G_DENOUNCE": { "kind": "amount", "value": 10 },
   "DENOUNCED_FRIEND_PENALTY": { "kind": "amount", "value": -5 },
   "DENOUNCED_ALLY_PENALTY": { "kind": "amount", "value": -10 },

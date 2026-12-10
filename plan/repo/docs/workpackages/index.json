@@ -4809,7 +4809,7 @@
         "WP-107a"
       ],
       "unblocks": [
-        "WP-108"
+        "WP-108b"
       ],
       "owns": [
         "src/rules/diplomacy/denounce.ts",
@@ -4836,24 +4836,64 @@
       "pr": null
     },
     {
-      "id": "WP-108",
-      "slug": "enforce-treaties-and-handle-joint-wars",
-      "title": "Enforce treaties and handle joint wars",
+      "id": "WP-108b",
+      "slug": "register-alliance-contracts",
+      "title": "Register alliance contracts",
       "milestone": "M3",
-      "lane": "C",
-      "type": "rules",
-      "size": "M",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
       "deps": [
         "WP-108a"
       ],
       "unblocks": [
-        "WP-109"
+        "WP-108c"
       ],
       "owns": [
-        "src/rules/diplomacy/**/!(slice|commands|events).ts",
-        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
-        "tests/acceptance/wp-108-enforce-treaties-and-handle-joint-wars.test.ts",
-        "docs/progress/log/WP-108.md"
+        "data/schema/conditions/combat.opponentCommonEnemy.schema.json",
+        "data/rules/constants/dip.json",
+        "src/rules/effects/conditions/combat.opponentCommonEnemy.ts",
+        "src/rules/diplomacy/selectors.ts",
+        "src/rules/api.ts",
+        "docs/architecture.md",
+        "tests/acceptance/wp-108b-register-alliance-contracts.test.ts",
+        "docs/progress/log/WP-108b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [],
+      "goal": "Expose alliance progress and register the combat common-enemy condition.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-108c",
+      "slug": "progress-alliances-and-apply-effects",
+      "title": "Progress alliances and apply effects",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-108b"
+      ],
+      "unblocks": [
+        "WP-108"
+      ],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/rules/diplomacy/{alliances,attitude,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/tech/{eurekas,system}.ts",
+        "tests/acceptance/wp-108c-progress-alliances-and-apply-effects.test.ts",
+        "docs/progress/log/WP-108c.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -4864,9 +4904,47 @@
         "docs/design/diplomacy.md"
       ],
       "specRefs": [
-        "DIP-510..DIP-620"
+        "DIP-550..DIP-570"
       ],
-      "goal": "Test friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.",
+      "goal": "Advance alliance levels and apply their cumulative effects.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-108",
+      "slug": "enforce-treaties-and-handle-joint-wars",
+      "title": "Enforce treaties and handle joint wars",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-108c"
+      ],
+      "unblocks": [
+        "WP-109"
+      ],
+      "owns": [
+        "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
+        "tests/acceptance/wp-108-enforce-treaties-and-handle-joint-wars.test.ts",
+        "docs/progress/log/WP-108.md",
+        "data/rules/constants/dip.json"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-510..DIP-540",
+        "DIP-580..DIP-620"
+      ],
+      "goal": "Verify friendship, defensive pacts, alliances, treaty cancellation and joint war.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

@@ -337,6 +337,37 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.opponentCommonEnemy"
+            },
+            "params": {
+              "type": "object",
+              "properties": {
+                "allies": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "allies"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "combat.opponentDamaged"
             },
             "params": {
