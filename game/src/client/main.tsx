@@ -329,6 +329,10 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
+  const captureTarget =
+    !preview && targeting?.type === 'MeleeAttack'
+      ? Object.values(state.cities).find(({ tile, hp }) => tile === targeting.target && hp === 0)
+      : undefined;
   const validate = (action: Command) => validateCommand(state, action, displayContext);
   const unavailable = thinking
     ? 'Wait for the other civilizations to finish their turns.'
@@ -885,6 +889,23 @@ function App() {
                 dispatch={(action) => void run(action, 'Attack resolved.')}
               >
                 Confirm attack
+              </ActionButton>
+            </section>
+          )}
+          {captureTarget && targeting && (
+            <section aria-label="Capture preview">
+              <h2>Capture preview</h2>
+              <p>{cityName(captureTarget)} has no hit points left.</p>
+              <button type="button" onClick={() => setPendingAttack(null)}>
+                Cancel capture
+              </button>
+              <ActionButton
+                action={targeting}
+                validate={validate}
+                unavailable={unavailable}
+                dispatch={(action) => void run(action, `${cityName(captureTarget)} captured.`)}
+              >
+                Confirm capture
               </ActionButton>
             </section>
           )}

@@ -519,6 +519,23 @@ test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must 
   await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
 });
 
+test('WP-030a UNIT-740 CITY-820: confirm a capture on a zero-HP city from the map', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, captureSmokeSave(false));
+  await page.getByRole('button', { name: /warrior/i }).click();
+  const target = page.getByRole('button', { name: /^Preview attack on tile / });
+  await target.press('Enter');
+  const preview = page.getByRole('region', { name: 'Capture preview' });
+  await expect(preview.getByText('Antium has no hit points left.')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('capture-preview.png') });
+  await preview.getByRole('button', { name: 'Cancel capture' }).click();
+  await expect(preview).toBeHidden();
+  await target.press('Enter');
+  await preview.getByRole('button', { name: 'Confirm capture' }).click();
+  await expect(page.getByRole('dialog', { name: 'Resolve the capture of Antium' })).toBeVisible();
+});
+
 test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {
   await loadQuickFixture(page, freeCitySmokeSave());
   const prompt = page.getByRole('dialog', { name: 'The Free City of Antium offers to join you' });
