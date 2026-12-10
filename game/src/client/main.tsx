@@ -14,6 +14,8 @@ import {
 import type { Command, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
+import { classes as greatPersonClasses, greatPersonCost } from '#rules/greatpeople/offers.ts';
+import { patronagePrice } from '#rules/greatpeople/recruitment.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
@@ -33,6 +35,7 @@ import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
+import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -1104,6 +1107,18 @@ function App() {
               submit={(command, message) => void run(command, message)}
             />
           </details>
+          <GreatPersonActions
+            state={state}
+            classes={greatPersonClasses(rules)}
+            cost={(person) => greatPersonCost(state, rules, person)}
+            price={(person, currency) =>
+              patronagePrice(state, displayContext, human, person, currency).total
+            }
+            civ={human}
+            validate={validate}
+            unavailable={unavailable}
+            submit={(command, message) => void run(command, message)}
+          />
           <PolicyTrees
             state={state}
             ctx={displayContext}

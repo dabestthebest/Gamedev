@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
+import { greatPeopleSmokeSave } from '../support/greatPeopleSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
@@ -445,6 +446,32 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
+
+test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize offered Great People', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleSmokeSave());
+  await page.getByText('Great People', { exact: true }).click();
+  const euclid = page.getByRole('region', { name: 'Euclid', exact: true });
+  const hypatia = page.getByRole('region', { name: 'Hypatia', exact: true });
+  await euclid.getByRole('button', { name: 'Pass', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Passed on Euclid.');
+  await expect(euclid.getByRole('button', { name: 'Pass', exact: true })).toBeDisabled();
+  await euclid.getByRole('button', { name: 'Recruit', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Euclid recruited.');
+  await expect(euclid).toHaveCount(0);
+  await expect(hypatia.getByRole('button', { name: 'Patronize: 455 Gold' })).toBeEnabled();
+  await expect(hypatia.getByRole('button', { name: 'Patronize: 310 Faith' })).toBeEnabled();
+  await hypatia.screenshot({ path: info.outputPath('great-person-actions.png') });
+  await hypatia.getByRole('button', { name: 'Patronize: 455 Gold' }).click();
+  await expect(page.getByRole('status')).toHaveText('Hypatia patronized.');
+  await expect(hypatia).toHaveCount(0);
+  const prophet = page.getByRole('region', { name: 'Confucius', exact: true });
+  await prophet.getByRole('button', { name: 'Patronize: 260 Faith' }).click();
+  await expect(page.getByRole('status')).toHaveText('Confucius patronized.');
+  await expect(prophet).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Found a religion', exact: true })).toBeVisible();
+});
 
 test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({
   page,
