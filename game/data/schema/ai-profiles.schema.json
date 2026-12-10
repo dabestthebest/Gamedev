@@ -3,20 +3,33 @@
   "properties": {
     "leaders": {
       "type": "object",
-      "patternProperties": {
-        "^ldr\\.[a-z0-9_]+$": {
-          "$ref": "#/$defs/leaders"
-        }
+      "properties": {
+        "ldr.montezuma": { "$ref": "#/$defs/leaders" },
+        "ldr.seondeok": { "$ref": "#/$defs/leaders" },
+        "ldr.pericles": { "$ref": "#/$defs/leaders" },
+        "ldr.victoria": { "$ref": "#/$defs/leaders" },
+        "ldr.saladin": { "$ref": "#/$defs/leaders" },
+        "ldr.trajan": { "$ref": "#/$defs/leaders" }
       },
+      "required": [
+        "ldr.montezuma",
+        "ldr.seondeok",
+        "ldr.pericles",
+        "ldr.victoria",
+        "ldr.saladin",
+        "ldr.trajan"
+      ],
       "additionalProperties": false
     },
     "difficulties": {
       "type": "object",
-      "patternProperties": {
-        "^diff\\.[a-z0-9_]+$": {
-          "$ref": "#/$defs/difficulties"
-        }
+      "properties": {
+        "diff.chieftain": { "$ref": "#/$defs/difficulties" },
+        "diff.prince": { "$ref": "#/$defs/difficulties" },
+        "diff.king": { "$ref": "#/$defs/difficulties" },
+        "diff.emperor": { "$ref": "#/$defs/difficulties" }
       },
+      "required": ["diff.chieftain", "diff.prince", "diff.king", "diff.emperor"],
       "additionalProperties": false
     }
   },
