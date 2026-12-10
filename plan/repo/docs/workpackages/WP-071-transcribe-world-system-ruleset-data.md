@@ -25,6 +25,8 @@ This package owns an implementation deliverable rather than a new rule. The link
 
 Use the linked source sections for continued rules, constants, tables, exact signatures and fixtures. Architecture Tables 3.1b and 3.6–3.11 govern exported selectors, state, commands, events and round order. For a content package, transcribe the applicable data rows and IDs as written; do not infer or tune missing values.
 
+The user delegated the choice of belief `aiTags`. Tag each belief by its declared effect kinds, using the schema vocabulary: yield effects → `yields`; growth → `growth`; grant → `unitGrant`; amenities → `amenities`; housing → `housing`; production bonuses → `production`; Great Person points → `greatPeople`; Faith purchases and discounts → `faithPurchase`; pressure and Missionary cap → `religionSpread`; combat strength → `combat`. Use the sorted, deduplicated union. The tag for a given kind does not vary by belief or effect parameters. Tags do not change effects or AI scoring.
+
 ## Acceptance checks
 
 1. **WP-071-AC1 — Package outcome.** Populate eras, beliefs, religion labels, city-states, great people, trade, diplomacy, natural and world wonders using their canonical tables.

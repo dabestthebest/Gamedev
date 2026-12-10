@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { buildRuleset } from '#data/ruleset.ts';
+import { beliefTags, checkContentRecords, readContentInputs } from '#tools/check-content.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 test('WP-071-AC1 WP-071-AC2 WP-071-AC3 GP-020 GP-720: Great Person grants retain order and fixed-point values', () => {
@@ -95,7 +96,7 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 GP-010 GP-620: Great Person classes refer
   }
 });
 
-test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows preserve canonical effects without AI tags', () => {
+test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows preserve canonical effects', () => {
   const { order, records } = loadRuleset();
   expect(order.bel).toEqual([
     'bel.earth_spirits',
@@ -124,7 +125,6 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows pres
     'bel.dar_e_mehr',
     'bel.stupa',
   ]);
-  for (const id of order.bel!) expect(records[id]).not.toHaveProperty('aiTags');
   expect(records['bel.earth_spirits']?.effects).toEqual([
     {
       kind: 'yield.perDistrictNeighbour',
@@ -153,6 +153,22 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC3 REL-130 REL-440 REL-620: belief rows pres
     when: [],
     params: { unit: 'unit.missionary', amount: 1 },
   });
+});
+
+test('WP-071-AC2 WP-071-AC3: every belief has nonempty AI tags matching its effects', () => {
+  const { order, records } = loadRuleset();
+  for (const id of order.bel!) {
+    const { aiTags, effects } = records[id]!;
+    expect(aiTags, id).toEqual(beliefTags(effects));
+    expect(aiTags, id).not.toEqual([]);
+  }
+  expect(records['bel.fertility_rites']?.aiTags).toEqual(['growth', 'unitGrant']);
+  expect(records['bel.holy_order']?.aiTags).toEqual(['faithPurchase', 'religionSpread']);
+  const { catalog, files } = readContentInputs();
+  const row = files['beliefs.json']![0] as Record<string, unknown>;
+  expect(
+    checkContentRecords({ 'beliefs.json': [{ ...row, aiTags: ['combat'] }] }, catalog, new Set()),
+  ).toEqual(['ERROR content data/rules/beliefs.json: bel.earth_spirits: expected aiTags [yields]']);
 });
 
 test('WP-071-AC1 WP-071-AC2 WP-071-AC3 ERA-210 ERA-250: historic moments and dedications preserve their canonical order and links', () => {

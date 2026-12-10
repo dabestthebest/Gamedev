@@ -2,6 +2,7 @@
   {
     "id": "bel.earth_spirits",
     "class": "pantheon",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perDistrictNeighbour",
@@ -20,6 +21,7 @@
   {
     "id": "bel.sacred_path",
     "class": "pantheon",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perDistrictNeighbour",
@@ -37,6 +39,7 @@
   {
     "id": "bel.stone_circles",
     "class": "pantheon",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.flat",
@@ -59,6 +62,7 @@
   {
     "id": "bel.fertility_rites",
     "class": "pantheon",
+    "aiTags": ["growth", "unitGrant"],
     "effects": [
       {
         "kind": "growth.pct",
@@ -81,6 +85,7 @@
   {
     "id": "bel.river_goddess",
     "class": "pantheon",
+    "aiTags": ["amenities", "housing"],
     "effects": [
       {
         "kind": "amenity.flat",
@@ -113,6 +118,7 @@
   {
     "id": "bel.city_patron_goddess",
     "class": "pantheon",
+    "aiTags": ["production"],
     "effects": [
       {
         "kind": "production.pct",
@@ -133,6 +139,7 @@
   {
     "id": "bel.divine_spark",
     "class": "pantheon",
+    "aiTags": ["greatPeople"],
     "effects": [
       {
         "kind": "gpp.perDistrict",
@@ -148,6 +155,7 @@
   {
     "id": "bel.god_of_the_forge",
     "class": "pantheon",
+    "aiTags": ["production"],
     "effects": [
       {
         "kind": "production.pct",
@@ -186,6 +194,7 @@
   {
     "id": "bel.god_of_the_sea",
     "class": "pantheon",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.flat",
@@ -208,6 +217,7 @@
   {
     "id": "bel.tithe",
     "class": "founder",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perFollowingCity",
@@ -239,6 +249,7 @@
   {
     "id": "bel.pilgrimage",
     "class": "founder",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perFollowingCity",
@@ -270,6 +281,7 @@
   {
     "id": "bel.world_church",
     "class": "founder",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perForeignFollowers",
@@ -285,6 +297,7 @@
   {
     "id": "bel.cross_cultural_dialogue",
     "class": "founder",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.perForeignFollowers",
@@ -300,6 +313,7 @@
   {
     "id": "bel.work_ethic",
     "class": "follower",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.flat",
@@ -338,6 +352,7 @@
   {
     "id": "bel.choral_music",
     "class": "follower",
+    "aiTags": ["yields"],
     "effects": [
       {
         "kind": "yield.flat",
@@ -376,6 +391,7 @@
   {
     "id": "bel.feed_the_world",
     "class": "follower",
+    "aiTags": ["housing", "yields"],
     "effects": [
       {
         "kind": "yield.flat",
@@ -444,6 +460,7 @@
   {
     "id": "bel.jesuit_education",
     "class": "follower",
+    "aiTags": ["faithPurchase"],
     "effects": [
       {
         "kind": "purchase.allow",
@@ -459,6 +476,7 @@
   {
     "id": "bel.scripture",
     "class": "enhancer",
+    "aiTags": ["religionSpread"],
     "effects": [
       {
         "kind": "religionPressure.pct",
@@ -490,6 +508,7 @@
   {
     "id": "bel.holy_order",
     "class": "enhancer",
+    "aiTags": ["faithPurchase", "religionSpread"],
     "effects": [
       {
         "kind": "cost.pct",
@@ -525,6 +544,7 @@
   {
     "id": "bel.defender_of_the_faith",
     "class": "enhancer",
+    "aiTags": ["combat"],
     "effects": [
       {
         "kind": "combat.strength",
@@ -552,6 +572,7 @@
   {
     "id": "bel.crusade",
     "class": "enhancer",
+    "aiTags": ["combat"],
     "effects": [
       {
         "kind": "combat.strength",
@@ -579,6 +600,7 @@
   {
     "id": "bel.meeting_house",
     "class": "worship",
+    "aiTags": ["faithPurchase"],
     "worshipBuilding": "bld.meeting_house",
     "effects": [
       {
@@ -595,6 +617,7 @@
   {
     "id": "bel.wat",
     "class": "worship",
+    "aiTags": ["faithPurchase"],
     "worshipBuilding": "bld.wat",
     "effects": [
       {
@@ -611,6 +634,7 @@
   {
     "id": "bel.dar_e_mehr",
     "class": "worship",
+    "aiTags": ["faithPurchase"],
     "worshipBuilding": "bld.dar_e_mehr",
     "effects": [
       {
@@ -627,6 +651,7 @@
   {
     "id": "bel.stupa",
     "class": "worship",
+    "aiTags": ["faithPurchase"],
     "worshipBuilding": "bld.stupa",
     "effects": [
       {

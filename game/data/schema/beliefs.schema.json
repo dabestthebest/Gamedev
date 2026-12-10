@@ -21,9 +21,28 @@
       "worshipBuilding": {
         "type": "string",
         "idCategory": "bld"
+      },
+      "aiTags": {
+        "type": "array",
+        "minItems": 1,
+        "uniqueItems": true,
+        "items": {
+          "enum": [
+            "amenities",
+            "combat",
+            "faithPurchase",
+            "greatPeople",
+            "growth",
+            "housing",
+            "production",
+            "religionSpread",
+            "unitGrant",
+            "yields"
+          ]
+        }
       }
     },
-    "required": ["id", "class", "effects"],
+    "required": ["id", "class", "effects", "aiTags"],
     "additionalProperties": false,
     "if": {
       "properties": {
