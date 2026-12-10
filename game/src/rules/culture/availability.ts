@@ -36,6 +36,7 @@ function wired(effect: Effect) {
           effect.params.from === 'ownStateReligionCities') ||
         effect.kind === 'special' ||
         effect.kind === 'tradeRoute.capacity' ||
+        effect.kind === 'tradeRoute.plunderImmune' ||
         effect.kind === 'tradeRoute.yield' ||
         (effect.kind === 'yield.fromYield' &&
           effect.params.from === 'faith' &&

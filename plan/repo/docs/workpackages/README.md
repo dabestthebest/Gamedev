@@ -204,7 +204,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-116"></a>[WP-116: Offer great people and accumulate points](WP-116-offer-great-people-and-accumulate-points.md) | C | [WP-103](#wp-103), [WP-114](#wp-114) | `GP-010..GP-250` |
 | <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |
 | <a id="wp-118"></a>[WP-118: Race for world wonders](WP-118-race-for-world-wonders.md) | B | [WP-055](#wp-055), [WP-071](#wp-071), [WP-100](#wp-100) | `DIST-750..DIST-880` |
-| <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133) | `TRADE-700..TRADE-830` |
+| <a id="wp-119"></a>[WP-119: Integrate trade with diplomacy and religion](WP-119-integrate-trade-with-diplomacy-and-religion.md) | C | [WP-110](#wp-110), [WP-133](#wp-133), [WP-119a](#wp-119a) | `TRADE-700..TRADE-830` |
+| <a id="wp-119a"></a>[WP-119a: Register trader immunity](WP-119a-register-trader-immunity.md) | H | [WP-133](#wp-133) | — |
 | <a id="wp-120"></a>[WP-120: Expose relations, deals and diplomatic prompts](WP-120-expose-relations-deals-and-diplomatic-prompts.md) | F | [WP-068b](#wp-068b), [WP-110](#wp-110), [WP-120a](#wp-120a) | `UI-620..UI-680` |
 | <a id="wp-120a"></a>[WP-120a: Prompt for pending proposals](WP-120a-prompt-for-pending-proposals.md) | F | [WP-068b](#wp-068b), [WP-109](#wp-109) | — |
 | <a id="wp-121"></a>[WP-121: Expose world dashboards and event notices](WP-121-expose-world-dashboards-and-event-notices.md) | F | [WP-077a](#wp-077a), [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-120](#wp-120), [WP-127](#wp-127), [WP-121a](#wp-121a), [WP-121b](#wp-121b), [WP-121c](#wp-121c) | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |

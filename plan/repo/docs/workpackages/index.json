@@ -5742,7 +5742,8 @@
       "size": "M",
       "deps": [
         "WP-110",
-        "WP-133"
+        "WP-133",
+        "WP-119a"
       ],
       "unblocks": [
         "WP-121",
@@ -5751,6 +5752,7 @@
       ],
       "owns": [
         "src/rules/trade/**/!(slice|commands|events).ts",
+        "src/rules/diplomacy/selectors.ts",
         "tests/unit/rules/trade/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-119-integrate-trade-with-diplomacy-and-religion.test.ts",
         "docs/progress/log/WP-119.md"
@@ -5767,6 +5769,34 @@
         "TRADE-700..TRADE-830"
       ],
       "goal": "Check embargo, plunder and passive pressure as war and religious ownership change.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-119a",
+      "slug": "register-trader-immunity",
+      "title": "Register trader immunity",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-133"],
+      "unblocks": ["WP-119"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/WP-{119,119a,133}-*.md",
+        "docs/workpackages/README.md",
+        "data/schema/effects/tradeRoute.plunderImmune.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/{kinds/tradeRoute.plunderImmune,_generated/kinds}.ts",
+        "src/rules/culture/availability.ts",
+        "tests/acceptance/wp-119a-register-trader-immunity.test.ts",
+        "docs/progress/log/WP-119a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Register the existing TRADE-730 effect and expose it to policy availability.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6755,6 +6785,7 @@
       "unblocks": [
         "WP-117",
         "WP-119",
+        "WP-119a",
         "WP-134",
         "WP-121d"
       ],

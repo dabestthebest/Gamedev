@@ -3017,7 +3017,6 @@ export default {
           "const": "tradeRoute.plunderImmune"
         },
         "params": {
-          "$comment": "deferred-to-WP-119",
           "type": "object",
           "additionalProperties": false,
           "properties": {

@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
+| Depends on | [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md), [WP-119a](WP-119a-register-trader-immunity.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `TRADE-700..TRADE-830` |
@@ -14,7 +14,7 @@
 
 Check embargo, plunder and passive pressure as war and religious ownership change.
 
-- **Owns in the game repo:** `src/rules/trade/**/!(slice|commands|events).ts`, `tests/unit/rules/trade/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-119-integrate-trade-with-diplomacy-and-religion.test.ts`, `docs/progress/log/WP-119.md`.
+- **Owns in the game repo:** `src/rules/trade/**/!(slice|commands|events).ts`, `src/rules/diplomacy/selectors.ts` for trade route counting, `tests/unit/rules/trade/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-119-integrate-trade-with-diplomacy-and-religion.test.ts`, `docs/progress/log/WP-119.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/trade.md](../design/trade.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
