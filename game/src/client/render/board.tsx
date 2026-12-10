@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
@@ -34,6 +35,8 @@ export function Board({
   choose,
   contextAction,
   marks,
+  inspect,
+  renderMark,
   grid = true,
 }: {
   state: Readonly<GameState>;
@@ -46,6 +49,8 @@ export function Board({
   choose(tile: number): void;
   contextAction?(tile: number): void;
   marks?: ReadonlyMap<number, TileMark>;
+  inspect?(tile: number | null): void;
+  renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
 }) {
   const { map } = state;
@@ -68,6 +73,10 @@ export function Board({
       tabindex={0}
       style={{ touchAction: 'none' }}
       {...camera}
+      onFocusIn={(event) => {
+        const tile = (event.target as Element).getAttribute('data-tile');
+        if (tile !== null) inspect?.(marks?.has(Number(tile)) ? Number(tile) : null);
+      }}
     >
       <defs>
         <pattern id="lens-dots" width="6" height="6" patternUnits="userSpaceOnUse">
@@ -120,6 +129,7 @@ export function Board({
             role={actionable ? 'button' : undefined}
             aria-label={actionable ? label : undefined}
             tabindex={actionable ? 0 : undefined}
+            onPointerMove={() => inspect?.(mark ? tile : null)}
             onClick={() => choose(tile)}
             onContextMenu={(event) => {
               if (!contextAction) return;
@@ -176,13 +186,13 @@ export function Board({
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
                 )}
                 <text x="-14" y="-6">
-                  {mark.label}
+                  {renderMark ? renderMark(mark, 'label') : mark.label}
                 </text>
                 <text x="6" y="-6">
                   {mark.resource}
                 </text>
                 <text x="-17" y="18">
-                  {mark.yieldLabel}
+                  {renderMark ? renderMark(mark, 'yields') : mark.yieldLabel}
                 </text>
               </g>
             )}

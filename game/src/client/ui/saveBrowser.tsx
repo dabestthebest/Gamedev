@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
+import { Num } from './num.tsx';
 
 const maxNameLength = 40;
 
@@ -50,7 +51,7 @@ export function SaveBrowser({ records, defaultName, disabled, invoke, save, load
           {records.map(({ id, kind, meta }) => (
             <li key={id}>
               <span>
-                {meta.name} · {kind} · Turn {meta.turn} · Seed {meta.seed}{' '}
+                {meta.name} · {kind} · Turn <Num value={meta.turn} /> · Seed {meta.seed}{' '}
               </span>
               <button type="button" disabled={disabled} onClick={() => invoke(() => load(id))}>
                 Load {meta.name}

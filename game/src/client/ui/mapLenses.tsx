@@ -254,9 +254,11 @@ export function lensMarks(
         (kind === 'strategic' ? '▲' : kind === 'luxury' ? '◆' : '◇') +
         (visible && isSource(state, ctx, tile, civ) ? '✓' : '');
       mark.title = empireName(resource);
+      mark.content = resource;
     }
     if (toggles.yields) {
       const amounts = tileYield(state, ctx, tile, civ, 'worked', visibility);
+      mark.yields = amounts;
       mark.yieldLabel = Object.entries(amounts)
         .flatMap(([kind, n]) => (n.total ? [`${formatNum(n.unit, n.total)}${kind[0]}`] : []))
         .join(' ');
@@ -273,6 +275,7 @@ export function lensMarks(
       if (!site.ok) mark.title = site.reason;
       else {
         const score = siteValue(state, ctx, civ, tile, fog);
+        mark.founding = { score, housing: site.housing, claimed: site.claimed.length };
         const parts = score.parts.map(({ label, value }) => `${label}: ${value}`);
         mark.title = [
           `Site value: ${score.total}`,
@@ -284,7 +287,7 @@ export function lensMarks(
     } else if (active === 2 && visible && owner === civ && terrain.city !== null) {
       const city = state.cities[terrain.city];
       const options = districtFilter ? [districtFilter] : (rules.order.dist ?? []);
-      let best: { id: string; total: number } | undefined;
+      let best: { id: string; value: ReturnType<typeof adjacency> } | undefined;
       if (city)
         for (const id of options) {
           if (
@@ -297,13 +300,15 @@ export function lensMarks(
             ).ok
           )
             continue;
-          const { total } = adjacency(state, ctx, civ, id as District, tile);
-          if (!best || total > best.total) best = { id, total };
+          const value = adjacency(state, ctx, civ, id as District, tile);
+          if (!best || value.total > best.value.total) best = { id, value };
         }
       if (best)
         Object.assign(mark, {
-          label: `+${formatNum('T10', best.total)} ▦`,
+          label: `+${formatNum('T10', best.value.total)} ▦`,
           title: empireName(best.id),
+          content: best.id,
+          adjacency: best.value,
         });
     } else if (active === 4 && visible && owner === civ) {
       const embarked = isWater(state, tile);
@@ -318,6 +323,7 @@ export function lensMarks(
         Object.assign(mark, {
           label: resource && !view?.improvement ? '◇⚒' : '⚒',
           title: empireName(available),
+          content: available,
         });
       else if (resource && !view?.improvement) mark.label = '◇';
     } else if (
@@ -329,6 +335,7 @@ export function lensMarks(
       Object.assign(mark, {
         tint: palette[owner % palette.length],
         label: String(owner + 1),
+        ownerNumber: owner + 1,
         pattern: 'emblem',
       });
     } else if (active === 6) {
@@ -341,10 +348,13 @@ export function lensMarks(
         Object.assign(mark, {
           tint: palette[route % palette.length],
           label: String(route + 1),
+          ownerNumber: route + 1,
           pattern: 'emblem',
         });
-      if (post) mark.label = mark.label ? `${mark.label} ◆` : '◆';
-      else if (range?.has(tile) && !mark.label) mark.label = '·';
+      if (post) {
+        mark.label = mark.label ? `${mark.label} ◆` : '◆';
+        mark.tradingPost = true;
+      } else if (range?.has(tile) && !mark.label) mark.label = '·';
     }
     if (Object.keys(mark).length) marks.set(tile, mark);
   }

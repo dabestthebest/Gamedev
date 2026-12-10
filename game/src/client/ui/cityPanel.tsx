@@ -76,9 +76,9 @@ export function CityPanel({
         </label>{' '}
         <ActionButton
           action={rename}
+          submit
           validate={validate}
           unavailable={disabled ? 'City controls are unavailable.' : undefined}
-          dispatch={(command) => submit(command, 'City renamed.')}
         >
           Rename
         </ActionButton>

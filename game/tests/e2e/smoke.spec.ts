@@ -574,6 +574,53 @@ test('WP-068a-AC2 UI-850: unit hover explains content and Shift-click opens its 
   await expect(settler).toHaveAttribute('aria-pressed', 'false');
 });
 
+test('WP-068b-AC2 ARCH-860 UI-850: an explored map tile exposes its site score breakdown', async ({
+  page,
+}, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  const tiles = page
+    .locator('[data-fog="visible"]')
+    .filter({ has: page.locator('title', { hasText: 'Site value:' }) });
+  const index = await tiles.evaluateAll((entries) =>
+    entries.findIndex((tile) => {
+      const { left, top, width, height } = tile.querySelector('polygon')!.getBoundingClientRect();
+      return tile.contains(document.elementFromPoint(left + width / 2, top + height / 2));
+    }),
+  );
+  expect(index).toBeGreaterThanOrEqual(0);
+  await tiles.nth(index).locator(':scope > polygon').hover();
+  const preview = page.locator('[aria-label="Tile preview"]');
+  await expect(preview).toContainText('Water housing:');
+  const value = preview.getByRole('button', { name: /site value/i });
+  await value.scrollIntoViewIfNeeded();
+  await page.mouse.move(1, 1);
+  await value.hover();
+  const tooltip = preview.getByRole('tooltip');
+  await expect(tooltip).toContainText(/Ring [123]/i);
+  await expect(tooltip).toContainText('Total:');
+  await page.screenshot({ path: info.outputPath('map-site-breakdown.png') });
+  await page.keyboard.press('Escape');
+  await expect(tooltip).toHaveCount(0);
+  await expect(page.getByRole('combobox', { name: 'Map lens' })).toHaveValue('1');
+});
+
+test('WP-068b-AC2 ARCH-860 UI-850: production Shift-click appends without opening Civilopedia', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await page.getByText(/^Production · /).click();
+  await page.getByRole('button', { name: 'Produce Warrior' }).click();
+  await page.getByRole('button', { name: 'Produce Scout' }).click({ modifiers: ['Shift'] });
+  const queue = page
+    .getByText('Queue:', { exact: false })
+    .filter({ has: page.getByRole('button', { name: 'Warrior', exact: true }) });
+  await expect(queue).toHaveText('Queue: Warrior, Scout');
+  await expect(page.getByRole('dialog', { name: 'Civilopedia' })).toBeHidden();
+});
+
 test('WP-068-AC2 UI-790 review: reselecting a Settler restores its automatic lens', async ({
   page,
 }) => {

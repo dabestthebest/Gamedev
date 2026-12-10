@@ -5,6 +5,7 @@ import type { Command, GameState } from '#rules/api.ts';
 import { empireName, eurekaDescriptions } from './empireContent.ts';
 import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
 import { Num } from './num.tsx';
+import { ActionButton } from './actionButton.tsx';
 
 type Research = Extract<Command, { type: 'SetResearch' }>;
 type Tech = Research['queue'][number];
@@ -56,12 +57,14 @@ export function ResearchTree({
   rules,
   civ,
   disabled,
+  validate,
   submit,
 }: {
   state: Readonly<GameState>;
   rules: Ruleset;
   civ: number;
   disabled: boolean;
+  validate: Parameters<typeof ActionButton>[0]['validate'];
   submit(command: Research, message: string): void;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
@@ -105,11 +108,11 @@ export function ResearchTree({
       y(target.row) + cardHeight / 2 - viewport.current.clientHeight / 2,
     );
   }
-  function replaceQueue(next: Tech[]) {
-    submit(
-      { type: 'SetResearch', civ, queue: next },
-      next[0] ? `Researching ${empireName(next[0])}.` : 'Research queue emptied.',
-    );
+  const researchCommand = (queue: Tech[]): Research => ({ type: 'SetResearch', civ, queue });
+  function replaceQueue(command: Command) {
+    if (command.type !== 'SetResearch' || disabled || !validate(command).ok) return;
+    const [next] = command.queue;
+    submit(command, next ? `Researching ${empireName(next)}.` : 'Research queue emptied.');
   }
   return (
     <>
@@ -166,13 +169,22 @@ export function ResearchTree({
               onInput={(event) => setSearch(event.currentTarget.value)}
             />
           </label>
-          <button
-            type="button"
-            disabled={disabled || locked || queue.length < 2}
-            onClick={() => current && replaceQueue([current])}
+          <ActionButton
+            action={current ? researchCommand([current]) : undefined}
+            validate={validate}
+            unavailable={
+              disabled
+                ? 'Wait for the other civilizations to finish their turns.'
+                : locked
+                  ? 'Future Tech is automatic.'
+                  : queue.length < 2
+                    ? 'There are no planned technologies to clear.'
+                    : undefined
+            }
+            dispatch={replaceQueue}
           >
             Clear queue
-          </button>
+          </ActionButton>
         </div>
         {query && !options.some(matches) && <p>No matching technologies or unlocks.</p>}
         <div class="tech-viewport" ref={viewport} tabIndex={0} aria-label="Technology grid">
@@ -212,6 +224,11 @@ export function ResearchTree({
                   const completed = known.has(tech);
                   const position = queue.indexOf(tech);
                   const canPlan = !disabled && !locked && !completed && path.length > 0;
+                  const plan = researchCommand(path);
+                  const append = researchCommand([
+                    ...queue,
+                    ...path.filter((id) => !queue.includes(id)),
+                  ]);
                   const status = completed
                     ? 'Completed'
                     : position === 0
@@ -243,17 +260,17 @@ export function ResearchTree({
                       }}
                       onClick={(event) => {
                         if (!canPlan) return;
-                        replaceQueue(
-                          event.shiftKey
-                            ? [...queue, ...path.filter((id) => !queue.includes(id))]
-                            : path,
-                        );
+                        replaceQueue(event.shiftKey ? append : plan);
                       }}
                       onContextMenu={(event) => {
                         if (!canPlan || position < 0) return;
                         event.preventDefault();
                         replaceQueue(
-                          queue.filter((id) => id !== tech && !byTech.get(id)?.path.includes(tech)),
+                          researchCommand(
+                            queue.filter(
+                              (id) => id !== tech && !byTech.get(id)?.path.includes(tech),
+                            ),
+                          ),
                         );
                       }}
                     >
@@ -271,9 +288,17 @@ export function ResearchTree({
                         · <Num value={turnCount ?? '—'} /> turns · {status}
                       </span>
                       {canPlan && (
-                        <button type="button" class="tech-plan" aria-label={`Plan ${name}`}>
+                        <ActionButton
+                          action={plan}
+                          shiftAction={append}
+                          stopPropagation
+                          validate={validate}
+                          dispatch={replaceQueue}
+                          className="tech-plan"
+                          label={`Plan ${name}`}
+                        >
                           ↵
-                        </button>
+                        </ActionButton>
                       )}
                       {path.length > 1 && (
                         <span class="empire-reader">Path: {path.map(empireName).join(' → ')}</span>

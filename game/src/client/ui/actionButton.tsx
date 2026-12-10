@@ -35,31 +35,51 @@ export function ActionButton({
   children,
   details,
   openSource,
+  hotkey,
+  submit = false,
+  shiftAction,
+  stopPropagation = false,
+  label,
 }: {
   action: Command | undefined;
   validate(command: Command): ReturnType<typeof validateCommand>;
-  dispatch(command: Command): void;
+  dispatch?(command: Command): void;
   unavailable?: string | undefined;
   className?: string;
   children: ComponentChildren;
   details?: ComponentChildren;
   openSource?: (() => void) | undefined;
+  hotkey?: string;
+  submit?: boolean;
+  shiftAction?: Command;
+  stopPropagation?: boolean;
+  label?: string;
 }) {
   const result = action && validate(action);
   const reason =
-    unavailable ?? (!result ? 'Select a unit first.' : result.ok ? null : refusal(result));
+    unavailable ??
+    (!action ? 'Select a unit first.' : result && !result.ok ? refusal(result) : null);
   const trigger = (props: TooltipTrigger = {}) => (
     <button
       {...props}
-      type="button"
+      type={submit ? 'submit' : 'button'}
       class={className}
+      aria-label={label}
+      aria-keyshortcuts={hotkey}
       aria-disabled={reason ? 'true' : undefined}
       onClick={(event) => {
-        if (event.shiftKey && openSource) openSource();
-        else if (!reason && action) dispatch(action);
+        if (stopPropagation) event.stopPropagation();
+        if (event.shiftKey && openSource) {
+          event.preventDefault();
+          openSource();
+        } else if (reason) event.preventDefault();
+        else if (!submit && action) {
+          const command = event.shiftKey && shiftAction ? shiftAction : action;
+          if (command === action || validate(command).ok) dispatch?.(command);
+        }
       }}
     >
-      {children}
+      {hotkey && <kbd>{hotkey}</kbd>} {children}
     </button>
   );
   if (!reason && !details) return trigger();

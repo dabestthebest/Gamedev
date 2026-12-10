@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { createContext, validateCommand } from '#rules/api.ts';
+import { applyCommand, createContext, validateCommand } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
@@ -24,6 +24,7 @@ import { unitAttacks } from '#client/ui/combatPreview.ts';
 import type { UnitAttack } from '#client/ui/combatPreview.ts';
 import { VillageReward } from '#client/ui/villageReward.tsx';
 import { LensBar, lensMarks, useMapLenses } from '#client/ui/mapLenses.tsx';
+import { MapReadout, renderMapMark } from '#client/ui/mapReadout.tsx';
 import { empireName } from '#client/ui/empireContent.ts';
 import {
   cityChoices,
@@ -142,6 +143,7 @@ function App() {
     name: string;
   } | null>(null);
   const policyDialog = useRef<HTMLDialogElement>(null);
+  const [inspectedTile, inspectTile] = useState<number | null>(null);
   useEffect(() => {
     if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
   }, [pendingPolicy]);
@@ -202,6 +204,20 @@ function App() {
   const unavailable = thinking
     ? 'Wait for the other civilizations to finish their turns.'
     : undefined;
+  const layoutCommands = (suggestions ?? []).map(({ kind, tile }): Command => ({
+    type: 'SetPin',
+    civ: human,
+    kind,
+    tile,
+  }));
+  function validateLayout() {
+    const preview = structuredClone(state);
+    for (const command of layoutCommands) {
+      const result = applyCommand(preview, command, displayContext);
+      if (!result.ok) return result;
+    }
+    return { ok: true } as const;
+  }
   const moves = new Map(
     legal.flatMap((action) =>
       action.type === 'MoveUnit' && action.unit === selected
@@ -218,14 +234,15 @@ function App() {
       if (game.fog(at) !== 'unexplored')
         marks.set(at, {
           ...marks.get(at),
-          pin: { label: '●', title: `Pin: ${empireName(kind)}` },
+          pin: { label: '●', title: `Pin: ${empireName(kind)}`, content: kind },
         });
     }
   for (const { tile, kind } of suggestions ?? [])
     marks.set(tile, {
       ...marks.get(tile),
-      pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}` },
+      pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
+  const inspectedMark = inspectedTile === null ? undefined : marks.get(inspectedTile);
   const mapAttacks = city ? strikes : attacks;
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
@@ -338,6 +355,7 @@ function App() {
           select(null);
           showCity(null);
           setPendingAttack(null);
+          inspectTile(null);
           setGameId(crypto.randomUUID());
           setStarted(performance.now());
           setElapsed(0);
@@ -357,6 +375,7 @@ function App() {
           select(null);
           showCity(null);
           setPendingAttack(null);
+          inspectTile(null);
           setNotice(`Loaded Turn ${game.state.meta.turn}.`);
           setRevision((n) => n + 1);
         }}
@@ -380,6 +399,8 @@ function App() {
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
+            inspect={inspectTile}
+            renderMark={renderMapMark}
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
@@ -419,6 +440,14 @@ function App() {
             <span>Explored fog</span>
             <span>Unexplored</span>
           </div>
+          {inspectedMark && inspectedTile !== null && (
+            <MapReadout
+              tile={inspectedTile}
+              mark={inspectedMark}
+              rules={rules}
+              open={civilopedia.open}
+            />
+          )}
         </section>
         <aside aria-label="Turn controls">
           <h2>Units</h2>
@@ -532,22 +561,30 @@ function App() {
                 <>
                   <p>
                     {suggestions.length
-                      ? suggestions
-                          .map(({ kind, tile }) => `${empireName(kind)} · tile ${tile}`)
-                          .join(', ')
+                      ? suggestions.map(({ kind, tile }, index) => (
+                          <span key={tile}>
+                            {index > 0 && ', '}
+                            <ContentTooltip rules={rules} id={kind} open={civilopedia.open} />
+                            {' · tile '}
+                            <Num value={tile} />
+                          </span>
+                        ))
                       : 'No layout suggestions.'}
                   </p>
-                  <button
-                    type="button"
-                    disabled={thinking || !suggestions.length}
-                    onClick={async () => {
+                  <ActionButton
+                    action={layoutCommands[0]}
+                    validate={validateLayout}
+                    unavailable={
+                      unavailable ?? (!layoutCommands.length ? 'No layout suggestions.' : undefined)
+                    }
+                    dispatch={async () => {
+                      if (!validateLayout().ok) return;
                       suggest(null);
-                      for (const { kind, tile } of suggestions)
-                        await run({ type: 'SetPin', civ: human, kind, tile }, 'Layout pin set.');
+                      for (const command of layoutCommands) await run(command, 'Layout pin set.');
                     }}
                   >
                     Accept all
-                  </button>
+                  </ActionButton>
                   <button type="button" onClick={() => suggest(null)}>
                     Dismiss
                   </button>
@@ -579,35 +616,73 @@ function App() {
               disabled={thinking}
               onClick={() => setPendingAttack(strike)}
             >
-              {strike.type === 'CityStrike'
-                ? 'City strike'
-                : `Encampment ${strike.district} strike`}{' '}
-              on tile {strike.target}
+              {strike.type === 'CityStrike' ? (
+                'City strike'
+              ) : (
+                <>
+                  Encampment <Num value={strike.district} /> strike
+                </>
+              )}{' '}
+              on tile <Num value={strike.target} />
             </button>
           ))}
           {cities.map((city) => (
             <details key={city.id}>
               <summary>Production · {cityName(city)}</summary>
-              <p>Queue: {city.queue.length ? city.queue.map(queueLabel).join(', ') : 'Empty'}</p>
+              <p>
+                Queue:{' '}
+                {city.queue.length
+                  ? city.queue.map((item, index) => {
+                      const id =
+                        item.kind === 'repair'
+                          ? (item.building ?? state.districts.byTile[item.tile]?.type)
+                          : item.id;
+                      return (
+                        <span key={index}>
+                          {index > 0 && ', '}
+                          {item.kind === 'repair' && 'Repair '}
+                          {id ? (
+                            <ContentTooltip rules={rules} id={id} open={civilopedia.open} />
+                          ) : (
+                            'district'
+                          )}
+                          {'tile' in item && (
+                            <>
+                              {' '}
+                              (tile <Num value={item.tile} />)
+                            </>
+                          )}
+                        </span>
+                      );
+                    })
+                  : 'Empty'}
+              </p>
               {cityChoices(legal, city.id).map((command) => {
                 const item = command.type === 'SetQueue' ? command.items[0]! : command.item;
                 const verb = command.type === 'SetQueue' ? 'Produce' : 'Buy';
                 const label = queueLabel(item);
+                const id =
+                  item.kind === 'repair'
+                    ? (item.building ?? state.districts.byTile[item.tile]?.type)
+                    : item.id;
+                const replace =
+                  command.type === 'SetQueue'
+                    ? { ...command, items: [item, ...city.queue.slice(1)] }
+                    : command;
                 return (
                   <ActionButton
                     key={`${verb}-${label}`}
-                    action={command}
+                    action={replace}
+                    {...(command.type === 'SetQueue'
+                      ? { shiftAction: { ...command, items: [...city.queue, item] } }
+                      : {})}
                     validate={validate}
                     unavailable={unavailable}
-                    details={
-                      item.kind !== 'repair' && <ContentDetails rules={rules} id={item.id} />
-                    }
+                    details={id && <ContentDetails rules={rules} id={id} />}
                     openSource={
-                      command.type === 'PurchaseItem' && item.kind !== 'repair'
-                        ? () => civilopedia.open(item.id)
-                        : undefined
+                      command.type === 'PurchaseItem' && id ? () => civilopedia.open(id) : undefined
                     }
-                    dispatch={() => {
+                    dispatch={(action) => {
                       if (
                         item.kind === 'district' &&
                         !state.districts.byTile[item.tile] &&
@@ -616,13 +691,18 @@ function App() {
                         )
                       )
                         return;
-                      void run(
-                        command,
-                        `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`,
-                      );
+                      void run(action, `${label}: ${verb === 'Produce' ? 'queued' : 'purchased'}.`);
                     }}
                   >
-                    {verb} {label}
+                    {verb}{' '}
+                    {'tile' in item ? (
+                      <>
+                        {label.slice(0, label.lastIndexOf(' (tile '))} (tile{' '}
+                        <Num value={item.tile} />)
+                      </>
+                    ) : (
+                      label
+                    )}
                   </ActionButton>
                 );
               })}
@@ -650,6 +730,7 @@ function App() {
               rules={rules}
               civ={human}
               disabled={thinking}
+              validate={validate}
               submit={(command, message) => void run(command, message)}
             />
           </details>
@@ -676,6 +757,7 @@ function App() {
                 method="dialog"
                 onSubmit={(event) => {
                   event.preventDefault();
+                  if (thinking || !validate(pendingPolicy.command).ok) return;
                   const skip = new FormData(event.currentTarget).has('skip');
                   policyDialog.current?.close();
                   if (skip) rememberPolicyConfirmationOptOut();
@@ -690,13 +772,23 @@ function App() {
                 <button type="button" onClick={() => policyDialog.current?.close()}>
                   Cancel
                 </button>{' '}
-                <button type="submit">Confirm</button>
+                <ActionButton
+                  action={pendingPolicy.command}
+                  validate={validate}
+                  unavailable={unavailable}
+                  submit
+                >
+                  Confirm
+                </ActionButton>
               </form>
             </dialog>
           )}
           {!thinking && villageOffer && villageChoices.length > 0 && (
             <VillageReward
               key={villageOffer.tile}
+              rules={rules}
+              validate={validate}
+              openSource={civilopedia.open}
               choices={villageChoices}
               excluded={
                 lastVillageReward && !villageOffer.options.includes(lastVillageReward)
