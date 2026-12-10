@@ -1,4 +1,7 @@
 {
+  "BD_INFLUENCE_BASE": "Influence by era",
+  "BD_INFLUENCE_PCT": "Influence modifiers",
+  "BD_CITY_STATE_ENVOYS": "{cityState} ({count} envoys)",
   "QUEST_TRADE_ROUTE_DESC": "Send a trade route to {S}.",
   "QUEST_CLEAR_CAMP_DESC": "Destroy the barbarian camp near {S}.",
   "QUEST_EUREKA_DESC": "Trigger the eureka for {tech}.",

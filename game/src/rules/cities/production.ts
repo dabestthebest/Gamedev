@@ -434,7 +434,7 @@ export function productionRemaining(
   return Math.max(0, cost(state, rules, city, item) - (city.progress[key(item)] ?? 0));
 }
 
-function unitItemClass(rules: Ruleset, id: UnitTypeId) {
+export function unitItemClass(rules: Ruleset, id: UnitTypeId) {
   const row = rules.records[id];
   const type = row?.replaces ?? id;
   if (type === 'unit.settler' || type === 'unit.builder' || type === 'unit.trader')

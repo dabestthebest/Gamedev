@@ -15,6 +15,7 @@ const cityKinds = new Set([
   'yield.flat',
   'yield.perPopulation',
   'yield.perWonder',
+  'yield.perCityState',
 ]);
 
 function wired(effect: Effect) {
@@ -27,6 +28,7 @@ function wired(effect: Effect) {
         effect.kind === 'eureka.pct' ||
         effect.kind === 'gpp.flat' ||
         effect.kind === 'gpp.pct' ||
+        effect.kind === 'influence.pct' ||
         effect.kind === 'policy.cityPermille' ||
         (effect.kind === 'religionPressure.pct' &&
           effect.params.from === 'ownStateReligionCities') ||

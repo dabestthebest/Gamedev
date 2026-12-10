@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { visibleTiles } from '#rules/visibility/selectors.ts';
+import { placeEnvoys } from './envoys.ts';
 
 export function meetVisibleCityStates(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId) {
   if (state.civs[civ]?.kind !== 'major' || !state.civs[civ]?.alive) return;
@@ -31,8 +32,6 @@ export function meetVisibleCityStates(state: GameState, ctx: RulesContext<Rulese
     if (!first) continue;
     record.firstMet = civ;
     const count = ctx.rules.constants.CS!.CS_FIRST_MEET_ENVOYS!;
-    record.envoys[civ] = (record.envoys[civ] ?? 0) + count;
-    ctx.emit({ type: 'EnvoysEarned', civ, count, source: 'firstMeet' }, scope);
-    ctx.emit({ type: 'EnvoysSent', civ, cityState: id, count }, scope);
+    placeEnvoys(state, ctx, civ, id, count, 'firstMeet');
   }
 }

@@ -6,7 +6,7 @@ import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import { districtProject, projectActive, projectProduction } from '#rules/districts/projects.ts';
 import { baseDistrictType, cityAdjacency } from '#rules/districts/selectors.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -15,6 +15,7 @@ import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, tileYield } from '#rules/tiles/selectors.ts';
 import { amenities } from './amenities.ts';
 import { claimTiles } from './borders.ts';
+import { unitItemClass } from './production.ts';
 import {
   activeBuildings,
   activeDistricts,
@@ -63,6 +64,9 @@ function flatCityYields(
   city: City,
   adjacency?: ReturnType<typeof cityAdjacency>,
 ) {
+  const item = city.queue[0];
+  const itemClass =
+    item?.kind === 'unit' ? unitItemClass(ctx.rules, item.id) : (item?.kind ?? null);
   const effects = collectEffects(
     state,
     ctx,
@@ -74,7 +78,10 @@ function flatCityYields(
           source: { kind: 'building', id, civ: city.owner, city: sourceCity },
         })),
       providers: ctx.providedEffects ? [ctx.providedEffects] : [],
-      testCondition: () => false,
+      testCondition: ({ kind, params }) =>
+        kind === 'city.producing' &&
+        Array.isArray(params.classes) &&
+        conditionEvaluators['city.producing'](params.classes, itemClass),
     },
   );
   const parts: Partial<Record<(typeof kinds)[number], ReturnType<typeof breakdownPart>[]>> = {};
@@ -108,7 +115,15 @@ function flatCityYields(
       ).length;
       value = effectAppliers['yield.perWonder']({ amount }, completedWonders);
     } else continue;
-    (parts[match] ??= []).push(breakdownPart(source.id, value, 'add', source));
+    const part = breakdownPart(source.id, value, 'add', source);
+    if (source.kind === 'cityState' && source.civ !== null && effect.kind === 'yield.flat') {
+      part.label = 'BD_CITY_STATE_ENVOYS';
+      part.params = {
+        cityState: source.id,
+        count: state.cityStates.states[source.civ]?.envoys[city.owner] ?? 0,
+      };
+    }
+    (parts[match] ??= []).push(part);
   }
   return parts;
 }
