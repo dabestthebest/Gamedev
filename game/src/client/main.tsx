@@ -568,7 +568,7 @@ function App() {
         game.state,
         human,
         cityName,
-        notifications.preferences,
+        notifications.currentPreferences(),
       );
       notifications.deliver(entries, game.state.meta.turn);
       if (command.type === 'EndTurn' && result.ok && game.state.meta.phase === 'player') {

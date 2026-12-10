@@ -27,6 +27,13 @@ export type NotificationEntry = {
   urgent: boolean;
 };
 
+export function notificationLevel(kind: Kind, levels: NotificationLevels): NotificationLevel {
+  const { level: fallback, floor } = kinds[kind];
+  const requested = levels[kind] ?? fallback;
+  if (kind === 'routeStarted' && requested !== 'off') return 'log';
+  return floor && (requested === 'log' || requested === 'off') ? 'toast' : requested;
+}
+
 export function notificationEvents(
   events: readonly GameEvent[],
   state: Readonly<GameState>,
@@ -49,14 +56,8 @@ export function notificationEvents(
     if (!event.seenBy.includes(human)) continue;
     const { seq, turn } = event;
     function add(kind: Kind, text: string, target: NotificationTarget, group = '') {
-      const { level: fallback, sound, urgent, floor } = kinds[kind];
-      const requested = levels[kind] ?? fallback;
-      const level =
-        kind === 'routeStarted' && requested !== 'off'
-          ? 'log'
-          : floor && (requested === 'log' || requested === 'off')
-            ? 'toast'
-            : requested;
+      const { sound, urgent } = kinds[kind];
+      const level = notificationLevel(kind, levels);
       if (level !== 'off')
         entries.push({ seq, turn, kind, group, text, target, level, sound, urgent });
     }

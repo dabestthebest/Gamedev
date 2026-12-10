@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
+import { notificationLevel } from './notificationEvents.ts';
 import type {
   NotificationEntry,
   NotificationLevel,
@@ -45,6 +46,7 @@ const keyOf = ({ turn, kind, group }: NotificationEntry) => JSON.stringify([turn
 
 export function useNotifications() {
   const [preferences, setPreferences] = useState(loadLevels);
+  const latestPreferences = useRef(preferences);
   const [log, setLog] = useState<NotificationEntry[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [open, setOpen] = useState(false);
@@ -105,10 +107,11 @@ export function useNotifications() {
     open,
     setOpen,
     summary,
-    summaryOpen,
+    summaryOpen: summaryOpen && summary.length > 0,
     setSummaryOpen,
     summarize,
     preferences,
+    currentPreferences: () => latestPreferences.current,
     deliver,
     startVisibleToasts,
     dismiss(card: Card, all: boolean) {
@@ -120,10 +123,16 @@ export function useNotifications() {
       );
     },
     change(kind: NotificationEntry['kind'], level: NotificationLevel | 'default') {
-      const next = { ...preferences };
+      const next = { ...latestPreferences.current };
       if (level === 'default') delete next[kind];
       else next[kind] = level;
+      latestPreferences.current = next;
       setPreferences(next);
+      if (notificationLevel(kind, next) === 'off') {
+        setCards((list) => list.filter(({ entries: [first] }) => first!.kind !== kind));
+        setLog((list) => list.filter((entry) => entry.kind !== kind));
+        setSummary((list) => list.filter((entry) => entry.kind !== kind));
+      }
       try {
         localStorage.setItem(storageKey, JSON.stringify(next));
       } catch {

@@ -861,6 +861,30 @@ test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see th
   await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
 });
 
+test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({
+  page,
+}) => {
+  await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  const log = page.getByRole('dialog', { name: 'Notification log' });
+  await page.keyboard.press('F7');
+  await log.getByText('Notification levels', { exact: true }).click();
+  await log.getByLabel('City growth').selectOption('popup');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const summary = page.getByRole('region', { name: 'Since your last turn' });
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  const stack = page.getByRole('region', { name: 'Notifications', exact: true });
+  await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
+  await page.keyboard.press('F7');
+  await log.getByText('Notification levels', { exact: true }).click();
+  await log.getByLabel('City growth').selectOption('off');
+  await expect(log.getByText('No notifications yet.')).toBeVisible();
+  await expect(log.getByRole('button', { name: 'Since your last turn' })).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(stack).toHaveCount(0);
+});
+
 test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and automate its Trader', async ({
   page,
 }, info) => {
