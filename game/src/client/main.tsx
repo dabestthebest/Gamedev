@@ -1439,6 +1439,7 @@ function App() {
           cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
           validate={validate}
           submit={(command) => void run(command, 'Proposal sent.')}
+          dispatch={(command) => void run(command, '')}
           close={() => {
             setDiplomacy(undefined);
             setDiplomacyReply('');

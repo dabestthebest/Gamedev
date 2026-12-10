@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { captureSmokeSave } from '../support/captureSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
+import { diplomacySmokeSave } from '../support/diplomacySmokeSave.ts';
 import { freeCitySmokeSave } from '../support/freeCitySmokeSave.ts';
 import {
   greatPeopleActivationSmokeSave,
@@ -633,6 +634,39 @@ test('WP-120e-AC1 WP-120e-AC2 WP-120e-AC3 WP-120e-AC4 WP-120e-AC5 WP-120e-AC6 UI
   await expect(diplomacy.getByRole('button', { name: 'Korea' })).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Diplomacy', exact: true })).toBeFocused();
+});
+
+test('WP-120f-AC1 WP-120f-AC2 WP-120f-AC3 UI-620 UI-630: inspect public relations and give treaty notice', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, diplomacySmokeSave());
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click();
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  const matrix = diplomacy.getByRole('table', { name: 'Public relationship matrix' });
+  await expect(matrix.getByRole('columnheader', { name: 'Korea' })).toBeVisible();
+  await expect(matrix.getByRole('columnheader', { name: 'Greece' })).toBeVisible();
+  await expect(matrix.getByRole('cell', { name: 'Unknown', exact: true })).toHaveCount(2);
+  await expect(diplomacy.getByText('Egypt')).toHaveCount(0);
+  await expect(diplomacy.getByText('Status: Friendship')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('diplomacy-overview.png') });
+  await diplomacy.getByRole('button', { name: 'Korea' }).click();
+  await diplomacy.getByRole('button', { name: 'Ask for a promise' }).click();
+  const promise = diplomacy.getByRole('button', { name: 'Do not settle near us' });
+  await expect(promise).toHaveAttribute('aria-disabled', 'true');
+  await promise.focus();
+  await expect(diplomacy.getByRole('tooltip')).toContainText(
+    'There has been no recent action that allows this promise request.',
+  );
+  await page.keyboard.press('Escape');
+  await expect(diplomacy.getByRole('tooltip')).toHaveCount(0);
+  const notice = diplomacy.getByRole('button', { name: 'Cancel friendship (ends on turn 80)' });
+  await expect(
+    diplomacy.getByRole('button', { name: /Cancel (defensive pact|alliance)/ }),
+  ).toHaveCount(0);
+  await notice.click();
+  await expect(notice).toHaveAttribute('aria-disabled', 'true');
+  await expect(diplomacy.getByText('Friendship: 10 turns left')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('diplomacy-treaty-notice.png') });
 });
 
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
