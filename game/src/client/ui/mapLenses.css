@@ -19,6 +19,10 @@
   stroke-width: calc(2px * var(--lens-number-scale, 1));
 }
 
+.hide-yield-labels .lens-yield {
+  display: none;
+}
+
 .lens-legend {
   display: flex;
   flex-wrap: wrap;

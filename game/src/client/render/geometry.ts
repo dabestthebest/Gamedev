@@ -1,7 +1,8 @@
 import type { Extent, Point } from './camera.ts';
 
 export const nativeHexWidth = 184;
-const width = 40;
+export const hexWidth = 40;
+const width = hexWidth;
 const height = 46;
 export const rowPitch = height * 0.75;
 export const hexagon = `0,-${height / 2} ${width / 2},-${height / 4} ${width / 2},${height / 4} 0,${height / 2} -${width / 2},${height / 4} -${width / 2},-${height / 4}`;

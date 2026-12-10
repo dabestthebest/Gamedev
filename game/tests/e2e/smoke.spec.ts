@@ -744,6 +744,19 @@ test('WP-068-AC2 UI-800 UI-820: legend keys match their overlays and yield numbe
   await page.screenshot({ path: info.outputPath('tritanopia-legend-yields.png') });
 });
 
+test('WP-068 review: hide overlapping yield labels when zoomed out', async ({ page }, info) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
+  const board = page.getByLabel(/^Hex map/);
+  const label = board.locator('text.lens-yield').filter({ hasText: /\d/ }).first();
+  await board.hover();
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, 200);
+  await expect(label).toBeHidden();
+  await page.screenshot({ path: info.outputPath('uncluttered-overview.png') });
+  for (let i = 0; i < 16; i++) await page.mouse.wheel(0, -200);
+  await expect(label).toBeVisible();
+});
+
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {

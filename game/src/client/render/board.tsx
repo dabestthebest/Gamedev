@@ -3,7 +3,14 @@ import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
-import { hexagon, hexIntersectsViewport, rowPitch, textureBounds, tileCenter } from './geometry.ts';
+import {
+  hexagon,
+  hexIntersectsViewport,
+  hexWidth,
+  rowPitch,
+  textureBounds,
+  tileCenter,
+} from './geometry.ts';
 import { useCamera } from './useCamera.ts';
 
 const terrain: Record<string, string> = {
@@ -66,7 +73,10 @@ export function Board({
     if (!svg) return;
     function syncScale() {
       const scale = svg?.getScreenCTM()?.a;
-      if (scale && svg) svg.style.setProperty('--lens-number-scale', String(1 / scale));
+      if (scale && svg) {
+        svg.style.setProperty('--lens-number-scale', String(1 / scale));
+        svg.classList.toggle('hide-yield-labels', scale * hexWidth < 24);
+      }
     }
     syncScale();
     const observer = new ResizeObserver(syncScale);
@@ -229,7 +239,7 @@ export function Board({
                 <text x="6" y="-6">
                   {mark.resource}
                 </text>
-                <text x="-17" y="18" class="lens-number">
+                <text x="-17" y="18" class="lens-number lens-yield">
                   {renderMark ? renderMark(mark, 'yields') : mark.yieldLabel}
                 </text>
               </g>
