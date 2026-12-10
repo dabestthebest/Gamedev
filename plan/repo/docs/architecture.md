@@ -677,6 +677,8 @@ WP-070c appends `constants/ai.json` for Builder jobs, scouting, gold reserves an
 
 WP-070c also registers the balanced AI yield weights as integer percentages, the housing values, promotion thresholds, and the remaining automation selection thresholds in `AI`. For the district-management UI, `ARCH.MAX_QUEUE_ITEMS`, `CITY.WORK_RADIUS`, `CITY.CLAIM_RADIUS`, and `DIST.DIST_PLACE_RADIUS` use the same ruleset entries as the underlying rules.
 
+AI purchase and quest thresholds use whole turns (`TILE_BUY_UPKEEP_TURNS`, `PURCHASE_MIN_TURNS`, `QUEST_MAX_TURNS`). `MIL_DOMINATION_MULT` uses a whole percent (150 for 1.5×), like `MIL_RESERVE_PER_CITY_PCT`.
+
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
 
 WP-053c registers `resources.json` after `improvements.json`, with the resource roster from tile table 3.4 and refreshed fixtures. Improvement references resolve against WP-053's shipped roster.

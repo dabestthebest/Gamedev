@@ -247,8 +247,7 @@ export function planCityProduction(
         if (
           bought >= max ||
           gold() <
-            tilePrice(state, ctx, city, item.tile) +
-              (AI?.TILE_BUY_UPKEEP_TURNS ?? 10) * expense() ||
+            tilePrice(state, ctx, city, item.tile) + AI!.TILE_BUY_UPKEEP_TURNS! * expense() ||
           !attempt({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
         )
           continue;
@@ -289,7 +288,7 @@ export function planCityProduction(
         1,
         Math.ceil((productionRemaining(state, ctx.rules, city, item) - city.overflow) / production),
       );
-      if (turns < (AI?.PURCHASE_MIN_TURNS ?? 3)) return [];
+      if (turns < AI!.PURCHASE_MIN_TURNS!) return [];
       return [
         {
           city,

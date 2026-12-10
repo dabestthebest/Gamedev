@@ -34,12 +34,15 @@ export interface Constants {
     MIL_CAP_BASE: number;
     MIL_CAP_MAX: number;
     MIL_CAP_PER_CITY: number;
+    MIL_DOMINATION_MULT: Pct;
     MIL_RESERVE_PER_CITY_PCT: Pct;
     POLICY_FINISH_BONUS: number;
     POLICY_FOCUS_BONUS: number;
     POLICY_SWITCH_MARGIN: number;
     PROMOTE_HEAL_HP: number;
+    PURCHASE_MIN_TURNS: number;
     QUEST_BONUS: number;
+    QUEST_MAX_TURNS: number;
     ROUTE_CAMP_PENALTY: number;
     ROUTE_CAMP_RADIUS: number;
     ROUTE_FOCUS_MULT: Pct;
@@ -63,6 +66,7 @@ export interface Constants {
     SCOUT_TARGET: number;
     SCOUT_TARGET_LARGE: number;
     SCOUT_VILLAGE_RADIUS: number;
+    TILE_BUY_UPKEEP_TURNS: number;
   };
   ARCH: {
     MAX_QUEUE_ITEMS: number;

@@ -57,5 +57,9 @@
   "POLICY_FINISH_BONUS": { "kind": "int", "value": 2 },
   "POLICY_SWITCH_MARGIN": { "kind": "int", "value": 3 },
   "DEFICIT_DISBAND_MIN_TURNS": { "kind": "int", "value": 1 },
-  "MIL_RESERVE_PER_CITY_PCT": { "kind": "pct", "value": 50 }
+  "MIL_RESERVE_PER_CITY_PCT": { "kind": "pct", "value": 50 },
+  "TILE_BUY_UPKEEP_TURNS": { "kind": "int", "value": 10 },
+  "PURCHASE_MIN_TURNS": { "kind": "int", "value": 3 },
+  "QUEST_MAX_TURNS": { "kind": "int", "value": 10 },
+  "MIL_DOMINATION_MULT": { "kind": "pct", "value": 150 }
 }

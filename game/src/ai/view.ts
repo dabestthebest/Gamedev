@@ -84,9 +84,9 @@ export function aiView(
           Number(metHostile) +
           Math.floor(
             cities.length *
-              (AI?.MIL_RESERVE_PER_CITY ?? 0.5) *
+              (AI!.MIL_RESERVE_PER_CITY_PCT! / 100) *
               aggression *
-              (domination ? (AI?.MIL_DOMINATION_MULT ?? 1.5) : 1),
+              (domination ? AI!.MIL_DOMINATION_MULT! / 100 : 1),
           ),
       );
       return chooseVillageReward(
