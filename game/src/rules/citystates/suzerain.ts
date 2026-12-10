@@ -3,6 +3,14 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 
+export function recordDirectWar(state: GameState, cityState: CivId, aggressor: CivId) {
+  const wars = state.cityStates.states[cityState]?.directWars;
+  if (wars && !wars.includes(aggressor)) {
+    wars.push(aggressor);
+    wars.sort((a, b) => a - b);
+  }
+}
+
 export function suzerainOf(state: Readonly<GameState>, cityState: CivId) {
   const record = state.cityStates.states[cityState];
   return record && record.city !== null && state.civs[cityState]?.alive ? record.suzerain : null;

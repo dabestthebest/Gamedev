@@ -1,24 +1,44 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
-import { settledNear, updateAttitude } from './attitude.ts';
+import { applyAttitudeModifier, settledNear, updateAttitude } from './attitude.ts';
 import { addPair, pairKey, settleContact } from './contact.ts';
 import {
   captureGrievances,
+  cityStateGrievances,
   eliminationGrievances,
   razeGrievances,
   warGrievances,
 } from './grievances.ts';
+import { declareWar } from './war.ts';
+import { closeEliminatedRelations, reconcileCityStateWars } from './warLifecycle.ts';
+import { recordWarEvidence } from './warScore.ts';
 
 const system = {
   id: 'diplomacy',
   order: 190,
-  commands: {},
-  deferredCommands: ['Propose', 'RespondProposal', 'DeclareWar', 'Denounce', 'CancelTreaty'],
+  commands: { DeclareWar: declareWar },
+  deferredCommands: ['Propose', 'RespondProposal', 'Denounce', 'CancelTreaty'],
   reactions: {
-    CityTransferred: captureGrievances,
+    CityTransferred(state, event, ctx) {
+      captureGrievances(state, event, ctx);
+      recordWarEvidence(state, event, ctx);
+      cityStateGrievances(state, event, ctx);
+      if (event.how === 'liberated' && state.civs[event.to]?.kind === 'major')
+        applyAttitudeModifier(state, ctx, event.to, event.from, 'attitude.liberated_city');
+    },
+    CombatResolved: recordWarEvidence,
+    UnitRemoved: recordWarEvidence,
+    UnitCaptured: recordWarEvidence,
+    Pillaged: recordWarEvidence,
     CityRazed: razeGrievances,
-    CivEliminated: eliminationGrievances,
+    CivEliminated(state, event, ctx) {
+      eliminationGrievances(state, event, ctx);
+      closeEliminatedRelations(state, ctx, event.civ);
+    },
     WarDeclared: warGrievances,
+    SuzerainChanged(state, _event, ctx) {
+      reconcileCityStateWars(state, ctx);
+    },
     CityFounded(state, { civ, tile }, ctx) {
       settledNear(state, ctx, civ, tile);
     },

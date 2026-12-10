@@ -144,6 +144,10 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
     'attitude.shared_faith':
       myReligion && myReligion === stateReligion(state, to) ? value('attitude.shared_faith') : 0,
     'attitude.at_war': atWar(state, from, to) ? value('attitude.at_war') : 0,
+    'attitude.troops_on_border':
+      (viewOf(state, from, to)?.troopsOnBorder ?? 0) >= rules.constants.DIP!.TROOPS_BORDER_TURNS!
+        ? value('attitude.troops_on_border')
+        : 0,
     'attitude.grievances':
       -10 *
       Math.min(

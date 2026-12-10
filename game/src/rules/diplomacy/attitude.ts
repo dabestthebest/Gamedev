@@ -5,7 +5,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
 import { decayGrievances } from './grievances.ts';
-import { attitude, isMet, viewOf } from './selectors.ts';
+import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
 
 export function applyAttitudeModifier(
   state: GameState,
@@ -84,12 +84,66 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
       );
     }
   decayGrievances(state, ctx.rules);
+  for (const pair of Object.values(state.diplomacy.pairs))
+    if (pair.peaceTreatyUntil !== null && pair.peaceTreatyUntil <= turn + 1)
+      pair.peaceTreatyUntil = null;
+  const dip = ctx.rules.constants.DIP!;
+  const position = (tile: TileIndex) => toAxial(tileOffset(tile, state.map.width));
+  const territories = new Map(majors.map(({ id }) => [id, [] as ReturnType<typeof position>[]]));
+  state.map.tiles.forEach(({ owner }, tile) => {
+    if (owner !== null) territories.get(owner)?.push(position(tile));
+  });
+  const military = Object.values(state.units).filter(({ type }) => {
+    const unitClass = ctx.rules.records[type]?.class;
+    return typeof unitClass === 'string' && ctx.rules.records[unitClass]?.military === true;
+  });
   for (const from of majors)
     for (const to of majors) {
       const view = viewOf(state, from.id, to.id);
       if (!view) continue;
+      if (view.denounced !== null && view.denounced + dip.DENOUNCE_TURNS! <= turn + 1)
+        view.denounced = null;
+      if (view.untrustworthyUntil !== null && view.untrustworthyUntil <= turn + 1)
+        view.untrustworthyUntil = null;
       for (const [key, until] of Object.entries(view.cooldowns))
         if (until <= turn + 1) delete view.cooldowns[key];
+      const peaceful = pairOf(state, from.id, to.id)?.status === 'peace';
+      const count =
+        peaceful && !grantsPassage(state, from.id, to.id)
+          ? military.filter(({ tile, owner }) => {
+              const district = state.districts.byTile[tile];
+              return (
+                owner === to.id &&
+                state.map.tiles[tile]?.owner !== from.id &&
+                !(
+                  district &&
+                  (district.type === 'dist.city_center' || district.type === 'dist.encampment') &&
+                  state.cities[district.city]?.owner === owner
+                ) &&
+                !Object.values(state.cities).some(
+                  (city) => city.tile === tile && city.owner === owner,
+                ) &&
+                territories
+                  .get(from.id)!
+                  .some((owned) => hexDistance(owned, position(tile)) <= dip.TROOPS_BORDER_RANGE!)
+              );
+            }).length
+          : 0;
+      view.troopsOnBorder = count >= dip.TROOPS_BORDER_UNITS! ? view.troopsOnBorder + 1 : 0;
+      if (
+        !from.isHuman &&
+        state.ai[from.id]?.plannedWar?.target === to.id &&
+        peaceful &&
+        !atWar(state, from.id, to.id)
+      ) {
+        if (view.massingWarned === null) {
+          view.massingWarned = turn;
+          ctx.emit(
+            { type: 'TroopsMassing', by: from.id, target: to.id },
+            { tiles: [], civs: [from.id, to.id], global: false },
+          );
+        }
+      } else view.massingWarned = null;
       view.attitudeHistory.push(attitude(state, ctx.rules, from.id, to.id)?.total ?? 0);
       if (view.attitudeHistory.length > historyTurns)
         view.attitudeHistory.splice(0, view.attitudeHistory.length - historyTurns);

@@ -2,7 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
-import { allied, friends, grievanceDecay, pairOf, viewOf } from './selectors.ts';
+import { allied, friends, grievanceDecay, isMet, pairOf, viewOf } from './selectors.ts';
 import type { View } from './slice.ts';
 
 type Part = keyof View['grievanceParts'];
@@ -101,6 +101,24 @@ export function razeGrievances(
     delete captured[city];
     changeGrievances(state, id, civ, 'capture', amount);
     share(state, rules, id, civ, amount);
+  }
+}
+
+export function cityStateGrievances(
+  state: GameState,
+  { from, to, how }: Extract<GameEvent, { type: 'CityTransferred' }>,
+  { rules }: RulesContext<Ruleset>,
+) {
+  const dip = rules.constants.DIP!;
+  const cityState = state.civs[from]?.kind === 'cityState';
+  const liberated = how === 'liberated';
+  if (!liberated && (!cityState || how !== 'captured')) return;
+  for (const { id, alive, kind } of state.civs) {
+    if (!alive || kind !== 'major') continue;
+    if (liberated && id !== from)
+      changeGrievances(state, id, from, 'other', -dip.G_LIBERATION_ALL!);
+    else if (!liberated && id !== to && isMet(state, id, from))
+      changeGrievances(state, id, to, 'other', dip.G_CS_CONQUERED!);
   }
 }
 
