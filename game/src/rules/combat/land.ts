@@ -6,7 +6,14 @@ import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import { barbarianBorderProtected, isCampGuard } from '#rules/movement/barbarian.ts';
-import { canAdvanceInto, canOccupyEncampment, moveUnitTo, sackStep } from '#rules/movement/move.ts';
+import {
+  canAdvanceInto,
+  canOccupyEncampment,
+  captureCity,
+  cityCaptureStep,
+  moveUnitTo,
+  sackStep,
+} from '#rules/movement/move.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
@@ -377,6 +384,11 @@ export function predict(
 
 function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
   const unit = state.units[cmd.unit]!;
+  const capture = cmd.type === 'MeleeAttack' ? cityCaptureStep(state, ctx, unit, cmd.target) : null;
+  if (capture?.ok) {
+    captureCity(state, ctx, unit, state.cities[capture.city]!, unit.moves - capture.left, 'order');
+    return;
+  }
   const sack = cmd.type === 'MeleeAttack' ? sackStep(state, ctx, unit, cmd.target) : null;
   if (sack !== null) {
     ctx.emit(
@@ -482,13 +494,11 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
         },
         scope,
       );
-    } else if (
-      'wallHp' in defender &&
-      defender.hp === 0 &&
-      melee &&
-      sackStep(state, ctx, before, defender.tile) !== null
-    ) {
-      ctx.emit({ type: 'SackTriggered', city: defender.id, unit: attacker.id }, scope);
+    } else if ('wallHp' in defender && defender.hp === 0 && melee) {
+      if (sackStep(state, ctx, before, defender.tile) !== null)
+        ctx.emit({ type: 'SackTriggered', city: defender.id, unit: attacker.id }, scope);
+      else if (cityCaptureStep(state, ctx, before, defender.tile)?.ok)
+        captureCity(state, ctx, attacker, defender, 0, 'advance');
     } else if (
       !('wallHp' in defender) &&
       melee &&
@@ -550,6 +560,10 @@ export function attack<T extends Attack['type']>(
   type: T,
 ): CommandHandler<Extract<Attack, { type: T }>, Ruleset> {
   function validate(state: Readonly<GameState>, cmd: Attack, ctx: RulesContext<Ruleset>) {
+    if (cmd.type === 'MeleeAttack') {
+      const capture = cityCaptureStep(state, ctx, state.units[cmd.unit]!, cmd.target);
+      if (capture) return capture.ok ? { ok: true as const } : capture;
+    }
     if (
       cmd.type === 'MeleeAttack' &&
       sackStep(state, ctx, state.units[cmd.unit]!, cmd.target) !== null

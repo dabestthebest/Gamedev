@@ -14,7 +14,7 @@
 
 Transfer ownership and capital metadata; verify each keep, raze or liberate option and the order of resulting events.
 
-- **Owns in the game repo:** `src/rules/cities/**/!(slice|commands|events).ts`, `tests/unit/rules/cities/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts`, `docs/progress/log/WP-100.md`.
+- **Owns in the game repo:** `src/rules/cities/**/!(slice|commands|events).ts`, `src/rules/districts/buildings.ts` (Palace removal), `src/rules/movement/move.ts`, `src/rules/combat/land.ts`, `src/rules/combat/cityDefense.ts` and `src/rules/combat/system.ts` (WP-035 capture integration), `tests/unit/rules/cities/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts`, `docs/progress/log/WP-100.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/cities.md](../design/cities.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

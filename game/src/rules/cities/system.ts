@@ -6,6 +6,7 @@ import type { CommandHandler, EngineSystem, RulesContext } from '#rules/engine/t
 import type { CityId, CivId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
+import { cityTransferred, requiresCaptureResolution, resolveCapture } from './capture.ts';
 import { assignCitizens, cityYields, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
@@ -63,16 +64,18 @@ const system = {
   order: 110,
   commands: {
     FoundCity: foundCity,
-    RenameCity: renameCity,
-    SetQueue: setQueue,
-    PurchaseItem: purchaseItem,
-    PurchaseTile: purchaseTile,
-    SwapTile: swapTile,
-    SetSpecialists: setSpecialists,
-    SetCityFocus: setCityFocus,
+    RenameCity: requiresCaptureResolution(renameCity),
+    SetQueue: requiresCaptureResolution(setQueue),
+    PurchaseItem: requiresCaptureResolution(purchaseItem),
+    PurchaseTile: requiresCaptureResolution(purchaseTile),
+    SwapTile: requiresCaptureResolution(swapTile),
+    SetSpecialists: requiresCaptureResolution(setSpecialists),
+    SetCityFocus: requiresCaptureResolution(setCityFocus),
+    ResolveCapture: resolveCapture,
   },
-  deferredCommands: ['LockTile', 'ResolveCapture'],
+  deferredCommands: ['LockTile'],
   reactions: {
+    CityTransferred: cityTransferred,
     FeatureRemoved: applyTileGrant,
     ResourceHarvested: applyTileGrant,
     CombatResolved(state, { attacker, defender }, ctx) {

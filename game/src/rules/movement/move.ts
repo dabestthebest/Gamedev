@@ -1,10 +1,11 @@
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { transferCity } from '#rules/engine/cities.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { removeUnit, transferUnit } from '#rules/engine/units.ts';
 import { isWater, neighbours } from '#rules/map/selectors.ts';
-import type { Unit } from '#rules/state/types.ts';
+import type { City, Unit } from '#rules/state/types.ts';
 import { refreshCiv } from '#rules/visibility/memory.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { reportBarbarianApproach } from './approach.ts';
@@ -122,10 +123,27 @@ function step(
   const water = isWater(state, to);
   const { owner, city } = state.map.tiles[to]!;
   const center = city === null ? undefined : state.cities[city];
+  const enemyCenter = center?.tile === to && center.owner !== unit.owner ? center : undefined;
   const sack =
     center?.tile === to && center.hp === 0 && canSackCity(state, ctx.rules, unit, center)
       ? center.id
       : null;
+  let capture: number | null = null;
+  if (enemyCenter?.hp === 0 && atWar(state, unit.owner, enemyCenter.owner) && sack === null) {
+    const kind = state.civs[unit.owner]?.kind;
+    if (kind !== 'barbarian') {
+      if (kind === 'cityState') return fail('ERR_CS_UNIT_FORBIDDEN');
+      const cls = ctx.rules.records[unit.type]?.class;
+      if (
+        (layer !== 'military' && layer !== 'ship') ||
+        cls === 'uclass.ranged' ||
+        cls === 'uclass.siege' ||
+        cls === 'uclass.naval_ranged'
+      )
+        return fail('ERR_MOVEMENT_CANNOT_CAPTURE');
+      capture = enemyCenter.id;
+    }
+  }
   const embarking = !ship && water && !isWater(state, from);
   if (embarking && state.civs[unit.owner]?.kind === 'cityState')
     return fail('ERR_CS_UNIT_FORBIDDEN');
@@ -133,7 +151,11 @@ function step(
   if (
     !cost ||
     (embarking && !canEmbark(state, unit)) ||
-    (ship && !water && sack === null && !ownCoastalCenter(state, unit.owner, to))
+    (ship &&
+      !water &&
+      sack === null &&
+      capture === null &&
+      !ownCoastalCenter(state, unit.owner, to))
   )
     return fail('ERR_MOVEMENT_IMPASSABLE');
   if (state.map.tiles[to]!.terrain === 'ter.ocean' && !canEnterOcean(state, unit, ship))
@@ -145,7 +167,7 @@ function step(
   if (foreignEncampment && !canOccupyEncampment(state, ctx.rules, unit, to))
     return fail('ERR_MOVEMENT_OCCUPIED');
   if (owner !== null && owner !== unit.owner) {
-    if (center?.tile === to && sack === null) return fail('ERR_MOVEMENT_OCCUPIED');
+    if (enemyCenter && sack === null && capture === null) return fail('ERR_MOVEMENT_OCCUPIED');
     if (
       !canEnterTerritory(state, unit.owner, owner) &&
       !(foreignEncampment && districtOwner === owner)
@@ -160,7 +182,7 @@ function step(
   }
   if (cost.total > moves && moves !== maxMoves) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
   if (sack !== null)
-    return { ok: true as const, left: 0, maxMoves, lock: false, stacked: false, sack };
+    return { ok: true as const, left: 0, maxMoves, lock: false, stacked: false, sack, capture };
   let stacked = false;
   let friendly = 0;
   for (const other of Object.values(state.units)) {
@@ -168,13 +190,19 @@ function step(
     const otherLayer = slot(ctx.rules, other);
     if (otherLayer === 'trader') continue;
     if (other.owner !== unit.owner) {
-      if (!canCapture(state, ctx.rules, unit, other)) return fail('ERR_MOVEMENT_OCCUPIED');
+      const defeatedGarrison =
+        capture !== null &&
+        (otherLayer === 'military' || otherLayer === 'ship') &&
+        atWar(state, unit.owner, other.owner);
+      if (!defeatedGarrison && !canCapture(state, ctx.rules, unit, other))
+        return fail('ERR_MOVEMENT_OCCUPIED');
     } else {
       friendly++;
       if (layer === otherLayer) stacked = true;
     }
   }
   if (water && friendly >= 2) stacked = true;
+  if (capture !== null && stacked) return fail('ERR_MOVEMENT_STACKING');
   if (village && stacked) return fail('ERR_MOVEMENT_OCCUPIED');
   const embarked = !ship && water;
   const changing = !ship && isWater(state, from) !== water;
@@ -187,7 +215,26 @@ function step(
     lock: zoc === 'lock',
     stacked,
     sack: null,
+    capture,
   };
+}
+
+export function cityCaptureStep(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  tile: TileIndex,
+) {
+  const city = state.map.tiles[tile]?.city;
+  const target = city == null ? undefined : state.cities[city];
+  if (target?.tile !== tile || target.hp !== 0 || !atWar(state, unit.owner, target.owner))
+    return null;
+  if (state.civs[unit.owner]?.kind === 'barbarian') return null;
+  const result = step(state, ctx, unit, unit.tile, tile, unit.moves);
+  if (!result.ok) return result;
+  return result.capture !== null && !result.stacked
+    ? { ok: true as const, city: target.id, left: result.left }
+    : { ok: false as const, reason: 'ERR_MOVEMENT_STACKING', params: {} };
 }
 
 export function sackStep(
@@ -257,6 +304,7 @@ export function reachablePaths(
       if (
         result.left > 0 &&
         !result.lock &&
+        result.capture === null &&
         !(state.civs[unit.owner]?.kind === 'major' && state.world.villages.includes(to))
       )
         todo.push(to);
@@ -326,6 +374,29 @@ export function moveUnitTo(
   reportDistrictCapture(state, ctx, unit, tile);
 }
 
+export function captureCity(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  city: City,
+  cost: number,
+  cause: 'order' | 'advance',
+) {
+  for (const other of Object.values(state.units)) {
+    if (other.tile !== city.tile || other.owner === unit.owner) continue;
+    const layer = slot(ctx.rules, other);
+    if (layer === 'military' || layer === 'ship')
+      removeUnit(state, ctx, other, 'cityLost', unit.owner);
+  }
+  moveUnitTo(state, ctx, unit, city.tile, cost, cause);
+  const constants = ctx.rules.constants.UNIT;
+  transferCity(state, ctx, city, unit.owner, city.founder === unit.owner ? 'returned' : 'captured');
+  if (cause === 'order') {
+    const gained = Math.floor(((constants?.XP_CITY_ZERO ?? 10) * (100 + unit.xpBonusPct)) / 100);
+    unit.xp = Math.min(constants?.XP_MAX ?? 100, unit.xp + gained);
+  }
+}
+
 export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
   validate(state, { unit: id, path }, ctx) {
     return firstStep(state, ctx, state.units[id]!, path);
@@ -336,11 +407,16 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
     const walked: TileIndex[] = [];
     const tiles = [unit.tile];
     let sack: number | null = null;
+    let capture: { city: number; left: number } | undefined;
     for (let i = 0; i < path.length; i++) {
       const result = firstStep(state, ctx, unit, path.slice(i));
       if (!result.ok) break;
       if (result.sack !== null) {
         sack = result.sack;
+        break;
+      }
+      if (result.capture !== null) {
+        capture = { city: result.capture, left: result.left };
         break;
       }
       const hidden = Object.values(state.units).filter(
@@ -362,11 +438,11 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
       )
         break;
     }
-    const pending = sack === null ? path.slice(walked.length) : [];
+    const pending = sack === null && !capture ? path.slice(walked.length) : [];
     if (fromOrder !== 'automate' && fromOrder !== 'explore')
       unit.order = pending.length ? { kind: 'goto', target: pending.at(-1)!, path: pending } : null;
     const scope = { tiles, civs: [unit.owner], global: false };
-    if (walked.length > 0 || sack === null)
+    if (walked.length > 0 || (sack === null && !capture))
       ctx.emit(
         {
           type: 'UnitMoved',
@@ -379,6 +455,15 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
         scope,
       );
     for (const tile of new Set(walked)) reportDistrictCapture(state, ctx, unit, tile);
+    if (capture)
+      captureCity(
+        state,
+        ctx,
+        unit,
+        state.cities[capture.city]!,
+        unit.moves - capture.left,
+        'order',
+      );
     const order = unit.order?.kind ?? 'none';
     if (fromOrder !== order)
       ctx.emit({ type: 'UnitOrderChanged', unit: id, from: fromOrder, order }, scope);
@@ -431,6 +516,8 @@ export const swapUnits: CommandHandler<CommandOf<'SwapUnits'>, Ruleset> = {
       ba.ok &&
       ab.sack === null &&
       ba.sack === null &&
+      ab.capture === null &&
+      ba.capture === null &&
       !ab.stacked &&
       !ba.stacked
       ? { ok: true }

@@ -211,6 +211,11 @@ export function appendBuilding(
   insertBuilding(state, district, building);
 }
 
+export function removePalace(state: GameState, city: City) {
+  const district = state.districts.byTile[city.tile];
+  if (district) district.buildings = district.buildings.filter(({ id }) => id !== 'bld.palace');
+}
+
 function insertBuilding(state: GameState, district: District, building: BuildingId) {
   district.buildings.push({
     id: building,

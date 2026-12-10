@@ -6,6 +6,7 @@ import {
   clampWalls,
   healCityDefense,
   restoreEncampment,
+  transferCityDefense,
 } from './cityDefense.ts';
 import { attack } from './land.ts';
 import { strike } from './strike.ts';
@@ -30,6 +31,14 @@ const system = {
     },
     CivEliminated(state, _event, { rules }) {
       clampWalls(state, rules);
+    },
+    CityTransferred(state, { city, how }, ctx) {
+      transferCityDefense(
+        state,
+        ctx,
+        state.cities[city]!,
+        how === 'captured' || how === 'returned',
+      );
     },
     DistrictCompleted(state, { tile }, { rules }) {
       restoreEncampment(state, rules, tile);

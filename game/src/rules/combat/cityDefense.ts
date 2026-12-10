@@ -80,6 +80,22 @@ export function clampWalls(state: GameState, rules: Ruleset) {
     city.wallHp = Math.min(city.wallHp, wallMaximum(state, rules, city));
 }
 
+export function transferCityDefense(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  captured: boolean,
+) {
+  if (captured) {
+    setCityHp(state, ctx, city, combatConstant(ctx.rules, 'CITY_CAPTURE_HP', 100));
+    city.wallHp = 0;
+    city.lastDamagedTurn = state.meta.turn;
+    city.strikeTurn = null;
+  } else {
+    city.wallHp = Math.min(city.wallHp, wallMaximum(state, ctx.rules, city));
+  }
+}
+
 function besieged(
   state: Readonly<GameState>,
   rules: Ruleset,

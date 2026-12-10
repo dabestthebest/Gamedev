@@ -4257,6 +4257,11 @@
         "src/rules/cities/**/!(slice|commands|events).ts",
         "tests/unit/rules/cities/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts",
+        "src/rules/districts/buildings.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/cityDefense.ts",
+        "src/rules/combat/system.ts",
         "docs/progress/log/WP-100.md"
       ],
       "reads": [
