@@ -28,6 +28,7 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
     case 'ERR_TURN_BLOCKED':
       if (result.params.kind === 'villageReward') return 'Choose a village reward first.';
       if (result.params.kind === 'captureChoice') return 'Resolve the captured city first.';
+      if (result.params.kind === 'proposal') return 'Answer the pending proposal first.';
   }
   return contentLabel(result.reason.replace(/^ERR_/, '').toLowerCase());
 }

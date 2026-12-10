@@ -37,6 +37,8 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesCo
         : unit.moves > 0 && !unit.order && !unit.movementLocked)
     )
       blockers.push({ kind: 'unitsNeedOrders', unit: unit.id, hard: false });
+  if (Object.values(state.diplomacy.proposals).some(({ to }) => to === civ))
+    blockers.push({ kind: 'proposal', hard: false });
   return blockers;
 }
 

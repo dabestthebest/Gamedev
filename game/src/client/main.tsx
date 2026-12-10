@@ -21,6 +21,7 @@ import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
+import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
 import {
   districtTiles,
@@ -227,6 +228,22 @@ function App() {
     state.meta.activeCiv === human &&
     !!dedication?.dedicationChoice;
   const villageOffer = state.world.villageOffers[human];
+  const [minimizedProposal, minimizeProposal] = useState<string>();
+  const proposal =
+    !thinking && !showDedication && !villageOffer && state.meta.activeCiv === human
+      ? Object.values(state.diplomacy.proposals)
+          .filter(({ to }) => to === human)
+          .sort((a, b) => a.turn - b.turn || a.id - b.id)[0]
+      : undefined;
+  const proposalKey = proposal && `${gameId}:${proposal.id}`;
+  const leaderName = (id: number) => {
+    const civ = state.civs[id];
+    return civ?.leader
+      ? empireName(civ.leader)
+      : civ?.civType
+        ? empireName(civ.civType)
+        : 'Unknown civilization';
+  };
   const [pantheonOpen, setPantheonOpen] = useState<string>();
   const pantheonChoices = legal.filter((command) => command.type === 'FoundPantheon');
   const canChoosePantheon =
@@ -396,6 +413,10 @@ function App() {
     if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
+    const endingProposals =
+      command.type === 'EndTurn'
+        ? Object.values(state.diplomacy.proposals).filter(({ to }) => to === human)
+        : [];
     let result;
     try {
       result = await game.dispatchAsync(command);
@@ -418,6 +439,17 @@ function App() {
             ),
           ]
         : [];
+    const expiredProposals =
+      'events' in result
+        ? endingProposals.flatMap(({ id, from }) =>
+            result.events.some(
+              (event) =>
+                event.type === 'ProposalAnswered' && event.proposal === id && !event.accepted,
+            )
+              ? [`Proposal from ${leaderName(from)} expired.`]
+              : [],
+          )
+        : [];
     setNotice(
       [
         result.ok
@@ -426,6 +458,7 @@ function App() {
             ? refusal(result)
             : result.reason,
         ...automationNotices,
+        ...expiredProposals,
       ].join(' '),
     );
     if (result.ok && command.type === 'FoundCity') select(null);
@@ -1093,6 +1126,21 @@ function App() {
               minimize={(value) => minimizeVillage(value ? villageOffer : null)}
               cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
               choose={(command, message) => void run(command, message)}
+            />
+          )}
+          {proposal && (
+            <ProposalPrompt
+              key={proposalKey}
+              proposal={proposal}
+              cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+              leaderName={leaderName}
+              minimumTreatyTurns={rules.constants.DIP!.TREATY_MIN_TURNS!}
+              minimized={minimizedProposal === proposalKey}
+              minimize={(value) => minimizeProposal(value ? proposalKey : undefined)}
+              answer={(command) =>
+                void run(command, command.accept ? 'Proposal accepted.' : 'Proposal rejected.')
+              }
+              validate={validate}
             />
           )}
           {canChoosePantheon && (

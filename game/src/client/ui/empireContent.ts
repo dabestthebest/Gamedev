@@ -15,6 +15,10 @@ const strings: Readonly<Record<string, string | undefined>> = Object.assign(
 const key = (id: string, suffix: string) => `${id.toUpperCase().replace('.', '_')}_${suffix}`;
 export const empireName = (id: string) => strings[key(id, 'NAME')] ?? contentLabel(id);
 export const empireDescription = (id: string) => strings[key(id, 'DESC')];
+export const envoyLabel = (cityState: string, count: number) =>
+  (strings.BD_CITY_STATE_ENVOYS ?? '{cityState} ({count} envoys)')
+    .replace('{cityState}', cityState)
+    .replace('{count}', String(count));
 
 export function contentEntry(rules: Ruleset, id: string) {
   const row = rules.records[id];

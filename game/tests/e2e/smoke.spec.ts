@@ -3,6 +3,7 @@ import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
+import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 
@@ -442,6 +443,31 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
+
+test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, proposalSmokeSave());
+  const prompt = page.getByRole('dialog', { name: 'Gift from Korea' });
+  await expect(prompt.getByText('15 gold', { exact: true })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('proposal-prompt.png') });
+  await prompt.getByRole('button', { name: 'Later' }).click();
+  const sticky = page.getByRole('button', { name: 'Proposal from Korea' });
+  await expect(prompt).toHaveCount(0);
+  await expect(sticky).toBeVisible();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  const science = city.getByRole('button', { name: /^Science:/ });
+  await science.scrollIntoViewIfNeeded();
+  await science.evaluate((button) => button.focus({ preventScroll: true }));
+  await expect(city.getByRole('tooltip').getByText('Geneva (1 envoys): +2')).toBeVisible();
+  await page.screenshot({ path: info.outputPath('envoy-breakdown.png') });
+  await sticky.click();
+  await prompt.getByRole('button', { name: 'Accept' }).click();
+  await expect(prompt).toHaveCount(0);
+  await expect(sticky).toHaveCount(0);
+  await expect(page.getByRole('status')).toHaveText('Proposal accepted.');
+});
 
 test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpone, found and enhance', async ({
   page,

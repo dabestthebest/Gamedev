@@ -22,6 +22,8 @@
 
 **M3 diplomacy:** [Contact and public attitude](log/WP-106.md), [grievances and warmonger](log/WP-129.md), [unit expulsion prerequisite](log/WP-107b.md), [declarations and war lifecycle](log/WP-107.md).
 
+**M3 proposals:** [Deals and gifts](log/WP-109.md) and [browser prompt and soft blocker](log/WP-120a.md).
+
 **Merged packages:** None.
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.

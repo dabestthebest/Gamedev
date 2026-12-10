@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-108](WP-108-enforce-treaties-and-handle-joint-wars.md) |
-| Unblocks | [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
+| Unblocks | [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `ARCH-410`, `DIP-630`, `DIP-650..DIP-670`, `DIP-710`, `DIP-730..DIP-780` |
 

@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-620..UI-680` |
@@ -13,6 +13,8 @@
 ## Scope and deliverables
 
 Render exact reasons, send and edit deals, accept or refuse proposals and protect keyboard focus and unmet information.
+
+[WP-120a](WP-120a-prompt-for-pending-proposals.md) delivers the read-only prompt and turn blocker. This package retains UI-670, including the counter-offer editor and presentation for proposals that depend on WP-110.
 
 - **Owns in the game repo:** `src/client/ui/**`, `tests/unit/client/ui/**`, `tests/acceptance/wp-120-expose-relations-deals-and-diplomatic-prompts.test.ts`, `docs/progress/log/WP-120.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).

@@ -3237,7 +3237,8 @@
       ],
       "unblocks": [
         "WP-077",
-        "WP-120"
+        "WP-120",
+        "WP-120a"
       ],
       "owns": [
         "src/client/ui/**",
@@ -4961,7 +4962,8 @@
         "WP-108"
       ],
       "unblocks": [
-        "WP-110"
+        "WP-110",
+        "WP-120a"
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
@@ -5520,7 +5522,8 @@
       "size": "M",
       "deps": [
         "WP-068b",
-        "WP-110"
+        "WP-110",
+        "WP-120a"
       ],
       "unblocks": [
         "WP-121"
@@ -5543,6 +5546,45 @@
         "UI-620..UI-680"
       ],
       "goal": "Render exact reasons, send and edit deals, accept or refuse proposals and protect keyboard focus and unmet information.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120a",
+      "slug": "prompt-for-pending-proposals",
+      "title": "Prompt for pending proposals",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-068b",
+        "WP-109"
+      ],
+      "unblocks": [
+        "WP-120"
+      ],
+      "owns": [
+        "src/rules/turn/system.ts",
+        "src/client/main.tsx",
+        "src/client/ui/{proposalPrompt,actionButton,num}.tsx",
+        "src/client/ui/empireContent.ts",
+        "tests/acceptance/wp-120a-prompt-for-pending-proposals.test.ts",
+        "tests/support/proposalSmokeSave.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/progress/log/WP-120a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [],
+      "goal": "Let a human read, answer and minimize pending proposals before activating their soft turn blocker.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
