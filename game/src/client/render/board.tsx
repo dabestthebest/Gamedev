@@ -222,6 +222,11 @@ export function Board({
                 {mark.pattern && mark.pattern !== 'emblem' && (
                   <polygon points={hexagon} fill={`url(#lens-${mark.pattern})`} opacity=".65" />
                 )}
+                {mark.tradeRelay && (
+                  <circle r="17" fill="none" stroke="#a0ffe0" stroke-width="3">
+                    <title>Trade route relay</title>
+                  </circle>
+                )}
                 <text
                   x={modeTarget ? 0 : -14}
                   y={modeTarget ? -10 : -6}

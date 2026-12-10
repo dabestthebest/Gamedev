@@ -206,7 +206,12 @@ function App() {
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
   const [trade, setTrade] = useState<{ initialTrader?: number }>();
-  const [tradePath, previewTradePath] = useState<readonly number[]>([]);
+  const [tradePreview, setTradePreview] = useState<{
+    path: readonly number[];
+    relays: readonly number[];
+  }>();
+  const previewTradePath = (path: readonly number[], relays: readonly number[] = []) =>
+    setTradePreview(path.length ? { path, relays } : undefined);
   const closeTrade = () => {
     setTrade(undefined);
     previewTradePath([]);
@@ -471,12 +476,13 @@ function App() {
       ...marks.get(tile),
       pin: { label: '◌', title: `Suggested pin: ${empireName(kind)}`, content: kind },
     });
-  for (const tile of tradePath)
+  for (const tile of tradePreview?.path ?? [])
     marks.set(tile, {
       ...marks.get(tile),
       tint: '#71c9ac',
       pattern: 'dots',
       title: 'Trade route preview',
+      tradeRelay: tradePreview?.relays.includes(tile) ?? false,
     });
   const inspectedPin = inspection && marks.get(inspection.tile)?.pin;
   const inspectedMark =
@@ -1566,9 +1572,9 @@ function App() {
           {...trade}
           state={state}
           civ={human}
-          capacity={game.tradeCapacity()}
+          capacity={game.tradeCapacityBreakdown()}
           feedback={notice}
-          options={game.routeOptions}
+          diagnostics={game.routeDiagnostics}
           isVisible={(tile) => game.fog(tile) === 'visible'}
           preview={previewTradePath}
           validate={validate}

@@ -846,6 +846,41 @@ test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and 
   await page.screenshot({ path: info.outputPath('trade-route-active.png') });
 });
 
+test('WP-121k-AC1 WP-121k-AC2 WP-121k-AC3 UI-550: explain trade capacity, unavailable paths, and relay legs', async ({
+  page,
+}, info) => {
+  const open = async (mode: 'range' | 'relay') => {
+    await loadQuickFixture(page, tradeRouteSmokeSave(mode));
+    await page.getByRole('button', { name: 'Trade routes', exact: true }).click();
+    const trade = page.getByRole('dialog', { name: 'Trade routes' });
+    await trade.getByRole('button', { name: 'Choose route' }).click();
+    return trade;
+  };
+  let trade = await open('range');
+  await trade.getByText('Trade capacity breakdown').click();
+  await expect(trade.getByText('Base: +1')).toBeVisible();
+  const refused = trade
+    .getByRole('list', { name: 'Unavailable routes' })
+    .locator('li')
+    .filter({ hasText: 'Rome → Cumae' });
+  await expect(refused.getByRole('button')).toBeDisabled();
+  await expect(refused).toContainText(
+    'Out of range: 22/20. A trading post in Antium would relay this route.',
+  );
+  await refused.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('trade-diagnostics-refusal.png') });
+  trade = await open('relay');
+  const route = trade.getByRole('button', { name: 'Rome → Cumae' });
+  await route.hover();
+  await expect(trade.getByText('Range per leg: 10/20 · 12/20')).toBeVisible();
+  await expect(page.locator('svg title').filter({ hasText: 'Trade route relay' })).toHaveCount(1);
+  await page.screenshot({ path: info.outputPath('trade-diagnostics-relay.png') });
+  await route.click();
+  await expect(
+    trade.getByRole('region', { name: 'Rome to Cumae' }).getByText('Post in 10 turns'),
+  ).toBeVisible();
+});
+
 test('WP-121g-AC3 UI-550 TRADE-420 TRADE-430: change a destination and reassign to a different home city', async ({
   page,
 }, info) => {

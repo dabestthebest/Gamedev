@@ -6,17 +6,23 @@ import { revealTiles } from '#rules/visibility/memory.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function tradeRouteSmokeSave(mode: 'idle' | 'active' | 'blocked' = 'idle') {
-  const { state, ctx, units, tiles } = makeState(['gAgTg.g.gBg.g.gXg.g.gC'], {
-    rules: loadRuleset(),
-    turn: 16,
-    units: {
-      A: { owner: 0, type: 'unit.settler' },
-      B: { owner: 0, type: 'unit.settler' },
-      C: { owner: 0, type: 'unit.settler' },
-      T: { owner: 0, type: 'unit.trader' },
+export function tradeRouteSmokeSave(
+  mode: 'idle' | 'active' | 'blocked' | 'range' | 'relay' = 'idle',
+) {
+  const extended = mode === 'range' || mode === 'relay';
+  const { state, ctx, units, tiles } = makeState(
+    [extended ? 'gAgTg.g.g.gB' + 'g.'.repeat(5) + 'gC' : 'gAgTg.g.gBg.g.gXg.g.gC'],
+    {
+      rules: loadRuleset(),
+      turn: 16,
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 0, type: 'unit.settler' },
+        C: { owner: 0, type: 'unit.settler' },
+        T: { owner: 0, type: 'unit.trader' },
+      },
     },
-  });
+  );
   for (const [label, name] of [
     ['A', 'Rome'],
     ['B', 'Antium'],
@@ -44,7 +50,7 @@ export function tradeRouteSmokeSave(mode: 'idle' | 'active' | 'blocked' = 'idle'
     depthMax: 8,
     deliver: true,
   });
-  if (mode !== 'idle') {
+  if (mode === 'active' || mode === 'blocked') {
     if (
       !applyCommand(
         state,
@@ -62,6 +68,7 @@ export function tradeRouteSmokeSave(mode: 'idle' | 'active' | 'blocked' = 'idle'
   }
   if (mode === 'blocked')
     state.map.tiles[tiles.X!]!.owner = state.civs.find(({ kind }) => kind === 'barbarian')!.id;
+  if (mode === 'relay') state.trade.posts[state.map.tiles[tiles.B!]!.city!] = [0];
   return createSave(
     state,
     { name: 'Trade routes smoke', gameId: 'trade-routes-smoke', buildId: 'test', playSeconds: 0 },

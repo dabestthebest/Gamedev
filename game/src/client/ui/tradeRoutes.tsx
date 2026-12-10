@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Command, GameState, routeOptions } from '#rules/api.ts';
-import { ActionButton } from './actionButton.tsx';
+import type { Command, GameState, routeDiagnostics, tradeCapacityBreakdown } from '#rules/api.ts';
+import { ActionButton, refusal } from './actionButton.tsx';
 import { cityName } from './cityPanel.tsx';
 import { contentLabel } from './economyChoices.ts';
-import { Num } from './num.tsx';
+import { formatNum, Num } from './num.tsx';
 
-type Option = ReturnType<typeof routeOptions>[number];
+type Diagnostic = ReturnType<typeof routeDiagnostics>[number];
+type Option = Extract<Diagnostic, { ok: true }>;
 type Mode = 'start' | 'change' | 'reassign';
 type Sort = 'total' | keyof Option['yields'];
 type Picker = { mode: Mode; trader: number };
@@ -13,12 +14,12 @@ type Picker = { mode: Mode; trader: number };
 type Props = {
   state: Readonly<GameState>;
   civ: number;
-  capacity: number;
+  capacity: ReturnType<typeof tradeCapacityBreakdown>;
   feedback: string;
   initialTrader?: number;
-  options(trader: number): Option[];
+  diagnostics(trader: number, activeOnly?: boolean): Diagnostic[];
   isVisible(tile: number): boolean;
-  preview(path: readonly number[]): void;
+  preview(path: readonly number[], relays?: readonly number[]): void;
   validate: Parameters<typeof ActionButton>[0]['validate'];
   submit(command: Command, message: string): Promise<boolean | undefined>;
   close(): void;
@@ -35,13 +36,41 @@ const score = (option: Option, sort: Sort) =>
     ? Object.values(option.yields).reduce((sum, { total }) => sum + total, 0)
     : option.yields[sort].total;
 
+function RouteDetails({ option, name }: { option: Option; name(id: number): string }) {
+  const seaGold = option.yields.gold.parts.find(({ label }) => label === 'BD_TRADE_SEA')?.value;
+  return (
+    <div>
+      {Object.entries(option.yields)
+        .filter(([, amount]) => amount.total !== 0)
+        .map(([kind, amount]) => (
+          <Num key={kind} label={contentLabel(kind)} value={amount} />
+        ))}
+      <p>
+        {option.sea &&
+          (seaGold ? `Sea route +${formatNum('T10', seaGold)} gold · ` : 'Sea route · ')}
+        Range per leg: {option.legs.map(({ cost }) => `${cost}/${option.range}`).join(' · ')}
+      </p>
+      {option.partnerGold !== 0 && (
+        <p>
+          {name(option.destination)} gains +{formatNum('T10', option.partnerGold)} gold
+        </p>
+      )}
+      <p>
+        {option.postIn
+          ? `Post in ${option.postIn} ${option.postIn === 1 ? 'turn' : 'turns'}`
+          : 'Post established'}
+      </p>
+    </div>
+  );
+}
+
 export function TradeRoutes({
   state,
   civ,
   capacity,
   feedback,
   initialTrader,
-  options,
+  diagnostics,
   isVisible,
   preview,
   validate,
@@ -83,25 +112,32 @@ export function TradeRoutes({
     preview([]);
     setPicker(undefined);
   };
-  const available = picker
-    ? options(picker.trader)
-        .filter(
-          ({ origin, active }) =>
-            !active &&
-            (picker.mode === 'change'
-              ? origin === route?.origin
-              : picker.mode === 'reassign'
-                ? route && origin !== route.origin
-                : !route),
-        )
-        .sort(
-          (a, b) =>
-            (picker.mode === 'start' ? Number(b.origin === home) - Number(a.origin === home) : 0) ||
-            score(b, sort) - score(a, sort) ||
-            a.destination - b.destination ||
-            a.origin - b.origin,
-        )
+  const candidates = picker
+    ? diagnostics(picker.trader).filter(
+        ({ origin, active }) =>
+          !active &&
+          (picker.mode === 'change'
+            ? origin === route?.origin
+            : picker.mode === 'reassign'
+              ? route && origin !== route.origin
+              : !route),
+      )
     : [];
+  const available = candidates
+    .filter((option): option is Option => option.ok)
+    .sort(
+      (a, b) =>
+        (picker?.mode === 'start' ? Number(b.origin === home) - Number(a.origin === home) : 0) ||
+        score(b, sort) - score(a, sort) ||
+        a.destination - b.destination ||
+        a.origin - b.origin,
+    );
+  const unavailable = candidates.filter((option) => !option.ok);
+  const previewOption = ({ path, legs }: Option) =>
+    preview(
+      path,
+      legs.flatMap(({ relay }) => (relay ? [relay.tile] : [])),
+    );
   async function choose(option: Option) {
     if (!picker || working) return;
     const unit = picker.trader;
@@ -175,8 +211,28 @@ export function TradeRoutes({
         Trade routes
       </h2>
       <p>
-        Routes in use: {routes.length} / {capacity}
+        Routes in use: {routes.length} / {capacity.total}
       </p>
+      <details>
+        <summary>Trade capacity breakdown</summary>
+        {capacity.parts.length ? (
+          <ul>
+            {capacity.parts.map(({ label, value, params }, index) => (
+              <li key={index}>
+                {label === 'BD_TRADE_CAP_BASE'
+                  ? 'Base'
+                  : typeof params.city === 'number'
+                    ? `${name(params.city)} (${contentLabel(String(params.district))})`
+                    : contentLabel(label)}
+                : {value > 0 ? '+' : ''}
+                {value}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p>No trade capacity.</p>
+        )}
+      </details>
       {picker ? (
         <section aria-label={pickerTitle[picker.mode]}>
           <h3>{pickerTitle[picker.mode]}</h3>
@@ -203,28 +259,40 @@ export function TradeRoutes({
                       type="button"
                       disabled={working}
                       onMouseEnter={() => {
-                        if (!working) preview(option.path);
+                        if (!working) previewOption(option);
                       }}
                       onMouseLeave={() => preview([])}
                       onFocus={() => {
-                        if (!working) preview(option.path);
+                        if (!working) previewOption(option);
                       }}
                       onBlur={() => preview([])}
                       onClick={() => void choose(option)}
                     >
                       {name(option.origin)} → {name(option.destination)}
                     </button>{' '}
-                    {Object.entries(option.yields)
-                      .filter(([, amount]) => amount.total !== 0)
-                      .map(([kind, amount]) => (
-                        <Num key={kind} label={contentLabel(kind)} value={amount} />
-                      ))}
+                    <RouteDetails option={option} name={name} />
                   </li>
                 ))}
               </ul>
             </>
           ) : (
             <p>No routes available from known cities.</p>
+          )}
+          {unavailable.length > 0 && (
+            <ul aria-label="Unavailable routes">
+              {unavailable.map((option) => (
+                <li key={`${option.origin}:${option.destination}`}>
+                  <button type="button" disabled>
+                    {name(option.origin)} → {name(option.destination)}
+                  </button>
+                  <p>
+                    {refusal(option)}
+                    {option.suggestedRelay !== null &&
+                      ` A trading post in ${name(option.suggestedRelay)} would relay this route.`}
+                  </p>
+                </li>
+              ))}
+            </ul>
           )}
           <button type="button" disabled={working} onClick={back}>
             Back to routes
@@ -244,7 +312,9 @@ export function TradeRoutes({
           ))}
           {routes.map(({ id, trader, origin, destination, lockedUntil, started }) => {
             const lock = Math.max(0, lockedUntil - state.meta.turn);
-            const active = options(trader).find(({ active }) => active);
+            const active = diagnostics(trader, true).find(
+              (option): option is Option => option.active && option.ok,
+            );
             return (
               <section key={id} aria-label={`${name(origin)} to ${name(destination)}`}>
                 <h3>
@@ -254,12 +324,7 @@ export function TradeRoutes({
                   {active?.owner === civ ? 'Domestic' : 'International'} · Started turn {started}
                 </p>
                 <p>{lock ? `Locked: ${lock} ${lock === 1 ? 'turn' : 'turns'}` : 'Can change'}</p>
-                {active &&
-                  Object.entries(active.yields)
-                    .filter(([, amount]) => amount.total !== 0)
-                    .map(([kind, amount]) => (
-                      <Num key={kind} label={contentLabel(kind)} value={amount} />
-                    ))}
+                {active && <RouteDetails option={active} name={name} />}
                 <div>
                   <button type="button" disabled={lock > 0} onClick={() => open('change', trader)}>
                     Change

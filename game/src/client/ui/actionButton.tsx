@@ -35,6 +35,14 @@ export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok
       return `Out of range: ${result.params.needed}/${result.params.range}.`;
     case 'ERR_TRADE_CAPACITY':
       return 'All trade route slots are in use.';
+    case 'ERR_TRADE_AT_WAR':
+      return 'Cannot trade with a city at war with you.';
+    case 'ERR_TRADE_DUPLICATE':
+      return 'A trade route already connects these cities in this direction.';
+    case 'ERR_TRADE_INVALID_OWNER':
+      return 'This city no longer has an eligible trade partner.';
+    case 'ERR_TRADE_NOT_DISCOVERED':
+      return 'This city has not been explored.';
     case 'ERR_GP_NOT_GREAT_PERSON':
       return 'This unit has no Great Person ability.';
     case 'ERR_GP_NO_MOVES':
