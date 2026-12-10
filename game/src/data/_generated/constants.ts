@@ -292,6 +292,10 @@ export interface Constants {
     GP_ERA_AHEAD_PCT_4: Pct;
     GP_FAITH_PER_POINT_PCT: Pct;
     GP_LOYALTY_RANGE: number;
+    PATRONAGE_FAITH_BASE: number;
+    PATRONAGE_FAITH_PER_POINT: number;
+    PATRONAGE_GOLD_BASE: number;
+    PATRONAGE_GOLD_PER_POINT: number;
     PROPHET_COST_BASE: number;
     PROPHET_COST_FIRST: number;
     PROPHET_COST_STEP: number;

@@ -408,6 +408,8 @@ WP-132a registers the whole-unit `unitCap.flat` effect and the REL constants for
 
 WP-133a activates `purchase.allow` and the existing `city.hasActiveBuilding`, `tile.followsOwnReligion`, and `combat.targetFollowsOwnReligion` condition contracts. WP-133 resolves their targets at purchase, city effect, and combat evaluation time.
 
+WP-134a registers the GP patronage price constants in whole treasury units and the civ-scoped `greatPerson.reserveLastProphet` effect.
+
 **ARCH-480** `RulesContext` is the only channel from the outside world into the rules:
 
 ```ts

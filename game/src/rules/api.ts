@@ -109,6 +109,8 @@ export { amenitySurplus } from '#rules/cities/amenities.ts';
 export { specialistOptions } from '#rules/cities/specialists.ts';
 export { goldBalance } from '#rules/cities/treasury.ts';
 export { goldPrice, productionRemaining } from '#rules/cities/production.ts';
+export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
+export { prophetCost } from '#rules/religion/prophets.ts';
 export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
 export { policyDeferredOwners } from '#rules/culture/policies.ts';

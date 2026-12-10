@@ -5585,7 +5585,7 @@
         "WP-114"
       ],
       "unblocks": [
-        "WP-134"
+        "WP-134a"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
@@ -6775,6 +6775,37 @@
       "pr": null
     },
     {
+      "id": "WP-134a",
+      "slug": "register-patronage-rules",
+      "title": "Register patronage rules",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-116"],
+      "unblocks": ["WP-134"],
+      "owns": [
+        "data/rules/constants/gp.json",
+        "data/schema/effects/greatPerson.reserveLastProphet.schema.json",
+        "src/rules/api.ts",
+        "src/rules/greatpeople/selectors.ts",
+        "src/data/_generated/{constants,effect-schema}.ts",
+        "src/rules/effects/{_generated/kinds,kinds/greatPerson.reserveLastProphet}.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/gp.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-134a-register-patronage-rules.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-134a.md",
+        "docs/workpackages/{index.json,README.md,WP-116-offer-great-people-and-accumulate-points.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134a-register-patronage-rules.md}"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Register patronage prices and the last-prophet flag.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-134",
       "slug": "recruit-pass-and-patronize-great-people",
       "title": "Recruit, pass and patronize great people",
@@ -6783,7 +6814,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-116",
+        "WP-134a",
         "WP-133"
       ],
       "unblocks": [
@@ -6791,6 +6822,10 @@
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/_generated/registry.ts",
+        "tests/acceptance/wp-062-buy-and-grant-social-policies.test.ts",
+        "tests/e2e/smoke.spec.ts",
         "tests/unit/rules/greatpeople/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-134-recruit-pass-and-patronize-great-people.test.ts",
         "docs/progress/log/WP-134.md"

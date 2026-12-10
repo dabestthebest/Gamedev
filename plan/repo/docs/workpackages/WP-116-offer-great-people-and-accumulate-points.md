@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-103](WP-103-apply-ages-and-dedications.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
-| Unblocks | [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
+| Unblocks | [WP-134a](WP-134a-register-patronage-rules.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-010..GP-250` |
 

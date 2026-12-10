@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-116](WP-116-offer-great-people-and-accumulate-points.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
+| Depends on | [WP-134a](WP-134a-register-patronage-rules.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
 | Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-300..GP-510` |

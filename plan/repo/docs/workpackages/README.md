@@ -157,7 +157,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-077b"></a>[WP-077b: Expose read-only district selectors](WP-077b-expose-read-only-district-selectors.md) | H | [WP-074a](#wp-074a) | — |
 | <a id="wp-078"></a>[WP-078: Clear tile features before placing sites](WP-078-clear-tile-features-before-placing-sites.md) | A | [WP-014](#wp-014), [WP-053](#wp-053) | `TILE-780` |
 
-## M3: World systems (39 packages)
+## M3: World systems (40 packages)
 
 Run all world systems and examine a seeded spectator report.
 
@@ -232,7 +232,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-132a"></a>[WP-132a: Register Missionary rules](WP-132a-register-missionary-rules.md) | H | [WP-115](#wp-115) | — |
 | <a id="wp-133a"></a>[WP-133a: Register faith purchase and belief contracts](WP-133a-register-faith-purchase-and-belief-contracts.md) | H | [WP-132](#wp-132) | — |
 | <a id="wp-133"></a>[WP-133: Buy with faith and apply belief effects](WP-133-buy-with-faith-and-apply-belief-effects.md) | C | [WP-133a](#wp-133a) | `REL-800..REL-990` |
-| <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-116](#wp-116), [WP-133](#wp-133) | `GP-300..GP-510` |
+| <a id="wp-134a"></a>[WP-134a: Register patronage rules](WP-134a-register-patronage-rules.md) | H | [WP-116](#wp-116) | — |
+| <a id="wp-134"></a>[WP-134: Recruit, pass and patronize great people](WP-134-recruit-pass-and-patronize-great-people.md) | C | [WP-134a](#wp-134a), [WP-133](#wp-133) | `GP-300..GP-510` |
 
 ## M4: Victory and content (17 packages)
 
