@@ -10,6 +10,14 @@ import { applyCommand } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
+const controllerSetup = (setup: ReturnType<typeof makeState>['state']['meta']['setup']) =>
+  ({
+    ...setup,
+    mapSize: 'mapsize.small',
+    barbarians: 'off',
+    villages: false,
+  }) as const;
+
 test('WP-070-AC6 ARCH-510 WORLD-550: refused End Turn surfaces applied automation events', async () => {
   const rules = testRuleset();
   const { state, tiles, units } = makeState(['gSgVg.'], {
@@ -23,7 +31,7 @@ test('WP-070-AC6 ARCH-510 WORLD-550: refused End Turn surfaces applied automatio
     { name: 'Exploring scout', gameId: 'wp070', buildId: 'test', playSeconds: 0 },
     'quick',
   );
-  const controller = createController(state.meta.setup, rules, undefined, () => [
+  const controller = createController(controllerSetup(state.meta.setup), rules, undefined, () => [
     { type: 'MoveUnit', civ: 0, unit: units.S!, path: [tiles.V!] },
   ]);
   await controller.load(new Uint8Array(await save.data.arrayBuffer()));
@@ -149,7 +157,7 @@ test('WP-070-AC4 AI-400 AI-740: End Turn dispatch starts the automated Trader ro
     { name: 'Automated Trader', gameId: 'wp070', buildId: 'test', playSeconds: 0 },
     'quick',
   );
-  const controller = createController(state.meta.setup, ctx.rules);
+  const controller = createController(controllerSetup(state.meta.setup), ctx.rules);
   await controller.load(new Uint8Array(await save.data.arrayBuffer()));
   controller.dispatch({ type: 'EndTurn', civ: 0, force: false });
   expect(controller.commandLog('test').commands[0]).toMatchObject({
