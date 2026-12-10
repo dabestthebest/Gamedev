@@ -5966,7 +5966,8 @@
         "src/rules/combat/math.ts",
         "src/rules/greatpeople/recruitment.ts",
         "src/rules/tech/{eurekas,system}.ts",
-        "src/rules/{tiles,units}/system.ts",
+        "src/rules/tiles/{selectors,system}.ts",
+        "src/rules/units/system.ts",
         "tests/unit/rules/wonders/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-118-race-for-world-wonders.test.ts",
         "docs/progress/log/WP-118.md"
