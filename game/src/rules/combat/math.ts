@@ -39,9 +39,19 @@ export const woundPenalty = (rules: Ruleset, hp: number, maxHp: number) =>
   );
 
 export function wonderStrength(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+  return localStrength(state, ctx, unit, false);
+}
+
+export function localStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+  includeAuras = true,
+) {
   return (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: unit.id }) ?? []).flatMap(
     ({ effect, source }) =>
-      source.kind === 'naturalWonder' &&
+      (source.kind === 'naturalWonder' ||
+        (includeAuras && source.kind === 'greatPerson' && effect.scope === 'unitsInRange')) &&
       effect.kind === 'combat.strength' &&
       typeof effect.params.amount === 'number' &&
       effect.when.every(

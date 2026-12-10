@@ -279,6 +279,10 @@ export interface Constants {
     TO_ARMS_PRODUCTION_PCT: Pct;
   };
   GP: {
+    GP_AURA_ERA_SPAN: number;
+    GP_AURA_MOVES: number;
+    GP_AURA_RANGE: number;
+    GP_AURA_STRENGTH: number;
     GP_BASE_COST_CLASSICAL: number;
     GP_BASE_COST_INDUSTRIAL: number;
     GP_BASE_COST_MEDIEVAL: number;

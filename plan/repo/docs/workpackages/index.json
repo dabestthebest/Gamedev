@@ -5667,6 +5667,7 @@
         "WP-063",
         "WP-117a",
         "WP-117b",
+        "WP-117c",
         "WP-133",
         "WP-134"
       ],
@@ -5691,7 +5692,8 @@
       "specRefs": [
         "GP-600..GP-720",
         "GP-740..GP-760",
-        "GP-790..GP-960"
+        "GP-790..GP-810",
+        "GP-870..GP-960"
       ],
       "goal": "Activate legal persons, reject invalid previews, and verify aura, great-work transfer and production refund effects.",
       "humanCheckpoint": "PT-3",
@@ -5751,6 +5753,37 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
       "specRefs": ["GP-780"],
       "goal": "Connect tile-targeted promotion and healing grants to the units system before enabling activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117c",
+      "slug": "apply-great-person-auras",
+      "title": "Apply Great Person auras",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-{117,117c,134}-*.md",
+        "data/rules/constants/gp.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/greatpeople/{aura,system}.ts",
+        "src/rules/combat/{land,math,strike}.ts",
+        "tests/fixtures/ruleset/{constants/gp.json,FROZEN.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-117c-apply-great-person-auras.test.ts",
+        "docs/progress/log/WP-117c.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-850", "GP-860"],
+      "goal": "Provide nonstacking Great General and Admiral combat and movement auras.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6948,6 +6981,7 @@
       ],
       "unblocks": [
         "WP-117",
+        "WP-117c",
         "WP-121e"
       ],
       "owns": [

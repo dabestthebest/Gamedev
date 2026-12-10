@@ -38,7 +38,7 @@ import {
   drawCombat,
   strengthBreakdown,
   terrainDefense,
-  wonderStrength,
+  localStrength,
   woundPenalty,
   unitDefender,
 } from './math.ts';
@@ -197,7 +197,7 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
       add('BD_COMBAT_RIVER', -number(rules, 'RIVER_DEFENCE_BONUS', 5));
     if (!defending && unit.embarked)
       add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
-    parts.push(...wonderStrength(state, ctx, unit));
+    parts.push(...localStrength(state, ctx, unit));
     parts.push(...beliefStrength(state, ctx, unit, opponent.tile, defending ? 'defend' : 'attack'));
     parts.push(
       ...allianceStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),

@@ -4,6 +4,7 @@ import { addFaith } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { prophetCost } from '#rules/religion/prophets.ts';
 import type { CivId, EraId, GreatPersonClassId } from '#rules/state/ids.ts';
+import { greatPersonAura } from './aura.ts';
 import { classes, hasClaimedProphet, offer, prophet, recomputeOffers } from './offers.ts';
 import {
   available,
@@ -164,14 +165,14 @@ export default {
   roundSteps: { greatPeople: settlePeople },
   settle: null,
   invariants: [],
-  effectProviders: [],
+  effectProviders: [greatPersonAura],
   itemGates: [],
   blockers: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
   deferredCommands: string[];
   init: unknown;
-  effectProviders: [];
+  effectProviders: [typeof greatPersonAura];
   itemGates: [];
   blockers: null;
 };

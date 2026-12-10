@@ -16,7 +16,7 @@ import {
   drawCombat,
   strengthBreakdown,
   terrainDefense,
-  wonderStrength,
+  localStrength,
   woundPenalty,
   unitDefender,
 } from './math.ts';
@@ -124,7 +124,7 @@ function strengths(
     add('BD_COMBAT_SHORTAGE', -number(rules, 'SHORTAGE_PENALTY', 10));
   if (rules.records[defender.type]?.class === 'uclass.siege')
     add('BD_COMBAT_SIEGE_STRIKE', number(rules, 'SIEGE_VS_STRIKE_BONUS', 10));
-  defense.push(...wonderStrength(state, ctx, defender));
+  defense.push(...localStrength(state, ctx, defender));
   defense.push(...beliefStrength(state, ctx, defender, source.tile, 'defend'));
   defense.push(...allianceStrength(state, ctx, defender.owner, city.owner));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
