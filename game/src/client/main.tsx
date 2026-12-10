@@ -9,14 +9,13 @@ import {
   createContext,
   freeCityJoinPreview,
   freeCityOffers,
+  greatPeopleDashboard,
   promiseBreaks,
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
-import { classes as greatPersonClasses, greatPersonCost } from '#rules/greatpeople/offers.ts';
-import { patronagePrice } from '#rules/greatpeople/recruitment.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
@@ -1300,12 +1299,10 @@ function App() {
             />
           </details>
           <GreatPersonActions
-            state={state}
-            classes={greatPersonClasses(rules)}
-            cost={(person) => greatPersonCost(state, rules, person)}
-            price={(person, currency) =>
-              patronagePrice(state, displayContext, human, person, currency).total
-            }
+            view={() => greatPeopleDashboard(state, displayContext, human)}
+            rules={rules}
+            cityName={(id) => cityName(state.cities[id]!)}
+            civName={leaderName}
             civ={human}
             validate={validate}
             unavailable={unavailable}

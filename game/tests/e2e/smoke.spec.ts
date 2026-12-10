@@ -527,6 +527,30 @@ test('WP-121e-AC1 WP-121e-AC2 WP-121e-AC3 UI-540: pass, recruit and patronize of
   await expect(page.getByRole('button', { name: 'Found a religion', exact: true })).toBeVisible();
 });
 
+test('WP-121i-AC1 WP-121i-AC2 WP-121i-AC3 UI-540: inspect Great People forecasts, quotes and recruited history', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, greatPeopleSmokeSave());
+  await page.getByText('Great People', { exact: true }).click();
+  const euclid = page.getByRole('region', { name: 'Euclid', exact: true });
+  await expect(euclid.getByText('Classical · Anywhere')).toBeVisible();
+  await expect(
+    euclid.getByText('Eligible for automatic recruitment at turn end unless you pass.'),
+  ).toBeVisible();
+  await euclid.getByRole('button', { name: 'Pass', exact: true }).click();
+  await expect(euclid.getByText(/Eligible for automatic recruitment/)).toHaveCount(0);
+  await euclid.getByText('Cost and patronage breakdown', { exact: true }).click();
+  await expect(euclid.getByText('Base (Classical): 25 points')).toBeVisible();
+  await expect(euclid.getByText(/Gold: base 80 \+ 1 missing points × 15 = 95/)).toBeVisible();
+  await euclid.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: info.outputPath('great-people-offer.png') });
+  await euclid.getByRole('button', { name: 'Recruit', exact: true }).click();
+  await page.getByRole('button', { name: 'Recruited', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Recruited Great People' });
+  await expect(history.getByRole('row', { name: 'Euclid You 1 Colony' })).toBeVisible();
+  await page.screenshot({ path: info.outputPath('great-people-history.png') });
+});
+
 test('WP-027a-AC1 WP-027a-AC2 WP-027a-AC3 UI-350: activate and retire Great People and explain a blocked site', async ({
   page,
 }, info) => {
