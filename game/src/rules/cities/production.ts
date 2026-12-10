@@ -26,15 +26,26 @@ import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
-import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
+import type {
+  CityId,
+  DistrictTypeId,
+  ProjectId,
+  TechId,
+  UnitTypeId,
+  WonderId,
+} from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { knowsTech } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, navalSites, spawn } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
+import { wonderPlacement, wonderPlacements } from '#rules/wonders/selectors.ts';
+import { warnWonderRaces } from '#rules/wonders/race.ts';
+import { placeWonderSite, setWonderProgress } from '#rules/wonders/sites.ts';
 import { amenities } from './amenities.ts';
 import { religiousPrice } from './religiousPrice.ts';
 import { cityStateBelowUnitCap } from './selectors.ts';
+import { finishWonder } from './wonderGrants.ts';
 
 export interface ProductionScratch {
   production?: Partial<Record<CityId, number>>;
@@ -73,7 +84,11 @@ export function addLumpProduction(
     const site = state.districts.byTile[item.tile];
     if (site && !site.complete && site.city === city.id && site.type === item.id)
       setSiteProgress(state, item.tile, site.progress + amount);
-  } else if (item.kind !== 'wonder') {
+  } else if (item.kind === 'wonder') {
+    const site = state.wonders.sites[item.tile];
+    if (site?.city === city.id && site.wonder === item.id)
+      setWonderProgress(state, item.tile, site.progress + amount);
+  } else {
     const entry = key(item);
     if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
       ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
@@ -276,16 +291,36 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     const projects = new Set<ProjectId>();
     const districts = { ...state.districts.byTile };
     const districtTiles = new Set<TileIndex>();
+    const wonderTiles = new Set<TileIndex>();
+    const wonders = new Set<WonderId>();
     for (const [index, item] of items.entries()) {
       if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
       const refusal = itemGate(state, ctx, id, item, 'queue');
       if (refusal) return refusal;
       if (item.kind === 'district') {
+        if (wonderTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
         const placement = districtPlacement(state, ctx, city, item, districts);
         if (!placement.ok) return placement;
         if (districtTiles.has(item.tile)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
         districtTiles.add(item.tile);
         districts[item.tile] ??= districtSite(state, ctx, city, item, districts);
+        continue;
+      }
+      if (item.kind === 'wonder') {
+        if (wonderTiles.has(item.tile) || districtTiles.has(item.tile) || wonders.has(item.id))
+          return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        const placement = wonderPlacement(
+          state,
+          ctx,
+          city,
+          item.id,
+          item.tile,
+          undefined,
+          districts,
+        );
+        if (!placement.ok) return placement;
+        wonders.add(item.id);
+        wonderTiles.add(item.tile);
         continue;
       }
       if (item.kind === 'project') {
@@ -338,8 +373,21 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
   },
   apply(state, { city: id, items, repeat }, ctx) {
     const city = state.cities[id]!;
-    for (const item of items)
+    for (const item of items) {
       if (item.kind === 'district') placeDistrictSite(state, ctx, city, item);
+      if (item.kind !== 'wonder') continue;
+      const oldTile = placeWonderSite(state, ctx, city, item.id, item.tile);
+      if (oldTile === null) continue;
+      for (const other of Object.values(state.cities)) {
+        if (other.owner !== city.owner) continue;
+        const before = other.queue.length;
+        other.queue = other.queue.filter(
+          (entry) => entry.kind !== 'wonder' || entry.id !== item.id || entry.tile !== oldTile,
+        );
+        if (other.id !== city.id && before && !other.queue.length)
+          ctx.emit({ type: 'QueueEmpty', city: other.id }, scope(other));
+      }
+    }
     city.queue = items.map((item) => ({ ...item }));
     city.repeat = repeat;
   },
@@ -359,6 +407,11 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
               owner === city.id && tile !== city.tile
                 ? [{ kind: 'district' as const, id: id as DistrictTypeId, tile }]
                 : [],
+            ),
+          ),
+          ...(state.civs[civ]?.kind === 'major' ? (ctx.rules.order.won ?? []) : []).flatMap((id) =>
+            wonderPlacements(state, ctx, city, id as WonderId).flatMap(({ tile, valid }) =>
+              valid ? [{ kind: 'wonder' as const, id: id as WonderId, tile }] : [],
             ),
           ),
         ].map((item) => ({
@@ -413,6 +466,45 @@ function cityItemEffects(
           params.in.includes(String(ctx.rules.records[item.id]?.era)),
       ),
   );
+}
+
+function wonderProduction(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: Extract<QueueItem, { kind: 'wonder' }>,
+  base: number,
+) {
+  const owner = state.civs[city.owner]!;
+  const difficulty = ctx.rules.records[owner.difficulty]?.aiYieldPct;
+  const penalty =
+    owner.isHuman || owner.kind !== 'major'
+      ? 0
+      : Math.min(
+          0,
+          typeof difficulty === 'number'
+            ? difficulty
+            : owner.difficulty === 'diff.chieftain'
+              ? -20
+              : 0,
+        );
+  const pct = cityItemEffects(state, ctx, city, item).reduce(
+    (sum, { effect, source }) =>
+      effect.kind === 'production.pct' &&
+      effect.params.class === 'wonder' &&
+      matchesFilter(effect.params.item, item.id) &&
+      effect.params.district === undefined &&
+      source.kind !== 'difficulty' &&
+      typeof effect.params.pct === 'number'
+        ? sum + effect.params.pct
+        : sum,
+    penalty,
+  );
+  return Math.floor((base * Math.max(0, 100 + pct)) / 100);
+}
+
+function matchesFilter(filter: Effect['params'][string] | undefined, id: string) {
+  return filter === undefined || (Array.isArray(filter) && filter.includes(id));
 }
 
 function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {
@@ -590,6 +682,10 @@ export function produceItems(
     });
     city.queue = city.queue.filter((item) => {
       if (obsoleteWall(state, city, item)) return false;
+      if (item.kind === 'wonder') {
+        const site = state.wonders.sites[item.tile];
+        if (site?.city !== city.id || site.wonder !== item.id) return false;
+      }
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
       if (gate && gate !== 'blocked') {
         if (item.kind !== 'district' && item.kind !== 'wonder') delete city.progress[key(item)];
@@ -605,15 +701,13 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
-    if (item?.kind === 'unit' || item?.kind === 'district' || item?.kind === 'wonder') {
+    if (item?.kind === 'unit' || item?.kind === 'district') {
       const cls =
         item.kind === 'unit'
           ? unitItemClass(ctx.rules, item.id)
-          : item.kind === 'wonder'
-            ? 'wonder'
-            : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
-              ? 'district'
-              : null;
+          : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
+            ? 'district'
+            : null;
       const pct = cityItemEffects(state, ctx, city, item).reduce(
         (sum, { effect }) =>
           effect.kind === 'production.pct' &&
@@ -629,6 +723,31 @@ export function produceItems(
         0,
       );
       production = Math.floor((production * Math.max(0, 100 + pct)) / 100);
+    }
+    if (item?.kind === 'wonder') {
+      const site = state.wonders.sites[item.tile]!;
+      const cost = ctx.rules.records[item.id]!.cost as number;
+      production = wonderProduction(state, ctx, city, item, production);
+      const progress = site.progress + city.overflow + production;
+      const canComplete =
+        !blocked.has(item) && !militaryOccupies(state, ctx.rules, city, item.tile);
+      if (canComplete && progress >= cost) {
+        setWonderProgress(state, item.tile, progress);
+        city.overflow = 0;
+        finishWonder(state, ctx, city, item.tile, cost, production);
+      } else if (site.progress < cost) {
+        setWonderProgress(state, item.tile, Math.min(progress, cost));
+        city.overflow = Math.min(
+          Math.max(0, progress - cost),
+          Math.max(city.overflow, cost, production),
+        );
+      } else {
+        city.overflow = Math.min(
+          city.overflow + production,
+          Math.max(city.overflow, cost, production),
+        );
+      }
+      continue;
     }
     if (item?.kind === 'district') {
       const site = state.districts.byTile[item.tile];
@@ -718,6 +837,23 @@ export function produceItems(
       }
     }
     const unit = item.kind === 'project' ? null : finish(state, ctx, city, item, tile, 'trained');
+    if (
+      unit !== null &&
+      item.kind === 'unit' &&
+      ctx.rules.records[item.id]?.domain === 'naval' &&
+      canSupplyUnit(state, ctx, city.owner, item.id) &&
+      ctx
+        .providedEffects?.(state, ctx, { kind: 'civ', civ: city.owner })
+        .some(
+          ({ effect, source }) =>
+            source.kind === 'wonder' &&
+            effect.kind === 'special' &&
+            effect.params.handler === 'doubleNavalUnits',
+        )
+    ) {
+      const extra = spawn(state, ctx.rules, city, item.id);
+      if (extra !== undefined) finish(state, ctx, city, item, extra, 'trained');
+    }
     city.queue.shift();
     if (
       city.repeat &&
@@ -733,4 +869,7 @@ export function produceItems(
       ctx.emit({ type: 'ItemProduced', city: city.id, item, unit }, scope(city));
     if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
   }
+  warnWonderRaces(state, ctx, (city, item) =>
+    wonderProduction(state, ctx, city, item, scratch.production?.[city.id] ?? 0),
+  );
 }

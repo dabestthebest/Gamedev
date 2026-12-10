@@ -3,6 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
+import { boostTech, eurekaPool } from './eurekas.ts';
 import { grantFreeTechs } from './freeTech.ts';
 import { applyGreatPersonResearch } from './greatPersonResearch.ts';
 import {
@@ -112,6 +113,18 @@ const system = {
   reactions: {
     EffectGranted(state, { target, effect, source }, ctx) {
       if (source.kind === 'greatPerson') applyGreatPersonResearch(state, ctx, target, effect);
+      const { kind, eras } = effect.params;
+      if (
+        source.kind === 'wonder' &&
+        target.kind === 'civ' &&
+        effect.kind === 'grant' &&
+        kind === 'eurekas' &&
+        Array.isArray(eras) &&
+        state.tech.civs[target.civ]
+      ) {
+        for (const row of eurekaPool(state, ctx.rules, target.civ, (era) => eras.includes(era)))
+          boostTech(state, ctx, target.civ, row, 'wonder');
+      }
       if (
         target.kind === 'civ' &&
         effect.kind === 'science' &&

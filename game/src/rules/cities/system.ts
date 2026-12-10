@@ -1,3 +1,4 @@
+import { pctOf } from '#core/fixed.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, CommandType, GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { projectProduction } from '#rules/districts/projects.ts';
@@ -7,7 +8,7 @@ import type { CityId, CivId, GreatPersonClassId } from '#rules/state/ids.ts';
 import { applyCombatWeariness, settleWeariness } from './amenities.ts';
 import { borderCulture, claimTiles, growBorders, purchaseTile, swapTile } from './borders.ts';
 import { cityTransferred, requiresCaptureResolution, resolveCapture } from './capture.ts';
-import { assignCitizens, cityYields, growCities } from './economy.ts';
+import { assignCitizens, cityYields, grantPopulation, growCities } from './economy.ts';
 import { foundCity, renameCity } from './founding.ts';
 import { cityGreatPersonPoints } from './gpp.ts';
 import { addLumpProduction, produceItems, purchaseItem, setQueue } from './production.ts';
@@ -102,6 +103,15 @@ const system = {
     EffectGranted(state, { target, effect, source }, ctx) {
       const city = target.kind === 'city' ? state.cities[target.city] : undefined;
       const recipient = target.kind === 'civ' ? target.civ : city?.owner;
+      if (source.kind === 'wonder' && target.kind === 'civ' && effect.kind === 'grant') {
+        const { kind, amount, pct } = effect.params;
+        if (kind === 'treasuryPct' && typeof pct === 'number')
+          addGold(state, ctx, target.civ, pctOf(state.civs[target.civ]!.gold, pct), 'wonder');
+        if (kind === 'population' && effect.scope === 'allCities' && typeof amount === 'number')
+          for (const owned of Object.values(state.cities).sort((a, b) => a.id - b.id))
+            if (owned.owner === target.civ)
+              for (let i = 0; i < amount; i++) grantPopulation(state, ctx, owned);
+      }
       if (
         (target.kind === 'civ' || source.kind === 'greatPerson') &&
         effect.kind === 'gold' &&

@@ -3,7 +3,7 @@ import { clamp, roundHalfUp } from '#core/fixed.ts';
 import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import { conditionEvaluators } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { Tile, Unit } from '#rules/state/types.ts';
@@ -169,7 +169,9 @@ export function terrainDefense(
   if (unit.embarked || unitSlot(rules, unit.type) !== 'military') return;
   const tile = state.map.tiles[unit.tile]!;
   naturalTerrainDefense(tile, add);
-  const fort = tile.improvement === 'imp.fort' && !tile.pillaged;
+  const fort =
+    (tile.improvement === 'imp.fort' && !tile.pillaged) ||
+    effectAppliers['tile.fort'](state.wonders.built['won.alhambra']?.tile, unit.tile);
   if ((fort || unit.fortifyTurns >= 1) && canFortify(rules, unit))
     add('BD_COMBAT_FORTIFIED', number(rules, 'FORTIFY_BONUS', 4));
   if (fort) add('BD_COMBAT_FORT', number(rules, 'FORT_DEFENCE_BONUS', 4));

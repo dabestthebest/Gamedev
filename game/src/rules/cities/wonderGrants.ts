@@ -36,9 +36,21 @@ export function grantWonderProduction(
   setWonderProgress(state, tile, site.progress + production);
   if (site.progress < row.cost || militaryOccupies(state, ctx.rules, city, tile)) return;
 
+  finishWonder(state, ctx, city, tile, row.cost, production);
+}
+
+export function finishWonder(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  tile: number,
+  cost: number,
+  production: number,
+) {
+  const site = state.wonders.sites[tile]!;
   const item = { kind: 'wonder', id: site.wonder, tile } satisfies QueueItem;
   const { excess, losses } = completeWonder(state, ctx, tile);
-  city.overflow = Math.min(city.overflow + excess, Math.max(city.overflow, row.cost, production));
+  city.overflow = Math.min(city.overflow + excess, Math.max(city.overflow, cost, production));
   const remove = (target: City) => {
     const length = target.queue.length;
     target.queue = target.queue.filter(

@@ -62,8 +62,16 @@ export function tileYield(
   const known = state.tech.civs[civ]?.known ?? [];
   const district =
     fog === 'visible' ? state.districts.byTile[tile]?.type : seenTile(state, civ, tile)?.district;
+  const wonder =
+    fog === 'visible'
+      ? state.wonders.sites[tile] ||
+        Object.values(state.wonders.built).some((site) => site.tile === tile)
+      : seenTile(state, civ, tile)?.wonder;
   const workable =
-    !!t && !isImpassableTerrain(t) && (center || !district || district === 'dist.city_center');
+    !!t &&
+    !wonder &&
+    !isImpassableTerrain(t) &&
+    (center || !district || district === 'dist.city_center');
   const parts = workable
     ? [
         t.terrain,

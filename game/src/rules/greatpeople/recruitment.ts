@@ -4,7 +4,6 @@ import type { CommandOf, GameEvent, GameState } from '#rules/_generated/registry
 import { cityGreatPersonPoints } from '#rules/cities/gpp.ts';
 import { spawn } from '#rules/cities/production.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
-import type { Effect } from '#rules/effects/types.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { openSlots } from '#rules/religion/prophets.ts';
@@ -245,14 +244,9 @@ export function patronagePrice(
     currency === 'gold'
       ? gp.PATRONAGE_GOLD_BASE! + gp.PATRONAGE_GOLD_PER_POINT! * missing
       : gp.PATRONAGE_FAITH_BASE! + gp.PATRONAGE_FAITH_PER_POINT! * missing;
-  const effects: Effect[] = [
-    ...(ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).map(({ effect }) => effect),
-    ...Object.entries(state.wonders.built).flatMap(([id, built]) =>
-      built.civ === civ ? ((ctx.rules.records[id]?.effects ?? []) as Effect[]) : [],
-    ),
-  ];
+  const effects = ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? [];
   const pct = effects.reduce(
-    (sum, { kind, scope, params, when }) =>
+    (sum, { effect: { kind, scope, params, when } }) =>
       kind === 'cost.pct' &&
       scope === 'civ' &&
       params.class === 'patronage' &&

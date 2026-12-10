@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand, isWorkable } from '#rules/map/selectors.ts';
 import type { InvariantError } from '#rules/state/invariants.ts';
@@ -45,7 +46,12 @@ const system = {
   reactions: {
     EffectGranted(state, { target, effect }) {
       const { amount } = effect.params;
-      if (target.kind !== 'civ' || effect.kind !== 'builderCharges' || typeof amount !== 'number')
+      if (
+        target.kind !== 'civ' ||
+        typeof amount !== 'number' ||
+        (effect.kind !== 'builderCharges' &&
+          !(effect.kind === 'grant' && effectAppliers.grant(effect.params, 'builderCharges')))
+      )
         return;
       for (const unit of Object.values(state.units))
         if (unit.owner === target.civ && unit.type === 'unit.builder') unit.charges += amount;

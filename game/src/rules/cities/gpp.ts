@@ -7,11 +7,11 @@ import {
 } from '#rules/districts/selectors.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
-import type { ActiveEffect, Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { GreatPersonClassId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
+import { wonderEffects } from '#rules/wonders/effects.ts';
 
 export function cityGreatPersonPoints(
   state: Readonly<GameState>,
@@ -26,17 +26,13 @@ export function cityGreatPersonPoints(
     ctx,
     { kind: 'city', city: city.id },
     {
-      content: () =>
-        Object.entries(state.wonders.built).flatMap(([id, wonder]): ActiveEffect[] =>
-          wonder.city === city.id
-            ? ((ctx.rules.records[id]?.effects ?? []) as Effect[])
-                .filter(({ scope }) => scope === 'thisCity')
-                .map((effect) => ({ effect, source: { kind: 'wonder', id, civ, city: city.id } }))
-            : [],
-        ),
+      content: wonderEffects,
       providers: ctx.providedEffects
         ? [
-            ctx.providedEffects,
+            () =>
+              ctx.providedEffects!(state, ctx, { kind: 'city', city: city.id }).filter(
+                ({ source }) => source.kind !== 'wonder',
+              ),
             () =>
               ctx.providedEffects!(state, ctx, { kind: 'civ', civ }).filter(
                 ({ effect }) => effect.kind === 'gpp.pct',

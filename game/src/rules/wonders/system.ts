@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { wonderEffects } from './effects.ts';
 import { removeWonderSite } from './sites.ts';
 
 const system = {
@@ -24,13 +25,13 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: {},
-  effectProviders: [],
+  effectProviders: [wonderEffects],
   itemGates: [],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: [typeof wonderEffects];
   itemGates: [];
   blockers: null;
   init: null;

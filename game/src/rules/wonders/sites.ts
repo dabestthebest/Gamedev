@@ -36,6 +36,7 @@ export function placeWonderSite(
     ([, site]) => site.wonder === wonder && state.cities[site.city]?.owner === city.owner,
   );
   const oldTile = previous ? Number(previous[0]) : null;
+  if (oldTile === tile) return null;
   if (oldTile !== null) removeWonderSite(state, ctx, oldTile, city.owner);
 
   const scope = { tiles: [tile], civs: [city.owner], global: false };

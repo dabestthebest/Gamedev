@@ -5,6 +5,7 @@ import type { CivId } from '#rules/state/ids.ts';
 import { isLand } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
 import { disband } from './disband.ts';
+import { grantPromotionLevel } from './experience.ts';
 import { applyGreatPersonRangeGrant } from './greatPersonGrants.ts';
 import { healUnits } from './healing.ts';
 import { setUnitOrder } from './orders.ts';
@@ -44,6 +45,26 @@ const system = {
   reactions: {
     EffectGranted(state, { source, target, effect }, ctx) {
       if (source.kind === 'greatPerson') applyGreatPersonRangeGrant(state, ctx, target, effect);
+      const { kind, levels, domain } = effect.params;
+      if (
+        source.kind === 'wonder' &&
+        target.kind === 'civ' &&
+        effect.kind === 'grant' &&
+        kind === 'promotionLevel' &&
+        typeof levels === 'number'
+      ) {
+        for (const unit of Object.values(state.units)) {
+          const row = ctx.rules.records[unit.type];
+          if (
+            unit.owner !== target.civ ||
+            !row ||
+            row.domain !== domain ||
+            ctx.rules.records[String(row.class)]?.military !== true
+          )
+            continue;
+          for (let i = 0; i < levels; i++) grantPromotionLevel(state, ctx, unit);
+        }
+      }
       applyUnitGrant(state, ctx, target, effect);
     },
     AgeStarted: refreshDedicationMovement,
