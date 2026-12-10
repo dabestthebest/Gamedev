@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type {
   NotificationEntry,
   NotificationLevel,
@@ -40,7 +40,7 @@ function loadLevels() {
   }
 }
 
-type Card = { entries: NotificationEntry[]; expires: number | null };
+type Card = { entries: NotificationEntry[]; expires: number | null | undefined };
 const keyOf = ({ turn, kind, group }: NotificationEntry) => JSON.stringify([turn, kind, group]);
 
 export function useNotifications() {
@@ -55,11 +55,21 @@ export function useNotifications() {
     if (!Number.isFinite(expiry)) return;
     const timer = window.setTimeout(
       () =>
-        setCards((list) => list.filter(({ expires }) => expires === null || expires > Date.now())),
+        setCards((list) => list.filter(({ expires }) => expires == null || expires > Date.now())),
       Math.max(0, expiry - Date.now()),
     );
     return () => window.clearTimeout(timer);
   }, [cards]);
+
+  const startVisibleToasts = useCallback((visible: readonly Card[]) => {
+    if (!visible.some(({ expires }) => expires === undefined)) return;
+    const expires = Date.now() + toastMs;
+    setCards((list) =>
+      list.map((card) =>
+        card.expires === undefined && visible.includes(card) ? { ...card, expires } : card,
+      ),
+    );
+  }, []);
 
   function deliver(entries: NotificationEntry[], turn: number) {
     const now = Date.now();
@@ -68,7 +78,7 @@ export function useNotifications() {
     setCards((list) => {
       const active = new Map(
         list
-          .filter(({ expires }) => expires === null || expires > now)
+          .filter(({ expires }) => expires == null || expires > now)
           .reverse()
           .map((card) => [keyOf(card.entries[0]!), card]),
       );
@@ -79,7 +89,7 @@ export function useNotifications() {
         active.delete(key);
         active.set(key, {
           entries: [...(previous?.entries ?? []), entry],
-          expires: entry.level === 'popup' || previous?.expires === null ? null : now + toastMs,
+          expires: entry.level === 'popup' || previous?.expires === null ? null : undefined,
         });
       }
       return [...active.values()].reverse();
@@ -100,6 +110,7 @@ export function useNotifications() {
     summarize,
     preferences,
     deliver,
+    startVisibleToasts,
     dismiss(card: Card, all: boolean) {
       const first = card.entries[0]!;
       setCards((list) =>
@@ -146,8 +157,13 @@ export function NotificationStack({
     window.addEventListener('resize', resize);
     return () => window.removeEventListener('resize', resize);
   }, []);
-  if (!center.cards.length) return null;
-  const visible = center.cards.length > slots ? slots - 1 : slots;
+  const { cards, startVisibleToasts } = center;
+  const visible = cards.length > slots ? slots - 1 : slots;
+  useEffect(
+    () => startVisibleToasts(cards.slice(0, visible)),
+    [cards, startVisibleToasts, visible],
+  );
+  if (!cards.length) return null;
   return (
     <section class="notification-stack" aria-label="Notifications" aria-live="polite">
       {center.cards.slice(0, visible).map((card) => {
