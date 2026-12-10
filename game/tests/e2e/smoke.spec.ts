@@ -1083,6 +1083,24 @@ test('WP-121j-AC1 WP-121j-AC2 UI-530: inspect Faith income, religions and purcha
   await expect(page.getByRole('button', { name: /^Missionary / })).toHaveCount(2);
 });
 
+test('WP-121i-AC2 WP-121j-AC1 UI-530 UI-540: read live foreign city visibility in both dashboards', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, missionarySmokeSave(true));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /^Religion dashboard/ }).click();
+  const religion = page.getByRole('dialog', { name: 'Religion dashboard' });
+  await expect(religion.getByText(/Holy City: Mission Bay/)).toBeVisible();
+  await expect(religion.getByText('Known cities following: 1')).toHaveCount(2);
+  await religion.screenshot({ path: info.outputPath('visible-holy-city.png') });
+  await page.keyboard.press('Escape');
+  await page.getByText('Great People', { exact: true }).click();
+  await page.getByRole('button', { name: 'Recruited', exact: true }).click();
+  const history = page.getByRole('region', { name: 'Recruited Great People' });
+  await expect(history.getByRole('row', { name: /Euclid.*Mission Bay/ })).toBeVisible();
+  await history.screenshot({ path: info.outputPath('visible-recruitment-city.png') });
+});
+
 test('WP-121j-AC3 UI-530: open the existing founding picker from the Religion dashboard', async ({
   page,
 }) => {

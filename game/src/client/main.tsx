@@ -410,18 +410,15 @@ function App() {
     city && mapMode?.kind === 'purchase'
       ? purchaseTiles(state, displayContext, city, known)
       : undefined;
-  const placementContext =
-    city && districtMode
-      ? {
-          ...displayContext,
-          cache: {
-            ...displayContext.cache,
-            visible: new Map([[human, new Set(game.visibleTiles())]]),
-          },
-        }
-      : displayContext;
+  const visibleContext = () => ({
+    ...displayContext,
+    cache: {
+      ...displayContext.cache,
+      visible: new Map([[human, new Set(game.visibleTiles())]]),
+    },
+  });
   const placements =
-    city && districtMode ? districtTiles(state, placementContext, city, districtMode, known) : [];
+    city && districtMode ? districtTiles(state, visibleContext(), city, districtMode, known) : [];
   const best = placements
     .filter((entry) => entry.line)
     .sort((a, b) => b.line!.total - a.line!.total || a.tile - b.tile)[0];
@@ -1309,7 +1306,7 @@ function App() {
             />
           </details>
           <GreatPersonActions
-            view={() => greatPeopleDashboard(state, displayContext, human)}
+            view={() => greatPeopleDashboard(state, visibleContext(), human)}
             rules={rules}
             cityName={(id) => cityName(state.cities[id]!)}
             civName={leaderName}
@@ -1471,7 +1468,7 @@ function App() {
           </button>
           {religionDashboardOpen && (
             <ReligionDashboard
-              view={religionDashboard(state, displayContext, human)}
+              view={religionDashboard(state, visibleContext(), human)}
               civ={human}
               civName={leaderName}
               cityName={(id) => cityName(state.cities[id]!)}
