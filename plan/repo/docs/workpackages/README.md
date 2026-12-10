@@ -197,7 +197,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111](#wp-111), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
 | <a id="wp-124a"></a>[WP-124a: Choose AI dedications](WP-124a-choose-ai-dedications.md) | D | [WP-103](#wp-103), [WP-127a](#wp-127a) | `AI-760` |
-| <a id="wp-124b"></a>[WP-124b: Choose AI pantheons](WP-124b-choose-ai-pantheons.md) | D | [WP-114](#wp-114) | Partial rule; see brief |
+| <a id="wp-124b"></a>[WP-124b: Choose AI pantheons](WP-124b-choose-ai-pantheons.md) | D | [WP-114](#wp-114), [WP-124c](#wp-124c) | Partial rule; see brief |
+| <a id="wp-124c"></a>[WP-124c: Register pantheon scoring constants](WP-124c-register-pantheon-scoring-constants.md) | H | [WP-070c](#wp-070c) | — |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |

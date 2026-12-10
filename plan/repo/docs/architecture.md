@@ -675,6 +675,8 @@ WP-071a registers religion labels, grouped city-state data, and the Era and Trad
 
 WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
 
+WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), and `GPP_VALUE` (tenths of a value point) to the existing `AI` constants namespace for AI-710.
+
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.

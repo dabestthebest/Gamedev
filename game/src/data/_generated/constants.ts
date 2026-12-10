@@ -6,6 +6,7 @@ export interface Constants {
   AI: {
     AI_PURCHASES_PER_TURN: number;
     AMENITY_JOB_BONUS: number;
+    AMENITY_VALUE: number;
     ATTACK_MIN_SCORE: number;
     BALANCED_W_CULTURE: Pct;
     BALANCED_W_FAITH: Pct;
@@ -26,11 +27,13 @@ export interface Constants {
     EUREKA_BUILD_BONUS: number;
     GOLD_RESERVE_BASE: number;
     GOLD_RESERVE_PER_ERA: number;
+    GPP_VALUE: T10;
     HOUSING_JOB_BONUS: number;
     HOUSING_VALUE_LOOSE: number;
     HOUSING_VALUE_TIGHT: number;
     LEGION_BORDER_RADIUS: number;
     LEGION_FORT_SPACING: number;
+    LUMP_TURNS: number;
     MIL_CAP_BASE: number;
     MIL_CAP_MAX: number;
     MIL_CAP_PER_CITY: number;

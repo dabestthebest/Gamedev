@@ -30,7 +30,7 @@ import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/sel
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
-import { AMENITY_VALUE, GPP_VALUE, LUMP_TURNS, chooseAIPantheon } from './pantheons.ts';
+import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
@@ -110,7 +110,7 @@ export function aiView(
     typeof leader?.religionWeight === 'number' ? leader.religionWeight / 10 : 1;
   function pantheonValues(): PantheonValues {
     const rules = ctx.rules;
-    const ai = rules.constants.AI;
+    const ai = rules.constants.AI!;
     const focus = state.ai[civ]?.focus;
     const productionWeight =
       focus === 'domination' ? 1.5 : focus === 'science' || focus === 'culture' ? 1.2 : 1;
@@ -141,7 +141,7 @@ export function aiView(
         ((builder + (own?.buildersTrained ?? 0) * (rules.constants.TILE?.BUILDER_COST_STEP ?? 30)) *
           4) /
         10 /
-        LUMP_TURNS;
+        ai.LUMP_TURNS!;
     for (const city of cities) {
       const yields = cityYields(state, ctx, city);
       values['bel.fertility_rites'] += (1.5 * Math.max(0, yields.food.total)) / 100;
@@ -161,7 +161,7 @@ export function aiView(
       }
       for (const type of new Set(plans.values()))
         if (['dist.holy_site', 'dist.campus', 'dist.theater_square'].includes(type))
-          values['bel.divine_spark'] += GPP_VALUE;
+          values['bel.divine_spark'] += ai.GPP_VALUE! / 10;
       const holySite = [...plans].find(([, type]) => type === 'dist.holy_site')?.[0];
       if (holySite === undefined) continue;
       for (const tile of neighbours(state, holySite)) {
@@ -177,7 +177,7 @@ export function aiView(
         const needed = Math.min(2, Math.max(0, -amenitySurplus(state, ctx, city)));
         const tight = city.population >= cityHousing(state, ctx, city) - 1;
         values['bel.river_goddess'] +=
-          needed * AMENITY_VALUE +
+          needed * ai.AMENITY_VALUE! +
           2 * (tight ? (ai?.HOUSING_VALUE_TIGHT ?? 4) : (ai?.HOUSING_VALUE_LOOSE ?? 1));
       }
     }

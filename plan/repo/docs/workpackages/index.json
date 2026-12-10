@@ -3470,7 +3470,8 @@
         "WP-070e",
         "WP-070",
         "WP-077",
-        "WP-077a"
+        "WP-077a",
+        "WP-124c"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -5421,12 +5422,30 @@
       "lane": "D",
       "type": "ai",
       "size": "S",
-      "deps": ["WP-114"],
+      "deps": ["WP-114", "WP-124c"],
       "unblocks": ["WP-124"],
       "owns": ["src/ai/pantheons.ts", "src/ai/view.ts", "src/ai/plan.ts", "tests/acceptance/wp-124b-choose-ai-pantheons.test.ts", "docs/progress/log/WP-124b.md"],
       "reads": ["AGENTS.md", "docs/design/ai.md"],
       "specRefs": [],
       "goal": "Deliver AI-710 pantheon selection with WP-114; WP-124 retains religious production planning.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124c",
+      "slug": "register-pantheon-scoring-constants",
+      "title": "Register pantheon scoring constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-070c"],
+      "unblocks": ["WP-124b"],
+      "owns": ["data/rules/constants/ai.json", "src/ai/pantheons.ts", "src/ai/view.ts", "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts", "tests/acceptance/wp-124c-register-pantheon-scoring-constants.test.ts", "docs/architecture.md", "docs/progress/log/WP-124c.md"],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Register the canonical AI pantheon scoring scalars in the existing AI namespace.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

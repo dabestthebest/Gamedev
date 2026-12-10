@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / S |
-| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
+| Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-124c](WP-124c-register-pantheon-scoring-constants.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
