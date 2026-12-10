@@ -837,6 +837,11 @@ test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, s
   await warning.getByRole('button', { name: 'Break the promise' }).click();
   await expect(page.getByRole('status')).toHaveText('Religion spread.');
   await expect(actions.getByText(/Charges: 1/)).toBeVisible();
+  const message = page.getByRole('dialog', { name: 'Leader message' });
+  await expect(
+    message.getByText('You broke your promise: Stop converting our cities.'),
+  ).toBeVisible();
+  await message.getByRole('button', { name: 'Dismiss' }).click();
   await page.getByRole('button', { name: 'Colony', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: 'Religion', exact: true }).click();
