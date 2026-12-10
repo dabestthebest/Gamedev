@@ -3754,6 +3754,7 @@
         "WP-102",
         "WP-102b",
         "WP-114",
+        "WP-114a",
         "WP-118",
         "WP-150"
       ],
@@ -4864,7 +4865,8 @@
       "size": "M",
       "deps": [
         "WP-071",
-        "WP-103"
+        "WP-103",
+        "WP-114a"
       ],
       "unblocks": [
         "WP-116",
@@ -4888,6 +4890,30 @@
         "REL-010..REL-290"
       ],
       "goal": "Check faith accrual, pantheon unlock and prophet limits; use a fixture Prophet for founding in WP-131.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-114a",
+      "slug": "register-great-prophet-constants",
+      "title": "Register Great Prophet constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-071"],
+      "unblocks": ["WP-114"],
+      "owns": [
+        "data/rules/manifest.json",
+        "data/rules/constants/gp.json",
+        "tests/acceptance/wp-114a-register-great-prophet-constants.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-114a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Load the canonical Great Prophet costs and eligibility cutoff in the GP namespace.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

@@ -1,0 +1,6 @@
+{
+  "PROPHET_COST_FIRST": { "kind": "int", "value": 20 },
+  "PROPHET_COST_BASE": { "kind": "int", "value": 30 },
+  "PROPHET_COST_STEP": { "kind": "int", "value": 15 },
+  "PROPHET_LAST_WORLD_ERA": { "kind": "int", "value": 3 }
+}

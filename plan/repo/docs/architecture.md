@@ -673,6 +673,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
 
+WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
+
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.

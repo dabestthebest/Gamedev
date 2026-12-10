@@ -182,7 +182,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-111](#wp-111) | `LOY-010..LOY-260` |
 | <a id="wp-113"></a>[WP-113: Revolt and rejoin through Free Cities](WP-113-revolt-and-rejoin-through-free-cities.md) | B | [WP-130](#wp-130) | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
-| <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103) | `REL-010..REL-290` |
+| <a id="wp-114"></a>[WP-114: Accumulate faith and found pantheons](WP-114-accumulate-faith-and-found-pantheons.md) | C | [WP-071](#wp-071), [WP-103](#wp-103), [WP-114a](#wp-114a) | `REL-010..REL-290` |
+| <a id="wp-114a"></a>[WP-114a: Register Great Prophet constants](WP-114a-register-great-prophet-constants.md) | H | [WP-071](#wp-071) | — |
 | <a id="wp-115"></a>[WP-115: Calculate followers and passive pressure](WP-115-calculate-followers-and-passive-pressure.md) | C | [WP-131](#wp-131), [WP-066](#wp-066) | `REL-500..REL-595` |
 | <a id="wp-116"></a>[WP-116: Offer great people and accumulate points](WP-116-offer-great-people-and-accumulate-points.md) | C | [WP-103](#wp-103), [WP-114](#wp-114) | `GP-010..GP-250` |
 | <a id="wp-117"></a>[WP-117: Activate great people and transfer great works](WP-117-activate-great-people-and-transfer-great-works.md) | C | [WP-063](#wp-063), [WP-133](#wp-133), [WP-134](#wp-134) | `GP-600..GP-960` |

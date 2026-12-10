@@ -6,7 +6,7 @@
 | Lane | G |
 | Type / size | content / M |
 | Depends on | [WP-053](WP-053-transcribe-empire-ruleset-data.md), [WP-071a](WP-071a-register-world-system-data-contract.md) |
-| Unblocks | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md), [WP-102b](WP-102b-resolve-world-era-transitions.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-150](WP-150-ship-the-full-roster-and-victory-data.md) |
+| Unblocks | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-102](WP-102-track-civilizations-world-eras-and-moments.md), [WP-102b](WP-102b-resolve-world-era-transitions.md), [WP-114](WP-114-accumulate-faith-and-found-pantheons.md), [WP-114a](WP-114a-register-great-prophet-constants.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-150](WP-150-ship-the-full-roster-and-victory-data.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | — |
 

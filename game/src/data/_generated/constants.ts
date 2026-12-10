@@ -130,6 +130,12 @@ export interface Constants {
     TO_ARMS_KILLS_PER_TURN: number;
     TO_ARMS_PRODUCTION_PCT: Pct;
   };
+  GP: {
+    PROPHET_COST_BASE: number;
+    PROPHET_COST_FIRST: number;
+    PROPHET_COST_STEP: number;
+    PROPHET_LAST_WORLD_ERA: number;
+  };
   REL: {
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
   };

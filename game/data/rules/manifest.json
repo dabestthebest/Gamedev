@@ -36,6 +36,7 @@
     "dedications.json",
     "beliefs.json",
     "constants/rel.json",
+    "constants/gp.json",
     "wonders.json",
     "constants/vic.json"
   ]
