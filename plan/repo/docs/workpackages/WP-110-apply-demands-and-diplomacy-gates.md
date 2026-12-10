@@ -14,7 +14,7 @@
 
 Resolve an enforced promise up to expiration, and compare AI treaty gates to the documented fixture standings.
 
-- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts`, `docs/progress/log/WP-110.md`.
+- **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `src/rules/units/selectors.ts` (shared military power), `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-110-apply-demands-and-diplomacy-gates.test.ts`, `docs/progress/log/WP-110.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/diplomacy.md](../design/diplomacy.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

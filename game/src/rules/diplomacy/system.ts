@@ -14,6 +14,8 @@ import {
   warGrievances,
 } from './grievances.ts';
 import { expireProposals, propose, respondProposal } from './proposals.ts';
+import { nearCity } from './promisePreview.ts';
+import { breakPromise } from './promises.ts';
 import { cancelTreaty } from './treaties.ts';
 import { declareWar } from './war.ts';
 import { closeEliminatedRelations, reconcileCityStateWars } from './warLifecycle.ts';
@@ -53,6 +55,19 @@ const system = {
     },
     CityFounded(state, { civ, tile }, ctx) {
       settledNear(state, ctx, civ, tile);
+      for (const { id, kind, alive } of state.civs)
+        if (
+          id !== civ &&
+          kind === 'major' &&
+          alive &&
+          nearCity(state, tile, id, ctx.rules.constants.DIP!.SETTLE_NEAR_RANGE!)
+        )
+          breakPromise(state, ctx, id, civ, 'promise.no_settling');
+    },
+    ReligionSpread(state, { civ, city }, ctx) {
+      const owner = state.cities[city]?.owner;
+      if (owner !== undefined && owner !== civ)
+        breakPromise(state, ctx, owner, civ, 'promise.stop_converting');
     },
     CityStateMet(state, { cityState, civ }) {
       addPair(state, pairKey(civ, cityState)).met ??= state.meta.turn;

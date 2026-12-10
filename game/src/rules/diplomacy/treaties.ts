@@ -1,8 +1,8 @@
-import { AI_POWER_X100 } from '#core/_generated/tables.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
+import { militaryPower } from '#rules/units/selectors.ts';
 import { applyAttitudeModifier } from './attitude.ts';
 import {
   allied,
@@ -22,19 +22,6 @@ export type TreatyKind = (typeof treatyKinds)[number];
 const scope = (a: CivId, b: CivId) => ({ civs: [a, b], tiles: [], global: false });
 const major = (state: Readonly<GameState>, civ: CivId) =>
   state.civs[civ]?.kind === 'major' && state.civs[civ]?.alive;
-
-function power(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
-  return Object.values(state.units).reduce((sum, unit) => {
-    const row = rules.records[unit.type];
-    const cls = row?.class;
-    return unit.owner === civ &&
-      unit.hp > 0 &&
-      typeof cls === 'string' &&
-      rules.records[cls]?.military === true
-      ? sum + Math.floor(((AI_POWER_X100[Number(row?.cs)] ?? 0) * unit.hp) / 100)
-      : sum;
-  }, 0);
-}
 
 const relations = { friendship: friends, defensivePact: pact, alliance: allied };
 const partnerConflict = (state: Readonly<GameState>, from: CivId, to: CivId) =>
@@ -92,7 +79,8 @@ export function evaluateTreaty(
     return 'DIP_REJECT_ATTITUDE';
   if (
     kind === 'defensivePact' &&
-    100 * power(state, rules, from) < dip.PACT_STRENGTH_MIN_PCT! * power(state, rules, to)
+    100 * militaryPower(state, rules, from) <
+      dip.PACT_STRENGTH_MIN_PCT! * militaryPower(state, rules, to)
   )
     return 'DIP_REJECT_STRENGTH';
   if ((viewOf(state, to, from)?.untrustworthyUntil ?? 0) > state.meta.turn)

@@ -5,6 +5,7 @@ import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { CasusBelliId, CivId } from '#rules/state/ids.ts';
 import { applyAttitudeModifier } from './attitude.ts';
 import { changeGrievances } from './grievances.ts';
+import { breakPromise } from './promises.ts';
 import { beginWar, reconcileCityStateWars } from './warLifecycle.ts';
 import {
   allied,
@@ -55,7 +56,9 @@ export function casusBelli(
         state.meta.turn - viewOf(state, a!, b!)!.denounced! >=
           rules.constants.DIP!.FORMAL_WAR_DENOUNCE_TURNS!,
     ) ||
-    viewOf(state, civ, target)?.promises.some(({ state }) => state === 'broken') ||
+    viewOf(state, civ, target)?.promises.some(
+      (promise) => promise.state === 'broken' && promise.until > state.meta.turn,
+    ) ||
     (!state.civs[target]?.isHuman &&
       (attitude(state, rules, target, civ)?.total ?? 0) <= rules.constants.DIP!.HOSTILE_MAX!)
   )
@@ -155,14 +158,7 @@ export function declare(
   }
   const victim = viewOf(state, target, civ);
   if (victim) {
-    for (const p of victim.promises)
-      if (p.kind === 'promise.no_war' && p.state === 'active') {
-        p.state = 'broken';
-        ctx.emit(
-          { type: 'PromiseBroken', by: civ, to: target, promise: p.kind },
-          scope([civ, target]),
-        );
-      }
+    breakPromise(state, ctx, target, civ, 'promise.no_war');
     victim.modifiers = victim.modifiers.filter(({ key }) => key !== 'attitude.gifts');
   }
   const joined: CivId[] = [];

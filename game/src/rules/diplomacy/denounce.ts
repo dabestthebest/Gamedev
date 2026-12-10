@@ -10,6 +10,7 @@ import { changeGrievances } from './grievances.ts';
 import {
   allied,
   atWar,
+  attitude,
   denounced,
   denouncedEither,
   friends,
@@ -28,7 +29,21 @@ function refusal(state: Readonly<GameState>, rules: Ruleset, civ: CivId, target:
   if (!isMet(state, civ, target)) return 'ERR_DIP_NOT_MET';
   if (atWar(state, civ, target)) return 'ERR_DIP_AT_WAR';
   if (hasTreaty(state, civ, target)) return 'ERR_DIP_TREATY_ACTIVE';
-  return denounced(state, rules, civ, target) ? 'ERR_DIP_ALREADY' : null;
+  if (denounced(state, rules, civ, target)) return 'ERR_DIP_ALREADY';
+  if (state.civs[civ]?.isHuman) return null;
+  const dip = rules.constants.DIP!;
+  const inbound = viewOf(state, target, civ)?.denounced;
+  if (inbound != null && state.meta.turn < inbound + dip.DENOUNCE_REFLEX_TURNS!)
+    return 'ERR_DIP_AI_GATE';
+  if (state.civs.some(({ id }) => !atWar(state, civ, id) && denounced(state, rules, civ, id)))
+    return 'ERR_DIP_AI_GATE';
+  const current = attitude(state, rules, civ, target)?.total ?? 0;
+  const past = viewOf(state, civ, target)?.attitudeHistory ?? [];
+  return current <= dip.DENOUNCE_HOSTILE! ||
+    (current <= dip.UNFRIENDLY_MAX! && Math.max(...past) - current >= dip.DENOUNCE_DROP!) ||
+    state.ai[civ]?.plannedWar?.target === target
+    ? null
+    : 'ERR_DIP_AI_GATE';
 }
 
 export function denouncementBlocks(

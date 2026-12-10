@@ -7,7 +7,7 @@ import type { CivId } from '#rules/state/ids.ts';
 import { runningDeals } from '#rules/tiles/resources.ts';
 import { canGrantBorders, canOfferResource, netIncome } from './dealItems.ts';
 import { atWar, friends, isMet, viewOf } from './selectors.ts';
-import type { DealItem, ProposalTerms } from './slice.ts';
+import type { Deal, DealItem, ProposalTerms } from './slice.ts';
 
 export type DealTerms = Extract<ProposalTerms, { kind: 'deal' }>;
 const livingMajor = (state: Readonly<GameState>, id: CivId) =>
@@ -83,6 +83,7 @@ export function concludeDeal(
   a: CivId,
   b: CivId,
   { give, take }: DealTerms,
+  origin: Deal['origin'] = take.length ? 'trade' : 'gift',
 ) {
   const id = allocateId(state.meta);
   const items = [
@@ -106,7 +107,7 @@ export function concludeDeal(
       start,
       end: start + ctx.rules.constants.DIP!.DEAL_TURNS!,
       missingTurns: { [a]: 0, [b]: 0 },
-      origin: take.length ? 'trade' : 'gift',
+      origin,
     };
   ctx.emit({ type: 'DealConcluded', deal: id, a, b }, { civs: [a, b], tiles: [], global: false });
 }

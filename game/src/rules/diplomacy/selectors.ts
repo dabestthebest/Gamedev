@@ -35,6 +35,77 @@ export const denouncedEither = (state: Readonly<GameState>, rules: Ruleset, a: C
 export const attitudeHistory = (state: Readonly<GameState>, from: CivId, to: CivId) => [
   ...(viewOf(state, from, to)?.attitudeHistory ?? []),
 ];
+export const isUntrustworthy = (state: Readonly<GameState>, holder: CivId, subject: CivId) =>
+  (viewOf(state, holder, subject)?.untrustworthyUntil ?? 0) > state.meta.turn;
+export const treaties = (state: Readonly<GameState>, a: CivId, b: CivId) => {
+  const pair = pairOf(state, a, b);
+  return {
+    friendship: pair?.friendship ?? null,
+    defensivePact: pair?.defensivePact ?? null,
+    alliance: pair?.alliance ?? null,
+    peaceTreatyUntil: pair?.peaceTreatyUntil ?? null,
+  };
+};
+export const warRecord = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  pairOf(state, a, b)?.war ?? null;
+export const cooldowns = (state: Readonly<GameState>, from: CivId, to: CivId) => ({
+  ...viewOf(state, from, to)?.cooldowns,
+});
+export const massingWarned = (state: Readonly<GameState>, from: CivId, to: CivId) =>
+  viewOf(state, from, to)?.massingWarned ?? null;
+
+export function closeToVictoryStage(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
+  const seat = state.civs[civ];
+  if (!seat?.alive || seat.kind !== 'major') return 'none';
+  const enabled = state.meta.setup.victories;
+  if (
+    Object.entries(enabled).some(
+      ([kind, on]) => on && state.victory.warnings.some((key) => key.startsWith(`${civ}:${kind}:`)),
+    )
+  )
+    return 'imminent';
+  const near = (progress: number, goal: number) =>
+    goal > 0 && progress * 100 >= goal * rules.constants.DIP!.CLOSE_TO_VICTORY_NEAR_PCT!;
+  const techs = (rules.order.tech ?? []).filter((tech) => tech !== 'tech.future_tech');
+  const known =
+    state.tech.civs[civ]?.known.filter((tech) => tech !== 'tech.future_tech').length ?? 0;
+  const policies = state.culture.civs[civ]?.policies.length ?? 0;
+  if (
+    (enabled.science && near(known, techs.length)) ||
+    (enabled.culture &&
+      near(policies, Number(rules.records['proj.utopia']?.requiresPolicies ?? 0))) ||
+    (enabled.domination &&
+      state.meta.setup.players.length >= 4 &&
+      state.civs.some(
+        ({ id, originalCapital, kind }) =>
+          kind === 'major' &&
+          id !== civ &&
+          originalCapital !== null &&
+          state.cities[originalCapital]?.owner === civ,
+      ))
+  )
+    return 'near';
+  return 'none';
+}
+
+export function shouldCancelTreaty(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  from: CivId,
+  to: CivId,
+  kind: 'friendship' | 'defensivePact' | 'alliance',
+) {
+  const dip = rules.constants.DIP!;
+  const threshold = {
+    friendship: dip.DOF_KEEP!,
+    defensivePact: dip.PACT_KEEP!,
+    alliance: dip.ALLIANCE_KEEP!,
+  };
+  return (
+    pairOf(state, from, to)?.[kind]?.noticeBy === null &&
+    (attitude(state, rules, from, to)?.total ?? 0) < threshold[kind]
+  );
+}
 
 export const routesBetween = (state: Readonly<GameState>, a: CivId, b: CivId) =>
   Object.values(state.trade.routes).filter(({ origin, destination }) => {
@@ -163,6 +234,8 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
       items.some(({ item }) => ['goldPerTurn', 'resource', 'openBorders'].includes(item.kind)),
   );
   const myReligion = stateReligion(state, from);
+  const victoryStage = state.civs[from]?.isHuman ? 'none' : closeToVictoryStage(state, rules, to);
+  const victoryScale = Number(rules.records[state.meta.setup.difficulty]?.closeToVictoryPct ?? 100);
   return {
     'attitude.years_of_peace':
       pair.status === 'peace'
@@ -206,6 +279,10 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
         ),
       ),
     'attitude.warmonger': warmonger(state, rules, from, to),
+    'attitude.close_to_victory':
+      victoryStage === 'none'
+        ? 0
+        : Math.trunc(((victoryStage === 'imminent' ? -100 : -50) * victoryScale) / 100),
     'attitude.holds_our_cities': Math.max(
       cap('attitude.holds_our_cities'),
       Object.values(state.cities).reduce(

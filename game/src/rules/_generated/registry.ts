@@ -376,6 +376,7 @@ export const REACTIONS = {
   ReligionFounded: [system1.reactions.ReligionFounded, system9.reactions.ReligionFounded],
   ReligionEnhanced: [system9.reactions.ReligionEnhanced],
   CityConverted: [system9.reactions.CityConverted, system14.reactions.CityConverted],
+  ReligionSpread: [system15.reactions.ReligionSpread],
   TechResearched: [system1.reactions.TechResearched, system5.reactions.TechResearched, system14.reactions.TechResearched],
   EurekaTriggered: [system9.reactions.EurekaTriggered, system14.reactions.EurekaTriggered],
   CivEraEntered: [system9.reactions.CivEraEntered, system10.reactions.CivEraEntered, system14.reactions.CivEraEntered],

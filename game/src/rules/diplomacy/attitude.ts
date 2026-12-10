@@ -7,6 +7,7 @@ import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
 import { updateAlliances } from './alliances.ts';
 import { expireDeals } from './delivery.ts';
 import { decayGrievances } from './grievances.ts';
+import { expirePromises } from './promises.ts';
 import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
 import { updateTreaties } from './treaties.ts';
 
@@ -99,6 +100,7 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
       if (!view) continue;
       if (view.denounced !== null && view.denounced + dip.DENOUNCE_TURNS! <= turn + 1)
         view.denounced = null;
+      expirePromises(state, ctx, from.id, to.id);
       if (view.untrustworthyUntil !== null && view.untrustworthyUntil <= turn + 1)
         view.untrustworthyUntil = null;
       for (const [key, until] of Object.entries(view.cooldowns))
