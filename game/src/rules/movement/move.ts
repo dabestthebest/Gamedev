@@ -1,3 +1,4 @@
+import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
@@ -40,7 +41,17 @@ export function canAdvanceInto(
   tile: TileIndex,
 ) {
   const layer = slot(rules, unit);
-  if (state.world.camps[tile] && state.civs[unit.owner]?.kind === 'cityState') return false;
+  const entry = state.map.tiles[tile];
+  const city = entry?.city == null ? undefined : state.cities[entry.city];
+  if (
+    state.civs[unit.owner]?.kind === 'cityState' &&
+    (state.world.camps[tile] ||
+      entry?.improvement === 'imp.barbarian_camp' ||
+      (city?.tile === tile && city.owner !== unit.owner) ||
+      (layer !== 'ship' && isWater(state, tile) && !isWater(state, unit.tile)) ||
+      !cityStateLeash(state, rules, unit.owner, unit.tile, tile))
+  )
+    return false;
   if (villageBlocked(state, unit, tile)) return false;
   return !Object.values(state.units).some((other) => {
     if (other.id === unit.id || other.tile !== tile) return false;
@@ -101,6 +112,27 @@ function villageBlocked(state: Readonly<GameState>, unit: Unit, tile: TileIndex)
   );
 }
 
+function cityStateLeash(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  owner: Unit['owner'],
+  from: TileIndex,
+  to: TileIndex,
+) {
+  const { width } = state.map;
+  const source = toAxial(tileOffset(from, width));
+  const target = toAxial(tileOffset(to, width));
+  let fromTerritory = Infinity;
+  let toTerritory = Infinity;
+  for (const [tile, entry] of state.map.tiles.entries()) {
+    if (entry.owner !== owner) continue;
+    const hex = toAxial(tileOffset(tile, width));
+    fromTerritory = Math.min(fromTerritory, hexDistance(source, hex));
+    toTerritory = Math.min(toTerritory, hexDistance(target, hex));
+  }
+  return toTerritory <= Math.max(rules.constants.CS!.CS_LEASH!, fromTerritory);
+}
+
 function step(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -110,6 +142,7 @@ function step(
   moves: number,
   ignore?: number,
   maxMoves = unit.maxMoves,
+  moveStart = unit.tile,
 ) {
   const fail = (reason: string) => ({ ok: false as const, reason, params: {} });
   if (unit.movementLocked || isCampGuard(state, unit)) return fail('ERR_MOVEMENT_LOCKED');
@@ -174,12 +207,22 @@ function step(
     )
       return fail('ERR_MOVEMENT_BORDERS');
   }
-  if (state.world.camps[to]) {
-    if (state.civs[unit.owner]?.kind === 'cityState') return fail('ERR_CS_UNIT_FORBIDDEN');
+  const camp = state.world.camps[to];
+  if (
+    state.civs[unit.owner]?.kind === 'cityState' &&
+    (camp || state.map.tiles[to]!.improvement === 'imp.barbarian_camp')
+  )
+    return fail('ERR_CS_UNIT_FORBIDDEN');
+  if (camp) {
     if (layer !== 'military') return fail('ERR_WORLD_CAMP_CIVILIAN');
-    if (state.civs[unit.owner]?.kind === 'barbarian' && state.world.camps[to].guard !== null)
+    if (state.civs[unit.owner]?.kind === 'barbarian' && camp.guard !== null)
       return fail('ERR_MOVEMENT_OCCUPIED');
   }
+  if (
+    state.civs[unit.owner]?.kind === 'cityState' &&
+    !cityStateLeash(state, ctx.rules, unit.owner, moveStart, to)
+  )
+    return fail('ERR_CS_UNIT_LEASH');
   if (cost.total > moves && moves !== maxMoves) return fail('ERR_MOVEMENT_NOT_ENOUGH_MOVES');
   if (sack !== null)
     return { ok: true as const, left: 0, maxMoves, lock: false, stacked: false, sack, capture };
@@ -252,13 +295,14 @@ function firstStep(
   ctx: RulesContext<Ruleset>,
   unit: Unit,
   path: readonly TileIndex[],
+  moveStart = unit.tile,
 ) {
   let from = unit.tile;
   let moves = unit.moves;
   let maxMoves = unit.maxMoves;
   let first: ReturnType<typeof step> | undefined;
   for (const to of path) {
-    const result = step(state, ctx, unit, from, to, moves, undefined, maxMoves);
+    const result = step(state, ctx, unit, from, to, moves, undefined, maxMoves, moveStart);
     first ??= result;
     if (!result.ok) break;
     if (!result.stacked) return first;
@@ -403,13 +447,14 @@ export const moveUnit: CommandHandler<CommandOf<'MoveUnit'>, Ruleset> = {
   },
   apply(state, { unit: id, path }, ctx) {
     const unit = state.units[id]!;
+    const moveStart = unit.tile;
     const fromOrder = unit.order?.kind ?? 'none';
     const walked: TileIndex[] = [];
     const tiles = [unit.tile];
     let sack: number | null = null;
     let capture: { city: number; left: number } | undefined;
     for (let i = 0; i < path.length; i++) {
-      const result = firstStep(state, ctx, unit, path.slice(i));
+      const result = firstStep(state, ctx, unit, path.slice(i), moveStart);
       if (!result.ok) break;
       if (result.sack !== null) {
         sack = result.sack;

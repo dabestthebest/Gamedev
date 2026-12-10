@@ -2,6 +2,7 @@ import { createBitset, encodeBitset } from '#core/bitset.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { selectCityStates } from '#rules/citystates/setup.ts';
 import { composeGame } from '#rules/create.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { generateMap } from '#rules/mapgen/generate.ts';
@@ -48,6 +49,14 @@ function placeMapFeatures(state: GameState, gen: MapGenResult, rules: Ruleset) {
     10 * strategicTiles < threshold * 5 * state.meta.setup.players.length
       ? (unitConstants?.SLOTS_PER_SOURCE_LOW_SUPPLY ?? 4)
       : (unitConstants?.SLOTS_PER_SOURCE ?? 3);
+  for (const type of selectCityStates(state.meta.setup, rules, gen.cityStateSites.length)) {
+    const kind = String(rules.cityStates![type]!.type);
+    state.civs.push({
+      ...seat(state.civs.length, 'cityState', state.meta.setup.difficulty),
+      cityStateType: type,
+      colour: Number(rules.cityStateKinds![kind]!.colourIndex),
+    });
+  }
   for (const id of ['freeCities', 'barbarian'] as const)
     state.civs.push(seat(state.civs.length, id, state.meta.setup.difficulty));
   const empty = encodeBitset(createBitset(state.map.tiles.length));

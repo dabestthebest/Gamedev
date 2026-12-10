@@ -56,9 +56,13 @@ export function resourceVisible(
   const row = rules.records[resource];
   if (!row) return false;
   const tech = row.revealTech;
-  return (
-    typeof tech !== 'string' || (state.tech.civs[civ]?.known.includes(tech as TechId) ?? false)
-  );
+  return typeof tech !== 'string' || knowsTech(state, civ, tech as TechId);
+}
+
+export function knowsTech(state: Readonly<GameState>, civ: CivId, tech: TechId) {
+  return state.civs[civ]?.kind === 'cityState'
+    ? isHalfKnown(state, tech)
+    : (state.tech.civs[civ]?.known.includes(tech) ?? false);
 }
 
 export function isHalfKnown(state: Readonly<GameState>, tech: TechId) {

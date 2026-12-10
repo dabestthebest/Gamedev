@@ -4499,6 +4499,17 @@
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/setup.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/cityDefense.ts",
+        "src/rules/diplomacy/system.ts",
+        "src/rules/districts/sites.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/tech/eurekas.ts",
+        "src/rules/tech/selectors.ts",
+        "src/rules/units/upgrades.ts",
+        "data/rules/constants/cs.json",
+        "tests/property/state/citystates.test.ts",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-104-create-and-meet-neutral-city-states.test.ts",
         "docs/progress/log/WP-104.md"

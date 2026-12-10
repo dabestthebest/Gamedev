@@ -10,6 +10,7 @@ import { completeTech } from './completion.ts';
 import { futureTech, futureTechCost, researchCost, techRow } from './selectors.ts';
 
 const noEureka = new Set(['tech.pottery', 'tech.mining', 'tech.animal_husbandry', futureTech]);
+export const hasEureka = (tech: TechId) => !noEureka.has(tech);
 
 export function randomEurekaPool(
   state: Readonly<GameState>,
@@ -23,7 +24,7 @@ export function randomEurekaPool(
   return ((rules.order.tech ?? []) as readonly TechId[])
     .flatMap((id) => {
       const tech = techRow(rules, id);
-      if (!tech || noEureka.has(id) || research.known.includes(id) || id in research.boosted)
+      if (!tech || !hasEureka(id) || research.known.includes(id) || id in research.boosted)
         return [];
       const index = rules.records[tech.era]?.eraIndex;
       return typeof index === 'number' && index >= era && index <= maxEra ? [tech] : [];

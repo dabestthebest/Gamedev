@@ -28,6 +28,7 @@ import { isPassableLand, isWater } from '#rules/map/selectors.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
+import { knowsTech } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
@@ -40,9 +41,7 @@ export interface ProductionScratch {
 type TrainableItem = Extract<QueueItem, { kind: 'unit' | 'building' }>;
 type SliceItem = TrainableItem | RepairItem;
 const obsoleteWall = (state: Readonly<GameState>, city: City, item: QueueItem) =>
-  item.kind === 'building' &&
-  wallBuilding(item.id) &&
-  state.tech.civs[city.owner]?.known.includes('tech.steel');
+  item.kind === 'building' && wallBuilding(item.id) && knowsTech(state, city.owner, 'tech.steel');
 const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
   item.kind === 'repair'
     ? `repair:${item.tile}:${item.building ?? 'district'}`
@@ -144,7 +143,6 @@ function availableSuccessors(
         return row.replaces === base && row.civ === civ;
       })) ||
     base;
-  const known = state.tech.civs[city.owner]?.known ?? [];
   const base = (rules.records[id]?.replaces ?? id) as UnitTypeId;
   const visited = new Set<UnitTypeId>([base]);
   const available: UnitTypeId[] = [];
@@ -158,7 +156,7 @@ function availableSuccessors(
     const row = rules.records[type];
     if (
       row &&
-      (row.tech === null || known.includes(row.tech as TechId)) &&
+      (row.tech === null || knowsTech(state, city.owner, row.tech as TechId)) &&
       canSupplyUnit(state, ctx, city.owner, type)
     )
       available.push(type);
@@ -178,8 +176,8 @@ function buildable(
   if (obsoleteWall(state, city, item)) return false;
   const row = rules.records[item.id];
   if (typeof row?.cost !== 'number' || row.buildable === false) return false;
-  const known = state.tech.civs[city.owner]?.known ?? [];
-  if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
+  if (typeof row.tech === 'string' && !knowsTech(state, city.owner, row.tech as TechId))
+    return false;
   if (item.kind === 'unit')
     return (
       unitCanTrainHere(state, rules, city, item.id) &&
@@ -188,7 +186,29 @@ function buildable(
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
 }
 
-function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
+function cityStateCanCompleteUnit(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  item: QueueItem,
+) {
+  if (item.kind !== 'unit' || state.civs[city.owner]?.kind !== 'cityState') return true;
+  const era = Number(rules.records[state.eras.world]?.eraIndex ?? 0);
+  const constants = rules.constants.CS!;
+  const cap =
+    era <= 0
+      ? constants.CS_UNIT_CAP_ANCIENT!
+      : era < 4
+        ? constants.CS_UNIT_CAP_CLASSICAL_TO_RENAISSANCE!
+        : constants.CS_UNIT_CAP_INDUSTRIAL_AND_LATER!;
+  return (
+    Object.values(state.units).filter(
+      ({ owner, type }) => owner === city.owner && unitSlot(rules, type) === 'military',
+    ).length < cap
+  );
+}
+
+export function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
   if (type === 'unit.trader') return city.tile;
   const { width } = state.map;
   const center = toAxial(tileOffset(city.tile, width));
@@ -700,6 +720,7 @@ export function produceItems(
         : cost(state, ctx.rules, city, item);
     const tile =
       !blocked.has(item) &&
+      cityStateCanCompleteUnit(state, ctx.rules, city, item) &&
       !unrestBlocks(state, ctx, city, item) &&
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'

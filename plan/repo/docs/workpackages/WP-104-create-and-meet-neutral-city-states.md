@@ -19,6 +19,8 @@ Generate, initialize and meet neutral cities without mixing in states excluded b
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
 
+Shared consumers: setup creates the seats; combat initializes wall health; movement applies the unit restrictions; production and district placement read half-known tech and city-state availability; tech and unit upgrade selectors expose half-known tech and free upgrade targets; diplomacy initializes major–city-state pairs and records contact. Major contact and public attitude remain with WP-106, envoy effects with WP-128, and the quest lifecycle with WP-105. The city-state production blocker is deferred-to-WP-124 to land with the AI-860 planner.
+
 ## Spec, data and interfaces
 
 ### 2.1 Definitions, roster and selection

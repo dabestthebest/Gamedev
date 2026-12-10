@@ -5,8 +5,9 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext, Validation } from '#rules/engine/types.ts';
 import { hasRiver, isLand, isPassableLand, neighbours } from '#rules/map/selectors.ts';
-import type { DistrictTypeId } from '#rules/state/ids.ts';
+import type { DistrictTypeId, TechId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
+import { knowsTech } from '#rules/tech/selectors.ts';
 import { breakdown, breakdownPart, resourceVisible } from '#rules/tiles/selectors.ts';
 import { addRoad } from '#rules/tiles/roads.ts';
 import { clearTileForSite, removableFeatureAbility } from '#rules/tiles/sites.ts';
@@ -72,15 +73,19 @@ export function districtAvailable(
   planning = false,
 ) {
   const row = rules.records[id];
+  const owner = state.civs[city.owner];
+  const kind = rules.cityStates?.[owner?.cityStateType ?? '']?.type;
   if (
     !row ||
     id === 'dist.city_center' ||
-    (!planning && state.civs[city.owner]?.kind !== 'major') ||
+    (owner?.kind === 'cityState'
+      ? rules.cityStateKinds?.[String(kind)]?.district !== id
+      : !planning && owner?.kind !== 'major') ||
     (row.civ != null && row.civ !== state.civs[city.owner]?.civType)
   )
     return false;
   return (
-    (row.tech == null || state.tech.civs[city.owner]?.known.some((tech) => tech === row.tech)) &&
+    (row.tech == null || knowsTech(state, city.owner, row.tech as TechId)) &&
     !(rules.order.dist ?? []).some((other) => {
       const replacement = rules.records[other];
       return replacement?.replaces === id && replacement.civ === state.civs[city.owner]?.civType;
@@ -109,6 +114,8 @@ export function militaryOccupies(
 }
 
 export function districtEra(state: Readonly<GameState>, rules: Ruleset, owner: City['owner']) {
+  if (state.civs[owner]?.kind === 'cityState')
+    return Number(rules.records[state.eras.world]?.eraIndex ?? 0);
   return (state.tech.civs[owner]?.known ?? []).reduce((highest, tech) => {
     const eraId = rules.records[tech]?.era;
     const index = typeof eraId === 'string' ? rules.records[eraId]?.eraIndex : undefined;

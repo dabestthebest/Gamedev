@@ -4,16 +4,17 @@ import { addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { isLand, isWater } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
-import type { UnitTypeId } from '#rules/state/ids.ts';
+import type { TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
+import { knowsTech } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 import { unitSlot } from './placement.ts';
 import { canSupplyUnit, isUnsupplied, requiredResource } from './supply.ts';
 
-function upgradeTarget(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+export function upgradeTarget(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
   const { rules } = ctx;
   const current = rules.records[unit.type];
-  const known = state.tech.civs[unit.owner]?.known ?? [];
+  const cityState = state.civs[unit.owner]?.kind === 'cityState';
   const civ = state.civs[unit.owner]?.civType;
   const resource = requiredResource(rules, unit.type);
   const types = (rules.order.unit ?? []) as readonly UnitTypeId[];
@@ -31,8 +32,9 @@ function upgradeTarget(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, u
         return row.replaces === next && row.civ != null && row.civ === civ;
       }) ?? next;
     const row = rules.records[candidate];
-    if (!row || (row.tech !== null && !known.some((tech) => tech === row.tech))) continue;
+    if (!row || (row.tech !== null && !knowsTech(state, unit.owner, row.tech as TechId))) continue;
     if (
+      cityState ||
       requiredResource(rules, candidate) === resource ||
       canSupplyUnit(state, ctx, unit.owner, candidate)
     )

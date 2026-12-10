@@ -1,4 +1,12 @@
 {
+  "CS_FIRST_MEET_ENVOYS": { "kind": "int", "value": 1 },
+  "CS_LEASH": { "kind": "int", "value": 3 },
+  "CS_UNIT_CAP_ANCIENT": { "kind": "int", "value": 2 },
+  "CS_UNIT_CAP_CLASSICAL_TO_RENAISSANCE": { "kind": "int", "value": 3 },
+  "CS_UNIT_CAP_INDUSTRIAL_AND_LATER": { "kind": "int", "value": 4 },
+  "CS_QUEST_CAMP_RADIUS": { "kind": "int", "value": 8 },
+  "CS_QUEST_WEIGHT_PREFERRED": { "kind": "int", "value": 2 },
+  "CS_QUEST_WEIGHT_OTHER": { "kind": "int", "value": 1 },
   "CS_TIER_YIELD": {
     "kind": "amount",
     "value": 2
