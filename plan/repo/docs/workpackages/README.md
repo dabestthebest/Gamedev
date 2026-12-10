@@ -96,7 +96,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-030"></a>[WP-030: Expose setup and save menus](WP-030-expose-setup-and-save-menus.md) | F | [WP-028](#wp-028), [WP-029](#wp-029) | `UI-130..UI-170`, `UI-960..UI-985` |
 | <a id="wp-031"></a>[WP-031: Enable vertical-slice browser smoke](WP-031-enable-vertical-slice-browser-smoke.md) | H | [WP-030](#wp-030), [WP-038](#wp-038) | `ARCH-980`, `TEST-770`, `TEST-840`, `TEST-850` |
 | <a id="wp-032"></a>[WP-032: Normalize, validate and retry generated maps](WP-032-normalize-validate-and-retry-generated-maps.md) | A | [WP-012](#wp-012) | `MAP-800..MAP-855`, `MAP-880..MAP-900` |
-| <a id="wp-033"></a>[WP-033: Find paths and apply movement control](WP-033-find-paths-and-apply-movement-control.md) | A | [WP-015](#wp-015) | `UNIT-160..UNIT-300` |
+| <a id="wp-033"></a>[WP-033: Find paths and apply movement control](WP-033-find-paths-and-apply-movement-control.md) | A | [WP-015](#wp-015) | `UNIT-160..UNIT-190`, `UNIT-210..UNIT-300` |
 | <a id="wp-034"></a>[WP-034: Run citizen assignment, growth and city yields](WP-034-run-citizen-assignment-growth-and-city-yields.md) | B | [WP-016](#wp-016) | `CITY-220..CITY-280`, `CITY-340..CITY-390`, `CITY-530..CITY-570` |
 | <a id="wp-035"></a>[WP-035: Resolve city defence, capture triggers and healing](WP-035-resolve-city-defence-capture-triggers-and-healing.md) | A | [WP-016](#wp-016), [WP-018](#wp-018) | `UNIT-630..UNIT-670`, `UNIT-740..UNIT-800` |
 | <a id="wp-036"></a>[WP-036: Build and validate the asset pipeline](WP-036-build-and-validate-the-asset-pipeline.md) | H | [WP-024](#wp-024) | `ART-560..ART-610`, `ART-640..ART-670` |
@@ -177,9 +177,11 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-105a"></a>[WP-105a: Enable suzerainty and levy contracts](WP-105a-enable-suzerainty-and-levy-contracts.md) | H | [WP-128](#wp-128) | — |
 | <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128), [WP-105a](#wp-105a) | `CS-500..CS-740` |
 | <a id="wp-106"></a>[WP-106: Track contact and public attitude](WP-106-track-contact-and-public-attitude.md) | C | [WP-100](#wp-100), [WP-104](#wp-104) | `DIP-010..DIP-150` |
-| <a id="wp-107"></a>[WP-107: Declare wars and settle peace](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129) | `DIP-280..DIP-460`, `DIP-870..DIP-930` |
-| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-107](#wp-107) | `DIP-480..DIP-620` |
-| <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630..DIP-780` |
+| <a id="wp-107b"></a>[WP-107b: Settle illegal unit positions](WP-107b-settle-illegal-unit-positions.md) | C | [WP-033](#wp-033), [WP-100](#wp-100) | `UNIT-200` |
+| <a id="wp-107"></a>[WP-107: Declare wars and manage the war lifecycle](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129), [WP-107b](#wp-107b) | `DIP-280..DIP-390`, `DIP-870..DIP-930` |
+| <a id="wp-107a"></a>[WP-107a: Settle peace and deliver deals](WP-107a-settle-peace-and-deliver-deals.md) | C | [WP-107](#wp-107) | `DIP-410..DIP-460`, `DIP-680..DIP-700` |
+| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-107a](#wp-107a) | `DIP-480..DIP-620` |
+| <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630..DIP-670`, `DIP-710..DIP-780` |
 | <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-109](#wp-109) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |
 | <a id="wp-111"></a>[WP-111: Complete city-state diplomacy and conquest](WP-111-complete-city-state-diplomacy-and-conquest.md) | C | [WP-105](#wp-105), [WP-110](#wp-110) | `CS-800..CS-960` |
 | <a id="wp-112"></a>[WP-112: Calculate sources of loyalty pressure](WP-112-calculate-sources-of-loyalty-pressure.md) | B | [WP-100](#wp-100), [WP-103](#wp-103), [WP-111](#wp-111) | `LOY-010..LOY-260` |

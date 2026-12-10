@@ -7,7 +7,7 @@ import { transferCity } from '#rules/engine/cities.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-function fixture() {
+function fixture(atWar = false) {
   const { state, ctx, tiles, units } = makeState(['gAg.g.g.gBg.g.gWgC'], {
     civs: [
       { civType: 'civ.rome', human: true },
@@ -21,6 +21,31 @@ function fixture() {
       W: { owner: 0, type: 'unit.swordsman' },
     },
   });
+  if (atWar) {
+    state.diplomacy.pairs['0:1'] = {
+      met: 1,
+      status: 'war',
+      war: {
+        since: 1,
+        aggressor: 0,
+        casusBelli: 'casus.surprise',
+        points: {},
+        cities: {},
+        lastCityChangeTurn: 1,
+        lastCombatTurn: null,
+        lastKillTurn: null,
+        jointPartners: {},
+        separatePeaceAfter: null,
+      },
+      peaceTreatyUntil: null,
+      lastPeaceTurn: null,
+      friendship: null,
+      defensivePact: null,
+      alliance: null,
+      treatyEndedTurn: null,
+      treatyEndedBy: null,
+    };
+  }
   for (const [label, civ] of [
     ['A', 0],
     ['B', 1],
@@ -45,31 +70,7 @@ function fixture() {
 }
 
 function wartimeFixture() {
-  const { state, ctx, city, attacker } = fixture();
-  state.diplomacy.pairs['0:1'] = {
-    met: 1,
-    status: 'war',
-    war: {
-      since: 1,
-      aggressor: 0,
-      casusBelli: 'casus.surprise',
-      points: {},
-      cities: {},
-      lastCityChangeTurn: 1,
-      lastCombatTurn: null,
-      lastKillTurn: null,
-      jointPartners: {},
-      separatePeaceAfter: null,
-    },
-    peaceTreatyUntil: null,
-    lastPeaceTurn: null,
-    friendship: null,
-    defensivePact: null,
-    alliance: null,
-    treatyEndedTurn: null,
-    treatyEndedBy: null,
-  };
-  return { state, ctx, city, attacker };
+  return fixture(true);
 }
 
 test.each(['MeleeAttack', 'MoveUnit'] as const)(

@@ -1720,7 +1720,8 @@
       ],
       "unblocks": [
         "WP-018",
-        "WP-070b"
+        "WP-070b",
+        "WP-107b"
       ],
       "owns": [
         "src/rules/movement/**/!(slice|commands|events).ts",
@@ -1737,7 +1738,8 @@
         "docs/design/units-combat.md"
       ],
       "specRefs": [
-        "UNIT-160..UNIT-300"
+        "UNIT-160..UNIT-190",
+        "UNIT-210..UNIT-300"
       ],
       "goal": "Exercise weighted paths, exact point expenditure and zone-of-control stops using seeded maps.",
       "humanCheckpoint": "PT-1",
@@ -4257,7 +4259,8 @@
         "WP-112",
         "WP-118",
         "WP-123",
-        "WP-154"
+        "WP-154",
+        "WP-107b"
       ],
       "owns": [
         "src/rules/cities/**/!(slice|commands|events).ts",
@@ -4675,24 +4678,29 @@
       "pr": null
     },
     {
-      "id": "WP-107",
-      "slug": "declare-wars-and-settle-peace",
-      "title": "Declare wars and settle peace",
+      "id": "WP-107b",
+      "slug": "settle-illegal-unit-positions",
+      "title": "Settle illegal unit positions",
       "milestone": "M3",
       "lane": "C",
       "type": "rules",
-      "size": "M",
+      "size": "S",
       "deps": [
-        "WP-129"
+        "WP-033",
+        "WP-100"
       ],
       "unblocks": [
-        "WP-108"
+        "WP-107"
       ],
       "owns": [
-        "src/rules/diplomacy/**/!(slice|commands|events).ts",
-        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
-        "tests/acceptance/wp-107-declare-wars-and-settle-peace.test.ts",
-        "docs/progress/log/WP-107.md"
+        "src/rules/movement/relocation.ts",
+        "src/rules/movement/move.ts",
+        "src/rules/movement/stack.ts",
+        "src/rules/movement/system.ts",
+        "src/rules/units/placement.ts",
+        "tests/acceptance/wp-100-resolve-capture-razing-and-liberation.test.ts",
+        "tests/acceptance/wp-107b-settle-illegal-unit-positions.test.ts",
+        "docs/progress/log/WP-107b.md"
       ],
       "reads": [
         "AGENTS.md",
@@ -4703,10 +4711,86 @@
         "docs/design/diplomacy.md"
       ],
       "specRefs": [
-        "DIP-280..DIP-460",
+        "UNIT-200"
+      ],
+      "goal": "Settle illegal unit positions in deterministic order after border changes.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-107",
+      "slug": "declare-wars-and-settle-peace",
+      "title": "Declare wars and manage the war lifecycle",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "M",
+      "deps": [
+        "WP-129",
+        "WP-107b"
+      ],
+      "unblocks": [
+        "WP-107a"
+      ],
+      "owns": [
+        "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts",
+        "tests/acceptance/wp-107-declare-wars-and-settle-peace.test.ts",
+        "docs/progress/log/WP-107.md",
+        "src/rules/citystates/suzerain.ts",
+        "data/rules/constants/dip.json"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-280..DIP-390",
         "DIP-870..DIP-930"
       ],
-      "goal": "Replay legal declarations, warm consequences and hard peace gates; check event order and treaty state after the round.",
+      "goal": "Replay declarations, defensive joins, war evidence and unit expulsion.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-107a",
+      "slug": "settle-peace-and-deliver-deals",
+      "title": "Settle peace and deliver deals",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "M",
+      "deps": [
+        "WP-107"
+      ],
+      "unblocks": [
+        "WP-108"
+      ],
+      "owns": [
+        "src/rules/diplomacy/**/!(slice|commands|events).ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-107a-settle-peace-and-deliver-deals.test.ts",
+        "docs/progress/log/WP-107a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-410..DIP-460",
+        "DIP-680..DIP-700"
+      ],
+      "goal": "Validate, evaluate and settle peace, and deliver or end its continuing deals.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -4720,7 +4804,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-107"
+        "WP-107a"
       ],
       "unblocks": [
         "WP-109"
@@ -4777,7 +4861,8 @@
       ],
       "specRefs": [
         "ARCH-410",
-        "DIP-630..DIP-780"
+        "DIP-630..DIP-670",
+        "DIP-710..DIP-780"
       ],
       "goal": "Offer mixed legal terms, reject invalid deals atomically, and verify AI answer and treaty expiration without hidden valuation state.",
       "humanCheckpoint": "PT-3",

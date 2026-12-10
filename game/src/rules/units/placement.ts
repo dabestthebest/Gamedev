@@ -1,24 +1,16 @@
 import { hexRing, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
-import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { isPassable, isPassableLand, isWater, neighbours } from '#rules/map/selectors.ts';
+import { isPassableLand, isWater, neighbours } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
+import { hasStackSlot, unitSlot } from '#rules/movement/stack.ts';
 import { allocateId } from '#rules/state/allocate.ts';
-import type { CivId, UnitTypeId } from '#rules/state/ids.ts';
+import type { UnitTypeId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 
-export function unitSlot(rules: Ruleset, type: UnitTypeId) {
-  if (type === 'unit.trader') return 'trader';
-  const definition = rules.records[type];
-  if (definition?.domain === 'naval') return 'ship';
-  const unitClass = definition?.class;
-  return typeof unitClass === 'string' && rules.records[unitClass]?.military === true
-    ? 'military'
-    : 'civilian';
-}
+export { hasStackSlot, unitSlot } from '#rules/movement/stack.ts';
 
 export function canFortify(rules: Ruleset, unit: Unit) {
   if (unit.embarked || unitSlot(rules, unit.type) !== 'military') return false;
@@ -31,39 +23,6 @@ export function canFortify(rules: Ruleset, unit: Unit) {
     cls === 'uclass.recon' ||
     cls === 'uclass.heavy_cavalry'
   );
-}
-
-export function hasStackSlot(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  owner: CivId,
-  type: UnitTypeId,
-  tile: TileIndex,
-  ignore: ReadonlySet<number> = new Set(),
-) {
-  if (!isPassable(state, tile)) return false;
-  const slot = unitSlot(rules, type);
-  if (slot === 'trader') return true;
-  const water = isWater(state, tile);
-  if (slot === 'ship' && !water) {
-    const city = state.map.tiles[tile]!.city;
-    const center = city === null ? undefined : state.cities[city];
-    if (
-      center?.tile !== tile ||
-      center.owner !== owner ||
-      !neighbours(state, tile).some((i) => isWater(state, i))
-    )
-      return false;
-  }
-  let count = 0;
-  for (const unit of Object.values(state.units)) {
-    if (unit.tile !== tile || ignore.has(unit.id)) continue;
-    const other = unitSlot(rules, unit.type);
-    if (other === 'trader') continue;
-    if (unit.owner !== owner || other === slot) return false;
-    count++;
-  }
-  return !water || count < 2;
 }
 
 type Cause = Extract<GameEvent, { type: 'UnitCreated' }>['cause'];

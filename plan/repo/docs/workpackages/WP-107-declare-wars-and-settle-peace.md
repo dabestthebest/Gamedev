@@ -1,18 +1,18 @@
-# WP-107: Declare wars and settle peace
+# WP-107: Declare wars and manage the war lifecycle
 
 | Field | Value |
 |---|---|
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-129](WP-129-account-for-grievances-and-warmonger-penalties.md) |
-| Unblocks | [WP-108](WP-108-enforce-treaties-and-handle-joint-wars.md) |
+| Depends on | [WP-129](WP-129-account-for-grievances-and-warmonger-penalties.md), [WP-107b](WP-107b-settle-illegal-unit-positions.md) |
+| Unblocks | [WP-107a](WP-107a-settle-peace-and-deliver-deals.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `DIP-280..DIP-460`, `DIP-870..DIP-930` |
+| Owned rules | `DIP-280..DIP-390`, `DIP-870..DIP-930` |
 
 ## Scope and deliverables
 
-Replay legal declarations, warm consequences and hard peace gates; check event order and treaty state after the round.
+Replay declarations, defensive joins, war evidence and unit expulsion through WP-107b. Shared consumers: `src/rules/citystates/suzerain.ts` and `data/rules/constants/dip.json`. Peace and continuing deal mechanics are in WP-107a, treaties in WP-108, promise reactions in WP-110, city-state conquest and liberation in WP-111, and the difficulty ruleset integration in WP-157.
 
 - **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-107-declare-wars-and-settle-peace.test.ts`, `docs/progress/log/WP-107.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/diplomacy.md](../design/diplomacy.md).
@@ -41,16 +41,6 @@ Canonical input: [diplomacy.md](../design/diplomacy.md#26-war-score).
 - **DIP-380** **War score** of A against B: `num = 100 x (P_A - P_B)`, `den = max(P_A + P_B, WS_FLOOR_PER_ERA x (worldEraIndex + 1))`, `WS(A) = sign(num) x floor((2|num| + den) / (2 den))` (half away from zero); `WS(B) = -WS(A)`.
 - **DIP-390** **Tier** of the side with `s = WS >= 0` and c = its `war.cities`, highest that holds: **Capitulation** `s >= 80` and `c >= 2`; **Cession** `s >= 60` and `c >= 1`; **Reparations** `s >= 40`; **Tribute** `s >= 20`; else **White peace**. Caps: table 3.8.
 
-### 2.7 Peace
-
-Canonical input: [diplomacy.md](../design/diplomacy.md#27-peace).
-
-- **DIP-410** A `peace` proposal is valid when the pair is at war (`ERR_DIP_NOT_AT_WAR`), `turn - war.since >= MIN_WAR_TURNS` (`ERR_DIP_MIN_WAR`), no joint-war lock applies (DIP-620, `ERR_DIP_JOINT_WAR_LOCK`), and its items pass DIP-640 and DIP-420. To a city-state only empty terms are valid (CS-830).
-- **DIP-420** **Peace-term limits** (each side): lump gold at most `floor(gold x PEACE_LUMP_MAX_PCT / 100)` and gold per turn at most `floor(netIncome x PEACE_GPT_MAX_PCT / 100)` (netIncome per DIP-720), else `ERR_DIP_ITEM_UNAVAILABLE`. A ceded city must be the giver's and have no pending `captureChoice`, and must be **eligible**: at least one tile owned by the city is adjacent to a tile the receiver owns, or a receiver military unit is within hex distance `CESSION_UNIT_RANGE` of its City Center; and it is neither any major's original capital nor the giver's capital. A city the receiver founded (a return) needs neither the adjacency nor the unit condition and may be an original capital or the giver's capital, but never has a pending `captureChoice`. Otherwise `ERR_DIP_CITY_NOT_TRADABLE`.
-- **DIP-430** **Making peace**, in order: lump gold moves; per-turn items start a deal of origin `peace` (DIP-630) that records only those items (lump gold and cities are never recorded, so never refunded); cities transfer by CITY-890 (`how = 'ceded'`); `status = 'peace'`, `war = null`, `lastPeaceTurn = turn`, `peaceTreatyUntil = turn + PEACE_TREATY_TURNS`; `PeaceMade {a, b}`; DIP-880; `relocateIllegalUnits`. Captured cities stay with the captor unless returned as `city` items.
-- **DIP-440** **Peace valuation** for an AI E against O: lump at face, gold per turn `a x DEAL_TURNS`, resources at E's table 3.6 values, open borders `incomeScale(E)` either way; cities counted, not valued. `net(E)` = value received - value given.
-- **DIP-450** **AI peace acceptance**, in order, with `s = WS(E)`:
-- **DIP-460** **Suggestions** `peaceSuggest(E, O, mode)`: `want` adds O's items until step 3 holds: eligible cities by descending population (ties: lowest `CityId`) up to the demanded count, lump gold to its limit, gold per turn to its limit, then O's luxuries E lacks by ascending ID; `give` adds E's lump gold, then gold per turn, then spare luxuries by ascending ID, up to E's loser cap. Neither removes offered items.
 
 ### 2.14 Elimination and city-states
 
@@ -73,13 +63,12 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 
 ## Acceptance checks
 
-1. **WP-107-AC1 — Package outcome.** Replay legal declarations, warm consequences and hard peace gates; check event order and treaty state after the round.
-2. **WP-107-AC2 — `DIP-280`, `DIP-290`, `DIP-300`, `DIP-310`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Formal and repeat war (DIP-290, DIP-180). Given H denounced A on T50, a declaration on T52 is surprise (80), on T53 formal (40). Given peace on T80, `DeclareWar` on T85 is refused `ERR_DIP_PEACE_TREATY`; a surprise war on T95 adds 120.
-3. **WP-107-AC3 — `DIP-320`, `DIP-330`, `DIP-340`, `DIP-370`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Defensive join (DIP-320). C has a pact with B; when A declares war on B, C declares war on A with `casus.justified`, no grievance, and is in `WarDeclared.joined`; if C is friends with A, C stays out.
-4. **WP-107-AC4 — `DIP-380`, `DIP-390`, `DIP-410`, `DIP-420`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: War score (DIP-370 to DIP-390). World era Medieval, H at war with B: H killed two Men-at-Arms (26) and captured a city of population 6 (22); B killed a Crossbowman (14). `WS(H) = round(3400 / 62)` = 55, Reparations; `WS(B) = -55`.
-5. **WP-107-AC5 — `DIP-430`, `DIP-440`, `DIP-450`, `DIP-460`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Loser caps (DIP-420, DIP-450). B (AI) from test 10 has treasury 400 and net income 30: cap 450, lump limit 200, gold-per-turn limit 7. H's demand of 200 lump, 7 per turn (140) and open borders (30) totals 370: accepted. 250 lump is refused at validation.
-6. **WP-107-AC6 — `DIP-870`, `DIP-880`, `DIP-890`, `DIP-900`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Alliance ending (DIP-540, DIP-580). H and A friends since T60, allied on T75 with no separately signed pact. H sends `CancelTreaty {kind: 'alliance'}` on T90: `endsTurn = max(95, 95) = 95`; a `CancelTreaty {kind: 'defensivePact'}` is refused `ERR_DIP_NO_TREATY`. In step 20 of T94 the alliance ends: `TreatyEnded {kind: 'alliance', cause: 'cancelled'}`, `treatyEndedBy` H, the friendship (since 60) stays, `defensivePact` stays null, passage ends and DIP-900 (13) relocates units; A keeps declared friends +20, loses allies +10 and defensive pact +10, and gains no former friends. Had H cancelled the friendship on T90 instead, `e = max(95, 80, 95) = 95` for both treaties, both end in step 20 of T94 with two `TreatyEnded` events, and both views gain former friends +20.
-7. **WP-107-AC7 — `DIP-910`, `DIP-920`, `DIP-930`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Troops on border (DIP-910). Three H Swordsmen on H's own non-city tiles 1-2 tiles from A's territory, at peace without passage: after 3 step-20 runs A holds troops on our border -2 and may ask `promise.no_war`; a unit on H's City Center does not count.
+1. **WP-107-AC1 — `UNIT-200`, `DIP-300`.** Expel a unit on peace to the nearest legal tile; equal distances use the lowest index.
+2. **WP-107-AC2 — `DIP-280..DIP-310`.** Check the formal declaration threshold at T52/T53, the peace-treaty refusal and the declaration event.
+3. **WP-107-AC3 — `DIP-320..DIP-340`.** Check defensive joins without a second event; a treaty with the aggressor prevents a join.
+4. **WP-107-AC4 — `DIP-370..DIP-390`.** Check the Medieval 48-to-14 result (55, Reparations), antisymmetry and evidence tracking.
+5. **WP-107-AC5 — `DIP-870..DIP-900`.** Close dead relations and reconcile dependent wars.
+6. **WP-107-AC6 — `DIP-910..DIP-930`.** Count border troops and warn once per AI target.
 
 ## Verification and handoff
 

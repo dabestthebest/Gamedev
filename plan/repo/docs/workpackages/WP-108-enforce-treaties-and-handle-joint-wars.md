@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-107](WP-107-declare-wars-and-settle-peace.md) |
+| Depends on | [WP-107a](WP-107a-settle-peace-and-deliver-deals.md) |
 | Unblocks | [WP-109](WP-109-exchange-price-and-cancel-deals.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-480..DIP-620` |

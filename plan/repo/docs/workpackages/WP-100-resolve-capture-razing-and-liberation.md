@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-052](WP-052-account-for-gold-upkeep-and-bankruptcy.md), [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-100a](WP-100a-wire-city-lifecycle-helpers.md) |
-| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md) |
+| Unblocks | [WP-106](WP-106-track-contact-and-public-attitude.md), [WP-112](WP-112-calculate-sources-of-loyalty-pressure.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-154](WP-154-resolve-elimination-and-domination-victory.md), [WP-107b](WP-107b-settle-illegal-unit-positions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CITY-810..CITY-900` |
 

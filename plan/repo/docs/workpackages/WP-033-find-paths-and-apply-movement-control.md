@@ -6,9 +6,9 @@
 | Lane | A |
 | Type / size | rules / M |
 | Depends on | [WP-015](WP-015-place-and-stack-starting-units.md) |
-| Unblocks | [WP-018](WP-018-predict-and-resolve-land-attacks.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md) |
+| Unblocks | [WP-018](WP-018-predict-and-resolve-land-attacks.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md), [WP-107b](WP-107b-settle-illegal-unit-positions.md) |
 | Human checkpoint | PT-1 |
-| Owned rules | `UNIT-160..UNIT-300` |
+| Owned rules | `UNIT-160..UNIT-190`, `UNIT-210..UNIT-300` |
 
 ## Scope and deliverables
 

@@ -13,17 +13,10 @@ import { reportBarbarianApproach } from './approach.ts';
 import { barbarianBorderProtected, canSackCity, isCampGuard } from './barbarian.ts';
 import { canEmbark, canEnterOcean, maxMovement, ownCoastalCenter } from './naval.ts';
 import { canEnterTerritory, stepCost } from './selectors.ts';
+import { unitSlot } from './stack.ts';
 import { atWar, zocEffect } from './zoc.ts';
 
-function slot(rules: Ruleset, unit: Unit) {
-  if (unit.type === 'unit.trader') return 'trader';
-  const def = rules.records[unit.type];
-  const unitClass = def?.class;
-  if (def?.domain === 'naval') return 'ship';
-  return typeof unitClass === 'string' && rules.records[unitClass]?.military === true
-    ? 'military'
-    : 'civilian';
-}
+const slot = (rules: Ruleset, unit: Unit) => unitSlot(rules, unit.type);
 
 function canCapture(state: Readonly<GameState>, rules: Ruleset, unit: Unit, other: Unit) {
   const layer = slot(rules, unit);
