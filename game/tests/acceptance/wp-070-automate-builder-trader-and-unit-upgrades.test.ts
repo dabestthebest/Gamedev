@@ -217,7 +217,7 @@ test('WP-070-AC3 AI-410: retirement ends Scout recruitment and Navigation enable
     lifetime: 0,
     lastScience: 0,
   };
-  expect(selected()).toEqual(['unit.galley']);
+  expect(selected()).toEqual(['unit.caravel']);
   const all = [...state.map.tiles.keys()];
   const bits = createBitset(all.length);
   for (const tile of all) setBit(bits, tile);

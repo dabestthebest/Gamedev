@@ -161,7 +161,7 @@ test('WP-070g-AC5 AI-410: an inland city recruits an explorer for its Harbor fro
     selected.push(command.items[0].id);
     return true;
   });
-  expect(selected).toEqual(['unit.galley']);
+  expect(selected).toEqual(['unit.caravel']);
 });
 
 test('WP-070g-AC6 AI-380: a City Center luxury does not receive a missing-luxury bonus', () => {
@@ -235,5 +235,5 @@ test('WP-070g-AC5 AI-410: Harbor recruitment requires entry to intervening water
   };
   expect(selected()).toEqual([]);
   state.diplomacy.views['1>0'] = borders(true);
-  expect(selected()).toEqual(['unit.galley']);
+  expect(selected()).toEqual(['unit.caravel']);
 });

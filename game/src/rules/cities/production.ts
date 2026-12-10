@@ -114,30 +114,75 @@ function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
   );
 }
 
+function unitCanTrainHere(state: Readonly<GameState>, rules: Ruleset, city: City, id: UnitTypeId) {
+  const row = rules.records[id];
+  return (
+    (row?.domain === 'land' ||
+      (row?.domain === 'naval' &&
+        (ownCoastalCenter(state, city.owner, city.tile) ||
+          navalSites(state, rules, city).length > 0))) &&
+    (id !== 'unit.settler' || city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
+  );
+}
+
+function availableSuccessors(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  id: UnitTypeId,
+) {
+  const { rules } = ctx;
+  const unitClass = rules.records[id]?.class;
+  if (typeof unitClass !== 'string' || rules.records[unitClass]?.military !== true) return [];
+  const civ = state.civs[city.owner]?.civType;
+  const unique = (base: UnitTypeId) =>
+    (civ &&
+      (rules.order.unit ?? []).find((candidate) => {
+        const row = rules.records[candidate]!;
+        return row.replaces === base && row.civ === civ;
+      })) ||
+    base;
+  const known = state.tech.civs[city.owner]?.known ?? [];
+  const base = (rules.records[id]?.replaces ?? id) as UnitTypeId;
+  const visited = new Set<UnitTypeId>([base]);
+  const available: UnitTypeId[] = [];
+  let current = base;
+  for (;;) {
+    const next = rules.records[current]?.upgradesTo as UnitTypeId | null | undefined;
+    if (!next || visited.has(next)) return available;
+    visited.add(next);
+    current = next;
+    const type = unique(next) as UnitTypeId;
+    const row = rules.records[type];
+    if (
+      row &&
+      (row.tech === null || known.includes(row.tech as TechId)) &&
+      canSupplyUnit(state, ctx, city.owner, type)
+    )
+      available.push(type);
+  }
+}
+
 function buildable(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   city: City,
   item: QueueItem,
   earlier: readonly QueueItem[] = [],
   allowBlocked = false,
 ): item is TrainableItem {
+  const { rules } = ctx;
   if (item.kind !== 'unit' && item.kind !== 'building') return false;
   if (obsoleteWall(state, city, item)) return false;
   const row = rules.records[item.id];
   if (typeof row?.cost !== 'number' || row.buildable === false) return false;
   const known = state.tech.civs[city.owner]?.known ?? [];
   if (typeof row.tech === 'string' && !known.includes(row.tech as TechId)) return false;
-  if (item.kind === 'unit') {
+  if (item.kind === 'unit')
     return (
-      (row.domain === 'land' ||
-        (row.domain === 'naval' &&
-          (ownCoastalCenter(state, city.owner, city.tile) ||
-            navalSites(state, rules, city).length > 0))) &&
-      (item.id !== 'unit.settler' ||
-        city.population >= (rules.constants.CITY?.SETTLER_MIN_POP ?? 2))
+      unitCanTrainHere(state, rules, city, item.id) &&
+      availableSuccessors(state, ctx, city, item.id).length === 0
     );
-  }
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
 }
 
@@ -266,7 +311,7 @@ function candidates(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city
     })),
   ];
   return items.filter(
-    (item) => buildable(state, rules, city, item) && hasSupply(state, ctx, city, item),
+    (item) => buildable(state, ctx, city, item) && hasSupply(state, ctx, city, item),
   );
 }
 
@@ -325,7 +370,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
         item.kind === 'building' &&
         city.queue.some((old) => old.kind === 'building' && old.id === item.id);
       if (
-        !buildable(state, ctx.rules, city, item, items.slice(0, index), retainedBuilding) &&
+        !buildable(state, ctx, city, item, items.slice(0, index), retainedBuilding) &&
         !retainedSettler
       )
         return refuse('ERR_CITY_NOT_BUILDABLE');
@@ -398,7 +443,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
     if (
-      (item.kind !== 'repair' && !buildable(state, ctx.rules, city, item)) ||
+      (item.kind !== 'repair' && !buildable(state, ctx, city, item)) ||
       !hasSupply(state, ctx, city, item)
     )
       return refuse('ERR_CITY_NOT_BUILDABLE');
@@ -451,6 +496,21 @@ export function produceItems(
     const production = scratch.production?.[city.id] ?? 0;
     const hadQueue = city.queue.length > 0;
     const blocked = new Set<QueueItem>();
+    city.queue = city.queue.flatMap((item): QueueItem[] => {
+      if (item.kind !== 'unit') return [item];
+      const successors = availableSuccessors(state, ctx, city, item.id);
+      if (!successors.length) return [item];
+      const successor = { kind: 'unit', id: successors.at(-1)! } as const;
+      const moved = city.progress[key(item)] ?? 0;
+      delete city.progress[key(item)];
+      if (!buildable(state, ctx, city, successor)) return [];
+      const progress = key(successor);
+      city.progress[progress] = Math.min(
+        (city.progress[progress] ?? 0) + moved,
+        cost(state, ctx.rules, city, successor) - 1,
+      );
+      return [successor];
+    });
     city.queue = city.queue.filter((item) => {
       if (obsoleteWall(state, city, item)) return false;
       const gate = ctx.itemGate(state, ctx, city.id, item, 'complete');
@@ -515,7 +575,7 @@ export function produceItems(
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'
         ? projectActive(state, ctx.rules, city, item.id)
-        : item.kind === 'repair' || buildable(state, ctx.rules, city, item))
+        : item.kind === 'repair' || buildable(state, ctx, city, item))
         ? item.kind === 'project'
           ? city.tile
           : target(state, ctx.rules, city, item)
@@ -559,7 +619,7 @@ export function produceItems(
       ((item.kind === 'unit' &&
         !unrestBlocks(state, ctx, city, item) &&
         hasSupply(state, ctx, city, item) &&
-        buildable(state, ctx.rules, city, item)) ||
+        buildable(state, ctx, city, item)) ||
         (item.kind === 'project' && projectActive(state, ctx.rules, city, item.id))) &&
       !itemGate(state, ctx, city.id, item, 'queue')
     )
