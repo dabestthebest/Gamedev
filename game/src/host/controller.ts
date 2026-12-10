@@ -10,6 +10,7 @@ import {
   predict,
   rebuildVisibility,
   validateCommand,
+  visibleTiles,
   villageOfferPreview,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
@@ -128,6 +129,7 @@ export function createController(
       return state;
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
+    visibleTiles: () => visibleTiles(ctx, human),
     cityYields: (id: number) => cityYields(state, ctx, state.cities[id]!),
     validate: (command: Command) => validateCommand(state, command, ctx),
     suggestLayout: (id: number) => suggestLayout(state, rules, human, id),

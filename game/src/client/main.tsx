@@ -281,8 +281,18 @@ function App() {
     city && mapMode?.kind === 'purchase'
       ? purchaseTiles(state, displayContext, city, known)
       : undefined;
+  const placementContext =
+    city && districtMode
+      ? {
+          ...displayContext,
+          cache: {
+            ...displayContext.cache,
+            visible: new Map([[human, new Set(game.visibleTiles())]]),
+          },
+        }
+      : displayContext;
   const placements =
-    city && districtMode ? districtTiles(state, displayContext, city, districtMode, known) : [];
+    city && districtMode ? districtTiles(state, placementContext, city, districtMode, known) : [];
   const best = placements
     .filter((entry) => entry.line)
     .sort((a, b) => b.line!.total - a.line!.total || a.tile - b.tile)[0];
@@ -311,7 +321,7 @@ function App() {
         : `${line!.total / 10} ${icon}${tile === best?.tile ? ' ★' : ''}`.trim();
     const details =
       line && game.fog(tile) === 'visible'
-        ? placementDetails(state, displayContext, city!, districtMode!, tile)
+        ? placementDetails(state, placementContext, city!, districtMode!, tile)
         : '';
     const rows = line?.parts
       .map(({ label, value }) => `${contentLabel(label)} ${value / 10}`)

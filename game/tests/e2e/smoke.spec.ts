@@ -436,6 +436,13 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await expect(map.locator('title').filter({ hasText: /◉ 20/ }).first()).toBeAttached();
   await map.screenshot({ path: info.outputPath('tile-prices.png') });
   await controls.getByRole('combobox', { name: 'Place district' }).selectOption('dist.campus');
+  await expect(hex(4)).toHaveAttribute('data-fog', 'visible');
+  await expect(
+    map
+      .locator('title')
+      .filter({ hasText: /Rainforest 0\.5/ })
+      .first(),
+  ).toBeAttached();
   await expect(map.locator('title').filter({ hasText: '★' })).toHaveCount(1);
   const buy = map
     .locator('title')
