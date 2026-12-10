@@ -3,6 +3,27 @@ import { applyCommand, hashState, predict } from '#rules/api.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 test.each([
+  ['unit.horseman', 16, 12],
+  ['unit.courser', 3, 0],
+  ['unit.cavalry', 20, 16],
+  ['unit.warrior', 8, 0],
+] as const)(
+  'WP-018-AC1 UNIT-420: %s spends its canonical attack movement cost',
+  (type, moves, left) => {
+    const { state, ctx, units, tiles } = makeState(['gAgBg.'], {
+      units: {
+        A: { owner: 0, type, moves },
+        B: { owner: 3, type: 'unit.warrior' },
+      },
+    });
+    expect(
+      applyCommand(state, { type: 'MeleeAttack', civ: 0, unit: units.A!, target: tiles.B! }, ctx),
+    ).toMatchObject({ ok: true });
+    expect(state.units[units.A!]!.moves).toBe(left);
+  },
+);
+
+test.each([
   [9, 6],
   [10, 1],
   [29, 1],

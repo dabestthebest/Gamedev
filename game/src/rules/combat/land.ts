@@ -2,6 +2,7 @@ import { roundHalfUp } from '#core/fixed.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { isPassable, isWater, neighbours, riverBetween } from '#rules/map/selectors.ts';
 import { barbarianBorderProtected, isCampGuard } from '#rules/movement/barbarian.ts';
@@ -436,7 +437,17 @@ function resolve(state: GameState, cmd: Attack, ctx: RulesContext<Ruleset>) {
     },
     scope,
   );
-  attacker.moves = 0;
+  const moveAfterAttack =
+    unitClass(rules, attacker) === 'uclass.light_cavalry' ||
+    attacker.promotions.some((id) =>
+      (rules.records[id]?.effects as Effect[] | undefined)?.some(
+        ({ kind, params, when }) =>
+          kind === 'capability.flag' && params.flag === 'moveAfterAttack' && !when.length,
+      ),
+    );
+  attacker.moves = moveAfterAttack
+    ? Math.max(0, attacker.moves - number(rules, 'ATTACK_COST_MOVE_AFTER', 4))
+    : 0;
   attacker.attackedTurn = state.meta.turn;
   attacker.fortifyTurns = 0;
   attacker.attacksThisTurn++;
