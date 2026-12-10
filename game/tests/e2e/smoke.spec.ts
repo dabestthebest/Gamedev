@@ -377,6 +377,26 @@ test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs
   await city.screenshot({ path: info.outputPath('district-repairs.png') });
 });
 
+test('WP-077 UI-440 review: Repair all prioritizes repairs already queued', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave('queued-repairs'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await page.getByText('Production · Colony').click();
+  await expect(page.getByText(/^Queue: Warrior, Repair Entertainment Complex/)).toBeVisible();
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await city.getByRole('button', { name: 'Repair all' }).click();
+  await expect(page.getByRole('status')).toHaveText('Repairs queued.');
+  const queue = page.getByText(
+    /^Queue: Repair Entertainment Complex \(tile \d+\), Repair Arena \(tile \d+\), Warrior$/,
+  );
+  await expect(queue).toBeVisible();
+  await queue.screenshot({ path: info.outputPath('repair-priority.png') });
+});
+
 test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 UI-490: place a district on bought land and manage pins', async ({
   page,
 }, info) => {

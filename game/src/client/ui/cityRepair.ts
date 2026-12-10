@@ -13,7 +13,6 @@ export function repairAll(
   const max = ctx.rules.constants.ARCH!.MAX_QUEUE_ITEMS!;
   const repairs = city.queue.filter((item) => item.kind === 'repair');
   const existing = city.queue.filter((item) => item.kind !== 'repair');
-  const originalCount = repairs.length;
   for (const item of candidates) {
     if (repairs.length >= max) break;
     if (repairs.some((other) => other.tile === item.tile && other.building === item.building))
@@ -35,7 +34,7 @@ export function repairAll(
     );
     if (result.ok) repairs.splice(0, repairs.length, ...next);
   }
-  if (repairs.length === originalCount) return;
+  if (!repairs.length) return;
   const items = [...repairs, ...existing];
   const action: Extract<Command, { type: 'SetQueue' }> = {
     type: 'SetQueue',

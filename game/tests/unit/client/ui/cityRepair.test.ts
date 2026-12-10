@@ -105,3 +105,15 @@ test('WP-077 UI-440 review: Repair all retains blocked repairs already queued', 
   ]);
   expect(applyCommand(state, action, ctx).ok).toBe(true);
 });
+
+test('WP-077 UI-440 review: Repair all moves already-queued repairs to the front', () => {
+  const { state, ctx, city } = fixture();
+  state.districts.byTile[city.tile]!.pillaged = true;
+  const repair = { kind: 'repair', tile: city.tile, building: null } as const;
+  const unit = { kind: 'unit', id: 'unit.warrior' } as const;
+  city.queue = [unit, repair];
+  const { action } = repairAll(state, ctx, city)!;
+  expect(action.items).toEqual([repair, unit]);
+  expect(applyCommand(state, action, ctx).ok).toBe(true);
+  expect(city.queue).toEqual([repair, unit]);
+});

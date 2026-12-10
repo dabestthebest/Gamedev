@@ -3,7 +3,9 @@ import { applyCommand } from '#rules/api.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function layoutSmokeSave(mode?: 'placement' | 'repairs' | 'strike-ready' | 'strike-used') {
+export function layoutSmokeSave(
+  mode?: 'placement' | 'repairs' | 'queued-repairs' | 'strike-ready' | 'strike-used',
+) {
   const strike = mode === 'strike-ready' || mode === 'strike-used';
   const { state, ctx, units, tiles } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
@@ -25,7 +27,7 @@ export function layoutSmokeSave(mode?: 'placement' | 'repairs' | 'strike-ready' 
     lifetime: 0,
     lastScience: 0,
   };
-  if (mode === 'repairs') {
+  if (mode === 'repairs' || mode === 'queued-repairs') {
     const tile = tiles.A!;
     const city = state.civs[0]!.capital!;
     state.districts.byTile[tile] = {
@@ -41,6 +43,12 @@ export function layoutSmokeSave(mode?: 'placement' | 'repairs' | 'strike-ready' 
       pillaged: true,
       buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: true, turn: 1 }],
     };
+    if (mode === 'queued-repairs')
+      state.cities[city]!.queue = [
+        { kind: 'unit', id: 'unit.warrior' },
+        { kind: 'repair', tile, building: null },
+        { kind: 'repair', tile, building: 'bld.arena' },
+      ];
   }
   if (mode === 'placement') {
     state.map.tiles[tiles.A!]!.feature = 'feat.rainforest';
