@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / M |
 | Depends on | [WP-076](WP-076-run-barbarian-units-and-village-choices.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070b](WP-070b-wire-end-turn-automation-and-unit-orders.md), [WP-070c](WP-070c-register-automation-scoring-constants.md), [WP-070e](WP-070e-route-traders-from-viewer-knowledge.md), [WP-070f](WP-070f-expose-read-only-builder-score-inputs.md) |
-| Unblocks | [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
+| Unblocks | [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md), [WP-070g](WP-070g-correct-automation-routing-and-scoring.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `AI-380`, `AI-400..AI-410` |
 

@@ -3270,6 +3270,7 @@
       ],
       "unblocks": [
         "WP-070d",
+        "WP-070g",
         "WP-122"
       ],
       "owns": [
@@ -3556,6 +3557,31 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/ai.md"],
       "specRefs": [],
       "goal": "Preview unearned improvement eurekas and spare strategic slots using the existing rule calculations.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070g",
+      "slug": "correct-automation-routing-and-scoring",
+      "title": "Correct automation routing and scoring",
+      "milestone": "M2",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-070"],
+      "unblocks": [],
+      "owns": [
+        "src/ai/unitJobs.ts",
+        "src/ai/automation.ts",
+        "src/ai/view.ts",
+        "src/rules/tiles/selectors.ts",
+        "tests/acceptance/wp-070g-correct-automation-routing-and-scoring.test.ts",
+        "docs/progress/log/WP-070g.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Complete Builder routing and resource scoring and Scout sea routing and port recruitment.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

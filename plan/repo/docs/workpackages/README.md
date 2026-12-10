@@ -103,7 +103,7 @@ Play a deterministic seeded match on a rendered map.
 | <a id="wp-037"></a>[WP-037: Produce the first atlas for the renderer](WP-037-produce-the-first-atlas-for-the-renderer.md) | G | [WP-036](#wp-036) | — |
 | <a id="wp-038"></a>[WP-038: Calibrate the board and sprite geometry](WP-038-calibrate-the-board-and-sprite-geometry.md) | E | [WP-025](#wp-025) | `ART-700..ART-730` |
 
-## M2: Core empire (47 packages)
+## M2: Core empire (48 packages)
 
 Develop cities, technologies, policies and trade on land and sea.
 
@@ -142,6 +142,7 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-070d"></a>[WP-070d: Complete AI unit and policy management](WP-070d-complete-ai-unit-and-policy-management.md) | D | [WP-070](#wp-070) | `AI-390`, `AI-395`, `AI-660..AI-680`, `AI-750` |
 | <a id="wp-070e"></a>[WP-070e: Route Traders from viewer knowledge](WP-070e-route-traders-from-viewer-knowledge.md) | D | [WP-066](#wp-066), [WP-070c](#wp-070c), [WP-070a](#wp-070a) | `AI-740` |
 | <a id="wp-070f"></a>[WP-070f: Expose read-only Builder score inputs](WP-070f-expose-read-only-builder-score-inputs.md) | D | [WP-059](#wp-059), [WP-061](#wp-061) | — |
+| <a id="wp-070g"></a>[WP-070g: Correct automation routing and scoring](WP-070g-correct-automation-routing-and-scoring.md) | D | [WP-070](#wp-070) | — |
 | <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
 | <a id="wp-072"></a>[WP-072: Compute adjacency and active district effects](WP-072-compute-adjacency-and-active-district-effects.md) | B | [WP-054](#wp-054) | `DIST-330..DIST-440` |
 | <a id="wp-073"></a>[WP-073: Remove features and harvest resources](WP-073-remove-features-and-harvest-resources.md) | A | [WP-056](#wp-056) | `TILE-700..TILE-770` |
