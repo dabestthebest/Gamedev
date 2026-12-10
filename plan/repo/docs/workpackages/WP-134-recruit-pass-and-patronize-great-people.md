@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-134a](WP-134a-register-patronage-rules.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md) |
-| Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-117c](WP-117c-apply-great-person-auras.md), [WP-117d](WP-117d-great-person-legacies.md), [WP-117e](WP-117e-wonder-production-grants.md), [WP-121e](WP-121e-expose-great-person-actions.md) |
+| Unblocks | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-117c](WP-117c-apply-great-person-auras.md), [WP-117d](WP-117d-great-person-legacies.md), [WP-117e](WP-117e-wonder-production-grants.md), [WP-117f](WP-117f-great-person-unit-grants.md), [WP-121e](WP-121e-expose-great-person-actions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-300..GP-510` |
 

@@ -5670,6 +5670,7 @@
         "WP-117c",
         "WP-117d",
         "WP-117e",
+        "WP-117f",
         "WP-133",
         "WP-134"
       ],
@@ -5693,7 +5694,7 @@
       ],
       "specRefs": [
         "GP-600..GP-720",
-        "GP-740..GP-750",
+        "GP-740",
         "GP-790",
         "GP-870..GP-960"
       ],
@@ -5836,6 +5837,30 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/cities.md", "docs/design/districts-buildings-wonders.md"],
       "specRefs": ["GP-760"],
       "goal": "Apply mid-turn Great Engineer production and completion through the city reaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-117f",
+      "slug": "great-person-unit-grants",
+      "title": "Apply Great Person unit grants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-117"],
+      "owns": [
+        "docs/workpackages/{index.json,README.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-117f-great-person-unit-grants.md,WP-134-recruit-pass-and-patronize-great-people.md}",
+        "docs/progress/log/WP-117f.md",
+        "src/rules/cities/production.ts",
+        "src/rules/units/{placement,system,unitGrants}.ts",
+        "tests/acceptance/wp-117f-great-person-unit-grants.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],
+      "specRefs": ["GP-750"],
+      "goal": "Apply named and upgrade-line unit grants, with promotion and gold fallback.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7037,6 +7062,7 @@
         "WP-117c",
         "WP-117d",
         "WP-117e",
+        "WP-117f",
         "WP-121e"
       ],
       "owns": [

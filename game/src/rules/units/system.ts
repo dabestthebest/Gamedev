@@ -11,6 +11,7 @@ import { setUnitOrder } from './orders.ts';
 import { canFortify } from './placement.ts';
 import { promote } from './promotions.ts';
 import { shortages } from './supply.ts';
+import { applyUnitGrant } from './unitGrants.ts';
 import { upgradeUnit } from './upgrades.ts';
 
 function refreshDedicationMovement(
@@ -43,6 +44,7 @@ const system = {
   reactions: {
     EffectGranted(state, { source, target, effect }, ctx) {
       if (source.kind === 'greatPerson') applyGreatPersonRangeGrant(state, ctx, target, effect);
+      applyUnitGrant(state, ctx, target, effect);
     },
     AgeStarted: refreshDedicationMovement,
     DedicationChosen: refreshDedicationMovement,

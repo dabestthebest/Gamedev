@@ -1,4 +1,3 @@
-import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
@@ -26,13 +25,12 @@ import {
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
-import { isPassableLand, isWater } from '#rules/map/selectors.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type { CityId, DistrictTypeId, ProjectId, TechId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { knowsTech } from '#rules/tech/selectors.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
-import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
+import { createUnit, navalSites, spawn } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
 import { religiousPrice } from './religiousPrice.ts';
@@ -102,24 +100,7 @@ function itemGate(
   return result;
 }
 
-function districtFlag(
-  rules: Ruleset,
-  type: DistrictTypeId,
-  flag: 'navalProduction' | 'spawnsNaval' | 'spawnsLand',
-) {
-  const flags = rules.records[type]?.flags as Record<string, boolean> | undefined;
-  return flags?.[flag] === true;
-}
-
-function navalSites(state: Readonly<GameState>, rules: Ruleset, city: City) {
-  return Object.values(state.districts.byTile).filter(
-    (district) =>
-      district.city === city.id &&
-      district.tile !== city.tile &&
-      district.complete &&
-      districtFlag(rules, district.type, 'navalProduction'),
-  );
-}
+export { spawn } from '#rules/units/placement.ts';
 
 function unitCanTrainHere(state: Readonly<GameState>, rules: Ruleset, city: City, id: UnitTypeId) {
   const row = rules.records[id];
@@ -190,48 +171,6 @@ function buildable(
       availableSuccessors(state, ctx, city, item.id).length === 0
     );
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
-}
-
-export function spawn(state: Readonly<GameState>, rules: Ruleset, city: City, type: UnitTypeId) {
-  if (type === 'unit.trader') return city.tile;
-  const { width } = state.map;
-  const center = toAxial(tileOffset(city.tile, width));
-  const radius = rules.constants.UNIT?.UNIT_PLACE_RADIUS ?? 3;
-  const ship = rules.records[type]?.domain === 'naval';
-  const ocean = state.tech.civs[city.owner]?.known.includes('tech.navigation');
-  const navalTile = (tile: TileIndex) =>
-    isWater(state, tile) && (ocean || state.map.tiles[tile]!.terrain !== 'ter.ocean');
-  const free = (tile: TileIndex) => hasStackSlot(state, rules, city.owner, type, tile);
-  if (ship) {
-    const harbor = navalSites(state, rules, city).find(
-      ({ tile, type }) => districtFlag(rules, type, 'spawnsNaval') && navalTile(tile) && free(tile),
-    );
-    if (harbor) return harbor.tile;
-    if (free(city.tile)) return city.tile;
-  } else if (unitSlot(rules, type) === 'military') {
-    const encampment = Object.values(state.districts.byTile).find(
-      ({ city: id, tile, type, complete, hp }) =>
-        id === city.id &&
-        complete &&
-        hp > 0 &&
-        districtFlag(rules, type, 'spawnsLand') &&
-        isPassableLand(state, tile) &&
-        free(tile),
-    );
-    if (encampment) return encampment.tile;
-  }
-  return state.map.tiles
-    .flatMap(({ owner }, tile) => {
-      if (
-        (owner !== null && owner !== city.owner) ||
-        !(ship ? navalTile(tile) : isPassableLand(state, tile))
-      )
-        return [];
-      const distance = hexDistance(center, toAxial(tileOffset(tile, width)));
-      return distance <= radius ? [{ tile, distance }] : [];
-    })
-    .sort((a, b) => a.distance - b.distance || a.tile - b.tile)
-    .find(({ tile }) => free(tile))?.tile;
 }
 
 function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
