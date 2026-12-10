@@ -18,19 +18,21 @@ export const empireDescription = (id: string) => strings[key(id, 'DESC')];
 
 export function contentEntry(rules: Ruleset, id: string) {
   const row = rules.records[id];
-  const unlockedBy = Object.entries(rules.records)
-    .filter(
-      ([tech, record]) =>
-        tech.startsWith('tech.') && Array.isArray(record.unlocks) && record.unlocks.includes(id),
-    )
-    .map(([tech]) => empireName(tech));
-  if (!row && unlockedBy.length === 0) return undefined;
+  const prerequisites = id.startsWith('tech.') ? row?.prerequisites : row?.requires;
+  const unlockedBy = new Set<string>(
+    Array.isArray(prerequisites) ? prerequisites.filter((key) => typeof key === 'string') : [],
+  );
+  for (const tech of rules.order.tech ?? []) {
+    const unlocks = rules.records[tech]?.unlocks;
+    if (Array.isArray(unlocks) && unlocks.includes(id)) unlockedBy.add(tech);
+  }
+  if (!row && unlockedBy.size === 0) return undefined;
   return {
     id,
     name: empireName(id),
     description: empireDescription(id),
     era: typeof row?.era === 'string' ? empireName(row.era) : undefined,
-    unlockedBy,
+    unlockedBy: [...unlockedBy].map(empireName),
   };
 }
 
