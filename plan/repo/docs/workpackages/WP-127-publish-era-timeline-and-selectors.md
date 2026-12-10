@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-103](WP-103-apply-ages-and-dedications.md), [WP-127a](WP-127a-forecast-dedications.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-127b](WP-127b-publish-browser-era-queries.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `ERA-610..ERA-730` |
 

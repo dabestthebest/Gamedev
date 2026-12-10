@@ -6340,7 +6340,8 @@
         "WP-121d",
         "WP-121e",
         "WP-121f",
-        "WP-121g"
+        "WP-121g",
+        "WP-121h"
       ],
       "unblocks": [
         "WP-158"
@@ -6382,7 +6383,8 @@
         "WP-127a"
       ],
       "unblocks": [
-        "WP-121"
+        "WP-121",
+        "WP-121h"
       ],
       "owns": [
         "src/client/main.tsx",
@@ -6498,6 +6500,31 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/trade.md"],
       "specRefs": [],
       "goal": "Start, change, and reassign trade routes in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121h",
+      "slug": "expose-era-dashboard-and-timeline",
+      "title": "Expose era dashboard and timeline",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-121a", "WP-127b"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/render/{board.tsx,useCamera.ts}",
+        "src/client/ui/{dedicationPicker,eraDashboard}.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/eraDashboardSmokeSave.ts",
+        "docs/progress/log/WP-121h.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/eras-ages.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Show the current age, known timeline, and transition into dedication selection.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6886,7 +6913,8 @@
         "WP-127a"
       ],
       "unblocks": [
-        "WP-121"
+        "WP-121",
+        "WP-127b"
       ],
       "owns": [
         "src/rules/eras/**/!(slice|commands|events).ts",
@@ -6906,6 +6934,30 @@
         "ERA-610..ERA-730"
       ],
       "goal": "Verify timeline labels and deterministic selector ordering without revealing hidden civilizations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-127b",
+      "slug": "publish-browser-era-queries",
+      "title": "Publish browser era queries",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-127"],
+      "unblocks": ["WP-121h"],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-127b-publish-browser-era-queries.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121a-expose-dedication-picker.md,WP-121h-expose-era-dashboard-and-timeline.md,WP-127-publish-era-timeline-and-selectors.md,WP-127b-publish-browser-era-queries.md}",
+        "docs/progress/log/WP-127b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/eras-ages.md"],
+      "specRefs": [],
+      "goal": "Publish deterministic era reads for the browser without revealing unknown firsts.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

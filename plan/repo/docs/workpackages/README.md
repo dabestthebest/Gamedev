@@ -232,6 +232,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-121e"></a>[WP-121e: Expose Great Person actions](WP-121e-expose-great-person-actions.md) | F | [WP-134](#wp-134) | Partial rule; see brief |
 | <a id="wp-121f"></a>[WP-121f: Expose city-state actions](WP-121f-expose-city-state-actions.md) | F | [WP-111a](#wp-111a) | Partial rule; see brief |
 | <a id="wp-121g"></a>[WP-121g: Expose trade route actions](WP-121g-expose-trade-route-actions.md) | F | [WP-119b](#wp-119b) | Partial rule; see brief |
+| <a id="wp-121h"></a>[WP-121h: Expose era dashboard and timeline](WP-121h-expose-era-dashboard-and-timeline.md) | F | [WP-121a](#wp-121a), [WP-127b](#wp-127b) | Partial rule; see brief |
 | <a id="wp-122"></a>[WP-122: Estimate strength and plan war posture](WP-122-estimate-strength-and-plan-war-posture.md) | D | [WP-070](#wp-070), [WP-110b](#wp-110b), [WP-070a](#wp-070a), [WP-070d](#wp-070d) | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
 | <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-060](#wp-060), [WP-100](#wp-100), [WP-122](#wp-122) | `AI-490..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
@@ -245,6 +246,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |
+| <a id="wp-127b"></a>[WP-127b: Publish browser era queries](WP-127b-publish-browser-era-queries.md) | H | [WP-127](#wp-127) | — |
 | <a id="wp-128"></a>[WP-128: Assign envoys and apply bonus tiers](WP-128-assign-envoys-and-apply-bonus-tiers.md) | C | [WP-104](#wp-104) | `CS-300..CS-420` |
 | <a id="wp-129"></a>[WP-129: Account for grievances and warmonger penalties](WP-129-account-for-grievances-and-warmonger-penalties.md) | C | [WP-106](#wp-106) | `DIP-170..DIP-260` |
 | <a id="wp-130"></a>[WP-130: Tick loyalty and enforce occupation](WP-130-tick-loyalty-and-enforce-occupation.md) | B | [WP-112](#wp-112) | `LOY-300..LOY-430`, `LOY-700..LOY-710` |

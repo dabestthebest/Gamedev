@@ -14,6 +14,7 @@ import {
 } from '#rules/_generated/registry.ts';
 import type { Command, CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { describeDeclaration } from '#rules/diplomacy/warPreview.ts';
+import { availableMoments } from '#rules/eras/selectors.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import { runItemGates } from '#rules/effects/apply.ts';
 import { checkCoreInvariants } from '#rules/state/invariants.ts';
@@ -51,6 +52,20 @@ export { levyPrice } from '#rules/citystates/levies.ts';
 export { suzerainMargin, suzerainOf } from '#rules/citystates/suzerain.ts';
 export { tradeCapacity } from '#rules/trade/capacity.ts';
 export { routeOptions } from '#rules/trade/selectors.ts';
+export { eraConstant } from '#rules/eras/ages.ts';
+export {
+  ageLoyaltyPct,
+  eraScoreBreakdown,
+  eraTimeline,
+  eraTurnsLeft,
+  lifetimeEraScore,
+  projectedAge,
+  thresholdBreakdown,
+} from '#rules/eras/selectors.ts';
+
+export function publicAvailableMoments(...args: Parameters<typeof availableMoments>) {
+  return availableMoments(...args).filter(({ limit }) => limit !== 'first');
+}
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
 export {
