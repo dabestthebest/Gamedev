@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { captureSmokeSave } from '../support/captureSmokeSave.ts';
+import { cityStateSmokeSave } from '../support/cityStateSmokeSave.ts';
 import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { diplomacySmokeSave } from '../support/diplomacySmokeSave.ts';
@@ -713,6 +714,44 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   await message.getByRole('button', { name: 'Open diplomacy' }).click();
   await expect(diplomacy.getByRole('heading', { name: 'Greece' })).toBeVisible();
   await expect(diplomacy.getByText('Status: War')).toBeVisible();
+});
+
+test('WP-121f-AC1 WP-121f-AC2 WP-121f-AC3 UI-560 CS-700: spend envoys and levy a met city-state military', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, cityStateSmokeSave());
+  const open = page.getByRole('button', { name: /^City-states \(/ });
+  await open.click();
+  const dialog = page.getByRole('dialog', { name: 'City-states' });
+  const geneva = dialog.getByRole('region', { name: 'Geneva' });
+  await expect(dialog.getByText('Unspent envoys: 4')).toBeVisible();
+  await expect(dialog.getByText(/^Next envoy in /)).toBeVisible();
+  await expect(dialog.getByText('Brussels', { exact: false })).toHaveCount(0);
+  const levy = geneva.getByRole('button', { name: /Levy military \(\d+ gold\)/ });
+  await expect(levy).toHaveAttribute('aria-disabled', 'true');
+  await geneva.getByRole('button', { name: 'Send one envoy' }).click();
+  await expect(dialog.getByText('Unspent envoys: 3')).toBeVisible();
+  await geneva.getByRole('button', { name: 'Send multiple envoys' }).click();
+  const amount = geneva.getByRole('spinbutton', { name: 'Envoys to send' });
+  const send = geneva.getByRole('button', { name: 'Send envoys' });
+  await amount.fill('4');
+  await expect(send).toHaveAttribute('aria-disabled', 'true');
+  await amount.fill('2');
+  await send.click();
+  await expect(dialog.getByText('Unspent envoys: 1')).toBeVisible();
+  await expect(geneva.getByText('Suzerain by 3')).toBeVisible();
+  await expect(levy).not.toHaveAttribute('aria-disabled', 'true');
+  await levy.click();
+  await expect(geneva.getByText('Levy active: 12 turns left')).toBeVisible();
+  await expect(levy).toHaveAttribute('aria-disabled', 'true');
+  await dialog.getByRole('button', { name: 'Close city-states' }).focus();
+  await page.mouse.move(0, 0);
+  await expect(dialog.getByRole('tooltip')).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('city-state-levy.png') });
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(open).toBeFocused();
+  await expect(page.getByRole('status')).toHaveText('Military levied from Geneva.');
 });
 
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({

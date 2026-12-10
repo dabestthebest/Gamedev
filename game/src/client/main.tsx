@@ -29,6 +29,7 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
+import { CityStateActions } from '#client/ui/cityStateActions.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
@@ -200,6 +201,7 @@ function App() {
   const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
   const [diplomacyReply, setDiplomacyReply] = useState('');
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
+  const [cityStatesOpen, setCityStatesOpen] = useState(false);
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -229,6 +231,7 @@ function App() {
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const { state, human } = game;
+  const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
   const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
@@ -660,6 +663,9 @@ function App() {
       <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
         Diplomacy
       </button>
+      <button type="button" disabled={thinking} onClick={() => setCityStatesOpen(true)}>
+        City-states ({unspentEnvoys} {unspentEnvoys === 1 ? 'envoy' : 'envoys'})
+      </button>
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -674,6 +680,7 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          setCityStatesOpen(false);
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -695,6 +702,7 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
+          setCityStatesOpen(false);
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -1448,6 +1456,17 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {cityStatesOpen && (
+        <CityStateActions
+          state={state}
+          ctx={displayContext}
+          civ={human}
+          leaderName={leaderName}
+          validate={validate}
+          submit={(command, message) => void run(command, message)}
+          close={() => setCityStatesOpen(false)}
+        />
+      )}
       {diplomacy && (
         <Diplomacy
           key={diplomacy.leader ?? diplomacy.request?.other ?? 'overview'}
