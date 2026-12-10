@@ -360,6 +360,23 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
 
+test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, layoutSmokeSave(true));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  const cards = city.getByRole('article');
+  await expect(cards.first()).toContainText('City Center');
+  await expect(cards.nth(1)).toContainText(/Entertainment Complex.*Pillaged.*Arena.*pillaged/);
+  await city.getByRole('button', { name: 'Repair all' }).click();
+  await expect(page.getByRole('status')).toHaveText('Repairs queued.');
+  await city.screenshot({ path: info.outputPath('district-repairs.png') });
+});
+
 test('WP-070-AC6 AI-400: default End Turn automation opens the village reward even on refusal', async ({
   page,
 }, info) => {

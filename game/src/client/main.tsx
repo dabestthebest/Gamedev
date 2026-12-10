@@ -130,10 +130,12 @@ function App() {
   }, []);
   const [selected, select] = useState<number | null>(null);
   const [cityId, setCityId] = useState<number | null>(null);
+  const [encampment, setEncampment] = useState<number | null>(null);
   const [suggestions, suggest] = useState<ReturnType<typeof game.suggestLayout> | null>(null);
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   function showCity(id: number | null) {
     if (id !== cityId) {
+      setEncampment(null);
       suggest(null);
       setPendingAttack((attack) => (attack && 'unit' in attack ? attack : null));
       setCityId(id);
@@ -253,7 +255,14 @@ function App() {
     inspection && game.fog(inspection.tile) === inspection.fog
       ? { ...inspection.mark, ...(inspectedPin && { pin: inspectedPin }) }
       : undefined;
-  const mapAttacks = city ? strikes : attacks;
+  const mapAttacks =
+    encampment === null
+      ? city
+        ? strikes
+        : attacks
+      : strikes.filter(
+          (strike) => strike.type === 'EncampmentStrike' && strike.district === encampment,
+        );
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
@@ -342,6 +351,7 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (menu?.open) menu.open = false;
+      else if (encampment !== null) setEncampment(null);
       else if (
         inspectedTile !== null &&
         inspectedMark &&
@@ -450,10 +460,14 @@ function App() {
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
-            targets={new Set(moves.keys())}
+            targets={new Set(encampment === null ? moves.keys() : [])}
             attackTargets={new Set(mapAttacks.map(({ target }) => target))}
             fog={game.fog}
             contextAction={(tile) => {
+              if (encampment !== null) {
+                setEncampment(null);
+                return;
+              }
               if (pendingAttack) {
                 setPendingAttack(null);
                 return;
@@ -467,6 +481,14 @@ function App() {
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
             choose={(tile) => {
+              if (encampment !== null) {
+                const strike = mapAttacks.find(({ target }) => target === tile);
+                if (strike) {
+                  setEncampment(null);
+                  void run(strike, 'Encampment struck.');
+                }
+                return;
+              }
               if (city && suggestions?.some((suggestion) => suggestion.tile === tile)) return;
               const attack = mapAttacks.find(({ target }) => target === tile);
               if (attack) {
@@ -655,6 +677,11 @@ function App() {
                 showCity(cities[(cityPosition + cities.length + offset) % cities.length]!.id)
               }
               submit={(command, message) => void run(command, message)}
+              startStrike={(tile) => {
+                setPendingAttack(null);
+                setEncampment(tile);
+              }}
+              visible={(tile) => game.fog(tile) === 'visible'}
             />
           )}
           {strikes.map((strike) => (

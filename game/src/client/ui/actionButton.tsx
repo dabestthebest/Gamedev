@@ -5,7 +5,7 @@ import { contentLabel } from './economyChoices.ts';
 import { Tooltip } from './tooltip.tsx';
 import type { TooltipTrigger } from './tooltip.tsx';
 
-function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok: false }>) {
+export function refusal(result: Extract<ReturnType<typeof validateCommand>, { ok: false }>) {
   switch (result.reason) {
     case 'ERR_CITY_FOUND_UNIT':
       if (result.params.reason === 'noMoves') return 'The Settler has no movement left.';

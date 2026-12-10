@@ -3,8 +3,8 @@ import { applyCommand } from '#rules/api.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function layoutSmokeSave() {
-  const { state, ctx, units } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
+export function layoutSmokeSave(withRepairs = false) {
+  const { state, ctx, units, tiles } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
     units: { S: { owner: 0, type: 'unit.settler' }, W: { owner: 0, type: 'unit.warrior' } },
   });
@@ -20,6 +20,23 @@ export function layoutSmokeSave() {
     lifetime: 0,
     lastScience: 0,
   };
+  if (withRepairs) {
+    const tile = tiles.A!;
+    const city = state.civs[0]!.capital!;
+    state.districts.byTile[tile] = {
+      tile,
+      city,
+      type: 'dist.entertainment_complex',
+      builtAs: 'dist.entertainment_complex',
+      complete: true,
+      progress: 750,
+      cost: 750,
+      hp: 0,
+      strikeTurn: null,
+      pillaged: true,
+      buildings: [{ id: 'bld.arena', builtAs: 'bld.arena', pillaged: true, turn: 1 }],
+    };
+  }
   return createSave(
     state,
     { name: 'Layout smoke', gameId: 'layout-smoke', buildId: 'test', playSeconds: 0 },
