@@ -663,7 +663,7 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 | `docs/architecture.md`, `AGENTS.md`, `REVIEW.md`, `.github/**`, `docs/workpackages/index.json` | process (`AGENTS.md`, `.github/**` and `docs/workpackages/index.json` are human-owned through CODEOWNERS) |
 | `src/core/**` (after the core work package) | used by everything |
 | `src/data/types.ts`, `src/data/build.ts`, `src/data/convert.ts`, `data/schema/**` (existing files), `data/rules/manifest.json` | ruleset contract |
-| `src/rules/state/**`, `src/rules/engine/**`, `src/rules/api.ts`, `src/rules/effects/{types,collect,apply}.ts`, `src/rules/turn/order.ts` | engine contract and the round order |
+| `src/rules/state/**`, `src/rules/engine/**`, `src/rules/api.ts`, `src/rules/effects/{types,collect,apply}.ts`, `src/rules/turn/order.ts` | engine contract and the round order; the public facade exposes district availability, activity, base type and repair items/cost for WP-077 and WP-077a ([ADR-0012](adr/0012-expose-read-only-district-selectors.md)) |
 | every `src/rules/<system>/slice.ts`, `commands.ts`, `events.ts` | `GameState`, commands and events (sections 3.6, 3.9, 3.10) |
 | `src/host/types.ts`, `src/host/workerProtocol.ts` | host interfaces used by client and tests |
 | `src/client/state/signals.ts`, `src/client/debug/gameApi.ts` (the `window.__game` interface) | shared by lanes E, F, H and the end-to-end tests |

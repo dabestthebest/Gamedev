@@ -49,12 +49,16 @@ export { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.
 export {
   adjacency,
   adjacencyDelta,
+  baseDistrictType,
+  districtActive,
+  districtAvailable,
   districtCapacity,
   districtCost,
   districtPlacements,
   siteScore,
   tileLoss,
 } from '#rules/districts/selectors.ts';
+export { repairCost, repairItems } from '#rules/districts/repair.ts';
 export { districtEra, districtPlacement } from '#rules/districts/sites.ts';
 export { wonderPlacements } from '#rules/wonders/selectors.ts';
 export function buildValue(

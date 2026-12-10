@@ -3413,7 +3413,8 @@
       "unblocks": [
         "WP-070e",
         "WP-070",
-        "WP-077"
+        "WP-077",
+        "WP-077a"
       ],
       "owns": [
         "data/rules/manifest.json",
@@ -3776,7 +3777,8 @@
       "unblocks": [
         "WP-069",
         "WP-077",
-        "WP-100"
+        "WP-100",
+        "WP-077b"
       ],
       "owns": [
         "src/rules/districts/**/!(slice|commands|events).ts",
@@ -3889,6 +3891,42 @@
       "pr": null
     },
     {
+      "id": "WP-077b",
+      "slug": "expose-read-only-district-selectors",
+      "title": "Expose read-only district selectors",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "M",
+      "deps": [
+        "WP-074a"
+      ],
+      "unblocks": [
+        "WP-077",
+        "WP-077a"
+      ],
+      "owns": [
+        "src/rules/api.ts",
+        "tests/acceptance/wp-077b-expose-read-only-district-selectors.test.ts",
+        "docs/architecture.md",
+        "docs/adr/0012-expose-read-only-district-selectors.md",
+        "docs/progress/log/WP-077b.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [],
+      "goal": "Re-export the existing district and repair selectors through the public rules facade.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-077",
       "slug": "expose-district-management-and-map-placement",
       "title": "Expose district management and map placement",
@@ -3900,16 +3938,19 @@
         "WP-068b",
         "WP-074a",
         "WP-069",
-        "WP-070c"
+        "WP-070c",
+        "WP-077b"
       ],
       "unblocks": [
-        "WP-121"
+        "WP-077a"
       ],
       "owns": [
-        "src/client/ui/**",
-        "src/client/input/**",
-        "tests/unit/client/ui/**",
-        "tests/unit/client/input/**",
+        "src/client/ui/cityPanel.tsx",
+        "src/client/ui/cityRepair.ts",
+        "src/client/main.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/layoutSmokeSave.ts",
+        "tests/unit/client/ui/cityRepair.test.ts",
         "tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts",
         "docs/progress/log/WP-077.md"
       ],
@@ -3922,10 +3963,58 @@
         "docs/design/ui-ux.md"
       ],
       "specRefs": [
-        "UI-430..UI-440",
+        "UI-430..UI-440"
+      ],
+      "goal": "Show district cards, repair costs, and queue repairs. UI-440 pins and layout are implemented by WP-077a.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-077a",
+      "slug": "expose-city-map-placement-modes",
+      "title": "Expose city map placement modes",
+      "milestone": "M2",
+      "lane": "F",
+      "type": "ui",
+      "size": "M",
+      "deps": [
+        "WP-077",
+        "WP-070c",
+        "WP-077b"
+      ],
+      "unblocks": [
+        "WP-121"
+      ],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/render/board.tsx",
+        "src/client/ui/actionButton.tsx",
+        "src/client/ui/cityMap.ts",
+        "src/client/ui/cityMapControls.tsx",
+        "src/client/ui/mapLenses.css",
+        "src/host/controller.ts",
+        "src/host/workerAIHost.ts",
+        "src/host/ai.worker.ts",
+        "src/host/workerProtocol.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/layoutSmokeSave.ts",
+        "tests/unit/client/ui/cityMap.test.ts",
+        "tests/acceptance/wp-077a-expose-city-map-placement-modes.test.ts",
+        "docs/progress/log/WP-077a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/ui-ux.md"
+      ],
+      "specRefs": [
         "UI-480..UI-490"
       ],
-      "goal": "Show district costs and pins, repair eligible items, enter and exit tile purchase or placement, and retain the exact rejection reasons.",
+      "goal": "Expose pins, tile purchase and district placement; defer live wonder placement to WP-118.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null
@@ -4787,7 +4876,7 @@
       "type": "ui",
       "size": "M",
       "deps": [
-        "WP-077",
+        "WP-077a",
         "WP-111",
         "WP-113",
         "WP-117",

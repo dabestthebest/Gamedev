@@ -5,14 +5,14 @@
 | Milestone | M2 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070c](WP-070c-register-automation-scoring-constants.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-074a](WP-074a-complete-district-planning-and-wonder-site-lifecycle.md), [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-070c](WP-070c-register-automation-scoring-constants.md), [WP-077b](WP-077b-expose-read-only-district-selectors.md) |
+| Unblocks | [WP-077a](WP-077a-expose-city-map-placement-modes.md) |
 | Human checkpoint | PT-2 |
-| Owned rules | `UI-430..UI-440`, `UI-480..UI-490` |
+| Owned rules | `UI-430..UI-440` |
 
 ## Scope and deliverables
 
-Show district costs and pins, repair eligible items, enter and exit tile purchase or placement, and retain the exact rejection reasons.
+Show district cards and repair costs, and queue eligible repairs. [WP-077a](WP-077a-expose-city-map-placement-modes.md) implements UI-440 pins and layout, tile purchase, and district placement.
 
 - **Owns in the game repo:** `src/client/ui/**`, `src/client/input/**`, `tests/unit/client/ui/**`, `tests/unit/client/input/**`, `tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts`, `docs/progress/log/WP-077.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).

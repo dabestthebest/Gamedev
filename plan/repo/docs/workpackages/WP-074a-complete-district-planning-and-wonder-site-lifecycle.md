@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-074](WP-074-repair-and-transfer-district-infrastructure.md) |
-| Unblocks | [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md) |
+| Unblocks | [WP-069](WP-069-plan-district-placement-and-civic-economics.md), [WP-077](WP-077-expose-district-management-and-map-placement.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-077b](WP-077b-expose-read-only-district-selectors.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `DIST-720..DIST-730`, `DIST-930..DIST-960`, `DIST-990` |
 
