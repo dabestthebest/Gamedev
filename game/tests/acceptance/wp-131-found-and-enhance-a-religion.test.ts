@@ -102,17 +102,6 @@ test('WP-131-AC4 WP-131-AC5 REL-410 REL-420 REL-430 REL-440 REL-450 REL-460: act
   district.pillaged = false;
   for (const id of ['bld.shrine', 'bld.temple'] as const)
     district.buildings.push({ id, builtAs: id, pillaged: false, turn: 0 });
-  for (const belief of ['bel.defender_of_the_faith', 'bel.crusade'] as const) {
-    const deferred = { ...enhance, beliefs: ['bel.wat', belief] } satisfies Command;
-    expect(legalCommands(state, 0, ctx)).not.toContainEqual(deferred);
-    expect(applyCommand(state, deferred, ctx)).toEqual({
-      ok: false,
-      reason: 'ERR_REL_BELIEF_DEFERRED',
-      params: { owners: 'deferred-to-WP-133' },
-    });
-    expect(state.civs[0]!.faith).toBe(2400);
-    expect(state.religion.religions[found.religion]?.enhanced).toBe(false);
-  }
   const workEthic = () =>
     cityYields(state, ctx, city).production.parts.filter(
       ({ source }) => source?.id === 'bel.work_ethic',
@@ -150,3 +139,26 @@ test('WP-131-AC4 WP-131-AC5 REL-410 REL-420 REL-430 REL-440 REL-450 REL-460: act
   expect(ctx.itemGate(state, ctx, city.id, item, 'complete')).toBe('blocked');
   expect(stateReligion(state, 0)).toBe(found.religion);
 });
+
+test.each(['bel.defender_of_the_faith', 'bel.crusade'] as const)(
+  'WP-131-AC4 REL-420: active combat enhancer %s can be chosen and applied',
+  (belief) => {
+    const { state, ctx, found, site } = fixture();
+    state.districts.byTile[site.tile] = { ...site, pillaged: false };
+    const district = state.districts.byTile[site.tile]!;
+    for (const id of ['bld.shrine', 'bld.temple'] as const)
+      district.buildings.push({ id, builtAs: id, pillaged: false, turn: 0 });
+    expect(applyCommand(state, found, ctx).ok).toBe(true);
+    state.civs[0]!.faith = 2400;
+    const enhance = {
+      type: 'EnhanceReligion',
+      civ: 0,
+      beliefs: ['bel.wat', belief],
+    } satisfies Command;
+    expect(legalCommands(state, 0, ctx)).toContainEqual(enhance);
+    expect(applyCommand(state, enhance, ctx).ok).toBe(true);
+    expect(state.civs[0]!.faith).toBe(0);
+    expect(state.religion.religions[found.religion]?.enhanced).toBe(true);
+    expect(state.religion.religions[found.religion]?.beliefs).toContain(belief);
+  },
+);

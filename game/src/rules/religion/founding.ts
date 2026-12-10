@@ -40,10 +40,6 @@ export const canFoundReligion = (state: Readonly<GameState>, rules: Ruleset, civ
 type BeliefPair = ['founder', 'follower'] | ['worship', 'enhancer'];
 const foundClasses: BeliefPair = ['founder', 'follower'];
 const enhanceClasses: BeliefPair = ['worship', 'enhancer'];
-const deferredBeliefs: Partial<Record<BeliefId, string>> = {
-  'bel.defender_of_the_faith': 'deferred-to-WP-133',
-  'bel.crusade': 'deferred-to-WP-133',
-};
 const taken = (state: Readonly<GameState>) =>
   new Set(Object.values(state.religion.religions).flatMap(({ beliefs }) => beliefs));
 
@@ -51,9 +47,7 @@ function beliefsAvailable(state: Readonly<GameState>, rules: Ruleset, classes: B
   const occupied = taken(state);
   const beliefs = (rules.order.bel ?? []) as BeliefId[];
   const forClass = (cls: string) =>
-    beliefs.filter(
-      (id) => rules.records[id]?.class === cls && !occupied.has(id) && !deferredBeliefs[id],
-    );
+    beliefs.filter((id) => rules.records[id]?.class === cls && !occupied.has(id));
   return forClass(classes[0]).flatMap((a) => forClass(classes[1]).map((b) => [a, b]));
 }
 
@@ -70,10 +64,7 @@ function validateBeliefs(
     return refuse('ERR_REL_BELIEF_CLASS');
   const occupied = taken(state);
   if (beliefs.some((id) => occupied.has(id))) return refuse('ERR_REL_BELIEF_TAKEN');
-  const owners = beliefs.flatMap((id) => deferredBeliefs[id] ?? []);
-  return owners.length
-    ? { ok: false, reason: 'ERR_REL_BELIEF_DEFERRED', params: { owners: owners.join(', ') } }
-    : { ok: true };
+  return { ok: true };
 }
 
 const normalizeBeliefs = (rules: Ruleset, beliefs: BeliefId[], classes: BeliefPair) =>
