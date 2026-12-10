@@ -195,7 +195,12 @@ function step(
   if (owner !== null && owner !== unit.owner) {
     if (enemyCenter && sack === null && capture === null) return fail('ERR_MOVEMENT_OCCUPIED');
     if (
-      !canEnterTerritory(state, unit.owner, owner) &&
+      !canEnterTerritory(
+        state,
+        unit.owner,
+        owner,
+        ctx.rules.records[unit.type]?.class === 'uclass.religious',
+      ) &&
       !(foreignEncampment && districtOwner === owner)
     )
       return fail('ERR_MOVEMENT_BORDERS');

@@ -12,16 +12,28 @@ import { ownCityCenter, ownHarbor } from './naval.ts';
 export { canEmbark, canEnterOcean } from './naval.ts';
 export { atWar } from './zoc.ts';
 
-export function canEnterTerritory(state: Readonly<GameState>, civ: CivId, owner: CivId | null) {
+const borderPair = (state: Readonly<GameState>, a: CivId, b: CivId) =>
+  state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`];
+
+export const peacefulPassage = (state: Readonly<GameState>, owner: CivId, mover: CivId) =>
+  Boolean(
+    borderPair(state, owner, mover)?.alliance ||
+    state.diplomacy.views[`${owner}>${mover}`]?.openBorders,
+  );
+
+export function canEnterTerritory(
+  state: Readonly<GameState>,
+  civ: CivId,
+  owner: CivId | null,
+  religious = false,
+) {
   if (owner === null || owner === civ || state.civs[owner]?.kind !== 'major') return true;
-  const pair = state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`];
+  const pair = borderPair(state, civ, owner);
   return Boolean(
     state.civs[civ]?.kind === 'barbarian' ||
     state.civs[civ]?.kind === 'freeCities' ||
     (pair?.met != null &&
-      (pair.status === 'war' ||
-        pair.alliance ||
-        state.diplomacy.views[`${owner}>${civ}`]?.openBorders)),
+      (pair.status === 'war' || religious || peacefulPassage(state, owner, civ))),
   );
 }
 

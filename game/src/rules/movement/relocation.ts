@@ -33,7 +33,12 @@ function canStand(
   )
     return false;
   if (
-    !canEnterTerritory(state, owner, tile.owner) ||
+    !canEnterTerritory(
+      state,
+      owner,
+      tile.owner,
+      rules.records[unit.type]?.class === 'uclass.religious',
+    ) ||
     barbarianBorderProtected(state, rules, unit, tile.owner)
   )
     return false;

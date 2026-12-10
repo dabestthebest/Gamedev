@@ -9,6 +9,7 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import type { CityId, ReligionId, TechId } from '#rules/state/ids.ts';
 import { createCityReligion, recomputeFollowers } from './followers.ts';
 import { stateReligion } from './founding.ts';
+import { settleAttrition } from './missionaries.ts';
 import { pressureParts } from './selectors.ts';
 import type { PressureWorld } from './selectors.ts';
 
@@ -169,6 +170,7 @@ export function settlePressure(state: GameState, ctx: RulesContext<Ruleset>) {
       record.pressure[religion] = (record.pressure[religion] ?? 0) + value;
   }
   for (const { id } of world.cities) recomputeFollowers(state, ctx, id, 'pressure');
+  settleAttrition(state, ctx);
   const expiry = state.meta.turn + 1;
   for (const { id } of world.cities) {
     const city = state.religion.cities[id]!;

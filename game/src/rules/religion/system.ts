@@ -4,6 +4,8 @@ import { cityBeliefEffects, gateWorshipBuilding } from './beliefs.ts';
 import { pantheonEffects } from './effects.ts';
 import { createCityReligion } from './followers.ts';
 import { enhanceReligion, foundReligion } from './founding.ts';
+import { launchInquisition } from './inquisition.ts';
+import { gateMissionary, recordMissionary, spreadReligion } from './missionaries.ts';
 import { foundPantheon, settleFaith } from './pantheons.ts';
 import { populationPressure, settlePressure } from './pressure.ts';
 import { recordProphetClaim } from './prophets.ts';
@@ -15,14 +17,20 @@ const system = {
     FoundPantheon: foundPantheon,
     FoundReligion: foundReligion,
     EnhanceReligion: enhanceReligion,
+    SpreadReligion: spreadReligion,
+    LaunchInquisition: launchInquisition,
   },
-  deferredCommands: ['SpreadReligion', 'LaunchInquisition'],
+  deferredCommands: [],
   reactions: {
     CityFounded(state, { city }, ctx) {
       createCityReligion(state, ctx, city);
     },
     PopulationChanged: populationPressure,
     GreatPersonRecruited: recordProphetClaim,
+    ItemPurchased: recordMissionary,
+    UnitRemoved(state, { unit }) {
+      delete state.religion.missionaries[unit];
+    },
     CivEliminated(state, { civ }) {
       state.religion.foundable = state.religion.foundable.filter((id) => id !== civ);
     },
@@ -31,14 +39,14 @@ const system = {
   invariants: [],
   roundSteps: { faith: settleFaith, religionSpread: settlePressure },
   effectProviders: [pantheonEffects, cityBeliefEffects],
-  itemGates: [gateWorshipBuilding],
+  itemGates: [gateWorshipBuilding, gateMissionary],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   deferredCommands: string[];
   roundSteps: object;
   effectProviders: [typeof pantheonEffects, typeof cityBeliefEffects];
-  itemGates: [typeof gateWorshipBuilding];
+  itemGates: [typeof gateWorshipBuilding, typeof gateMissionary];
   blockers: null;
   init: null;
 };

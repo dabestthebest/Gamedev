@@ -33,6 +33,7 @@ import { initialCharges } from '#rules/tiles/charges.ts';
 import { createUnit, hasStackSlot, unitSlot } from '#rules/units/placement.ts';
 import { canSupplyUnit } from '#rules/units/supply.ts';
 import { amenities } from './amenities.ts';
+import { religiousPrice } from './religiousPrice.ts';
 import { cityStateBelowUnitCap } from './selectors.ts';
 
 export interface ProductionScratch {
@@ -49,6 +50,8 @@ const key = (item: SliceItem | Extract<QueueItem, { kind: 'project' }>) =>
     : `${item.kind}:${item.id}`;
 const refuse = (reason: string): Validation => ({ ok: false, reason, params: {} });
 const scope = (city: City) => ({ tiles: [city.tile], civs: [city.owner], global: false });
+const isReligiousPurchase = (rules: Ruleset, item: QueueItem | SliceItem) =>
+  item.kind === 'unit' && rules.records[item.id]?.faithPrice === 'religion';
 
 const hasSupply = (
   state: Readonly<GameState>,
@@ -284,7 +287,9 @@ function finish(
       ctx,
       city.owner,
       item.id,
-      ctx.rules.records[item.id]!.charges as number,
+      isReligiousPurchase(ctx.rules, item)
+        ? ctx.rules.constants.REL!.MISSIONARY_CHARGES!
+        : (ctx.rules.records[item.id]!.charges as number),
     ),
     xpBonusPct: trainingExperience(state, ctx.rules, city, item.id),
     movesBonus: 0,
@@ -484,6 +489,8 @@ function itemPrice(
   currency: 'gold' | 'faith',
   ctx?: RulesContext<Ruleset>,
 ) {
+  if (currency === 'faith' && ctx && isReligiousPurchase(rules, item))
+    return religiousPrice(state, ctx, city, 'unitReligious');
   const remaining = productionRemaining(state, rules, city, item);
   const cls = item.kind === 'unit' ? unitItemClass(rules, item.id) : item.kind;
   const pct = (ctx ? cityItemEffects(state, ctx, city) : []).reduce((sum, { effect }) => {
@@ -539,12 +546,16 @@ function faithAllowed(
 export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = {
   validate(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
+    const religious = isReligiousPurchase(ctx.rules, item);
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
+    if (item.kind !== 'repair' && item.kind !== 'unit' && item.kind !== 'building')
+      return refuse('ERR_CITY_NOT_BUILDABLE');
+    if (religious && currency !== 'faith') return refuse('ERR_CITY_PURCHASE_CURRENCY');
     if (unrestBlocks(state, ctx, city, item)) return refuse('ERR_CITY_NOT_BUILDABLE');
     const refusal = itemGate(state, ctx, id, item, 'purchase');
     if (refusal) return refusal;
     if (
-      (item.kind !== 'repair' && !buildable(state, ctx, city, item)) ||
+      (!religious && item.kind !== 'repair' && !buildable(state, ctx, city, item)) ||
       !hasSupply(state, ctx, city, item)
     )
       return refuse('ERR_CITY_NOT_BUILDABLE');
@@ -554,11 +565,11 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
       state.civs[civ]?.kind !== 'major' ||
       (currency === 'gold'
         ? item.kind !== 'repair' && ctx.rules.records[item.id]?.goldPurchase !== true
-        : currency !== 'faith' || !faithAllowed(state, ctx, city, item))
+        : currency !== 'faith' || (!religious && !faithAllowed(state, ctx, city, item)))
     )
       return refuse('ERR_CITY_PURCHASE_CURRENCY');
     return state.civs[civ]![currency] < itemPrice(state, ctx.rules, city, item, currency, ctx)
-      ? refuse('ERR_CITY_PURCHASE_FUNDS')
+      ? refuse(religious ? 'ERR_CITY_NOT_ENOUGH_FAITH' : 'ERR_CITY_PURCHASE_FUNDS')
       : { ok: true };
   },
   apply(state, { civ, city: id, item, currency }, ctx) {
@@ -578,10 +589,20 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     Object.values(state.cities)
       .filter(({ owner }) => owner === civ)
       .flatMap((city) =>
-        [...candidates(state, ctx, city), ...repairItems(state, city)].flatMap((item) =>
-          (faithAllowed(state, ctx, city, item)
-            ? (['gold', 'faith'] as const)
-            : (['gold'] as const)
+        [
+          ...candidates(state, ctx, city),
+          ...repairItems(state, city),
+          ...(ctx.rules.order.unit ?? []).flatMap((id) =>
+            ctx.rules.records[id]?.faithPrice === 'religion'
+              ? [{ kind: 'unit' as const, id: id as UnitTypeId }]
+              : [],
+          ),
+        ].flatMap((item) =>
+          (isReligiousPurchase(ctx.rules, item)
+            ? (['faith'] as const)
+            : faithAllowed(state, ctx, city, item)
+              ? (['gold', 'faith'] as const)
+              : (['gold'] as const)
           ).map((currency) => ({
             type: 'PurchaseItem',
             civ,

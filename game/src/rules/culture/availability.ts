@@ -50,18 +50,19 @@ function wired(effect: Effect) {
 export function deferredOwners(effects: readonly Effect[], grants: readonly Effect[]) {
   const owners = new Set<string>();
   for (const effect of effects) {
+    const religiousPrice =
+      effect.kind === 'cost.pct' &&
+      effect.params.currency === 'faith' &&
+      (effect.params.class === 'unitReligious' || effect.params.class === 'inquisition') &&
+      (effect.scope === 'capital' || effect.scope === 'allCities');
     const owner = deferredEffects[effect.kind];
-    if (owner) owners.add(owner);
-    else if (!wired(effect)) owners.add('deferred-to-WP-063');
-    if (effect.kind === 'cost.pct' && effect.params.currency === 'faith') {
+    if (!religiousPrice) {
+      if (owner) owners.add(owner);
+      else if (!wired(effect)) owners.add('deferred-to-WP-063');
+    }
+    if (!religiousPrice && effect.kind === 'cost.pct' && effect.params.currency === 'faith') {
       const cls = effect.params.class;
-      owners.add(
-        cls === 'patronage'
-          ? 'deferred-to-WP-134'
-          : cls === 'unitReligious' || cls === 'inquisition'
-            ? 'deferred-to-WP-132'
-            : 'deferred-to-WP-133',
-      );
+      owners.add(cls === 'patronage' ? 'deferred-to-WP-134' : 'deferred-to-WP-133');
     }
     for (const { kind } of effect.when) {
       if (

@@ -3,7 +3,7 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import { activeBuildings } from '#rules/cities/specialists.ts';
 import { hasRuleset } from '#rules/culture/effects.ts';
 import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
-import type { Effect, EffectProvider } from '#rules/effects/types.ts';
+import type { ActiveEffect, Effect, EffectProvider } from '#rules/effects/types.ts';
 import type { ItemGate } from '#rules/engine/types.ts';
 import type { ReligionId, TechId } from '#rules/state/ids.ts';
 import { majority } from './followers.ts';
@@ -73,34 +73,43 @@ function founderEffects(state: Readonly<GameState>, rules: Ruleset, civ: number)
     if (record?.majority === religion.id) following++;
     if (city.owner !== civ) foreignFollowers += record?.followers[religion.id] ?? 0;
   }
-  return beliefEffects(rules, religion.id, state, ['founder']).flatMap(({ id, effect }) => {
-    if (
-      !effect.when.every(
-        ({ kind, params }) => kind === 'owner.knowsTech' && known.includes(params.tech as TechId),
+  return beliefEffects(rules, religion.id, state, ['founder'])
+    .flatMap<ActiveEffect>(({ id, effect }) => {
+      if (
+        !effect.when.every(
+          ({ kind, params }) => kind === 'owner.knowsTech' && known.includes(params.tech as TechId),
+        )
       )
-    )
-      return [];
-    const { yield: kind, amount, per } = effect.params;
-    const value =
-      effect.kind === 'yield.perFollowingCity' && typeof amount === 'number'
-        ? amount * following
-        : effect.kind === 'yield.perForeignFollowers' && typeof per === 'number'
-          ? Math.floor(foreignFollowers / per) * 10
-          : 0;
-    return value
-      ? [
-          {
-            effect: {
-              ...effect,
-              kind: 'yield.flat',
-              params: { yield: kind!, amount: value },
-              when: [],
+        return [];
+      const { yield: kind, amount, per } = effect.params;
+      const value =
+        effect.kind === 'yield.perFollowingCity' && typeof amount === 'number'
+          ? amount * following
+          : effect.kind === 'yield.perForeignFollowers' && typeof per === 'number'
+            ? Math.floor(foreignFollowers / per) * 10
+            : 0;
+      return value
+        ? [
+            {
+              effect: {
+                ...effect,
+                kind: 'yield.flat',
+                params: { yield: kind!, amount: value },
+                when: [],
+              },
+              source: { kind: 'belief' as const, id, civ, city: null },
             },
-            source: { kind: 'belief' as const, id, civ, city: null },
-          },
-        ]
-      : [];
-  });
+          ]
+        : [];
+    })
+    .concat(
+      beliefEffects(rules, religion.id, state, ['enhancer'])
+        .filter(({ effect }) => effect.scope === 'civ' && effect.kind === 'unitCap.flat')
+        .map(({ id, effect }) => ({
+          effect,
+          source: { kind: 'belief' as const, id, civ, city: null },
+        })),
+    );
 }
 
 export const gateWorshipBuilding: ItemGate = (state, { rules }, city, item, mode) => {
