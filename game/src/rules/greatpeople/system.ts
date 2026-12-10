@@ -1,51 +1,23 @@
-import { pick } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { addFaith } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
-import { canClaimProphet, prophetCost } from '#rules/religion/prophets.ts';
-import type { CivId, EraId, GreatPersonClassId, GreatPersonId } from '#rules/state/ids.ts';
+import { prophetCost } from '#rules/religion/prophets.ts';
+import type { CivId, EraId, GreatPersonClassId } from '#rules/state/ids.ts';
+import { classes, hasClaimedProphet, offer, prophet, recomputeOffers } from './offers.ts';
 import {
-  classes,
-  greatPersonCost,
-  hasClaimedProphet,
-  offer,
-  prophet,
-  recomputeOffers,
-} from './offers.ts';
-
-const major = (state: Readonly<GameState>, civ: CivId) =>
-  state.civs[civ]?.alive && state.civs[civ]?.kind === 'major';
-
-function available(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
-  return classes(rules)
-    .filter((cls) => cls !== prophet)
-    .flatMap((cls) =>
-      (state.greatPeople.offers[cls] ?? []).filter(
-        (person) =>
-          (state.greatPeople.points[civ]?.[cls] ?? 0) >=
-            (greatPersonCost(state, rules, person) ?? Infinity) * 10 &&
-          !state.greatPeople.passed[civ]?.includes(person),
-      ),
-    );
-}
-
-function notifyAvailable(
-  state: Readonly<GameState>,
-  ctx: RulesContext<Ruleset>,
-  previous?: Map<CivId, GreatPersonId[]>,
-) {
-  for (const { id } of state.civs) {
-    if (!major(state, id)) continue;
-    for (const person of available(state, ctx.rules, id)) {
-      if (previous?.get(id)?.includes(person)) continue;
-      ctx.emit(
-        { type: 'GreatPersonAvailable', civ: id, person },
-        { civs: [id], tiles: [], global: false },
-      );
-    }
-  }
-}
+  available,
+  eligible,
+  grantPerson,
+  major,
+  notifyAvailable,
+  passGreatPerson,
+  patronizeGreatPerson,
+  priorityWinner,
+  recruit,
+  recruitGreatPerson,
+  settleAutoRecruit,
+} from './recruitment.ts';
 
 function addPoints(
   state: GameState,
@@ -80,30 +52,12 @@ function addPoints(
   );
 }
 
-const eligible = (state: Readonly<GameState>, rules: Ruleset, civ: CivId) =>
-  canClaimProphet(state, rules, civ) &&
-  !hasClaimedProphet(state, rules, civ) &&
-  offer(state, rules, prophet).length > 0;
-
-function claimProphet(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId) {
-  const { greatPeople: gp } = state;
-  const person = offer(state, ctx.rules, prophet)[0]!;
-  gp.points[civ]![prophet]! -= prophetCost(state, ctx.rules) * 10;
-  gp.claimed[person] = { civ, turn: state.meta.turn, city: null };
-  gp.recruited[civ] = (gp.recruited[civ] ?? 0) + 1;
-  gp.prophetsClaimed++;
-  ctx.emit(
-    { type: 'GreatPersonRecruited', civ, person, method: 'points', unit: null },
-    { civs: [civ], tiles: [], global: true },
-  );
-  recomputeOffers(state, ctx);
-}
-
 function settlePeople(
   state: GameState,
   ctx: RulesContext<Ruleset>,
   { gpp }: { gpp?: Partial<Record<CivId, Partial<Record<GreatPersonClassId, number>>>> },
 ) {
+  settleAutoRecruit(state, ctx);
   for (const { id } of state.civs) {
     if (!major(state, id)) continue;
     for (const cls of classes(ctx.rules))
@@ -114,15 +68,10 @@ function settlePeople(
     const rivals = state.civs
       .filter(({ id }) => eligible(state, ctx.rules, id))
       .map(({ id }) => ({ id, points: state.greatPeople.points[id]?.[prophet] ?? 0 }))
-      .filter(({ points }) => points >= cost)
-      .sort((a, b) => b.points - a.points || a.id - b.id);
-    if (!rivals.length) break;
-    const tied = rivals.filter(({ points }) => points === rivals[0]!.points);
-    claimProphet(
-      state,
-      ctx,
-      (tied.length > 1 ? pick(state.meta.rng.greatPeople, tied) : tied[0]!).id,
-    );
+      .filter(({ points }) => points >= cost);
+    const winner = priorityWinner(state, rivals);
+    if (!winner) break;
+    recruit(state, ctx, winner.id, offer(state, ctx.rules, prophet)[0]!, 'points', true);
   }
   notifyAvailable(state, ctx);
 }
@@ -130,14 +79,16 @@ function settlePeople(
 export default {
   id: 'greatpeople',
   order: 150,
-  commands: {},
-  deferredCommands: [
-    'ActivateGreatPerson',
-    'RecruitGreatPerson',
-    'PassGreatPerson',
-    'PatronizeGreatPerson',
-  ],
+  commands: {
+    RecruitGreatPerson: recruitGreatPerson,
+    PassGreatPerson: passGreatPerson,
+    PatronizeGreatPerson: patronizeGreatPerson,
+  },
+  deferredCommands: ['ActivateGreatPerson'],
   reactions: {
+    CivTurnEnded(state, { civ }, ctx) {
+      if (major(state, civ)) state.greatPeople.autoEligible[civ] = available(state, ctx.rules, civ);
+    },
     EffectGranted(state, { target, effect }, ctx) {
       if (target.kind !== 'civ' || !major(state, target.civ)) return;
       const { amount, class: cls } = effect.params;
@@ -168,8 +119,17 @@ export default {
             prophetCost(state, ctx.rules) * 10 - (state.greatPeople.points[civ]?.[prophet] ?? 0),
           ),
         );
-        claimProphet(state, ctx, civ);
+        recruit(state, ctx, civ, offer(state, ctx.rules, prophet)[0]!, 'points');
       }
+      const grant = effect.params.greatPerson;
+      if (
+        effect.kind === 'grant' &&
+        grant &&
+        typeof grant === 'object' &&
+        'class' in grant &&
+        typeof grant.class === 'string'
+      )
+        grantPerson(state, ctx, target.civ, grant.class);
     },
     WorldEraStarted(state, { era }, ctx) {
       const index = Number(ctx.rules.records[era]?.eraIndex);
@@ -183,7 +143,12 @@ export default {
       recomputeOffers(state, ctx);
       notifyAvailable(state, ctx, previous);
     },
-    GreatPersonRecruited: (state, _event, ctx) => recomputeOffers(state, ctx),
+    GreatPersonRecruited: (state, _event, ctx) => {
+      recomputeOffers(state, ctx);
+    },
+    UnitRemoved(state, { unit }) {
+      delete state.greatPeople.units[unit];
+    },
     CivEliminated(state, { civ }) {
       delete state.greatPeople.points[civ];
     },

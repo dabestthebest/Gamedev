@@ -378,7 +378,7 @@ test('WP-062 WP-116 POL-300 GP-110: Humanism can be adopted but Warrior Code rem
     has: page.getByRole('button', { name: 'Warrior Code', exact: true }),
   });
   await expect(warriorCode.getByRole('button')).toBeDisabled();
-  await expect(warriorCode).toContainText('deferred-to-WP-134');
+  await expect(warriorCode).toContainText('deferred-to-WP-017');
   await expect(page.getByRole('button', { name: 'Scientific Revolution' })).toBeVisible();
   await warriorCode.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('deferred-policies.png') });

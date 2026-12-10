@@ -52,17 +52,17 @@ export function deferredOwners(effects: readonly Effect[], grants: readonly Effe
   for (const effect of effects) {
     const religiousPrice =
       effect.kind === 'cost.pct' &&
-      effect.params.currency === 'faith' &&
-      (effect.params.class === 'unitReligious' || effect.params.class === 'inquisition') &&
-      (effect.scope === 'capital' || effect.scope === 'allCities' || effect.scope === 'civ');
+      ((effect.params.class === 'patronage' && effect.scope === 'civ') ||
+        (effect.params.currency === 'faith' &&
+          (effect.params.class === 'unitReligious' || effect.params.class === 'inquisition') &&
+          (effect.scope === 'capital' || effect.scope === 'allCities' || effect.scope === 'civ')));
     const owner = deferredEffects[effect.kind];
     if (!religiousPrice) {
       if (owner) owners.add(owner);
       else if (!wired(effect)) owners.add('deferred-to-WP-063');
     }
     if (!religiousPrice && effect.kind === 'cost.pct' && effect.params.currency === 'faith') {
-      const cls = effect.params.class;
-      owners.add(cls === 'patronage' ? 'deferred-to-WP-134' : 'deferred-to-WP-133');
+      owners.add('deferred-to-WP-133');
     }
     for (const { kind } of effect.when) {
       if (
@@ -74,9 +74,13 @@ export function deferredOwners(effects: readonly Effect[], grants: readonly Effe
     }
   }
   for (const { params } of grants) {
-    if (params.freeTech !== undefined || params.eraScore !== undefined) continue;
-    if (params.greatPerson !== undefined) owners.add('deferred-to-WP-134');
-    else if (params.unit !== undefined) owners.add('deferred-to-WP-117');
+    if (
+      params.freeTech !== undefined ||
+      params.eraScore !== undefined ||
+      params.greatPerson !== undefined
+    )
+      continue;
+    if (params.unit !== undefined) owners.add('deferred-to-WP-117');
     else owners.add('deferred-to-WP-063');
   }
   return [...owners].sort();

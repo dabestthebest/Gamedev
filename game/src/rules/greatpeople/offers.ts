@@ -26,8 +26,14 @@ export function offer(state: Readonly<GameState>, rules: Ruleset, cls: GreatPers
   return eligible.filter((id) => rules.records[id]?.era === era);
 }
 
-export function recomputeOffers(state: GameState, ctx: RulesContext<Ruleset>, notify = true) {
+export function recomputeOffers(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  notify = true,
+  emit = true,
+) {
   const { greatPeople: gp } = state;
+  const changed: { cls: GreatPersonClassId; people: GreatPersonId[] }[] = [];
   for (const cls of classes(ctx.rules)) {
     const people = offer(state, ctx.rules, cls);
     const previous = gp.offers[cls];
@@ -40,8 +46,14 @@ export function recomputeOffers(state: GameState, ctx: RulesContext<Ruleset>, no
       continue;
     for (const [civ, passed] of Object.entries(gp.passed))
       gp.passed[Number(civ)] = passed.filter((id) => ctx.rules.records[id]?.class !== cls);
-    ctx.emit({ type: 'GreatPersonOffered', cls, people }, { civs: [], tiles: [], global: true });
+    changed.push({ cls, people });
   }
+  const announce = () => {
+    for (const { cls, people } of changed)
+      ctx.emit({ type: 'GreatPersonOffered', cls, people }, { civs: [], tiles: [], global: true });
+  };
+  if (emit) announce();
+  return announce;
 }
 
 export function greatPersonCost(state: Readonly<GameState>, rules: Ruleset, person: GreatPersonId) {

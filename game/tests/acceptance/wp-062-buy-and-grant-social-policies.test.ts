@@ -7,6 +7,7 @@ import { cityYields } from '#rules/cities/economy.ts';
 import { cultureOf } from '#rules/culture/grants.ts';
 import { policyCost, policyDeferredOwners } from '#rules/culture/policies.ts';
 import { transact } from '#rules/engine/transaction.ts';
+import { recomputeOffers } from '#rules/greatpeople/offers.ts';
 import type { PolicyId } from '#rules/state/ids.ts';
 import { tradeCapacity } from '#rules/trade/capacity.ts';
 import { processRound } from '#rules/turn/order.ts';
@@ -116,7 +117,7 @@ test('WP-062-AC1 POL-300: the canonical roster exposes deferred policies and app
   culture.policies.push('pol.honor_opener');
   const unwired = { type: 'AdoptPolicy', civ: 0, policy: 'pol.honor_warrior_code' } as const;
   const owners = policyDeferredOwners(state, rules, 0, unwired.policy);
-  expect(owners).toContain('deferred-to-WP-134');
+  expect(owners).toEqual(['deferred-to-WP-017']);
   expect(legalCommands(state, 0, ctx)).not.toContainEqual(unwired);
   expect(applyCommand(state, unwired, ctx)).toMatchObject({
     ok: false,
@@ -185,26 +186,29 @@ function fixture(era = 0, finisher = { freeTech: 1 } as Record<string, unknown>)
   return { state, ctx, units, culture, adopt, found };
 }
 
-test('WP-062-AC4 POL-320 POL-520: an unwired finisher blocks only the adoption that would fire it', () => {
+test('WP-062-AC4 POL-320 POL-520: a free person finisher fires only on the final adoption', () => {
   const { state, ctx, culture, adopt } = fixture(0, { greatPerson: { class: 'highestPoints' } });
+  recomputeOffers(state, ctx, false);
   culture.freePolicies = 5;
   for (const id of policies.slice(0, -1)) expect(adopt(id).ok).toBe(true);
   const last = policies[4]!;
-  expect(policyDeferredOwners(state, ctx.rules, 0, last)).toEqual(['deferred-to-WP-134']);
-  expect(legalCommands(state, 0, ctx)).not.toContainEqual({
+  expect(state.greatPeople.claimed).toEqual({});
+  expect(policyDeferredOwners(state, ctx.rules, 0, last)).toEqual([]);
+  expect(legalCommands(state, 0, ctx)).toContainEqual({
     type: 'AdoptPolicy',
     civ: 0,
     policy: last,
   });
   expect(adopt(last)).toMatchObject({
-    ok: false,
-    reason: 'ERR_POL_DEFERRED',
-    params: { owners: 'deferred-to-WP-134' },
+    ok: true,
+    events: expect.arrayContaining([
+      expect.objectContaining({ type: 'GreatPersonRecruited', method: 'free' }),
+    ]),
   });
   expect(culture).toMatchObject({
-    policies: policies.slice(0, -1),
-    treesCompleted: [],
-    freePolicies: 1,
+    policies,
+    treesCompleted: [tree],
+    freePolicies: 0,
   });
 });
 
