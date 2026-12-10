@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
-import { recordDirectWar } from '#rules/citystates/suzerain.ts';
+import { recordDirectWar, updateSuzerain } from '#rules/citystates/suzerain.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import type { CasusBelliId, CivId } from '#rules/state/ids.ts';
 import { applyAttitudeModifier } from './attitude.ts';
@@ -130,6 +130,7 @@ export function declare(
   const cityState = state.cityStates.states[target];
   if (cityState) {
     recordDirectWar(state, target, civ);
+    cityState.envoys[civ] = 0;
     for (const { id } of state.civs)
       if (id !== civ && major(state, id) && (cityState.envoys[id] ?? 0) > 0)
         changeGrievances(
@@ -139,6 +140,7 @@ export function declare(
           'war',
           cityState.suzerain === id ? dip.G_CS_WAR_SUZERAIN! : dip.G_CS_WAR_ENVOY!,
         );
+    updateSuzerain(state, ctx, target);
   }
   if (
     pair.treatyEndedBy === civ &&

@@ -1,4 +1,5 @@
 import type { Ruleset } from '#data/ruleset.ts';
+import { finishCityStateLiberation } from '#rules/citystates/conquest.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import { allianceEffects } from './alliances.ts';
@@ -18,7 +19,11 @@ import { nearCity } from './promisePreview.ts';
 import { breakPromise } from './promises.ts';
 import { cancelTreaty } from './treaties.ts';
 import { declareWar } from './war.ts';
-import { closeEliminatedRelations, reconcileCityStateWars } from './warLifecycle.ts';
+import {
+  closeEliminatedRelations,
+  reconcileCityStateWars,
+  resetCityStateWars,
+} from './warLifecycle.ts';
 import { recordWarEvidence } from './warScore.ts';
 
 const system = {
@@ -37,6 +42,13 @@ const system = {
       captureGrievances(state, event, ctx);
       recordWarEvidence(state, event, ctx);
       cityStateGrievances(state, event, ctx);
+      if (event.how === 'captured' && state.cityStates.states[event.from]?.city === null)
+        resetCityStateWars(state, event.from);
+      if (event.how === 'liberated' && state.cityStates.states[event.to]) {
+        resetCityStateWars(state, event.to);
+        reconcileCityStateWars(state, ctx);
+        finishCityStateLiberation(state, event.to, ctx);
+      }
       if (event.how === 'liberated' && state.civs[event.to]?.kind === 'major')
         applyAttitudeModifier(state, ctx, event.to, event.from, 'attitude.liberated_city');
     },

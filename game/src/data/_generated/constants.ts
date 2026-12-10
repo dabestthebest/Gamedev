@@ -97,6 +97,9 @@ export interface Constants {
     CS_LEVY_GOLD_PCT: Pct;
     CS_LEVY_MIN_GOLD: T10;
     CS_LEVY_TURNS: number;
+    CS_LIBERATION_ENVOYS_EARLY: number;
+    CS_LIBERATION_ENVOYS_LATE: number;
+    CS_PEACE_QUIET_TURNS: number;
     CS_QUEST_CAMP_RADIUS: number;
     CS_QUEST_ENVOYS: number;
     CS_QUEST_MAX_TURNS: number;

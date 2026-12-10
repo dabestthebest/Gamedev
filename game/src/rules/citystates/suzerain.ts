@@ -56,9 +56,20 @@ export function updateSuzerain(state: GameState, ctx: RulesContext<Ruleset>, cit
   }
   const to =
     from !== null && leaders.includes(from) ? from : leaders.length === 1 ? leaders[0]! : null;
+  setSuzerain(state, ctx, cityState, to);
+}
+
+export function setSuzerain(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  cityState: CivId,
+  to: CivId | null,
+) {
+  const record = state.cityStates.states[cityState]!;
+  const from = record.suzerain;
   if (from === to) return;
   record.suzerain = to;
-  const city = state.cities[record.city];
+  const city = record.city === null ? undefined : state.cities[record.city];
   ctx.emit(
     { type: 'SuzerainChanged', cityState, from, to },
     {

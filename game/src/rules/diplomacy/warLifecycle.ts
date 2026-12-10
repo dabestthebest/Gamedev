@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { warTargets } from '#rules/citystates/diplomacy.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CasusBelliId, CivId } from '#rules/state/ids.ts';
 import { addPair, pairKey } from './contact.ts';
@@ -66,14 +67,9 @@ export function reconcileCityStateWars(
   const majors = state.civs.filter(({ alive, kind }) => alive && kind === 'major');
   for (const { id, alive, kind } of state.civs) {
     if (!alive || kind !== 'cityState') continue;
-    const record = state.cityStates.states[id];
-    if (!record || record.city === null) continue;
+    const targets = warTargets(state, id);
     for (const { id: major } of majors) {
-      const shouldFight =
-        record.directWars.includes(major) ||
-        (record.suzerain !== null &&
-          major !== record.suzerain &&
-          atWar(state, record.suzerain, major));
+      const shouldFight = targets.includes(major);
       const fighting = atWar(state, id, major);
       if (shouldFight && !fighting) {
         beginWar(state, ctx, id, major, 'casus.justified');
@@ -95,6 +91,17 @@ export function reconcileCityStateWars(
         ctx.requestRelocation([id, major]);
       } else if (!shouldFight && fighting) endWar(state, ctx, id, major);
     }
+  }
+}
+
+export function resetCityStateWars(state: GameState, cityState: CivId) {
+  for (const { id, kind } of state.civs) {
+    if (kind !== 'major') continue;
+    const pair = pairOf(state, cityState, id);
+    if (!pair) continue;
+    pair.status = 'peace';
+    pair.war = null;
+    pair.peaceTreatyUntil = null;
   }
 }
 

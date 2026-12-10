@@ -1,11 +1,12 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
+import { onCityStateTransfer } from './conquest.ts';
 import { meetVisibleCityStates } from './contact.ts';
 import { gateCityStateBuild, maintainCityState } from './economy.ts';
 import { envoyEffects, suzerainEffects } from './effects.ts';
 import { accrueInfluence, earnEnvoys, removeEliminatedEnvoys, sendEnvoy } from './envoys.ts';
 import { levyMilitary, settleLevy } from './levies.ts';
-import { endConqueredQuests, issueQuest, onQuestEvent, updateQuests } from './quests.ts';
+import { issueQuest, onQuestEvent, updateQuests } from './quests.ts';
 import { initCityStates } from './setup.ts';
 import { updateSuzerain } from './suzerain.ts';
 
@@ -30,9 +31,7 @@ const system = {
         updateSuzerain(state, ctx, id);
       }
     },
-    CityTransferred(state, { from, how }, ctx) {
-      if (how === 'captured' && state.cityStates.states[from]) endConqueredQuests(state, ctx, from);
-    },
+    CityTransferred: onCityStateTransfer,
     TradeRouteStarted: onQuestEvent,
     TradeRouteChanged: onQuestEvent,
     CampDestroyed: onQuestEvent,

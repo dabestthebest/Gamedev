@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { peaceAnswer } from '#rules/citystates/diplomacy.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId, I18nKey } from '#rules/state/ids.ts';
@@ -36,6 +37,7 @@ function refusal(
   terms: ProposalTerms,
   response = false,
 ) {
+  if (state.civs[to]?.kind === 'cityState' && terms.kind !== 'peace') return 'ERR_CS_PROPOSAL_KIND';
   if (denouncementBlocks(state, ctx.rules, from, to, terms)) return 'ERR_DIP_DENOUNCED';
   if (terms.kind === 'peace') {
     if (from === to || !state.civs[to]?.alive || state.civs[to]?.kind === 'barbarian')
@@ -115,7 +117,9 @@ function evaluateProposal(
   }
   const reason =
     terms.kind === 'peace'
-      ? evaluatePeace(state, ctx, to, from, { ...terms, give: terms.take, take: terms.give })
+      ? state.civs[to]?.kind === 'cityState'
+        ? peaceAnswer(state, ctx.rules, to, from)
+        : evaluatePeace(state, ctx, to, from, { ...terms, give: terms.take, take: terms.give })
       : terms.kind === 'promise'
         ? evaluatePromise(state, ctx.rules, from, to, terms.promise)
         : terms.kind === 'demand'

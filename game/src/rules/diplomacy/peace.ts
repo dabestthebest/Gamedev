@@ -166,6 +166,8 @@ export function applyPeace(
   }
   for (const { city, to: receiver } of cessions)
     transferCity(state, ctx, state.cities[city]!, receiver, 'ceded');
+  const cityState = state.cityStates.states[to];
+  if (cityState) cityState.directWars = cityState.directWars.filter((id) => id !== from);
   endWar(state, ctx, from, to);
   reconcileCityStateWars(state, ctx);
 }
