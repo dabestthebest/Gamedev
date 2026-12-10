@@ -14,6 +14,7 @@ import {
   warGrievances,
 } from './grievances.ts';
 import { expireProposals, propose, respondProposal } from './proposals.ts';
+import { cancelTreaty } from './treaties.ts';
 import { declareWar } from './war.ts';
 import { closeEliminatedRelations, reconcileCityStateWars } from './warLifecycle.ts';
 import { recordWarEvidence } from './warScore.ts';
@@ -26,8 +27,8 @@ const system = {
     Propose: propose,
     RespondProposal: respondProposal,
     Denounce: denounce,
+    CancelTreaty: cancelTreaty,
   },
-  deferredCommands: ['CancelTreaty'],
   reactions: {
     CivTurnEnded: (state, { civ }, ctx) => expireProposals(state, ctx, civ),
     CityTransferred(state, event, ctx) {
@@ -65,7 +66,6 @@ const system = {
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
-  deferredCommands: string[];
   roundSteps: object;
   effectProviders: [EffectProvider];
   itemGates: [];

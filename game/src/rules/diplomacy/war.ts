@@ -77,7 +77,13 @@ export function warGate(state: Readonly<GameState>, civ: CivId, target: CivId) {
   return null;
 }
 
-function aiGate(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId, target: CivId) {
+export function aiWarGate(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  target: CivId,
+  acceptingJointWar = false,
+) {
   if (state.civs[civ]?.isHuman || !major(state, target)) return null;
   const dip = ctx.rules.constants.DIP!;
   const difficulty = state.meta.setup.difficulty;
@@ -87,6 +93,7 @@ function aiGate(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: Civ
   )
     return 'ERR_DIP_GRACE';
   const band = attitude(state, ctx.rules, civ, target)?.total ?? 0;
+  if (acceptingJointWar) return band >= dip.FRIENDLY_MIN! ? 'ERR_DIP_AI_GATE' : null;
   const limit =
     band <= dip.HOSTILE_MAX!
       ? dip.WAR_MOTIVATION_HOSTILE!
@@ -101,11 +108,21 @@ function aiGate(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: Civ
     : null;
 }
 
-function declare(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId, target: CivId) {
-  const cause = casusBelli(state, ctx.rules, civ, target);
+export function declare(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  target: CivId,
+  partner?: CivId,
+) {
+  const cause = partner === undefined ? casusBelli(state, ctx.rules, civ, target) : 'casus.formal';
   beginWar(state, ctx, civ, target, cause);
   const pair = pairOf(state, civ, target)!;
   const dip = ctx.rules.constants.DIP!;
+  if (partner !== undefined) {
+    pair.war!.jointPartners[civ] = partner;
+    pair.war!.separatePeaceAfter = state.meta.turn + dip.JOINT_WAR_LOCK_TURNS!;
+  }
   const event = { aggressor: civ, target, casusBelli: cause };
   const cityState = state.cityStates.states[target];
   if (cityState) {
@@ -179,7 +196,7 @@ function declare(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId, targe
 
 export const declareWar: CommandHandler<CommandOf<'DeclareWar'>, Ruleset> = {
   validate(state, { civ, target }, ctx) {
-    const reason = warGate(state, civ, target) ?? aiGate(state, ctx, civ, target);
+    const reason = warGate(state, civ, target) ?? aiWarGate(state, ctx, civ, target);
     return reason ? { ok: false, reason, params: {} } : { ok: true };
   },
   apply(state, { civ, target }, ctx) {
@@ -187,7 +204,7 @@ export const declareWar: CommandHandler<CommandOf<'DeclareWar'>, Ruleset> = {
   },
   legal(state, civ, ctx) {
     return state.civs
-      .filter(({ id }) => !warGate(state, civ, id) && !aiGate(state, ctx, civ, id))
+      .filter(({ id }) => !warGate(state, civ, id) && !aiWarGate(state, ctx, civ, id))
       .map(({ id: target }) => ({ type: 'DeclareWar', civ, target }));
   },
 };

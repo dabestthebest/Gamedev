@@ -117,8 +117,10 @@ export interface Constants {
     MOGADISHU_ROUTE_GOLD: T10;
   };
   DIP: {
+    ALLIANCE_ACCEPT: number;
     ALLIANCE_COMBAT_BONUS: number;
     ALLIANCE_EUREKA_INTERVAL: number;
+    ALLIANCE_FRIENDSHIP_MIN_TURNS: number;
     ALLIANCE_LEVEL2_POINTS: T10;
     ALLIANCE_LEVEL3_POINTS: T10;
     ALLIANCE_POINTS_BASE: T10;
@@ -130,11 +132,14 @@ export interface Constants {
     CESSION_UNIT_RANGE: number;
     CITY_RETURN_POINTS: number;
     CLOSE_MIN: number;
+    DEAL_PROPOSAL_INTERVAL: number;
     DEAL_TURNS: number;
+    DECLINED_COOLDOWN: number;
     DELIVERY_MISS_TURNS: number;
     DENOUNCED_ALLY_PENALTY: T10;
     DENOUNCED_FRIEND_PENALTY: T10;
     DENOUNCE_TURNS: number;
+    DOF_ACCEPT: number;
     FORMAL_WAR_DENOUNCE_TURNS: number;
     FRIENDLY_MIN: number;
     GRIEVANCE_ATTITUDE_CAP: number;
@@ -164,10 +169,16 @@ export interface Constants {
     HOSTILE_MAX: number;
     INCOME_SCALE_MAX: number;
     INCOME_SCALE_MIN: number;
+    JOINT_WAR_LOCK_TURNS: number;
+    JOINT_WAR_MIN_UNITS: number;
+    JOINT_WAR_MOTIVATION_MIN: number;
+    JOINT_WAR_POINT_MULT: number;
     LAST_COPY_PCT: Pct;
     LUX_SHORT_PCT: Pct;
     LUX_VALUE_PCT: Pct;
     MIN_WAR_TURNS: number;
+    PACT_ACCEPT: number;
+    PACT_STRENGTH_MIN_PCT: Pct;
     PEACE_CAPITULATION_MULT: number;
     PEACE_DEMAND_DROP_TURNS: number;
     PEACE_GPT_MAX_PCT: Pct;
@@ -184,6 +195,8 @@ export interface Constants {
     SETTLE_NEAR_RANGE: number;
     STRAT_NEED: number;
     STRAT_VALUE_PCT: Pct;
+    TREATY_MIN_TURNS: number;
+    TREATY_NOTICE_TURNS: number;
     TROOPS_BORDER_RANGE: number;
     TROOPS_BORDER_TURNS: number;
     TROOPS_BORDER_UNITS: number;

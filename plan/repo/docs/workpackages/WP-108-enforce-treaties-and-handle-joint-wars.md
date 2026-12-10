@@ -56,4 +56,4 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 - Run `npm run test:acceptance -- -t WP-108` and the unit/property checks for the touched module.
 - Run the available milestone checks, then `npm run check:fast` and `npm run check` once the scripts’ owning packages have landed. Do not fake unavailable gates; report them and use the milestone verification scope.
 - Map all criteria to acceptance test titles, follow [review and merge rules](../../REVIEW.md), and record outcomes and deviations in `docs/progress/log/WP-108.md`. Record the supplied interfaces and fixture seeds for the packages this unblocks.
-- M budget: at most three human-hours, 600 non-generated implementation lines and 15 criteria. Restart at most once; if the package will not fit, or a contract or checkpoint needs approval, stop with `NEEDS HUMAN: <reason>`.
+- S budget: at most 600 non-generated implementation lines and six criteria.

@@ -8,6 +8,7 @@ import { updateAlliances } from './alliances.ts';
 import { expireDeals } from './delivery.ts';
 import { decayGrievances } from './grievances.ts';
 import { atWar, attitude, grantsPassage, isMet, pairOf, viewOf } from './selectors.ts';
+import { updateTreaties } from './treaties.ts';
 
 export function applyAttitudeModifier(
   state: GameState,
@@ -86,6 +87,7 @@ export function updateAttitude(state: GameState, ctx: RulesContext<Ruleset>) {
       );
     }
   decayGrievances(state, ctx.rules);
+  updateTreaties(state, ctx);
   for (const pair of Object.values(state.diplomacy.pairs))
     if (pair.peaceTreatyUntil !== null && pair.peaceTreatyUntil <= turn + 1)
       pair.peaceTreatyUntil = null;
