@@ -5776,9 +5776,11 @@
         "src/rules/_generated/registry.ts",
         "src/rules/greatpeople/{aura,system}.ts",
         "src/rules/combat/{land,math,strike}.ts",
+        "src/rules/movement/naval.ts",
         "tests/fixtures/ruleset/{constants/gp.json,FROZEN.json}",
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-117c-apply-great-person-auras.test.ts",
+        "tests/acceptance/wp-117c-port-embarkation.test.ts",
         "docs/progress/log/WP-117c.md"
       ],
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/great-people.md", "docs/design/units-combat.md"],

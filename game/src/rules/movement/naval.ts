@@ -66,8 +66,12 @@ export function maxMovement(state: Readonly<GameState>, ctx: RulesContext<Rulese
       !['feat.woods', 'feat.rainforest', 'feat.marsh'].includes(tile.feature ?? '')
         ? (constants?.HEAVY_CHARIOT_FLAT_BONUS ?? 4)
         : 0);
+  const effectState =
+    state.units[unit.id] === unit
+      ? state
+      : { ...state, units: { ...state.units, [unit.id]: unit } };
   const effects = collectEffects(
-    state,
+    effectState,
     ctx,
     { kind: 'unit', unit: unit.id },
     {
