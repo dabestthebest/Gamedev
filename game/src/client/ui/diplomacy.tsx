@@ -5,23 +5,27 @@ import { ActionButton } from './actionButton.tsx';
 import { DealEditor, dealModeName, diplomacyReason } from './dealEditor.tsx';
 import type { DealMode, DealRequest } from './dealEditor.tsx';
 import { LeaderMedallion, RelationDetails, relationLabel } from './diplomacyRelations.tsx';
+import { DiplomacyConfirmation } from './diplomacyPrompts.tsx';
+import type { ConfirmDiplomacy } from './diplomacyPrompts.tsx';
 import { empireName } from './empireContent.ts';
 
 type EditorProps = Parameters<typeof DealEditor>[0];
 type Props = Omit<EditorProps, 'request'> & {
   request?: DealRequest;
+  leader?: number;
   reply: string;
   dispatch(command: Command): void;
   close(): void;
 };
 
-export function Diplomacy({ request, reply, close, dispatch, ...props }: Props) {
+export function Diplomacy({ request, leader, reply, close, dispatch, ...props }: Props) {
   const { state, ctx, civ, leaderName, validate } = props;
   const rules = ctx.rules;
   const dialog = useRef<HTMLDialogElement>(null);
   const [edit, setEdit] = useState(request);
-  const [selected, select] = useState(request?.other);
+  const [selected, select] = useState(request?.other ?? leader);
   const [ask, setAsk] = useState(false);
+  const [confirmation, setConfirmation] = useState<ConfirmDiplomacy>();
   const other = state.civs[selected ?? -1];
   const status = other && relationship(state, rules, civ, other.id);
   const modes: DealMode[] =
@@ -47,7 +51,10 @@ export function Diplomacy({ request, reply, close, dispatch, ...props }: Props) 
         action={command}
         validate={validate}
         unavailable={result.ok ? undefined : diplomacyReason(result.reason)}
-        dispatch={dispatch}
+        dispatch={(action) => {
+          if (action.type === 'DeclareWar' || action.type === 'Denounce') setConfirmation(action);
+          else dispatch(action);
+        }}
       >
         {label}
       </ActionButton>
@@ -100,6 +107,8 @@ export function Diplomacy({ request, reply, close, dispatch, ...props }: Props) 
               {dealModeName[mode]}
             </button>
           ))}
+          {action({ type: 'Denounce', civ, target: other.id }, 'Denounce')}
+          {action({ type: 'DeclareWar', civ, target: other.id }, 'Declare war')}
           {(['friendship', 'defensivePact', 'alliance'] as const).map((kind) =>
             action(
               { type: 'Propose', civ, to: other.id, terms: { kind } },
@@ -180,6 +189,20 @@ export function Diplomacy({ request, reply, close, dispatch, ...props }: Props) 
         </section>
       )}
       {reply && <p aria-live="polite">{reply}</p>}
+      {confirmation && (
+        <DiplomacyConfirmation
+          state={state}
+          ctx={ctx}
+          command={confirmation}
+          name={leaderName}
+          validate={validate}
+          close={() => setConfirmation(undefined)}
+          confirm={(command) => {
+            setConfirmation(undefined);
+            dispatch(command);
+          }}
+        />
+      )}
     </dialog>
   );
 }

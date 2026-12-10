@@ -33,6 +33,8 @@ import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { Diplomacy } from '#client/ui/diplomacy.tsx';
+import { LeaderMessage, leaderNotices } from '#client/ui/diplomacyPrompts.tsx';
+import type { LeaderNotice } from '#client/ui/diplomacyPrompts.tsx';
 import { diplomacyReason } from '#client/ui/dealEditor.tsx';
 import type { DealRequest } from '#client/ui/dealEditor.tsx';
 import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
@@ -195,8 +197,9 @@ function App() {
   }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
   const [pendingPromise, setPendingPromise] = useState<{ command: Command; message: string }>();
-  const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest }>();
+  const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
   const [diplomacyReply, setDiplomacyReply] = useState('');
+  const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -274,12 +277,23 @@ function App() {
       )
     : [];
   const [minimizedProposal, minimizeProposal] = useState<string>();
+  const leaderMessage =
+    !thinking &&
+    !showDedication &&
+    !villageOffer &&
+    !capturedCity &&
+    !freeCity &&
+    state.meta.activeCiv === human
+      ? leaderMessages[0]
+      : undefined;
   const proposal =
     !thinking &&
     !showDedication &&
     !villageOffer &&
     !capturedCity &&
     !freeCity &&
+    !leaderMessage &&
+    !diplomacy &&
     state.meta.activeCiv === human
       ? Object.values(state.diplomacy.proposals)
           .filter(({ to }) => to === human)
@@ -488,6 +502,10 @@ function App() {
     } finally {
       setThinking(false);
     }
+    if ('events' in result) {
+      const messages = leaderNotices(result.events, game.state, human, rules);
+      if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
+    }
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
         ? [
@@ -655,6 +673,7 @@ function App() {
           setGame(next);
           setDiplomacy(undefined);
           setDiplomacyReply('');
+          setLeaderMessages([]);
           setPendingPromise(undefined);
           select(null);
           showCity(null);
@@ -675,6 +694,7 @@ function App() {
           const record = await game.load(await (await saves).read(id));
           setDiplomacy(undefined);
           setDiplomacyReply('');
+          setLeaderMessages([]);
           setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
@@ -1430,6 +1450,7 @@ function App() {
       {civilopedia.view}
       {diplomacy && (
         <Diplomacy
+          key={diplomacy.leader ?? diplomacy.request?.other ?? 'overview'}
           {...diplomacy}
           reply={diplomacyReply}
           state={state}
@@ -1443,6 +1464,20 @@ function App() {
           close={() => {
             setDiplomacy(undefined);
             setDiplomacyReply('');
+          }}
+        />
+      )}
+      {leaderMessage && !pendingPromise && (
+        <LeaderMessage
+          key={leaderMessage.key}
+          notice={leaderMessage}
+          state={state}
+          name={leaderName(leaderMessage.speaker)}
+          close={() => setLeaderMessages((queue) => queue.slice(1))}
+          open={() => {
+            setDiplomacy({ leader: leaderMessage.speaker });
+            setDiplomacyReply('');
+            setLeaderMessages((queue) => queue.slice(1));
           }}
         />
       )}

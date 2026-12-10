@@ -669,6 +669,52 @@ test('WP-120f-AC1 WP-120f-AC2 WP-120f-AC3 UI-620 UI-630: inspect public relation
   await page.screenshot({ path: info.outputPath('diplomacy-treaty-notice.png') });
 });
 
+test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 UI-650 UI-655 UI-680: confirm a denouncement and preview war before dispatch', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, diplomacySmokeSave(true));
+  await page.getByRole('button', { name: 'Diplomacy', exact: true }).click();
+  const diplomacy = page.getByRole('dialog', { name: 'Diplomacy', exact: true });
+  await diplomacy.getByRole('button', { name: 'Korea' }).click();
+  const denounce = diplomacy.getByRole('button', { name: 'Denounce', exact: true });
+  await denounce.click();
+  const denunciation = page.getByRole('dialog', { name: 'Denounce Korea?' });
+  await expect(denunciation.getByText(/Korea gains .* grievances/)).toBeVisible();
+  await page.screenshot({ path: info.outputPath('denounce-preview.png') });
+  await page.keyboard.press('Escape');
+  await expect(denounce).toBeFocused();
+  await expect(diplomacy.getByText('Status: Peace')).toBeVisible();
+  await denounce.click();
+  await denunciation.getByRole('button', { name: 'Denounce' }).click();
+  await expect(diplomacy.getByText('Status: Denunciation')).toBeVisible();
+
+  const declare = diplomacy.getByRole('button', { name: 'Declare war', exact: true });
+  await declare.click();
+  const preview = page.getByRole('dialog', { name: 'Declare war on Korea?' });
+  await expect(preview.getByText('Greece: joins Korea')).toBeVisible();
+  await expect(preview.getByText(/This breaks your promise to Korea/)).toBeVisible();
+  await expect(preview.getByText('Egypt', { exact: false })).toHaveCount(0);
+  await page.screenshot({ path: info.outputPath('war-preview.png') });
+  const forecast = await preview.innerText();
+  await preview.getByRole('button', { name: 'Cancel' }).click();
+  await expect(declare).toBeFocused();
+  await expect(diplomacy.getByText('Status: Denunciation')).toBeVisible();
+  await declare.click();
+  await expect(preview).toHaveText(forecast.replace(/\s+/g, ' '), { useInnerText: true });
+  await preview.getByRole('button', { name: 'Declare war' }).click();
+
+  const message = page.getByRole('dialog', { name: 'Leader message' });
+  await expect(message.getByText(/You broke your promise/)).toBeVisible();
+  await message.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(
+    message.getByText('Joined the war against you through a defensive pact.'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('leader-message.png') });
+  await message.getByRole('button', { name: 'Open diplomacy' }).click();
+  await expect(diplomacy.getByRole('heading', { name: 'Greece' })).toBeVisible();
+  await expect(diplomacy.getByText('Status: War')).toBeVisible();
+});
+
 test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must be resolved before End Turn', async ({
   page,
 }, info) => {
