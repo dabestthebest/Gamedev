@@ -136,6 +136,7 @@ export function LensBar({
       ownerNumber !== undefined && tint ? [[ownerNumber, tint] as const] : [],
     ),
   );
+  const showResources = toggles.resources || active === 3;
   return (
     <div class="lens-bar" aria-label="Map lenses">
       <label>
@@ -188,7 +189,7 @@ export function LensBar({
           {name}
         </button>
       ))}
-      {(active > 0 || toggles.yields) && (
+      {(active > 0 || toggles.yields || showResources) && (
         <div class="lens-legend" aria-label="Lens legend">
           {active === 1 &&
             foundingStyles.map(([name, glyph, pattern], i) => (
@@ -213,7 +214,7 @@ export function LensBar({
               </span>
             ))}
           {!!legends[active - 1] && <span>{legends[active - 1]}</span>}
-          {active === 3 &&
+          {showResources &&
             resourceStyles.map(([glyph, name]) => (
               <span key={name}>
                 {glyph} {name}

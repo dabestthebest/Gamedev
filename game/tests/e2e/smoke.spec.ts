@@ -843,6 +843,10 @@ test('WP-068-AC2 UI-800 UI-820: legend keys match their overlays and yield numbe
 }, info) => {
   await page.goto('/?seed=42');
   const legend = page.locator('[aria-label="Lens legend"]');
+  const resources = page.getByRole('button', { name: 'Resource icons (Q)', exact: true });
+  await expect(legend).toContainText('◆ Luxury');
+  await resources.click();
+  await expect(legend).toHaveCount(0);
   await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
   await expect(legend).toContainText('f Food · p Production · g Gold');
   const lens = page.getByRole('combobox', { name: 'Map lens' });
@@ -851,6 +855,9 @@ test('WP-068-AC2 UI-800 UI-820: legend keys match their overlays and yield numbe
   await expect(legend).toContainText('✓ Owned source');
   await lens.selectOption('1');
   await page.getByRole('combobox', { name: 'Colour-blind mode' }).selectOption('Tritanopia');
+  await expect(legend).not.toContainText('◆ Luxury');
+  await resources.click();
+  await expect(legend).toContainText('◆ Luxury');
   await expect(legend.locator('.dots')).toHaveCSS('background-color', 'rgb(0, 158, 115)');
   await expect(legend.locator('.waves')).toHaveCSS('background-color', 'rgb(204, 204, 204)');
   await expect(legend.locator('.hatch')).toHaveCSS('background-color', 'rgb(213, 94, 0)');
