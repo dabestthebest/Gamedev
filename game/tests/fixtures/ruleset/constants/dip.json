@@ -1,4 +1,7 @@
 {
+  "G_DENOUNCE": { "kind": "amount", "value": 10 },
+  "DENOUNCED_FRIEND_PENALTY": { "kind": "amount", "value": -5 },
+  "DENOUNCED_ALLY_PENALTY": { "kind": "amount", "value": -10 },
   "MIN_WAR_TURNS": { "kind": "int", "value": 5 },
   "PEACE_LUMP_MAX_PCT": { "kind": "pct", "value": 50 },
   "PEACE_GPT_MAX_PCT": { "kind": "pct", "value": 25 },

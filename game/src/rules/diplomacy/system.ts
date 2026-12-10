@@ -3,6 +3,7 @@ import type { EngineSystem } from '#rules/engine/types.ts';
 import { applyAttitudeModifier, settledNear, updateAttitude } from './attitude.ts';
 import { addPair, pairKey, settleContact } from './contact.ts';
 import { deliverDeals } from './delivery.ts';
+import { denounce } from './denounce.ts';
 import {
   captureGrievances,
   cityStateGrievances,
@@ -18,8 +19,13 @@ import { recordWarEvidence } from './warScore.ts';
 const system = {
   id: 'diplomacy',
   order: 190,
-  commands: { DeclareWar: declareWar, Propose: propose, RespondProposal: respondProposal },
-  deferredCommands: ['Denounce', 'CancelTreaty'],
+  commands: {
+    DeclareWar: declareWar,
+    Propose: propose,
+    RespondProposal: respondProposal,
+    Denounce: denounce,
+  },
+  deferredCommands: ['CancelTreaty'],
   reactions: {
     CivTurnEnded: (state, { civ }, ctx) => expireProposals(state, ctx, civ),
     CityTransferred(state, event, ctx) {

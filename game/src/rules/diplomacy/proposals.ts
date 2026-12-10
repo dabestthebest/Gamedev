@@ -3,6 +3,7 @@ import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { allocateId } from '#rules/state/allocate.ts';
 import type { CivId, I18nKey } from '#rules/state/ids.ts';
+import { denouncementBlocks } from './denounce.ts';
 import { applyPeace, validatePeace } from './peace.ts';
 import { evaluatePeace } from './peaceValue.ts';
 import type { Proposal } from './slice.ts';
@@ -28,6 +29,7 @@ function answer(
 
 export const propose: CommandHandler<CommandOf<'Propose'>, Ruleset> = {
   validate(state, { civ, to, terms }, ctx) {
+    if (denouncementBlocks(state, ctx.rules, civ, to, terms)) return refused('ERR_DIP_DENOUNCED');
     if (terms.kind !== 'peace') return refused('ERR_ENGINE_UNIMPLEMENTED_COMMAND');
     if (civ === to || !state.civs[to]?.alive || state.civs[to]?.kind === 'barbarian')
       return refused('ERR_DIP_NOT_MAJOR');

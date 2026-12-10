@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-109a](WP-109a-share-deal-item-and-resource-rules.md) |
-| Unblocks | [WP-108](WP-108-enforce-treaties-and-handle-joint-wars.md) |
+| Unblocks | [WP-108a](WP-108a-apply-denouncements.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `DIP-410..DIP-460`, `DIP-680..DIP-700` |
 

@@ -180,7 +180,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-107b"></a>[WP-107b: Settle illegal unit positions](WP-107b-settle-illegal-unit-positions.md) | C | [WP-033](#wp-033), [WP-100](#wp-100) | `UNIT-200` |
 | <a id="wp-107"></a>[WP-107: Declare wars and manage the war lifecycle](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129), [WP-107b](#wp-107b) | `DIP-280..DIP-390`, `DIP-870..DIP-930` |
 | <a id="wp-107a"></a>[WP-107a: Settle peace and deliver deals](WP-107a-settle-peace-and-deliver-deals.md) | C | [WP-109a](#wp-109a) | `DIP-410..DIP-460`, `DIP-680..DIP-700` |
-| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-107a](#wp-107a) | `DIP-480..DIP-620` |
+| <a id="wp-108a"></a>[WP-108a: Apply denouncements](WP-108a-apply-denouncements.md) | C | [WP-107a](#wp-107a) | `DIP-480..DIP-500` |
+| <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-108a](#wp-108a) | `DIP-510..DIP-620` |
 | <a id="wp-109"></a>[WP-109: Exchange, price and cancel deals](WP-109-exchange-price-and-cancel-deals.md) | C | [WP-108](#wp-108) | `ARCH-410`, `DIP-630`, `DIP-650..DIP-670`, `DIP-710`, `DIP-730..DIP-780` |
 | <a id="wp-109a"></a>[WP-109a: Share deal item and resource rules](WP-109a-share-deal-item-and-resource-rules.md) | C | [WP-057](#wp-057), [WP-107](#wp-107) | `TILE-450`, `DIP-640`, `DIP-720` |
 | <a id="wp-110"></a>[WP-110: Apply demands and diplomacy gates](WP-110-apply-demands-and-diplomacy-gates.md) | C | [WP-109](#wp-109) | `DIP-810..DIP-860`, `DIP-940..DIP-990` |

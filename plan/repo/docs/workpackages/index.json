@@ -4772,7 +4772,7 @@
         "WP-109a"
       ],
       "unblocks": [
-        "WP-108"
+        "WP-108a"
       ],
       "owns": [
         "src/rules/diplomacy/**/!(slice|commands|events).ts",
@@ -4798,6 +4798,44 @@
       "pr": null
     },
     {
+      "id": "WP-108a",
+      "slug": "apply-denouncements",
+      "title": "Apply denouncements",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": [
+        "WP-107a"
+      ],
+      "unblocks": [
+        "WP-108"
+      ],
+      "owns": [
+        "src/rules/diplomacy/denounce.ts",
+        "src/rules/diplomacy/proposals.ts",
+        "src/rules/diplomacy/system.ts",
+        "data/rules/constants/dip.json",
+        "tests/acceptance/wp-108a-apply-denouncements.test.ts",
+        "docs/progress/log/WP-108a.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/progress/STATUS.md",
+        "../decisions.md",
+        "../canonical-rulings.md",
+        "docs/architecture.md",
+        "docs/design/diplomacy.md"
+      ],
+      "specRefs": [
+        "DIP-480..DIP-500"
+      ],
+      "goal": "Enforce denunciation and its effects on proposals, deals, attitude, and passage.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-108",
       "slug": "enforce-treaties-and-handle-joint-wars",
       "title": "Enforce treaties and handle joint wars",
@@ -4806,7 +4844,7 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-107a"
+        "WP-108a"
       ],
       "unblocks": [
         "WP-109"
@@ -4826,9 +4864,9 @@
         "docs/design/diplomacy.md"
       ],
       "specRefs": [
-        "DIP-480..DIP-620"
+        "DIP-510..DIP-620"
       ],
-      "goal": "Test denouncement, friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.",
+      "goal": "Test friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

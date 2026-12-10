@@ -124,6 +124,8 @@ export interface Constants {
     CLOSE_MIN: number;
     DEAL_TURNS: number;
     DELIVERY_MISS_TURNS: number;
+    DENOUNCED_ALLY_PENALTY: T10;
+    DENOUNCED_FRIEND_PENALTY: T10;
     DENOUNCE_TURNS: number;
     FORMAL_WAR_DENOUNCE_TURNS: number;
     FRIENDLY_MIN: number;
@@ -141,6 +143,7 @@ export interface Constants {
     G_CS_CONQUERED: T10;
     G_CS_WAR_ENVOY: T10;
     G_CS_WAR_SUZERAIN: T10;
+    G_DENOUNCE: T10;
     G_FORMAL: T10;
     G_JUSTIFIED: T10;
     G_JUSTIFIED_CAPTURE_PCT: number;

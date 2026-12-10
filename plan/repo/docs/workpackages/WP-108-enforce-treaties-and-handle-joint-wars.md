@@ -5,14 +5,14 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-107a](WP-107a-settle-peace-and-deliver-deals.md) |
+| Depends on | [WP-108a](WP-108a-apply-denouncements.md) |
 | Unblocks | [WP-109](WP-109-exchange-price-and-cancel-deals.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `DIP-480..DIP-620` |
+| Owned rules | `DIP-510..DIP-620` |
 
 ## Scope and deliverables
 
-Test denouncement, friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.
+Test friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.
 
 - **Owns in the game repo:** `src/rules/diplomacy/**/!(slice|commands|events).ts`, `tests/unit/rules/diplomacy/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-108-enforce-treaties-and-handle-joint-wars.test.ts`, `docs/progress/log/WP-108.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/diplomacy.md](../design/diplomacy.md).
@@ -21,13 +21,7 @@ Test denouncement, friendship, pacts, alliances and joint war including conflict
 
 ## Spec, data and interfaces
 
-### 2.8 Denunciation
-
-Canonical input: [diplomacy.md](../design/diplomacy.md#28-denunciation).
-
-- **DIP-480** `Denounce {target}` is valid between met living majors at peace (`ERR_DIP_AT_WAR`), holding no treaty, including one under notice (`ERR_DIP_TREATY_ACTIVE`), when A has no active denunciation of B (`ERR_DIP_ALREADY`).
-- **DIP-490** **Effects:** `View(A→B).denounced = turn` (active while `turn < denounced + DENOUNCE_TURNS`); `G(B→A) += G_DENOUNCE`; B applies `attitude.denounced_us` toward A; every other living major C that has met both applies toward A `attitude.denounced_friend` (-5, or -10 if allied with B) when friends with B, or `attitude.denounced_enemy` when at war with B or denouncing B; deals between them whose origin is not `peace` end, cause `denounced`, A breaker (DIP-690); open borders end both ways, except open borders granted by a running deal of origin `peace`; proposals between them are deleted; `Denounced {by, target}`; `relocateIllegalUnits`.
-- **DIP-500** While `denouncedEither(A, B)`, the only `Propose` kinds valid between A and B are a gift (a `deal` with empty `take`) and `peace` (`ERR_DIP_DENOUNCED`); demand and promise requests between them are refused `ERR_DIP_DENOUNCED`. `DeclareWar` (DIP-280), `Denounce` (DIP-480) and `CancelTreaty` are not affected.
+Denunciation and the common proposal gate are delivered by WP-108a.
 
 ### 2.9 Friendship, defensive pact, alliance
 
@@ -55,8 +49,8 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 
 ## Acceptance checks
 
-1. **WP-108-AC1 — Package outcome.** Test denouncement, friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.
-2. **WP-108-AC2 — `DIP-480`, `DIP-490`, `DIP-500`, `DIP-510`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Denunciation and peace deals (DIP-490, DIP-500). B pays H 7 gold per turn from test 11's peace deal (origin `peace`) and grants H open borders in it; after the peace B and H also concluded a trade in which B gives Wine for H's 3 gold per turn. B, Hostile toward H, denounces H on the second turn of the peace treaty: the trade ends `denounced` with B as breaker (H applies broke a deal -10 toward B and sets `untrustworthyUntil`), the peace deal and its open borders continue, and H's new trade proposal to B is refused `ERR_DIP_DENOUNCED` while a gift is valid. Had B instead stopped paying the 7 gold for 3 turns, the peace deal would end `broken` and H would apply broke a deal toward B.
+1. **WP-108-AC1 — Package outcome.** Test friendship, pacts, alliances and joint war including conflicts, timers and the nonstacking ally bonus.
+2. **WP-108-AC2 — `DIP-510`.** Verify that a treaty offer refuses a duplicate, a denunciation on either side, and an existing war with the other party's friend.
 3. **WP-108-AC3 — `DIP-520`, `DIP-530`, `DIP-540`, `DIP-550`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Alliance ending (DIP-540, DIP-580). H and A friends since T60, allied on T75 with no separately signed pact. H sends `CancelTreaty {kind: 'alliance'}` on T90: `endsTurn = max(95, 95) = 95`; a `CancelTreaty {kind: 'defensivePact'}` is refused `ERR_DIP_NO_TREATY`. In step 20 of T94 the alliance ends: `TreatyEnded {kind: 'alliance', cause: 'cancelled'}`, `treatyEndedBy` H, the friendship (since 60) stays, `defensivePact` stays null, passage ends and DIP-900 (13) relocates units; A keeps declared friends +20, loses allies +10 and defensive pact +10, and gains no former friends. Had H cancelled the friendship on T90 instead, `e = max(95, 80, 95) = 95` for both treaties, both end in step 20 of T94 with two `TreatyEnded` events, and both views gain former friends +20.
 4. **WP-108-AC4 — `DIP-555`, `DIP-560`, `DIP-570`, `DIP-580`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Alliance progress (DIP-555). The alliance of test 13 (signed T100, one route, no common war). On T100 `allianceLevel` returns level 1, points 0, next 20, `perTurn` lines Alliance 1 and Trade routes between you 0.5 (total 1.5), `turnsToNext` 15 (`ceil(20 / 1.5) + 1`), shown "Alliance level 1: 0 / 20 points, +1.5 per turn; level 2 in 15 turns". On T110 (9 runs, 13.5 points): `turnsToNext` `ceil(6.5 / 1.5)` = 5, so level 2 arrives in step 20 of T114 as test 13 says. On T115: level 2, points 21, next 50, `turnsToNext` `ceil(29 / 1.5)` = 20 (step 20 of T134). If the route ends on T115, `perTurn` holds only Alliance 1 and `turnsToNext` is 29. On T135: level 3, next null, `turnsToNext` null, shown "Alliance level 3 (maximum)". For a pair that is not allied it returns null.
 5. **WP-108-AC5 — `DIP-600`, `DIP-610`, `DIP-620`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Joint war (DIP-600 to DIP-620). H denounced B on T55; A, which owns a city on B's landmass and meets DIP-960's other joint-war conditions, accepts H's joint war on T60: both at war with B, `casus.formal`, `G(B→H) = G(B→A) = 40`; H's peace proposal on T66 is refused `ERR_DIP_JOINT_WAR_LOCK`, on T70 it is valid. With no A city on any B landmass and no `abl.embark_land`, A rejects `DIP_REJECT_NO_PATH`.

@@ -307,6 +307,7 @@ export const HANDLERS = {
   Propose: system15.commands.Propose,
   RespondProposal: system15.commands.RespondProposal,
   DeclareWar: system15.commands.DeclareWar,
+  Denounce: system15.commands.Denounce,
   Pillage: system6.commands.Pillage,
   SetPin: system6.commands.SetPin,
   ChooseDedication: system9.commands.ChooseDedication,
