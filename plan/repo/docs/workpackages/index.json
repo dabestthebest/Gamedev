@@ -2655,7 +2655,8 @@
       ],
       "unblocks": [
         "WP-064",
-        "WP-070b"
+        "WP-070b",
+        "WP-070f"
       ],
       "owns": [
         "src/rules/units/**/!(slice|commands|events).ts",
@@ -2739,6 +2740,7 @@
       "unblocks": [
         "WP-062",
         "WP-067",
+        "WP-070f",
         "WP-102"
       ],
       "owns": [
@@ -3263,7 +3265,8 @@
         "WP-070a",
         "WP-070b",
         "WP-070c",
-        "WP-070e"
+        "WP-070e",
+        "WP-070f"
       ],
       "unblocks": [
         "WP-070d",
@@ -3278,6 +3281,8 @@
         "tests/unit/host/controller.test.ts",
         "tests/unit/client/main.test.tsx",
         "tests/acceptance/wp-070-automate-builder-trader-and-unit-upgrades.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/villageSmokeSave.ts",
         "docs/progress/log/WP-070.md"
       ],
       "reads": [
@@ -3526,6 +3531,31 @@
         "AI-740"
       ],
       "goal": "Select and score legal Trader options from explored territory, remembered Harbors and visible or remembered destinations.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-070f",
+      "slug": "expose-read-only-builder-score-inputs",
+      "title": "Expose read-only Builder score inputs",
+      "milestone": "M2",
+      "lane": "D",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-059", "WP-061"],
+      "unblocks": ["WP-070"],
+      "owns": [
+        "src/rules/tech/triggers.ts",
+        "src/rules/tech/improvements/selectors.ts",
+        "src/rules/units/supply.ts",
+        "src/rules/units/selectors.ts",
+        "tests/acceptance/wp-070f-expose-read-only-builder-score-inputs.test.ts",
+        "docs/progress/log/WP-070f.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Preview unearned improvement eurekas and spare strategic slots using the existing rule calculations.",
       "humanCheckpoint": "PT-2",
       "status": "todo",
       "pr": null

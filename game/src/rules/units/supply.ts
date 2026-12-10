@@ -46,10 +46,20 @@ export function canSupplyUnit(
 ) {
   const resource = requiredResource(ctx.rules, type);
   if (!resource || state.civs[civ]?.kind !== 'major') return true;
-  const copies = availableCopies(state, ctx, civ)[resource] ?? 0;
+  return hasFreeResourceSlot(state, ctx, civ, resource);
+}
+
+export function hasFreeResourceSlot(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  resource: ResourceId,
+) {
+  if (state.civs[civ]?.kind !== 'major' || ctx.rules.records[resource]?.class !== 'strategic')
+    return false;
   return (
     (holders(state, ctx.rules, civ).get(resource)?.length ?? 0) <
-    copies * multiplier(state, ctx.rules)
+    (availableCopies(state, ctx, civ)[resource] ?? 0) * multiplier(state, ctx.rules)
   );
 }
 
