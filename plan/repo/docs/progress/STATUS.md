@@ -8,7 +8,7 @@
 | M0 | Command/event contracts ([WP-040](log/WP-040.md), [WP-041](log/WP-041.md)), [registry generation](log/WP-042.md), [engine composition](log/WP-005.md) and [schema-loader foundation](log/WP-006.md) on branch; production integrations pending | HC-0 setup pending, HC-1 review pending |
 | M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
 | M2 | In progress; see the [package completion audit](M2-audit.md) | PT-2 pending |
-| M3 | In progress; [city lifecycle contract](log/WP-100a.md) and [capture, razing and liberation](log/WP-100.md) | PT-3 pending |
+| M3 | In progress; [city lifecycle contract](log/WP-100a.md), [capture, razing and liberation](log/WP-100.md), and [city-state sites and natural wonders](log/WP-101.md) | PT-3 pending |
 | M4 | Not started | PT-4, AR-2 |
 | M5 | Not started | RC |
 

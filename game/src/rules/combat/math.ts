@@ -3,6 +3,7 @@ import { clamp, roundHalfUp } from '#core/fixed.ts';
 import { int } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import type { Tile, Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
@@ -35,6 +36,21 @@ export const woundPenalty = (rules: Ruleset, hp: number, maxHp: number) =>
     number(rules, 'WOUND_PENALTY_MAX', 10),
     Math.floor((105 - Math.floor((100 * hp) / maxHp)) / 10),
   );
+
+export function wonderStrength(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'unit', unit: unit.id }) ?? []).flatMap(
+    ({ effect, source }) =>
+      source.kind === 'naturalWonder' &&
+      effect.kind === 'combat.strength' &&
+      typeof effect.params.amount === 'number' &&
+      effect.when.every(
+        ({ kind, params }) =>
+          kind === 'combat.ownTile' && params.in === state.map.tiles[unit.tile]?.relief,
+      )
+        ? [breakdownPart(source.id, effect.params.amount, 'add', source)]
+        : [],
+  );
+}
 
 export function terrainDefense(
   state: Readonly<GameState>,

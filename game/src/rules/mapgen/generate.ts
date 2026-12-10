@@ -268,7 +268,13 @@ export function generateMap(
     if (sites.retry) return 'retry';
     map.starts = sites.starts;
     const { cityStateSites } = sites;
-    const { naturalWonders, spacing } = placeWonders(map, cityStateSites, setup.seed, attempt);
+    const { naturalWonders, spacing } = placeWonders(
+      map,
+      rules,
+      cityStateSites,
+      setup.seed,
+      attempt,
+    );
     const shortfalls = placeResources(
       map,
       rules,

@@ -4302,6 +4302,11 @@
         "tests/unit/rules/mapgen/**/!(slice|commands|events).test.ts",
         "tests/unit/rules/world/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-101-place-city-states-and-natural-wonders.test.ts",
+        "src/rules/tiles/selectors.ts",
+        "src/rules/combat/land.ts",
+        "src/rules/combat/math.ts",
+        "src/rules/combat/strike.ts",
+        "src/rules/trade/yields.ts",
         "docs/progress/log/WP-101.md"
       ],
       "reads": [

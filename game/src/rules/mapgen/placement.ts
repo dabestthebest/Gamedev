@@ -292,23 +292,22 @@ export function placeStarts(
       const r1 = neighbours({ map }, i);
       if (
         r1.filter((j) => !isLand({ map }, j)).length > 3 ||
-        r1.filter((j) => isLand({ map }, j) && !isPassableLand({ map }, j)).length > 2
+        r1.filter((j) => isImpassable({ map }, j)).length > 2
       )
         return [];
-      return [
-        {
-          tile: i,
-          preferred: t.landmass === preferred,
-          score:
-            100 * Math.min(9, ...[...starts, ...cityStateSites].map((s) => distance(map, i, s))) +
-            int(csRng, 0, 99),
-        },
-      ];
+      return [i];
     });
-    const selected = legal.sort(
-      (a, b) => Number(b.preferred) - Number(a.preferred) || b.score - a.score || a.tile - b.tile,
-    )[0];
+    const mainland = preferred ? legal.filter((i) => map.tiles[i]!.landmass === preferred) : [];
+    const selected = (mainland.length ? mainland : legal)
+      .map((tile) => ({
+        tile,
+        score:
+          100 * Math.min(9, ...[...starts, ...cityStateSites].map((s) => distance(map, tile, s))) +
+          int(csRng, 0, 99),
+      }))
+      .sort((a, b) => b.score - a.score || a.tile - b.tile)[0];
     if (!selected) break;
+    map.tiles[selected.tile]!.feature = null;
     cityStateSites.push(selected.tile);
   }
   return { starts, biasTiles, cityStateSites, retry: false as const };

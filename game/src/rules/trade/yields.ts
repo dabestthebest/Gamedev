@@ -5,9 +5,9 @@ import { civEraIndex } from '#rules/culture/policies.ts';
 import { baseDistrictType, districtActive } from '#rules/districts/selectors.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
-import type { ActiveEffect, EffectProvider } from '#rules/effects/types.ts';
+import type { ActiveEffect, Effect, EffectProvider } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { isWater } from '#rules/map/selectors.ts';
+import { isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CityId, CivId, DistrictTypeId } from '#rules/state/ids.ts';
 import type { YieldAmounts } from '#rules/tiles/events.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
@@ -26,6 +26,25 @@ const districts = {
   'dist.harbor': ['production', 'gold'],
   'dist.industrial_zone': ['production', 'production'],
 } as const;
+
+function originWonderEffects(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  route: TradeRoute,
+): ActiveEffect[] {
+  const id = 'nw.cerro_de_potosi';
+  if (
+    !state.world.naturalWonders[id]?.tiles.some((tile) =>
+      neighbours(state, tile).some((at) => state.map.tiles[at]?.city === route.origin),
+    )
+  )
+    return [];
+  const effects = rules.records[id]?.effects as Effect[] | undefined;
+  return (effects ?? []).map((effect) => ({
+    effect,
+    source: { kind: 'naturalWonder', id, civ: route.owner, city: route.origin },
+  }));
+}
 
 export function routeYields(
   state: Readonly<GameState>,
@@ -105,7 +124,7 @@ export function routeYields(
       ctx,
       { kind: 'civ', civ: route.owner },
       {
-        content: () => local,
+        content: () => [...local, ...originWonderEffects(state, rules, route)],
         providers: ctx.providedEffects ? [ctx.providedEffects] : [],
         testCondition: () => false,
       },

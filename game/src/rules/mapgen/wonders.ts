@@ -1,21 +1,19 @@
 import { int, rngFor, shuffle } from '#core/rng.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import { isLand, isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import type { NaturalWonderId } from '#rules/state/ids.ts';
 import type { MapState, Tile } from '#rules/state/types.ts';
 import { distance } from './placement.ts';
 
-export function placeWonders(map: MapState, sites: number[], seed: string, attempt: number) {
+export function placeWonders(
+  map: MapState,
+  rules: Ruleset,
+  sites: number[],
+  seed: string,
+  attempt: number,
+) {
   const rng = rngFor(seed, 'map', 'wonders', attempt);
-  const ids: NaturalWonderId[] = [
-    'nw.mount_kilimanjaro',
-    'nw.torres_del_paine',
-    'nw.great_barrier_reef',
-    'nw.matterhorn',
-    'nw.crater_lake',
-    'nw.cerro_de_potosi',
-    'nw.uluru',
-  ];
-  const order = shuffle(rng, ids);
+  const order = shuffle(rng, [...(rules.order.nw ?? [])] as NaturalWonderId[]);
   const result: Record<NaturalWonderId, number[]> = {};
   const placed: number[] = [];
   const grass = (t: Tile) => t.terrain === 'ter.grassland' || t.terrain === 'ter.plains';
@@ -37,7 +35,11 @@ export function placeWonders(map: MapState, sites: number[], seed: string, attem
       case 'nw.torres_del_paine':
         return grass(t) && t.relief !== 'mountain';
       case 'nw.great_barrier_reef':
-        return t.terrain === 'ter.coast' && !t.feature && near(i).some((j) => isLand({ map }, j));
+        return (
+          t.terrain === 'ter.coast' &&
+          t.feature !== 'feat.ice' &&
+          near(i).some((j) => isLand({ map }, j))
+        );
       case 'nw.matterhorn':
         return (
           isLand({ map }, i) &&
@@ -68,13 +70,36 @@ export function placeWonders(map: MapState, sites: number[], seed: string, attem
         );
     }
   }
+  function preservesPasses(tiles: number[]) {
+    const adjacent = new Set(tiles.flatMap(near).filter((j) => !tiles.includes(j) && dry(j)));
+    for (const landmass of new Set(tiles.map((i) => map.tiles[i]!.landmass))) {
+      const remaining = new Set([...adjacent].filter((j) => map.tiles[j]!.landmass === landmass));
+      const first = remaining.values().next().value;
+      if (first === undefined) continue;
+      remaining.delete(first);
+      const visited = new Set([...tiles, first]);
+      const queue = [first];
+      for (const at of queue) {
+        if (!remaining.size) break;
+        for (const next of near(at)) {
+          if (visited.has(next) || map.tiles[next]!.landmass !== landmass || !dry(next)) continue;
+          visited.add(next);
+          remaining.delete(next);
+          queue.push(next);
+        }
+      }
+      if (remaining.size) return false;
+    }
+    return true;
+  }
   for (const min of [8, 6])
     for (const id of order) {
       if (result[id] || Object.keys(result).length === limit) continue;
-      const pair = id === 'nw.great_barrier_reef' || id === 'nw.torres_del_paine';
+      const row = rules.records[id]!;
+      const pair = row.tiles === 2;
       const legal = (i: number) =>
         eligible(id, i) &&
-        !map.tiles[i]!.rivers &&
+        (!isLand({ map }, i) || !map.tiles[i]!.rivers) &&
         !map.tiles[i]!.naturalWonder &&
         map.starts.every((s) => distance(map, i, s) >= 6) &&
         sites.every((s) => distance(map, i, s) >= 3) &&
@@ -85,19 +110,22 @@ export function placeWonders(map: MapState, sites: number[], seed: string, attem
             ? pair
               ? near(i)
                   .filter((j) => j > i && legal(j))
+                  .sort((a, b) => a - b)
                   .map((j) => [i, j])
               : [[i]]
             : [],
         )
         .filter((tiles) => {
           const adjacent = new Set(tiles.flatMap(near).filter((j) => !tiles.includes(j) && dry(j)));
-          return adjacent.size >= (id === 'nw.torres_del_paine' ? 5 : 3);
+          return (
+            adjacent.size >= (id === 'nw.torres_del_paine' ? 5 : 3) &&
+            ((row.passable === true && id !== 'nw.crater_lake') || preservesPasses(tiles))
+          );
         });
       if (!candidates.length) continue;
       const fair = (tiles: number[]) => {
-        const nearest = map.starts
-          .map((s) => Math.min(...tiles.map((i) => distance(map, s, i))))
-          .sort((a, b) => a - b);
+        if (map.starts.length < 2) return true;
+        const nearest = map.starts.map((s) => distance(map, s, tiles[0]!)).sort((a, b) => a - b);
         return nearest[1]! - nearest[0]! <= 4;
       };
       const preferred = candidates.filter(fair);
@@ -109,13 +137,14 @@ export function placeWonders(map: MapState, sites: number[], seed: string, attem
             int(rng, 0, 99),
         }))
         .sort((a, b) => b.score - a.score || a.tiles[0]! - b.tiles[0]!)[0]!.tiles;
-      if (min === 6 && choice.some((i) => placed.some((j) => distance(map, i, j) < 8))) spacing++;
+      if (min === 6) spacing++;
       result[id] = choice;
       placed.push(...choice);
       for (const i of choice) {
         const t = map.tiles[i]!;
         t.naturalWonder = id;
         t.feature = null;
+        t.resource = null;
         if (id === 'nw.crater_lake') {
           t.terrain = 'ter.lake';
           t.landmass = 0;

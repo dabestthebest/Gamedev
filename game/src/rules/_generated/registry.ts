@@ -349,7 +349,7 @@ export const REACTIONS = {
   ResourceHarvested: [system8.reactions.ResourceHarvested],
   TradeRouteStarted: [system1.reactions.TradeRouteStarted],
   CivEliminated: [system5.reactions.CivEliminated, system10.reactions.CivEliminated, system11.reactions.CivEliminated],
-  TilesRevealed: [system1.reactions.TilesRevealed],
+  TilesRevealed: [system1.reactions.TilesRevealed, system11.reactions.TilesRevealed],
   WonderCompleted: [system1.reactions.WonderCompleted, system8.reactions.WonderCompleted],
   CampCreated: [system12.reactions.CampCreated],
   NaturalWonderDiscovered: [system1.reactions.NaturalWonderDiscovered],

@@ -4,6 +4,7 @@ import { reportBarbarianApproach } from '#rules/movement/approach.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { stepCamps } from './camps.ts';
 import { clearCamp } from './clearCamp.ts';
+import { checkAlpineTraining, discoverWonders, naturalWonderEffects } from './naturalWonders.ts';
 import { stepRebels } from './rebels.ts';
 import { sackCity } from './sack.ts';
 import { chooseVillageReward, enterVillage } from './villages.ts';
@@ -14,18 +15,21 @@ const system = {
   commands: { ChooseVillageReward: chooseVillageReward },
   reactions: {
     SackTriggered: sackCity,
+    TilesRevealed: discoverWonders,
     UnitCreated(state, { unit, owner, tile, cause }, ctx) {
       if (cause === 'spawned' || cause === 'rebel')
         reportBarbarianApproach(state, ctx, unit, owner, tile, null);
     },
     UnitRemoved(state, { unit }) {
       delete state.world.homes[unit];
+      state.world.alpineUnits = state.world.alpineUnits.filter((id) => id !== unit);
       for (const camp of Object.values(state.world.camps))
         if (camp.guard === unit) camp.guard = null;
     },
     UnitMoved(state, { unit, owner, path, cause }, ctx) {
       const moved = state.units[unit];
       if (!moved) return;
+      if (cause !== 'expelled') checkAlpineTraining(state, ctx, moved, path);
       if (cause !== 'expelled' && cause !== 'route')
         for (const tile of path) enterVillage(state, ctx, moved, tile);
       if (unitSlot(ctx.rules, moved.type) !== 'military') return;
@@ -46,7 +50,10 @@ const system = {
     UnitsSwapped(state, { a, b }, ctx) {
       for (const id of [a, b]) {
         const unit = state.units[id];
-        if (unit) enterVillage(state, ctx, unit, unit.tile);
+        if (unit) {
+          enterVillage(state, ctx, unit, unit.tile);
+          checkAlpineTraining(state, ctx, unit, [unit.tile]);
+        }
       }
     },
     CivEliminated(state, { civ }) {
@@ -59,7 +66,7 @@ const system = {
   },
   settle: null,
   invariants: [],
-  effectProviders: [],
+  effectProviders: [naturalWonderEffects],
   itemGates: [],
   blockers: null,
   init: null,
@@ -71,7 +78,7 @@ const system = {
   },
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: [typeof naturalWonderEffects];
   itemGates: [];
   blockers: null;
   init: null;

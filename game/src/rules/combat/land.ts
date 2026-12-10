@@ -35,6 +35,7 @@ import {
   drawCombat,
   strengthBreakdown,
   terrainDefense,
+  wonderStrength,
   woundPenalty,
   unitDefender,
 } from './math.ts';
@@ -193,6 +194,7 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
       add('BD_COMBAT_RIVER', -number(rules, 'RIVER_DEFENCE_BONUS', 5));
     if (!defending && unit.embarked)
       add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
+    parts.push(...wonderStrength(state, ctx, unit));
     add('BD_COMBAT_WOUNDS', -woundPenalty(rules, unit.hp, number(rules, 'UNIT_MAX_HP', 100)));
     return strengthBreakdown(parts);
   }

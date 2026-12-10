@@ -14,7 +14,7 @@
 
 Show deterministic separated sites and select legal wonder shapes; verify the natural-wonder discovery yield and event.
 
-- **Owns in the game repo:** `src/rules/mapgen/**/!(slice|commands|events).ts`, `src/rules/world/**/!(slice|commands|events).ts`, `tests/unit/rules/mapgen/**/!(slice|commands|events).test.ts`, `tests/unit/rules/world/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-101-place-city-states-and-natural-wonders.test.ts`, `docs/progress/log/WP-101.md`.
+- **Owns in the game repo:** `src/rules/mapgen/**/!(slice|commands|events).ts`, `src/rules/world/**/!(slice|commands|events).ts`, `src/rules/tiles/selectors.ts`, `src/rules/combat/land.ts`, `src/rules/combat/math.ts`, `src/rules/combat/strike.ts`, `src/rules/trade/yields.ts` (wonder effect consumers), `tests/unit/rules/mapgen/**/!(slice|commands|events).test.ts`, `tests/unit/rules/world/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-101-place-city-states-and-natural-wonders.test.ts`, `docs/progress/log/WP-101.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/map.md](../design/map.md), [docs/design/world.md](../design/world.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
