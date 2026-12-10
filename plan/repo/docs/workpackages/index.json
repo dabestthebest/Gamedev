@@ -3927,6 +3927,7 @@
         "WP-069",
         "WP-077",
         "WP-100",
+        "WP-100a",
         "WP-077b"
       ],
       "owns": [
@@ -4209,6 +4210,29 @@
       "pr": null
     },
     {
+      "id": "WP-100a",
+      "slug": "wire-city-lifecycle-helpers",
+      "title": "Wire city lifecycle helpers",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-074a"],
+      "unblocks": ["WP-100"],
+      "owns": [
+        "src/rules/engine/cities.ts",
+        "tests/acceptance/wp-100a-wire-city-lifecycle-helpers.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-100a.md"
+      ],
+      "reads": ["docs/architecture.md", "docs/design/cities.md"],
+      "specRefs": [],
+      "goal": "Expose the engine city transfer and removal helpers.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-100",
       "slug": "resolve-capture-razing-and-liberation",
       "title": "Resolve capture, razing and liberation",
@@ -4219,7 +4243,8 @@
       "deps": [
         "WP-052",
         "WP-060",
-        "WP-074a"
+        "WP-074a",
+        "WP-100a"
       ],
       "unblocks": [
         "WP-106",
