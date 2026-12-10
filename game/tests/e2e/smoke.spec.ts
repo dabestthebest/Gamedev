@@ -3,6 +3,7 @@ import { combatSmokeSave } from '../support/combatSmokeSave.ts';
 import { dedicationSmokeSave } from '../support/dedicationSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
+import { religionSmokeSave } from '../support/religionSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
 
 test('WP-121a-AC1 WP-121a-AC2 WP-121a-AC3 UI-570: a loaded Heroic Age requires two dedication choices', async ({
@@ -441,6 +442,41 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload' }).click();
 }
+
+test('WP-121c-AC1 WP-121c-AC2 WP-121c-AC3 UI-530: the religion picker can postpone, found and enhance', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, religionSmokeSave());
+  const open = page.getByRole('button', { name: 'Found a religion' });
+  const dialog = page.getByRole('dialog', { name: 'Found a religion' });
+  await open.click();
+  const confirm = dialog.getByRole('button', { name: 'Found a religion' });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByRole('button', { name: 'Not now' }).click();
+  await expect(dialog).toHaveCount(0);
+  await open.click();
+  await dialog
+    .getByRole('combobox', { name: 'Religion', exact: true })
+    .selectOption('religion.buddhism');
+  await dialog.getByRole('combobox', { name: 'Holy City' }).selectOption({ index: 1 });
+  await dialog.getByLabel('Custom name').fill('Lanterns');
+  await dialog.getByRole('combobox', { name: 'Founder belief' }).selectOption('bel.tithe');
+  await dialog.getByRole('combobox', { name: 'Follower belief' }).selectOption('bel.work_ethic');
+  await dialog.getByLabel('Custom name').fill('Buddhism');
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Custom name').fill('Lanterns');
+  await expect(confirm).toBeEnabled();
+  await dialog.screenshot({ path: info.outputPath('religion-picker.png') });
+  await confirm.click();
+  await expect(page.getByRole('status')).toHaveText('Religion founded.');
+  await expect(open).toHaveCount(0);
+  await page.getByRole('button', { name: 'Enhance religion' }).click();
+  const enhance = page.getByRole('dialog', { name: 'Enhance religion' });
+  await enhance.getByRole('combobox', { name: 'Worship belief' }).selectOption('bel.wat');
+  await enhance.getByRole('combobox', { name: 'Enhancer belief' }).selectOption('bel.scripture');
+  await enhance.getByRole('button', { name: 'Enhance religion' }).click();
+  await expect(page.getByRole('status')).toHaveText('Religion enhanced.');
+});
 
 test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs', async ({
   page,

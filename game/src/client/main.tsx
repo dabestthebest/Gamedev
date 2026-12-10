@@ -21,6 +21,7 @@ import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
+import { ReligionPicker } from '#client/ui/religionPicker.tsx';
 import {
   districtTiles,
   placementDetails,
@@ -230,6 +231,13 @@ function App() {
   const pantheonChoices = legal.filter((command) => command.type === 'FoundPantheon');
   const canChoosePantheon =
     !thinking && !showDedication && !villageOffer && pantheonChoices.length > 0;
+  const [religionOpen, setReligionOpen] = useState<string>();
+  const foundingChoices = legal.filter((command) => command.type === 'FoundReligion');
+  const religionChoices = foundingChoices.length
+    ? foundingChoices
+    : legal.filter((command) => command.type === 'EnhanceReligion');
+  const canChooseReligion =
+    !thinking && !showDedication && !villageOffer && religionChoices.length > 0;
   const [minimizedVillage, minimizeVillage] = useState<typeof villageOffer>(null);
   const villageChoices = legal.flatMap((command) => {
     if (command.type !== 'ChooseVillageReward') return [];
@@ -1101,6 +1109,29 @@ function App() {
               choose={(command) => {
                 setPantheonOpen(undefined);
                 void run(command, 'Pantheon founded.');
+              }}
+            />
+          )}
+          {canChooseReligion && (
+            <button type="button" onClick={() => setReligionOpen(gameId)}>
+              {foundingChoices.length ? 'Found a religion' : 'Enhance religion'}
+            </button>
+          )}
+          {canChooseReligion && religionOpen === gameId && (
+            <ReligionPicker
+              choices={religionChoices}
+              nameLimit={rules.constants.REL!.RELIGION_NAME_MAX!}
+              validate={validate}
+              cityName={(id) => cityName(state.cities[id]!)}
+              close={() => setReligionOpen(undefined)}
+              choose={async (command) => {
+                if (
+                  await run(
+                    command,
+                    command.type === 'FoundReligion' ? 'Religion founded.' : 'Religion enhanced.',
+                  )
+                )
+                  setReligionOpen(undefined);
               }}
             />
           )}
