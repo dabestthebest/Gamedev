@@ -1,0 +1,98 @@
+[
+  {
+    "id": "abl.embark_civilian",
+    "tech": "tech.sailing"
+  },
+  {
+    "id": "abl.embark_land",
+    "tech": "tech.shipbuilding"
+  },
+  {
+    "id": "abl.ocean",
+    "tech": "tech.navigation"
+  },
+  {
+    "id": "abl.embark_move_3",
+    "tech": "tech.navigation"
+  },
+  {
+    "id": "abl.embark_move_4",
+    "tech": "tech.steam_power"
+  },
+  {
+    "id": "abl.sea_trade",
+    "tech": "tech.shipbuilding"
+  },
+  {
+    "id": "abl.trade_capacity",
+    "tech": "tech.the_wheel"
+  },
+  {
+    "id": "abl.build_road",
+    "tech": "tech.the_wheel"
+  },
+  {
+    "id": "abl.remove_woods",
+    "tech": "tech.mining"
+  },
+  {
+    "id": "abl.remove_rainforest",
+    "tech": "tech.bronze_working"
+  },
+  {
+    "id": "abl.remove_marsh",
+    "tech": "tech.pottery"
+  },
+  {
+    "id": "abl.open_borders",
+    "tech": "tech.writing"
+  },
+  {
+    "id": "abl.joint_war",
+    "tech": "tech.currency"
+  },
+  {
+    "id": "abl.defensive_pact",
+    "tech": "tech.chivalry"
+  },
+  {
+    "id": "abl.alliance",
+    "tech": "tech.education"
+  },
+  {
+    "id": "abl.urban_defenses",
+    "tech": "tech.steel"
+  },
+  {
+    "id": "abl.farm_upgrade",
+    "tech": "tech.education"
+  },
+  {
+    "id": "abl.mine_upgrade_1",
+    "tech": "tech.apprenticeship"
+  },
+  {
+    "id": "abl.mine_upgrade_2",
+    "tech": "tech.industrialization"
+  },
+  {
+    "id": "abl.quarry_upgrade",
+    "tech": "tech.gunpowder"
+  },
+  {
+    "id": "abl.pasture_upgrade",
+    "tech": "tech.chivalry"
+  },
+  {
+    "id": "abl.plantation_upgrade",
+    "tech": "tech.scientific_theory"
+  },
+  {
+    "id": "abl.fishing_boats_upgrade",
+    "tech": "tech.navigation"
+  },
+  {
+    "id": "abl.lumber_mill_upgrade",
+    "tech": "tech.steel"
+  }
+]

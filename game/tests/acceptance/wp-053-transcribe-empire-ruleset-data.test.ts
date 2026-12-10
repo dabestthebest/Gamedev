@@ -4,6 +4,79 @@ import { validatePackage } from '#tools/guard.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
+test('WP-053-AC1 TECH-040 DIST-590 UNIT-010: empire records resolve their canonical unlocks and effects', () => {
+  const { order, records } = loadRuleset();
+  expect(order.abl).toHaveLength(24);
+  expect(records['abl.urban_defenses']).toEqual({
+    id: 'abl.urban_defenses',
+    tech: 'tech.steel',
+  });
+  expect(records['unit.catapult']).toMatchObject({
+    class: 'uclass.siege',
+    tech: 'tech.mathematics',
+    bombard: 35,
+    cost: 950,
+    upgradesTo: 'unit.trebuchet',
+  });
+  expect(records['bld.art_museum']).toMatchObject({
+    requires: 'bld.amphitheater',
+    greatWorkSlots: ['art', 'art', 'art'],
+    effects: [{ kind: 'yield.flat', params: { yield: 'culture', amount: 20 } }],
+  });
+  expect(records['proj.campus_research_grants']).toMatchObject({
+    kind: 'district',
+    requiresDistrict: 'dist.campus',
+    baseCost: 500,
+    yieldPct: 25,
+    gpClass: 'gp.great_scientist',
+    purchasable: false,
+  });
+  expect(records['imp.road']).toMatchObject({ tech: null, buildable: false, loot: false });
+});
+
+test('WP-053-AC1 UNIT-860: all nine promotion trees retain their alternative prerequisites and strict effects', () => {
+  const rules = testRuleset();
+  expect(rules.order.promo).toHaveLength(45);
+  expect(rules.records['promo.marauding']).toMatchObject({
+    requires: ['promo.barding'],
+    effects: [
+      { kind: 'combat.strength', params: { amount: 7 } },
+      {
+        kind: 'combat.strength',
+        params: { amount: 7 },
+        when: [
+          { kind: 'combat.role', params: { is: 'attack' } },
+          { kind: 'combat.opponentKind', params: { in: ['unit'] } },
+          { kind: 'combat.opponentOnDistrictOrFort', params: {} },
+        ],
+      },
+    ],
+  });
+  expect(rules.records['promo.breakthrough']).toMatchObject({
+    requires: ['promo.rout', 'promo.marauding'],
+    effects: [
+      { kind: 'capability.flag', params: { flag: 'extraAttack' } },
+      { kind: 'capability.flag', params: { flag: 'moveAfterAttack' } },
+    ],
+  });
+  expect(() =>
+    withRules(rules, {
+      'promotions.json': {
+        'promo.echelon': {
+          effects: [
+            {
+              kind: 'combat.strength',
+              scope: 'units',
+              params: { amount: 5 },
+              when: [{ kind: 'combat.opponentClass', params: { in: ['uclass.unknown'] } }],
+            },
+          ],
+        },
+      },
+    }),
+  ).toThrow(/unknown reference uclass.unknown/);
+});
+
 test('WP-053-AC1 DIST-370: Shipyard resolves strictly typed district adjacency and owned terrain yields', () => {
   const base = testRuleset();
   const shipyard = base.records['bld.shipyard']!;

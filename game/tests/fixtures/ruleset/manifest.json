@@ -29,6 +29,7 @@
     "constants/cs.json",
     "natural-wonders.json",
     "diplomacy.json",
-    "constants/dip.json"
+    "constants/dip.json",
+    "abilities.json"
   ]
 }

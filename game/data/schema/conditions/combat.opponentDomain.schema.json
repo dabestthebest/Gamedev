@@ -1,0 +1,16 @@
+{
+  "$comment": "deferred-to-WP-059",
+  "type": "object",
+  "properties": {
+    "in": {
+      "type": "array",
+      "items": {
+        "enum": ["land", "naval", "embarked"]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["in"],
+  "additionalProperties": false
+}

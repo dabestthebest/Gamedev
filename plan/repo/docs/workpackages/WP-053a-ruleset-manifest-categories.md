@@ -16,6 +16,8 @@ This serial package applies the existing ARCH-170 and ARCH-730 contracts without
 
 Land the validated constants file and its registration together, including the generated and frozen updates required to keep the base roster checks green. WP-053 still owns the expanded roster and its matching fixture refresh.
 
+The contract also owns `data/schema/abilities.schema.json` and the abilities manifest entry for the WP-053 roster.
+
 1. **WP-053a-AC1** Reject a content package's manifest edit even when it owns the exact path.
 2. **WP-053a-AC2** Accept the catalogued contract package's manifest edit and reject a contract package with no path ownership.
 3. **WP-053a-AC3** The manifest lists the owned tile constants file once, without changing the order of existing categories, and the loader validates and converts the constants.

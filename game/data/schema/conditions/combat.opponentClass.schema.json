@@ -1,0 +1,17 @@
+{
+  "$comment": "deferred-to-WP-059",
+  "type": "object",
+  "properties": {
+    "in": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "idCategory": "uclass"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": ["in"],
+  "additionalProperties": false
+}

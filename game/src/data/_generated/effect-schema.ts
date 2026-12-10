@@ -164,6 +164,204 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.attackKind"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "melee",
+                      "ranged",
+                      "bombard",
+                      "strike"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentClass"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "idCategory": "uclass"
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentDamaged"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentDomain"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "land",
+                      "naval",
+                      "embarked"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentFortified"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentKind"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {
+                "in": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "unit",
+                      "city",
+                      "encampment"
+                    ]
+                  },
+                  "minItems": 1,
+                  "uniqueItems": true
+                }
+              },
+              "required": [
+                "in"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "combat.opponentOnDistrictOrFort"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "combat.opponentOwner"
             },
             "params": {
@@ -190,6 +388,26 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "combat.ownOnDistrictOrFort"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-059",
+              "type": "object",
+              "properties": {},
+              "required": [],
+              "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "combat.ownTile"
             },
             "params": {
@@ -201,10 +419,26 @@ export default {
               "additionalProperties": false,
               "properties": {
                 "in": {
-                  "enum": [
-                    "hills",
-                    "woods",
-                    "rainforest"
+                  "oneOf": [
+                    {
+                      "enum": [
+                        "hills",
+                        "woods",
+                        "rainforest"
+                      ]
+                    },
+                    {
+                      "type": "array",
+                      "items": {
+                        "enum": [
+                          "hills",
+                          "woods",
+                          "rainforest"
+                        ]
+                      },
+                      "minItems": 1,
+                      "uniqueItems": true
+                    }
                   ]
                 }
               }
@@ -477,6 +711,89 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "capability.flag"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-059",
+          "type": "object",
+          "properties": {
+            "flag": {
+              "enum": [
+                "ignoreZoc",
+                "exertZoc",
+                "moveAfterAttack",
+                "extraAttack",
+                "attackAfterMove",
+                "ignoreRiverDefence",
+                "ignoreAmphibious",
+                "doubleSupport",
+                "doubleFlanking",
+                "cheapPillage",
+                "healAnywhere",
+                "strikeSupport"
+              ]
+            },
+            "classes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "uclass"
+              }
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "unit"
+              }
+            },
+            "domain": {
+              "enum": [
+                "land",
+                "naval"
+              ]
+            },
+            "military": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "flag"
+          ],
+          "additionalProperties": false
         },
         "scope": {
           "enum": [
@@ -1371,6 +1688,76 @@ export default {
               ]
             }
           ]
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "range.flat"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-018",
+          "type": "object",
+          "properties": {
+            "amount": {
+              "$ref": "common.schema.json#/$defs/int"
+            },
+            "classes": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "uclass"
+              }
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "idCategory": "unit"
+              }
+            },
+            "domain": {
+              "enum": [
+                "land",
+                "naval"
+              ]
+            },
+            "military": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false
         },
         "scope": {
           "enum": [

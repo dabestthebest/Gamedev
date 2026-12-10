@@ -46,6 +46,7 @@ export const conditionEvaluators = {
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
+  "capability.flag": "deferred-to-WP-059",
   "combat.strength": "deferred-to-WP-018",
   "cost.pct": "deferred-to-WP-017",
   "gpp.pct": "deferred-to-WP-116",
@@ -55,6 +56,7 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "moves.ignoreTerrain": "deferred-to-WP-014",
   "production.pct": "deferred-to-WP-017",
   "purchase.allow": "deferred-to-WP-133",
+  "range.flat": "deferred-to-WP-018",
   "religionPressure.pct": "deferred-to-WP-115",
   "sight.flat": "deferred-to-WP-013",
   "tradeRoute.plunderImmune": "deferred-to-WP-119",
@@ -73,7 +75,15 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "civ.eraAtLeast": "deferred-to-WP-102",
   "civ.noMajorWar": "deferred-to-WP-105",
   "coastal": "deferred-to-WP-063",
+  "combat.attackKind": "deferred-to-WP-059",
+  "combat.opponentClass": "deferred-to-WP-059",
+  "combat.opponentDamaged": "deferred-to-WP-059",
+  "combat.opponentDomain": "deferred-to-WP-059",
+  "combat.opponentFortified": "deferred-to-WP-059",
+  "combat.opponentKind": "deferred-to-WP-059",
+  "combat.opponentOnDistrictOrFort": "deferred-to-WP-059",
   "combat.opponentOwner": "deferred-to-WP-018",
+  "combat.ownOnDistrictOrFort": "deferred-to-WP-059",
   "combat.ownTile": "deferred-to-WP-059",
   "combat.role": "deferred-to-WP-059",
   "self.adjacentMilitary": "deferred-to-WP-018",

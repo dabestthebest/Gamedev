@@ -240,7 +240,7 @@ test('WP-070d-AC2 AI-660 AI-680: take a legal naval promotion and disband one we
     },
   );
   expect(commands).toEqual([
-    { type: 'Promote', civ: 0, unit: units.S, promotion: 'promo.helmsman' },
+    { type: 'Promote', civ: 0, unit: units.S, promotion: 'promo.embolon' },
     { type: 'DisbandUnit', civ: 0, unit: units.A },
   ]);
   expect(state.units[units.B!]).toBeDefined();
