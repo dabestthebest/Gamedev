@@ -11,27 +11,31 @@ export function repairAll(
   const candidates = repairItems(state, city);
   if (!candidates.length) return;
   const max = ctx.rules.constants.ARCH!.MAX_QUEUE_ITEMS!;
-  const repairs: typeof candidates = [];
+  const repairs = city.queue.filter((item) => item.kind === 'repair');
   const existing = city.queue.filter((item) => item.kind !== 'repair');
-  const fresh = { ...state, cities: { ...state.cities, [city.id]: { ...city, queue: existing } } };
+  const originalCount = repairs.length;
   for (const item of candidates) {
-    const prerequisite = repairs.find(
-      (other) => other.tile === item.tile && other.building === null,
-    );
+    if (repairs.length >= max) break;
+    if (repairs.some((other) => other.tile === item.tile && other.building === item.building))
+      continue;
+    const beforeBuilding =
+      item.building === null ? repairs.findIndex((other) => other.tile === item.tile) : -1;
+    const next = repairs.slice();
+    next.splice(beforeBuilding < 0 ? next.length : beforeBuilding, 0, item);
     const result = validateCommand(
-      fresh,
+      state,
       {
         type: 'SetQueue',
         civ: city.owner,
         city: city.id,
-        items: prerequisite ? [prerequisite, item] : [item],
+        items: next,
         repeat: city.repeat,
       },
       ctx,
     );
-    if (result.ok) repairs.push(item);
+    if (result.ok) repairs.splice(0, repairs.length, ...next);
   }
-  if (!repairs.length) return;
+  if (repairs.length === originalCount) return;
   const items = [...repairs, ...existing];
   const action: Extract<Command, { type: 'SetQueue' }> = {
     type: 'SetQueue',

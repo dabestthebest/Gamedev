@@ -88,3 +88,20 @@ test('WP-077 UI-440 review: Repair all skips occupied districts and their buildi
   expect(action.items).toEqual([{ kind: 'repair', tile: center.tile, building: null }]);
   expect(applyCommand(state, action, ctx).ok).toBe(true);
 });
+
+test('WP-077 UI-440 review: Repair all retains blocked repairs already queued', () => {
+  const { state, ctx, city, tiles } = fixture();
+  const tile = tiles.B!;
+  const center = state.districts.byTile[city.tile]!;
+  center.pillaged = true;
+  state.districts.byTile[tile] = { ...center, tile, buildings: [] };
+  const blocked = { kind: 'repair', tile, building: null } as const;
+  city.queue = [blocked, { kind: 'unit', id: 'unit.warrior' }];
+  const { action } = repairAll(state, ctx, city)!;
+  expect(action.items).toEqual([
+    blocked,
+    { kind: 'repair', tile: city.tile, building: null },
+    { kind: 'unit', id: 'unit.warrior' },
+  ]);
+  expect(applyCommand(state, action, ctx).ok).toBe(true);
+});
