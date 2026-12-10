@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md), [WP-121a](WP-121a-expose-dedication-picker.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-121c](WP-121c-expose-religion-picker.md), [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md) |
+| Depends on | [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md), [WP-121a](WP-121a-expose-dedication-picker.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-121c](WP-121c-expose-religion-picker.md), [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md), [WP-121e](WP-121e-expose-great-person-actions.md) |
 | Unblocks | [WP-158](WP-158-present-victory-progress-and-game-end.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
@@ -26,6 +26,8 @@ Drive religion, city-state, trade, ages and great-person actions and verify noti
 Canonical input: [ui-ux.md](../design/ui-ux.md#29-empire-screens).
 
 The pantheon choice lands with WP-114 in [WP-121b](WP-121b-expose-pantheon-picker.md). Founding and enhancement land with WP-131 in [WP-121c](WP-121c-expose-religion-picker.md); this package retains the religion dashboard and yield estimates.
+
+The Great Person commands land with WP-134 in [WP-121e](WP-121e-expose-great-person-actions.md); this package retains the full dashboard and recruited history.
 
 - **UI-530** **Religion** (`religion`, full): faith and rate with `Breakdown`; the human's pantheon or "Choose a pantheon" (`pantheon` dialog, `FoundPantheon`); a card per founded religion; slots left; prophet race; "Found religion" while the human is in `ReligionSlice.foundable` (`foundReligion`, `FoundReligion`); "Enhance" when allowed (`enhanceReligion`, `EnhanceReligion`); the faith purchase list with, per item and eligible city, the price and a buy button (`PurchaseItem`, faith). Screen and dialog contents are religion.md section 7's.
 - **UI-540** **Great people** (`greatPeople`, full): one row per class with great-people.md section 7's contents; Recruit, Pass and Patronize (gold or faith) send `RecruitGreatPerson`, `PassGreatPerson`, `PatronizeGreatPerson`; a Recruited tab lists person, owner, turn and city.

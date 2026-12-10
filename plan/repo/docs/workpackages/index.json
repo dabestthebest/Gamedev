@@ -5834,7 +5834,8 @@
         "WP-121a",
         "WP-121b",
         "WP-121c",
-        "WP-121d"
+        "WP-121d",
+        "WP-121e"
       ],
       "unblocks": [
         "WP-158"
@@ -6796,7 +6797,7 @@
         "tests/acceptance/wp-134a-register-patronage-rules.test.ts",
         "docs/architecture.md",
         "docs/progress/log/WP-134a.md",
-        "docs/workpackages/{index.json,README.md,WP-116-offer-great-people-and-accumulate-points.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134a-register-patronage-rules.md}"
+        "docs/workpackages/{index.json,README.md,WP-116-offer-great-people-and-accumulate-points.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121e-expose-great-person-actions.md,WP-134-recruit-pass-and-patronize-great-people.md,WP-134a-register-patronage-rules.md}"
       ],
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/great-people.md"],
       "specRefs": [],
@@ -6818,7 +6819,8 @@
         "WP-133"
       ],
       "unblocks": [
-        "WP-117"
+        "WP-117",
+        "WP-121e"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",
@@ -6842,6 +6844,30 @@
         "GP-300..GP-510"
       ],
       "goal": "Exercise deterministic recruitment ties, gold/faith patronage and free Prophet and non-Prophet grants.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121e",
+      "slug": "expose-great-person-actions",
+      "title": "Expose Great Person actions",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": ["WP-134"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/greatPersonActions.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/greatPeopleSmokeSave.ts",
+        "docs/progress/log/WP-121e.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/great-people.md"],
+      "specRefs": [],
+      "goal": "Expose Recruit, Pass and gold/Faith Patronize for available Great People.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
