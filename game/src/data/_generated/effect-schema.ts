@@ -17,7 +17,6 @@ export default {
               "const": "city.acquired"
             },
             "params": {
-              "$comment": "deferred-to-WP-112",
               "type": "object",
               "required": [
                 "in"
@@ -56,7 +55,6 @@ export default {
               "const": "city.garrisoned"
             },
             "params": {
-              "$comment": "deferred-to-WP-112",
               "type": "object",
               "additionalProperties": false,
               "properties": {}
@@ -1997,7 +1995,6 @@ export default {
           "const": "loyalty.flat"
         },
         "params": {
-          "$comment": "deferred-to-WP-112",
           "type": "object",
           "required": [
             "amount"
@@ -2044,10 +2041,55 @@ export default {
           "const": "loyalty.occupationImmune"
         },
         "params": {
-          "$comment": "deferred-to-WP-112",
           "type": "object",
           "additionalProperties": false,
           "properties": {}
+        },
+        "scope": {
+          "enum": [
+            "civ",
+            "allCities",
+            "thisCity",
+            "capital",
+            "citiesInRange",
+            "units",
+            "unitsInRange",
+            "thisTile",
+            "adjacentTiles"
+          ]
+        },
+        "when": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/condition"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "scope",
+        "params",
+        "when"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "loyalty.pressurePct"
+        },
+        "params": {
+          "type": "object",
+          "required": [
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
+          }
         },
         "scope": {
           "enum": [

@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | B |
 | Type / size | rules / M |
-| Depends on | [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md) |
+| Depends on | [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-103](WP-103-apply-ages-and-dedications.md), [WP-112a](WP-112a-register-loyalty-effect-kinds.md) |
 | Unblocks | [WP-130](WP-130-tick-loyalty-and-enforce-occupation.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `LOY-010..LOY-260` |
@@ -14,7 +14,7 @@
 
 Compute exact local and foreign pressure for an occupied city across population, distance, age and other sources.
 
-- **Owns in the game repo:** `src/rules/loyalty/**/!(slice|commands|events).ts`, `tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-112-calculate-sources-of-loyalty-pressure.test.ts`, `docs/progress/log/WP-112.md`.
+- **Owns in the game repo:** `src/rules/loyalty/**/!(slice|commands|events).ts`, `src/rules/culture/{availability,effects}.ts`, the generated `src/rules/_generated/registry.ts`, `tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-112-calculate-sources-of-loyalty-pressure.test.ts`, `docs/progress/log/WP-112.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/loyalty.md](../design/loyalty.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

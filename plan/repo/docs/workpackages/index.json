@@ -5167,7 +5167,7 @@
       ],
       "unblocks": [
         "WP-111a",
-        "WP-112"
+        "WP-112a"
       ],
       "owns": [
         "data/rules/constants/cs.json",
@@ -5247,12 +5247,15 @@
       "deps": [
         "WP-100",
         "WP-103",
-        "WP-111"
+        "WP-112a"
       ],
       "unblocks": [
         "WP-130"
       ],
       "owns": [
+        "src/rules/_generated/registry.ts",
+        "src/rules/culture/availability.ts",
+        "src/rules/culture/effects.ts",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-112-calculate-sources-of-loyalty-pressure.test.ts",
@@ -5270,6 +5273,58 @@
         "LOY-010..LOY-260"
       ],
       "goal": "Compute exact local and foreign pressure for an occupied city across population, distance, age and other sources.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-112a",
+      "slug": "register-loyalty-effect-kinds",
+      "title": "Register loyalty effect kinds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-111"],
+      "unblocks": ["WP-112"],
+      "owns": [
+        "data/schema/conditions/city.acquired.schema.json",
+        "data/schema/conditions/city.garrisoned.schema.json",
+        "data/schema/effects/loyalty.flat.schema.json",
+        "data/schema/effects/loyalty.occupationImmune.schema.json",
+        "data/schema/effects/loyalty.pressurePct.schema.json",
+        "src/rules/effects/conditions/city.acquired.ts",
+        "src/rules/effects/conditions/city.garrisoned.ts",
+        "src/rules/effects/kinds/loyalty.occupationImmune.ts",
+        "src/rules/effects/kinds/loyalty.pressurePct.ts",
+        "data/rules/manifest.json",
+        "data/rules/constants/gp.json",
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/gp.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/states/art-calibration.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "tests/acceptance/wp-112a-register-loyalty-effect-kinds.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-112a.md",
+        "docs/workpackages/index.json",
+        "docs/workpackages/README.md",
+        "docs/workpackages/WP-112-calculate-sources-of-loyalty-pressure.md",
+        "docs/workpackages/WP-112a-register-loyalty-effect-kinds.md",
+        "docs/workpackages/WP-111-complete-city-state-diplomacy-and-conquest.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/architecture.md",
+        "docs/design/loyalty.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the effect and condition kinds used by loyalty calculations.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -6416,10 +6471,22 @@
         "WP-113"
       ],
       "owns": [
+        "data/schema/effects/loyalty.growthPct.schema.json",
+        "src/data/_generated/effect-schema.ts",
+        "src/rules/effects/kinds/loyalty.growthPct.ts",
+        "src/rules/effects/_generated/kinds.ts",
+        "data/rules/constants/loy.json",
+        "src/data/_generated/constants.ts",
+        "src/rules/_generated/registry.ts",
+        "src/rules/cities/economy.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/constants/loy.json",
+        "tests/fixtures/states/art-calibration.json",
         "src/rules/loyalty/**/!(slice|commands|events).ts",
         "tests/unit/rules/loyalty/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-130-tick-loyalty-and-enforce-occupation.test.ts",
-        "docs/progress/log/WP-130.md"
+        "docs/progress/log/WP-130.md",
+        "docs/workpackages/WP-130-tick-loyalty-and-enforce-occupation.md"
       ],
       "reads": [
         "AGENTS.md",

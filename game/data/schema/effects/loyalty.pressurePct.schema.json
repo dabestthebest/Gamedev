@@ -1,0 +1,6 @@
+{
+  "type": "object",
+  "required": ["pct"],
+  "additionalProperties": false,
+  "properties": { "pct": { "$ref": "common.schema.json#/$defs/pct" } }
+}

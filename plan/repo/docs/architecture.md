@@ -640,6 +640,8 @@ The public rules API exposes the DIP-965 planner queries: `wouldAccept(state, ct
 
 The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
 
+WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).
+
 | 200 | world | `rules/world` | WORLD | barbarian camps and spawns, tribal villages, natural-wonder discovery |
 | 210 | abilities | `rules/abilities` | CIV | `special` effect handlers (ARCH-470) for civilisation, leader and unique abilities and for policies (culture-policies.md POL-540 to POL-570); emits `CampAlerted` (POL-560) |
 | 220 | victory | `rules/victory` | VIC | victory conditions, elimination, defeat, warnings, score, history records and markers; export `validateSetup` (VIC-020); its selector `difficultyRow` re-exports the engine helper (ARCH-450), which earlier systems call directly |

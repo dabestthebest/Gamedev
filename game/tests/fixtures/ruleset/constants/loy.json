@@ -1,0 +1,98 @@
+{
+  "LOYALTY_MAX": {
+    "kind": "amount",
+    "value": 100
+  },
+  "LOYALTY_START_FOUNDED": {
+    "kind": "amount",
+    "value": 100
+  },
+  "LOYALTY_START_CAPTURED": {
+    "kind": "amount",
+    "value": 60
+  },
+  "LOYALTY_START_RETURNED": {
+    "kind": "amount",
+    "value": 100
+  },
+  "LOYALTY_START_LIBERATED": {
+    "kind": "amount",
+    "value": 100
+  },
+  "LOYALTY_START_JOINED": {
+    "kind": "amount",
+    "value": 100
+  },
+  "LOYALTY_START_CEDED": {
+    "kind": "amount",
+    "value": 60
+  },
+  "LOYALTY_START_FREE_CITY": {
+    "kind": "amount",
+    "value": 50
+  },
+  "LOYALTY_REVOLT_MEMORY_TURNS": {
+    "kind": "int",
+    "value": 20
+  },
+  "LOYALTY_PRESSURE_RANGE": {
+    "kind": "int",
+    "value": 6
+  },
+  "LOYALTY_PRESSURE_FALLOFF_BASE": {
+    "kind": "int",
+    "value": 7
+  },
+  "LOYALTY_PRESSURE_SCALE": {
+    "kind": "int",
+    "value": 10
+  },
+  "LOYALTY_PRESSURE_OFFSET": {
+    "kind": "int",
+    "value": 5
+  },
+  "LOYALTY_PRESSURE_CAP": {
+    "kind": "int",
+    "value": 10
+  },
+  "LOYALTY_AMENITY_ECSTATIC": {
+    "kind": "amount",
+    "value": 6
+  },
+  "LOYALTY_AMENITY_HAPPY": {
+    "kind": "amount",
+    "value": 3
+  },
+  "LOYALTY_AMENITY_DISPLEASED": {
+    "kind": "amount",
+    "value": -3
+  },
+  "LOYALTY_AMENITY_UNHAPPY": {
+    "kind": "amount",
+    "value": -6
+  },
+  "LOYALTY_AMENITY_UNREST": {
+    "kind": "amount",
+    "value": -6
+  },
+  "LOYALTY_GARRISON": {
+    "kind": "amount",
+    "value": 3
+  },
+  "LOYALTY_OCCUPATION": {
+    "kind": "amount",
+    "value": -5
+  },
+  "LOYALTY_RELIGION_OWN": {
+    "kind": "amount",
+    "value": 3
+  },
+  "LOYALTY_RELIGION_OTHER": {
+    "kind": "amount",
+    "value": -3
+  },
+  "LOYALTY_STARVING": {
+    "kind": "amount",
+    "value": -4
+  }
+}

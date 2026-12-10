@@ -37,6 +37,7 @@
     "beliefs.json",
     "constants/rel.json",
     "constants/gp.json",
+    "constants/loy.json",
     "wonders.json",
     "constants/vic.json"
   ]
