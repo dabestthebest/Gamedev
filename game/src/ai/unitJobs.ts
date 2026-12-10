@@ -36,12 +36,11 @@ export function scoutJob(view: View, unit: Unit, human: boolean): Command | unde
   if (unit.moves <= 0 || unit.movementLocked) return;
   const a = view.automation;
   const weights = a.rules.constants.AI!;
-  const naval = a.rules.records[unit.type]?.domain === 'naval' || unit.embarked;
   const ends = a.reachable(unit.id);
   const safePath = (tile: number) => {
     const owner = a.known(tile)?.owner;
     return (
-      a.passable(tile, naval) &&
+      a.canTravel(unit, tile) &&
       (owner == null || owner === unit.owner) &&
       (a.visibleTile(tile) === undefined || view.dangerTo(unit, tile) === 0)
     );

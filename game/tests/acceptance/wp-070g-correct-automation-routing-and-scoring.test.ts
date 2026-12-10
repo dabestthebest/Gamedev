@@ -101,3 +101,14 @@ test('WP-070g-AC3 AI-380: a Builder can start a detour without reducing hex dist
     { type: 'MoveUnit', civ: 0, unit: units.B, path: [tiles.A] },
   ]);
 });
+
+test('WP-070g-AC4 AI-410: a Scout with Shipbuilding follows a sea-only frontier route', () => {
+  const { state, ctx, tiles, units } = makeState(['gS~A~.~.~.~.'], {
+    units: { S: { type: 'unit.scout', owner: 0 } },
+  });
+  state.tech.civs[0] = research('tech.shipbuilding');
+  state.units[units.S!]!.order = { kind: 'explore' };
+  expect(planAutomation(state, 0, ctx)).toEqual([
+    { type: 'MoveUnit', civ: 0, unit: units.S, path: [tiles.A] },
+  ]);
+});
