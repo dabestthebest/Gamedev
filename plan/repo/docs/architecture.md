@@ -660,6 +660,8 @@ The host exposes `tradeCapacity()` and `routeOptions(trader)` for the human usin
 
 The browser additionally reads `tradeCapacityBreakdown()` and `routeDiagnostics(trader, activeOnly?)`. Diagnostics describe known, met destinations, including observed refusals and valid route yield parts, destination gold, relay legs and trading-post timing. They do not dispatch commands or change the AI's valid-options-only `routeOptions` contract.
 
+The browser's `notificationEvents(events, state, human, cityName, levels?)` read maps delivered events to viewer-visible notification entries. Each entry retains its source sequence and turn, kind and group key, jump target, text and effective level. Sound and urgency flags are metadata; a consumer is responsible for delivery and suppression. The read never dispatches commands or infers events by comparing states.
+
 The Era dashboard uses public rules API selectors for score and thresholds, projected age, countdown, loyalty pressure, lifetime score and the viewer-scoped timeline. Its public moment list omits first-N availability, which depends on undisclosed rivals' achievements.
 
 The Great People dashboard uses `greatPeopleDashboard(state, ctx, viewer)` for banked points, per-turn point sources, recruitment and patronage quotes, and claims. It shares point and price calculations with turn settlement and commands. Only met rivals' point banks are returned; globally announced claims mask unknown owners and name cities from current sight or remembered city centers.

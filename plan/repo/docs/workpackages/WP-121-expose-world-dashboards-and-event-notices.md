@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md), [WP-121a](WP-121a-expose-dedication-picker.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-121c](WP-121c-expose-religion-picker.md), [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md), [WP-121e](WP-121e-expose-great-person-actions.md), [WP-121f](WP-121f-expose-city-state-actions.md), [WP-121g](WP-121g-expose-trade-route-actions.md), [WP-121h](WP-121h-expose-era-dashboard-and-timeline.md), [WP-121i](WP-121i-expose-great-people-dashboard.md), [WP-121j](WP-121j-expose-religion-dashboard.md), [WP-121k](WP-121k-expose-trade-route-diagnostics.md), [WP-121l](WP-121l-expose-city-state-bonus-projections.md) |
+| Depends on | [WP-077a](WP-077a-expose-city-map-placement-modes.md), [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-127](WP-127-publish-era-timeline-and-selectors.md), [WP-121a](WP-121a-expose-dedication-picker.md), [WP-121b](WP-121b-expose-pantheon-picker.md), [WP-121c](WP-121c-expose-religion-picker.md), [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md), [WP-121e](WP-121e-expose-great-person-actions.md), [WP-121f](WP-121f-expose-city-state-actions.md), [WP-121g](WP-121g-expose-trade-route-actions.md), [WP-121h](WP-121h-expose-era-dashboard-and-timeline.md), [WP-121i](WP-121i-expose-great-people-dashboard.md), [WP-121j](WP-121j-expose-religion-dashboard.md), [WP-121k](WP-121k-expose-trade-route-diagnostics.md), [WP-121l](WP-121l-expose-city-state-bonus-projections.md), [WP-121m](WP-121m-classify-visible-notification-events.md) |
 | Unblocks | [WP-158](WP-158-present-victory-progress-and-game-end.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-530..UI-570`, `UI-590`, `UI-690..UI-730` |
@@ -15,6 +15,8 @@
 Trade capacity, route refusals, partner yields, trading post timing and leg diagnostics are delivered by the [WP-121k](WP-121k-expose-trade-route-diagnostics.md) prerequisite. Trade notifications remain here.
 
 City-state envoy tier and unique bonus projections are delivered by the [WP-121l](WP-121l-expose-city-state-bonus-projections.md) prerequisite. City-state notifications remain here.
+
+[WP-121m](WP-121m-classify-visible-notification-events.md) defines the shared notification entry and classifies trade, city growth and declarations against the viewer. Surface delivery, other event kinds, turn-start checks, and derived alerts remain here.
 
 The [WP-121h](WP-121h-expose-era-dashboard-and-timeline.md) prerequisite owns the live era dashboard, timeline and transition into the existing dedication picker. Era notice delivery and Civilopedia remain here.
 

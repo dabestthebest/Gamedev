@@ -6055,6 +6055,7 @@
       "unblocks": [
         "WP-119b",
         "WP-121",
+        "WP-121m",
         "WP-124",
         "WP-152"
       ],
@@ -6396,7 +6397,8 @@
         "WP-121i",
         "WP-121j",
         "WP-121k",
-        "WP-121l"
+        "WP-121l",
+        "WP-121m"
       ],
       "unblocks": [
         "WP-158"
@@ -6676,6 +6678,30 @@
       "reads": ["AGENTS.md", "docs/design/city-states.md", "docs/design/ui-ux.md"],
       "specRefs": [],
       "goal": "Explain the current tier benefits, next envoy threshold and unique suzerain bonus in the browser.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121m",
+      "slug": "classify-visible-notification-events",
+      "title": "Classify visible notification events",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-119"],
+      "unblocks": ["WP-121"],
+      "owns": [
+        "src/client/ui/notificationEvents.ts",
+        "tests/unit/client/ui/notificationEvents.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-119-integrate-trade-with-diplomacy-and-religion.md,WP-121-expose-world-dashboards-and-event-notices.md,WP-121m-classify-visible-notification-events.md}",
+        "docs/progress/log/WP-121m.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/trade.md", "docs/design/ui-ux.md"],
+      "specRefs": [],
+      "goal": "Share viewer-scoped notification entries between future stack, log and summary consumers.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
