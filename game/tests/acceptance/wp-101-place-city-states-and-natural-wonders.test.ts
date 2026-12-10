@@ -1,13 +1,16 @@
 import { expect, test } from 'vitest';
+import { rngFor, shuffle } from '#core/rng.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
 import { wonderStrength } from '#rules/combat/math.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { neighbours } from '#rules/map/selectors.ts';
+import { placementChecks } from '#rules/mapgen/generate.ts';
 import { generateLand } from '#rules/mapgen/land.ts';
 import { distance, placeStarts } from '#rules/mapgen/placement.ts';
 import { placeWonders } from '#rules/mapgen/wonders.ts';
 import { stepCost } from '#rules/movement/selectors.ts';
+import type { Tile } from '#rules/state/types.ts';
 import { tileYield } from '#rules/tiles/selectors.ts';
 import { routeYields } from '#rules/trade/yields.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
@@ -53,6 +56,78 @@ test('WP-101-AC1 WP-101-AC2 WP-101-AC3 WP-101-AC6 MAP-630 MAP-640 MAP-650 MAP-67
     return { cityStateSites, naturalWonders, spacing };
   }
   expect(run()).toEqual(run());
+});
+
+test('WP-101-AC3 MAP-670 MAP-680 MAP-690 MAP-880 F11 MAP-890: second pass takes the first legal skipped wonder or leaves a retryable shortfall', () => {
+  const seed = 'wonder-shortfall-5627';
+  const width = 66;
+  const ocean = 'o.'.repeat(width);
+  const row = (col: number) => 2 * width + col;
+  const torres = [row(10), row(11)];
+  const kilimanjaro = row(26);
+  const potosi = row(40);
+  const firstPass = {
+    'nw.torres_del_paine': torres,
+    'nw.mount_kilimanjaro': [kilimanjaro],
+    'nw.cerro_de_potosi': [potosi],
+  };
+  function run(gap: number, includeUluru = true) {
+    const { state, ctx } = makeState([ocean, ' ' + ocean, ocean, ' ' + ocean, ocean]);
+    const { map } = state;
+    const uluru = potosi + gap;
+    const matterhorn = potosi - gap;
+    const land = (at: number, terrain: Tile['terrain'], landmass: number) =>
+      Object.assign(map.tiles[at]!, { terrain, landmass });
+    function site(at: number, terrain: Tile['terrain'], landmass: number, hills = false) {
+      for (const near of neighbours({ map }, at)) {
+        land(near, 'ter.snow', landmass);
+        map.tiles[near]!.relief = 'flat';
+      }
+      if (!hills) {
+        const north = neighbours({ map }, at).find((near) => near < 2 * width)!;
+        land(north, 'ter.ocean', 0);
+      }
+      land(at, terrain, landmass);
+      map.tiles[at]!.relief = hills ? 'hills' : 'flat';
+    }
+    site(torres[0]!, 'ter.snow', 1, true);
+    site(torres[1]!, 'ter.grassland', 1, true);
+    land(torres[0]!, 'ter.grassland', 1);
+    map.tiles[torres[0]!]!.relief = 'hills';
+    site(kilimanjaro, 'ter.grassland', 2);
+    site(potosi, 'ter.tundra', 3, true);
+    site(matterhorn, 'ter.tundra', 4, true);
+    if (includeUluru) site(uluru, 'ter.desert', 5);
+    map.starts = [row(1), row(55), row(64)];
+    for (const at of map.starts) land(at, 'ter.snow', 6);
+    const setup = {
+      ...state.meta.setup,
+      players: [...state.meta.setup.players, state.meta.setup.players[1]!],
+      startQuality: 'standard' as const,
+      villages: false,
+    };
+    const order = shuffle(rngFor(seed, 'map', 'wonders', 0), [...ctx.rules.order.nw!]);
+    const result = placeWonders(map, ctx.rules, [], seed, 0);
+    return {
+      ...result,
+      order,
+      passesF11: !placementChecks(map, setup, ctx.rules, [], [], 0).includes('F11'),
+    };
+  }
+  const relaxed = run(7);
+  expect(relaxed.order).toEqual([
+    ...Object.keys(firstPass),
+    'nw.crater_lake',
+    'nw.uluru',
+    'nw.great_barrier_reef',
+    'nw.matterhorn',
+  ]);
+  expect(relaxed).toMatchObject({ spacing: 1, passesF11: true });
+  expect(relaxed.naturalWonders).toEqual({ ...firstPass, 'nw.uluru': [potosi + 7] });
+  expect(run(7, false).naturalWonders).toEqual({ ...firstPass, 'nw.matterhorn': [potosi - 7] });
+  const shortfall = run(5);
+  expect(shortfall).toMatchObject({ spacing: 0, passesF11: false });
+  expect(shortfall.naturalWonders).toEqual(firstPass);
 });
 
 test('WP-101-AC4 WORLD-620 WORLD-630 WORLD-640 WORLD-650: adjacent yields count a two-tile wonder once and passing Matterhorn trains a unit', () => {
