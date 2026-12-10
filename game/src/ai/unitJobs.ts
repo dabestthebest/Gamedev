@@ -156,6 +156,14 @@ export function builderJob(
   };
   const radius = a.rules.constants.TILE!.AUTOMATION_SEARCH_RADIUS!;
   const ends = a.reachable(unit.id);
+  const safeRoute = (tile: number) => {
+    const owner = a.known(tile)?.owner;
+    return (
+      a.canTravel(unit, tile) &&
+      (owner == null || owner === unit.owner) &&
+      view.dangerTo(unit, tile) === 0
+    );
+  };
   if (
     a
       .hostileMilitary()
@@ -280,13 +288,15 @@ export function builderJob(
       )
         attempt(job.command);
     } else {
+      const distances = routesFrom(view, job.tile, safeRoute);
       const fallback = [...ends]
         .filter(
-          ([tile]) =>
-            a.distance(tile, job.tile) < a.distance(unit.tile, job.tile) &&
-            view.dangerTo(unit, tile) === 0,
+          ([tile, { path }]) =>
+            path.every(safeRoute) &&
+            (distances.get(tile)?.distance ?? Infinity) <
+              (distances.get(unit.tile)?.distance ?? Infinity),
         )
-        .sort(([x], [y]) => a.distance(x, job.tile) - a.distance(y, job.tile) || x - y)[0];
+        .sort(([x], [y]) => distances.get(x)!.distance - distances.get(y)!.distance || x - y)[0];
       if (!fallback || !attempt(move(unit, fallback[1].path))) continue;
     }
     reserved.add(job.tile);

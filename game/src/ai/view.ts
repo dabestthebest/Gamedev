@@ -17,6 +17,7 @@ import {
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
+import { canEmbark, canEnterOcean } from '#rules/movement/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { hasFreeResourceSlot } from '#rules/units/selectors.ts';
 import { tradeView } from './tradeView.ts';
@@ -39,6 +40,17 @@ export function aiView(
   const explored = (tile: number) => hasBit(bits, tile);
   const ownUnits = () => Object.values(state.units).filter(({ owner }) => owner === civ);
   const known = (tile: number) => (visible(tile) ? tiles[tile] : own?.seen[tile]);
+  const passable = (tile: number, naval = false) => {
+    const row = tiles[tile];
+    const knowledge = known(tile);
+    return (
+      !!row &&
+      !!knowledge &&
+      explored(tile) &&
+      !isImpassableTerrain({ ...row, feature: knowledge.feature }) &&
+      isWater(state, tile) === naval
+    );
+  };
   const distance = (a: number, b: number) =>
     hexDistance(toAxial(tileOffset(a, width)), toAxial(tileOffset(b, width)));
   const hostile = (owner: number) =>
@@ -104,15 +116,14 @@ export function aiView(
       village: (tile: number) =>
         visible(tile) ? state.world.villages.includes(tile) : !!own?.seen[tile]?.village,
       reachable: (id: number) => reachablePaths(state, ctx, id, visible),
-      passable: (tile: number, naval = false) => {
-        const row = tiles[tile];
-        const knowledge = known(tile);
+      passable,
+      canTravel: (unit: GameState['units'][number], tile: number) => {
+        const ship = unitSlot(ctx.rules, unit.type) === 'ship';
         return (
-          !!row &&
-          !!knowledge &&
-          explored(tile) &&
-          !isImpassableTerrain({ ...row, feature: knowledge.feature }) &&
-          isWater(state, tile) === naval
+          (!ship && passable(tile)) ||
+          ((ship || canEmbark(state, unit)) &&
+            passable(tile, true) &&
+            (tiles[tile]!.terrain !== 'ter.ocean' || canEnterOcean(state, unit, ship)))
         );
       },
       hostileMilitary: () =>

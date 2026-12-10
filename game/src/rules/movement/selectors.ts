@@ -9,6 +9,8 @@ import type { UnitId } from '#rules/state/ids.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { ownCityCenter, ownHarbor } from './naval.ts';
 
+export { canEmbark, canEnterOcean } from './naval.ts';
+
 const rough = ['feat.woods', 'feat.rainforest', 'feat.marsh'];
 const eras = [
   'era.ancient',

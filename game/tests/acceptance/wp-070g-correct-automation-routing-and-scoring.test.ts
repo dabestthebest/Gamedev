@@ -82,3 +82,22 @@ test('WP-070g-AC2 AI-380: a road job detours around a district without a road', 
   };
   expect([...roadJobs(aiView(state, 0, ctx), 0)]).toEqual([tiles.A]);
 });
+
+test('WP-070g-AC3 AI-380: a Builder can start a detour without reducing hex distance', () => {
+  const { state, ctx, tiles, units } = makeState(['m.gBm.gTgC', ' m.gAm.m.g.', 'm.g.g.g.g.'], {
+    units: {
+      B: { type: 'unit.builder', owner: 0, moves: 4 },
+      C: { type: 'unit.settler', owner: 0 },
+    },
+    tiles: { T: { resource: 'res.wine' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  for (const [tile, row] of state.map.tiles.entries())
+    if (tile !== tiles.T && tile !== tiles.C && row.owner === 0 && row.relief !== 'mountain')
+      row.improvement = 'imp.farm';
+  state.tech.civs[0] = research('tech.pottery');
+  state.units[units.B!]!.order = { kind: 'automate' };
+  expect(planAutomation(state, 0, ctx)).toEqual([
+    { type: 'MoveUnit', civ: 0, unit: units.B, path: [tiles.A] },
+  ]);
+});

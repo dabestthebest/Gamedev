@@ -3574,6 +3574,7 @@
       "owns": [
         "src/ai/unitJobs.ts",
         "src/ai/automation.ts",
+        "src/rules/movement/selectors.ts",
         "src/ai/view.ts",
         "src/rules/tiles/selectors.ts",
         "tests/acceptance/wp-070g-correct-automation-routing-and-scoring.test.ts",
