@@ -10,6 +10,32 @@ import type { Deal } from './slice.ts';
 
 type Cause = Extract<GameEvent, { type: 'DealEnded' }>['cause'];
 
+export function dealClosure(
+  deal: Deal,
+  turn: number,
+  dealTurns: number,
+  cause: Cause,
+  breaker: CivId,
+  gold: number,
+) {
+  const other = deal.a === breaker ? deal.b : deal.a;
+  let refund = 0;
+  if (deal.end <= turn) return { other, refund, brokeDeal: false };
+  for (const { from, item } of deal.items)
+    if (from === other && item.kind === 'gold')
+      refund += Math.min(gold - refund, Math.floor((item.amount * (deal.end - turn)) / dealTurns));
+  const breach =
+    cause === 'broken' ||
+    ((cause === 'war' || cause === 'denounced') &&
+      (deal.origin === 'trade' || deal.origin === 'peace'));
+  const brokeDeal =
+    breach &&
+    deal.items.some(
+      ({ from, item }) => from === breaker && item.kind !== 'gold' && item.kind !== 'city',
+    );
+  return { other, refund, brokeDeal };
+}
+
 export function endDeal(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -19,25 +45,20 @@ export function endDeal(
 ) {
   const dip = ctx.rules.constants.DIP!;
   const { a, b, id } = deal;
-  if (breaker !== undefined && deal.end > state.meta.turn) {
-    const other = breaker === a ? b : a;
-    for (const { from, item } of deal.items) {
-      if (from !== other || item.kind !== 'gold') continue;
-      const refund = Math.min(
-        state.civs[breaker]!.gold,
-        Math.floor((item.amount * (deal.end - state.meta.turn)) / dip.DEAL_TURNS!),
-      );
+  if (breaker !== undefined) {
+    const { other, refund, brokeDeal } = dealClosure(
+      deal,
+      state.meta.turn,
+      dip.DEAL_TURNS!,
+      cause,
+      breaker,
+      state.civs[breaker]!.gold,
+    );
+    if (refund) {
       addGold(state, ctx, breaker, -refund, 'dealRefund');
       addGold(state, ctx, other, refund, 'dealRefund');
     }
-    if (
-      deal.items.some(
-        ({ from, item }) => from === breaker && item.kind !== 'gold' && item.kind !== 'city',
-      ) &&
-      (cause === 'broken' ||
-        ((cause === 'war' || cause === 'denounced') &&
-          (deal.origin === 'trade' || deal.origin === 'peace')))
-    ) {
+    if (brokeDeal) {
       const view = viewOf(state, other, breaker);
       if (view) view.untrustworthyUntil = state.meta.turn + dip.UNTRUSTWORTHY_TURNS!;
       applyAttitudeModifier(state, ctx, other, breaker, 'attitude.broke_deal');

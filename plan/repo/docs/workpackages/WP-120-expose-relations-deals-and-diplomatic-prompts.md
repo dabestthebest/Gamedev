@@ -5,12 +5,14 @@
 | Milestone | M3 |
 | Lane | F |
 | Type / size | ui / M |
-| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md) |
+| Depends on | [WP-068b](WP-068b-complete-shared-ui-explanations.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-120a](WP-120a-prompt-for-pending-proposals.md), [WP-120b](WP-120b-publish-diplomacy-screen-selectors.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md), [WP-120d](WP-120d-forecast-diplomacy-actions.md) |
 | Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `UI-620..UI-680` |
 
 ## Scope and deliverables
+
+Leader agenda inputs and leader-specific message text are deferred-to-WP-153. This does not defer displaying the events and their public details.
 
 The UI-655 warning for `SpreadReligion` ships in [WP-121d](WP-121d-expose-missionary-and-inquisition-actions.md). [WP-120c](WP-120c-confirm-promise-breaking-commands.md) covers founding and submitting or answering joint-war proposals. The warning within the war preview remains here.
 

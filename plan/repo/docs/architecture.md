@@ -648,6 +648,8 @@ The public rules API exposes the DIP-965 planner queries: `wouldAccept(state, ct
 
 The diplomacy screen reads `relationship`, `attitude`, `dealValue`, `dealSuggest`, `peaceSuggest`, and `warScore` through `rules/api.ts`, without mutating game state.
 
+`tradableItems(state, ctx, viewer, other, mode)` returns both inventories with treasury, item limits and refusal keys, or null before contact. `warPreview(state, ctx, command)` returns a declaration refusal or public consequences from resolving the actual declaration against an isolated copy of the state and visibility cache. Neither selector dispatches to the live game.
+
 The city-state public queries are `warTargets(state, cityState)` (CS-800), `peaceAnswer(state, rules, cityState, civ)` (the CS-830 rejection key or null after the DIP-410 validation gate), and `heldEnvoysBeforeConquest(state, cityState, civ)` (CS-900).
 
 WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percentage), `loyalty.occupationImmune`, `city.acquired` and `city.garrisoned`. The acquisition predicate reads `CityAcquisition.how`; the garrison predicate reads the city owner's land military at the City Center (LOY-210).

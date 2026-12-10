@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-120a](WP-120a-prompt-for-pending-proposals.md) |
-| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md) |
+| Unblocks | [WP-120](WP-120-expose-relations-deals-and-diplomatic-prompts.md), [WP-120c](WP-120c-confirm-promise-breaking-commands.md), [WP-120d](WP-120d-forecast-diplomacy-actions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

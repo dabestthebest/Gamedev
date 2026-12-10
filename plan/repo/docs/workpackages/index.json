@@ -6095,7 +6095,8 @@
         "WP-110",
         "WP-120a",
         "WP-120b",
-        "WP-120c"
+        "WP-120c",
+        "WP-120d"
       ],
       "unblocks": [
         "WP-121"
@@ -6174,7 +6175,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-120a"],
-      "unblocks": ["WP-120", "WP-120c"],
+      "unblocks": ["WP-120", "WP-120c", "WP-120d"],
       "owns": [
         "src/rules/api.ts",
         "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120a-prompt-for-pending-proposals.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120c-confirm-promise-breaking-commands.md}",
@@ -6209,6 +6210,31 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md"],
       "specRefs": [],
       "goal": "Confirm breaking diplomatic promises before founding or agreeing to joint war.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-120d",
+      "slug": "forecast-diplomacy-actions",
+      "title": "Forecast diplomacy actions",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-120b"],
+      "unblocks": ["WP-120"],
+      "owns": [
+        "src/rules/api.ts",
+        "src/rules/diplomacy/{delivery,tradableItems,warPreview}.ts",
+        "docs/workpackages/{index.json,README.md,WP-120-expose-relations-deals-and-diplomatic-prompts.md,WP-120b-publish-diplomacy-screen-selectors.md,WP-120d-forecast-diplomacy-actions.md}",
+        "docs/architecture.md",
+        "docs/progress/log/WP-120d.md",
+        "tests/acceptance/wp-120d-forecast-diplomacy-actions.test.ts"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Publish read-only tradables and war declaration forecasts for the diplomacy UI.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

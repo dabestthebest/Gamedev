@@ -12,7 +12,8 @@ import {
   SYSTEMS,
   SLICE_KEYS,
 } from '#rules/_generated/registry.ts';
-import type { Command, GameState } from '#rules/_generated/registry.ts';
+import type { Command, CommandOf, GameState } from '#rules/_generated/registry.ts';
+import { describeDeclaration } from '#rules/diplomacy/warPreview.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import { runItemGates } from '#rules/effects/apply.ts';
 import { checkCoreInvariants } from '#rules/state/invariants.ts';
@@ -145,6 +146,7 @@ export { dealSuggest } from '#rules/diplomacy/dealSuggest.ts';
 export { peaceSuggest } from '#rules/diplomacy/peaceValue.ts';
 export { warScore } from '#rules/diplomacy/warScore.ts';
 export { promiseBreaks } from '#rules/diplomacy/promisePreview.ts';
+export { tradableItems } from '#rules/diplomacy/tradableItems.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';
@@ -198,5 +200,28 @@ export function applyCommand(
   return {
     ok: true,
     events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],
+  };
+}
+
+export function warPreview(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  command: CommandOf<'DeclareWar'>,
+) {
+  const validation = validateCommand(state, command, ctx);
+  if (!validation.ok) return validation;
+  const forecast = JSON.parse(JSON.stringify(state)) as GameState;
+  const previewContext = {
+    ...ctx,
+    cache: {
+      rev: ctx.cache.rev,
+      visible: new Map([...ctx.cache.visible].map(([id, tiles]) => [id, new Set(tiles)])),
+    },
+  };
+  const result = applyCommand(forecast, command, previewContext);
+  if (!result.ok) return result;
+  return {
+    ok: true as const,
+    consequences: describeDeclaration(state, forecast, ctx.rules, command, result.events)!,
   };
 }
