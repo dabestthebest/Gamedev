@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import {
+  cityStateBonuses,
   envoyTiers,
   influenceRate,
   levyPrice,
@@ -12,6 +13,7 @@ import {
 import type { Command, GameState, createContext, validateCommand } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { ActionButton } from './actionButton.tsx';
+import { CityStateBonuses } from './cityStateBonuses.tsx';
 import { empireName } from './empireContent.ts';
 import { formatNum, Num } from './num.tsx';
 
@@ -108,6 +110,7 @@ export function CityStateActions({ state, ctx, civ, leaderName, validate, submit
         const canSend = validate(one).ok;
         const levy = { type: 'LevyMilitary', civ, cityState: id } as const;
         const price = levyPrice(state, ctx, id);
+        const bonuses = cityStateBonuses(state, ctx, civ, id);
         return [
           <section key={id} aria-label={name}>
             <h3>
@@ -121,6 +124,7 @@ export function CityStateActions({ state, ctx, civ, leaderName, validate, submit
               Envoys: {record.envoys[civ] ?? 0}; tiers unlocked: {envoyTiers(state, rules, civ, id)}{' '}
               / 3
             </p>
+            {bonuses && <CityStateBonuses bonuses={bonuses} />}
             <ul aria-label="Foreign envoys">
               {state.civs
                 .filter((seat) => seat.kind === 'major' && seat.alive && seat.id !== civ)

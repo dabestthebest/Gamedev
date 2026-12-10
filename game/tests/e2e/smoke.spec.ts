@@ -824,6 +824,33 @@ test('WP-121f-AC1 WP-121f-AC2 WP-121f-AC3 UI-560 CS-700: spend envoys and levy a
   await expect(page.getByRole('status')).toHaveText('Military levied from Geneva.');
 });
 
+test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see the unique bonus become active', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, cityStateSmokeSave(true));
+  await page.getByRole('button', { name: /^City-states \(/ }).click();
+  const dialog = page.getByRole('dialog', { name: 'City-states' });
+  const geneva = dialog.getByRole('region', { name: 'Geneva' });
+  await geneva.getByText('Envoy tiers and suzerain bonus').click();
+  await expect(geneva.getByText('Current envoy bonus: +0 science per turn')).toBeVisible();
+  await expect(
+    geneva.getByText('3 envoys: +2 science in 1 city = +2 (Campus; locked)'),
+  ).toBeVisible();
+  await expect(geneva.getByText('Unique suzerain bonus (requires suzerainty)')).toBeVisible();
+  await expect(dialog.getByText('Brussels', { exact: false })).toHaveCount(0);
+  await geneva.getByRole('button', { name: 'Send multiple envoys' }).click();
+  await geneva.getByRole('spinbutton', { name: 'Envoys to send' }).fill('3');
+  await geneva.getByRole('button', { name: 'Send envoys' }).click();
+  await expect(geneva.getByText('Current envoy bonus: +4 science per turn')).toBeVisible();
+  await expect(
+    geneva.getByText('6 envoys: +2 science in 1 city = +2 (Campus; next tier)'),
+  ).toBeVisible();
+  await expect(
+    geneva.getByText('+10% science in all cities while at peace with all majors — active'),
+  ).toBeVisible();
+  await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
+});
+
 test('WP-121g-AC1 WP-121g-AC2 UI-550: start a trade route, respect its lock and automate its Trader', async ({
   page,
 }, info) => {
