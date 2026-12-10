@@ -16,6 +16,8 @@
 
 **M3 Great People:** [Point accumulation, offers, costs, and Prophet claims](log/WP-116.md).
 
+**M3 religion:** [City followers and majority](log/WP-115a.md), [founding and enhancement](log/WP-131.md), [AI choice](log/WP-124d.md), [AI scoring constants](log/WP-124e.md), and [browser picker](log/WP-121c.md).
+
 **Merged packages:** None.
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.
@@ -24,7 +26,7 @@
 
 WP-041 owns the shared effect payload shapes needed by `EffectGranted` and the corresponding type-only import permission. [WP-043](log/WP-043.md) adds reusable effect and content checks, generated effect schema validation and a generated kind registry. Production yield providers are deferred-to-WP-034 and city-state providers deferred-to-WP-105. The strict full-roster completeness check cannot yet pass.
 
-**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates are deferred-to-WP-065, city-state gates deferred-to-WP-104, worship building gates deferred-to-WP-131, and missionary gates deferred-to-WP-132.
+**WP-043 item-gate follow-up:** City queues, purchases, and production consult generated item gates. Trader gates landed in WP-065 and worship building gates in WP-131. City-state gates are deferred-to-WP-104 and missionary gates to WP-132.
 
 **WP-007 scope adjustment:** Ship terrain, map setup, starting units, the City Center and its initial buildings, and the Ancient tech tree with English strings and a frozen fixture. The full content roster belongs to later packages. Deferred unlocks and the Warrior upgrade retain their catalog IDs; they are not playable records. Full record-reference validation for those targets and full-roster parity wait for the owning packages. Use the partial content checker for this slice.
 

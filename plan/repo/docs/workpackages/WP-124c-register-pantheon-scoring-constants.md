@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / S |
 | Depends on | [WP-070c](WP-070c-register-automation-scoring-constants.md) |
-| Unblocks | [WP-124b](WP-124b-choose-ai-pantheons.md) |
+| Unblocks | [WP-124b](WP-124b-choose-ai-pantheons.md), [WP-124e](WP-124e-register-religion-scoring-constants.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

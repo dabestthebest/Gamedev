@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / S |
 | Depends on | [WP-114](WP-114-accumulate-faith-and-found-pantheons.md) |
-| Unblocks | [WP-131](WP-131-found-and-enhance-a-religion.md) |
+| Unblocks | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-115b](WP-115b-share-religion-pressure-forecast.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-510`, `REL-515`, `REL-530..REL-550` |
 

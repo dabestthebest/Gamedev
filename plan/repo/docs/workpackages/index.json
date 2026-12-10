@@ -4935,7 +4935,8 @@
       "size": "M",
       "deps": [
         "WP-131",
-        "WP-066"
+        "WP-066",
+        "WP-115b"
       ],
       "unblocks": [
         "WP-104",
@@ -4975,7 +4976,7 @@
       "type": "rules",
       "size": "S",
       "deps": ["WP-114"],
-      "unblocks": ["WP-131"],
+      "unblocks": ["WP-131", "WP-115b"],
       "owns": [
         "src/rules/religion/followers.ts",
         "src/rules/religion/system.ts",
@@ -4986,6 +4987,30 @@
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/religion.md"],
       "specRefs": ["REL-510", "REL-515", "REL-530..REL-550"],
       "goal": "Provide initial city religion records and recompute followers and majority in the founding transaction.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-115b",
+      "slug": "share-religion-pressure-forecast",
+      "title": "Share religion pressure forecast",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "rules",
+      "size": "S",
+      "deps": ["WP-115a", "WP-131"],
+      "unblocks": ["WP-115", "WP-124d"],
+      "owns": [
+        "src/rules/religion/followers.ts",
+        "src/rules/religion/selectors.ts",
+        "data/rules/constants/rel.json",
+        "tests/acceptance/wp-115b-share-religion-pressure-forecast.test.ts",
+        "docs/progress/log/WP-115b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/religion.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Share pure pressure and follower calculations before AI founding activates.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5210,7 +5235,8 @@
         "WP-120",
         "WP-127",
         "WP-121a",
-        "WP-121b"
+        "WP-121b",
+        "WP-121c"
       ],
       "unblocks": [
         "WP-158"
@@ -5287,6 +5313,39 @@
       "reads": ["AGENTS.md", "docs/design/ui-ux.md", "docs/design/religion.md"],
       "specRefs": [],
       "goal": "Deliver the UI-530 picker with WP-114; WP-121 retains the religion dashboard.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-121c",
+      "slug": "expose-religion-picker",
+      "title": "Expose religion picker",
+      "milestone": "M3",
+      "lane": "F",
+      "type": "ui",
+      "size": "S",
+      "deps": [
+        "WP-131"
+      ],
+      "unblocks": [
+        "WP-121",
+        "WP-124d"
+      ],
+      "owns": [
+        "src/client/main.tsx",
+        "src/client/ui/religionPicker.tsx",
+        "tests/e2e/smoke.spec.ts",
+        "tests/support/religionSmokeSave.ts",
+        "docs/progress/log/WP-121c.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Land the UI-530 founding and enhancement picker with blocker activation.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5387,7 +5446,8 @@
         "WP-119",
         "WP-123",
         "WP-124a",
-        "WP-124b"
+        "WP-124b",
+        "WP-124d"
       ],
       "unblocks": [
         "WP-125",
@@ -5478,11 +5538,79 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-070c"],
-      "unblocks": ["WP-124b"],
+      "unblocks": ["WP-124b", "WP-124e"],
       "owns": ["data/rules/constants/ai.json", "src/ai/pantheons.ts", "src/ai/view.ts", "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts", "tests/acceptance/wp-124c-register-pantheon-scoring-constants.test.ts", "docs/architecture.md", "docs/progress/log/WP-124c.md"],
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/ai.md"],
       "specRefs": [],
       "goal": "Register the canonical AI pantheon scoring scalars in the existing AI namespace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124d",
+      "slug": "choose-ai-religions",
+      "title": "Choose AI religions",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-131",
+        "WP-124e",
+        "WP-115b",
+        "WP-121c"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/religions.ts",
+        "src/ai/view.ts",
+        "src/ai/plan.ts",
+        "src/rules/turn/system.ts",
+        "tests/acceptance/wp-124d-choose-ai-religions.test.ts",
+        "docs/progress/log/WP-124d.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Land the AI-720 choice with blocker activation.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124e",
+      "slug": "register-religion-scoring-constants",
+      "title": "Register religion scoring constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-124c"
+      ],
+      "unblocks": [
+        "WP-124d"
+      ],
+      "owns": [
+        "data/rules/constants/ai.json",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts",
+        "tests/acceptance/wp-124e-register-religion-scoring-constants.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-124e.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/religion.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Register the canonical belief horizon and focus multiplier in the existing AI namespace.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -5757,10 +5885,28 @@
         "WP-115a"
       ],
       "unblocks": [
-        "WP-115"
+        "WP-115",
+        "WP-121c",
+        "WP-124d",
+        "WP-115b"
       ],
       "owns": [
+        "src/data/religionNames.ts",
         "src/rules/religion/**/!(slice|commands|events).ts",
+        "src/rules/cities/production.ts",
+        "src/rules/cities/system.ts",
+        "src/rules/cities/treasury.ts",
+        "src/rules/culture/policies.ts",
+        "src/rules/culture/system.ts",
+        "src/rules/districts/buildings.ts",
+        "data/rules/buildings.json",
+        "data/rules/beliefs.json",
+        "data/rules/constants/rel.json",
+        "data/schema/buildings.schema.json",
+        "data/i18n/en/beliefs.json",
+        "data/i18n/en/empire.json",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
+        "tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts",
         "tests/unit/rules/religion/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-131-found-and-enhance-a-religion.test.ts",
         "docs/progress/log/WP-131.md"

@@ -2,6 +2,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { pendingDedications } from '#rules/eras/dedications.ts';
+import { canFoundReligion } from '#rules/religion/founding.ts';
 import { canFoundPantheon } from '#rules/religion/pantheons.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { traderNeedsOrders } from '#rules/trade/routes.ts';
@@ -10,6 +11,8 @@ export function getBlockers(state: Readonly<GameState>, civ: CivId, ctx: RulesCo
   const blockers = [];
   if (pendingDedications(state, civ)) blockers.push({ kind: 'dedication', hard: true });
   if (state.world.villageOffers[civ]) blockers.push({ kind: 'villageReward', hard: true });
+  if (canFoundReligion(state, ctx.rules, civ))
+    blockers.push({ kind: 'foundReligion', hard: false });
   if (!state.civs[civ]?.isHuman) {
     if (canFoundPantheon(state, ctx.rules, civ)) blockers.push({ kind: 'pantheon', hard: false });
     return blockers;

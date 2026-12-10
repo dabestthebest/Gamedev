@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md) |
+| Depends on | [WP-131](WP-131-found-and-enhance-a-religion.md), [WP-066](WP-066-run-trade-routes-yields-and-posts.md), [WP-115b](WP-115b-share-religion-pressure-forecast.md) |
 | Unblocks | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-132](WP-132-execute-missionary-and-inquisition-actions.md), [WP-152](WP-152-implement-english-arabian-and-roman-uniques.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `REL-500`, `REL-520`, `REL-560..REL-595` |

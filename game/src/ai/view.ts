@@ -27,11 +27,13 @@ import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
 import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
 import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
+import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
+import { chooseAIReligion } from './religions.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
 
@@ -218,6 +220,125 @@ export function aiView(
     }
     return values;
   }
+  function religionChoice(enhance = false) {
+    const choices = legal().filter(
+      (command): command is Extract<Command, { type: 'FoundReligion' | 'EnhanceReligion' }> =>
+        enhance ? command.type === 'EnhanceReligion' : command.type === 'FoundReligion',
+    );
+    if (!choices.length) return undefined;
+    const { rules } = ctx;
+    const ownCities = new Set(cities.map(({ id }) => id));
+    const seenCities = Object.values(state.cities).filter(
+      ({ id, tile }) => ownCities.has(id) || visible(tile),
+    );
+    const seen = new Set(seenCities.map(({ id }) => id));
+    const religions = Object.values(state.religion.religions);
+    const founded = religions.find(({ founder }) => founder === civ)?.id;
+    const holyCities = new Map(religions.map(({ id, holyCity }) => [holyCity, id]));
+    const districts = Object.values(state.districts.byTile).filter(
+      ({ city, tile }) => ownCities.has(city) || (seen.has(city) && visible(tile)),
+    );
+    const districtType = (type: string) => baseDistrictType(rules, type);
+    const sites = districts.filter(
+      (district) =>
+        districtType(district.type) === 'dist.holy_site' && districtActive(state, rules, district),
+    );
+    const ownSites = sites.filter(({ city }) => ownCities.has(city));
+    const known = state.tech.civs[civ]?.known ?? [];
+    const scripture = new Map(
+      religions.map(({ id, founder, beliefs }) => {
+        let total = 0;
+        if (state.civs[founder]?.alive)
+          for (const belief of beliefs) {
+            const effects = rules.records[belief]?.effects as
+              | readonly {
+                  kind: string;
+                  params: { pct?: number; from?: string };
+                  when: readonly { kind: string; params: { tech?: string } }[];
+                }[]
+              | undefined;
+            for (const { kind, params, when } of effects ?? [])
+              if (
+                kind === 'religionPressure.pct' &&
+                params.from === 'religionCities' &&
+                when.every(
+                  ({ kind, params }) =>
+                    founder === civ &&
+                    kind === 'owner.knowsTech' &&
+                    known.some((tech) => tech === params.tech),
+                )
+              )
+                total += params.pct ?? 0;
+          }
+        return [id, total] as const;
+      }),
+    );
+    const policy = (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
+      (total, { effect: { kind, params, scope } }) =>
+        kind === 'religionPressure.pct' &&
+        scope === 'civ' &&
+        params.from === 'ownStateReligionCities' &&
+        typeof params.pct === 'number'
+          ? total + params.pct
+          : total,
+      0,
+    );
+    const world: PressureWorld = {
+      cities: seenCities.map(({ id, tile, population }) => ({
+        id,
+        tile,
+        population,
+        holySite: sites.some(({ city }) => city === id),
+        holyCity: holyCities.get(id) ?? null,
+        pressure: state.religion.cities[id]?.pressure ?? {
+          none: rules.constants.REL!.NEW_CITY_PRESSURE_PER_POP! * population,
+        },
+        majority: state.religion.cities[id]?.majority ?? null,
+      })),
+      routes: Object.values(state.trade.routes).filter(
+        ({ owner, origin, destination }) =>
+          owner === civ && seen.has(origin) && seen.has(destination),
+      ),
+      distance,
+      percent: ({ id }, religion) =>
+        (scripture.get(religion) ?? 0) +
+        (ownCities.has(id) && (religion === founded || !scripture.has(religion)) ? policy : 0),
+    };
+    const range = rules.constants.REL!.PRESSURE_RANGE!;
+    const nearby = world.cities.filter(
+      ({ id, tile }) =>
+        !ownCities.has(id) && cities.some((city) => distance(tile, city.tile) <= range),
+    );
+    const memory = state.ai[civ];
+    const queuedSettlers = cities
+      .flatMap(({ queue }) => queue)
+      .filter((item) => item.kind === 'unit' && item.id === 'unit.settler').length;
+    const education = new Set(['dist.campus', 'dist.theater_square']);
+    const buildingCount = (type: string) =>
+      ownSites.filter(({ buildings }) =>
+        buildings.some(({ id, pillaged }) => id === type && !pillaged),
+      ).length;
+    return chooseAIReligion(rules, choices, world, ownCities, {
+      plannedCities: (memory?.settleTargets ?? []).slice(0, queuedSettlers),
+      shrines: buildingCount('bld.shrine'),
+      temples: buildingCount('bld.temple'),
+      educationCities: cities.filter(
+        ({ id }) =>
+          districts.some(({ city, type }) => city === id && education.has(districtType(type))) ||
+          Object.values(memory?.cityPlans[id] ?? {}).some((type) =>
+            education.has(districtType(type)),
+          ),
+      ).length,
+      foreignReligionNearby: nearby.some(
+        ({ majority }) => majority !== null && majority !== founded,
+      ),
+      neighbourFollows:
+        founded !== undefined && nearby.some(({ majority }) => majority === founded),
+      recentReligiousFaith: 0,
+      aggression: (memory?.numbers['pers.aggression'] ?? 100) / 100,
+      focusYield: memory?.focus === 'domination' ? 'production' : (memory?.focus ?? null),
+    });
+  }
   return {
     major: own?.kind === 'major',
     turn: state.meta.turn,
@@ -371,6 +492,7 @@ export function aiView(
     dangerTo: (unit: GameState['units'][number], tile: number) =>
       (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile),
     legal,
+    religionChoice,
     pantheonChoice: () =>
       getBlockers(state, civ, ctx).some(({ kind }) => kind === 'pantheon')
         ? chooseAIPantheon(legal(), pantheonValues)

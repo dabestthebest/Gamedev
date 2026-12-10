@@ -64,6 +64,8 @@ export function planCivTurn(
     const chooseReward = () => attempt(view().villageChoice());
     chooseReward();
     attempt(view().pantheonChoice());
+    attempt(view().religionChoice());
+    attempt(view().religionChoice(true));
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -151,6 +153,7 @@ export function planCivTurn(
     automateUnits(view, civ, false, attempt, batch, chooseReward);
     chooseReward();
     attempt(view().pantheonChoice());
+    attempt(view().religionChoice());
   }
   const current = view();
   attempt({

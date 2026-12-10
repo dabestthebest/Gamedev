@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md), [WP-124b](WP-124b-choose-ai-pantheons.md) |
+| Depends on | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md), [WP-124b](WP-124b-choose-ai-pantheons.md), [WP-124d](WP-124d-choose-ai-religions.md) |
 | Unblocks | [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-153](WP-153-apply-leader-personalities-and-difficulty.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
@@ -43,6 +43,8 @@ Canonical input: [ai.md](../design/ai.md#218-religion).
 - **AI-730** **Faith**, in order, each item priced at most `(100 - FAITH_RESERVE_PCT)`% of faith (except 1 and 2): (1) pantheon; (2) prophet patronage with at most `PROPHET_PATRON_MAX_MISSING` points missing and a slot left; (3) `LaunchInquisition` when the Holy City or capital has over `INQUISITION_FOREIGN_PCT`% foreign followers or a foreign Missionary is adjacent; (4) Enhance; (5) one internal Missionary per `MISSIONARY_PER_CITIES` own cities not following the state religion; (6) worship buildings; (7) external Missionaries within the cap, only to cities `spreadPreview` shows flipping within pressure range of 2+ cities of its religion; (8) Shrine, Temple, Jesuit buildings; (9) faith patronage (AI-780) above `FAITH_BANK_MAX`. No Missionary targets a major the AI is Friendly or allied with or holds an active `promise.stop_converting` toward; city-states are fair targets. A foreign conversion of an own city prompts a `promise.stop_converting` request (AI-825).
 
 Pantheon selection lands with WP-114 in [WP-124b](WP-124b-choose-ai-pantheons.md); this package retains AI-710's Holy Site, Shrine and Temple planning and later AI-730 faith spending.
+
+Religion founding and enhancement selection land with WP-131 in [WP-124d](WP-124d-choose-ai-religions.md).
 
 ### 2.19 Trade, policies and dedications
 
