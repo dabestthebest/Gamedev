@@ -100,17 +100,18 @@ const system = {
         claimTiles(state, ctx, city, ctx.rules.constants.CITY?.WONDER_CLAIM_TILES ?? 2, 'wonder');
     },
     EffectGranted(state, { target, effect, source }, ctx) {
+      const city = target.kind === 'city' ? state.cities[target.city] : undefined;
+      const recipient = target.kind === 'civ' ? target.civ : city?.owner;
       if (
-        target.kind === 'civ' &&
+        (target.kind === 'civ' || source.kind === 'greatPerson') &&
         effect.kind === 'gold' &&
         typeof effect.params.amount === 'number' &&
-        state.civs[target.civ]
+        recipient !== undefined &&
+        state.civs[recipient]
       ) {
-        addGold(state, ctx, target.civ, effect.params.amount, 'grant');
+        addGold(state, ctx, recipient, effect.params.amount, 'grant');
         return;
       }
-      if (target.kind !== 'city') return;
-      const city = state.cities[target.city];
       if (!city) return;
       if (effect.kind === 'tiles' && typeof effect.params.count === 'number')
         claimTiles(state, ctx, city, effect.params.count, 'reward');

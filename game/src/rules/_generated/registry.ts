@@ -313,6 +313,7 @@ export const HANDLERS = {
   Pillage: system6.commands.Pillage,
   SetPin: system6.commands.SetPin,
   ChooseDedication: system9.commands.ChooseDedication,
+  ActivateGreatPerson: system12.commands.ActivateGreatPerson,
   RecruitGreatPerson: system12.commands.RecruitGreatPerson,
   PassGreatPerson: system12.commands.PassGreatPerson,
   PatronizeGreatPerson: system12.commands.PatronizeGreatPerson,

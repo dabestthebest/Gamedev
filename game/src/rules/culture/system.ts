@@ -44,8 +44,13 @@ const system = {
         createGreatWork(state, ctx, target.city, source);
         return;
       }
-      if (target.kind !== 'civ') return;
-      const { civ } = target;
+      const civ =
+        target.kind === 'civ'
+          ? target.civ
+          : target.kind === 'city' && source.kind === 'greatPerson' && effect.kind === 'culture'
+            ? state.cities[target.city]?.owner
+            : undefined;
+      if (civ === undefined) return;
       const amount =
         effect.kind === 'culture'
           ? effect.params.amount

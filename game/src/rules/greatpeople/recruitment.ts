@@ -3,17 +3,14 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameEvent, GameState } from '#rules/_generated/registry.ts';
 import { cityGreatPersonPoints } from '#rules/cities/gpp.ts';
 import { spawn } from '#rules/cities/production.ts';
-import { greatWorkSlotFor } from '#rules/culture/greatWorks.ts';
-import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
-import { isCoastal } from '#rules/map/selectors.ts';
 import { openSlots } from '#rules/religion/prophets.ts';
 import type { CivId, GreatPersonClassId, GreatPersonId, UnitTypeId } from '#rules/state/ids.ts';
-import type { City } from '#rules/state/types.ts';
 import { createUnit } from '#rules/units/placement.ts';
+import { meetsSite } from './activation.ts';
 import { classes, greatPersonCost, offer, prophet, recomputeOffers } from './offers.ts';
 import { canStillGetProphet } from './selectors.ts';
 
@@ -78,25 +75,6 @@ export function notifyAvailable(
 
 const beforeAvailable = (state: Readonly<GameState>, rules: Ruleset) =>
   new Map(state.civs.map(({ id }) => [id, available(state, rules, id)]));
-
-function meetsSite(state: Readonly<GameState>, rules: Ruleset, city: City, person: GreatPersonId) {
-  const site = rules.records[person]?.site as { kind: string; district: string | null } | undefined;
-  const active = activeDistricts(state, rules, city.id);
-  const has = (district: string) =>
-    active.some(({ type }) => baseDistrictType(rules, type) === district);
-  switch (site?.kind) {
-    case 'ownCity':
-      return !site.district || has(site.district);
-    case 'coastalCity':
-      return has('dist.harbor') || isCoastal(state, city.tile);
-    case 'wonderSite':
-      return Object.values(state.wonders.sites).some((site) => site.city === city.id);
-    case 'greatWorkSlot':
-      return greatWorkSlotFor(state, rules, city.id) !== null;
-    default:
-      return true;
-  }
-}
 
 function spawnPerson(
   state: GameState,

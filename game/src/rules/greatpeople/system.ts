@@ -4,6 +4,7 @@ import { addFaith } from '#rules/engine/treasury.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import { prophetCost } from '#rules/religion/prophets.ts';
 import type { CivId, EraId, GreatPersonClassId } from '#rules/state/ids.ts';
+import { activateGreatPerson } from './activation.ts';
 import { greatPersonAura } from './aura.ts';
 import { greatPersonLegacy } from './legacy.ts';
 import { classes, hasClaimedProphet, offer, prophet, recomputeOffers } from './offers.ts';
@@ -85,8 +86,9 @@ export default {
     RecruitGreatPerson: recruitGreatPerson,
     PassGreatPerson: passGreatPerson,
     PatronizeGreatPerson: patronizeGreatPerson,
+    ActivateGreatPerson: activateGreatPerson,
   },
-  deferredCommands: ['ActivateGreatPerson'],
+  deferredCommands: [],
   reactions: {
     CivTurnEnded(state, { civ }, ctx) {
       if (major(state, civ)) state.greatPeople.autoEligible[civ] = available(state, ctx.rules, civ);
@@ -153,6 +155,8 @@ export default {
     },
     CivEliminated(state, { civ }) {
       delete state.greatPeople.points[civ];
+      delete state.greatPeople.passed[civ];
+      delete state.greatPeople.autoEligible[civ];
     },
   },
   init(state: GameState, ctx: RulesContext<Ruleset>) {
