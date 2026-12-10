@@ -35,6 +35,7 @@ import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { FreeCityPrompt } from '#client/ui/freeCityPrompt.tsx';
 import { PantheonPicker } from '#client/ui/pantheonPicker.tsx';
 import { ProposalPrompt } from '#client/ui/proposalPrompt.tsx';
+import { PromiseWarning } from '#client/ui/promiseWarning.tsx';
 import { ReligionPicker } from '#client/ui/religionPicker.tsx';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
@@ -190,6 +191,7 @@ function App() {
     suggest(null);
   }
   const [pendingAttack, setPendingAttack] = useState<UnitAttack | StructureStrike | null>(null);
+  const [pendingPromise, setPendingPromise] = useState<{ command: Command; message: string }>();
   function showCity(id: number | null) {
     if (id !== cityId) {
       setEncampment(null);
@@ -455,8 +457,19 @@ function App() {
   useEffect(() => {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
-  async function run(command: Command, message: string) {
+  async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
+    if (
+      !confirmedPromise &&
+      (command.type === 'FoundCity' ||
+        command.type === 'Propose' ||
+        command.type === 'RespondProposal') &&
+      validate(command).ok &&
+      promiseBreaks(state, rules, command).length
+    ) {
+      setPendingPromise({ command, message });
+      return;
+    }
     if (command.type !== 'SetPin' || layoutPending) clearLayout();
     setPendingAttack(null);
     if (command.type === 'EndTurn') setThinking(true);
@@ -557,7 +570,13 @@ function App() {
         )
           return;
         const key = event.key.toLowerCase();
-        if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+        if (key === 'b' && unit) {
+          const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
+          if (!unavailable && validate(command).ok) {
+            event.preventDefault();
+            void run(command, 'City founded.');
+          }
+        } else if (/^[0-6]$/.test(key)) lens.choose(Number(key));
         else if (key === 'y') lens.toggle('yields');
         else if (key === 'q') lens.toggle('resources');
         else if (key === 'g') lens.toggle('grid');
@@ -615,6 +634,7 @@ function App() {
           const next = createController({ ...setup, seed: value, mapType }, rules, workerHost());
           game.dispose();
           setGame(next);
+          setPendingPromise(undefined);
           select(null);
           showCity(null);
           setPendingAttack(null);
@@ -632,6 +652,7 @@ function App() {
         }}
         load={async (id) => {
           const record = await game.load(await (await saves).read(id));
+          setPendingPromise(undefined);
           minimizeCapture(undefined);
           setGameId(record.gameId);
           setStarted(performance.now());
@@ -834,6 +855,7 @@ function App() {
           <ActionButton
             className="action"
             action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
+            hotkey="B"
             validate={validate}
             unavailable={unavailable}
             dispatch={(action) => void run(action, 'City founded.')}
@@ -1380,6 +1402,20 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {pendingPromise && (
+        <PromiseWarning
+          command={pendingPromise.command}
+          promises={promiseBreaks(state, rules, pendingPromise.command)}
+          rules={rules}
+          leaderName={leaderName}
+          validate={validate}
+          cancel={() => setPendingPromise(undefined)}
+          confirm={() => {
+            setPendingPromise(undefined);
+            void run(pendingPromise.command, pendingPromise.message, true);
+          }}
+        />
+      )}
     </main>
   );
 }

@@ -10,6 +10,7 @@ import {
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
+import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
 import { religionSmokeSave } from '../support/religionSmokeSave.ts';
 import { explorerSmokeSave, villageSmokeSave } from '../support/villageSmokeSave.ts';
@@ -528,6 +529,46 @@ test('WP-028a-AC1 WP-028a-AC2 WP-028a-AC3 UI-470 DIST-770 DIST-775: queue a wond
     page.getByRole('button', { name: 'Move Pyramids (tile 1) — lose 0 production', exact: true }),
   ).toBeEnabled();
   await page.screenshot({ path: info.outputPath('wonder-site-queued.png') });
+});
+
+test('WP-120c-AC1 WP-120c-AC2 UI-655: confirm the cost of breaking a settling promise', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, promiseSmokeSave());
+  const settler = page.getByRole('button', { name: /^Settler/ });
+  await settler.click();
+  const found = page.getByRole('button', { name: 'Found City' });
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await found.click();
+  await expect(warning).toContainText('This breaks your promise to Rome: Do not settle near us.');
+  await expect(warning).toContainText('Grievance +40, attitude');
+  await page.screenshot({ path: info.outputPath('settling-promise-warning.png') });
+  await warning.getByRole('button', { name: 'Cancel' }).click();
+  await expect(found).toBeFocused();
+  await expect(settler).toBeVisible();
+  await page.keyboard.press('b');
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(settler).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('City founded.');
+});
+
+test('WP-120c-AC3 UI-655 UI-670: cancel and reopen a joint-war promise warning', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, promiseSmokeSave(true));
+  const proposal = page.getByRole('dialog', { name: /Joint war from/ });
+  const accept = proposal.getByRole('button', { name: 'Accept', exact: true });
+  const warning = page.getByRole('dialog', { name: 'Break a promise?' });
+  await accept.click();
+  await expect(warning).toContainText('This breaks your promise to Rome');
+  await page.screenshot({ path: info.outputPath('joint-war-promise-warning.png') });
+  await page.keyboard.press('Escape');
+  await expect(warning).toHaveCount(0);
+  await expect(accept).toBeFocused();
+  await accept.click();
+  await warning.getByRole('button', { name: 'Break the promise' }).click();
+  await expect(proposal).toHaveCount(0);
+  await expect(page.getByRole('status')).toContainText('Proposal accepted.');
 });
 
 test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a proposal; show the envoy breakdown', async ({
