@@ -717,6 +717,16 @@ test('WP-068b review: an empty yield hex deselects the unit and opens its previe
   await expect(page.getByLabel('Tile preview')).toContainText('Tile 149');
 });
 
+test('WP-068b review: Tab after clicking a hex reaches its preview', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const hex = page.getByRole('button', { name: 'Inspect tile 236', exact: true });
+  await hex.locator(':scope > polygon').first().click();
+  await page.keyboard.press('Tab');
+  await expect(
+    page.getByLabel('Tile preview').getByRole('button', { name: 'Spices' }),
+  ).toBeFocused();
+});
+
 test('WP-068b review: Shift-click explains a full production queue without changing it', async ({
   page,
 }) => {

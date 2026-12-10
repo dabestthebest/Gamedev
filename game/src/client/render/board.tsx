@@ -58,7 +58,7 @@ export function Board({
   choose(tile: number): void;
   contextAction?(tile: number): void;
   marks?: ReadonlyMap<number, TileMark>;
-  inspect?(tile: number | null, keyboard: boolean): void;
+  inspect?(tile: number | null): void;
   renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
 }) {
@@ -134,8 +134,8 @@ export function Board({
         const onCamera = hexIntersectsViewport({ x, y }, bounds);
         const actionable = (target || attackTarget || own || ownCity) && onCamera;
         const inspectable = !!mark && onCamera;
-        const activate = (keyboard: boolean) => {
-          inspect?.(mark ? tile : null, keyboard);
+        const activate = () => {
+          inspect?.(mark ? tile : null);
           choose(tile);
         };
         const label = attackTarget
@@ -157,7 +157,7 @@ export function Board({
             role={actionable || inspectable ? 'button' : undefined}
             aria-label={actionable || inspectable ? label : undefined}
             tabindex={actionable || inspectable ? 0 : undefined}
-            onClick={() => activate(false)}
+            onClick={activate}
             onContextMenu={(event) => {
               if (!contextAction) return;
               event.preventDefault();
@@ -166,7 +166,7 @@ export function Board({
             onKeyDown={(e) => {
               if ((actionable || inspectable) && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
-                if (!e.repeat) activate(true);
+                if (!e.repeat) activate();
               }
             }}
           >

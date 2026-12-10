@@ -151,7 +151,6 @@ function App() {
     revision: number;
   } | null>(null);
   const inspectedTile = inspection?.tile ?? null;
-  const [focusPreview, setFocusPreview] = useState(false);
   useEffect(() => {
     if (pendingPolicy && !policyDialog.current?.open) policyDialog.current?.showModal();
   }, [pendingPolicy]);
@@ -418,13 +417,12 @@ function App() {
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={marks}
-            inspect={(tile, keyboard) => {
+            inspect={(tile) => {
               const mark = tile === null ? undefined : marks.get(tile);
               const next =
                 tile !== null && tile !== inspectedTile && mark
                   ? { tile, mark, fog: game.fog(tile), revision }
                   : null;
-              setFocusPreview(!!next && keyboard);
               inspectTile(next);
             }}
             renderMark={renderMapMark}
@@ -474,7 +472,6 @@ function App() {
               mark={inspectedMark}
               rules={rules}
               open={civilopedia.open}
-              focus={focusPreview}
             />
           )}
         </section>
