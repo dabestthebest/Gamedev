@@ -122,7 +122,8 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-057"></a>[WP-057: Connect roads and read resource stocks](WP-057-connect-roads-and-read-resource-stocks.md) | A | [WP-073](#wp-073) | `TILE-400..TILE-480`, `TILE-800..TILE-950` |
 | <a id="wp-058"></a>[WP-058: Enable ships, embarking and harbour access](WP-058-enable-ships-embarking-and-harbour-access.md) | A | [WP-055](#wp-055), [WP-057](#wp-057) | `UNIT-310..UNIT-380` |
 | <a id="wp-059"></a>[WP-059: Promote, upgrade and resupply units](WP-059-promote-upgrade-and-resupply-units.md) | A | [WP-057](#wp-057), [WP-058](#wp-058) | `UNIT-810..UNIT-995` |
-| <a id="wp-060"></a>[WP-060: Resolve walls, bombardment and siege](WP-060-resolve-walls-bombardment-and-siege.md) | A | [WP-018](#wp-018), [WP-055](#wp-055), [WP-058](#wp-058) | `UNIT-680..UNIT-735` |
+| <a id="wp-060a"></a>[WP-060a: Record the Steel transition](WP-060a-record-steel-transition.md) | H | [WP-061](#wp-061) | — |
+| <a id="wp-060"></a>[WP-060: Resolve walls, bombardment and siege](WP-060-resolve-walls-bombardment-and-siege.md) | A | [WP-018](#wp-018), [WP-055](#wp-055), [WP-058](#wp-058), [WP-060a](#wp-060a) | `UNIT-680..UNIT-735` |
 | <a id="wp-061"></a>[WP-061: Award eurekas and complete the tech tree](WP-061-award-eurekas-and-complete-the-tech-tree.md) | C | [WP-019](#wp-019), [WP-053](#wp-053), [WP-055](#wp-055), [WP-057](#wp-057) | `TECH-400..TECH-470`, `TECH-600`, `TECH-700..TECH-720`, `TECH-900..TECH-910` |
 | <a id="wp-062"></a>[WP-062: Buy and grant social policies](WP-062-buy-and-grant-social-policies.md) | C | [WP-051](#wp-051), [WP-053](#wp-053), [WP-053h](#wp-053h), [WP-061](#wp-061) | `POL-010..POL-350` |
 | <a id="wp-063"></a>[WP-063: Apply policy effects and great-work slots](WP-063-apply-policy-effects-and-great-work-slots.md) | C | [WP-055](#wp-055), [WP-075](#wp-075) | `POL-500..POL-670` |

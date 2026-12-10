@@ -1,6 +1,6 @@
 # M2 completion audit
 
-All 51 catalog entries have a progress log. This audit reconciles those logs and their recorded follow-ups; it is not a fresh replay of all 51 packages or sign-off on human playtest gates. **Complete** means no outstanding package-owned scope was identified in the logs. **Deferred** names a later owner. **Open** names unfinished or unverified work still owned by an M2 package. Older deferrals are treated as closed only where a later log records the work.
+All 52 catalog entries have a progress log. This audit reconciles those logs and their recorded follow-ups; it is not a fresh replay of every package or sign-off on human playtest gates. **Complete** means no outstanding package-owned scope was identified in the logs. **Deferred** names a later owner. **Open** names unfinished or unverified work still owned by an M2 package. Older deferrals are treated as closed only where a later log records the work.
 
 | Package | Audit result |
 |---|---|
@@ -22,6 +22,7 @@ All 51 catalog entries have a progress log. This audit reconciles those logs and
 | WP-057 | Deferred: live resource copies from deals (WP-109) and Zanzibar (WP-105). |
 | WP-058 | Complete. |
 | WP-059 | Deferred: unshipped successor and unique rows (WP-053/WP-150); the logged live upgrade cost source is the Professional Army policy (WP-062/WP-063). |
+| WP-060a | Complete: Steel research event marks the half-known transition. |
 | WP-060 | Open: non-major Steel transition and full-roster naval and siege coverage (WP-060/WP-053). Deferred: live city transfer WP-100 and war declarations WP-107. |
 | WP-061 | Deferred: special eureka producers including Free Inquiry (WP-103) and wonder completion (WP-118); ordinary reactions and Future Tech progression are implemented. |
 | WP-062 | Deferred: era score WP-102, loyalty WP-112/WP-130, religion and faith WP-115/WP-132/WP-133, Great People WP-116/WP-134, wonders WP-118, trade WP-119, envoys WP-128, and uniques WP-151; remaining M2 consumers WP-063. |

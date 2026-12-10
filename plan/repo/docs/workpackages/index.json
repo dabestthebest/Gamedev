@@ -2702,6 +2702,30 @@
       "pr": null
     },
     {
+      "id": "WP-060a",
+      "slug": "record-steel-transition",
+      "title": "Record the Steel transition",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-061"],
+      "unblocks": ["WP-060"],
+      "owns": [
+        "src/rules/tech/events.ts",
+        "src/rules/tech/completion.ts",
+        "tests/acceptance/wp-060a-record-steel-transition.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-060a.md"
+      ],
+      "reads": ["docs/architecture.md", "docs/design/units-combat.md"],
+      "specRefs": [],
+      "goal": "Expose the completion that crosses the half-known Steel threshold.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-060",
       "slug": "resolve-walls-bombardment-and-siege",
       "title": "Resolve walls, bombardment and siege",
@@ -2712,7 +2736,8 @@
       "deps": [
         "WP-018",
         "WP-055",
-        "WP-058"
+        "WP-058",
+        "WP-060a"
       ],
       "unblocks": [
         "WP-070a",
@@ -2757,6 +2782,7 @@
         "WP-057"
       ],
       "unblocks": [
+        "WP-060a",
         "WP-062",
         "WP-067",
         "WP-070f",

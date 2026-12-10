@@ -5,7 +5,7 @@
 | Milestone | M2 |
 | Lane | A |
 | Type / size | rules / M |
-| Depends on | [WP-018](WP-018-predict-and-resolve-land-attacks.md), [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md) |
+| Depends on | [WP-018](WP-018-predict-and-resolve-land-attacks.md), [WP-055](WP-055-build-district-buildings-and-projects.md), [WP-058](WP-058-enable-ships-embarking-and-harbour-access.md), [WP-060a](WP-060a-record-steel-transition.md) |
 | Unblocks | [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-151](WP-151-implement-aztec-korean-and-greek-uniques.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `UNIT-680..UNIT-735` |

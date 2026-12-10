@@ -3,7 +3,12 @@ import type { EventOf } from '#rules/engine/events.ts';
 import type { T10 } from '#core/types.ts';
 
 export interface TechEventPayloads {
-  TechResearched: { civ: CivId; tech: TechId; cause: 'research' | 'eureka' | 'free' };
+  TechResearched: {
+    civ: CivId;
+    tech: TechId;
+    cause: 'research' | 'eureka' | 'free';
+    steelBecameHalfKnown?: true;
+  };
   EurekaTriggered: {
     civ: CivId;
     tech: TechId;

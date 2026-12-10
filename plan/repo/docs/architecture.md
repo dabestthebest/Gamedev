@@ -1764,7 +1764,7 @@ Every event has `type`, `seq`, `turn` and `seenBy` besides the payload (ARCH-380
 
 | Event | Owner | Payload | Log | Consumers |
 |---|---|---|---|---|
-| `TechResearched` | tech | `civ, tech, cause: 'research' \| 'eureka' \| 'free'` | yes | S, N, R |
+| `TechResearched` | tech | `civ, tech, cause: 'research' \| 'eureka' \| 'free', steelBecameHalfKnown?: true` (present only on the Steel completion that crosses the living-major threshold in TECH-900, measured before and after learning, for UNIT-730) | yes | S, N, R |
 | `EurekaTriggered` | tech | `civ, tech, cause: 'trigger' \| 'village' \| 'greatPerson' \| 'alliance' \| 'wonder'` | yes | S, N |
 | `ResearchGranted` | tech | `civ, amount: T10, cause: 'greatPerson' \| 'free' \| 'village' \| 'alliance' \| 'wonder'` (the eureka fallback, TECH-470, and great-people.md GP-730's science grant without `amount`, applied by TECH-310; a `science {amount}` grant such as DIST-650's pillage loot emits none) | yes | N |
 | `FutureTechResearched` | tech | `civ, count` | yes | N |
