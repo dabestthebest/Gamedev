@@ -15,9 +15,7 @@ type City = GameState['cities'][number];
 type Context = ReturnType<typeof createContext<Ruleset>>;
 type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Purchase = Extract<Command, { type: 'PurchaseTile' }>;
-export type CityMapMode =
-  | { kind: 'purchase' | 'pin' }
-  | { kind: 'district'; id: DistrictTypeId };
+export type CityMapMode = { kind: 'purchase' | 'pin' } | { kind: 'district'; id: DistrictTypeId };
 
 export async function submitPlacement(
   entry: Pick<ReturnType<typeof districtTiles>[number], 'buy' | 'command'>,

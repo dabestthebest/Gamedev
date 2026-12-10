@@ -14,7 +14,7 @@
 
 Show district cards and repair costs, and queue eligible repairs. [WP-077a](WP-077a-expose-city-map-placement-modes.md) implements UI-440 pins and layout, tile purchase, and district placement.
 
-- **Owns in the game repo:** `src/client/ui/cityPanel.tsx`, `src/client/ui/cityRepair.ts`, `src/client/ui/actionButton.tsx`, `src/client/main.tsx`, `tests/e2e/smoke.spec.ts`, `tests/support/layoutSmokeSave.ts`, `tests/unit/client/ui/cityRepair.test.ts`, `tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts`, `docs/progress/log/WP-077.md`.
+- **Owns in the game repo:** `src/client/ui/cityPanel.tsx`, `src/client/ui/cityRepair.ts`, `src/client/ui/actionButton.tsx`, `src/client/main.tsx`, `src/host/controller.ts`, `tests/e2e/smoke.spec.ts`, `tests/support/layoutSmokeSave.ts`, `tests/unit/client/ui/cityRepair.test.ts`, `tests/acceptance/wp-077-expose-district-management-and-map-placement.test.ts`, `docs/progress/log/WP-077.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ui-ux.md](../design/ui-ux.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

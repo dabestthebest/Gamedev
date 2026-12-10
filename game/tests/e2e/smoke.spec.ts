@@ -459,7 +459,7 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
 });
 
 test('WP-077 UI-430 review: a visible target enables Encampment strikes', async ({ page }) => {
-  await loadQuickFixture(page, layoutSmokeSave(undefined, 'ready'));
+  await loadQuickFixture(page, layoutSmokeSave('strike-ready'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Colony', exact: true }).click();
@@ -475,7 +475,7 @@ test('WP-077 UI-430 review: a visible target enables Encampment strikes', async 
 test('WP-077 UI-430 review: the Strike refusal is available on keyboard focus', async ({
   page,
 }, testInfo) => {
-  await loadQuickFixture(page, layoutSmokeSave(false, 'used'));
+  await loadQuickFixture(page, layoutSmokeSave('strike-used'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Colony', exact: true }).click();

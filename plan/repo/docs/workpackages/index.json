@@ -3949,6 +3949,7 @@
         "src/client/ui/cityRepair.ts",
         "src/client/ui/actionButton.tsx",
         "src/client/main.tsx",
+        "src/host/controller.ts",
         "tests/e2e/smoke.spec.ts",
         "tests/support/layoutSmokeSave.ts",
         "tests/unit/client/ui/cityRepair.test.ts",

@@ -3,7 +3,8 @@ import { applyCommand } from '#rules/api.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function layoutSmokeSave(mode?: 'placement' | 'repairs', strike?: 'ready' | 'used') {
+export function layoutSmokeSave(mode?: 'placement' | 'repairs' | 'strike-ready' | 'strike-used') {
+  const strike = mode === 'strike-ready' || mode === 'strike-used';
   const { state, ctx, units, tiles } = makeState(['g.g.g.', ' gSgAg.', 'g.g.gW'], {
     rules: loadRuleset(),
     units: {
@@ -54,7 +55,7 @@ export function layoutSmokeSave(mode?: 'placement' | 'repairs', strike?: 'ready'
       progress: 750,
       cost: 750,
       hp: 100,
-      strikeTurn: strike === 'used' ? state.meta.turn : null,
+      strikeTurn: mode === 'strike-used' ? state.meta.turn : null,
       pillaged: false,
       buildings: [],
     };
