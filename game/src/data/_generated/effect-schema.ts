@@ -209,7 +209,6 @@ export default {
               "const": "civ.eraAtLeast"
             },
             "params": {
-              "$comment": "deferred-to-WP-102",
               "type": "object",
               "required": [
                 "era"
@@ -236,7 +235,6 @@ export default {
               "const": "civ.noMajorWar"
             },
             "params": {
-              "$comment": "deferred-to-WP-105",
               "type": "object",
               "additionalProperties": false,
               "properties": {}
@@ -836,7 +834,6 @@ export default {
               "const": "tile.terrain"
             },
             "params": {
-              "$comment": "deferred-to-WP-105",
               "type": "object",
               "required": [
                 "terrain"
@@ -3348,7 +3345,6 @@ export default {
           "const": "yield.pctPerCount"
         },
         "params": {
-          "$comment": "deferred-to-WP-105",
           "type": "object",
           "required": [
             "yield",

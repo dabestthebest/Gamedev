@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-104](WP-104-create-and-meet-neutral-city-states.md), [WP-128a](WP-128a-register-envoy-effect-contracts.md) |
-| Unblocks | [WP-105](WP-105-resolve-suzerainty-quests-and-levies.md) |
+| Unblocks | [WP-105](WP-105-resolve-suzerainty-quests-and-levies.md), [WP-105a](WP-105a-enable-suzerainty-and-levy-contracts.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-300..CS-420` |
 

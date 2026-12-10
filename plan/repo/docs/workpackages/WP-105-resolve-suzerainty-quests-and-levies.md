@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | C |
 | Type / size | rules / M |
-| Depends on | [WP-128](WP-128-assign-envoys-and-apply-bonus-tiers.md) |
+| Depends on | [WP-128](WP-128-assign-envoys-and-apply-bonus-tiers.md), [WP-105a](WP-105a-enable-suzerainty-and-levy-contracts.md) |
 | Unblocks | [WP-111](WP-111-complete-city-state-diplomacy-and-conquest.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `CS-500..CS-740` |
@@ -18,6 +18,7 @@ Check incumbent ties, deterministic quest assignment and exact levy cost and dur
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/city-states.md](../design/city-states.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
+- **Shared consumers:** `cities/{economy,production}.ts` applies percentage yields and wonder production and verifies Jerusalem’s building purchases. `combat/land.ts` applies Kabul’s attack XP. War and conquest reconciliation remains with WP-107/WP-111.
 
 ## Spec, data and interfaces
 

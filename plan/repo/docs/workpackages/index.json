@@ -4556,6 +4556,37 @@
       "pr": null
     },
     {
+      "id": "WP-105a",
+      "slug": "enable-suzerainty-and-levy-contracts",
+      "title": "Enable suzerainty and levy contracts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-128"],
+      "unblocks": ["WP-105"],
+      "owns": [
+        "data/schema/conditions/civ.noMajorWar.schema.json",
+        "data/schema/conditions/civ.eraAtLeast.schema.json",
+        "data/schema/conditions/tile.terrain.schema.json",
+        "data/schema/effects/yield.pctPerCount.schema.json",
+        "src/rules/effects/conditions/civ.noMajorWar.ts",
+        "src/rules/effects/conditions/civ.eraAtLeast.ts",
+        "src/rules/effects/conditions/tile.terrain.ts",
+        "src/rules/effects/kinds/yield.pctPerCount.ts",
+        "src/rules/engine/units.ts",
+        "tests/acceptance/wp-105a-enable-suzerainty-and-levy-contracts.test.ts",
+        "docs/architecture.md",
+        "docs/progress/log/WP-105a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/city-states.md"],
+      "specRefs": [],
+      "goal": "Enable the existing levy transfer and suzerainty effect contracts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-105",
       "slug": "resolve-suzerainty-quests-and-levies",
       "title": "Resolve suzerainty, quests and levies",
@@ -4564,13 +4595,19 @@
       "type": "rules",
       "size": "M",
       "deps": [
-        "WP-128"
+        "WP-128",
+        "WP-105a"
       ],
       "unblocks": [
         "WP-111"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",
+        "src/rules/cities/economy.ts",
+        "src/rules/cities/production.ts",
+        "src/rules/combat/land.ts",
+        "data/rules/constants/cs.json",
+        "data/i18n/en/city-states.json",
         "tests/unit/rules/citystates/**/!(slice|commands|events).test.ts",
         "tests/acceptance/wp-105-resolve-suzerainty-quests-and-levies.test.ts",
         "docs/progress/log/WP-105.md"
@@ -5884,7 +5921,8 @@
         "WP-128a"
       ],
       "unblocks": [
-        "WP-105"
+        "WP-105",
+        "WP-105a"
       ],
       "owns": [
         "src/rules/citystates/**/!(slice|commands|events).ts",

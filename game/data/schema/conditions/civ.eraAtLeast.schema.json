@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-102",
   "type": "object",
   "required": ["era"],
   "additionalProperties": false,

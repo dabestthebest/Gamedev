@@ -23,9 +23,10 @@ import { apply as effectAppliers19 } from '../kinds/tradeRoute.yield.ts';
 import { apply as effectAppliers20 } from '../kinds/yield.flat.ts';
 import { apply as effectAppliers21 } from '../kinds/yield.fromAdjacency.ts';
 import { apply as effectAppliers22 } from '../kinds/yield.fromYield.ts';
-import { apply as effectAppliers23 } from '../kinds/yield.perCityState.ts';
-import { apply as effectAppliers24 } from '../kinds/yield.perPopulation.ts';
-import { apply as effectAppliers25 } from '../kinds/yield.perWonder.ts';
+import { apply as effectAppliers23 } from '../kinds/yield.pctPerCount.ts';
+import { apply as effectAppliers24 } from '../kinds/yield.perCityState.ts';
+import { apply as effectAppliers25 } from '../kinds/yield.perPopulation.ts';
+import { apply as effectAppliers26 } from '../kinds/yield.perWonder.ts';
 
 export const effectAppliers = {
   'adjacency.flat': effectAppliers0,
@@ -51,16 +52,23 @@ export const effectAppliers = {
   'yield.flat': effectAppliers20,
   'yield.fromAdjacency': effectAppliers21,
   'yield.fromYield': effectAppliers22,
-  'yield.perCityState': effectAppliers23,
-  'yield.perPopulation': effectAppliers24,
-  'yield.perWonder': effectAppliers25,
+  'yield.pctPerCount': effectAppliers23,
+  'yield.perCityState': effectAppliers24,
+  'yield.perPopulation': effectAppliers25,
+  'yield.perWonder': effectAppliers26,
 } as const;
 import { evaluate as conditionEvaluators0 } from '../conditions/city.producing.ts';
-import { evaluate as conditionEvaluators1 } from '../conditions/hasDistrict.ts';
+import { evaluate as conditionEvaluators1 } from '../conditions/civ.eraAtLeast.ts';
+import { evaluate as conditionEvaluators2 } from '../conditions/civ.noMajorWar.ts';
+import { evaluate as conditionEvaluators3 } from '../conditions/hasDistrict.ts';
+import { evaluate as conditionEvaluators4 } from '../conditions/tile.terrain.ts';
 
 export const conditionEvaluators = {
   'city.producing': conditionEvaluators0,
-  'hasDistrict': conditionEvaluators1,
+  'civ.eraAtLeast': conditionEvaluators1,
+  'civ.noMajorWar': conditionEvaluators2,
+  'hasDistrict': conditionEvaluators3,
+  'tile.terrain': conditionEvaluators4,
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
@@ -81,7 +89,6 @@ export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
   "unitCap.flat": "deferred-to-WP-132",
   "xp.pct": "deferred-to-WP-059",
   "yield.pct": "deferred-to-WP-055",
-  "yield.pctPerCount": "deferred-to-WP-105",
   "yield.perDistrictNeighbour": "deferred-to-WP-114",
   "yield.perFollowingCity": "deferred-to-WP-131",
   "yield.perForeignFollowers": "deferred-to-WP-131",
@@ -95,8 +102,6 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "city.holySiteOnRiver": "deferred-to-WP-114",
   "city.noSpecialtyDistrict": "deferred-to-WP-114",
   "cityHasBuilding": "deferred-to-WP-117",
-  "civ.eraAtLeast": "deferred-to-WP-102",
-  "civ.noMajorWar": "deferred-to-WP-105",
   "coastal": "deferred-to-WP-063",
   "combat.attackKind": "deferred-to-WP-059",
   "combat.opponentClass": "deferred-to-WP-059",
@@ -116,8 +121,7 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "self.class": "deferred-to-WP-013",
   "self.embarked": "deferred-to-WP-117",
   "tile.followsOwnReligion": "deferred-to-WP-133",
-  "tile.improvement": "deferred-to-WP-114",
-  "tile.terrain": "deferred-to-WP-105"
+  "tile.improvement": "deferred-to-WP-114"
 };
 
 export type EffectKindId = keyof typeof effectAppliers;

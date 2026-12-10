@@ -660,6 +660,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-state seats before calling a command handler. Unit-specific restrictions remain with the command owners (CS-150).
 
+WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` and `yield.pctPerCount` contracts for city-state effects and implements the levy branch of `transferUnit`.
+
 | Files | Why |
 |---|---|
 | `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc.json`, `.gitattributes`, `.editorconfig` | toolchain |

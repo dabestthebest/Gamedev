@@ -1,5 +1,4 @@
 {
-  "$comment": "deferred-to-WP-105",
   "type": "object",
   "required": ["yield", "each", "max", "count"],
   "additionalProperties": false,

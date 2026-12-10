@@ -174,7 +174,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-103"></a>[WP-103: Apply ages and dedications](WP-103-apply-ages-and-dedications.md) | C | [WP-102](#wp-102) | `ERA-300..ERA-580` |
 | <a id="wp-104a"></a>[WP-104a: Gate city-state commands](WP-104a-gate-city-state-commands.md) | C | [WP-004a](#wp-004a) | — |
 | <a id="wp-104"></a>[WP-104: Create and meet neutral city-states](WP-104-create-and-meet-neutral-city-states.md) | C | [WP-101](#wp-101), [WP-103](#wp-103), [WP-104a](#wp-104a), [WP-115](#wp-115) | `CS-010..CS-220` |
-| <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128) | `CS-500..CS-740` |
+| <a id="wp-105a"></a>[WP-105a: Enable suzerainty and levy contracts](WP-105a-enable-suzerainty-and-levy-contracts.md) | H | [WP-128](#wp-128) | — |
+| <a id="wp-105"></a>[WP-105: Resolve suzerainty, quests and levies](WP-105-resolve-suzerainty-quests-and-levies.md) | C | [WP-128](#wp-128), [WP-105a](#wp-105a) | `CS-500..CS-740` |
 | <a id="wp-106"></a>[WP-106: Track contact and public attitude](WP-106-track-contact-and-public-attitude.md) | C | [WP-100](#wp-100), [WP-104](#wp-104) | `DIP-010..DIP-150` |
 | <a id="wp-107"></a>[WP-107: Declare wars and settle peace](WP-107-declare-wars-and-settle-peace.md) | C | [WP-129](#wp-129) | `DIP-280..DIP-460`, `DIP-870..DIP-930` |
 | <a id="wp-108"></a>[WP-108: Enforce treaties and handle joint wars](WP-108-enforce-treaties-and-handle-joint-wars.md) | C | [WP-107](#wp-107) | `DIP-480..DIP-620` |
