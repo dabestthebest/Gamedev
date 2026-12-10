@@ -1,0 +1,10 @@
+[
+  { "id": "religion.buddhism", "colour": "#F2C14E" },
+  { "id": "religion.christianity", "colour": "#8E6BBF" },
+  { "id": "religion.confucianism", "colour": "#D1495B" },
+  { "id": "religion.hinduism", "colour": "#F28C28" },
+  { "id": "religion.islam", "colour": "#2E9E5B" },
+  { "id": "religion.judaism", "colour": "#3A7BD5" },
+  { "id": "religion.taoism", "colour": "#20B2AA" },
+  { "id": "religion.zoroastrianism", "colour": "#8C5A3C" }
+]

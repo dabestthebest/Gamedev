@@ -2152,6 +2152,7 @@
         "WP-061",
         "WP-062",
         "WP-071",
+        "WP-071a",
         "WP-053g",
         "WP-078",
         "WP-053c"
@@ -3594,6 +3595,47 @@
       "pr": null
     },
     {
+      "id": "WP-071a",
+      "slug": "register-world-system-data-contract",
+      "title": "Register world-system data contract",
+      "milestone": "M2",
+      "lane": "H",
+      "type": "contract",
+      "size": "M",
+      "deps": ["WP-053"],
+      "unblocks": ["WP-071"],
+      "owns": [
+        "src/data/ruleset.ts",
+        "tools/check-content.ts",
+        "data/rules/manifest.json",
+        "data/rules/religions.json",
+        "data/rules/city-states.json",
+        "data/rules/constants/era.json",
+        "data/rules/constants/trade.json",
+        "data/schema/religions.schema.json",
+        "data/schema/city-states.schema.json",
+        "data/schema/eras.schema.json",
+        "data/i18n/en/religions.json",
+        "data/i18n/en/city-states.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/**",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-071a-register-world-system-data-contract.test.ts",
+        "tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts",
+        "tests/acceptance/wp-053a-ruleset-manifest-categories.test.ts",
+        "tests/acceptance/wp-070c-register-automation-scoring-constants.test.ts",
+        "docs/progress/log/WP-071a.md",
+        "docs/architecture.md",
+        "docs/adr/0013-register-world-system-data-contract.md"
+      ],
+      "reads": ["docs/architecture.md", "docs/design/city-states.md", "docs/design/religion.md", "docs/design/eras-ages.md", "docs/design/trade.md"],
+      "specRefs": [],
+      "goal": "Register independently specified world data and preserve the grouped city-state registry with strict reference validation.",
+      "humanCheckpoint": "PT-2",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-071",
       "slug": "transcribe-world-system-ruleset-data",
       "title": "Transcribe world-system ruleset data",
@@ -3602,7 +3644,8 @@
       "type": "content",
       "size": "M",
       "deps": [
-        "WP-053"
+        "WP-053",
+        "WP-071a"
       ],
       "unblocks": [
         "WP-101",

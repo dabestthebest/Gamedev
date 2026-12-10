@@ -143,7 +143,8 @@ Develop cities, technologies, policies and trade on land and sea.
 | <a id="wp-070e"></a>[WP-070e: Route Traders from viewer knowledge](WP-070e-route-traders-from-viewer-knowledge.md) | D | [WP-066](#wp-066), [WP-070c](#wp-070c), [WP-070a](#wp-070a) | `AI-740` |
 | <a id="wp-070f"></a>[WP-070f: Expose read-only Builder score inputs](WP-070f-expose-read-only-builder-score-inputs.md) | D | [WP-059](#wp-059), [WP-061](#wp-061) | — |
 | <a id="wp-070g"></a>[WP-070g: Correct automation routing and scoring](WP-070g-correct-automation-routing-and-scoring.md) | D | [WP-070](#wp-070) | — |
-| <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053) | — |
+| <a id="wp-071a"></a>[WP-071a: Register world-system data contract](WP-071a-register-world-system-data-contract.md) | H | [WP-053](#wp-053) | — |
+| <a id="wp-071"></a>[WP-071: Transcribe world-system ruleset data](WP-071-transcribe-world-system-ruleset-data.md) | G | [WP-053](#wp-053), [WP-071a](#wp-071a) | — |
 | <a id="wp-072"></a>[WP-072: Compute adjacency and active district effects](WP-072-compute-adjacency-and-active-district-effects.md) | B | [WP-054](#wp-054) | `DIST-330..DIST-440` |
 | <a id="wp-073"></a>[WP-073: Remove features and harvest resources](WP-073-remove-features-and-harvest-resources.md) | A | [WP-056](#wp-056) | `TILE-700..TILE-770` |
 | <a id="wp-074"></a>[WP-074: Repair and transfer district infrastructure](WP-074-repair-and-transfer-district-infrastructure.md) | B | [WP-055](#wp-055) | `DIST-630..DIST-710`, `DIST-900..DIST-910`, `DIST-970..DIST-980` |

@@ -17,10 +17,14 @@
     "promotions.json",
     "village-rewards.json",
     "policies.json",
+    "religions.json",
+    "city-states.json",
     "constants/tile.json",
     "constants/ai.json",
     "constants/arch.json",
     "constants/city.json",
-    "constants/dist.json"
+    "constants/dist.json",
+    "constants/trade.json",
+    "constants/era.json"
   ]
 }

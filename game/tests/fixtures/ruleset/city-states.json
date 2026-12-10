@@ -1,0 +1,32 @@
+{
+  "cityStates": {},
+  "cityStateKinds": {},
+  "quests": {
+    "quest.trade_route": {
+      "id": "quest.trade_route",
+      "textKey": "QUEST_TRADE_ROUTE_DESC",
+      "targetKind": "none"
+    },
+    "quest.clear_camp": {
+      "id": "quest.clear_camp",
+      "textKey": "QUEST_CLEAR_CAMP_DESC",
+      "targetKind": "tile"
+    },
+    "quest.eureka": { "id": "quest.eureka", "textKey": "QUEST_EUREKA_DESC", "targetKind": "tech" },
+    "quest.district": {
+      "id": "quest.district",
+      "textKey": "QUEST_DISTRICT_DESC",
+      "targetKind": "district"
+    },
+    "quest.great_person": {
+      "id": "quest.great_person",
+      "textKey": "QUEST_GREAT_PERSON_DESC",
+      "targetKind": "gpClass"
+    },
+    "quest.convert": {
+      "id": "quest.convert",
+      "textKey": "QUEST_CONVERT_DESC",
+      "targetKind": "religion"
+    }
+  }
+}

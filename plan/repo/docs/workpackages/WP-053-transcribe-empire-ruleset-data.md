@@ -6,7 +6,7 @@
 | Lane | G |
 | Type / size | content / M |
 | Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md), [WP-019](WP-019-choose-and-advance-research.md), [WP-053a](WP-053a-ruleset-manifest-categories.md), [WP-053b](WP-053b-register-projects-and-improvements.md) |
-| Unblocks | [WP-053c](WP-053c-register-resources.md), [WP-053g](WP-053g-register-village-rewards.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-062](WP-062-buy-and-grant-social-policies.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-078](WP-078-clear-tile-features-before-placing-sites.md) |
+| Unblocks | [WP-053c](WP-053c-register-resources.md), [WP-053g](WP-053g-register-village-rewards.md), [WP-054](WP-054-place-districts-and-lock-construction-costs.md), [WP-056](WP-056-spend-builder-charges-and-place-improvements.md), [WP-061](WP-061-award-eurekas-and-complete-the-tech-tree.md), [WP-062](WP-062-buy-and-grant-social-policies.md), [WP-071](WP-071-transcribe-world-system-ruleset-data.md), [WP-071a](WP-071a-register-world-system-data-contract.md), [WP-078](WP-078-clear-tile-features-before-placing-sites.md) |
 | Human checkpoint | PT-2 |
 | Owned rules | `TECH-010..TECH-050` |
 

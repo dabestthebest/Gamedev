@@ -1,0 +1,109 @@
+import { readFileSync } from 'node:fs';
+import { expect, test } from 'vitest';
+import { buildRuleset } from '#data/ruleset.ts';
+import { loadRuleset } from '#tools/validate-data.ts';
+
+function groupFixture() {
+  return {
+    cityStates: { 'cs.geneva': { id: 'cs.geneva', type: 'scientific', effects: [] } },
+    cityStateKinds: {
+      scientific: {
+        district: 'dist.campus',
+        tierYield: 'science',
+        tierAmount: 'CS_TIER_YIELD',
+        unitsOnly: false,
+        preferredQuest: 'quest.eureka',
+        gpClass: 'gp.great_scientist',
+        colourIndex: 8,
+        glyph: 'cstype/scientific',
+      },
+    },
+    quests: {
+      'quest.eureka': { id: 'quest.eureka', textKey: 'QUEST_EUREKA_DESC', targetKind: 'tech' },
+    },
+  };
+}
+
+function build(group: ReturnType<typeof groupFixture>) {
+  const schema = JSON.parse(
+    readFileSync(new URL('../../data/schema/city-states.schema.json', import.meta.url), 'utf8'),
+  );
+  return buildRuleset(
+    {
+      'manifest.json': { version: '0.1.0', files: ['city-states.json', 'fixtures.json'] },
+      'city-states.json': group,
+      'fixtures.json': [{ id: 'dist.campus' }, { id: 'gp.great_scientist' }],
+    },
+    { 'city-states.schema.json': schema, 'fixtures.schema.json': { type: 'array' } },
+  );
+}
+
+test('WP-071a-AC1 ARCH-730: the registered religions, quests and constants load', () => {
+  const rules = loadRuleset();
+  expect(rules.order.religion).toHaveLength(8);
+  expect(rules.order.quest).toHaveLength(6);
+  expect(rules.constants.TRADE).toMatchObject({ INTL_BASE_GOLD: 30, ROUTE_LAND_STEP: 2 });
+  expect(rules.constants.ERA).toMatchObject({ ERA_MIN_TURNS_ANCIENT: 40 });
+});
+
+test('WP-071a-AC2 WP-071a-AC6 ARCH-770: preserve groups and repeat existing ID lookups', () => {
+  const group = groupFixture();
+  const rules = build(group);
+  expect(rules).toMatchObject(group);
+  expect(rules.records['cs.geneva']).toBe(rules.cityStates!['cs.geneva']);
+  expect(rules.records['quest.eureka']).toBe(rules.quests!['quest.eureka']);
+  expect(Object.isFrozen(rules.cityStateKinds!.scientific)).toBe(true);
+  expect(build(group)).toEqual(rules);
+});
+
+test('WP-071a-AC3 ARCH-730: reject wrong-category, missing and mismatched grouped keys', () => {
+  const group = groupFixture();
+  group.cityStateKinds.scientific.district = 'gp.great_scientist';
+  expect(() => build(group)).toThrow(/district.*idCategory/);
+  group.cityStateKinds.scientific.district = 'dist.unknown';
+  expect(() => build(group)).toThrow(/unknown reference dist.unknown/);
+  group.cityStateKinds.scientific.district = 'dist.campus';
+  group.cityStates['cs.geneva'].id = 'cs.other';
+  expect(() => build(group)).toThrow(/id must match its key/);
+  group.cityStates['cs.geneva'].id = 'cs.geneva';
+  group.cityStates['cs.geneva'].type = 'trade';
+  expect(() => build(group)).toThrow(/unknown kind trade/);
+});
+
+test('WP-071a-AC4 WP-071a-AC5: freeze source bytes and resolve English labels and quest placeholders', () => {
+  for (const file of [
+    'manifest.json',
+    'religions.json',
+    'city-states.json',
+    'constants/era.json',
+    'constants/trade.json',
+  ]) {
+    expect(readFileSync(new URL('../fixtures/ruleset/' + file, import.meta.url))).toEqual(
+      readFileSync(new URL('../../data/rules/' + file, import.meta.url)),
+    );
+  }
+  const labels = JSON.parse(
+    readFileSync(new URL('../../data/i18n/en/religions.json', import.meta.url), 'utf8'),
+  );
+  const quests = JSON.parse(
+    readFileSync(new URL('../../data/i18n/en/city-states.json', import.meta.url), 'utf8'),
+  );
+  expect(Object.values(labels)).toEqual([
+    'Buddhism',
+    'Christianity',
+    'Confucianism',
+    'Hinduism',
+    'Islam',
+    'Judaism',
+    'Taoism',
+    'Zoroastrianism',
+  ]);
+  expect(Object.values(quests).map((text) => String(text).match(/\{[A-Za-z]+\}/)?.[0])).toEqual([
+    '{S}',
+    '{S}',
+    '{tech}',
+    '{district}',
+    '{class}',
+    '{S}',
+  ]);
+});

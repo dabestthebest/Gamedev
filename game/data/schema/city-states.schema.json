@@ -1,0 +1,68 @@
+{
+  "type": "object",
+  "required": ["cityStates", "cityStateKinds", "quests"],
+  "additionalProperties": false,
+  "properties": {
+    "cityStates": {
+      "type": "object",
+      "propertyNames": { "pattern": "^cs\\.[a-z0-9_]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "type", "effects"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^cs\\.[a-z0-9_]+$" },
+          "type": { "$ref": "#/$defs/kind" },
+          "effects": { "type": "array", "items": { "$ref": "effect.schema.json" } }
+        }
+      }
+    },
+    "cityStateKinds": {
+      "type": "object",
+      "propertyNames": { "$ref": "#/$defs/kind" },
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "district",
+          "tierYield",
+          "tierAmount",
+          "unitsOnly",
+          "preferredQuest",
+          "gpClass",
+          "colourIndex",
+          "glyph"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "district": { "type": "string", "idCategory": "dist" },
+          "tierYield": { "enum": ["science", "culture", "faith", "gold", "production"] },
+          "tierAmount": { "enum": ["CS_TIER_YIELD", "CS_TIER_GOLD"] },
+          "unitsOnly": { "type": "boolean" },
+          "preferredQuest": { "type": "string", "idCategory": "quest" },
+          "gpClass": { "anyOf": [{ "type": "string", "idCategory": "gp" }, { "type": "null" }] },
+          "colourIndex": { "type": "integer", "minimum": 8, "maximum": 13 },
+          "glyph": { "type": "string" }
+        }
+      }
+    },
+    "quests": {
+      "type": "object",
+      "propertyNames": { "pattern": "^quest\\.[a-z0-9_]+$" },
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "textKey", "targetKind"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^quest\\.[a-z0-9_]+$" },
+          "textKey": { "type": "string", "pattern": "^QUEST_[A-Z0-9_]+_DESC$" },
+          "targetKind": { "enum": ["none", "tile", "tech", "district", "gpClass", "religion"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kind": {
+      "enum": ["scientific", "cultural", "religious", "trade", "militaristic", "industrial"]
+    }
+  }
+}

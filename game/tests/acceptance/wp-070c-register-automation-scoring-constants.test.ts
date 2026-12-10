@@ -8,7 +8,9 @@ test('WP-070c-AC1 WP-070c-AC4 ARCH-170 ARCH-770: the manifest registers and free
   const manifest = readFileSync(new URL('../../data/rules/manifest.json', import.meta.url), 'utf8');
   const { files } = JSON.parse(manifest) as { files: string[] };
   expect(files.filter((name) => name === 'constants/ai.json')).toEqual(['constants/ai.json']);
-  expect(files.slice(-5)).toEqual([
+  expect(
+    files.slice(files.indexOf('constants/tile.json'), files.indexOf('constants/dist.json') + 1),
+  ).toEqual([
     'constants/tile.json',
     'constants/ai.json',
     'constants/arch.json',

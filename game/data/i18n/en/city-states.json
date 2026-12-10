@@ -1,0 +1,8 @@
+{
+  "QUEST_TRADE_ROUTE_DESC": "Send a trade route to {S}.",
+  "QUEST_CLEAR_CAMP_DESC": "Destroy the barbarian camp near {S}.",
+  "QUEST_EUREKA_DESC": "Trigger the eureka for {tech}.",
+  "QUEST_DISTRICT_DESC": "Build a {district}.",
+  "QUEST_GREAT_PERSON_DESC": "Recruit a {class}.",
+  "QUEST_CONVERT_DESC": "Convert {S} to your religion."
+}

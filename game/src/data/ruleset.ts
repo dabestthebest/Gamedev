@@ -6,6 +6,7 @@ import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'jso
 import effectSchema from './_generated/effect-schema.ts';
 
 type RecordData = Record<string, unknown>;
+type RecordGroup = Readonly<Record<string, Readonly<RecordData>>>;
 type Schemas = Readonly<Record<string, AnySchemaObject>>;
 interface Manifest {
   version: string;
@@ -17,7 +18,12 @@ export interface Ruleset {
   readonly records: Readonly<Record<string, Readonly<RecordData>>>;
   readonly order: Readonly<Record<string, readonly string[]>>;
   readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
+  readonly cityStates?: RecordGroup;
+  readonly cityStateKinds?: RecordGroup;
+  readonly quests?: RecordGroup;
 }
+
+const cityStateGroups = ['cityStates', 'cityStateKinds', 'quests'] as const;
 
 export class RulesetError extends Error {
   readonly problems: readonly string[];
@@ -181,6 +187,7 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const records: Record<string, RecordData> = Object.create(null);
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
+  const grouped: Partial<Record<(typeof cityStateGroups)[number], RecordGroup>> = {};
   const references: { id: string; path: string }[] = [];
   const convert = (value: number, kind: string, path: string) => {
     const result = Math.round(value * (kind === 'amount' ? 10 : kind === 'moves' ? 4 : 1));
@@ -310,11 +317,35 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
       continue;
     }
     const converted = walk(data, schema, schema, `ERROR data/rules/${file} `);
-    const rows = Array.isArray(converted)
-      ? converted
-      : isRecord(converted)
-        ? Object.values(converted)
-        : [];
+    const groups = file === 'city-states.json' && isRecord(converted) ? converted : null;
+    if (groups) {
+      for (const group of cityStateGroups) {
+        const entries = groups[group];
+        if (!isRecord(entries)) continue;
+        grouped[group] = entries as RecordGroup;
+        if (group === 'cityStateKinds') continue;
+        for (const [key, row] of Object.entries(entries)) {
+          if (!isRecord(row) || row.id !== key)
+            problems.push(`ERROR data/rules/${file} /${group}/${key}: id must match its key`);
+          if (
+            group === 'cityStates' &&
+            isRecord(row) &&
+            typeof row.type === 'string' &&
+            (!isRecord(groups.cityStateKinds) || !Object.hasOwn(groups.cityStateKinds, row.type))
+          )
+            problems.push(
+              `ERROR data/rules/${file} /${group}/${key}/type: unknown kind ${row.type}`,
+            );
+        }
+      }
+    }
+    const rows = groups
+      ? [grouped.cityStates, grouped.quests].flatMap((group) => Object.values(group ?? {}))
+      : Array.isArray(converted)
+        ? converted
+        : isRecord(converted)
+          ? Object.values(converted)
+          : [];
     for (const row of rows) {
       if (!isRecord(row) || typeof row.id !== 'string' || !idPattern.test(row.id)) {
         problems.push(`ERROR data/rules/${file} /: invalid or missing id`);
@@ -340,5 +371,5 @@ export function buildRuleset(raw: Readonly<RecordData>, schemas: Schemas = {}): 
   const hash = cyrb128(canonicalRaw(raw))
     .map((word) => word.toString(16).padStart(8, '0'))
     .join('');
-  return frozen({ version: manifest.version, hash, constants, records, order });
+  return frozen({ version: manifest.version, hash, constants, records, order, ...grouped });
 }

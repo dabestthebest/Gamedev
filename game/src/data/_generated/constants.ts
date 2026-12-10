@@ -78,6 +78,16 @@ export interface Constants {
   DIST: {
     DIST_PLACE_RADIUS: number;
   };
+  ERA: {
+    ERA_DARK_BASE: number;
+    ERA_DARK_BASE_ANCIENT: number;
+    ERA_GOLDEN_BASE: number;
+    ERA_GOLDEN_BASE_ANCIENT: number;
+    ERA_MAX_TURNS: number;
+    ERA_MAX_TURNS_ANCIENT: number;
+    ERA_MIN_TURNS: number;
+    ERA_MIN_TURNS_ANCIENT: number;
+  };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;
@@ -88,5 +98,34 @@ export interface Constants {
     ROAD_TIER2_ERA: number;
     ROAD_TIER3_ERA: number;
     ROAD_TIER4_ERA: number;
+  };
+  TRADE: {
+    DOM_BASE_FOOD: T10;
+    DOM_BASE_PRODUCTION: T10;
+    DOM_DISTRICT_YIELD: T10;
+    DOM_ERA_BONUS: T10;
+    DOM_ERA_BONUS_ERA: number;
+    INCOMING_ROUTE_GOLD: T10;
+    INTL_BASE_GOLD: T10;
+    INTL_DISTRICT_YIELD: T10;
+    INTL_ERA_GOLD: T10;
+    INTL_HARBOR_GOLD: T10;
+    INTL_HUB_GOLD: T10;
+    INTL_POST_GOLD: T10;
+    INTL_SEA_GOLD: T10;
+    PLUNDER_GOLD_STEP: T10;
+    ROUTE_LAND_STEP: number;
+    ROUTE_LOCK_TURNS: number;
+    ROUTE_RANGE: number;
+    ROUTE_SEARCH_CAP: number;
+    ROUTE_WATER_STEP: number;
+    TRADER_BASE_COST: T10;
+    TRADER_COST_STEP: T10;
+    TRADER_SHUTTLE_POINTS: number;
+    TRADE_ALLIANCE_POINTS: T10;
+    TRADE_ATTITUDE_MAX_ROUTES: number;
+    TRADE_ATTITUDE_PER_ROUTE: T10;
+    TRADE_BASE_CAPACITY: number;
+    TRADING_POST_TURNS: number;
   };
 }

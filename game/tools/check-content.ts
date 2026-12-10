@@ -129,9 +129,17 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const files = Object.fromEntries(
     readdirSync(rules)
       .filter((name) => name !== 'manifest.json' && name.endsWith('.json'))
-      .flatMap((name) => {
+      .flatMap<readonly [string, unknown[]]>((name) => {
         const value: unknown = JSON.parse(readFileSync(new URL(name, rules), 'utf8'));
-        return Array.isArray(value) ? [[name, value] as const] : [];
+        if (Array.isArray(value)) return [[name, value] as const];
+        if (name !== 'city-states.json' || !value || typeof value !== 'object') return [];
+        const groups = value as Record<string, Record<string, unknown>>;
+        return [
+          [
+            name,
+            [...Object.values(groups.cityStates ?? {}), ...Object.values(groups.quests ?? {})],
+          ],
+        ];
       }),
   );
   const catalog = checkDocumentation(docs);
