@@ -202,15 +202,18 @@ export function strategyView(
     );
   const freeCity = seen
     .filter(
-      ({ owner, tile }) => state.civs[owner]?.kind === 'freeCities' && distanceToOwn(tile) <= 8,
+      ({ owner, tile }) =>
+        state.civs[owner]?.kind === 'freeCities' &&
+        distanceToOwn(tile) <= 8 &&
+        isLandReachable(tile),
     )
-    .map(({ id, founder, owner, tile, acquired }) => ({
+    .map(({ id, founder, owner, acquired }) => ({
       id,
       owner,
       motivation:
         tuning.MOT_FREE_CITY! +
         (founder === civ || acquired.from === civ ? tuning.MOT_FREE_CITY_OWN! : 0),
-      reachable: isLandReachable(tile),
+      reachable: true,
     }))
     .sort((a, b) => b.motivation - a.motivation || a.id - b.id)[0];
   return {
