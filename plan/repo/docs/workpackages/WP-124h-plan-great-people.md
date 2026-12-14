@@ -16,7 +16,7 @@
 
 - **AI-790** **Units.** Scientists, Engineers, Merchants and Artists take danger-free paths to the best `activationTargets(unit)` entry (Engineers: the wonder site with most remaining cost) and activate on arrival. A General or Admiral stays adjacent to the operation's units (else the largest group of its domain), not adjacent to an enemy when avoidable, and retires when its promote grant would reach `GP_RETIRE_PROMOTE_UNITS` units, when half its domain's units have left its era span, or when its loyalty grant prevents a revolt due within `GP_RETIRE_REVOLT_TURNS` turns.
 
-- **Owns in the game repo:** `src/ai/civicEconomy.ts`, `src/ai/greatPeople.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `tests/acceptance/wp-124h-plan-great-people.test.ts`, `docs/progress/log/WP-124h.md`.
+- **Owns in the game repo:** `src/ai/civicEconomy.ts`, `src/ai/greatPeople.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `src/rules/movement/referenceRoute.ts`, `tests/acceptance/wp-124h-plan-great-people.test.ts`, `tests/acceptance/wp-124h-route-great-people.test.ts`, `docs/progress/log/WP-124h.md`.
 
 ## Acceptance checks
 

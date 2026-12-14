@@ -7314,7 +7314,9 @@
         "src/ai/greatPeople.ts",
         "src/ai/plan.ts",
         "src/ai/view.ts",
+        "src/rules/movement/referenceRoute.ts",
         "tests/acceptance/wp-124h-plan-great-people.test.ts",
+        "tests/acceptance/wp-124h-route-great-people.test.ts",
         "docs/progress/log/WP-124h.md"
       ],
       "reads": [
@@ -7551,7 +7553,7 @@
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-124o-register-ai-treaty-proposal-thresholds.test.ts",
         "docs/architecture.md",
-        "docs/workpackages/{index.json,README.md,WP-124i-plan-ai-deals-and-promises.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124o-register-ai-treaty-proposal-thresholds.md}",
+        "docs/workpackages/{index.json,README.md,WP-124h-plan-great-people.md,WP-124i-plan-ai-deals-and-promises.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124o-register-ai-treaty-proposal-thresholds.md}",
         "docs/progress/log/WP-124o.md"
       ],
       "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
