@@ -10,10 +10,14 @@ export default {
     const rows = [...groupBy(ages, ({ era }) => era)].flatMap(([era, group]) => {
       const share = (age: string) =>
         pct(group.filter((entry) => entry.age === age).length, group.length)!;
+      const ageShare = (label: string, value: number, min: number, max: number) =>
+        group.length >= 4
+          ? row(`${era}: ${label} (%)`, value, min, max)
+          : row(`${era}: ${label} (%)`, value);
       return [
-        row(`${era}: Dark Age share (%)`, share('dark'), 15, 30),
-        row(`${era}: Normal Age share (%)`, share('normal'), 45, 60),
-        row(`${era}: Golden or Heroic Age share (%)`, share('golden') + share('heroic'), 20, 30),
+        ageShare('Dark Age share', share('dark'), 15, 30),
+        ageShare('Normal Age share', share('normal'), 45, 60),
+        ageShare('Golden or Heroic Age share', share('golden') + share('heroic'), 20, 30),
       ];
     });
     let turn = 1;
