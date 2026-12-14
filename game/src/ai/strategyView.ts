@@ -114,6 +114,14 @@ export function strategyView(
         ),
         promises: state.diplomacy.views[`${id}>${civ}`]?.promises ?? [],
         band: attitude(state, rules, civ, id)?.band ?? 'neutral',
+        attitude: attitude(state, rules, civ, id)?.total ?? 0,
+        denialClaims: state.civs.filter(
+          (seat) =>
+            seat.id !== civ &&
+            seat.alive &&
+            !seat.isHuman &&
+            state.ai[seat.id]?.numbers.denialTarget === id,
+        ).length,
         power: militaryPower(state, rules, id),
         techs: state.tech.civs[id]?.known.length ?? 0,
         policies: state.culture.civs[id]?.policies.length ?? 0,

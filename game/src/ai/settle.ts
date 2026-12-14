@@ -13,6 +13,7 @@ export function settlePlanner(
   civ: number,
   ctx: Parameters<typeof aiView>[2],
   explored: (tile: number) => boolean,
+  allowsSettlement: View['allowsSettlement'],
 ) {
   const { tiles, width } = state.map;
   const axial = tiles.map((_, tile) => toAxial(tileOffset(tile, width)));
@@ -154,6 +155,7 @@ export function settlePlanner(
         : dist(start, tile);
       return (
         nearest <= radius &&
+        allowsSettlement(tile) &&
         isPassableLand(state, tile) &&
         safe(tile) &&
         (owner(tile) === null || owner(tile) === civ) &&

@@ -1,53 +1,10 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf, GameState } from '#rules/_generated/registry.ts';
-import { greatWorkSlotFor } from '#rules/culture/greatWorks.ts';
-import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
 import type { Effect, EffectTarget } from '#rules/effects/types.ts';
 import type { CommandHandler, Validation } from '#rules/engine/types.ts';
 import { removeUnit } from '#rules/engine/units.ts';
-import { isCoastal } from '#rules/map/selectors.ts';
-import type { CivId, GreatPersonId, UnitId } from '#rules/state/ids.ts';
-import type { City } from '#rules/state/types.ts';
-
-const personSite = (rules: Ruleset, person: GreatPersonId) =>
-  rules.records[person]?.site as
-    | {
-        kind: 'anywhere' | 'ownCity' | 'coastalCity' | 'wonderSite' | 'greatWorkSlot';
-        district: string | null;
-      }
-    | null
-    | undefined;
-
-export function meetsSite(
-  state: Readonly<GameState>,
-  rules: Ruleset,
-  city: City,
-  person: GreatPersonId,
-) {
-  const site = personSite(rules, person);
-  const has = (district: string) =>
-    activeDistricts(state, rules, city.id).some(
-      ({ type }) => baseDistrictType(rules, type) === district,
-    );
-  switch (site?.kind) {
-    case 'ownCity':
-      return !site.district || has(site.district);
-    case 'coastalCity':
-      return (
-        isCoastal(state, city.tile) ||
-        Object.values(state.districts.byTile).some(
-          ({ city: owner, complete, type }) =>
-            owner === city.id && complete && baseDistrictType(rules, type) === 'dist.harbor',
-        )
-      );
-    case 'wonderSite':
-      return Object.values(state.wonders.sites).some((entry) => entry.city === city.id);
-    case 'greatWorkSlot':
-      return greatWorkSlotFor(state, rules, city.id) !== null;
-    default:
-      return true;
-  }
-}
+import type { CivId, UnitId } from '#rules/state/ids.ts';
+import { meetsSite, personSite } from './selectors.ts';
 
 function cityAt(state: Readonly<GameState>, tile: number) {
   const city = state.map.tiles[tile]?.city;

@@ -7,8 +7,8 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import type { TechId } from '#rules/state/ids.ts';
 import { isExplored } from '#rules/visibility/selectors.ts';
-import { boostTech, eurekaPool, hasEureka, randomEurekaFallback } from './eurekas.ts';
-import { civEra, futureTechCost, techRow } from './selectors.ts';
+import { boostTech, randomEurekaFallback } from './eurekas.ts';
+import { civEra, eurekaPool, futureTechCost, hasEureka, techRow } from './selectors.ts';
 
 export function applyGreatPersonResearch(
   state: GameState,

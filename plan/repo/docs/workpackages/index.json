@@ -5781,7 +5781,8 @@
         "WP-027a",
         "WP-121",
         "WP-124",
-        "WP-124h"
+        "WP-124h",
+        "WP-124n"
       ],
       "owns": [
         "src/rules/_generated/registry.ts",
@@ -7302,16 +7303,20 @@
       "deps": [
         "WP-117",
         "WP-134",
-        "WP-124g"
+        "WP-124g",
+        "WP-124n"
       ],
       "unblocks": [
         "WP-124"
       ],
       "owns": [
+        "src/ai/civicEconomy.ts",
         "src/ai/greatPeople.ts",
         "src/ai/plan.ts",
         "src/ai/view.ts",
+        "src/rules/movement/referenceRoute.ts",
         "tests/acceptance/wp-124h-plan-great-people.test.ts",
+        "tests/acceptance/wp-124h-route-great-people.test.ts",
         "docs/progress/log/WP-124h.md"
       ],
       "reads": [
@@ -7336,7 +7341,8 @@
       "size": "M",
       "deps": [
         "WP-119",
-        "WP-124g"
+        "WP-124g",
+        "WP-124o"
       ],
       "unblocks": [
         "WP-124",
@@ -7373,13 +7379,16 @@
       "deps": [
         "WP-123",
         "WP-124i",
-        "WP-124m"
+        "WP-124m",
+        "WP-124o"
       ],
       "unblocks": [
         "WP-124"
       ],
       "owns": [
         "src/ai/diplomacyStrategy.ts",
+        "src/ai/operations.ts",
+        "src/ai/landing.ts",
         "src/ai/posture.ts",
         "src/ai/strategyView.ts",
         "src/ai/plan.ts",
@@ -7499,6 +7508,59 @@
       "reads": ["AGENTS.md", "docs/design/victory-flow.md"],
       "specRefs": [],
       "goal": "Register the required VIC-200 fields for victory denial and envoy reserves.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124n",
+      "slug": "expose-great-person-planning-selectors",
+      "title": "Expose Great Person planning selectors",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-117"],
+      "unblocks": ["WP-124h"],
+      "owns": [
+        "src/rules/greatpeople/{activation,recruitment,selectors}.ts",
+        "src/rules/tech/{eurekas,greatPersonResearch,selectors,system}.ts",
+        "src/rules/citystates/quests.ts",
+        "src/rules/diplomacy/alliances.ts",
+        "tests/acceptance/wp-124n-expose-great-person-planning-selectors.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-124h-plan-great-people.md,WP-124n-expose-great-person-planning-selectors.md}",
+        "docs/progress/log/WP-124n.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/technology.md"],
+      "specRefs": [],
+      "goal": "Expose the existing Great Person site and eureka eligibility queries without changing rules behavior.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124o",
+      "slug": "register-ai-treaty-proposal-thresholds",
+      "title": "Register AI treaty proposal thresholds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": ["WP-124i", "WP-124j"],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/dip.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-124o-register-ai-treaty-proposal-thresholds.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-124h-plan-great-people.md,WP-124i-plan-ai-deals-and-promises.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124o-register-ai-treaty-proposal-thresholds.md}",
+        "docs/progress/log/WP-124o.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Expose the authored AI treaty proposal thresholds without changing acceptance.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

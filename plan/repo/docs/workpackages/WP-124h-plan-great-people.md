@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / S |
-| Depends on | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md), [WP-124g](WP-124g-register-world-system-ai-constants.md) |
+| Depends on | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md), [WP-124g](WP-124g-register-world-system-ai-constants.md), [WP-124n](WP-124n-expose-great-person-planning-selectors.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-770..AI-790` |
@@ -16,7 +16,7 @@
 
 - **AI-790** **Units.** Scientists, Engineers, Merchants and Artists take danger-free paths to the best `activationTargets(unit)` entry (Engineers: the wonder site with most remaining cost) and activate on arrival. A General or Admiral stays adjacent to the operation's units (else the largest group of its domain), not adjacent to an enemy when avoidable, and retires when its promote grant would reach `GP_RETIRE_PROMOTE_UNITS` units, when half its domain's units have left its era span, or when its loyalty grant prevents a revolt due within `GP_RETIRE_REVOLT_TURNS` turns.
 
-- **Owns in the game repo:** `src/ai/greatPeople.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `tests/acceptance/wp-124h-plan-great-people.test.ts`, `docs/progress/log/WP-124h.md`.
+- **Owns in the game repo:** `src/ai/civicEconomy.ts`, `src/ai/greatPeople.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `src/rules/movement/referenceRoute.ts`, `tests/acceptance/wp-124h-plan-great-people.test.ts`, `tests/acceptance/wp-124h-route-great-people.test.ts`, `docs/progress/log/WP-124h.md`.
 
 ## Acceptance checks
 

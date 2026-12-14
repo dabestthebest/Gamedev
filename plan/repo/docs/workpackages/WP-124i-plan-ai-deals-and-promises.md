@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-124g](WP-124g-register-world-system-ai-constants.md) |
+| Depends on | [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-124g](WP-124g-register-world-system-ai-constants.md), [WP-124o](WP-124o-register-ai-treaty-proposal-thresholds.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-124j](WP-124j-plan-ai-treaties-and-peace.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-800`, `AI-820..AI-825` |
@@ -19,6 +19,8 @@
 - **Owns in the game repo:** `src/ai/diplomacyDeals.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `tests/acceptance/wp-124i-plan-ai-deals-and-promises.test.ts`, `docs/progress/log/WP-124i.md`.
 
 ## Acceptance checks
+
+AI-800's acceptance gate applies to all AI recipients, including demands. In AI-820 scenario 27 the recipient is human: 210% passes the proposal threshold, while an AI recipient still requires the DIP-860 yield threshold.
 
 1. **WP-124i-AC1.** Check acceptance and proposal limits.
 2. **WP-124i-AC2.** Check luxury exchanges.

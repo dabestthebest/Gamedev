@@ -4,8 +4,8 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EffectProvider } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
-import { boostTech, hasEureka } from '#rules/tech/eurekas.ts';
-import { techRow } from '#rules/tech/selectors.ts';
+import { boostTech } from '#rules/tech/eurekas.ts';
+import { hasEureka, techRow } from '#rules/tech/selectors.ts';
 import { allianceLevel, pairOf } from './selectors.ts';
 
 function grantEureka(state: GameState, ctx: RulesContext<Ruleset>, civ: CivId, ally: CivId) {

@@ -14,7 +14,10 @@ import {
 } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
+import { planDeals } from './diplomacyDeals.ts';
+import { planTreaties, updateDenial } from './diplomacyStrategy.ts';
 import { reviewFocus } from './focus.ts';
+import { recruitGreatPeople, useGreatPeople } from './greatPeople.ts';
 import { moveLanding, planLanding } from './landing.ts';
 import { positionNavy, recruitNavy, sawHostileShip } from './naval.ts';
 import { scoutOperation } from './operationScout.ts';
@@ -73,19 +76,72 @@ export function planCivTurn(
     const strategy = initial.strategy();
     const stored = initial.memory ?? initialMemory(initial.turn);
     const memory = { ...stored, numbers: { ...stored.numbers }, timers: { ...stored.timers } };
+    if (ctx.rules.constants.AIWORLD)
+      for (const { target, until } of initial.diplomacy().refusedDemands())
+        if (until > initial.turn) memory.timers[`refusedDemand.${target}`] = until;
     if (strategy.profile)
       reviewFocus(memory, strategy.profile, strategy.tuning, {
         ...strategy,
         techs: strategy.techs.length,
       });
+    if (ctx.rules.constants.AIWORLD) updateDenial(strategy, initial, memory);
     planPosture(strategy, memory);
+    let gathered = false;
+    const onGathered = () => {
+      gathered = true;
+    };
     if (ctx.rules.constants.AIOPERATIONS) {
-      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era(), initial);
+      recruits = planLandOperation(
+        state,
+        ctx,
+        civ,
+        memory,
+        initial.management.era(),
+        initial,
+        onGathered,
+      );
       if (memory.operation?.kind === 'landing')
-        recruits = planLanding(state, ctx, civ, memory, aiView(state, civ, ctx, memory));
+        recruits = planLanding(
+          state,
+          ctx,
+          civ,
+          memory,
+          aiView(state, civ, ctx, memory),
+          onGathered,
+        );
     }
     war = warAction(strategy, memory, initial.memory);
+    if (war?.type === 'Denounce') war = undefined;
     strategyMemory = memory;
+    if (ctx.rules.constants.AIWORLD) {
+      const jointDeclaration = gathered
+        ? warAction(strategy, memory, initial.memory, true)
+        : undefined;
+      const result = planTreaties(
+        initial,
+        strategy,
+        memory,
+        attempt,
+        jointDeclaration?.type === 'DeclareWar' ? jointDeclaration : undefined,
+        ctx.rules.constants.AIWORLD.AI_PROPOSALS_PER_TURN!,
+      );
+      if (result.jointWar) {
+        if (
+          jointDeclaration?.type === 'DeclareWar' &&
+          memory.numbers.denialTarget === jointDeclaration.target &&
+          view().treatyPlanning().war(jointDeclaration.target)
+        )
+          memory.numbers[`denialWar.${jointDeclaration.target}`] = 1;
+        war = undefined;
+      }
+      let remaining = result.budget;
+      if (remaining)
+        planDeals(civ, view, memory, (proposal) => {
+          if (!remaining || !attempt(proposal)) return false;
+          remaining--;
+          return true;
+        });
+    }
   }
   const prepared = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
@@ -119,6 +175,7 @@ export function planCivTurn(
         civ,
         ctx,
         current.explored,
+        current.allowsSettlement,
       )(id, settleTargets, current.legal());
       if (!plan) continue;
       if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);
@@ -127,7 +184,12 @@ export function planCivTurn(
         attempt(
           view()
             .legal()
-            .find((command) => command.type === 'FoundCity' && command.unit === id),
+            .find(
+              (command) =>
+                command.type === 'FoundCity' &&
+                command.unit === id &&
+                view().keepsPromises(command),
+            ),
         );
       if (state.units[id]) {
         settleTargets.push(plan.tile);
@@ -193,6 +255,7 @@ export function planCivTurn(
     recruitScouts(view(), attempt);
     const purchase = purchaseBudget(ctx.rules, attempt);
     manageUnits(view, civ, attempt, purchase);
+    if (majorAI && ctx.rules.constants.AIWORLD) recruitGreatPeople(civ, view, attempt, purchase);
     planCityProduction(
       state,
       ctx,
@@ -228,6 +291,7 @@ export function planCivTurn(
       moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
       moveLanding(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
     }
+    if (majorAI && ctx.rules.constants.AIWORLD) useGreatPeople(civ, view, attempt);
     if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
     if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
     if (
@@ -252,6 +316,7 @@ export function planCivTurn(
   };
   if (
     attempt({ type: 'SetAIMemory', civ, memory }) &&
+    (!war || view().keepsPromises(war)) &&
     attempt(war) &&
     war?.type === 'DeclareWar' &&
     numbers.denialTarget === war.target

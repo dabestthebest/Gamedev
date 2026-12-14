@@ -30,6 +30,7 @@ export function referenceUnitRoute(
     landOnly?: boolean;
     unitId?: number;
     canEndTurnAt?: (tile: number) => boolean;
+    canEnter?: (tile: number) => boolean;
   },
 ) {
   const rules = ctx.rules;
@@ -178,6 +179,7 @@ export function referenceUnitRoute(
     Object.assign(reference, { tile: from, embarked: current.embarked });
     const full = maxMovement(world, ctx, reference);
     for (const to of neighbours(world, from)) {
+      if (options.canEnter?.(to) === false) continue;
       const tile = tiles[to]!;
       const seen = !visible(to) ? own.seen[to] : undefined;
       const water = isWater(world, to);

@@ -9,30 +9,45 @@ import {
   canPlunderTrader,
   cityHousing,
   cityYields,
+  dealValue,
   chopAmount,
   districtEra,
   districtActive,
   getBlockers,
   goldBalance,
+  greatPeopleDashboard,
   isVisible,
+  isUntrustworthy,
   legalCommands,
   levyPrice,
   lineOfSight,
+  militaryPower,
+  peaceSuggest,
+  loyaltyOf,
   predict,
   productionRemaining,
+  promiseBreaks,
   reachablePaths,
   referenceUnitRoute,
+  researchCost,
   resourceVisible,
   suzerainMargin,
   suzerainOf,
+  tradableItems,
+  treaties,
   unitDefender,
   unitSlot,
+  validateCommand,
   villageOfferPreview,
+  warRecord,
+  warScore,
+  wouldAccept,
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
-import { isMet } from '#rules/diplomacy/selectors.ts';
+import { denouncedEither, isMet, viewOf } from '#rules/diplomacy/selectors.ts';
+import { meetsSite } from '#rules/greatpeople/selectors.ts';
 import {
   isCoastal,
   isImpassableTerrain,
@@ -43,7 +58,8 @@ import {
 import { atWar, canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
 import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
-import { resourcesOf } from '#rules/tiles/selectors.ts';
+import { civEra, eurekaPool, futureTechCost, hasEureka, techRow } from '#rules/tech/selectors.ts';
+import { availableCopies, resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
@@ -52,6 +68,8 @@ import { chooseAIReligion } from './religions.ts';
 import { strategyView } from './strategyView.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
+
+type ResourceId = Parameters<typeof hasFreeResourceSlot>[3];
 
 export function aiView(
   state: Readonly<GameState>,
@@ -406,6 +424,191 @@ export function aiView(
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
     strategy: () => strategyView(state, ctx, civ, cities, visible, distance, landing),
+    diplomacy: () => {
+      const { rules } = ctx;
+      const dip = rules.constants.DIP!;
+      const ai = rules.constants.AI!;
+      const world = rules.constants.AIWORLD!;
+      const ownPower = militaryPower(state, rules, civ);
+      const luxuries = (rules.order.res ?? []).filter(
+        (id): id is ResourceId => rules.records[id]?.class === 'luxury',
+      );
+      const copies = availableCopies(state, ctx, civ);
+      const techs = state.tech.civs[civ]?.known ?? [];
+      const needed = (rules.order.res ?? []).filter(
+        (id): id is ResourceId =>
+          rules.records[id]?.class === 'strategic' &&
+          !hasFreeResourceSlot(state, ctx, civ, id as ResourceId) &&
+          (rules.order.unit ?? []).some((type) => {
+            const row = rules.records[type];
+            return (
+              row?.resource === id &&
+              ['uclass.melee', 'uclass.anti_cavalry'].includes(String(row.class)) &&
+              (row.civ == null || row.civ === own?.civType) &&
+              (row.tech == null || techs.some((tech) => tech === row.tech))
+            );
+          }),
+      );
+      return {
+        dip,
+        world,
+        luxuries,
+        copies,
+        needed,
+        shortAmenities: cities.some((city) => amenitySurplus(state, ctx, city) < 0),
+        gold: own?.gold ?? 0,
+        reserve:
+          10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),
+        gift:
+          10 *
+          world.GIFT_INCOME_MULT! *
+          Math.max(
+            dip.INCOME_SCALE_MIN!,
+            Math.min(dip.INCOME_SCALE_MAX!, Math.floor(goldBalance(state, ctx, civ).total / 10)),
+          ),
+        partners: state.civs
+          .filter(
+            ({ id, alive, kind }) =>
+              id !== civ &&
+              alive &&
+              kind === 'major' &&
+              isMet(state, civ, id) &&
+              !atWar(state, civ, id),
+          )
+          .map(({ id, isHuman }) => ({
+            id,
+            isHuman,
+            attitude: attitude(state, rules, civ, id)?.total ?? 0,
+            denounced: denouncedEither(state, rules, civ, id),
+            demandPower:
+              ownPower * 100 >= dip.DEMAND_MIN_RATIO_PCT! * militaryPower(state, rules, id),
+            items: () => tradableItems(state, ctx, civ, id),
+          })),
+        accepts: (command: Extract<Command, { type: 'Propose' }>, human: boolean) => {
+          if (!validateCommand(state, command, ctx).ok) return false;
+          const { to, terms } = command;
+          if (!human) return wouldAccept(state, ctx, civ, to, terms).accept;
+          if (terms.kind !== 'deal') return true;
+          const { receive, give } = dealValue(state, ctx, to, civ, terms);
+          return receive >= give;
+        },
+        missing: (to: number, resource: ResourceId) =>
+          dealValue(state, ctx, civ, to, {
+            kind: 'deal',
+            give: [{ kind: 'resource', resource }],
+            take: [],
+          }).receive > 0,
+        refusedDemands: () => {
+          const mine = state.log.entries.filter(
+            (event) =>
+              (event.type === 'ProposalMade' || event.type === 'ProposalAnswered') &&
+              event.from === civ,
+          );
+          const demands = new Set(
+            mine.flatMap((event) =>
+              event.type === 'ProposalMade' && event.terms.kind === 'demand'
+                ? [event.proposal]
+                : [],
+            ),
+          );
+          return mine.flatMap((event) =>
+            event.type === 'ProposalAnswered' && !event.accepted && demands.has(event.proposal)
+              ? [{ target: event.to, until: event.turn + dip.DEMAND_COOLDOWN! }]
+              : [],
+          );
+        },
+      };
+    },
+    keepsPromises: (command: Command) => !promiseBreaks(state, ctx.rules, command).length,
+    allowsSettlement: (tile: number) =>
+      !state.civs.some(
+        ({ id, kind }) =>
+          id !== civ &&
+          kind === 'major' &&
+          viewOf(state, id, civ)?.promises.some(
+            ({ kind, state }) => kind === 'promise.no_settling' && state === 'active',
+          ) &&
+          tiles.some(
+            (cell, at) =>
+              (visible(at)
+                ? cell.city !== null && state.cities[cell.city]?.tile === at && cell.owner === id
+                : own?.seen[at]?.cityPopulation != null && own.seen[at]?.owner === id) &&
+              distance(tile, at) <= ctx.rules.constants.DIP!.SETTLE_NEAR_RANGE!,
+          ),
+      ),
+    treatyPlanning: () => {
+      const { rules } = ctx;
+      const weariness = {
+        ...state,
+        civs: state.civs.map((seat) => (seat.id === civ ? { ...seat, warWeariness: 0 } : seat)),
+      };
+      return {
+        tuning: rules.constants.AIWORLD!,
+        wearinessCost: () =>
+          cities.reduce(
+            (sum, city) =>
+              sum + amenitySurplus(weariness, ctx, city) - amenitySurplus(state, ctx, city),
+            0,
+          ),
+        directWars: Object.entries(state.cityStates.states)
+          .filter(([, record]) => record.directWars.includes(civ))
+          .map(([id]) => Number(id)),
+        record: (id: number) => treaties(state, civ, id),
+        untrustworthy: (id: number) => isUntrustworthy(state, civ, id),
+        war: (id: number) => warRecord(state, civ, id),
+        score: (id: number) => warScore(state, rules, civ, id),
+        peace: (id: number, mode: 'give' | 'want') => peaceSuggest(state, ctx, civ, id, mode),
+        accepts: (command: Extract<Command, { type: 'Propose' }>) =>
+          validateCommand(state, command, ctx).ok &&
+          (state.civs[command.to]?.isHuman ||
+            ((command.terms.kind !== 'jointWar' ||
+              !promiseBreaks(state, rules, {
+                type: 'DeclareWar',
+                civ: command.to,
+                target: command.terms.target,
+              }).length) &&
+              wouldAccept(state, ctx, civ, command.to, command.terms).accept)),
+        awaitingJointWar: (target: number) =>
+          Object.values(state.diplomacy.proposals).some(
+            ({ from, terms }) =>
+              from === civ && terms.kind === 'jointWar' && terms.target === target,
+          ),
+        borders: (a: number, b: number) =>
+          tiles.some(
+            (_, tile) =>
+              known(tile)?.owner === a &&
+              neighbours(state, tile).some((next) => known(next)?.owner === b),
+          ),
+        denialCity: (id: number) => {
+          const knownCities = Object.values(state.cities).filter(
+            (city) => city.owner === id && visible(city.tile),
+          );
+          const warned = (kind: string) =>
+            state.victory.warnings.some((key) => key.startsWith(`${id}:${kind}:`));
+          if (warned('culture'))
+            return knownCities.find(
+              ({ queue: [item] }) => item?.kind === 'project' && item.id === 'proj.utopia',
+            )?.id;
+          if (
+            state.meta.setup.victories.domination &&
+            (warned('domination') || (!warned('science') && state.meta.setup.players.length >= 4))
+          ) {
+            const capital = knownCities
+              .filter(
+                (city) =>
+                  city.founder !== id && state.civs[city.founder]?.originalCapital === city.id,
+              )
+              .sort((a, b) => b.acquired.turn - a.acquired.turn || a.id - b.id)[0]?.id;
+            if (capital !== undefined) return capital;
+          }
+          const components = Object.values(state.victory.spaceComponents[id] ?? {});
+          const count = (city: number) => components.filter((site) => site === city).length;
+          return knownCities
+            .filter(({ id }) => count(id) > 0)
+            .sort((a, b) => count(b.id) - count(a.id) || a.id - b.id)[0]?.id;
+        },
+      };
+    },
     landing,
     management: {
       gold: () => own?.gold ?? 0,
@@ -610,6 +813,141 @@ export function aiView(
       },
     },
     legal,
+    greatPeople: () => {
+      const { rules } = ctx;
+      const ai = rules.constants.AI!;
+      const research = state.tech.civs[civ];
+      const targets = (person: Extract<Command, { type: 'RecruitGreatPerson' }>['person']) =>
+        cities.filter((city) => meetsSite(state, rules, city, person));
+      const cityTiles = new Map<number, number[]>();
+      for (const [tile, { city }] of tiles.entries()) {
+        if (city == null || state.cities[city]?.owner !== civ) continue;
+        const list = cityTiles.get(city) ?? [];
+        list.push(tile);
+        cityTiles.set(city, list);
+      }
+      const eureka = (tech: Parameters<typeof researchCost>[3]) =>
+        research && hasEureka(tech) && !research.known.includes(tech) && !(tech in research.boosted)
+          ? ((researchCost(state, rules, civ, tech) ?? 0) *
+              (rules.constants.TECH?.EUREKA_PERCENT ?? 30)) /
+            500
+          : 0;
+      const loyalty = cities.flatMap((city) => {
+        const record = loyaltyOf(state, ctx, city.id);
+        return record ? [{ city, ...record }] : [];
+      });
+      const wonders = Object.entries(state.wonders.sites).flatMap(([tile, site]) => {
+        if (state.cities[site.city]?.owner !== civ) return [];
+        const row = rules.records[site.wonder]!;
+        return [
+          {
+            city: site.city,
+            tile: Number(tile),
+            era: row.era,
+            cost: Number(row.cost),
+            remaining: Math.max(0, Number(row.cost) - site.progress),
+          },
+        ];
+      });
+      const units = ownUnits();
+      return {
+        rules,
+        focus: memory?.focus,
+        faith: own?.faith ?? 0,
+        reserve:
+          10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),
+        offers: () => greatPeopleDashboard(state, ctx, civ).rows,
+        targets,
+        cityTiles,
+        cityAt: (tile: number) => cities.find(({ id }) => id === tiles[tile]?.city),
+        hasCoastalCity: cities.some(({ tile }) =>
+          isCoastal(state, tile, (adjacent) => (explored(adjacent) ? tiles[adjacent] : undefined)),
+        ),
+        eureka,
+        eurekaPool: (eras: readonly string[]) =>
+          eurekaPool(state, rules, civ, (era) => eras.includes(era)).map(({ id }) => eureka(id)),
+        loyalty,
+        wonders,
+        cities,
+        capital: own?.capital,
+        researched: research?.known ?? [],
+        yieldWeight: (yieldId: string) =>
+          (rules.constants.AIPLANNING?.[
+            `${(memory?.focus ?? 'balanced').toUpperCase()}_W_${yieldId.toUpperCase()}`
+          ] ??
+            ai[`BALANCED_W_${yieldId.toUpperCase()}`] ??
+            0) / 100,
+        scienceGrant: (city: GameState['cities'][number], params: Record<string, unknown>) => {
+          if (!research) return 0;
+          const era = Number(rules.records[civEra(state, ctx, civ)]?.eraIndex);
+          const costs = (rules.order.tech ?? []).flatMap((id) => {
+            const row = techRow(rules, id as Parameters<typeof researchCost>[3]);
+            return row &&
+              !research.known.includes(row.id) &&
+              Number(rules.records[row.era]?.eraIndex) >= era
+              ? [row.cost]
+              : [];
+          });
+          const campus = Object.values(state.districts.byTile).find(
+            (site) =>
+              site.city === city.id &&
+              site.complete &&
+              baseDistrictType(rules, site.type) === 'dist.campus',
+          );
+          const mountains = campus
+            ? neighbours(state, campus.tile).filter(
+                (tile) => known(tile) && tiles[tile]?.relief === 'mountain',
+              ).length
+            : 0;
+          const wonders = tiles.filter(
+            (tile, index) =>
+              distance(city.tile, index) <= 3 && explored(index) && tile.naturalWonder,
+          ).length;
+          const base = costs.length
+            ? Math.min(...costs)
+            : futureTechCost(rules, research.futureTechs);
+          const pct =
+            Number(params.pct ?? 0) +
+            mountains * Number(params.perMountain ?? 0) +
+            wonders * Number(params.perNaturalWonder ?? 0);
+          return Math.floor((base * pct) / 100) / 5;
+        },
+        units,
+        militaryTarget: militaryTarget(),
+        people: units.flatMap((unit) => {
+          const person = state.greatPeople.units[unit.id]?.person;
+          return person ? [{ unit, person }] : [];
+        }),
+        hasBuilding: (city: number, building: string) =>
+          Object.values(state.districts.byTile).some(
+            (site) =>
+              site.city === city &&
+              districtActive(state, rules, site) &&
+              site.buildings.some(
+                ({ id, pillaged }) =>
+                  !pillaged && (id === building || rules.records[id]?.replaces === building),
+              ),
+          ),
+        operation: memory?.operation,
+        distance,
+        enemies: Object.values(state.units).filter(
+          ({ owner, tile }) => hostile(owner) && visible(tile),
+        ),
+        reachable: (unit: GameState['units'][number]) =>
+          reachablePaths(
+            state,
+            ctx,
+            unit.id,
+            (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
+          ),
+        route: (unit: GameState['units'][number], goals: readonly number[]) =>
+          referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+            unitId: unit.id,
+            maxTurns: tiles.length,
+            canEnter: (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
+          }),
+      };
+    },
     religionChoice,
     pantheonChoice: () =>
       getBlockers(state, civ, ctx).some(({ kind }) => kind === 'pantheon')
