@@ -1,11 +1,53 @@
 import { expect, test } from 'vitest';
+import { scoutOperation } from '#ai/operationScout.ts';
 import { planLandOperation } from '#ai/operations.ts';
 import { planCivTurn } from '#ai/plan.ts';
 import { initialMemory } from '#ai/posture.ts';
+import { aiView } from '#ai/view.ts';
 import { applyCommand, isVisible, siegeCityStrength } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+test('WP-123e-AC2 AI-040: a sideways scouting move reveals a city behind a mountain', () => {
+  const { state, ctx, tiles, units } = makeState(
+    ['g.g.g.gVgSg.', ' g.g.gLm.gTg.', 'g.g.m.m.g.g.'],
+    { units: { S: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } } },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
+  const target = state.civs[0]!.capital!;
+  state.meta.activeCiv = 1;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+  const scout = state.units[units.S!]!;
+  scout.tile = tiles.L!;
+  scout.moves = 4;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+  const memory = initialMemory(state.meta.turn);
+  memory.posture = 'buildup';
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 0,
+    targetCity: target,
+    units: [],
+    rally: tiles.L!,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  memory.numbers['operation.tile'] = tiles.T!;
+  const view = aiView(state, 1, ctx, memory);
+  expect(view.automation.distance(tiles.L!, tiles.T!)).toBe(
+    view.automation.distance(tiles.V!, tiles.T!),
+  );
+  expect(view.automation.reachable(scout.id).has(tiles.V!)).toBe(true);
+  const move = scoutOperation(state, ctx, 1, memory, view);
+  expect(move).toEqual({ type: 'MoveUnit', civ: 1, unit: scout.id, path: [tiles.V] });
+  expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+});
 
 test('WP-123e-AC1 WP-123e-AC2 WP-123e-AC3 AI-040 AI-490 AI-510: an observer breaks a stalled gather without advancing its army', () => {
   const { state, ctx, units } = makeState(

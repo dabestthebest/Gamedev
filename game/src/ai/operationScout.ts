@@ -55,23 +55,43 @@ export function scoutOperation(
   const ranked = units
     .flatMap((unit) => {
       const gap = distance(unit.tile, tile);
-      const goals = nearby
-        .filter((next) => next.gap < gap && next.gap <= sight(unit.type))
-        .map(({ at }) => at);
-      const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
-        maxTurns,
-        landOnly: true,
-      });
-      if (!route) return [];
       const paths = reachablePaths(state, ctx, unit.id, visible);
-      const next = route.path.findLast(({ tile }) => paths.has(tile));
-      return [{ unit, route, path: next && paths.get(next.tile)!.path }];
+      const goals = nearby.filter((next) => next.gap < gap && next.gap <= sight(unit.type));
+      const route = referenceUnitRoute(
+        state,
+        ctx,
+        civ,
+        unit.type,
+        unit.tile,
+        goals.map(({ at }) => at),
+        { maxTurns, landOnly: true },
+      );
+      const next = route?.path.findLast(({ tile }) => paths.has(tile));
+      const sideways = next
+        ? undefined
+        : nearby.find(
+            ({ at, gap: nextGap }) =>
+              nextGap === gap &&
+              gap <= sight(unit.type) &&
+              paths.has(at) &&
+              view.automation.passable(at),
+          );
+      const end = next?.tile ?? sideways?.at;
+      return route || sideways
+        ? [
+            {
+              unit,
+              turns: sideways ? 1 : route!.turns,
+              path: end === undefined ? undefined : paths.get(end)!.path,
+            },
+          ]
+        : [];
     })
     .sort(
       (a, b) =>
         Number(b.unit.id === previous) - Number(a.unit.id === previous) ||
         Number(recon(b.unit.type)) - Number(recon(a.unit.type)) ||
-        a.route.turns - b.route.turns ||
+        a.turns - b.turns ||
         a.unit.id - b.unit.id,
     );
   const chosen = ranked.find(({ path }) => path?.length) ?? ranked[0];
