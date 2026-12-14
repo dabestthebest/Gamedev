@@ -59,7 +59,7 @@ import { atWar, canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movem
 import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { civEra, eurekaPool, futureTechCost, hasEureka, techRow } from '#rules/tech/selectors.ts';
-import { resourcesOf } from '#rules/tiles/selectors.ts';
+import { availableCopies, resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
@@ -433,7 +433,7 @@ export function aiView(
       const luxuries = (rules.order.res ?? []).filter(
         (id): id is ResourceId => rules.records[id]?.class === 'luxury',
       );
-      const sources = resourcesOf(state, ctx, civ);
+      const copies = availableCopies(state, ctx, civ);
       const techs = state.tech.civs[civ]?.known ?? [];
       const needed = (rules.order.res ?? []).filter(
         (id): id is ResourceId =>
@@ -453,7 +453,7 @@ export function aiView(
         dip,
         world,
         luxuries,
-        sources,
+        copies,
         needed,
         shortAmenities: cities.some((city) => amenitySurplus(state, ctx, city) < 0),
         gold: own?.gold ?? 0,

@@ -45,7 +45,7 @@ export function breakdown(unit: 'T10' | 'Q4', parts: BreakdownPart[]) {
 }
 
 export { resourceVisible };
-export { resourcesOf } from './resources.ts';
+export { availableCopies, resourcesOf } from './resources.ts';
 
 export function tileYield(
   state: Readonly<GameState>,

@@ -86,11 +86,11 @@ export function planDeals(
                 (other.kind === 'resource' && other.resource === item.resource)),
           )?.limit ?? 0;
         const sell = d.luxuries.filter(
-          (id) => (d.sources[id] ?? 0) >= 2 && limit(items.give, resource(id)) > 0,
+          (id) => (d.copies[id] ?? 0) >= 2 && limit(items.give, resource(id)) > 0,
         );
         const buy = d.luxuries.filter(
           (luxury) =>
-            !d.sources[luxury] && d.missing(id, luxury) && limit(items.take, resource(luxury)) > 0,
+            !d.copies[luxury] && d.missing(id, luxury) && limit(items.take, resource(luxury)) > 0,
         );
         const buyForGpt = (id: Resource) => {
           const offer = (amount: number) => deal([gpt(amount)], [resource(id)]);

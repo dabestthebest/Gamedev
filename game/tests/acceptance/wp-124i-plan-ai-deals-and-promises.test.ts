@@ -84,6 +84,68 @@ test('WP-124i-AC2 AI-820 scenario 47: one source is not a spare luxury', () => {
   expect(f.run().some(({ terms }) => terms.kind === 'deal' && terms.take.length)).toBe(false);
 });
 
+test('WP-124i-AC2 AI-820 scenario 47: delivered imports and exports affect the luxury swap', () => {
+  const attempts = [];
+  for (const exchange of ['none', 'import', 'export'] as const) {
+    const f = fixture();
+    const { state, tiles } = f;
+    Object.assign(state.map.tiles[tiles.A!]!, { resource: 'res.silk' });
+    Object.assign(state.map.tiles[tiles.X!]!, {
+      resource: 'res.silk',
+      improvement: 'imp.plantation',
+    });
+    Object.assign(state.map.tiles[tiles.B!]!, { resource: 'res.wine' });
+    Object.assign(state.map.tiles[tiles.W!]!, {
+      resource: 'res.wine',
+      improvement: 'imp.plantation',
+    });
+    if (exchange !== 'none') {
+      const id = state.meta.nextId++;
+      state.diplomacy.deals[id] = {
+        id,
+        a: 0,
+        b: 1,
+        start: 75,
+        end: 105,
+        origin: 'trade',
+        missingTurns: {},
+        items: [
+          {
+            from: exchange === 'import' ? 1 : 0,
+            item: {
+              kind: 'resource',
+              resource: exchange === 'import' ? 'res.wine' : 'res.silk',
+            },
+          },
+        ],
+      };
+    }
+    const proposed: Command[] = [];
+    const view = () => {
+      const current = aiView(state, 0, f.ctx, f.memory);
+      const diplomacy = current.diplomacy();
+      return {
+        ...current,
+        diplomacy: () => ({ ...diplomacy, accepts: () => true, missing: () => true }),
+      };
+    };
+    planDeals(0, view, f.memory, (command) => {
+      proposed.push(command);
+      return false;
+    });
+    attempts.push(
+      proposed.some(
+        (command) =>
+          command.type === 'Propose' &&
+          command.terms.kind === 'deal' &&
+          command.terms.give.some(({ kind }) => kind === 'resource') &&
+          command.terms.take.some(({ kind }) => kind === 'resource'),
+      ),
+    );
+  }
+  expect(attempts).toEqual([true, false, false]);
+});
+
 test('WP-124i-AC3 AI-800 AI-820: a gift uses the scaled amount and sets its own timer', () => {
   const f = fixture();
   f.relation.modifiers.push({
