@@ -1,5 +1,5 @@
 import type { Collector } from '../collectors.ts';
-import { eventsOf, median, pct, row } from '../measure.ts';
+import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
 
 export default {
   id: 'trade',
@@ -59,17 +59,24 @@ export default {
         ),
       );
       if (turn >= 100)
-        rows.push(
-          row(
-            `T${turn}: domestic share of active routes (%)`,
-            pct(
-              atTurn.reduce((sum, { domestic }) => sum + domestic, 0),
-              atTurn.reduce((sum, { routes }) => sum + routes, 0),
+        for (const [focus, profile] of groupBy(
+          atTurn,
+          ({ civ }) =>
+            game.majors
+              .find((seat) => seat.civ === civ)
+              ?.focus.findLast(({ focusTurn }) => focusTurn <= turn)?.focus ?? 'none',
+        ))
+          rows.push(
+            row(
+              `T${turn} ${focus}: domestic share of active routes (%)`,
+              pct(
+                profile.reduce((sum, { domestic }) => sum + domestic, 0),
+                profile.reduce((sum, { routes }) => sum + routes, 0),
+              ),
+              25,
+              75,
             ),
-            25,
-            75,
-          ),
-        );
+          );
     }
     return rows;
   },
