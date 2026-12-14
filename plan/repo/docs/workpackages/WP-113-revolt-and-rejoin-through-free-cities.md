@@ -6,7 +6,7 @@
 | Lane | B |
 | Type / size | rules / M |
 | Depends on | [WP-113a](WP-113a-expose-loyalty-forecasts.md) |
-| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-124k](WP-124k-plan-city-state-and-free-city-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `LOY-500..LOY-640`, `LOY-800..LOY-920` |
 

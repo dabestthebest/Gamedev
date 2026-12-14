@@ -6,7 +6,7 @@
 | Lane | C |
 | Type / size | rules / M |
 | Depends on | [WP-063](WP-063-apply-policy-effects-and-great-work-slots.md), [WP-117a](WP-117a-apply-great-person-research.md), [WP-117b](WP-117b-apply-great-person-range-grants.md), [WP-117c](WP-117c-apply-great-person-auras.md), [WP-117d](WP-117d-great-person-legacies.md), [WP-117e](WP-117e-wonder-production-grants.md), [WP-117f](WP-117f-great-person-unit-grants.md), [WP-117g](WP-117g-activation-refusal-contract.md), [WP-133](WP-133-buy-with-faith-and-apply-belief-effects.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md) |
-| Unblocks | [WP-027a](WP-027a-activate-great-people-in-the-browser.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-027a](WP-027a-activate-great-people-in-the-browser.md), [WP-121](WP-121-expose-world-dashboards-and-event-notices.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-124h](WP-124h-plan-great-people.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `GP-600..GP-720`, `GP-740`, `GP-790`, `GP-870..GP-960` |
 

@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / M |
 | Depends on | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md), [WP-123e](WP-123e-scout-remembered-siege-targets.md), [WP-123f](WP-123f-defend-coasts-and-size-fleets.md) |
-| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-163](WP-163-qualify-complete-game-ai-behaviours.md) |
+| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-163](WP-163-qualify-complete-game-ai-behaviours.md), [WP-124j](WP-124j-plan-ai-treaties-and-peace.md), [WP-124l](WP-124l-plan-barbarian-raiders.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-640..AI-650` |
 

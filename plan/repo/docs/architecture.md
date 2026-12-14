@@ -726,6 +726,8 @@ WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), a
 
 WP-124e adds `BELIEF_HORIZON` (whole turns) and `BELIEF_FOCUS_MULT` (whole percent) to the same namespace for AI-720.
 
+WP-124g registers the remaining world-system AI tuning in `AIWORLD`. Project fallback utility and the faith bank threshold are stored in tenths; the envoy score table is represented by six named integer entries.
+
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
