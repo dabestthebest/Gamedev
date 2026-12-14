@@ -86,7 +86,14 @@ export function planCityStateDiplomacy(
     if (!scored.some(({ id }) => attempt({ type: 'SendEnvoy', civ, cityState: id, count: 1 })))
       break;
   }
-  for (const { id } of initial.candidates) {
+}
+
+export function planCityStateLevies(
+  civ: number,
+  view: () => ReturnType<typeof aiView>,
+  purchase: (command: Extract<Command, { type: 'LevyMilitary' }>) => boolean,
+) {
+  for (const { id } of view().cityStateDiplomacy().candidates) {
     const current = view().cityStateDiplomacy();
     const row = current.candidates.find((candidate) => candidate.id === id);
     if (
@@ -94,7 +101,7 @@ export function planCityStateDiplomacy(
       row.targetNearby &&
       current.gold - current.levyCost(id) >= current.reserve
     )
-      attempt({ type: 'LevyMilitary', civ, cityState: id });
+      purchase({ type: 'LevyMilitary', civ, cityState: id });
   }
 }
 

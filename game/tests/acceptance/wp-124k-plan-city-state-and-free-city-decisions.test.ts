@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { defendCityState, planCityStateDiplomacy } from '#ai/cityStates.ts';
+import { defendCityState, planCityStateDiplomacy, planCityStateLevies } from '#ai/cityStates.ts';
 import { planCivTurn } from '#ai/plan.ts';
 import { tradeView } from '#ai/tradeView.ts';
 import { aiView } from '#ai/view.ts';
@@ -89,7 +89,7 @@ function checkLevy(gold: number) {
   state.diplomacy.pairs['0:1']!.status = 'war';
   ctx.cache.visible.get(0)!.add(tiles.X!);
   const commands: Command[] = [];
-  planCityStateDiplomacy(
+  planCityStateLevies(
     0,
     () => aiView(state, 0, ctx),
     (command) => {
@@ -106,6 +106,34 @@ function checkLevy(gold: number) {
 test('WP-124k-AC2 AI-870 scenario 49: levy preserves the gold reserve', () => {
   checkLevy(0);
   checkLevy(500);
+});
+
+test('WP-124k-AC2 AI-330 AI-870: upgrading two units leaves no purchase budget for a levy', () => {
+  const { state, ctx, tiles, units } = cityStateFixture(1000);
+  state.diplomacy.pairs['0:1']!.status = 'war';
+  state.tech.civs[0] = {
+    known: ['tech.bronze_working', 'tech.iron_working'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  state.map.tiles[tiles.M!]!.resource = 'res.iron';
+  const capital = state.civs[0]!.capital!;
+  state.units[units.B!]!.tile = tiles.M!;
+  state.units[units.W!]!.tile = tiles.M! + 1;
+  for (const unit of [units.B!, units.W!]) state.units[unit]!.hp = 100;
+  state.map.tiles[tiles.M! + 1]!.city = capital;
+  state.map.tiles[tiles.M! + 1]!.owner = 0;
+  initialVisibility(state, ctx);
+  ctx.cache.visible.get(0)!.add(tiles.X!);
+  const purchases = planCivTurn(state, 0, ctx).filter(({ type }) =>
+    ['UpgradeUnit', 'LevyMilitary'].includes(type),
+  );
+  expect(purchases.map(({ type }) => type)).toEqual(['UpgradeUnit', 'UpgradeUnit']);
 });
 
 test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than path length', () => {

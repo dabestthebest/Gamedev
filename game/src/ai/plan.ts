@@ -8,6 +8,7 @@ import { cityPlanTypes, planCity } from './cityPlan.ts';
 import {
   defendCityState,
   planCityStateDiplomacy,
+  planCityStateLevies,
   planCityStateProduction,
   strikeWithFreeCities,
 } from './cityStates.ts';
@@ -201,6 +202,9 @@ export function planCivTurn(
       attempt,
       wantedBuilders(view(), civ, cityPlans),
       purchase,
+      majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS
+        ? () => planCityStateLevies(civ, view, purchase)
+        : undefined,
     );
     spendCharges(view(), civ, cityPlans, attempt);
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
