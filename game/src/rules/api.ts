@@ -76,6 +76,7 @@ export { suzerainMargin, suzerainOf } from '#rules/citystates/suzerain.ts';
 export { tradeCapacity, tradeCapacityBreakdown } from '#rules/trade/capacity.ts';
 export { routeDiagnostics } from '#rules/trade/diagnostics.ts';
 export { routeOptions } from '#rules/trade/selectors.ts';
+export { partnerTradeGold, routeYields } from '#rules/trade/yields.ts';
 export { eraConstant } from '#rules/eras/ages.ts';
 export {
   ageLoyaltyPct,
@@ -163,9 +164,10 @@ export {
   cityHousing,
   cityYields,
   growthState,
+  housingMultiplier,
   waterHousing,
 } from '#rules/cities/economy.ts';
-export { amenitySurplus } from '#rules/cities/amenities.ts';
+export { amenities, amenitySurplus } from '#rules/cities/amenities.ts';
 export { specialistOptions } from '#rules/cities/specialists.ts';
 export { goldBalance } from '#rules/cities/treasury.ts';
 export { goldPrice, productionRemaining } from '#rules/cities/production.ts';

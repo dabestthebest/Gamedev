@@ -1,0 +1,43 @@
+import type { Collector } from '../collectors.ts';
+import { eventsOf, pct, row } from '../measure.ts';
+
+export default {
+  id: 'rel',
+  doc: 'religion.md',
+  collect(game, events) {
+    const founded = eventsOf(events, 'ReligionFounded');
+    const missionaries = eventsOf(events, 'ItemPurchased').filter(
+      ({ currency, item }) =>
+        currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
+    );
+    const converts = eventsOf(events, 'CityConverted');
+    const rows = [
+      row('First religion founding turn', founded[0]?.turn ?? null),
+      row('Religions founded by T85', founded.filter(({ turn }) => turn <= 85).length),
+      row(
+        'City conversions after T120',
+        converts.filter(({ turn, from, to }) => turn > 120 && from !== to).length,
+        undefined,
+        2,
+      ),
+      row('Missionaries bought', missionaries.length),
+      row(
+        'Cities flipped by Missionary actions',
+        converts.filter(({ cause }) => cause === 'missionary').length,
+      ),
+    ];
+    for (const turn of [100, 150]) {
+      const atTurn = (game.watch ?? []).filter((sample) => sample.turn === turn);
+      rows.push(
+        row(
+          `T${turn}: cities with a majority religion (%)`,
+          pct(
+            atTurn.reduce((sum, { majorities }) => sum + majorities, 0),
+            atTurn.reduce((sum, { cities }) => sum + cities, 0),
+          ),
+        ),
+      );
+    }
+    return rows;
+  },
+} satisfies Collector;
