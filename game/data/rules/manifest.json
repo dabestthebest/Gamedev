@@ -42,6 +42,7 @@
     "constants/vic.json",
     "constants/aiplanning.json",
     "constants/aioperations.json",
+    "constants/aiworld.json",
     "ai-profiles.json"
   ]
 }

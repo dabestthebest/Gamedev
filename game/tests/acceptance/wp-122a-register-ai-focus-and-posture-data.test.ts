@@ -44,6 +44,8 @@ test('WP-122a-AC2 ARCH-170 AI-130 AI-180 AI-440 AI-450 AI-470: retain canonical 
   expect(frozen.aiProfiles!.difficulties['diff.emperor']).toEqual({
     warGraceTurn: 10,
     aiWarMotivation: 0,
+    victoryDenialMax: 3,
+    aiEnvoyKeep: 1,
     ratioHumanDivisorPct: 148,
   });
 });

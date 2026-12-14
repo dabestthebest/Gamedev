@@ -1,4 +1,4 @@
-import { decodeBitset, hasBit } from '#core/bitset.ts';
+import { createBitset, decodeBitset, hasBit } from '#core/bitset.ts';
 import { MinHeap } from '#core/heap.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
@@ -29,6 +29,7 @@ export function referenceUnitRoute(
     warTarget?: number;
     landOnly?: boolean;
     unitId?: number;
+    canEndTurnAt?: (tile: number) => boolean;
   },
 ) {
   const rules = ctx.rules;
@@ -47,7 +48,9 @@ export function referenceUnitRoute(
     return null;
   const visible = (tile: number) => isVisible(ctx, civ, tile);
   const known = (tile: number) => visible(tile) || !!own.seen[tile];
-  const explored = decodeBitset(own.explored, state.map.tiles.length);
+  const explored = own.explored
+    ? decodeBitset(own.explored, state.map.tiles.length)
+    : createBitset(state.map.tiles.length);
   const tiles = state.map.tiles.map((tile, at) => {
     if (visible(at)) return tile;
     const seen = own.seen[at];
@@ -165,7 +168,11 @@ export function referenceUnitRoute(
   while (open.size) {
     const current = open.pop()!;
     if (best.get(key(current)) !== current) continue;
-    if (goals.has(current.tile) && (current.tile === origin || !stacked(current.tile)))
+    if (
+      goals.has(current.tile) &&
+      (current.tile === origin || !stacked(current.tile)) &&
+      (options.canEndTurnAt?.(current.tile) ?? true)
+    )
       return { turns: current.path.length ? current.turn : 0, path: current.path };
     const { tile: from } = current;
     Object.assign(reference, { tile: from, embarked: current.embarked });
@@ -222,6 +229,8 @@ export function referenceUnitRoute(
       if (cost === undefined) continue;
       if (left <= 0 || (cost > left && left !== full)) {
         if (stacked(from) && from !== origin) continue;
+        if ((from !== origin || current.path.length) && options.canEndTurnAt?.(from) === false)
+          continue;
         turn++;
         left = full;
         cost = costAt(left)!;
@@ -231,7 +240,7 @@ export function referenceUnitRoute(
       left = zocEffect(world, rules, reference, to) ? 0 : Math.max(0, left - cost);
       if (embarked !== current.embarked)
         left = Math.min(left, maxMovement(world, ctx, { ...reference, tile: to, embarked }));
-      if (!left && stacked(to)) continue;
+      if (!left && (stacked(to) || options.canEndTurnAt?.(to) === false)) continue;
       const next = { tile: to, turn, left, embarked, path: [...current.path, { tile: to, turn }] };
       const previous = best.get(key(next));
       if (!previous || pathCost(next) < pathCost(previous)) {

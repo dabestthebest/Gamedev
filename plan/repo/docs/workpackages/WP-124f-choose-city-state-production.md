@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / S |
 | Depends on | [WP-104](WP-104-create-and-meet-neutral-city-states.md) |
-| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-124k](WP-124k-plan-city-state-and-free-city-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | — |
 

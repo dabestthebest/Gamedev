@@ -16,17 +16,23 @@ import {
   goldBalance,
   isVisible,
   legalCommands,
+  levyPrice,
   lineOfSight,
   predict,
   productionRemaining,
   reachablePaths,
+  referenceUnitRoute,
   resourceVisible,
+  suzerainMargin,
+  suzerainOf,
+  unitDefender,
   unitSlot,
   villageOfferPreview,
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
+import { isMet } from '#rules/diplomacy/selectors.ts';
 import {
   isCoastal,
   isImpassableTerrain,
@@ -34,7 +40,7 @@ import {
   isWorkable,
   neighbours,
 } from '#rules/map/selectors.ts';
-import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
+import { atWar, canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
 import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
@@ -625,11 +631,172 @@ export function aiView(
     },
     visible,
     scoutScore,
+    cityStateTactics: () => {
+      const axial = (tile: number) => toAxial(tileOffset(tile, width));
+      const border = tiles.flatMap(({ owner }, tile) => (owner === civ ? [axial(tile)] : []));
+      const distance = (tile: number) =>
+        Math.min(...border.map((owned) => hexDistance(owned, axial(tile))));
+      const leash = ctx.rules.constants.CS!.CS_LEASH!;
+      const enemies = Object.values(state.units).filter(
+        ({ owner, tile }) =>
+          owner !== civ && visible(tile) && atWar(state, civ, owner) && distance(tile) <= leash,
+      );
+      return {
+        distance,
+        leash,
+        enemies,
+        units: ownUnits(),
+        ranged: (id: string) =>
+          ['uclass.ranged', 'uclass.siege', 'uclass.naval_ranged'].includes(
+            String(ctx.rules.records[id]?.class),
+          ),
+        predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),
+        defender: (tile: number) => {
+          const city = state.cities[tiles[tile]?.city ?? -1];
+          const district = state.districts.byTile[tile];
+          if (
+            city?.tile === tile ||
+            (district?.type === 'dist.encampment' &&
+              district.complete &&
+              !district.pillaged &&
+              district.hp > 0)
+          )
+            return undefined;
+          return unitDefender(state, ctx.rules, tile, civ);
+        },
+        reachable: (unit: number) => reachablePaths(state, ctx, unit, visible),
+        hexDistance: (a: number, b: number) => hexDistance(axial(a), axial(b)),
+      };
+    },
+    cityStateDiplomacy: () => {
+      const { rules } = ctx;
+      const trade = rules.constants.TRADE;
+      const movementTurns = (path: readonly number[]) => {
+        const budget = trade?.TRADER_SHUTTLE_POINTS ?? 4;
+        let turns = 0;
+        let remaining = 0;
+        for (const tile of path.slice(1)) {
+          if (!known(tile)) return Infinity;
+          const step = isWater(state, tile)
+            ? (trade?.ROUTE_WATER_STEP ?? 1)
+            : (trade?.ROUTE_LAND_STEP ?? 2);
+          if (step > budget) return Infinity;
+          if (step > remaining) {
+            turns++;
+            remaining = budget;
+          }
+          remaining -= step;
+        }
+        return turns;
+      };
+      const capital = cities.find(({ id }) => id === own?.capital)?.tile;
+      const distance = (a: number, b: number) =>
+        hexDistance(toAxial(tileOffset(a, width)), toAxial(tileOffset(b, width)));
+      const knownCities = tiles.flatMap((_, tile) => {
+        const cell = known(tile);
+        if (cell?.owner == null) return [];
+        const city = visible(tile) && cell.city !== null ? state.cities[cell.city] : undefined;
+        const seen = !visible(tile) ? own?.seen[tile] : undefined;
+        return city?.tile === tile || seen?.cityPopulation != null
+          ? [
+              {
+                tile,
+                owner: cell.owner,
+                capital: city ? state.civs[cell.owner]?.capital === city.id : seen?.cityCapital,
+              },
+            ]
+          : [];
+      });
+      const candidates = Object.entries(state.cityStates.states).flatMap(([key, record]) => {
+        const id = Number(key);
+        if (!state.civs[id]?.alive || !isMet(state, civ, id)) return [];
+        const count = record.envoys[civ] ?? 0;
+        const suzerain = suzerainOf(state, id);
+        const margin = suzerainMargin(state, rules, id, civ);
+        const tile = knownCities.find(({ owner }) => owner === id)?.tile;
+        const far =
+          tile !== undefined &&
+          capital !== undefined &&
+          knownCities.some(
+            (other) =>
+              other.capital &&
+              other.owner !== civ &&
+              state.civs[other.owner]?.kind === 'major' &&
+              distance(tile, other.tile) < distance(tile, capital),
+          );
+        const targetNearby =
+          tile !== undefined &&
+          knownCities.some(
+            (other) =>
+              state.civs[other.owner]?.kind === 'major' &&
+              (atWar(state, civ, other.owner) ||
+                (memory?.posture === 'buildup' && memory.warTarget === other.owner)) &&
+              distance(tile, other.tile) <= rules.constants.AIWORLD!.LEVY_RANGE!,
+          );
+        const quest = record.quests[civ];
+        const routeQuest =
+          quest?.kind === 'quest.trade_route' &&
+          ownUnits().some((unit) => {
+            if (unit.type !== 'unit.trader') return false;
+            const trader = tradeView(state, civ, unit.id, ctx);
+            const wait = Math.max(0, (trader.route?.lockedUntil ?? trader.turn) - trader.turn);
+            const expiry = quest.issued + rules.constants.CS!.CS_QUEST_MAX_TURNS!;
+            return trader
+              .options()
+              .some(
+                (route) =>
+                  !route.active &&
+                  trader.turn + wait < expiry &&
+                  route.destination === record.city &&
+                  wait + movementTurns(route.path) < rules.constants.AI!.QUEST_MAX_TURNS!,
+              );
+          });
+        return [
+          {
+            id,
+            count,
+            suzerain,
+            margin: margin.margin,
+            far,
+            targetNearby,
+            routeQuest,
+            registryOrder: rules.order.cs?.indexOf(record.type) ?? -1,
+            type: rules.records[record.type]?.type,
+          },
+        ];
+      });
+      const ai = rules.constants.AI!;
+      return {
+        candidates,
+        unspent: state.cityStates.influence[civ]?.unspent ?? 0,
+        keep: rules.aiProfiles?.difficulties[state.meta.setup.difficulty]?.aiEnvoyKeep,
+        gold: own?.gold ?? 0,
+        reserve:
+          10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),
+        levyCost: (id: number) => levyPrice(state, ctx, id).total,
+        tuning: rules.constants.AIWORLD!,
+        tierTwo: rules.constants.CS!.CS_TIER_TWO_ENVOYS!,
+        tierThree: rules.constants.CS!.CS_TIER_THREE_ENVOYS!,
+        questBonus: ai.QUEST_BONUS!,
+        focus: memory?.focus,
+      };
+    },
+    freeCityStrikes: () =>
+      own?.kind === 'freeCities'
+        ? legal()
+            .flatMap((command) => {
+              if (command.type !== 'CityStrike') return [];
+              const defender = unitDefender(state, ctx.rules, command.target, civ);
+              return defender ? [{ command, hp: defender.hp, id: defender.id }] : [];
+            })
+            .sort((a, b) => a.command.city - b.command.city || a.hp - b.hp || a.id - b.id)
+        : [],
     raids:
       own?.kind === 'barbarian'
         ? {
             width,
             constants: ctx.rules.constants.AI,
+            tuning: ctx.rules.constants.AIWORLD,
             home: (id: number) => state.world.homes[id],
             cityTile: (id: number) => state.cities[id]?.tile,
             camps: () => Object.values(state.world.camps),
@@ -641,6 +808,30 @@ export function aiView(
             visibleCities: () => Object.values(state.cities).filter(({ tile }) => visible(tile)),
             tile: (index: number) => (visible(index) ? tiles[index] : undefined),
             neighbours: (index: number) => neighbours(state, index),
+            canRaid: (index: number) => {
+              if (!visible(index)) return false;
+              const tile = tiles[index];
+              if (tile?.owner == null || tile.owner === civ || isWater(state, index)) return false;
+              const district = state.districts.byTile[index];
+              return (
+                (!!tile.improvement && !tile.pillaged && isWorkable(state, index)) ||
+                (district?.complete &&
+                  district.type !== 'dist.city_center' &&
+                  district.type !== 'dist.encampment' &&
+                  (!district.pillaged || district.buildings.some(({ pillaged }) => !pillaged)))
+              );
+            },
+            homeRoute: (
+              unit: GameState['units'][number],
+              goals: number[],
+              canEndTurnAt?: (tile: number) => boolean,
+            ) =>
+              referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+                maxTurns: tiles.length,
+                landOnly: ctx.rules.records[unit.type]?.domain !== 'naval',
+                unitId: unit.id,
+                ...(canEndTurnAt ? { canEndTurnAt } : {}),
+              }),
             type: (type: string) => ctx.rules.records[type],
             reachable: (id: number) => reachablePaths(state, ctx, id, visible),
             predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),

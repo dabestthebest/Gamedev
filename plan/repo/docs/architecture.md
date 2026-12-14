@@ -726,6 +726,8 @@ WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), a
 
 WP-124e adds `BELIEF_HORIZON` (whole turns) and `BELIEF_FOCUS_MULT` (whole percent) to the same namespace for AI-720.
 
+WP-124g registers the remaining world-system AI tuning in `AIWORLD`. Project fallback utility and the faith bank threshold are stored in tenths; the envoy score table is represented by six named integer entries.
+
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
@@ -747,6 +749,8 @@ WP-070c also registers the balanced AI yield weights as integer percentages, the
 AI purchase and quest thresholds use whole turns (`TILE_BUY_UPKEEP_TURNS`, `PURCHASE_MIN_TURNS`, `QUEST_MAX_TURNS`). `MIL_DOMINATION_MULT` uses a whole percent (150 for 1.5×), like `MIL_RESERVE_PER_CITY_PCT`.
 
 WP-122a registers `ai-profiles.json` as non-display data. The loader validates and freezes it as `Ruleset.aiProfiles`, outside `records` and `order`. Its leader map is keyed by canonical `ldr.*` ID and contains `civ`, `aiPersonality` and `focusPref`. Its difficulty map is keyed by `diff.*` ID and contains `warGraceTurn`, `aiWarMotivation` and `ratioHumanDivisorPct`. The setup contract does not change.
+
+WP-124m adds the required integer fields `victoryDenialMax` and `aiEnvoyKeep` to each AI profile difficulty row, using VIC-200's table 3.4 without defaults.
 
 Focus and posture constants in `AIPLANNING` retain their authored integer turns, scores, distances and percentages. They do not change the existing `AI` namespace. `RAZE_LOYALTY_CHANGE` is whole loyalty per turn; consumers convert it to tenths to compare with the capture preview.
 

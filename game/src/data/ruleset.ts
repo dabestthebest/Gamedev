@@ -24,7 +24,13 @@ type AiProfiles = {
   readonly difficulties: Readonly<
     Record<
       string,
-      Readonly<{ warGraceTurn: number; aiWarMotivation: number; ratioHumanDivisorPct: number }>
+      Readonly<{
+        warGraceTurn: number;
+        aiWarMotivation: number;
+        victoryDenialMax: number;
+        aiEnvoyKeep: number;
+        ratioHumanDivisorPct: number;
+      }>
     >
   >;
 };

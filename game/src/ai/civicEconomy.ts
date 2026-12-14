@@ -35,7 +35,12 @@ type CivicEffect = { kind: string; scope: string; when: unknown[]; params: { amo
 
 export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => boolean) {
   let remaining = rules.constants.AI!.AI_PURCHASES_PER_TURN!;
-  return (command: Extract<Command, { type: 'UpgradeUnit' | 'PurchaseTile' | 'PurchaseItem' }>) => {
+  return (
+    command: Extract<
+      Command,
+      { type: 'UpgradeUnit' | 'PurchaseTile' | 'PurchaseItem' | 'LevyMilitary' }
+    >,
+  ) => {
     if (remaining <= 0 || !attempt(command)) return false;
     remaining--;
     return true;
@@ -254,6 +259,7 @@ export function planCityProduction(
   attempt: (command: Command | undefined) => boolean,
   wantedBuilders = 0,
   purchase = purchaseBudget(ctx.rules, attempt),
+  levy?: () => void,
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
@@ -322,6 +328,7 @@ export function planCityProduction(
     if (!city.captureChoice && (!city.queue[0] || !clean(city, city.queue[0])))
       fillQueue(city, options);
   }
+  levy?.();
   const reserve =
     10 *
     ((AI?.GOLD_RESERVE_BASE ?? 40) +

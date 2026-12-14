@@ -5314,7 +5314,13 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-111"],
-      "unblocks": ["WP-111b", "WP-121", "WP-121f", "WP-124"],
+      "unblocks": [
+        "WP-111b",
+        "WP-121",
+        "WP-121f",
+        "WP-124",
+        "WP-124k"
+      ],
       "owns": [
         "src/rules/api.ts",
         "tests/acceptance/wp-111a-expose-city-state-diplomacy-queries.test.ts",
@@ -5471,7 +5477,8 @@
       ],
       "unblocks": [
         "WP-121",
-        "WP-124"
+        "WP-124",
+        "WP-124k"
       ],
       "owns": [
         "src/client/main.tsx",
@@ -5773,7 +5780,8 @@
       "unblocks": [
         "WP-027a",
         "WP-121",
-        "WP-124"
+        "WP-124",
+        "WP-124h"
       ],
       "owns": [
         "src/rules/_generated/registry.ts",
@@ -6081,7 +6089,8 @@
         "WP-121",
         "WP-121m",
         "WP-124",
-        "WP-152"
+        "WP-152",
+        "WP-124i"
       ],
       "owns": [
         "src/rules/trade/**/!(slice|commands|events).ts",
@@ -6808,7 +6817,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-070c"],
-      "unblocks": ["WP-122", "WP-110c", "WP-122b"],
+      "unblocks": ["WP-122", "WP-110c", "WP-122b", "WP-124m"],
       "owns": [
         "docs/workpackages/index.json",
         "docs/workpackages/README.md",
@@ -7000,7 +7009,9 @@
       ],
       "unblocks": [
         "WP-124",
-        "WP-163"
+        "WP-163",
+        "WP-124j",
+        "WP-124l"
       ],
       "owns": [
         "src/ai/**",
@@ -7042,7 +7053,13 @@
         "WP-124a",
         "WP-124b",
         "WP-124d",
-        "WP-124f"
+        "WP-124f",
+        "WP-124g",
+        "WP-124h",
+        "WP-124i",
+        "WP-124j",
+        "WP-124k",
+        "WP-124l"
       ],
       "unblocks": [
         "WP-125",
@@ -7064,8 +7081,7 @@
       ],
       "specRefs": [
         "AI-320",
-        "AI-690..AI-730",
-        "AI-770..AI-910"
+        "AI-690..AI-730"
       ],
       "goal": "Use legal choices for world-system blockers and assert the one-wonder-site budget; verify hard blockers clear.",
       "humanCheckpoint": "PT-3",
@@ -7219,7 +7235,7 @@
       "type": "ai",
       "size": "S",
       "deps": ["WP-104"],
-      "unblocks": ["WP-124"],
+      "unblocks": ["WP-124", "WP-124k"],
       "owns": [
         "src/ai/cityStates.ts",
         "src/ai/plan.ts",
@@ -7233,6 +7249,256 @@
       "reads": ["AGENTS.md", "docs/design/ai.md", "docs/design/city-states.md"],
       "specRefs": [],
       "goal": "Activate the city-state production blocker with its AI choice.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124g",
+      "slug": "register-world-system-ai-constants",
+      "title": "Register world-system AI constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": [
+        "WP-124",
+        "WP-124h",
+        "WP-124i",
+        "WP-124k",
+        "WP-124l"
+      ],
+      "owns": [
+        "data/rules/constants/aiworld.json",
+        "data/rules/manifest.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/manifest.json",
+        "tests/fixtures/ruleset/constants/aiworld.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "tests/acceptance/wp-124g-register-world-system-ai-constants.test.ts",
+        "docs/progress/log/WP-124g.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [],
+      "goal": "Register world-system AI constants.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124h",
+      "slug": "plan-great-people",
+      "title": "Plan Great People decisions",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-117",
+        "WP-134",
+        "WP-124g"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/greatPeople.ts",
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "tests/acceptance/wp-124h-plan-great-people.test.ts",
+        "docs/progress/log/WP-124h.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-770..AI-790"
+      ],
+      "goal": "Plan Great People decisions.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124i",
+      "slug": "plan-ai-deals-and-promises",
+      "title": "Plan AI deals and promises",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "M",
+      "deps": [
+        "WP-119",
+        "WP-124g"
+      ],
+      "unblocks": [
+        "WP-124",
+        "WP-124j"
+      ],
+      "owns": [
+        "src/ai/diplomacyDeals.ts",
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "tests/acceptance/wp-124i-plan-ai-deals-and-promises.test.ts",
+        "docs/progress/log/WP-124i.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-800",
+        "AI-820..AI-825"
+      ],
+      "goal": "Plan AI deals and promises.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124j",
+      "slug": "plan-ai-treaties-and-peace",
+      "title": "Plan AI treaties and peace",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "M",
+      "deps": [
+        "WP-123",
+        "WP-124i",
+        "WP-124m"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/diplomacyStrategy.ts",
+        "src/ai/posture.ts",
+        "src/ai/strategyView.ts",
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "tests/acceptance/wp-124j-plan-ai-treaties-and-peace.test.ts",
+        "docs/progress/log/WP-124j.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-810",
+        "AI-830..AI-850"
+      ],
+      "goal": "Plan AI treaties and peace.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124k",
+      "slug": "plan-city-state-and-free-city-decisions",
+      "title": "Plan city-state and Free City decisions",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-111a",
+        "WP-113",
+        "WP-124f",
+        "WP-124g",
+        "WP-124m"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/cityStates.ts",
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "tests/acceptance/wp-124k-plan-city-state-and-free-city-decisions.test.ts",
+        "docs/progress/log/WP-124k.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-860..AI-880"
+      ],
+      "goal": "Plan city-state and Free City decisions.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124l",
+      "slug": "plan-barbarian-raiders",
+      "title": "Plan barbarian raiders",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": [
+        "WP-123",
+        "WP-124g"
+      ],
+      "unblocks": [
+        "WP-124"
+      ],
+      "owns": [
+        "src/ai/barbarians.ts",
+        "src/ai/plan.ts",
+        "src/ai/view.ts",
+        "src/rules/movement/referenceRoute.ts",
+        "docs/workpackages/{index.json,WP-124l-plan-barbarian-raiders.md}",
+        "tests/acceptance/wp-124l-plan-barbarian-raiders.test.ts",
+        "docs/progress/log/WP-124l.md"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/ai.md"
+      ],
+      "specRefs": [
+        "AI-890..AI-910"
+      ],
+      "goal": "Plan barbarian raiders.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124m",
+      "slug": "register-ai-difficulty-fields",
+      "title": "Register AI difficulty fields",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-122a"],
+      "unblocks": ["WP-124j", "WP-124k"],
+      "owns": [
+        "data/schema/ai-profiles.schema.json",
+        "data/rules/ai-profiles.json",
+        "src/data/ruleset.ts",
+        "tests/acceptance/wp-122a-register-ai-focus-and-posture-data.test.ts",
+        "tests/acceptance/wp-124m-register-ai-difficulty-fields.test.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/ai-profiles.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-122a-register-ai-focus-and-posture-data.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124k-plan-city-state-and-free-city-decisions.md,WP-124m-register-ai-difficulty-fields.md}",
+        "docs/progress/log/WP-124m.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/victory-flow.md"],
+      "specRefs": [],
+      "goal": "Register the required VIC-200 fields for victory denial and envoy reserves.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
@@ -7875,7 +8141,8 @@
         "WP-117f",
         "WP-117g",
         "WP-121e",
-        "WP-134b"
+        "WP-134b",
+        "WP-124h"
       ],
       "owns": [
         "src/rules/greatpeople/**/!(slice|commands|events).ts",

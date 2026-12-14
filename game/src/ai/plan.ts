@@ -5,7 +5,13 @@ import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { resolveCaptures } from './capture.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
-import { planCityStateProduction } from './cityStates.ts';
+import {
+  defendCityState,
+  planCityStateDiplomacy,
+  planCityStateLevies,
+  planCityStateProduction,
+  strikeWithFreeCities,
+} from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
@@ -83,7 +89,11 @@ export function planCivTurn(
   }
   const prepared = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
-  if (state.civs[civ]?.kind === 'cityState') planCityStateProduction(state, civ, ctx, attempt);
+  if (state.civs[civ]?.kind === 'cityState') {
+    defendCityState(civ, view, attempt);
+    planCityStateProduction(state, civ, ctx, attempt);
+  }
+  if (state.civs[civ]?.kind === 'freeCities') strikeWithFreeCities(initial, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
     Object.entries(prepared.memory?.numbers ?? {}).filter(
@@ -93,6 +103,8 @@ export function planCivTurn(
   const cityPlans = { ...prepared.memory?.cityPlans };
   const timers = { ...prepared.memory?.timers };
   if (view().major) {
+    if (majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS)
+      planCityStateDiplomacy(civ, view, attempt);
     if (state.eras.civs[civ]?.dedicationChoice)
       attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
     const chooseReward = () => attempt(view().villageChoice());
@@ -190,6 +202,9 @@ export function planCivTurn(
       attempt,
       wantedBuilders(view(), civ, cityPlans),
       purchase,
+      majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS
+        ? () => planCityStateLevies(civ, view, purchase)
+        : undefined,
     );
     spendCharges(view(), civ, cityPlans, attempt);
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;

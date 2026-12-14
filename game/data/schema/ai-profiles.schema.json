@@ -105,12 +105,26 @@
         "aiWarMotivation": {
           "type": "integer"
         },
+        "victoryDenialMax": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "aiEnvoyKeep": {
+          "type": "integer",
+          "minimum": 0
+        },
         "ratioHumanDivisorPct": {
           "type": "integer",
           "minimum": 1
         }
       },
-      "required": ["warGraceTurn", "aiWarMotivation", "ratioHumanDivisorPct"],
+      "required": [
+        "warGraceTurn",
+        "aiWarMotivation",
+        "victoryDenialMax",
+        "aiEnvoyKeep",
+        "ratioHumanDivisorPct"
+      ],
       "additionalProperties": false
     }
   }
