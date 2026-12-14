@@ -59,6 +59,7 @@ export function automateUnits(
   attempt: Attempt,
   batch: (commands: Command[]) => void,
   reward?: () => void,
+  acted?: ReadonlySet<number>,
 ) {
   const initial = view();
   const reserved = new Set<number>();
@@ -67,7 +68,8 @@ export function automateUnits(
   for (const unit of initial.automation.ownUnits().sort((a, b) => a.id - b.id)) {
     if (
       !human &&
-      (initial.memory?.operation?.units.includes(unit.id) ||
+      (acted?.has(unit.id) ||
+        initial.memory?.operation?.units.includes(unit.id) ||
         initial.memory?.numbers['operation.scout'] === unit.id)
     )
       continue;

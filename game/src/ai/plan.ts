@@ -9,6 +9,8 @@ import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
+import { moveLanding, planLanding } from './landing.ts';
+import { positionNavy, recruitNavy, sawHostileShip } from './naval.ts';
 import { scoutOperation } from './operationScout.ts';
 import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
@@ -71,8 +73,11 @@ export function planCivTurn(
         techs: strategy.techs.length,
       });
     planPosture(strategy, memory);
-    if (ctx.rules.constants.AIOPERATIONS)
-      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era());
+    if (ctx.rules.constants.AIOPERATIONS) {
+      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era(), initial);
+      if (memory.operation?.kind === 'landing')
+        recruits = planLanding(state, ctx, civ, memory, aiView(state, civ, ctx, memory));
+    }
     war = warAction(strategy, memory, initial.memory);
     strategyMemory = memory;
   }
@@ -166,6 +171,10 @@ export function planCivTurn(
     }
     const focus = prepared.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
+    if (strategyMemory && ctx.rules.constants.AIOPERATIONS) {
+      if (sawHostileShip(view())) numbers['naval.hostileSeen'] = 1;
+      recruitNavy(state, ctx, civ, view, attempt);
+    }
     for (const command of recruits)
       if (command.type === 'SetQueue' && !state.cities[command.city]?.queue.length)
         attempt(command);
@@ -196,9 +205,14 @@ export function planCivTurn(
     const acted = tactical
       ? attackWithTactics(state, ctx, civ, view(), attempt)
       : new Set<number>();
-    automateUnits(view, civ, false, attempt, batch, chooseReward);
-    if (strategyMemory && ctx.rules.constants.AIOPERATIONS)
+    if (strategyMemory && ctx.rules.constants.AIOPERATIONS) {
+      positionNavy(state, ctx, civ, view, acted, attempt);
+    }
+    automateUnits(view, civ, false, attempt, batch, chooseReward, acted);
+    if (strategyMemory && ctx.rules.constants.AIOPERATIONS) {
       moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
+      moveLanding(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
+    }
     if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
     if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
     if (

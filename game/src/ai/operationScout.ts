@@ -32,7 +32,6 @@ export function scoutOperation(
     memory.posture === 'defend' ||
     !op ||
     !['gather', 'march'].includes(op.stage) ||
-    op.kind === 'landing' ||
     tile === undefined ||
     op.targetCity === null
   )

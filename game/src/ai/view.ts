@@ -27,7 +27,13 @@ import {
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
-import { isImpassableTerrain, isWater, isWorkable, neighbours } from '#rules/map/selectors.ts';
+import {
+  isCoastal,
+  isImpassableTerrain,
+  isWater,
+  isWorkable,
+  neighbours,
+} from '#rules/map/selectors.ts';
 import { canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
 import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
@@ -35,6 +41,7 @@ import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
+import { landingRoutes } from './landingRoutes.ts';
 import { chooseAIReligion } from './religions.ts';
 import { strategyView } from './strategyView.ts';
 import { tradeView } from './tradeView.ts';
@@ -77,13 +84,29 @@ export function aiView(
     return (
       !!row &&
       !!knowledge &&
-      explored(tile) &&
+      (visible(tile) || explored(tile)) &&
       !isImpassableTerrain({ ...row, feature: knowledge.feature }) &&
       isWater(state, tile) === naval
     );
   };
   const distance = (a: number, b: number) =>
     hexDistance(toAxial(tileOffset(a, width)), toAxial(tileOffset(b, width)));
+  const researched = state.tech.civs[civ]?.known ?? [];
+  const tuning = ctx.rules.constants.AIOPERATIONS;
+  const landing =
+    tuning && researched.includes('tech.shipbuilding')
+      ? landingRoutes(
+          cities.map(({ tile }) => tile),
+          (tile) => neighbours(state, tile),
+          distance,
+          (tile) =>
+            passable(tile, true) &&
+            (tiles[tile]!.terrain !== 'ter.ocean' || researched.includes('tech.navigation')),
+          (tile, target) => passable(tile) && tiles[tile]!.landmass === tiles[target]?.landmass,
+          tuning.LANDING_MAX_WATER!,
+          tuning.LANDING_RADIUS!,
+        )
+      : () => undefined;
   const hostile = (owner: number) =>
     owner !== civ &&
     (['barbarian', 'freeCities'].includes(state.civs[owner]?.kind ?? '') ||
@@ -97,6 +120,8 @@ export function aiView(
       return other.isHuman || pair.status === 'war' || band === 'unfriendly' || band === 'hostile';
     });
   let danger: ReturnType<typeof dangerSelector> | undefined;
+  const dangerTo = (unit: GameState['units'][number], tile: number) =>
+    (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile);
   const resourceSlots = new Map<Parameters<typeof hasFreeResourceSlot>[3], boolean>();
   let resources: ReturnType<typeof resourcesOf> | undefined;
   const landMilitary = () =>
@@ -374,7 +399,8 @@ export function aiView(
     memory,
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
-    strategy: () => strategyView(state, ctx, civ, cities, visible, distance),
+    strategy: () => strategyView(state, ctx, civ, cities, visible, distance, landing),
+    landing,
     management: {
       gold: () => own?.gold ?? 0,
       deficitTurns: own?.deficitTurns ?? 0,
@@ -530,8 +556,53 @@ export function aiView(
       ({ owner, type }) => owner === civ && type === 'unit.settler',
     ),
     explored,
-    dangerTo: (unit: GameState['units'][number], tile: number) =>
-      (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile),
+    dangerTo,
+    naval: {
+      safeWaterEnd: (unit: GameState['units'][number], tile: number) =>
+        unitSlot(ctx.rules, unit.type) === 'ship' ||
+        !isWater(state, tile) ||
+        dangerTo(unit, tile) === 0 ||
+        ownUnits().some(
+          (other) => other.tile === tile && unitSlot(ctx.rules, other.type) === 'ship',
+        ),
+      mapType: state.meta.setup.mapType,
+      coastal: cities.filter(({ tile }) =>
+        isCoastal(state, tile, (at) => (explored(at) ? tiles[at] : undefined)),
+      ),
+      escortTiles: () => [
+        ...Object.values(state.districts.byTile).flatMap(({ tile, city, complete, type }) =>
+          complete &&
+          state.cities[city]?.owner === civ &&
+          (ctx.rules.records[type]?.flags as Record<string, boolean> | undefined)?.spawnsNaval
+            ? [tile]
+            : [],
+        ),
+        ...Object.values(state.trade.routes).flatMap(({ owner, path }) =>
+          owner === civ ? path.filter((at) => isWater(state, at)) : [],
+        ),
+      ],
+      barbarian: (unit: GameState['units'][number]) => state.civs[unit.owner]?.kind === 'barbarian',
+      overseas: () =>
+        memory?.operation?.kind === 'landing' ||
+        (memory?.warTarget != null &&
+          Object.entries(own?.seen ?? {}).some(
+            ([at, seen]) =>
+              seen.owner === memory.warTarget &&
+              seen.cityPopulation !== null &&
+              cities.every(({ tile }) => tiles[tile]!.landmass !== tiles[Number(at)]!.landmass) &&
+              !!landing(Number(at)),
+          )),
+      protectedQueue: (city: GameState['cities'][number], pct: number) => {
+        const item = city.queue[0];
+        if (item?.kind === 'district') {
+          const site = state.districts.byTile[item.tile];
+          return !!site && site.progress * 100 >= site.cost * pct;
+        }
+        if (item?.kind !== 'wonder') return false;
+        const site = state.wonders.sites[item.tile];
+        return !!site && site.progress * 100 >= Number(ctx.rules.records[item.id]?.cost) * pct;
+      },
+    },
     legal,
     religionChoice,
     pantheonChoice: () =>

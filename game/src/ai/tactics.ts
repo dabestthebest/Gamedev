@@ -1,10 +1,10 @@
 import {
   isVisible,
-  isWater,
   predict,
   publicAvailableMoments,
   referenceUnitRoute,
   siegeCityStrength,
+  unitDefender,
   unitSlot,
   validateCommand,
 } from '#rules/api.ts';
@@ -140,8 +140,11 @@ export function attackWithTactics(
   const f = battlefield(ctx, civ, view);
   const t = rules.constants.AIOPERATIONS!;
   const minScore = rules.constants.AI!.ATTACK_MIN_SCORE!;
+  const ship = (unit: Unit) => unitSlot(rules, unit.type) === 'ship';
   const op = view.memory?.operation;
   const gathering = (unit: Unit) => op?.stage === 'gather' && op.units.includes(unit.id);
+  const landing = (unit: Unit) =>
+    op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id);
   const cities = () =>
     Object.values(state.cities).filter(({ owner, tile }) => f.hostile(owner) && f.visible(tile));
   const encampments = () =>
@@ -159,8 +162,10 @@ export function attackWithTactics(
       .filter(
         (unit) =>
           f.military(unit) &&
+          !(ship(unit) && unit.hp < t.SHIP_RETREAT_HP!) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
-          (!gathering(unit) || f.ranged(unit)),
+          (!gathering(unit) || f.ranged(unit) || (landing(unit) && ship(unit))) &&
+          (!landing(unit) || ship(unit)),
       )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();
@@ -168,6 +173,7 @@ export function attackWithTactics(
     for (const city of cities().filter(({ hp }) => hp === 0))
       for (const unit of own())
         if (
+          !landing(unit) &&
           !f.ranged(unit) &&
           !acted.has(unit.id) &&
           !unit.attacksThisTurn &&
@@ -230,12 +236,12 @@ export function attackWithTactics(
     return p ? { command, unit, p } : undefined;
   };
   const targets = hostileMilitary()
-    .filter((target) => own().some((unit) => unitPlan(unit, target.tile)))
+    .filter((target) => own().some((unit) => !ship(unit) && unitPlan(unit, target.tile)))
     .sort((a, b) => a.hp - b.hp || Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id);
   for (const target of targets.slice(0, t.AI_KILL_TARGETS_MAX!)) {
     if (!state.units[target.id] || cities().some(({ tile }) => tile === target.tile)) continue;
     const choices = own()
-      .filter(({ id }) => !acted.has(id))
+      .filter((unit) => !ship(unit) && !acted.has(unit.id))
       .flatMap((unit) => unitPlan(unit, target.tile) ?? [])
       .sort(
         (a, b) =>
@@ -263,20 +269,33 @@ export function attackWithTactics(
       }
   }
   for (const unit of own().sort((a, b) => Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id)) {
-    if (gathering(unit) || acted.has(unit.id) || !state.units[unit.id]) continue;
+    if ((gathering(unit) && !landing(unit)) || acted.has(unit.id) || !state.units[unit.id])
+      continue;
     const enemies = hostileMilitary();
     const targets = new Map<number, GameState['cities'][number] | Unit | District>();
-    for (const enemy of enemies) targets.set(enemy.tile, enemy);
+    for (const { tile } of enemies) {
+      if (targets.has(tile)) continue;
+      const defender = unitDefender(state, rules, tile, civ);
+      if (defender) targets.set(tile, defender);
+    }
     for (const district of encampments()) targets.set(district.tile, district);
     for (const city of cities()) targets.set(city.tile, city);
     const choices = [...targets]
       .flatMap(([tile, target]) => {
+        if (landing(unit) && (!('embarked' in target) || !ship(target))) return [];
         const option = unitPlan(unit, tile);
         if (!option) return [];
         const { p, command } = option;
         const taken = p.expected.attacker.damage;
         if (taken >= unit.hp) return [];
         const melee = command.type === 'MeleeAttack';
+        if (
+          ship(unit) &&
+          melee &&
+          !('embarked' in target && target.embarked) &&
+          ('wallHp' in target || 'builtAs' in target || p.expected.defender.hpAfter > 0)
+        )
+          return [];
         let score: number;
         if ('wallHp' in target || 'builtAs' in target) {
           const friends = own().filter((other) => other.id !== unit.id);
@@ -351,7 +370,10 @@ export function attackWithTactics(
             30 * Number(hit) +
             5 * Math.floor(moves / 4);
         }
-        return score > minScore ? [{ command, score, id: 'id' in target ? target.id : tile }] : [];
+        if (ship(unit) && !melee) score = p.expectedDamage;
+        return ship(unit) || score > minScore
+          ? [{ command, score, id: 'id' in target ? target.id : tile }]
+          : [];
       })
       .sort((a, b) => b.score - a.score || a.id - b.id);
     if (choices[0]) run(choices[0].command);
@@ -514,7 +536,7 @@ export function positionWithTactics(
     const choices = [...reachable(unit.id)]
       .flatMap(([tile, { path }]) => {
         const threat = view.dangerTo(unit, tile);
-        return !path.length || (isWater(state, tile) && threat > 0)
+        return !path.length || !view.naval.safeWaterEnd(unit, tile)
           ? []
           : [{ tile, path, threat, score: score(tile, threat) }];
       })
