@@ -6922,7 +6922,7 @@
       "type": "ai",
       "size": "S",
       "deps": ["WP-100", "WP-123b"],
-      "unblocks": ["WP-123d"],
+      "unblocks": ["WP-123d", "WP-123e"],
       "owns": ["src/ai/{operations,automation,plan,posture}.ts", "tests/acceptance/wp-123c-plan-land-operations.test.ts", "docs/progress/log/WP-123c.md"],
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
       "specRefs": ["AI-490..AI-500", "AI-520..AI-540"],
@@ -6950,6 +6950,24 @@
       "pr": null
     },
     {
+      "id": "WP-123e",
+      "slug": "scout-remembered-siege-targets",
+      "title": "Scout remembered siege targets",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-123c"],
+      "unblocks": ["WP-123"],
+      "owns": ["src/ai/**", "tests/acceptance/wp-123e-scout-remembered-siege-targets.test.ts", "docs/progress/log/WP-123e.md"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Assign a free unit to observe a remembered siege target without moving the gathered army.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-123",
       "slug": "plan-operations-tactics-and-naval-landings",
       "title": "Plan operations, tactics and naval landings",
@@ -6958,7 +6976,8 @@
       "type": "ai",
       "size": "M",
       "deps": [
-        "WP-123d"
+        "WP-123d",
+        "WP-123e"
       ],
       "unblocks": [
         "WP-124",

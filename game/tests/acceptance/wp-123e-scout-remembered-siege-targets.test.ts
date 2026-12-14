@@ -1,0 +1,75 @@
+import { expect, test } from 'vitest';
+import { planLandOperation } from '#ai/operations.ts';
+import { planCivTurn } from '#ai/plan.ts';
+import { initialMemory } from '#ai/posture.ts';
+import { applyCommand, isVisible, siegeCityStrength } from '#rules/api.ts';
+import { addPair } from '#rules/diplomacy/contact.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
+import { makeState } from '#tests/support/makeState.ts';
+
+test('WP-123e-AC1 WP-123e-AC2 WP-123e-AC3 AI-040 AI-490 AI-510: an observer breaks a stalled gather without advancing its army', () => {
+  const { state, ctx, units } = makeState(
+    ['gAg.g.g.g.g.g.g.g.gH', ' gBgCgDg.g.g.g.g.gIg.', 'gEgFg.g.g.g.g.g.g.g.'],
+    {
+      activeCiv: 1,
+      turn: 80,
+      units: {
+        A: { owner: 1, type: 'unit.settler' },
+        B: { owner: 1, type: 'unit.warrior' },
+        C: { owner: 1, type: 'unit.warrior' },
+        D: { owner: 1, type: 'unit.warrior' },
+        E: { owner: 1, type: 'unit.archer' },
+        F: { owner: 1, type: 'unit.archer' },
+        H: { owner: 0, type: 'unit.settler' },
+        I: { owner: 1, type: 'unit.scout' },
+      },
+    },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.A! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 0;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.H! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 1;
+  const city = state.cities[state.civs[0]!.capital!]!;
+  city.hp = 8;
+  state.tech.civs[1] = {
+    known: ['tech.archery'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  addPair(state, '0:1').met = 72;
+  const scout = state.units[units.I!]!;
+  expect(isVisible(ctx, 1, city.tile)).toBe(true);
+  scout.tile = 5;
+  initialVisibility(state, ctx);
+  expect(state.civs[1]!.seen[city.tile]?.city).toBe(city.id);
+  expect(isVisible(ctx, 1, city.tile)).toBe(false);
+  expect(siegeCityStrength(state, ctx, 1, city.id)).toBeNull();
+
+  const memory = initialMemory(72);
+  memory.posture = 'buildup';
+  memory.postureSince = state.meta.turn;
+  memory.warTarget = 0;
+  memory.motivation[0] = 100;
+  planLandOperation(state, ctx, 1, memory, 0);
+  expect(memory.operation).toMatchObject({ stage: 'gather', targetCity: city.id });
+  const army = memory.operation!.units.map((id) => [id, state.units[id]!.tile] as const);
+  expect(army).toHaveLength(5);
+  state.ai[1] = memory;
+  state.meta.turn++;
+  const commands = planCivTurn(state, 1, ctx);
+  expect(commands).toContainEqual(expect.objectContaining({ type: 'MoveUnit', unit: scout.id }));
+  expect(state.ai[1]?.numbers['operation.scout']).toBe(scout.id);
+  expect(state.ai[1]?.operation?.stage).toBe('gather');
+  for (const [id, tile] of army) expect(state.units[id]!.tile).toBe(tile);
+  expect(isVisible(ctx, 1, city.tile)).toBe(true);
+  expect(siegeCityStrength(state, ctx, 1, city.id)).not.toBeNull();
+  state.meta.turn++;
+  state.meta.activeCiv = 1;
+  planCivTurn(state, 1, ctx);
+  expect(state.ai[1]?.operation?.stage).toBe('march');
+});

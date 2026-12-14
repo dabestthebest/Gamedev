@@ -60,6 +60,7 @@ export function planCamp(
       !u.embarked &&
       unitSlot(rules, u.type) === 'military' &&
       !garrison(u) &&
+      view.memory?.numbers['operation.scout'] !== u.id &&
       !view.memory?.operation?.units.includes(u.id),
   );
   const moment = publicAvailableMoments(state, ctx, civ).find(
@@ -145,7 +146,12 @@ export function attackWithTactics(
     );
   const own = () =>
     ownUnits()
-      .filter(f.military)
+      .filter(
+        (unit) =>
+          f.military(unit) &&
+          view.memory?.numbers['operation.scout'] !== unit.id &&
+          !(op?.stage === 'gather' && op.units.includes(unit.id)),
+      )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();
   const capture = () => {
@@ -362,7 +368,9 @@ export function positionWithTactics(
   const nearest = (tile: number, targets: number[]) =>
     targets.toSorted((a, b) => distance(tile, a) - distance(tile, b) || a - b)[0];
   const homes = view.cities.map(({ tile }) => tile);
-  const troops = ownUnits().filter(f.military);
+  const troops = ownUnits().filter(
+    (unit) => f.military(unit) && view.memory?.numbers['operation.scout'] !== unit.id,
+  );
   const threatened = new Set(
     rules.constants.AIPLANNING
       ? view

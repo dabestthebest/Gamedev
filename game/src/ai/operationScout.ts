@@ -1,0 +1,82 @@
+import { isVisible, reachablePaths, referenceUnitRoute, seenTile, unitSlot } from '#rules/api.ts';
+import type { Command, GameState } from '#rules/api.ts';
+import type { aiView } from './view.ts';
+
+type Context = Parameters<typeof aiView>[2];
+type View = ReturnType<typeof aiView>;
+type Memory = GameState['ai'][number];
+
+export function scoutOperation(
+  state: Readonly<GameState>,
+  ctx: Context,
+  civ: number,
+  memory: Memory,
+  view: View,
+): Command | undefined {
+  const previous = memory.numbers['operation.scout'];
+  delete memory.numbers['operation.scout'];
+  const op = memory.operation;
+  const tile = memory.numbers['operation.tile'];
+  if (
+    memory.posture === 'defend' ||
+    !op ||
+    !['gather', 'march'].includes(op.stage) ||
+    op.kind === 'landing' ||
+    tile === undefined ||
+    op.targetCity === null
+  )
+    return;
+  const visible = (at: number) => isVisible(ctx, civ, at);
+  const { distance, ownUnits } = view.automation;
+  const reserved = new Set(view.cities.map(({ id }) => memory.numbers[`garrison.${id}`]));
+  const units = ownUnits().filter(
+    (unit) =>
+      !unit.embarked &&
+      unitSlot(ctx.rules, unit.type) === 'military' &&
+      !op.units.includes(unit.id) &&
+      !reserved.has(unit.id) &&
+      !view.management.isGarrison(unit),
+  );
+  if (visible(tile)) {
+    if (units.some(({ id }) => id === previous)) memory.numbers['operation.scout'] = previous!;
+    return;
+  }
+  if (op.stage !== 'gather') return;
+  const seen = seenTile(state, civ, tile);
+  if (seen?.city !== op.targetCity || seen.cityPopulation === null) return;
+  const maxTurns = ctx.rules.constants.AIOPERATIONS!.MARCH_MAX_TURNS!;
+  const sight = (type: string) => Number(ctx.rules.records[type]?.sight ?? 1);
+  const radius = Math.max(0, ...units.map(({ type }) => sight(type)));
+  const nearby = state.map.tiles.flatMap((_, at) => {
+    const gap = distance(at, tile);
+    return gap > 0 && gap <= radius ? [{ at, gap }] : [];
+  });
+  const recon = (type: string) => ctx.rules.records[type]?.class === 'uclass.recon';
+  const ranked = units
+    .flatMap((unit) => {
+      const gap = distance(unit.tile, tile);
+      const goals = nearby
+        .filter((next) => next.gap < gap && next.gap <= sight(unit.type))
+        .map(({ at }) => at);
+      const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+        maxTurns,
+        landOnly: true,
+      });
+      if (!route) return [];
+      const paths = reachablePaths(state, ctx, unit.id, visible);
+      const next = route.path.findLast(({ tile }) => paths.has(tile));
+      return [{ unit, route, path: next && paths.get(next.tile)!.path }];
+    })
+    .sort(
+      (a, b) =>
+        Number(b.unit.id === previous) - Number(a.unit.id === previous) ||
+        Number(recon(b.unit.type)) - Number(recon(a.unit.type)) ||
+        a.route.turns - b.route.turns ||
+        a.unit.id - b.unit.id,
+    );
+  const chosen = ranked.find(({ path }) => path?.length) ?? ranked[0];
+  if (!chosen) return;
+  memory.numbers['operation.scout'] = chosen.unit.id;
+  if (chosen.path?.length)
+    return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: chosen.path };
+}
