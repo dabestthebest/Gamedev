@@ -61,6 +61,7 @@ export function majorObservation() {
   let known = 0;
   let policies = 0;
   let streak = 0;
+  let ended: number | null = null;
   const completed = new Set<number>();
   const data = {
     eras: [] as { turn: number; focus: GameState['ai'][number]['focus'] }[],
@@ -102,9 +103,16 @@ export function majorObservation() {
     },
     end(turn: number) {
       data.turns++;
-      if (turn < 6) return;
+      ended = turn;
+    },
+    finishRound() {
+      const turn = ended;
+      ended = null;
+      const complete = turn !== null && completed.has(turn);
+      completed.clear();
+      if (turn === null || turn < 6) return;
       data.cadenceTurns++;
-      if (completed.delete(turn)) streak = 0;
+      if (complete) streak = 0;
       else {
         data.emptyTurns++;
         data.emptyStreak = Math.max(data.emptyStreak, ++streak);
@@ -152,9 +160,8 @@ export function observeEvents(
   state: Readonly<GameState>,
   events: readonly GameEvent[],
 ) {
-  const ends: Extract<GameEvent, { type: 'CivTurnEnded' }>[] = [];
   for (const event of events) {
-    if (event.type === 'CivTurnEnded') ends.push(event);
+    if (event.type === 'CivTurnEnded') observers[event.civ]?.end(event.turn);
     const civ = 'civ' in event ? event.civ : event.type === 'UnitRemoved' ? event.owner : null;
     if (typeof civ === 'number') observers[civ]?.event(event, state.ai[civ]?.focus ?? null);
     if (event.turn < 6 || !completions.has(event.type)) continue;
@@ -178,5 +185,6 @@ export function observeEvents(
             ];
     for (const seat of seats) if (seat != null) observers[seat]?.complete(event.turn);
   }
-  for (const { civ, turn } of ends) observers[civ]?.end(turn);
+  if (events.some(({ type }) => type === 'RoundStarted'))
+    for (const observer of observers) observer.finishRound();
 }

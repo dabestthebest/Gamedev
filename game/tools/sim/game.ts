@@ -226,6 +226,7 @@ export async function runGame(
       }) + '\n',
     );
   }
+  for (const observer of observers) observer.finishRound();
   for (const seat of majors) seat.eliminatedTurn = state?.civs[seat.civ]?.eliminatedTurn ?? null;
   return {
     game: {
