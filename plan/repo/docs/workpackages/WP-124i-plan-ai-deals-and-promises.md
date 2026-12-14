@@ -20,6 +20,8 @@
 
 ## Acceptance checks
 
+AI-800's acceptance gate applies to all AI recipients, including demands. In AI-820 scenario 27 the recipient is human: 210% passes the proposal threshold, while an AI recipient still requires the DIP-860 yield threshold.
+
 1. **WP-124i-AC1.** Check acceptance and proposal limits.
 2. **WP-124i-AC2.** Check luxury exchanges.
 3. **WP-124i-AC3.** Check gifts and open borders.
