@@ -111,7 +111,7 @@ export function strategyView(
           embargo.alliance ||
           relation.peaceTreatyTurns
         ),
-        promises: state.diplomacy.views[`${civ}>${id}`]?.promises ?? [],
+        promises: state.diplomacy.views[`${id}>${civ}`]?.promises ?? [],
         band: attitude(state, rules, civ, id)?.band ?? 'neutral',
         power: militaryPower(state, rules, id),
         techs: state.tech.civs[id]?.known.length ?? 0,
