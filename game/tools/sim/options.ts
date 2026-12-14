@@ -112,7 +112,7 @@ export function parseOptions(args: string[]) {
       maxTurns: number('max-turns'),
       gate: choice('gate', ['smoke', 'nightly', 'calibration', 'difficulty', 'landing']),
       focus: choice('focus', ['auto', 'preferred'] as const) ?? 'auto',
-      flags,
+      flags: Object.fromEntries(Object.entries(flags).sort(([a], [b]) => (a < b ? -1 : 1))),
       saveEvery: number('save-every'),
       checkInvariants: choice('check-invariants', ['off', 'round', 'command'] as const) ?? 'round',
     },

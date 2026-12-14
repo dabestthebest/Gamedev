@@ -84,3 +84,35 @@ test('WP-125-AC5 TEST-400: the effective default turn cap must be positive', asy
     expect(result.games[0].turn).toBe(2);
   });
 }, 30_000);
+
+test('WP-125-AC1 TEST-440: shards merge when identical flags appear in different orders', async () => {
+  await workspace(async (dir) => {
+    const args = ['--size', 'small', '--games', '2', '--max-turns', '1'];
+    await invoke(
+      dir,
+      'sim',
+      ...args,
+      '--shard',
+      '1/2',
+      '--flags',
+      'noVictory=true,aiFocusPreferred=false',
+      '--json',
+      'one.json',
+    );
+    await invoke(
+      dir,
+      'sim',
+      ...args,
+      '--shard',
+      '2/2',
+      '--flags',
+      'aiFocusPreferred=false,noVictory=true',
+      '--json',
+      'two.json',
+    );
+    await invoke(dir, 'sim', '--merge', 'two.json', 'one.json');
+    const result = JSON.parse(await readFile(join(dir, 'artifacts/sim-results.json'), 'utf8'));
+    expect(result.meta.options.flags).toEqual({ aiFocusPreferred: false, noVictory: true });
+    expect(result.games.map(({ g }: { g: number }) => g)).toEqual([0, 1]);
+  });
+}, 30_000);
