@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / S |
 | Depends on | [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-123b](WP-123b-simulate-sieges.md) |
-| Unblocks | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md) |
+| Unblocks | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md), [WP-123e](WP-123e-scout-remembered-siege-targets.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-490..AI-500`, `AI-520..AI-540` |
 

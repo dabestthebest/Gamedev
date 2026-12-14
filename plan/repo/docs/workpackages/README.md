@@ -249,7 +249,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-123b"></a>[WP-123b](WP-123b-simulate-sieges.md) | D | [WP-123a](#wp-123a) | `AI-510` |
 | <a id="wp-123c"></a>[WP-123c](WP-123c-plan-land-operations.md) | D | [WP-100](#wp-100), [WP-123b](#wp-123b) | `AI-490..AI-500`, `AI-520..AI-540` |
 | <a id="wp-123d"></a>[WP-123d](WP-123d-plan-tactics-and-camp-clearing.md) | D | [WP-123c](#wp-123c) | `AI-550..AI-615` |
-| <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-123d](#wp-123d) | `AI-620..AI-650` |
+| <a id="wp-123e"></a>[WP-123e: Scout remembered siege targets](WP-123e-scout-remembered-siege-targets.md) | D | [WP-123c](#wp-123c) | — |
+| <a id="wp-123"></a>[WP-123: Plan operations, tactics and naval landings](WP-123-plan-operations-tactics-and-naval-landings.md) | D | [WP-123d](#wp-123d), [WP-123e](#wp-123e) | `AI-620..AI-650` |
 | <a id="wp-124"></a>[WP-124: Resolve world-system and diplomacy decisions](WP-124-resolve-world-system-and-diplomacy-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-117](#wp-117), [WP-118](#wp-118), [WP-119](#wp-119), [WP-123](#wp-123), [WP-124a](#wp-124a), [WP-124b](#wp-124b), [WP-124d](#wp-124d), [WP-124f](#wp-124f) | `AI-320`, `AI-690..AI-730`, `AI-770..AI-910` |
 | <a id="wp-124a"></a>[WP-124a: Choose AI dedications](WP-124a-choose-ai-dedications.md) | D | [WP-103](#wp-103), [WP-127a](#wp-127a) | `AI-760` |
 | <a id="wp-124b"></a>[WP-124b: Choose AI pantheons](WP-124b-choose-ai-pantheons.md) | D | [WP-114](#wp-114), [WP-124c](#wp-124c) | Partial rule; see brief |

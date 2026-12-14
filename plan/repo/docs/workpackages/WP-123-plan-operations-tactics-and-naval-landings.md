@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md) |
+| Depends on | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md), [WP-123e](WP-123e-scout-remembered-siege-targets.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-163](WP-163-qualify-complete-game-ai-behaviours.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-620..AI-650` |

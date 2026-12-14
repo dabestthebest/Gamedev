@@ -9,6 +9,7 @@ import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
+import { scoutOperation } from './operationScout.ts';
 import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
 import { aiView } from './view.ts';
@@ -183,6 +184,14 @@ export function planCivTurn(
     );
     spendCharges(view(), civ, cityPlans, attempt);
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
+    if (strategyMemory && tactical) {
+      if (attempt(scoutOperation(state, ctx, civ, strategyMemory, view()))) chooseReward();
+      for (const key of ['operation.scout', 'operation.scoutViewpoint', 'operation.scoutTarget']) {
+        const value = strategyMemory.numbers[key];
+        if (value === undefined) delete numbers[key];
+        else numbers[key] = value;
+      }
+    }
     const camp = tactical ? planCamp(state, ctx, civ, view(), numbers) : new Map<number, number>();
     const acted = tactical
       ? attackWithTactics(state, ctx, civ, view(), attempt)

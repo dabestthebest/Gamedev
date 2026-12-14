@@ -9,6 +9,7 @@ import {
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
+import { pillageValue } from './pillage.ts';
 import type { aiView } from './view.ts';
 
 type View = ReturnType<typeof aiView>;
@@ -60,6 +61,7 @@ export function planCamp(
       !u.embarked &&
       unitSlot(rules, u.type) === 'military' &&
       !garrison(u) &&
+      view.memory?.numbers['operation.scout'] !== u.id &&
       !view.memory?.operation?.units.includes(u.id),
   );
   const moment = publicAvailableMoments(state, ctx, civ).find(
@@ -77,7 +79,15 @@ export function planCamp(
       if (near > t.CAMP_CLEAR_RANGE!) return [];
       const assigned = available
         .flatMap((unit) => {
-          const goals = guard || ranged(unit) ? view.automation.neighbours(tile) : [tile];
+          const range = Number(rules.records[unit.type]?.range ?? 1);
+          const goals = ranged(unit)
+            ? state.map.tiles.flatMap((_, at) => {
+                const gap = distance(at, tile);
+                return gap > 0 && gap <= range ? [at] : [];
+              })
+            : guard
+              ? view.automation.neighbours(tile)
+              : [tile];
           const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
             maxTurns: t.MARCH_MAX_TURNS!,
             landOnly: true,
@@ -97,10 +107,10 @@ export function planCamp(
         const estimate = predict(scratch, ctx, attack(unit, tile));
         if (!estimate) continue;
         hp = estimate.expected.defender.hpAfter;
-        loss += Math.floor(
-          (Number(rules.records[unit.type]?.cost ?? 0) * 4 * estimate.expected.attacker.damage) /
-            100,
-        );
+        const cost = Number(rules.records[unit.type]?.cost ?? 0) / 10;
+        const lostPct =
+          estimate.expected.attacker.hpAfter === 0 ? 100 : estimate.expected.attacker.damage;
+        loss += Math.floor((cost * 4 * lostPct) / 100);
       }
       const quests = Object.values(state.cityStates.states).filter(
         ({ quests }) =>
@@ -131,6 +141,7 @@ export function attackWithTactics(
   const t = rules.constants.AIOPERATIONS!;
   const minScore = rules.constants.AI!.ATTACK_MIN_SCORE!;
   const op = view.memory?.operation;
+  const gathering = (unit: Unit) => op?.stage === 'gather' && op.units.includes(unit.id);
   const cities = () =>
     Object.values(state.cities).filter(({ owner, tile }) => f.hostile(owner) && f.visible(tile));
   const encampments = () =>
@@ -145,7 +156,12 @@ export function attackWithTactics(
     );
   const own = () =>
     ownUnits()
-      .filter(f.military)
+      .filter(
+        (unit) =>
+          f.military(unit) &&
+          view.memory?.numbers['operation.scout'] !== unit.id &&
+          (!gathering(unit) || f.ranged(unit)),
+      )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();
   const capture = () => {
@@ -247,7 +263,7 @@ export function attackWithTactics(
       }
   }
   for (const unit of own().sort((a, b) => Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id)) {
-    if (acted.has(unit.id) || !state.units[unit.id]) continue;
+    if (gathering(unit) || acted.has(unit.id) || !state.units[unit.id]) continue;
     const enemies = hostileMilitary();
     const targets = new Map<number, GameState['cities'][number] | Unit | District>();
     for (const enemy of enemies) targets.set(enemy.tile, enemy);
@@ -362,7 +378,9 @@ export function positionWithTactics(
   const nearest = (tile: number, targets: number[]) =>
     targets.toSorted((a, b) => distance(tile, a) - distance(tile, b) || a - b)[0];
   const homes = view.cities.map(({ tile }) => tile);
-  const troops = ownUnits().filter(f.military);
+  const troops = ownUnits().filter(
+    (unit) => f.military(unit) && view.memory?.numbers['operation.scout'] !== unit.id,
+  );
   const threatened = new Set(
     rules.constants.AIPLANNING
       ? view
@@ -489,7 +507,8 @@ export function positionWithTactics(
     };
     const evacuate = (tile: number) => Math.min(...homes.map((home) => distance(home, tile)));
     if (!retreat && objective === undefined && danger === 0 && !enemy.length) {
-      if (canPillage) attempt(pillage);
+      if (canPillage && pillageValue(state, ctx, pillage, view.religionWeight) > 0)
+        attempt(pillage);
       continue;
     }
     const choices = [...reachable(unit.id)]
@@ -515,6 +534,6 @@ export function positionWithTactics(
           (f.line(unit) && next.tile === objective && missing().includes(next.tile)))
     )
       if (attempt({ type: 'MoveUnit', civ, unit: unit.id, path: next.path })) continue;
-    if (canPillage) attempt(pillage);
+    if (canPillage && pillageValue(state, ctx, pillage, view.religionWeight) > 0) attempt(pillage);
   }
 }

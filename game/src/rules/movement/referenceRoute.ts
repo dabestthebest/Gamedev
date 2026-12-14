@@ -24,7 +24,12 @@ export function referenceUnitRoute(
   type: UnitTypeId,
   origin: number,
   destinations: readonly number[],
-  options: { maxTurns: number; warTarget?: number; landOnly?: boolean },
+  options: {
+    maxTurns: number;
+    warTarget?: number;
+    landOnly?: boolean;
+    unitId?: number;
+  },
 ) {
   const rules = ctx.rules;
   const definition = rules.records[type];
@@ -71,7 +76,7 @@ export function referenceUnitRoute(
     };
   });
   const visibleUnits = Object.values(state.units).filter(
-    ({ owner, tile }) => owner === civ || visible(tile),
+    ({ id, owner, tile }) => id !== options.unitId && (owner === civ || visible(tile)),
   );
   const units = Object.fromEntries(visibleUnits.map((unit) => [unit.id, unit]));
   const cities = Object.fromEntries(
@@ -92,30 +97,38 @@ export function referenceUnitRoute(
     districts: { ...state.districts, byTile },
   };
   const matching = unitSlot(rules, type);
-  const reference: Unit = {
-    id: -1,
-    owner: civ,
-    type,
-    tile: origin,
-    hp: 100,
-    moves: maxMoves,
-    maxMoves,
-    xp: 0,
-    xpBonusPct: 0,
-    movesBonus: 0,
-    promotions: [],
-    embarked: !ship && isWater(world, origin),
-    charges: 0,
-    order: null,
-    homeCity: null,
-    createdTurn: state.meta.turn,
-    movedTurn: null,
-    attackedTurn: null,
-    pillagedTurn: null,
-    attacksThisTurn: 0,
-    movementLocked: false,
-    fortifyTurns: 0,
-  };
+  const actual = options.unitId === undefined ? undefined : state.units[options.unitId];
+  if (
+    options.unitId !== undefined &&
+    (!actual || actual.owner !== civ || actual.type !== type || actual.tile !== origin)
+  )
+    return null;
+  const reference: Unit = actual
+    ? { ...actual }
+    : {
+        id: -1,
+        owner: civ,
+        type,
+        tile: origin,
+        hp: 100,
+        moves: maxMoves,
+        maxMoves,
+        xp: 0,
+        xpBonusPct: 0,
+        movesBonus: 0,
+        promotions: [],
+        embarked: !ship && isWater(world, origin),
+        charges: 0,
+        order: null,
+        homeCity: null,
+        createdTurn: state.meta.turn,
+        movedTurn: null,
+        attackedTurn: null,
+        pillagedTurn: null,
+        attacksThisTurn: 0,
+        movementLocked: false,
+        fortifyTurns: 0,
+      };
   units[reference.id] = reference;
   const occupants = new Map<number, Unit[]>();
   for (const unit of visibleUnits) {
@@ -130,7 +143,7 @@ export function referenceUnitRoute(
   const initial = {
     tile: origin,
     turn: 1,
-    left: maxMovement(world, ctx, reference),
+    left: actual ? (actual.movementLocked ? 0 : actual.moves) : maxMovement(world, ctx, reference),
     embarked: reference.embarked,
     path: [],
   };
