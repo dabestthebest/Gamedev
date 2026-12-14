@@ -10,6 +10,7 @@ export function tradeView(
   civ: number,
   trader: number,
   ctx: ReturnType<typeof createContext<Ruleset>>,
+  war = state.ai[civ]?.plannedWar,
 ) {
   const seen = state.civs[civ]?.seen;
   const known = (tile: number) =>
@@ -41,7 +42,7 @@ export function tradeView(
     options: () => routeOptions(state, ctx, civ, trader),
     turn: state.meta.turn,
     focus: memory?.focus,
-    war: memory?.plannedWar,
+    war,
     home: state.units[trader]?.homeCity,
     campNearby: (path: readonly number[], radius: number) =>
       camps.some((camp) => path.some((tile) => hexDistance(axial(tile), axial(camp)) <= radius)),

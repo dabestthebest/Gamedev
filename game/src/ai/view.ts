@@ -486,7 +486,7 @@ export function aiView(
         ((resources ??= resourcesOf(state, ctx, civ))[id] ?? 0) > 0,
       housing: (city: GameState['cities'][number]) => cityHousing(state, ctx, city),
       amenities: (city: GameState['cities'][number]) => amenitySurplus(state, ctx, city),
-      trade: (unit: number) => tradeView(state, civ, unit, ctx),
+      trade: (unit: number) => tradeView(state, civ, unit, ctx, memory?.plannedWar),
       landMilitary,
       militaryTarget,
     },
