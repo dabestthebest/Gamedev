@@ -19,8 +19,9 @@ function readJson(root: URL): Record<string, unknown> {
   return files;
 }
 
-export function loadRuleset() {
+export function loadRuleset(edit?: (raw: Record<string, unknown>) => void) {
   const raw = readJson(new URL('../data/rules/', import.meta.url));
+  edit?.(raw);
   const schemas = readJson(new URL('../data/schema/', import.meta.url)) as Record<
     string,
     AnySchemaObject

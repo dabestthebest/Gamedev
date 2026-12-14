@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / M |
 | Depends on | [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-118](WP-118-race-for-world-wonders.md), [WP-119](WP-119-integrate-trade-with-diplomacy-and-religion.md), [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124a](WP-124a-choose-ai-dedications.md), [WP-124b](WP-124b-choose-ai-pantheons.md), [WP-124d](WP-124d-choose-ai-religions.md), [WP-124f](WP-124f-choose-city-state-production.md), [WP-124g](WP-124g-register-world-system-ai-constants.md), [WP-124h](WP-124h-plan-great-people.md), [WP-124i](WP-124i-plan-ai-deals-and-promises.md), [WP-124j](WP-124j-plan-ai-treaties-and-peace.md), [WP-124k](WP-124k-plan-city-state-and-free-city-decisions.md), [WP-124l](WP-124l-plan-barbarian-raiders.md) |
-| Unblocks | [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-153](WP-153-apply-leader-personalities-and-difficulty.md) |
+| Unblocks | [WP-125b](WP-125b-drive-seeded-spectator-games.md), [WP-153](WP-153-apply-leader-personalities-and-difficulty.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-320`, `AI-690..AI-730` |
 

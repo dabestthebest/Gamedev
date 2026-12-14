@@ -268,7 +268,9 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-124m"></a>[WP-124m: Register AI difficulty fields](WP-124m-register-ai-difficulty-fields.md) | H | [WP-122a](#wp-122a) | — |
 | <a id="wp-124n"></a>[WP-124n: Expose Great Person planning selectors](WP-124n-expose-great-person-planning-selectors.md) | C | [WP-117](#wp-117) | — |
 | <a id="wp-124o"></a>[WP-124o: Register AI treaty proposal thresholds](WP-124o-register-ai-treaty-proposal-thresholds.md) | H | — | — |
-| <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |
+| <a id="wp-125a"></a>[WP-125a: Register simulation constants](WP-125a-register-simulation-constants.md) | H | — | — |
+| <a id="wp-125b"></a>[WP-125b: Drive seeded spectator games](WP-125b-drive-seeded-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124), [WP-125a](#wp-125a) | `TEST-410..TEST-430` |
+| <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-125a](#wp-125a), [WP-125b](#wp-125b) | `ARCH-970`, `TEST-400`, `TEST-440` |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

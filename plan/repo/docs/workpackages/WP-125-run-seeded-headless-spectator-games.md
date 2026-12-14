@@ -5,16 +5,19 @@
 | Milestone | M3 |
 | Lane | H |
 | Type / size | infra / M |
-| Depends on | [WP-023](WP-023-integrate-worker-planning-and-replay-checks.md), [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Depends on | [WP-125a](WP-125a-register-simulation-constants.md), [WP-125b](WP-125b-drive-seeded-spectator-games.md) |
 | Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md), [WP-161](WP-161-run-determinism-and-golden-suites.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `ARCH-970`, `TEST-400..TEST-440` |
+| Owned rules | `ARCH-970`, `TEST-400`, `TEST-440` |
 
 ## Scope and deliverables
 
 Run identical seed ranges with different worker counts and compare reports apart from timing; keep incomplete milestone runs turn-capped.
 
-- **Owns in the game repo:** `tools/sim.ts`, `tools/sim/**`, `tests/acceptance/wp-125-run-seeded-headless-spectator-games.test.ts`, `docs/progress/log/WP-125.md`.
+Setup, driver and per-game capture (TEST-410 through TEST-430) are implemented
+by WP-125b; authored constants are registered by WP-125a.
+
+- **Owns in the game repo:** `tools/sim.ts`, `tools/sim/{batch,options,overrides}.ts`, `tools/validate-data.ts`, `tests/acceptance/wp-125-run-seeded-headless-spectator-games.test.ts`, `docs/progress/log/WP-125.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/testing-balance.md](../design/testing-balance.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.

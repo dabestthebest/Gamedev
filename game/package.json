@@ -28,6 +28,7 @@
     "art:check": "node tools/build-art.ts --check",
     "licence:check": "node tools/licence-check.ts",
     "replay": "node tools/replay.ts",
+    "sim": "node tools/sim.ts",
     "fixtures:ruleset": "node tools/freeze-ruleset.ts",
     "fixtures:states": "node tools/fixtures.ts",
     "dev": "vite",

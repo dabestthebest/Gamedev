@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-021](WP-021-own-the-main-thread-game-controller.md), [WP-022](WP-022-plan-bounded-early-exploration-and-settling.md) |
-| Unblocks | [WP-029](WP-029-persist-reload-and-inspect-games.md), [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-192](WP-192-play-deterministic-map-animations.md) |
+| Unblocks | [WP-029](WP-029-persist-reload-and-inspect-games.md), [WP-125b](WP-125b-drive-seeded-spectator-games.md), [WP-192](WP-192-play-deterministic-map-animations.md) |
 | Human checkpoint | PT-1 |
 | Owned rules | `ARCH-520..ARCH-530`, `ARCH-550`, `ARCH-650`, `TEST-730` |
 
