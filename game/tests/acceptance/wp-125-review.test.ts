@@ -34,6 +34,27 @@ async function workspace(run: (dir: string) => Promise<void>) {
   }
 }
 
+test('WP-125-AC5 TEST-415: nightly skips incompatible rows without dropping valid game indices', async () => {
+  await workspace(async (dir) => {
+    await expect(
+      invoke(dir, 'sim', '--gate', 'nightly', '--civs', '4', '--games', '4', '--max-turns', '1'),
+    ).rejects.toMatchObject({
+      code: 1,
+      stderr:
+        'Skipping sim game 3: ERR_MAPGEN_SETUP (players)\nERROR sim: the nightly gate is not available at this milestone (WP-162)\n',
+    });
+    const data = JSON.parse(await readFile(join(dir, 'artifacts/sim-results.json'), 'utf8'));
+    expect(
+      data.games.map(({ g, outcome }: { g: number; outcome: string }) => [g, outcome]),
+    ).toEqual([
+      [0, 'timeout'],
+      [1, 'timeout'],
+      [2, 'timeout'],
+    ]);
+    expect(await readdir(join(dir, 'artifacts'))).toEqual(['sim-results.json']);
+  });
+}, 30_000);
+
 test('WP-125b-AC3 TEST-430: replay applies a spectator failure prefix once with the embedded rules overrides', async () => {
   await workspace(async (dir) => {
     await mkdir(join(dir, 'artifacts', 'sim-save-0-2.json.gz'), { recursive: true });

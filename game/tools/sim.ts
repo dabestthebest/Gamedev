@@ -158,17 +158,28 @@ export async function main(args: string[]) {
   let data: Report;
   if (merge.length) data = mergeReports(await Promise.all(merge.map(readReport)));
   else {
-    const indices = (
+    const selected = (
       only === undefined ? Array.from({ length: options.games }, (_, g) => g) : [only]
     ).filter((g) => !shard || g % shard[1]! === shard[0]! - 1);
-    for (const g of indices) {
-      const valid = validateMapSetup(simulationSetup(rules, options, g), rules);
-      if (!valid.ok) {
+    const matrix = options.gate === 'nightly' || options.gate === 'calibration';
+    const fixedLayout = !matrix || (options.size !== undefined && options.civs !== undefined);
+    const indices: number[] = [];
+    for (const g of selected) {
+      let setup: ReturnType<typeof simulationSetup>;
+      try {
+        setup = simulationSetup(rules, options, g);
+      } catch {
+        indices.push(g);
+        continue;
+      }
+      const valid = validateMapSetup(setup, rules);
+      if (valid.ok) indices.push(g);
+      else if (fixedLayout) {
         console.error(
           `ERROR sim: invalid setup for game ${g}: ${valid.reason} (${valid.params.field})`,
         );
         return 2;
-      }
+      } else console.error(`Skipping sim game ${g}: ${valid.reason} (${valid.params.field})`);
     }
     const buildId = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: new URL('../', import.meta.url),
