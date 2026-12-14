@@ -12,11 +12,13 @@ export default {
     let wars = 0;
     let long = 0;
     for (const event of events) {
-      if (event.type === 'WarDeclared' && majors.has(event.aggressor) && majors.has(event.target)) {
-        const pair = key(event.aggressor, event.target);
-        if (!active.has(pair)) {
+      if (event.type === 'WarDeclared' && majors.has(event.aggressor)) {
+        for (const defender of [event.target, ...event.joined]) {
+          if (!majors.has(defender)) continue;
+          const pair = key(event.aggressor, defender);
+          if (active.has(pair)) continue;
           active.set(pair, { turn: event.turn, captured: false });
-          wars++;
+          if (defender === event.target) wars++;
         }
       } else if (event.type === 'CityTransferred' && event.how === 'captured') {
         const war = active.get(key(event.from, event.to));
