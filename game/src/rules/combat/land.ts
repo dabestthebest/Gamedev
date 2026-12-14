@@ -14,7 +14,7 @@ import {
   moveUnitTo,
   sackStep,
 } from '#rules/movement/move.ts';
-import type { Unit } from '#rules/state/types.ts';
+import type { City, Unit } from '#rules/state/types.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { XP_THRESHOLDS } from '#rules/units/promotions.ts';
@@ -29,6 +29,7 @@ import {
   urbanWalls,
   wallTier,
 } from './cityDefense.ts';
+import { cityStrikeBase } from './strike.ts';
 import {
   allianceStrength,
   beliefStrength,
@@ -113,26 +114,87 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: At
   if (barbarianBorderProtected(state, rules, attacker, tile.owner))
     return fail('ERR_MOVEMENT_BORDERS');
   const baseA = data[melee ? 'cs' : bombard ? 'bombard' : 'rs'];
-  const meleeClass = (cls: unknown) => cls === 'uclass.melee' || cls === 'uclass.anti_cavalry';
-  const known = state.tech.civs[b]?.known ?? [];
   const baseB =
     'id' in defender && 'type' in defender
       ? defenseBase(state, rules, defender)
-      : Math.max(
-          0,
-          ...(rules.order.unit ?? []).map((id) => {
-            const row = rules.records[id]!;
-            return meleeClass(row.class) &&
-              (row.civ == null || row.civ === state.civs[b]?.civType) &&
-              (row.tech == null || known.some((tech) => tech === row.tech)) &&
-              typeof row.cs === 'number'
-              ? row.cs
-              : 0;
-          }),
-        );
+      : knownMeleeStrength(state, rules, b);
   if (typeof baseA !== 'number' || typeof baseB !== 'number' || baseA <= 0 || baseB <= 0)
     return fail('ERR_COMBAT_CANNOT_ATTACK');
   return { ok: true as const, attacker, defender, defenderOwner: b, baseA, baseB, melee, bombard };
+}
+
+const meleeClass = (cls: unknown) => cls === 'uclass.melee' || cls === 'uclass.anti_cavalry';
+
+function knownMeleeStrength(state: Readonly<GameState>, rules: Ruleset, owner: number) {
+  const known = state.tech.civs[owner]?.known ?? [];
+  return Math.max(
+    0,
+    ...(rules.order.unit ?? []).map((id) => {
+      const row = rules.records[id]!;
+      return meleeClass(row.class) &&
+        (row.civ == null || row.civ === state.civs[owner]?.civType) &&
+        (row.tech == null || known.some((tech) => tech === row.tech)) &&
+        typeof row.cs === 'number'
+        ? row.cs
+        : 0;
+    }),
+  );
+}
+
+function cityStrengthParts(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  city: City,
+  tile: number,
+  base: number,
+) {
+  const garrison = Object.values(state.units).find(
+    ({ owner, tile: at, type, embarked }) =>
+      owner === city.owner && at === tile && !embarked && meleeClass(rules.records[type]?.class),
+  );
+  const specialty = Object.values(state.districts.byTile).filter(
+    (site) =>
+      site.city === city.id && site.complete && rules.records[site.type]?.specialty === true,
+  ).length;
+  const palace = state.districts.byTile[city.tile]?.buildings.some(({ id }) => id === 'bld.palace');
+  return [
+    breakdownPart(
+      'BD_COMBAT_BASE',
+      Math.max(
+        base - number(rules, 'CITY_UNIT_OFFSET', 10),
+        tile === city.tile && garrison ? Number(rules.records[garrison.type]?.cs ?? 0) : 0,
+      ),
+    ),
+    breakdownPart('BD_COMBAT_DISTRICTS', specialty * number(rules, 'DISTRICT_CS', 2), 'add'),
+    breakdownPart(
+      'BD_COMBAT_HILLS',
+      state.map.tiles[tile]?.relief === 'hills' ? number(rules, 'HILLS_CITY_CS', 3) : 0,
+      'add',
+    ),
+    breakdownPart('BD_COMBAT_CAPITAL', palace ? number(rules, 'CAPITAL_CS', 3) : 0, 'add'),
+  ];
+}
+
+export function siegeCityStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  viewer: number,
+  id: number,
+) {
+  const city = state.cities[id];
+  if (!city || (city.owner !== viewer && !isVisible(ctx, viewer, city.tile))) return null;
+  const { rules } = ctx;
+  return {
+    base: cityStrengthParts(
+      state,
+      rules,
+      city,
+      city.tile,
+      knownMeleeStrength(state, rules, city.owner),
+    ).reduce((sum, part) => sum + part.value, 0),
+    wallTier: urbanWalls(state, city.owner) ? 0 : wallTier(state, city),
+    strike: cityStrikeBase(state, ctx, city, city.tile).reduce((sum, part) => sum + part.value, 0),
+  };
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
@@ -208,45 +270,15 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
   }
   if (!('type' in defender && 'id' in defender)) {
     const city = 'wallHp' in defender ? defender : state.cities[defender.city]!;
-    const garrison = Object.values(state.units).find(({ owner, tile, type, embarked }) => {
-      const cls = rules.records[type]?.class;
-      return (
-        owner === defenderOwner &&
-        tile === defender.tile &&
-        !embarked &&
-        (cls === 'uclass.melee' || cls === 'uclass.anti_cavalry')
-      );
-    });
-    const base = Math.max(
-      baseB - number(rules, 'CITY_UNIT_OFFSET', 10),
-      garrison && 'wallHp' in defender ? Number(rules.records[garrison.type]?.cs ?? 0) : 0,
-    );
-    const districtCount = Object.values(state.districts.byTile).filter(
-      (district) =>
-        district.city === city.id &&
-        district.complete &&
-        rules.records[district.type]?.specialty === true,
-    ).length;
+    const [base, ...sites] = cityStrengthParts(state, rules, city, defender.tile, baseB);
     const wallBonus =
       standingWalls(city) && !urbanWalls(state, city.owner)
         ? wallTier(state, city) * number(rules, 'WALL_CS_PER_TIER', 3)
         : 0;
     const parts = [
-      breakdownPart('BD_COMBAT_BASE', base),
+      base!,
       breakdownPart('BD_COMBAT_WALLS', wallBonus, 'add'),
-      breakdownPart('BD_COMBAT_DISTRICTS', districtCount * number(rules, 'DISTRICT_CS', 2), 'add'),
-      breakdownPart(
-        'BD_COMBAT_HILLS',
-        state.map.tiles[defender.tile]?.relief === 'hills' ? number(rules, 'HILLS_CITY_CS', 3) : 0,
-        'add',
-      ),
-      breakdownPart(
-        'BD_COMBAT_CAPITAL',
-        state.districts.byTile[city.tile]?.buildings.some(({ id }) => id === 'bld.palace')
-          ? number(rules, 'CAPITAL_CS', 3)
-          : 0,
-        'add',
-      ),
+      ...sites,
       breakdownPart(
         'BD_COMBAT_WOUNDS',
         -woundPenalty(

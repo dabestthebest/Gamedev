@@ -676,6 +676,8 @@ WP-112a registers `loyalty.flat` (tenths), `loyalty.pressurePct` (signed percent
 | 230 | turn | `rules/turn` | VIC, ARCH | `EndTurn`, `Retire`, `ContinueAfterVictory` (the only caller of `runRoundSteps`, ARCH-560), `Debug`, round steps `begin`, `log`, `advance`, unit-orders blockers; `order.ts` (`ROUND_STEPS`, `SETTLE_ORDER`) |
 | 240 | memory | `rules/memory` | AI | the AI memory slice and `SetAIMemory` |
 
+AI operation planning uses the validated `AIOPERATIONS` namespace. Through `rules/api.ts`, `siegeCityStrength` gives a visible city's defence before walls and wounds, wall tier (zero for Steel), and strike strength before ally modifiers. `referenceUnitRoute` returns per-step turn numbers for a hypothetical unit using the viewer's map knowledge; destinations are legal arrival tiles, not hostile City Centers.
+
 ### 3.2 Lanes
 
 **Table 3.2: lanes and owned paths** (each lane also owns `tests/unit/<owned module>/**` and the new acceptance test files of its own work packages; contract files of Table 3.3 are excluded from every lane)

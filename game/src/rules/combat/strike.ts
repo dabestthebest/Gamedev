@@ -63,12 +63,11 @@ function inspect(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, cmd: St
   return { ok: true as const, source, city, defender };
 }
 
-function structureStrikeStrength(
+export function cityStrikeBase(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,
   tile: number,
-  target: number,
 ) {
   const { rules } = ctx;
   const majors = state.civs.filter(({ alive, kind }) => alive && kind === 'major');
@@ -104,8 +103,20 @@ function structureStrikeStrength(
     attack.push(
       breakdownPart('BD_COMBAT_GARRISON_STRIKE', number(rules, 'GARRISON_STRIKE_BONUS', 5), 'add'),
     );
-  attack.push(...allianceStrength(state, ctx, city.owner, target));
-  return strengthBreakdown(attack);
+  return attack;
+}
+
+function structureStrikeStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  tile: number,
+  target: number,
+) {
+  return strengthBreakdown([
+    ...cityStrikeBase(state, ctx, city, tile),
+    ...allianceStrength(state, ctx, city.owner, target),
+  ]);
 }
 
 type Fight = Extract<ReturnType<typeof inspect>, { ok: true }>;
