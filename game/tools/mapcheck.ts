@@ -166,10 +166,14 @@ export function summarizeMaps(
     ({ log }) => log.nwSpacingRelaxed > 0,
   );
   const resources = [...new Set(samples.flatMap(({ log }) => Object.keys(log.shortfalls)))].sort();
-  const biased = Map.groupBy(
-    samples.flatMap(({ biases }) => biases),
-    ({ civType }) => civType,
-  );
+  const biased = new Map<string, { maps: number; positive: number }>();
+  for (const { biases } of samples)
+    for (const { civType, score } of biases) {
+      const totals = biased.get(civType) ?? { maps: 0, positive: 0 };
+      totals.maps++;
+      totals.positive += Number(score > 0);
+      biased.set(civType, totals);
+    }
   return {
     samples: n,
     passed,
@@ -185,12 +189,8 @@ export function summarizeMaps(
     meanLandMaps: mean(samples.map(({ log }) => log.landMaps)),
     startBias: Object.fromEntries(
       [...biased.keys()].sort().map((civ) => {
-        const appearances = biased.get(civ)!;
-        const positive = appearances.filter(({ score }) => score > 0).length;
-        return [
-          civ,
-          { maps: appearances.length, positive, pct: (100 * positive) / appearances.length },
-        ];
+        const { maps, positive } = biased.get(civ)!;
+        return [civ, { maps, positive, pct: (100 * positive) / maps }];
       }),
     ),
     shortfalls: Object.fromEntries(
