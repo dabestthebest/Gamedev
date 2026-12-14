@@ -118,6 +118,32 @@ test('WP-123-AC6 AI-640: transitions from embark to sail in one turn', () => {
   expect(all.filter((id) => state.units[id]?.embarked)).toHaveLength(4);
 });
 
+test('WP-123-AC6 AI-640: gathers an inland unit inside the rally radius before embarking', () => {
+  const { state, units, memory, plan, move, advance, view, ctx, tiles } = fixture();
+  const unit = state.units[units.N!]!;
+  unit.tile = state.map.width * 2;
+  state.units[units.M!]!.tile = state.map.width * 3;
+  unit.moves = 4;
+  expect(view().automation.distance(unit.tile, tiles.A!)).toBeLessThanOrEqual(
+    ctx.rules.constants.AIOPERATIONS!.RALLY_RADIUS!,
+  );
+  expect(
+    [...view().automation.reachable(unit.id).keys()].some((tile) => isWater(state, tile)),
+  ).toBe(false);
+  plan();
+  expect(memory.operation?.stage).toBe('gather');
+  const old = unit.tile;
+  move();
+  expect(unit.tile).not.toBe(old);
+  for (let i = 0; i < 4 && !unit.embarked; i++) {
+    advance();
+    plan();
+    move();
+  }
+  expect(unit.embarked).toBe(true);
+  expect(memory.operation?.stage).toBe('sail');
+});
+
 test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the siege', () => {
   const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
   plan();

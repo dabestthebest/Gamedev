@@ -19,8 +19,15 @@ type Unit = GameState['units'][number];
 type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Train = Extract<Queue['items'][number], { kind: 'unit' }>['id'];
 type Move = Extract<Command, { type: 'MoveUnit' }>;
+type Landing = NonNullable<ReturnType<View['landing']>>;
 
 const line = ['uclass.melee', 'uclass.anti_cavalry'];
+
+function embarkEndpoints(view: View, unit: Unit, route: Landing, radius: number) {
+  return [...view.automation.reachable(unit.id).keys()].filter(
+    (tile) => route.depths.has(tile) && view.automation.distance(tile, route.port) <= radius + 1,
+  );
+}
 
 export function planLanding(
   state: GameState,
@@ -148,7 +155,14 @@ export function planLanding(
       }
     }
     op.units = squad.map(({ id }) => id);
-    const present = squad.every((unit) => a.distance(unit.tile, op.rally) <= t.RALLY_RADIUS!);
+    const land = squad.filter((unit) => !ship(unit));
+    const present =
+      squad.every((unit) => a.distance(unit.tile, op.rally) <= t.RALLY_RADIUS!) &&
+      distinctDestinations(
+        new Map(
+          land.map((unit) => [unit.id, embarkEndpoints(view, unit, landing, t.RALLY_RADIUS!)]),
+        ),
+      ).size === land.length;
     if (
       present &&
       squad.filter((unit) => !ship(unit)).length >= 4 &&
@@ -214,6 +228,7 @@ export function moveLanding(
     const current = aiView(state, civ, ctx, memory);
     const paths = current.automation.reachable(unit.id);
     const next = route?.path.findLast(
+      unitId: unit.id,
       ({ tile }) => paths.has(tile) && current.naval.safeWaterEnd(unit, tile),
     );
     if (next) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: paths.get(next.tile)!.path });
@@ -238,16 +253,35 @@ export function moveLanding(
       .filter(({ id }) => op.units.includes(id))
       .sort((a, b) => Number(ship(b)) - Number(ship(a)) || a.id - b.id);
   if (op.stage === 'gather') {
-    for (const unit of assigned()) {
-      if (view.automation.distance(unit.tile, op.rally) <= t.RALLY_RADIUS!) continue;
+    const coast = view.automation
+      .knownTiles()
+      .filter(
+        (tile) =>
+          view.automation.distance(tile, op.rally) <= t.RALLY_RADIUS! &&
+          view.automation.passable(tile) &&
+          view.automation.neighbours(tile).some((at) => route.depths.has(at)),
+      );
+    const group = assigned();
+    const ready = distinctDestinations(
+      new Map(
+        group
+          .filter((unit) => !ship(unit))
+          .map((unit) => [unit.id, embarkEndpoints(view, unit, route, t.RALLY_RADIUS!)]),
+      ),
+    );
+    for (const unit of group) {
+      const nearby = view.automation.distance(unit.tile, op.rally) <= t.RALLY_RADIUS!;
+      if (nearby && (ship(unit) || ready.has(unit.id))) continue;
       moveToward(
         unit,
-        [
-          op.rally,
-          ...view.automation
-            .neighbours(op.rally)
-            .filter((tile) => view.automation.passable(tile, ship(unit))),
-        ],
+        ship(unit)
+          ? [
+              op.rally,
+              ...view.automation
+                .neighbours(op.rally)
+                .filter((tile) => view.automation.passable(tile, true)),
+            ]
+          : coast.filter((tile) => tile !== unit.tile),
         !ship(unit),
       );
     }
