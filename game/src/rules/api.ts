@@ -105,6 +105,7 @@ export function publicAvailableMoments(...args: Parameters<typeof availableMomen
 }
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
+export { referenceUnitRoute } from '#rules/movement/referenceRoute.ts';
 export {
   fogState,
   isExplored,
@@ -184,7 +185,8 @@ export {
   turnsToNextPolicy,
 } from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
-export { predict } from '#rules/combat/land.ts';
+export { predict, siegeCityStrength } from '#rules/combat/land.ts';
+export { damage as combatDamage, woundPenalty } from '#rules/combat/math.ts';
 export {
   allianceLevel,
   attitude,

@@ -3,6 +3,7 @@ import { hexDistance, tileNeighbour, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   amenitySurplus,
+  attitude,
   baseDistrictType,
   canBuildImprovement,
   canPlunderTrader,
@@ -73,6 +74,14 @@ export function aiView(
     owner !== civ &&
     (['barbarian', 'freeCities'].includes(state.civs[owner]?.kind ?? '') ||
       state.diplomacy.pairs[`${Math.min(civ, owner)}:${Math.max(civ, owner)}`]?.status === 'war');
+  const metHostile = () =>
+    state.civs.some((other) => {
+      if (other.id === civ || !other.alive || other.kind !== 'major') return false;
+      const pair = state.diplomacy.pairs[`${Math.min(civ, other.id)}:${Math.max(civ, other.id)}`];
+      if (pair?.met == null) return false;
+      const band = attitude(state, ctx.rules, other.id, civ)?.band;
+      return other.isHuman || pair.status === 'war' || band === 'unfriendly' || band === 'hostile';
+    });
   let danger: ReturnType<typeof dangerSelector> | undefined;
   const resourceSlots = new Map<Parameters<typeof hasFreeResourceSlot>[3], boolean>();
   let resources: ReturnType<typeof resourcesOf> | undefined;
@@ -345,6 +354,7 @@ export function aiView(
   }
   return {
     major: own?.kind === 'major',
+    capital: own?.capital,
     turn: state.meta.turn,
     memory,
     research: state.tech.civs[civ]?.queue ?? [],
@@ -432,6 +442,16 @@ export function aiView(
       distance,
       village: (tile: number) =>
         visible(tile) ? state.world.villages.includes(tile) : !!own?.seen[tile]?.village,
+      knownCamps: () =>
+        tiles.flatMap((_, tile) => {
+          if (!visible(tile)) return own?.seen[tile]?.camp ? [{ tile, guard: undefined }] : [];
+          const camp = state.world.camps[tile];
+          return camp
+            ? [{ tile, guard: camp.guard == null ? undefined : state.units[camp.guard] }]
+            : [];
+        }),
+      hostile,
+      metHostile,
       reachable: (id: number) => reachablePaths(state, ctx, id, visible),
       passable,
       canEnter: (tile: number) => {

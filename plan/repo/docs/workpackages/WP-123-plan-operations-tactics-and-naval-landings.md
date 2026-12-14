@@ -5,14 +5,14 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-060](WP-060-resolve-walls-bombardment-and-siege.md), [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-122](WP-122-estimate-strength-and-plan-war-posture.md) |
+| Depends on | [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-163](WP-163-qualify-complete-game-ai-behaviours.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `AI-490..AI-650` |
+| Owned rules | `AI-620..AI-650` |
 
 ## Scope and deliverables
 
-Reproduce siege staging and retreat and complete the specified overseas invasion fixture without information leaks.
+Complete the overseas invasion fixture without information leaks. The siege, land operations and tactics scenarios below belong to [WP-123b](WP-123b-simulate-sieges.md), [WP-123c](WP-123c-plan-land-operations.md) and [WP-123d](WP-123d-plan-tactics-and-camp-clearing.md). Verify the joint-war proposal and acceptance after WP-124 lands.
 
 - **Owns in the game repo:** `src/ai/**`, `tests/unit/ai/**`, `tests/acceptance/wp-123-plan-operations-tactics-and-naval-landings.test.ts`, `docs/progress/log/WP-123.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/ai.md](../design/ai.md).

@@ -3,14 +3,17 @@ import { applyCommand, createContext, rebuildVisibility } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
+import { resolveCaptures } from './capture.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
 import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
+import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
+import { attackWithTactics, planCamp, positionWithTactics } from './tactics.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
 
 export { planCity };
@@ -52,14 +55,12 @@ export function planCivTurn(
   const { commands, attempt, batch } = collector(state, ctx);
   let strategyMemory = state.ai[civ];
   const view = () => aiView(state, civ, ctx, strategyMemory);
-  const initial = view();
   let war: Command | undefined;
-  if (
-    initial.major &&
-    !state.civs[civ]?.isHuman &&
-    ctx.rules.aiProfiles &&
-    ctx.rules.constants.AIPLANNING
-  ) {
+  let recruits: Command[] = [];
+  const majorAI = state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman;
+  if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
+  const initial = view();
+  if (majorAI && ctx.rules.aiProfiles && ctx.rules.constants.AIPLANNING) {
     const strategy = initial.strategy();
     const stored = initial.memory ?? initialMemory(initial.turn);
     const memory = { ...stored, numbers: { ...stored.numbers }, timers: { ...stored.timers } };
@@ -69,6 +70,8 @@ export function planCivTurn(
         techs: strategy.techs.length,
       });
     planPosture(strategy, memory);
+    if (ctx.rules.constants.AIOPERATIONS)
+      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era());
     war = warAction(strategy, memory, initial.memory);
     strategyMemory = memory;
   }
@@ -162,6 +165,9 @@ export function planCivTurn(
     }
     const focus = prepared.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
+    for (const command of recruits)
+      if (command.type === 'SetQueue' && !state.cities[command.city]?.queue.length)
+        attempt(command);
     recruitScouts(view(), attempt);
     const purchase = purchaseBudget(ctx.rules, attempt);
     manageUnits(view, civ, attempt, purchase);
@@ -176,7 +182,23 @@ export function planCivTurn(
       purchase,
     );
     spendCharges(view(), civ, cityPlans, attempt);
+    const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
+    const camp = tactical ? planCamp(state, ctx, civ, view(), numbers) : new Map<number, number>();
+    const acted = tactical
+      ? attackWithTactics(state, ctx, civ, view(), attempt)
+      : new Set<number>();
     automateUnits(view, civ, false, attempt, batch, chooseReward);
+    if (strategyMemory && ctx.rules.constants.AIOPERATIONS)
+      moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
+    if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
+    if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
+    if (
+      numbers.campTarget !== undefined &&
+      !view()
+        .automation.knownCamps()
+        .some(({ tile }) => tile === numbers.campTarget)
+    )
+      delete numbers.campTarget;
     chooseReward();
     attempt(view().pantheonChoice());
     attempt(view().religionChoice());

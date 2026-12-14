@@ -2817,7 +2817,7 @@
       "unblocks": [
         "WP-070a",
         "WP-100",
-        "WP-123",
+        "WP-123a",
         "WP-151"
       ],
       "owns": [
@@ -4340,7 +4340,7 @@
         "WP-106",
         "WP-112",
         "WP-118",
-        "WP-123",
+        "WP-123c",
         "WP-154",
         "WP-107b",
         "WP-030a"
@@ -6774,7 +6774,7 @@
         "WP-110c"
       ],
       "unblocks": [
-        "WP-123"
+        "WP-123a"
       ],
       "owns": [
         "src/ai/**",
@@ -6871,6 +6871,85 @@
       "pr": null
     },
     {
+      "id": "WP-123a",
+      "slug": "register-operation-planning-contracts",
+      "title": "Register operation planning contracts",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-060", "WP-122"],
+      "unblocks": ["WP-123b"],
+      "owns": [
+        "data/rules/{manifest,constants/aioperations}.json",
+        "src/{data/_generated/constants.ts,rules/api.ts,rules/combat/land.ts,rules/combat/strike.ts,rules/movement/referenceRoute.ts}",
+        "tests/fixtures/{ruleset/**,states/art-calibration.json}",
+        "docs/{architecture.md,workpackages/**}",
+        "tests/acceptance/wp-123a-register-operation-planning-contracts.test.ts",
+        "docs/progress/log/WP-123a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": [],
+      "goal": "Register operation planning contracts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-123b",
+      "slug": "simulate-sieges",
+      "title": "Simulate sieges",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-123a"],
+      "unblocks": ["WP-123c"],
+      "owns": ["src/ai/siege.ts", "tests/acceptance/wp-123b-simulate-sieges.test.ts", "docs/progress/log/WP-123b.md"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": ["AI-510"],
+      "goal": "Simulate sieges.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-123c",
+      "slug": "plan-land-operations",
+      "title": "Plan land operations",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-100", "WP-123b"],
+      "unblocks": ["WP-123d"],
+      "owns": ["src/ai/{operations,automation,plan,posture}.ts", "tests/acceptance/wp-123c-plan-land-operations.test.ts", "docs/progress/log/WP-123c.md"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": ["AI-490..AI-500", "AI-520..AI-540"],
+      "goal": "Plan land operations.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-123d",
+      "slug": "plan-tactics-and-camp-clearing",
+      "title": "Plan tactics and camp clearing",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-123c"],
+      "unblocks": ["WP-123"],
+      "owns": ["src/ai/**", "tests/acceptance/wp-123d-plan-tactics-and-camp-clearing.test.ts", "docs/progress/log/WP-123d.md"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": ["AI-550..AI-615"],
+      "goal": "Plan tactics and camp clearing.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-123",
       "slug": "plan-operations-tactics-and-naval-landings",
       "title": "Plan operations, tactics and naval landings",
@@ -6879,9 +6958,7 @@
       "type": "ai",
       "size": "M",
       "deps": [
-        "WP-060",
-        "WP-100",
-        "WP-122"
+        "WP-123d"
       ],
       "unblocks": [
         "WP-124",
@@ -6902,7 +6979,7 @@
         "docs/design/ai.md"
       ],
       "specRefs": [
-        "AI-490..AI-650"
+        "AI-620..AI-650"
       ],
       "goal": "Reproduce siege staging and retreat and complete the specified overseas invasion fixture without information leaks.",
       "humanCheckpoint": "PT-3",

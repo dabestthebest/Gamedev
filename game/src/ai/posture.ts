@@ -194,8 +194,7 @@ export function planPosture(view: View, memory: Memory) {
           threshold(view, target) === Infinity ||
           target.blocked)) ||
       (memory.operation !== null && memory.operation.target !== memory.warTarget) ||
-      (turn >= memory.postureSince + tuning!.BUILDUP_MAX_TURNS! &&
-        (!memory.operation || memory.operation.stage === 'gather'))
+      (turn >= memory.postureSince + tuning!.BUILDUP_MAX_TURNS! && !memory.operation)
     )
       stop();
     return;
