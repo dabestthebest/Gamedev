@@ -275,6 +275,7 @@ export interface Constants {
     ALLIANCE_LEVEL3_POINTS: T10;
     ALLIANCE_POINTS_BASE: T10;
     ALLIANCE_POINTS_SHARED_WAR: T10;
+    ALLIANCE_PROPOSE: number;
     ALLIANCE_RESEARCH_PCT: Pct;
     ALLIANCE_ROUTE_GOLD: T10;
     ATTITUDE_HISTORY_TURNS: number;
@@ -299,6 +300,7 @@ export interface Constants {
     DENOUNCE_TURNS: number;
     DOF_ACCEPT: number;
     DOF_KEEP: number;
+    DOF_PROPOSE: number;
     FORMAL_WAR_DENOUNCE_TURNS: number;
     FRIENDLY_MIN: number;
     GPT_CAP_AI_PCT: Pct;
@@ -345,6 +347,7 @@ export interface Constants {
     OB_RECEIVE_MULT: number;
     PACT_ACCEPT: number;
     PACT_KEEP: number;
+    PACT_PROPOSE: number;
     PACT_STRENGTH_MIN_PCT: Pct;
     PEACE_CAPITULATION_MULT: number;
     PEACE_DEMAND_DROP_TURNS: number;

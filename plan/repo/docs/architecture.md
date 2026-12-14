@@ -726,6 +726,8 @@ WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), a
 
 WP-124e adds `BELIEF_HORIZON` (whole turns) and `BELIEF_FOCUS_MULT` (whole percent) to the same namespace for AI-720.
 
+WP-124o registers the AI treaty proposal thresholds `DOF_PROPOSE`, `PACT_PROPOSE` and `ALLIANCE_PROPOSE` as whole attitude points in the existing `DIP` namespace for AI-820 and AI-840. They are distinct from the acceptance and keep thresholds.
+
 WP-124g registers the remaining world-system AI tuning in `AIWORLD`. Project fallback utility and the faith bank threshold are stored in tenths; the envoy score table is represented by six named integer entries.
 
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.

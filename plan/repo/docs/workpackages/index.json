@@ -7339,7 +7339,8 @@
       "size": "M",
       "deps": [
         "WP-119",
-        "WP-124g"
+        "WP-124g",
+        "WP-124o"
       ],
       "unblocks": [
         "WP-124",
@@ -7376,7 +7377,8 @@
       "deps": [
         "WP-123",
         "WP-124i",
-        "WP-124m"
+        "WP-124m",
+        "WP-124o"
       ],
       "unblocks": [
         "WP-124"
@@ -7528,6 +7530,33 @@
       "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/technology.md"],
       "specRefs": [],
       "goal": "Expose the existing Great Person site and eureka eligibility queries without changing rules behavior.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124o",
+      "slug": "register-ai-treaty-proposal-thresholds",
+      "title": "Register AI treaty proposal thresholds",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": ["WP-124i", "WP-124j"],
+      "owns": [
+        "data/rules/constants/dip.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/dip.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-124o-register-ai-treaty-proposal-thresholds.test.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-124i-plan-ai-deals-and-promises.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124o-register-ai-treaty-proposal-thresholds.md}",
+        "docs/progress/log/WP-124o.md"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Expose the authored AI treaty proposal thresholds without changing acceptance.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

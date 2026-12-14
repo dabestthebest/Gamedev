@@ -261,12 +261,13 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-124f"></a>[WP-124f: Choose city-state production](WP-124f-choose-city-state-production.md) | D | [WP-104](#wp-104) | Partial rule; see brief |
 | <a id="wp-124g"></a>[WP-124g: Register world-system AI constants](WP-124g-register-world-system-ai-constants.md) | H | — | — |
 | <a id="wp-124h"></a>[WP-124h: Plan Great People decisions](WP-124h-plan-great-people.md) | D | [WP-117](#wp-117), [WP-134](#wp-134), [WP-124g](#wp-124g), [WP-124n](#wp-124n) | `AI-770..AI-790` |
-| <a id="wp-124i"></a>[WP-124i: Plan AI deals and promises](WP-124i-plan-ai-deals-and-promises.md) | D | [WP-119](#wp-119), [WP-124g](#wp-124g) | `AI-800`, `AI-820..AI-825` |
-| <a id="wp-124j"></a>[WP-124j: Plan AI treaties and peace](WP-124j-plan-ai-treaties-and-peace.md) | D | [WP-123](#wp-123), [WP-124i](#wp-124i), [WP-124m](#wp-124m) | `AI-810`, `AI-830..AI-850` |
+| <a id="wp-124i"></a>[WP-124i: Plan AI deals and promises](WP-124i-plan-ai-deals-and-promises.md) | D | [WP-119](#wp-119), [WP-124g](#wp-124g), [WP-124o](#wp-124o) | `AI-800`, `AI-820..AI-825` |
+| <a id="wp-124j"></a>[WP-124j: Plan AI treaties and peace](WP-124j-plan-ai-treaties-and-peace.md) | D | [WP-123](#wp-123), [WP-124i](#wp-124i), [WP-124m](#wp-124m), [WP-124o](#wp-124o) | `AI-810`, `AI-830..AI-850` |
 | <a id="wp-124k"></a>[WP-124k: Plan city-state and Free City decisions](WP-124k-plan-city-state-and-free-city-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-124f](#wp-124f), [WP-124g](#wp-124g), [WP-124m](#wp-124m) | `AI-860..AI-880` |
 | <a id="wp-124l"></a>[WP-124l: Plan barbarian raiders](WP-124l-plan-barbarian-raiders.md) | D | [WP-123](#wp-123), [WP-124g](#wp-124g) | `AI-890..AI-910` |
 | <a id="wp-124m"></a>[WP-124m: Register AI difficulty fields](WP-124m-register-ai-difficulty-fields.md) | H | [WP-122a](#wp-122a) | — |
 | <a id="wp-124n"></a>[WP-124n: Expose Great Person planning selectors](WP-124n-expose-great-person-planning-selectors.md) | C | [WP-117](#wp-117) | — |
+| <a id="wp-124o"></a>[WP-124o: Register AI treaty proposal thresholds](WP-124o-register-ai-treaty-proposal-thresholds.md) | H | — | — |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124) | `ARCH-970`, `TEST-400..TEST-440` |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
