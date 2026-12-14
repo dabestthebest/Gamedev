@@ -4,6 +4,7 @@ import { positionNavy, recruitNavy } from '#ai/naval.ts';
 import { scoutOperation } from '#ai/operationScout.ts';
 import { planLandOperation } from '#ai/operations.ts';
 import { initialMemory } from '#ai/posture.ts';
+import { attackWithTactics } from '#ai/tactics.ts';
 import { aiView } from '#ai/view.ts';
 import { createBitset, encodeBitset, setBit } from '#core/bitset.ts';
 import { applyCommand, isWater } from '#rules/api.ts';
@@ -164,6 +165,34 @@ test('WP-123-AC6 AI-640: assigns the existing observer to a remembered landing t
   expect(applyCommand(state, command!, ctx).ok).toBe(true);
   expect(ctx.cache.visible.get(1)?.has(city.tile)).toBe(true);
 });
+test('WP-123-AC6 AI-640: a sailing ranged escort fires on a blocking ship', () => {
+  const { state, ctx, units, memory, view, plan, move, advance } = fixture();
+  plan();
+  move();
+  expect(memory.operation?.stage).toBe('sail');
+  advance();
+  const escort = state.units[units.T!]!;
+  const enemy = state.units[units.S!]!;
+  enemy.owner = 0;
+  enemy.hp = 1;
+  enemy.tile = view()
+    .automation.neighbours(escort.tile)
+    .find(
+      (tile) =>
+        isWater(state, tile) && !Object.values(state.units).some((unit) => unit.tile === tile),
+    )!;
+  expect(enemy.tile).toBeDefined();
+  const acted = attackWithTactics(
+    state,
+    ctx,
+    1,
+    view(),
+    (command) => !!command && applyCommand(state, command, ctx).ok,
+  );
+  expect(acted.has(escort.id)).toBe(true);
+  expect(state.units[enemy.id]).toBeUndefined();
+});
+
 
   const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
   plan();

@@ -142,6 +142,8 @@ export function attackWithTactics(
   const ship = (unit: Unit) => unitSlot(rules, unit.type) === 'ship';
   const op = view.memory?.operation;
   const gathering = (unit: Unit) => op?.stage === 'gather' && op.units.includes(unit.id);
+  const landing = (unit: Unit) =>
+    op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id);
   const cities = () =>
     Object.values(state.cities).filter(({ owner, tile }) => f.hostile(owner) && f.visible(tile));
   const encampments = () =>
@@ -161,8 +163,8 @@ export function attackWithTactics(
           f.military(unit) &&
           !(ship(unit) && unit.hp < t.SHIP_RETREAT_HP!) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
-          (!gathering(unit) || f.ranged(unit)) &&
-          !(op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id)),
+          (!gathering(unit) || f.ranged(unit) || (landing(unit) && ship(unit))) &&
+          (!landing(unit) || ship(unit)),
       )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();
@@ -170,6 +172,7 @@ export function attackWithTactics(
     for (const city of cities().filter(({ hp }) => hp === 0))
       for (const unit of own())
         if (
+          !landing(unit) &&
           !f.ranged(unit) &&
           !acted.has(unit.id) &&
           !unit.attacksThisTurn &&
@@ -265,7 +268,8 @@ export function attackWithTactics(
       }
   }
   for (const unit of own().sort((a, b) => Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id)) {
-    if (gathering(unit) || acted.has(unit.id) || !state.units[unit.id]) continue;
+    if ((gathering(unit) && !landing(unit)) || acted.has(unit.id) || !state.units[unit.id])
+      continue;
     const enemies = hostileMilitary();
     const targets = new Map<number, GameState['cities'][number] | Unit | District>();
     for (const enemy of enemies) targets.set(enemy.tile, enemy);
@@ -273,6 +277,7 @@ export function attackWithTactics(
     for (const city of cities()) targets.set(city.tile, city);
     const choices = [...targets]
       .flatMap(([tile, target]) => {
+        if (landing(unit) && (!('embarked' in target) || !ship(target))) return [];
         const option = unitPlan(unit, tile);
         if (!option) return [];
         const { p, command } = option;
