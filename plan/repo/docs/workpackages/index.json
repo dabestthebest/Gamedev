@@ -7736,7 +7736,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-126b"],
-      "unblocks": [],
+      "unblocks": ["WP-126e"],
       "owns": [
         "data/rules/maps.json",
         "src/rules/mapgen/{generate,normalize,placement,resources,wonders}.ts",
@@ -7751,6 +7751,30 @@
       "reads": ["AGENTS.md", "docs/design/map.md", "docs/design/testing-balance.md"],
       "specRefs": [],
       "goal": "Pass all 16 MAP-900 configurations without changing thresholds or existing test assertions.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126e",
+      "slug": "report-map-start-bias",
+      "title": "Report map start bias",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126d"],
+      "unblocks": [],
+      "owns": [
+        "src/rules/mapgen/{generate,placement,types}.ts",
+        "tools/mapcheck.ts",
+        "tests/acceptance/wp-126e-report-map-start-bias.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-126d-tune-map-generation.md,WP-126e-report-map-start-bias.md}",
+        "docs/progress/log/WP-126e.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/map.md"],
+      "specRefs": [],
+      "goal": "Report positive start assignment scores for each biased civilization without gating.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
