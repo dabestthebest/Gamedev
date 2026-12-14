@@ -13,6 +13,7 @@ function group<T>(items: T[], key: (item: T) => string) {
   return groups;
 }
 const summarize = (values: number[]) => ({ count: values.length, ...quartiles(values) });
+const lastPlayedTurn = ({ turn, outcome }: Game) => turn - Number(outcome === 'timeout');
 const grouped = <T>(items: T[], key: (item: T) => string, value: (item: T) => number) =>
   Object.fromEntries(
     [...group(items, key)]
@@ -51,7 +52,7 @@ export function summarizeGames(records: Game[]) {
       const event = value(seat);
       return {
         focus: event ? event.focus : (seat.focus.at(-1)?.focus ?? null),
-        turn: event?.turn ?? seat.eliminatedTurn ?? game.turn - Number(game.outcome === 'timeout'),
+        turn: event?.turn ?? seat.eliminatedTurn ?? lastPlayedTurn(game),
         event: event !== null,
       };
     });
@@ -90,9 +91,9 @@ export function summarizeGames(records: Game[]) {
       policy20: milestones(({ metrics }) => metrics.policy20),
       landOut: milestones(({ metrics }) => metrics.landOut),
       navigation: survival(
-        games.map(({ firstNavigation, turn }) => ({
-          event: firstNavigation !== null,
-          turn: firstNavigation ?? turn,
+        games.map((game) => ({
+          event: game.firstNavigation !== null,
+          turn: game.firstNavigation ?? lastPlayedTurn(game),
         })),
       ),
     },
