@@ -17,10 +17,12 @@ import {
   goldBalance,
   greatPeopleDashboard,
   isVisible,
+  isUntrustworthy,
   legalCommands,
   levyPrice,
   lineOfSight,
   militaryPower,
+  peaceSuggest,
   loyaltyOf,
   predict,
   productionRemaining,
@@ -32,10 +34,13 @@ import {
   suzerainMargin,
   suzerainOf,
   tradableItems,
+  treaties,
   unitDefender,
   unitSlot,
   validateCommand,
   villageOfferPreview,
+  warRecord,
+  warScore,
   wouldAccept,
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
@@ -515,6 +520,68 @@ export function aiView(
       };
     },
     keepsPromises: (command: Command) => !promiseBreaks(state, ctx.rules, command).length,
+    treatyPlanning: () => {
+      const { rules } = ctx;
+      const weariness = {
+        ...state,
+        civs: state.civs.map((seat) => (seat.id === civ ? { ...seat, warWeariness: 0 } : seat)),
+      };
+      return {
+        tuning: rules.constants.AIWORLD!,
+        wearinessCost: () =>
+          cities.reduce(
+            (sum, city) =>
+              sum + amenitySurplus(weariness, ctx, city) - amenitySurplus(state, ctx, city),
+            0,
+          ),
+        directWars: Object.entries(state.cityStates.states)
+          .filter(([, record]) => record.directWars.includes(civ))
+          .map(([id]) => Number(id)),
+        record: (id: number) => treaties(state, civ, id),
+        untrustworthy: (id: number) => isUntrustworthy(state, civ, id),
+        war: (id: number) => warRecord(state, civ, id),
+        score: (id: number) => warScore(state, rules, civ, id),
+        peace: (id: number, mode: 'give' | 'want') => peaceSuggest(state, ctx, civ, id, mode),
+        accepts: (command: Extract<Command, { type: 'Propose' }>) =>
+          validateCommand(state, command, ctx).ok &&
+          (state.civs[command.to]?.isHuman ||
+            wouldAccept(state, ctx, civ, command.to, command.terms).accept),
+        awaitingJointWar: (target: number) =>
+          Object.values(state.diplomacy.proposals).some(
+            ({ from, terms }) =>
+              from === civ && terms.kind === 'jointWar' && terms.target === target,
+          ),
+        borders: (a: number, b: number) =>
+          tiles.some(
+            (_, tile) =>
+              known(tile)?.owner === a &&
+              neighbours(state, tile).some((next) => known(next)?.owner === b),
+          ),
+        denialCity: (id: number) => {
+          const knownCities = Object.values(state.cities).filter(
+            (city) => city.owner === id && visible(city.tile),
+          );
+          const warned = (kind: string) =>
+            state.victory.warnings.some((key) => key.startsWith(`${id}:${kind}:`));
+          if (warned('culture'))
+            return knownCities.find(
+              ({ queue: [item] }) => item?.kind === 'project' && item.id === 'proj.utopia',
+            )?.id;
+          if (warned('domination'))
+            return knownCities
+              .filter(
+                (city) =>
+                  city.founder !== id && state.civs[city.founder]?.originalCapital === city.id,
+              )
+              .sort((a, b) => b.acquired.turn - a.acquired.turn || a.id - b.id)[0]?.id;
+          const components = Object.values(state.victory.spaceComponents[id] ?? {});
+          const count = (city: number) => components.filter((site) => site === city).length;
+          return knownCities
+            .filter(({ id }) => count(id) > 0)
+            .sort((a, b) => count(b.id) - count(a.id) || a.id - b.id)[0]?.id;
+        },
+      };
+    },
     landing,
     management: {
       gold: () => own?.gold ?? 0,

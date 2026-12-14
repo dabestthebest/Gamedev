@@ -15,6 +15,7 @@ import {
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { planDeals } from './diplomacyDeals.ts';
+import { planTreaties, updateDenial } from './diplomacyStrategy.ts';
 import { reviewFocus } from './focus.ts';
 import { recruitGreatPeople, useGreatPeople } from './greatPeople.ts';
 import { moveLanding, planLanding } from './landing.ts';
@@ -83,6 +84,7 @@ export function planCivTurn(
         ...strategy,
         techs: strategy.techs.length,
       });
+    if (ctx.rules.constants.AIWORLD) updateDenial(strategy, initial, memory);
     planPosture(strategy, memory);
     if (ctx.rules.constants.AIOPERATIONS) {
       recruits = planLandOperation(state, ctx, civ, memory, initial.management.era(), initial);
@@ -90,7 +92,34 @@ export function planCivTurn(
         recruits = planLanding(state, ctx, civ, memory, aiView(state, civ, ctx, memory));
     }
     war = warAction(strategy, memory, initial.memory);
+    if (war?.type === 'Denounce') war = undefined;
     strategyMemory = memory;
+    if (ctx.rules.constants.AIWORLD) {
+      const result = planTreaties(
+        initial,
+        strategy,
+        memory,
+        attempt,
+        war?.type === 'DeclareWar' ? war : undefined,
+        ctx.rules.constants.AIWORLD.AI_PROPOSALS_PER_TURN!,
+      );
+      if (result.jointWar) {
+        if (
+          war?.type === 'DeclareWar' &&
+          memory.numbers.denialTarget === war.target &&
+          view().treatyPlanning().war(war.target)
+        )
+          memory.numbers[`denialWar.${war.target}`] = 1;
+        war = undefined;
+      }
+      let remaining = result.budget;
+      if (remaining)
+        planDeals(civ, view, memory, (proposal) => {
+          if (!remaining || !attempt(proposal)) return false;
+          remaining--;
+          return true;
+        });
+    }
   }
   const prepared = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
@@ -108,7 +137,6 @@ export function planCivTurn(
   const cityPlans = { ...prepared.memory?.cityPlans };
   const timers = { ...prepared.memory?.timers };
   if (view().major) {
-    if (majorAI && ctx.rules.constants.AIWORLD) planDeals(civ, view, { numbers, timers }, attempt);
     if (majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS)
       planCityStateDiplomacy(civ, view, attempt);
     if (state.eras.civs[civ]?.dedicationChoice)
@@ -265,6 +293,7 @@ export function planCivTurn(
   };
   if (
     attempt({ type: 'SetAIMemory', civ, memory }) &&
+    (!war || view().keepsPromises(war)) &&
     attempt(war) &&
     war?.type === 'DeclareWar' &&
     numbers.denialTarget === war.target

@@ -182,6 +182,8 @@ export function planPosture(view: View, memory: Memory) {
   const target = rivals.find(({ id }) => id === memory.warTarget);
   const targetingFreeCity = !!freeCity && freeCity.owner === memory.warTarget;
   if (memory.posture === 'buildup') {
+    if (target?.war?.jointPartners[civ] != null && memory.numbers.denialTarget === target.id)
+      memory.numbers[`denialWar.${target.id}`] = 1;
     if (
       ((target?.war || targetingFreeCity) &&
         (memory.operation?.stage === 'march' || memory.operation?.stage === 'embark')) ||
