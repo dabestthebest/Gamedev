@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126a](WP-126a-register-balance-constants.md) |
-| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md) |
+| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md), [WP-126d](WP-126d-tune-map-generation.md) |
 | Owned rules | `TEST-750` |
 
 Implement the MAP-900 batch CLI and reproducible failure output.

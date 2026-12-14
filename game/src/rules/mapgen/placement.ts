@@ -38,41 +38,56 @@ export function siteScore(map: MapState, rules: Ruleset, tile: number) {
 }
 
 export function startFairness(map: MapState, rules: Ruleset, starts: readonly number[]) {
-  const distances = starts.map((tile) => pathDistances({ map }, [tile], map.tiles.length));
-  const shares = starts.map(() => [] as { tile: number; steps: number }[]);
-  for (const tile of map.tiles.keys()) {
-    let owner = -1;
-    let steps = Infinity;
-    for (const [seat, paths] of distances.entries()) {
-      const d = paths.get(tile) ?? Infinity;
-      if (d < steps) {
-        steps = d;
-        owner = seat;
-      }
-    }
-    if (owner !== -1) shares[owner]!.push({ tile, steps });
+  return fairnessSearch(map, rules)(starts);
+}
+
+function fairnessSearch(map: MapState, rules: Ruleset) {
+  const usable = map.tiles.map((tile) => baseTileValue(rules, tile) >= 3);
+  const expandable: (boolean | undefined)[] = [];
+  const cache = new Map<number, { steps: Int32Array; ordered: number[] }>();
+  function paths(start: number) {
+    const cached = cache.get(start);
+    if (cached) return cached;
+    const distances = pathDistances({ map }, [start], map.tiles.length);
+    const steps = new Int32Array(map.tiles.length).fill(map.tiles.length + 1);
+    for (const [tile, d] of distances) steps[tile] = d;
+    const ordered = [...distances.keys()].sort((a, b) => steps[a]! - steps[b]! || a - b);
+    const result = { steps, ordered };
+    cache.set(start, result);
+    return result;
   }
-  const usableLand = shares.map(
-    (share) =>
-      share.filter(({ tile, steps }) => steps <= 10 && baseTileValue(rules, map.tiles[tile]!) >= 3)
-        .length,
-  );
-  const land =
-    usableLand.length > 0 && 100 * Math.max(...usableLand) <= 130 * Math.min(...usableLand);
-  const sites = shares.map((share, seat) => {
-    const marked = [starts[seat]!];
-    for (const { tile } of share.sort((a, b) => a.steps - b.steps || a.tile - b.tile)) {
-      if (
-        map.tiles[tile]!.terrain !== 'ter.snow' &&
-        marked.every((site) => distance(map, site, tile) >= 4) &&
-        pathDistances({ map }, [tile], 2).size >= 8
-      )
-        marked.push(tile);
+  const owners = new Int32Array(map.tiles.length);
+  return (starts: readonly number[], requireLand = false) => {
+    const distances = starts.map(paths);
+    const usableLand = starts.map(() => 0);
+    for (const tile of map.tiles.keys()) {
+      let owner = -1;
+      let steps = map.tiles.length + 1;
+      for (let seat = 0; seat < distances.length; seat++) {
+        const d = distances[seat]!.steps[tile]!;
+        if (d < steps) {
+          steps = d;
+          owner = seat;
+        }
+      }
+      owners[tile] = owner;
+      if (steps <= 10 && usable[tile]) usableLand[owner]!++;
     }
-    return marked.length - 1;
-  });
-  const min = Math.min(...sites);
-  return { land, expansion: min >= 5 && 100 * Math.max(...sites) <= 140 * min };
+    const land =
+      usableLand.length > 0 && 100 * Math.max(...usableLand) <= 130 * Math.min(...usableLand);
+    if (requireLand && !land) return { land, expansion: false };
+    const sites = distances.map(({ ordered }, seat) => {
+      const marked = [starts[seat]!];
+      for (const tile of ordered) {
+        if (owners[tile] !== seat || map.tiles[tile]!.terrain === 'ter.snow') continue;
+        if (!marked.every((site) => distance(map, site, tile) >= 4)) continue;
+        if ((expandable[tile] ??= pathDistances({ map }, [tile], 2).size >= 8)) marked.push(tile);
+      }
+      return marked.length - 1;
+    });
+    const min = Math.min(...sites);
+    return { land, expansion: min >= 5 && 100 * Math.max(...sites) <= 140 * min };
+  };
 }
 
 const inStartRows = (map: MapState, tile: number) => {
@@ -197,7 +212,8 @@ export function placeStarts(
         continue;
       if (!isStartCandidate(map, tile)) continue;
       const score = siteScore(map, rules, tile);
-      ranked.push({ tile, score, priority: score + (attempt % 100 ? int(rng, 0, 40) : 0) });
+      const jitter = setup.startQuality === 'standard' ? 40 : 60;
+      ranked.push({ tile, score, priority: score + (attempt % 100 ? int(rng, 0, jitter) : 0) });
     }
     const kept: typeof ranked = [];
     for (const entry of ranked.sort((a, b) => b.priority - a.priority || a.tile - b.tile)) {
@@ -231,12 +247,16 @@ export function placeStarts(
   type Combination = { points: number; tiles: number[]; minimum: number };
   const combos: Combination[] = [];
   const chosen: Candidate[] = [];
-  function visit(seat: number, from: number, minimum: number) {
+  const candidatesForDistance = lists.flat();
+  const separations = new Map<number, Map<number, number>>();
+  for (const { tile } of candidatesForDistance)
+    separations.set(
+      tile,
+      new Map(candidatesForDistance.map((entry) => [entry.tile, distance(map, tile, entry.tile)])),
+    );
+  function visit(seat: number, from: number, minimum: number, min: number, max: number) {
     if (seat === setup.players.length) {
-      const scores = chosen.map(({ priority }) => priority);
-      const min = Math.min(...scores);
-      const points =
-        10 * Math.min(minimum, minDistance + 3) + min - 2 * (Math.max(...scores) - min);
+      const points = 10 * Math.min(minimum, minDistance + 3) + min - 2 * (max - min);
       const tiles = chosen.map(({ tile }) => tile).sort((a, b) => a - b);
       combos.push({ points, tiles, minimum });
       return;
@@ -244,17 +264,22 @@ export function placeStarts(
     const list = lists[split && seat >= 2 ? 1 : 0]!;
     for (let j = from; j < list.length; j++) {
       const entry = list[j]!;
-      const separation = Math.min(
-        minimum,
-        ...chosen.map(({ tile }) => distance(map, tile, entry.tile)),
-      );
+      let separation = minimum;
+      for (const { tile } of chosen)
+        separation = Math.min(separation, separations.get(entry.tile)!.get(tile)!);
       if (separation < minDistance && !relaxed) continue;
       chosen.push(entry);
-      visit(seat + 1, split && seat === 1 ? 0 : j + 1, separation);
+      visit(
+        seat + 1,
+        split && seat === 1 ? 0 : j + 1,
+        separation,
+        Math.min(min, entry.priority),
+        Math.max(max, entry.priority),
+      );
       chosen.pop();
     }
   }
-  visit(0, 0, Infinity);
+  visit(0, 0, Infinity, Infinity, -Infinity);
   combos.sort((a, b) => {
     const tie = a.tiles.findIndex((tile, i) => tile !== b.tiles[i]);
     return (
@@ -263,10 +288,11 @@ export function placeStarts(
       (tie === -1 ? 0 : a.tiles[tie]! - b.tiles[tie]!)
     );
   });
+  const fairness = fairnessSearch(map, rules);
   const best = relaxed
     ? combos[0]
     : combos.slice(0, 400).find(({ tiles }) => {
-        const { land, expansion } = startFairness(map, rules, tiles);
+        const { land, expansion } = fairness(tiles, true);
         return land && expansion;
       });
   if (!best) return combos.length ? { retry: true as const } : null;

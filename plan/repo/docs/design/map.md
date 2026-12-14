@@ -154,6 +154,7 @@ Notation: `roundHalfUp(a, b)`, `isqrt` and `idiv` are ARCH-220 helpers; `trunc(a
 ### 2.10 Natural wonders
 
 - **MAP-670** The number of natural wonders is the number of majors plus 1 (ruling B7). The seven wonders of the registry are shuffled with the `wonders` stream (in registry order first) and tried in that order; a wonder with no legal site is skipped; placement stops when the number is reached. If the whole pool has been tried and the number is not reached, a second pass tries the skipped wonders again in the same order, with MAP-680's `NW_MIN_DIST_NW` replaced by `NW_MIN_DIST_NW_FALLBACK` and every other MAP-680 and MAP-690 condition unchanged, and stops when the number is reached. `nwSpacingRelaxed` is the number of wonders placed in the second pass (0 when it does not run or places none). The fallback spacing is below ruling C's 8 between wonders; F11 accepts it on a single map, and MAP-900 item 7 caps how many batch maps may use it. If the number is still not reached, acceptance fails (MAP-880 F11).
+  - At full spacing, try the entire pool with fair sites before permitting unfair sites. With exactly two majors, try up to four seeded wonder layouts for the same placement, keeping the one with the most wonders, then the fewest relaxed placements, then the fewest unfair sites; an exact tie keeps the first layout. Stop on a full layout with no relaxed or unfair sites.
 - **MAP-680** Every tile of a natural wonder site must: satisfy that wonder's row in table 3.9; be at distance at least `NW_MIN_DIST_START` from every start and at least `NW_MIN_DIST_CS` from every city-state site; be at distance at least `NW_MIN_DIST_NW` from every tile of every placed natural wonder; carry no river edge if it is land; the site as a whole must have at least `NW_MIN_ADJ_PASSABLE` passable land tiles adjacent to it; and after placement the passable tiles of every landmass must still be connected (an impassable wonder or Crater Lake may not cut a pass). A site is **fair** when, with `d1 <= d2` the two smallest distances from its first tile to starts, `d2 − d1 <= NW_FAIR_GAP` (always fair with one start). Two-tile sites are ordered pairs `(t, u)` of adjacent tiles with `t < u`; the first tile is `t`.
 - **MAP-690** Choice: among the legal sites (only the fair ones if any are fair), score `100 × min(dNW, NW_SPREAD_CAP) + rng.int(0, NW_SCORE_JITTER)`, with `dNW` the distance to the nearest placed natural wonder tile (`NW_SPREAD_CAP` if none); highest wins, ties lower first tile. The wonder's tiles get `naturalWonder`, lose feature and resource, and change as table 3.9 says; Crater Lake's tile gets `landmass` 0 and a new `waterBody` id one above the highest.
 
@@ -182,6 +183,8 @@ Notation: `roundHalfUp(a, b)`, `isqrt` and `idiv` are ARCH-220 helpers; `trunc(a
 - **MAP-840** Balanced and Legendary: recompute `S` (no jitter) for every start. While `1000 × Smin < SCORE_BALANCE_PERMILLE × Smax`: take the lowest-scoring start that still has actions (ties CivId); if its total base food at distance 1 to 2 is at most its total base production there, add a food bonus at distance 2 (then 3), otherwise convert the poorest conversion tile at distance 2 (then 3) to hills; that counts one action. A start stops having actions after `NORMALIZE_MAX_ACTIONS` actions or when neither action is possible. The loop ends when no start has actions.
 - **MAP-850** Legendary: each start then gets `LEGENDARY_FOOD_BONUSES` more food bonuses, each added at distance 2, or at distance 3 when none can be added at distance 2.
 - **MAP-855** Every quality, city-state sites in index order: while fewer than `CS_FOOD_TILES_MIN` tiles at distance 1 to `CS_RES_DIST_MAX` of the site are food tiles (MAP-800), add a food bonus at distance 1, or at distance 2 when none can be added at distance 1; stop when neither is possible. A site therefore gets at most `CS_FOOD_TILES_MIN` food bonuses (the light city-state normalisation of mapgen.md 3.7). City-state sites are at least `CS_MIN_DIST_MAJOR` from every start, so these bonuses never fall within distance 3 of a start.
+  - MAP-840 also tries ring 1 if rings 2 and 3 have no legal action, then tries the other action before ending the start's normalization.
+  - After normalization, convert surplus hills to flat land toward `HILLS_SHARE`, farthest from any major start first (ties lower `TileIndex`). Exclude the first three rings of every start, city-state sites, bias tiles, and tiles with resources, features, rivers or natural wonders. Only convert tiles whose MAP-570 usable-land classification is unchanged.
 
 ### 2.13 Tribal villages and barbarian camp sites
 
@@ -192,6 +195,7 @@ Notation: `roundHalfUp(a, b)`, `isqrt` and `idiv` are ARCH-220 helpers; `trunc(a
 
 - **MAP-880** Every placement is checked against table 3.13 (checks F1 to F14) after stage 12. A placement passes when every check that applies to its options passes.
 - **MAP-890** Retries: a failed placement reruns stages 7 to 13 with `b + 1` on the same land map, up to `PLACEMENT_ATTEMPTS_MAX` placements per land map. A placement that stops in stage 7 because a start mainland's candidate list (MAP-550) holds fewer tiles than the starts it needs, or because no set has `dmin >= D` (MAP-560), **abandons** its land map: the remaining placements on it are skipped (jitter rarely changes which tiles can lie `D` apart, so retrying there is wasted work). After a land map is exhausted or abandoned, a new land map is made from the next land attempt; at most `LAND_MAPS_MAX` land maps and `LAND_ATTEMPTS_MAX` land attempts are used. A placement that stops in stage 7 for any reason has no map to check and counts as failing all 14 checks of table 3.13.
+  - For Balanced and Legendary starts, two consecutive trials that find separated sets but no fair combination also abandon the land map.
   - **Fallback** (`fallback` is true), when nothing passes: on the land map whose best placement failed the fewest checks (ties: the earliest land map), placement is rerun with `D − 1`, then `D − 2`, down to `START_MIN_DISTANCE_FLOOR`, one placement per value (attempt indices `b = PLACEMENT_ATTEMPTS_MAX`, `PLACEMENT_ATTEMPTS_MAX + 1`, ...); the first that passes every other check is kept and `relaxedStartDistance` is the `D` it used. If none does, the placement with the fewest failed checks among all placements made that got past stage 7 is used (ties: earliest attempt) and `failedChecks` lists them.
   - **Last resort**, when every placement, fallback included, stopped in stage 7: one more placement runs on the fallback land map with the next attempt index. A start mainland whose candidate list is short is filled up with its remaining tiles that satisfy MAP-530 item 1, by `S` descending (ties lower `TileIndex`), skipping tiles closer than `START_CANDIDATE_SPACING` to one already listed. MAP-560 then takes, among all sets, the one with the largest `dmin` (ties: highest `O`, then the tile lists as in MAP-560) without checking MAP-570 and MAP-580, and stages 8 to 13 run on it; `failedChecks` lists the checks it fails.
   
@@ -252,8 +256,8 @@ Notation: `roundHalfUp(a, b)`, `isqrt` and `idiv` are ARCH-220 helpers; `trunc(a
 | Majors | Layout | Majors on A / B | `split` (permille of W) | `shareA` (permille of land) | Split column Small / Medium / Large | Mainland B minimum |
 |---|---|---|---|---|---|---|
 | 2 | `2+0` | 2 / 0 | 580 | 620 | 26 / 31 / - | 700 |
-| 3 | `3+0` | 3 / 0 | 680 | 740 | 30 / 37 / 41 | 700 |
-| 4 (flag off) | `4+0` | 4 / 0 | 680 | 760 | - / 37 / 41 | 700 |
+| 3 | `3+0` | 3 / 0 | 690 | 740 | 30 / 37 / 41 | 700 |
+| 4 (flag off) | `4+0` | 4 / 0 | 750 | 830 | - / 41 / 45 | 700 |
 | 4 (flag on) | `2+2` | 2 / 2 | 500 | 500 | - / 27 / 30 | 850 |
 
 ### 3.4 Noise fields
@@ -477,7 +481,7 @@ This first table repeats the Sight column of units-combat.md tables 3.1 and 3.2 
 | `BIAS_TIER_WEIGHT` | 4 / 2 / 1 | weight for tier 1 / 2 / 3 | 1 to 8 | design; Civ VI tiers |
 | `START_CANDIDATE_SPACING` | 3 | tiles | 2 to 4 | mapgen.md 3.8 |
 | `START_CANDIDATES` | 40 | per mainland | 30 to 60 | mapgen.md 3.8 |
-| `START_JITTER` | 40 | site points | 20 to 60 | design (retries must differ); layout check (section 11) |
+| `START_JITTER` | 40 Standard / 60 Balanced and Legendary | site points | 20 to 60 | wider candidate search when normalization can improve start yield |
 | `START_DMIN_CAP` | 3 | tiles above D | 1 to 6 | design (no push to map edges) |
 | `START_COMBOS_EVALUATED` | 400 | sets | 200 to 800 | layout check (section 11) |
 | `START_MIN_DISTANCE_FLOOR` | 9 | tiles | 9 to 10 | mapgen.md 3.8; outside loyalty range 6 (B2) |
