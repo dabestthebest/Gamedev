@@ -119,7 +119,8 @@ export function strategyView(
         reachable: tiles.some(isLandReachable),
         nearby: landmasses.size && tiles.length ? Math.min(...tiles.map(distanceToOwn)) : null,
         forwardSettled: cities.some(
-          ({ tile, foundedTurn }) => turn - foundedTurn <= 30 && distanceToOwn(tile) <= 5,
+          ({ tile, founder, foundedTurn }) =>
+            founder === id && turn - foundedTurn <= 30 && distanceToOwn(tile) <= 5,
         ),
         reconquest: cities.some(({ founder }) => founder === civ),
         loyalty: () =>
