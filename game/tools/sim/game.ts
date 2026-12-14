@@ -4,10 +4,14 @@ import type { Ruleset } from '#data/ruleset.ts';
 import { createSave } from '#host/persistence/save.ts';
 import { MemorySaveStore } from '#host/persistence/store.ts';
 import { createContext, createGame, hashState } from '#rules/api.ts';
-import type { Command, GameSetup, GameState } from '#rules/api.ts';
+import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
+import { startSiteScore } from '#rules/setup.ts';
 import { playRounds } from '../lib/drive.ts';
+import { empire, landSites, majorObservation, observeEvents } from './observations.ts';
+import { buildProbes } from './probes.ts';
 import { simulationSetup } from './setup.ts';
 import type { SetupOptions } from './setup.ts';
+import { siegeTracker } from './siege.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -15,7 +19,7 @@ export type GameOptions = SetupOptions & {
   saveEvery?: number | undefined;
 };
 
-const samples = new Set([50, 100, 150]);
+const samples = new Set([50, 100, 150, 200]);
 async function writeSnapshot(directory: string, stem: string, bytes: Uint8Array) {
   for (let copy = 0; ; copy++) {
     const path = join(directory, `${stem}${copy ? '-' + copy : ''}.json.gz`);
@@ -27,16 +31,6 @@ async function writeSnapshot(directory: string, stem: string, bytes: Uint8Array)
         throw error;
     }
   }
-}
-
-function empire(state: Readonly<GameState>, civ: number) {
-  const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
-  return {
-    cities: cities.length,
-    population: cities.reduce((total, city) => total + city.population, 0),
-    techs: state.tech.civs[civ]?.known.length ?? 0,
-    policies: state.culture.civs[civ]?.policies.length ?? 0,
-  };
 }
 
 export async function runGame(
@@ -54,6 +48,15 @@ export async function runGame(
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   let firstWar: number | null = null;
+  let firstNavigation: number | null = null;
+  let mainlandBCity: boolean | null = null;
+  let firstVillage: number | null = null;
+  let victoryFocus: GameState['ai'][number]['focus'] = null;
+  const captures: number[] = [];
+  const siege = siegeTracker();
+  const observers: ReturnType<typeof majorObservation>[] = [];
+  const probes: ReturnType<typeof buildProbes>[] = [];
+  const freeSites: ReturnType<typeof landSites>[] = [];
   let error: {
     g: number;
     seed: string;
@@ -63,12 +66,16 @@ export async function runGame(
     stack: string;
   } | null = null;
   const commands: Command[] = [];
+  const collectedEvents: GameEvent[] = [];
   const checkpoints: { command: number; turn: number; hash: string }[] = [];
   const majors: {
     civ: number;
     civilization: GameSetup['players'][number]['civType'];
     focus: { focus: GameState['ai'][number]['focus']; focusTurn: number }[];
     eliminatedTurn: number | null;
+    siteValue: number;
+    metrics: ReturnType<typeof majorObservation>['data'];
+    probes: ReturnType<typeof buildProbes>['values'];
     samples: Record<number, ReturnType<typeof empire>>;
   }[] = [];
   const plans: number[] = [];
@@ -78,16 +85,26 @@ export async function runGame(
   const store = new MemorySaveStore();
   try {
     setup = simulationSetup(rules, options, g);
-    state = createGame(setup, ctx).state;
-    majors.push(
-      ...setup.players.map(({ civType }, civ) => ({
+    const created = createGame(setup, ctx);
+    state = created.state;
+    const secondary = created.mapLog.mainlandB ?? 0;
+    for (const [civ, { civType }] of setup.players.entries()) {
+      const observation = majorObservation();
+      const probe = buildProbes(rules);
+      observers.push(observation);
+      probes.push(probe);
+      freeSites.push(landSites(state, rules, civ));
+      majors.push({
         civ,
         civilization: civType,
         focus: [],
         eliminatedTurn: null,
+        siteValue: startSiteScore(state.map, rules, state.map.starts[civ]!),
+        metrics: observation.data,
+        probes: probe.values,
         samples: {},
-      })),
-    );
+      });
+    }
     await playRounds(state, ctx, {
       maxTurn: options.maxTurns,
       checkRound: options.checkInvariants !== 'off',
@@ -96,12 +113,32 @@ export async function runGame(
       },
       onCommand(command, current, events) {
         commands.push(command);
+        for (const event of events) collectedEvents.push(event);
         const seat = majors[command.civ];
         if (seat && command.type === 'SetAIMemory') {
           const { focus, focusTurn } = command.memory;
           if (seat.focus.at(-1)?.focus !== focus) seat.focus.push({ focus, focusTurn });
+          siege.observe(seat.civ, current.meta.turn, command.memory.operation);
         }
-        for (const event of events)
+        observeEvents(observers, current, events);
+        for (const event of events) {
+          siege.event(event);
+          if ('civ' in event && typeof event.civ === 'number')
+            probes[event.civ]?.event(event, current, event.civ);
+          if (
+            event.type === 'TechResearched' &&
+            event.tech === 'tech.navigation' &&
+            majors[event.civ]
+          )
+            firstNavigation ??= event.turn;
+          if (event.type === 'VillageEntered' && majors[event.civ]) firstVillage ??= event.civ;
+          if (
+            event.type === 'CityTransferred' &&
+            event.how === 'captured' &&
+            majors[event.from] &&
+            majors[event.to]
+          )
+            captures.push(event.turn);
           if (
             firstWar === null &&
             event.type === 'WarDeclared' &&
@@ -109,6 +146,12 @@ export async function runGame(
             event.target < majors.length
           )
             firstWar = event.turn;
+        }
+        if (
+          events.some(({ type }) => type === 'VictoryAchieved') &&
+          current.victory.winner !== null
+        )
+          victoryFocus = current.ai[current.victory.winner]?.focus ?? null;
         if (!seat || command.type !== 'EndTurn') return;
         for (const unit of Object.values(current.units)) {
           if (unit.owner !== seat.civ || unit.type !== 'unit.settler') continue;
@@ -120,8 +163,24 @@ export async function runGame(
       },
       async onRound(current) {
         const round = current.meta.turn - Number(current.meta.phase !== 'ended');
+        for (const seat of majors) probes[seat.civ]!.sample(current, ctx, seat.civ, round);
+        for (const seat of majors)
+          if (
+            seat.metrics.landOut === null &&
+            current.civs[seat.civ]?.alive &&
+            !freeSites[seat.civ]!(current)
+          )
+            seat.metrics.landOut = { turn: round, focus: current.ai[seat.civ]?.focus ?? null };
         if (samples.has(round))
-          for (const seat of majors) seat.samples[round] = empire(current, seat.civ);
+          for (const seat of majors) seat.samples[round] = empire(current, ctx, seat.civ);
+        if (round === 140)
+          mainlandBCity =
+            secondary === 0
+              ? null
+              : Object.values(current.cities).some(
+                  ({ owner, tile }) =>
+                    !!majors[owner] && current.map.tiles[tile]!.landmass === secondary,
+                );
         if (options.saveEvery && round % options.saveEvery === 0) {
           const hash = hashState(current);
           checkpoints.push({ command: commands.length, turn: current.meta.turn, hash });
@@ -178,10 +237,17 @@ export async function runGame(
       turn: state?.victory.turn ?? state?.meta.turn ?? 1,
       majors,
       firstWar,
+      firstNavigation,
+      mainlandBCity,
+      firstVillage,
+      victoryFocus,
+      captures,
+      sieges: siege.sieges,
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,
     },
     timing: { g, gameMs: performance.now() - started, plans },
+    events: collectedEvents,
   };
 }
