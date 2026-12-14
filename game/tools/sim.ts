@@ -1,0 +1,226 @@
+import { execFileSync } from 'node:child_process';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { dirname } from 'node:path';
+import { runBatch } from './sim/batch.ts';
+import type { GameResult } from './sim/batch.ts';
+import { InvalidOption, parseOptions } from './sim/options.ts';
+import type { Options } from './sim/options.ts';
+import { applyOverrides, constantOverrides } from './sim/overrides.ts';
+import { loadRuleset } from './validate-data.ts';
+
+type Report = {
+  meta: {
+    buildId: string;
+    rulesetVersion: string;
+    rulesetHash: string;
+    options: Options;
+    overrides: unknown[];
+  };
+  games: GameResult['game'][];
+  timing: { runs: unknown[]; games: GameResult['timing'][] };
+};
+const readReport = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Report;
+const victory = (data: Report) => data.games.filter(({ outcome }) => outcome === 'victory');
+const counts = (keys: string[]) =>
+  Object.fromEntries(
+    [...new Set(keys)].sort().map((key) => [key, keys.filter((value) => value === key).length]),
+  );
+const quote = (arg: string) =>
+  /^[\w./:=,-]+$/.test(arg) ? arg : "'" + arg.replaceAll("'", "'\\''") + "'";
+const reproduction = (args: string[], g: number, seed: string) => {
+  const omitted = ['--only', '--seed', '--shard', '--workers', '--json', '--report', '--baseline'];
+  const rest = args.filter(
+    (arg, i) => !omitted.includes(arg.split('=')[0]!) && !omitted.includes(args[i - 1]!),
+  );
+  return ['npm run sim -- --only', g, '--seed', quote(seed), ...rest.map(quote)].join(' ');
+};
+
+function reportArgs({ options, overrides }: Report['meta']) {
+  return [
+    ...Object.entries({
+      size: options.size,
+      type: options.type,
+      civs: options.civs,
+      difficulty: options.difficulty,
+      'max-turns': options.maxTurns,
+      gate: options.gate,
+      focus: options.focus,
+      'check-invariants': options.checkInvariants,
+      'save-every': options.saveEvery,
+      flags: Object.entries(options.flags ?? {})
+        .map(([key, value]) => `${key}=${value}`)
+        .join(','),
+    }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])),
+    ...(overrides.length ? ['--patch', 'artifacts/sim-repro-patch.json'] : []),
+  ];
+}
+
+function markdown(data: Report, baseline?: Report) {
+  const games = data.games;
+  const wins = victory(data);
+  const turns = wins.map(({ turn }) => turn).sort((a, b) => a - b);
+  const plan = data.timing.games.flatMap(({ plans }) => plans).sort((a, b) => a - b);
+  const at = (fraction: number) => turns[Math.floor((turns.length - 1) * fraction)] ?? '—';
+  const timing = (pct: number) => plan[Math.ceil((plan.length * pct) / 100) - 1]?.toFixed(2) ?? '—';
+  const errors = games.filter(({ error }) => error);
+  return (
+    [
+      '# Simulation results',
+      '',
+      `Ruleset: ${data.meta.rulesetVersion} (${data.meta.rulesetHash}); overrides: ${JSON.stringify(data.meta.overrides)}`,
+      `Games: ${games.length}, victories: ${wins.length}, timeouts: ${games.filter(({ outcome }) => outcome === 'timeout').length}, errors: ${errors.length}`,
+      `Wins by civilization: ${JSON.stringify(counts(wins.map(({ majors, winner }) => majors.find(({ civ }) => civ === winner)?.civilization ?? 'unknown')))}`,
+      `Wins by type: ${JSON.stringify(counts(wins.map(({ type }) => type ?? 'unknown')))}`,
+      `Victory turn median: ${at(0.5)}; IQR: ${at(0.25)}–${at(0.75)}`,
+      `Idle settlers: ${games.reduce((sum, game) => sum + game.idleSettlers, 0)}`,
+      `Major planning (ms): p90 ${timing(90)}, p95 ${timing(95)}, p99 ${timing(99)}, max ${timing(100)}`,
+      ...(baseline
+        ? [`Victory count delta vs. baseline: ${wins.length - victory(baseline).length}`]
+        : []),
+      '',
+      '| Game | First war turn | Seat | Turn | Cities | Population | Techs | Policies |',
+      '|---|---|---|---|---|---|---|---|',
+      ...games.flatMap(({ g, firstWar, majors }) =>
+        majors.flatMap(({ civ, samples }) =>
+          Object.entries(samples).map(
+            ([turn, sample]) =>
+              `| ${g} | ${firstWar ?? '—'} | ${civ} | ${turn} | ${sample.cities} | ${sample.population} | ${sample.techs} | ${sample.policies} |`,
+          ),
+        ),
+      ),
+      ...errors.map(
+        ({ error }) =>
+          `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}`,
+      ),
+    ].join('\n') + '\n'
+  );
+}
+
+async function output(path: string, contents: string) {
+  await mkdir(dirname(path), { recursive: true });
+  await writeFile(path, contents);
+}
+
+function mergeReports(reports: Report[]): Report {
+  const first = reports[0]!;
+  if (reports.some(({ meta }) => JSON.stringify(meta) !== JSON.stringify(first.meta)))
+    throw new Error('Shard metadata does not match');
+  const games = reports.flatMap(({ games }) => games).sort((a, b) => a.g - b.g);
+  if (new Set(games.map(({ g }) => g)).size !== games.length)
+    throw new Error('Duplicate game index in shards');
+  return {
+    meta: first.meta,
+    games,
+    timing: {
+      runs: reports.flatMap(({ timing }) => timing.runs),
+      games: reports.flatMap(({ timing }) => timing.games).sort((a, b) => a.g - b.g),
+    },
+  };
+}
+
+export async function main(args: string[]) {
+  let opts: ReturnType<typeof parseOptions>;
+  let overrides: unknown[];
+  let rules: ReturnType<typeof loadRuleset>;
+  try {
+    opts = parseOptions(args);
+    overrides = [
+      ...(opts.patch ? [JSON.parse(await readFile(opts.patch, 'utf8')) as unknown] : []),
+      ...(opts.set?.length ? [constantOverrides(opts.set)] : []),
+    ];
+    rules = loadRuleset((raw) => {
+      overrides.forEach((patch, index) => {
+        try {
+          applyOverrides(raw, patch);
+        } catch (error) {
+          if (opts.set?.length && index === overrides.length - 1) throw new InvalidOption('--set');
+          throw error;
+        }
+      });
+    });
+  } catch (error) {
+    console.error('ERROR sim: ' + (error instanceof Error ? error.message : String(error)));
+    return 2;
+  }
+  const { game, workers, shard, only, json, report, baseline, merge } = opts;
+  const options: Options = {
+    ...game,
+    maxTurns: game.maxTurns ?? rules.constants.TEST!.SIM_MAX_TURNS_DEFAULT!,
+  };
+  const started = performance.now();
+  const base = baseline ? await readReport(baseline) : undefined;
+  let data: Report;
+  if (merge.length) data = mergeReports(await Promise.all(merge.map(readReport)));
+  else {
+    const indices =
+      only === undefined ? Array.from({ length: options.games }, (_, g) => g) : [only];
+    const buildId = execFileSync('git', ['rev-parse', 'HEAD'], {
+      cwd: new URL('../', import.meta.url),
+      encoding: 'utf8',
+    }).trim();
+    const artifacts = 'artifacts';
+    const results = await runBatch(
+      {
+        options,
+        overrides,
+        buildId,
+        artifacts,
+        indices: shard ? indices.filter((g) => g % shard[1]! === shard[0]! - 1) : indices,
+      },
+      workers,
+    );
+    data = {
+      meta: { buildId, rulesetVersion: rules.version, rulesetHash: rules.hash, options, overrides },
+      games: results.map(({ game }) => game),
+      timing: { runs: [], games: results.map(({ timing }) => timing) },
+    };
+  }
+  data.timing.runs.push({
+    workers,
+    shard,
+    merge,
+    json,
+    report,
+    baseline,
+    elapsedMs: performance.now() - started,
+  });
+  if (merge.length && data.games.some(({ error }) => error) && data.meta.overrides.length) {
+    const combined = Object.create(null) as Record<string, Record<string, unknown>>;
+    for (const patch of data.meta.overrides)
+      for (const [file, edits] of Object.entries(patch as typeof combined))
+        if (file === 'constants') {
+          const constants = (combined.constants ??= {});
+          for (const [prefix, names] of Object.entries(edits))
+            constants[prefix] = { ...(constants[prefix] as object), ...(names as object) };
+        } else combined[file] = edits;
+    await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
+  }
+  for (const { error } of data.games)
+    if (error) {
+      const command = reproduction(
+        merge.length ? reportArgs(data.meta) : args,
+        error.g,
+        data.meta.options.seed,
+      );
+      console.error(`ERROR sim: game ${error.g}: ${error.message}\n${command}`);
+    }
+  await output(json, JSON.stringify(data, null, 2) + '\n');
+  if (report) await output(report, markdown(data, base));
+  if (data.meta.options.gate) {
+    const gate = data.meta.options.gate;
+    console.error(
+      `ERROR sim: the ${gate} gate is not available at this milestone (${gate === 'landing' ? 'WP-163' : 'WP-162'})`,
+    );
+    return 1;
+  }
+  return Number(data.games.some(({ outcome }) => outcome === 'error'));
+}
+
+if (import.meta.main) {
+  try {
+    process.exitCode = await main(process.argv.slice(2));
+  } catch (error) {
+    console.error('ERROR sim: ' + (error instanceof Error ? error.message : String(error)));
+    process.exitCode = 1;
+  }
+}
