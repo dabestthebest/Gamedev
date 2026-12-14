@@ -12,7 +12,7 @@ import type { SetupOptions } from './setup.ts';
 export type GameOptions = SetupOptions & {
   maxTurns: number;
   checkInvariants: 'off' | 'round' | 'command';
-  saveEvery?: number;
+  saveEvery?: number | undefined;
 };
 
 const samples = new Set([50, 100, 150]);

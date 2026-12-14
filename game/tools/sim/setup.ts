@@ -7,11 +7,11 @@ type Map = 'continents' | 'pangaea';
 type Majors = 2 | 3 | 4;
 export type SetupOptions = {
   seed: string;
-  size?: Size;
-  type?: Map;
-  civs?: Majors;
-  difficulty?: GameSetup['difficulty'];
-  gate?: string;
+  size?: Size | undefined;
+  type?: Map | undefined;
+  civs?: Majors | undefined;
+  difficulty?: GameSetup['difficulty'] | undefined;
+  gate?: string | undefined;
   focus?: 'auto' | 'preferred';
   flags?: Record<string, boolean>;
 };
@@ -20,6 +20,7 @@ const mc4 = ['medium', 'continents', 4] as const;
 const mc3 = ['medium', 'continents', 3] as const;
 const lc4 = ['large', 'continents', 4] as const;
 const lc3 = ['large', 'continents', 3] as const;
+const lp3 = ['large', 'pangaea', 3] as const;
 const mp4 = ['medium', 'pangaea', 4] as const;
 const sp3 = ['small', 'pangaea', 3] as const;
 const sc2 = ['small', 'continents', 2] as const;
@@ -40,7 +41,7 @@ const matrix = [
   mp4,
   mc3,
   sc2,
-  lc3,
+  lp3,
   mc4,
   lc4,
   mc4,
