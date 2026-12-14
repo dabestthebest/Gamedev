@@ -120,6 +120,8 @@ export function aiView(
       return other.isHuman || pair.status === 'war' || band === 'unfriendly' || band === 'hostile';
     });
   let danger: ReturnType<typeof dangerSelector> | undefined;
+  const dangerTo = (unit: GameState['units'][number], tile: number) =>
+    (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile);
   const resourceSlots = new Map<Parameters<typeof hasFreeResourceSlot>[3], boolean>();
   let resources: ReturnType<typeof resourcesOf> | undefined;
   const landMilitary = () =>
@@ -554,9 +556,15 @@ export function aiView(
       ({ owner, type }) => owner === civ && type === 'unit.settler',
     ),
     explored,
-    dangerTo: (unit: GameState['units'][number], tile: number) =>
-      (danger ??= dangerSelector(state, civ, ctx, explored))(unit, tile),
+    dangerTo,
     naval: {
+      safeWaterEnd: (unit: GameState['units'][number], tile: number) =>
+        unitSlot(ctx.rules, unit.type) === 'ship' ||
+        !isWater(state, tile) ||
+        dangerTo(unit, tile) === 0 ||
+        ownUnits().some(
+          (other) => other.tile === tile && unitSlot(ctx.rules, other.type) === 'ship',
+        ),
       mapType: state.meta.setup.mapType,
       coastal: cities.filter(({ tile }) =>
         isCoastal(state, tile, (at) => (explored(at) ? tiles[at] : undefined)),

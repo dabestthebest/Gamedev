@@ -239,7 +239,7 @@ test('WP-123-AC6 AI-650: aborts and returns when more than one embarked unit is 
   expect(memory.numbers['landing.return']).toBeUndefined();
 });
 
-test('WP-123-AC5 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
+test('WP-123-AC5 WP-123f-AC1 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
   const { state, ctx, units, view } = fixture();
   const port = state.cities[state.civs[1]!.capital!]!;
   state.units[units.T!]!.owner = 0;
@@ -263,7 +263,23 @@ test('WP-123-AC5 AI-620: a visible hostile ship triggers one coastal ranged ship
   expect(queued).toHaveLength(1);
 });
 
-test('WP-123-AC5 AI-620: a wounded warship returns to its port', () => {
+test('WP-123-AC5 WP-123f-AC3 AI-630: a previously seen hostile ship keeps the fleet target at one', () => {
+  const { state, ctx, memory, units, view } = fixture();
+  const port = state.cities[state.civs[1]!.capital!]!;
+  delete state.units[units.S!];
+  delete state.units[units.T!];
+  state.meta.setup.mapType = 'maptype.pangaea';
+  memory.warTarget = null;
+  const attempt = (command: Command | undefined) =>
+    !!command && applyCommand(state, command, ctx).ok;
+  recruitNavy(state, ctx, 1, view, attempt);
+  expect(port.queue).toEqual([]);
+  memory.numbers['naval.hostileSeen'] = 1;
+  recruitNavy(state, ctx, 1, view, attempt);
+  expect(port.queue).toEqual([{ kind: 'unit', id: 'unit.quadrireme' }]);
+});
+
+test('WP-123-AC5 WP-123f-AC1 AI-620: a wounded warship returns to its port', () => {
   const { state, ctx, units, tiles, view } = fixture();
   state.units[units.S!]!.hp = 49;
   positionNavy(
@@ -277,7 +293,7 @@ test('WP-123-AC5 AI-620: a wounded warship returns to its port', () => {
   expect(state.units[units.S!]!.tile).toBe(tiles.A);
 });
 
-test('WP-123-AC5 AI-630: an overseas fleet is sized separately from the land army', () => {
+test('WP-123-AC5 WP-123f-AC2 AI-630: an overseas fleet is sized separately from the land army', () => {
   const { state, ctx, memory, units, view, plan } = fixture();
   plan();
   expect(memory.operation?.kind).toBe('landing');

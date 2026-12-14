@@ -8,6 +8,12 @@ type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Train = Extract<Queue['items'][number], { kind: 'unit' }>['id'];
 type Attempt = (command: Command | undefined) => boolean;
 
+export function sawHostileShip(view: View) {
+  return view.automation
+    .hostileMilitary()
+    .some(({ type }) => unitSlot(view.automation.rules, type) === 'ship');
+}
+
 export function recruitNavy(
   state: Readonly<GameState>,
   ctx: Context,
@@ -34,7 +40,7 @@ export function recruitNavy(
       .sort(
         (a, b) =>
           Number(rules.records[b]?.[range ? 'rs' : 'cs']) -
-            Number(rules.records[a]?.[range ? 'rs' : 'cs']) || a.localeCompare(b),
+            Number(rules.records[a]?.[range ? 'rs' : 'cs']) || (a < b ? -1 : Number(a > b)),
       )
       .map((id): Queue => ({
         type: 'SetQueue',
@@ -62,7 +68,7 @@ export function recruitNavy(
       ? t.NAVAL_SHARE_PANGAEA!
       : t.NAVAL_SHARE_CONTINENTS!;
   const target = Math.max(
-    Number(ships.length > 0),
+    Number(ships.length > 0 || view.memory?.numbers['naval.hostileSeen'] === 1),
     Math.floor((view.automation.militaryTarget() * share) / 100),
   );
   let rangedCount = count(ranged);
@@ -84,7 +90,7 @@ export function positionNavy(
   ctx: Context,
   civ: number,
   read: () => View,
-  acted: ReadonlySet<number>,
+  acted: Set<number>,
   attempt: Attempt,
 ) {
   const view = read();
@@ -112,10 +118,11 @@ export function positionNavy(
   for (const unit of ships) {
     const committed = op?.units.includes(unit.id);
     const retreat = unit.hp < t.SHIP_RETREAT_HP!;
-    if (committed && op.stage !== 'siege' && !retreat) continue;
+    if (committed && op?.stage !== 'siege' && !retreat) continue;
+    if (acted.has(unit.id)) continue;
+    if (retreat) acted.add(unit.id);
     if (retreat && ports.includes(unit.tile)) continue;
     if (!retreat && committed && blockade.delete(unit.tile)) continue;
-    if (acted.has(unit.id)) continue;
     const goals = retreat
       ? ports
       : committed && blockade.size
@@ -127,7 +134,12 @@ export function positionNavy(
     });
     const paths = read().automation.reachable(unit.id);
     const next = route?.path.findLast(({ tile }) => paths.has(tile));
-    if (next && attempt({ type: 'MoveUnit', civ, unit: unit.id, path: paths.get(next.tile)!.path }))
+    if (
+      next &&
+      attempt({ type: 'MoveUnit', civ, unit: unit.id, path: paths.get(next.tile)!.path })
+    ) {
       blockade.delete(next.tile);
+      acted.add(unit.id);
+    }
   }
 }

@@ -1,6 +1,5 @@
 import {
   isVisible,
-  isWater,
   predict,
   publicAvailableMoments,
   referenceUnitRoute,
@@ -140,6 +139,7 @@ export function attackWithTactics(
   const f = battlefield(ctx, civ, view);
   const t = rules.constants.AIOPERATIONS!;
   const minScore = rules.constants.AI!.ATTACK_MIN_SCORE!;
+  const ship = (unit: Unit) => unitSlot(rules, unit.type) === 'ship';
   const op = view.memory?.operation;
   const gathering = (unit: Unit) => op?.stage === 'gather' && op.units.includes(unit.id);
   const cities = () =>
@@ -159,7 +159,7 @@ export function attackWithTactics(
       .filter(
         (unit) =>
           f.military(unit) &&
-          !(unitSlot(rules, unit.type) === 'ship' && unit.hp < t.SHIP_RETREAT_HP!) &&
+          !(ship(unit) && unit.hp < t.SHIP_RETREAT_HP!) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
           (!gathering(unit) || f.ranged(unit)) &&
           !(op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id)),
@@ -232,12 +232,12 @@ export function attackWithTactics(
     return p ? { command, unit, p } : undefined;
   };
   const targets = hostileMilitary()
-    .filter((target) => own().some((unit) => unitPlan(unit, target.tile)))
+    .filter((target) => own().some((unit) => !ship(unit) && unitPlan(unit, target.tile)))
     .sort((a, b) => a.hp - b.hp || Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id);
   for (const target of targets.slice(0, t.AI_KILL_TARGETS_MAX!)) {
     if (!state.units[target.id] || cities().some(({ tile }) => tile === target.tile)) continue;
     const choices = own()
-      .filter(({ id }) => !acted.has(id))
+      .filter((unit) => !ship(unit) && !acted.has(unit.id))
       .flatMap((unit) => unitPlan(unit, target.tile) ?? [])
       .sort(
         (a, b) =>
@@ -279,12 +279,11 @@ export function attackWithTactics(
         const taken = p.expected.attacker.damage;
         if (taken >= unit.hp) return [];
         const melee = command.type === 'MeleeAttack';
-        const ship = unitSlot(rules, unit.type) === 'ship';
         if (
-          ship &&
+          ship(unit) &&
           melee &&
           !('embarked' in target && target.embarked) &&
-          p.expected.defender.hpAfter > 0
+          ('wallHp' in target || 'builtAs' in target || p.expected.defender.hpAfter > 0)
         )
           return [];
         let score: number;
@@ -361,8 +360,8 @@ export function attackWithTactics(
             30 * Number(hit) +
             5 * Math.floor(moves / 4);
         }
-        if (ship && !melee) score = p.expectedDamage;
-        return ship || score > minScore
+        if (ship(unit) && !melee) score = p.expectedDamage;
+        return ship(unit) || score > minScore
           ? [{ command, score, id: 'id' in target ? target.id : tile }]
           : [];
       })
@@ -527,7 +526,7 @@ export function positionWithTactics(
     const choices = [...reachable(unit.id)]
       .flatMap(([tile, { path }]) => {
         const threat = view.dangerTo(unit, tile);
-        return !path.length || (isWater(state, tile) && threat > 0)
+        return !path.length || !view.naval.safeWaterEnd(unit, tile)
           ? []
           : [{ tile, path, threat, score: score(tile, threat) }];
       })

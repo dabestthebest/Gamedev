@@ -2,7 +2,6 @@ import {
   applyCommand,
   createContext,
   isVisible,
-  isWater,
   referenceUnitRoute,
   siegeCityStrength,
   validateCommand,
@@ -212,8 +211,11 @@ export function moveLanding(
       maxTurns: t.MARCH_MAX_TURNS!,
       landOnly,
     });
-    const paths = aiView(state, civ, ctx, memory).automation.reachable(unit.id);
-    const next = route?.path.findLast(({ tile }) => paths.has(tile));
+    const current = aiView(state, civ, ctx, memory);
+    const paths = current.automation.reachable(unit.id);
+    const next = route?.path.findLast(
+      ({ tile }) => paths.has(tile) && current.naval.safeWaterEnd(unit, tile),
+    );
     if (next) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: paths.get(next.tile)!.path });
   };
   if (returning !== undefined) {
@@ -258,13 +260,7 @@ export function moveLanding(
     const v = aiView(world, civ, frame, memory);
     return [...v.automation.reachable(unit.id)].flatMap(([tile, { path }]) => {
       if (!path.length) return [];
-      if (
-        !ship(unit) &&
-        isWater(world, tile) &&
-        v.dangerTo(unit, tile) > 0 &&
-        !v.automation.ownUnits().some((other) => other.tile === tile && ship(other))
-      )
-        return [];
+      if (!v.naval.safeWaterEnd(unit, tile)) return [];
       return [{ tile, path }];
     });
   };
@@ -363,16 +359,26 @@ export function moveLanding(
     available.delete(index);
     return lanes[index];
   });
+  const oldTiles = fleet.map(({ tile }) => tile);
   for (const unit of fleet) {
     if (ship(unit) && unit.hp < t.SHIP_RETREAT_HP!) continue;
     const lane = formation[land.indexOf(unit)];
-    const remaining = (at: number) => lane?.get(at) ?? depth(at);
+    const remaining = (at: number) =>
+      op.stage === 'sail' ? depth(at) : (lane?.get(at) ?? depth(at));
     const next = liveMoves(state, ctx, unit)
       .filter(
         ({ tile, path }) =>
-          path.every((at) => route.depths.has(at)) && remaining(tile) < remaining(unit.tile),
+          path.every((at) => route.depths.has(at)) &&
+          (ship(unit) || op.stage !== 'sail' || depth(tile) >= t.LANDING_STAGING_DIST!) &&
+          remaining(tile) < remaining(unit.tile),
       )
-      .sort((a, b) => remaining(a.tile) - remaining(b.tile) || a.tile - b.tile)[0];
+      .sort(
+        (a, b) =>
+          remaining(a.tile) - remaining(b.tile) ||
+          (lane?.get(a.tile) ?? 0) - (lane?.get(b.tile) ?? 0) ||
+          a.tile - b.tile,
+      )[0];
     if (next) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: next.path });
   }
+  if (fleet.some(({ tile }, index) => tile !== oldTiles[index])) op.lastProgressTurn = view.turn;
 }
