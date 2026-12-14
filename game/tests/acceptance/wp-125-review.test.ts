@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -12,6 +12,18 @@ const invoke = (cwd: string, tool: 'sim' | 'replay', ...args: string[]) =>
     [fileURLToPath(new URL(`../../tools/${tool}.ts`, import.meta.url)), ...args],
     { cwd },
   );
+
+test('WP-125-AC5 TEST-400: invalid map size and player count are rejected before writing artifacts', async () => {
+  await workspace(async (dir) => {
+    await expect(
+      invoke(dir, 'sim', '--size', 'small', '--civs', '4', '--games', '2'),
+    ).rejects.toMatchObject({
+      code: 2,
+      stderr: 'ERROR sim: invalid setup for game 0: ERR_MAPGEN_SETUP (players)\n',
+    });
+    expect(await readdir(dir)).toEqual([]);
+  });
+}, 30_000);
 
 async function workspace(run: (dir: string) => Promise<void>) {
   const dir = await mkdtemp(join(tmpdir(), 'wp125-review-'));

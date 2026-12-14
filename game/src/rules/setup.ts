@@ -13,6 +13,8 @@ import { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 import { addStartingUnits } from '#rules/units/placement.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 
+export { validateMapSetup };
+
 function seat(id: number, kind: Civ['kind'], difficulty: Civ['difficulty']): Civ {
   return {
     id,

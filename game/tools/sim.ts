@@ -1,11 +1,13 @@
 import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
+import { validateMapSetup } from '#rules/setup.ts';
 import { runBatch } from './sim/batch.ts';
 import type { GameResult } from './sim/batch.ts';
 import { InvalidOption, parseOptions } from './sim/options.ts';
 import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
+import { simulationSetup } from './sim/setup.ts';
 import { loadRuleset } from './validate-data.ts';
 
 type Report = {
@@ -156,8 +158,18 @@ export async function main(args: string[]) {
   let data: Report;
   if (merge.length) data = mergeReports(await Promise.all(merge.map(readReport)));
   else {
-    const indices =
-      only === undefined ? Array.from({ length: options.games }, (_, g) => g) : [only];
+    const indices = (
+      only === undefined ? Array.from({ length: options.games }, (_, g) => g) : [only]
+    ).filter((g) => !shard || g % shard[1]! === shard[0]! - 1);
+    for (const g of indices) {
+      const valid = validateMapSetup(simulationSetup(rules, options, g), rules);
+      if (!valid.ok) {
+        console.error(
+          `ERROR sim: invalid setup for game ${g}: ${valid.reason} (${valid.params.field})`,
+        );
+        return 2;
+      }
+    }
     const buildId = execFileSync('git', ['rev-parse', 'HEAD'], {
       cwd: new URL('../', import.meta.url),
       encoding: 'utf8',
@@ -169,7 +181,7 @@ export async function main(args: string[]) {
         overrides,
         buildId,
         artifacts,
-        indices: shard ? indices.filter((g) => g % shard[1]! === shard[0]! - 1) : indices,
+        indices,
       },
       workers,
     );
