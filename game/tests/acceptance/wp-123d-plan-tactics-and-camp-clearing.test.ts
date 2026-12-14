@@ -1,8 +1,9 @@
 import { expect, test } from 'vitest';
+import { planCivTurn } from '#ai/plan.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { attackWithTactics, planCamp, positionWithTactics } from '#ai/tactics.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand, validateCommand } from '#rules/api.ts';
+import { applyCommand, createContext, rebuildVisibility, validateCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
@@ -66,6 +67,51 @@ test('WP-123d-AC1 AI-580: scored attacks bombard a vulnerable city without a kil
   ).toBe(true);
   expect(attack().has(unit.id)).toBe(true);
   expect(city.hp).toBeLessThan(hp);
+});
+
+test('WP-123d-AC1 AI-550: a major AI resolves capture choices', () => {
+  const { state, ctx, city, unit } = siegeFixture('unit.warrior');
+  city.hp = 0;
+  unit.tile = city.tile + 1;
+  initialVisibility(state, ctx);
+  const check = validateCommand(
+    state,
+    { type: 'MeleeAttack', civ: 1, unit: unit.id, target: city.tile },
+    ctx,
+  );
+  if (!check.ok) throw new Error(check.reason);
+  const queue = {
+    type: 'SetQueue',
+    civ: 1,
+    city: city.id,
+    items: [{ kind: 'unit', id: 'unit.warrior' }],
+    repeat: false,
+  } as const;
+  const captured = structuredClone(state);
+  const scratch = createContext(ctx.rules);
+  rebuildVisibility(captured, scratch);
+  expect(
+    applyCommand(
+      captured,
+      { type: 'MeleeAttack', civ: 1, unit: unit.id, target: city.tile },
+      scratch,
+    ).ok,
+  ).toBe(true);
+  expect(captured.cities[city.id]!.captureChoice?.options).toEqual(['keep', 'raze']);
+  expect(validateCommand(captured, { ...queue, items: [...queue.items] }, scratch)).toMatchObject({
+    ok: false,
+    reason: 'ERR_CITY_CAPTURE_PENDING',
+  });
+  const commands = planCivTurn(state, 1, ctx);
+  expect(commands.map(({ type }) => type)).toContain('MeleeAttack');
+  expect(city.owner).toBe(1);
+  expect(commands).toContainEqual({
+    type: 'ResolveCapture',
+    civ: 1,
+    city: city.id,
+    choice: 'keep',
+  });
+  expect(city.captureChoice).toBeNull();
 });
 
 test('WP-123d-AC1 AI-550 AI-570: ranged finishing attack commits before melee', () => {
