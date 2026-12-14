@@ -54,7 +54,7 @@ function reportArgs({ options, overrides }: Report['meta']) {
   ];
 }
 
-function markdown(data: Report, warnTurns: number, baseline?: Report) {
+function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline?: Report) {
   const games = data.games;
   const summary = summarizeGames(games);
   const before = baseline
@@ -94,7 +94,7 @@ function markdown(data: Report, warnTurns: number, baseline?: Report) {
       '## Errors',
       ...errors.map(
         ({ error }) =>
-          `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}\n  ${reproduction(reportArgs(data.meta), error!.g, data.meta.options.seed)}`,
+          `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}\n  ${reproduction(reproArgs, error!.g, data.meta.options.seed)}`,
       ),
       ...section('Seat fairness (informational)', summary.seats),
       ...[...new Set(games.flatMap(({ collectors }) => collectors?.map(({ doc }) => doc) ?? []))]
@@ -254,18 +254,15 @@ export async function main(args: string[]) {
         } else combined[file] = edits;
     await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
   }
+  const reproArgs = merge.length ? reportArgs(data.meta) : args;
   for (const { error } of data.games)
     if (error) {
-      const command = reproduction(
-        merge.length ? reportArgs(data.meta) : args,
-        error.g,
-        data.meta.options.seed,
-      );
+      const command = reproduction(reproArgs, error.g, data.meta.options.seed);
       console.error(`ERROR sim: game ${error.g}: ${error.message}\n${command}`);
     }
   await output(json, JSON.stringify(data, null, 2) + '\n');
   if (report)
-    await output(report, markdown(data, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base));
+    await output(report, markdown(data, reproArgs, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base));
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
     console.error(
