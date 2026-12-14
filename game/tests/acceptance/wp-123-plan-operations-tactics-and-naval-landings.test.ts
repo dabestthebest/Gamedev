@@ -203,14 +203,21 @@ test('WP-123-AC6 AI-640: an embarked passenger does not hide its convoy ship fro
   const enemy = state.units[units.S!]!;
   enemy.owner = 0;
   enemy.hp = 1;
-  enemy.tile = view().automation.neighbours(escort.tile).find(
-    (tile) => isWater(state, tile) && !Object.values(state.units).some((unit) => unit.tile === tile),
-  )!;
+  enemy.tile = view()
+    .automation.neighbours(escort.tile)
+    .find(
+      (tile) =>
+        isWater(state, tile) && !Object.values(state.units).some((unit) => unit.tile === tile),
+    )!;
   expect(enemy.tile).toBeDefined();
   const id = state.meta.nextId++;
   state.units[id] = { ...state.units[units.L!]!, id, owner: 0, tile: enemy.tile, embarked: true };
-  const acted = attackWithTactics(state, ctx, 1, view(), (command) =>
-    !!command && applyCommand(state, command, ctx).ok,
+  const acted = attackWithTactics(
+    state,
+    ctx,
+    1,
+    view(),
+    (command) => !!command && applyCommand(state, command, ctx).ok,
   );
   expect(acted.has(escort.id)).toBe(true);
   expect(state.units[enemy.id]).toBeUndefined();
