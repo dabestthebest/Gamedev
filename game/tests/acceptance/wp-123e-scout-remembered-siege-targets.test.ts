@@ -221,3 +221,38 @@ test('WP-123e-AC2 AI-040: backtracks to reach a viewpoint around a ridge', () =>
   }
   expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
 });
+
+test('WP-123e-AC2 AI-040: scouts toward a known viewpoint across unexplored terrain', () => {
+  const { state, ctx, tiles, units } = makeState(
+    ['gAgBg.g.g.g.gFg.g.g.g.gSg.gTg.'],
+    { units: { S: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } } },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+  state.meta.activeCiv = 1;
+  const scout = state.units[units.S!]!;
+  scout.tile = tiles.A!;
+  initialVisibility(state, ctx);
+
+  const memory = initialMemory(state.meta.turn);
+  memory.posture = 'buildup';
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 0,
+    targetCity: state.civs[0]!.capital,
+    units: [],
+    rally: scout.tile,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  memory.numbers['operation.tile'] = tiles.T!;
+  const view = aiView(state, 1, ctx, memory);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+  expect(view.explored(tiles.F!)).toBe(false);
+  const move = scoutOperation(state, ctx, 1, memory, view);
+  expect(move).toMatchObject({ type: 'MoveUnit', unit: scout.id });
+  expect(move?.type === 'MoveUnit' && move.path[0]).toBe(tiles.B);
+  expect(applyCommand(state, move!, ctx).ok).toBe(true);
+});

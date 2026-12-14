@@ -28,7 +28,6 @@ export function referenceUnitRoute(
     maxTurns: number;
     warTarget?: number;
     landOnly?: boolean;
-    knownOnly?: boolean;
     unitId?: number;
   },
 ) {
@@ -177,7 +176,6 @@ export function referenceUnitRoute(
       const water = isWater(world, to);
       const port = ownCoastalCenter(world, civ, to);
       if (
-        (options.knownOnly && !known(to)) ||
         (ship && !water && !port) ||
         (water && options.landOnly) ||
         (!ship && water && !current.embarked && !canEmbark(world, reference)) ||
