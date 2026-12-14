@@ -9,6 +9,7 @@ import {
   canPlunderTrader,
   cityHousing,
   cityYields,
+  dealValue,
   chopAmount,
   districtEra,
   districtActive,
@@ -19,23 +20,28 @@ import {
   legalCommands,
   levyPrice,
   lineOfSight,
+  militaryPower,
   loyaltyOf,
   predict,
   productionRemaining,
+  promiseBreaks,
   reachablePaths,
   referenceUnitRoute,
   researchCost,
   resourceVisible,
   suzerainMargin,
   suzerainOf,
+  tradableItems,
   unitDefender,
   unitSlot,
+  validateCommand,
   villageOfferPreview,
+  wouldAccept,
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
-import { isMet } from '#rules/diplomacy/selectors.ts';
+import { denouncedEither, isMet } from '#rules/diplomacy/selectors.ts';
 import { meetsSite } from '#rules/greatpeople/selectors.ts';
 import {
   isCoastal,
@@ -57,6 +63,8 @@ import { chooseAIReligion } from './religions.ts';
 import { strategyView } from './strategyView.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
+
+type ResourceId = Parameters<typeof hasFreeResourceSlot>[3];
 
 export function aiView(
   state: Readonly<GameState>,
@@ -411,6 +419,102 @@ export function aiView(
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
     strategy: () => strategyView(state, ctx, civ, cities, visible, distance, landing),
+    diplomacy: () => {
+      const { rules } = ctx;
+      const dip = rules.constants.DIP!;
+      const ai = rules.constants.AI!;
+      const world = rules.constants.AIWORLD!;
+      const ownPower = militaryPower(state, rules, civ);
+      const luxuries = (rules.order.res ?? []).filter(
+        (id): id is ResourceId => rules.records[id]?.class === 'luxury',
+      );
+      const sources = resourcesOf(state, ctx, civ);
+      const techs = state.tech.civs[civ]?.known ?? [];
+      const needed = (rules.order.res ?? []).filter(
+        (id): id is ResourceId =>
+          rules.records[id]?.class === 'strategic' &&
+          !hasFreeResourceSlot(state, ctx, civ, id as ResourceId) &&
+          (rules.order.unit ?? []).some((type) => {
+            const row = rules.records[type];
+            return (
+              row?.resource === id &&
+              ['uclass.melee', 'uclass.anti_cavalry'].includes(String(row.class)) &&
+              (row.civ == null || row.civ === own?.civType) &&
+              (row.tech == null || techs.some((tech) => tech === row.tech))
+            );
+          }),
+      );
+      return {
+        dip,
+        world,
+        luxuries,
+        sources,
+        needed,
+        shortAmenities: cities.some((city) => amenitySurplus(state, ctx, city) < 0),
+        gold: own?.gold ?? 0,
+        reserve:
+          10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),
+        gift:
+          10 *
+          world.GIFT_INCOME_MULT! *
+          Math.max(
+            dip.INCOME_SCALE_MIN!,
+            Math.min(dip.INCOME_SCALE_MAX!, Math.floor(goldBalance(state, ctx, civ).total / 10)),
+          ),
+        partners: state.civs
+          .filter(
+            ({ id, alive, kind }) =>
+              id !== civ &&
+              alive &&
+              kind === 'major' &&
+              isMet(state, civ, id) &&
+              !atWar(state, civ, id),
+          )
+          .map(({ id, isHuman }) => ({
+            id,
+            isHuman,
+            attitude: attitude(state, rules, civ, id)?.total ?? 0,
+            denounced: denouncedEither(state, rules, civ, id),
+            demandPower:
+              ownPower * 100 >= dip.DEMAND_MIN_RATIO_PCT! * militaryPower(state, rules, id),
+            items: () => tradableItems(state, ctx, civ, id),
+          })),
+        accepts: (command: Extract<Command, { type: 'Propose' }>, human: boolean) => {
+          if (!validateCommand(state, command, ctx).ok) return false;
+          const { to, terms } = command;
+          if (!human) return wouldAccept(state, ctx, civ, to, terms).accept;
+          if (terms.kind !== 'deal') return true;
+          const { receive, give } = dealValue(state, ctx, to, civ, terms);
+          return receive >= give;
+        },
+        missing: (to: number, resource: ResourceId) =>
+          dealValue(state, ctx, civ, to, {
+            kind: 'deal',
+            give: [{ kind: 'resource', resource }],
+            take: [],
+          }).receive > 0,
+        refusedDemands: () => {
+          const mine = state.log.entries.filter(
+            (event) =>
+              (event.type === 'ProposalMade' || event.type === 'ProposalAnswered') &&
+              event.from === civ,
+          );
+          const demands = new Set(
+            mine.flatMap((event) =>
+              event.type === 'ProposalMade' && event.terms.kind === 'demand'
+                ? [event.proposal]
+                : [],
+            ),
+          );
+          return mine.flatMap((event) =>
+            event.type === 'ProposalAnswered' && !event.accepted && demands.has(event.proposal)
+              ? [{ target: event.to, until: event.turn + dip.DEMAND_COOLDOWN! }]
+              : [],
+          );
+        },
+      };
+    },
+    keepsPromises: (command: Command) => !promiseBreaks(state, ctx.rules, command).length,
     landing,
     management: {
       gold: () => own?.gold ?? 0,

@@ -14,6 +14,7 @@ import {
 } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
+import { planDeals } from './diplomacyDeals.ts';
 import { reviewFocus } from './focus.ts';
 import { recruitGreatPeople, useGreatPeople } from './greatPeople.ts';
 import { moveLanding, planLanding } from './landing.ts';
@@ -74,6 +75,9 @@ export function planCivTurn(
     const strategy = initial.strategy();
     const stored = initial.memory ?? initialMemory(initial.turn);
     const memory = { ...stored, numbers: { ...stored.numbers }, timers: { ...stored.timers } };
+    if (ctx.rules.constants.AIWORLD)
+      for (const { target, until } of initial.diplomacy().refusedDemands())
+        if (until > initial.turn) memory.timers[`refusedDemand.${target}`] = until;
     if (strategy.profile)
       reviewFocus(memory, strategy.profile, strategy.tuning, {
         ...strategy,
@@ -104,6 +108,7 @@ export function planCivTurn(
   const cityPlans = { ...prepared.memory?.cityPlans };
   const timers = { ...prepared.memory?.timers };
   if (view().major) {
+    if (majorAI && ctx.rules.constants.AIWORLD) planDeals(civ, view, { numbers, timers }, attempt);
     if (majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS)
       planCityStateDiplomacy(civ, view, attempt);
     if (state.eras.civs[civ]?.dedicationChoice)
@@ -128,7 +133,12 @@ export function planCivTurn(
         attempt(
           view()
             .legal()
-            .find((command) => command.type === 'FoundCity' && command.unit === id),
+            .find(
+              (command) =>
+                command.type === 'FoundCity' &&
+                command.unit === id &&
+                view().keepsPromises(command),
+            ),
         );
       if (state.units[id]) {
         settleTargets.push(plan.tile);

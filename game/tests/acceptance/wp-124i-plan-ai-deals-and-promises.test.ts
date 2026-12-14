@@ -1,0 +1,120 @@
+import { expect, test } from 'vitest';
+import { planDeals } from '#ai/diplomacyDeals.ts';
+import { initialMemory } from '#ai/posture.ts';
+import { aiView } from '#ai/view.ts';
+import { applyCommand } from '#rules/api.ts';
+import type { Command } from '#rules/api.ts';
+import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+function fixture(human = true, hp = 10) {
+  const f = makeState(['gAgXgYgZgBgWg.g.'], {
+    turn: 80,
+    gold: { 0: 100, 1: 300 },
+    civs: [{ civType: 'civ.rome' }, { civType: 'civ.korea', human }],
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 1, type: 'unit.settler' },
+      X: { owner: 0, type: 'unit.warrior' },
+      Y: { owner: 0, type: 'unit.warrior' },
+      Z: { owner: 0, type: 'unit.warrior', hp },
+      W: { owner: 1, type: 'unit.warrior' },
+    },
+  });
+  const { state, ctx, units } = f;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.A! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 1;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.B! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 0;
+  state.diplomacy.pairs['0:1']!.met = 80;
+  const relation = state.diplomacy.views['0>1']!;
+  const memory = initialMemory(80);
+  const run = () => {
+    const commands: Extract<Command, { type: 'Propose' }>[] = [];
+    planDeals(
+      0,
+      () => aiView(state, 0, ctx, memory),
+      memory,
+      (command) => {
+        if (!applyCommand(state, command, ctx).ok) return false;
+        commands.push(command);
+        return true;
+      },
+    );
+    expectInvariants(state, ctx);
+    return commands;
+  };
+  return { ...f, run, relation, memory };
+}
+
+test('WP-124i-AC1 WP-124i-AC4 WP-124i-AC6 AI-800 AI-820 scenario 27: human demands use the lower proposal threshold', () => {
+  const f = fixture();
+  f.relation.modifiers.push({
+    key: 'attitude.denounced_us',
+    value: -400,
+    since: 80,
+    expires: null,
+    decayPerTurn: 0,
+  });
+  expect(f.run().filter((command) => command.terms.kind === 'demand')).toEqual([
+    {
+      type: 'Propose',
+      civ: 0,
+      to: 1,
+      terms: { kind: 'demand', take: [{ kind: 'gold', amount: 750 }] },
+    },
+  ]);
+  expect(f.run().some((command) => command.terms.kind === 'demand')).toBe(false);
+  const ai = fixture(false);
+  ai.relation.modifiers = [...f.relation.modifiers];
+  expect(ai.run().some((command) => command.terms.kind === 'demand')).toBe(false);
+  const weak = fixture(true, 10);
+  delete weak.state.units[weak.units.Y!];
+  weak.relation.modifiers = [...f.relation.modifiers];
+  expect(weak.run().some((command) => command.terms.kind === 'demand')).toBe(false);
+});
+
+test('WP-124i-AC2 AI-820 scenario 47: one source is not a spare luxury', () => {
+  const f = fixture();
+  const { state, tiles } = f;
+  for (const [tile, resource, owner] of [
+    [tiles.A!, 'res.silk', 0],
+    [tiles.B!, 'res.wine', 1],
+  ] as const)
+    Object.assign(state.map.tiles[tile]!, { resource, owner });
+  expect(f.run().some(({ terms }) => terms.kind === 'deal' && terms.take.length)).toBe(false);
+});
+
+test('WP-124i-AC3 AI-800 AI-820: a gift uses the scaled amount and sets its own timer', () => {
+  const f = fixture();
+  f.relation.modifiers.push({
+    key: 'attitude.kept_promise',
+    value: 150,
+    since: 80,
+    expires: null,
+    decayPerTurn: 0,
+  });
+  const gifts = f.run().filter(({ terms }) => terms.kind === 'deal' && !terms.take.length);
+  expect(gifts).toEqual([
+    {
+      type: 'Propose',
+      civ: 0,
+      to: 1,
+      terms: { kind: 'deal', give: [{ kind: 'gold', amount: 120 }], take: [] },
+    },
+  ]);
+  expect(f.memory.timers['gift.1']).toBe(110);
+});
+
+test('WP-124i-AC5 WP-124i-AC6 AI-825 scenario 48: request a triggered promise on its own cooldown', () => {
+  const f = fixture();
+  f.state.cities[f.state.civs[1]!.capital!]!.foundedTurn = 77;
+  f.relation.cooldowns.proposal = 100;
+  expect(f.run()).toContainEqual({
+    type: 'Propose',
+    civ: 0,
+    to: 1,
+    terms: { kind: 'promise', promise: 'promise.no_settling' },
+  });
+  expect(f.relation.cooldowns['promise:promise.no_settling']).toBeGreaterThan(80);
+  expect(f.run()).toEqual([]);
+});
