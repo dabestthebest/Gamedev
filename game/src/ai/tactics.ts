@@ -318,7 +318,7 @@ export function attackWithTactics(
             30 * Number(hit) +
             5 * Math.floor(moves / 4);
         }
-        return score > t.ATTACK_MIN_SCORE! ? [{ command, score, id: target.id }] : [];
+        return score > rules.constants.AI!.ATTACK_MIN_SCORE! ? [{ command, score, id: target.id }] : [];
       })
       .sort((a, b) => b.score - a.score || a.id - b.id);
     if (choices[0]) run(choices[0].command);

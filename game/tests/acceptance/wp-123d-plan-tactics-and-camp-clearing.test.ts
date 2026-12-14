@@ -2,9 +2,71 @@ import { expect, test } from 'vitest';
 import { initialMemory } from '#ai/posture.ts';
 import { attackWithTactics, planCamp, positionWithTactics } from '#ai/tactics.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand } from '#rules/api.ts';
+import { applyCommand, validateCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
+import { addPair } from '#rules/diplomacy/contact.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
+
+function siegeFixture(type: 'unit.catapult' | 'unit.warrior') {
+  const { state, ctx, tiles, units } = makeState(['gAg.g.g.gSg.g.g.gTgWg.'], {
+    activeCiv: 1,
+    units: {
+      A: { owner: 1, type: 'unit.settler' },
+      S: { owner: 0, type: 'unit.settler' },
+      T: { owner: 0, type: 'unit.settler' },
+      W: { owner: 1, type },
+    },
+  });
+  for (const [label, civ] of [
+    ['A', 1],
+    ['S', 0],
+    ['T', 0],
+  ] as const) {
+    state.meta.activeCiv = civ;
+    const result = applyCommand(state, { type: 'FoundCity', civ, unit: units[label]! }, ctx);
+    if (!result.ok) throw new Error(result.reason);
+  }
+  state.meta.activeCiv = 1;
+  state.meta.phase = 'ai';
+  const pair = addPair(state, '0:1');
+  pair.met = 1;
+  pair.status = 'war';
+  pair.war = {
+    since: 1,
+    aggressor: 1,
+    casusBelli: 'casus.surprise',
+    points: {},
+    cities: {},
+    lastCityChangeTurn: 1,
+    lastCombatTurn: null,
+    lastKillTurn: null,
+    jointPartners: {},
+    separatePeaceAfter: null,
+  };
+  initialVisibility(state, ctx);
+  const city = state.cities[state.map.tiles[tiles.T!]!.city!]!;
+  const attack = () =>
+    attackWithTactics(
+      state,
+      ctx,
+      1,
+      aiView(state, 1, ctx),
+      (command) => !!command && applyCommand(state, command, ctx).ok,
+    );
+  return { state, ctx, city, unit: state.units[units.W!]!, attack };
+}
+
+test('WP-123d-AC1 AI-580: scored attacks bombard a vulnerable city without a kill target', () => {
+  const { state, ctx, city, unit, attack } = siegeFixture('unit.catapult');
+  const hp = city.hp;
+  expect(
+    validateCommand(state, { type: 'RangedAttack', civ: 1, unit: unit.id, target: city.tile }, ctx)
+      .ok,
+  ).toBe(true);
+  expect(attack().has(unit.id)).toBe(true);
+  expect(city.hp).toBeLessThan(hp);
+});
 
 test('WP-123d-AC1 AI-550 AI-570: ranged finishing attack commits before melee', () => {
   const { state, ctx, tiles, units } = makeState(['gAgBgC'], {
