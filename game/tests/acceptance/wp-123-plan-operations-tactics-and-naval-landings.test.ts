@@ -327,6 +327,23 @@ test('WP-123-AC6 AI-650: aborts and returns when more than one embarked unit is 
 });
 
 test('WP-123-AC5 WP-123f-AC1 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
+test('WP-123-AC6 AI-650: an aborted landing leaves unrelated embarked units alone', () => {
+  const { state, units, memory, plan, move, advance } = fixture();
+  plan();
+  move();
+  expect(memory.operation?.stage).toBe('sail');
+  const id = state.meta.nextId++;
+  const tile = state.units[units.N!]!.tile;
+  state.units[id] = { ...state.units[units.N!]!, id, type: 'unit.settler' };
+  delete state.units[units.L!];
+  delete state.units[units.M!];
+  advance();
+  plan();
+  expect(memory.operation).toBeNull();
+  move();
+  expect(state.units[id]).toMatchObject({ tile, embarked: true });
+});
+
   const { state, ctx, units, view } = fixture();
   const port = state.cities[state.civs[1]!.capital!]!;
   state.units[units.T!]!.owner = 0;

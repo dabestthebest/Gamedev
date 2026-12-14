@@ -46,7 +46,11 @@ export function planLanding(
   const units = a.ownUnits().filter(({ hp }) => hp > 0);
   const assigned = units.filter(({ id }) => op.units.includes(id));
   const ended = () => {
-    if (assigned.some(({ embarked }) => embarked)) numbers['landing.return'] = op.rally;
+    for (const { id, embarked } of assigned) {
+      if (!embarked) continue;
+      numbers['landing.return'] = op.rally;
+      numbers[`landing.return.${id}`] = op.rally;
+    }
     delete numbers['landing.embarkedTurn'];
     memory.operation = null;
     memory.posture = 'peace';
@@ -224,23 +228,32 @@ export function moveLanding(
     const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
       maxTurns: t.MARCH_MAX_TURNS!,
       landOnly,
+      unitId: unit.id,
     });
     const current = aiView(state, civ, ctx, memory);
     const paths = current.automation.reachable(unit.id);
     const next = route?.path.findLast(
-      unitId: unit.id,
       ({ tile }) => paths.has(tile) && current.naval.safeWaterEnd(unit, tile),
     );
     if (next) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: paths.get(next.tile)!.path });
   };
   if (returning !== undefined) {
-    const embarked = view.automation.ownUnits().filter((unit) => unit.embarked);
+    const embarked = view.automation
+      .ownUnits()
+      .filter((unit) => unit.embarked && memory.numbers[`landing.return.${unit.id}`] !== undefined);
     for (const unit of embarked)
       moveToward(unit, [
-        returning,
-        ...view.automation.neighbours(returning).filter((tile) => view.automation.passable(tile)),
+        memory.numbers[`landing.return.${unit.id}`]!,
+        ...view.automation
+          .neighbours(memory.numbers[`landing.return.${unit.id}`]!)
+          .filter((tile) => view.automation.passable(tile)),
       ]);
-    if (!embarked.some((unit) => unit.embarked)) delete memory.numbers['landing.return'];
+    const stillReturning = new Set(
+      embarked.filter((unit) => unit.embarked).map(({ id }) => `landing.return.${id}`),
+    );
+    for (const key of Object.keys(memory.numbers))
+      if (key.startsWith('landing.return.') && !stillReturning.has(key)) delete memory.numbers[key];
+    if (!stillReturning.size) delete memory.numbers['landing.return'];
   }
   if (!op || op.kind !== 'landing' || op.stage === 'siege' || memory.posture === 'defend') return;
   const tile = memory.numbers['operation.tile']!;
