@@ -354,6 +354,7 @@ export function aiView(
   }
   return {
     major: own?.kind === 'major',
+    religionWeight,
     capital: own?.capital,
     turn: state.meta.turn,
     memory,

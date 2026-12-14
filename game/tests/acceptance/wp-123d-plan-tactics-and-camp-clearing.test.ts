@@ -3,14 +3,24 @@ import { planCivTurn } from '#ai/plan.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { attackWithTactics, planCamp, positionWithTactics } from '#ai/tactics.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand, createContext, rebuildVisibility, validateCommand } from '#rules/api.ts';
+import {
+  applyCommand,
+  createContext,
+  predict,
+  publicAvailableMoments,
+  rebuildVisibility,
+  validateCommand,
+} from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
+import { initialEra } from '#rules/eras/ages.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { testRuleset, withRules } from '#tests/support/ruleset.ts';
 
-function siegeFixture(type: 'unit.catapult' | 'unit.warrior') {
+function siegeFixture(type: 'unit.catapult' | 'unit.warrior', rules = testRuleset()) {
   const { state, ctx, tiles, units } = makeState(['gAg.g.g.gSg.g.g.gTgWg.'], {
+    rules,
     activeCiv: 1,
     units: {
       A: { owner: 1, type: 'unit.settler' },
@@ -227,4 +237,98 @@ test('WP-123d-AC3 AI-040 AI-615 scenario 30: known camps use visibility and memo
   state.civs[0]!.seen[tiles.D!]!.camp = false;
   expect([...plan()]).toEqual([]);
   expect(memory.numbers.campTarget).toBeUndefined();
+});
+
+test('WP-123d-AC2 AI-610: idle pillaging requires loot or denied yield', () => {
+  const rules = withRules(testRuleset(), { 'improvements.json': { 'imp.farm': { loot: false } } });
+  const { state, ctx, unit, city } = siegeFixture('unit.warrior', rules);
+  const ground = state.map.tiles[unit.tile]!;
+  const memory = initialMemory(1);
+  const pillage: Command = { type: 'Pillage', civ: 1, tile: unit.tile, unit: unit.id };
+  ground.city = city.id;
+  ground.owner = city.owner;
+  const act = () =>
+    positionWithTactics(
+      state,
+      ctx,
+      1,
+      aiView(state, 1, ctx, memory),
+      memory.numbers,
+      new Map(),
+      new Set(),
+      (command) => command?.type === 'Pillage' && applyCommand(state, command, ctx).ok,
+    );
+  ground.improvement = 'imp.fort';
+  expect(validateCommand(state, pillage, ctx).ok).toBe(true);
+  act();
+  expect(ground.pillaged).toBe(false);
+  ground.improvement = 'imp.farm';
+  act();
+  expect(ground.pillaged).toBe(true);
+});
+
+test('WP-123d-AC3 AI-615 scenario 30: a guarded camp prices sequential predictions and commits ranged first', () => {
+  const { state, ctx, tiles, units } = makeState(['gCgIg.gAgSgBg.'], {
+    turn: 40,
+    units: {
+      C: { owner: 0, type: 'unit.settler' },
+      A: { owner: 0, type: 'unit.archer' },
+      S: { owner: 0, type: 'unit.swordsman' },
+      B: { owner: 3, type: 'unit.warrior' },
+    },
+    tiles: { I: { resource: 'res.iron', improvement: 'imp.mine', relief: 'hills' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.C! }, ctx).ok).toBe(true);
+  state.map.tiles[tiles.I!]!.owner = 0;
+  state.tech.civs[0] = {
+    known: ['tech.bronze_working', 'tech.iron_working'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const guard = state.units[units.B!]!;
+  state.eras.world = 'era.classical';
+  state.eras.civs[0] = initialEra(ctx.rules);
+  guard.fortifyTurns = 1;
+  state.world.camps[guard.tile] = {
+    tile: guard.tile,
+    created: 1,
+    nextSpawnTurn: 50,
+    spawns: 0,
+    guard: guard.id,
+  };
+  const shot = predict(state, ctx, {
+    type: 'RangedAttack',
+    civ: 0,
+    unit: units.A!,
+    target: guard.tile,
+  })!;
+  expect(shot.strength.defender.total).toBe(24);
+  expect(shot.expected.defender.hpAfter).toBe(69);
+  const wounded = { ...state, units: { ...state.units, [guard.id]: { ...guard, hp: 69 } } };
+  const hit = predict(wounded, ctx, {
+    type: 'MeleeAttack',
+    civ: 0,
+    unit: units.S!,
+    target: guard.tile,
+  })!;
+  expect(hit.expected.defender.damage).toBe(53);
+  expect(hit.expected.attacker.damage).toBe(17);
+  expect(Math.floor((70 * 4 * hit.expected.attacker.damage) / 100)).toBe(47);
+  const memory = initialMemory(40);
+  const view = aiView(state, 0, ctx, memory);
+  expect(view.automation.knownCamps()).toEqual([{ tile: guard.tile, guard }]);
+  expect(publicAvailableMoments(state, ctx, 0)).toContainEqual(
+    expect.objectContaining({ id: 'moment.camp_destroyed', score: 2 }),
+  );
+  expect([...planCamp(state, ctx, 0, view, memory.numbers)]).toEqual([
+    [units.A, guard.tile],
+    [units.S, guard.tile],
+  ]);
+  expect(memory.numbers.campTarget).toBe(guard.tile);
+  expect(guard.hp).toBe(100);
 });

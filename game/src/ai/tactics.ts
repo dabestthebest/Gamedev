@@ -9,6 +9,7 @@ import {
   validateCommand,
 } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
+import { pillageValue } from './pillage.ts';
 import type { aiView } from './view.ts';
 
 type View = ReturnType<typeof aiView>;
@@ -78,7 +79,15 @@ export function planCamp(
       if (near > t.CAMP_CLEAR_RANGE!) return [];
       const assigned = available
         .flatMap((unit) => {
-          const goals = guard || ranged(unit) ? view.automation.neighbours(tile) : [tile];
+          const range = Number(rules.records[unit.type]?.range ?? 1);
+          const goals = ranged(unit)
+            ? state.map.tiles.flatMap((_, at) => {
+                const gap = distance(at, tile);
+                return gap > 0 && gap <= range ? [at] : [];
+              })
+            : guard
+              ? view.automation.neighbours(tile)
+              : [tile];
           const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
             maxTurns: t.MARCH_MAX_TURNS!,
             landOnly: true,
@@ -98,10 +107,10 @@ export function planCamp(
         const estimate = predict(scratch, ctx, attack(unit, tile));
         if (!estimate) continue;
         hp = estimate.expected.defender.hpAfter;
-        loss += Math.floor(
-          (Number(rules.records[unit.type]?.cost ?? 0) * 4 * estimate.expected.attacker.damage) /
-            100,
-        );
+        const cost = Number(rules.records[unit.type]?.cost ?? 0) / 10;
+        const lostPct =
+          estimate.expected.attacker.hpAfter === 0 ? 100 : estimate.expected.attacker.damage;
+        loss += Math.floor((cost * 4 * lostPct) / 100);
       }
       const quests = Object.values(state.cityStates.states).filter(
         ({ quests }) =>
@@ -497,7 +506,8 @@ export function positionWithTactics(
     };
     const evacuate = (tile: number) => Math.min(...homes.map((home) => distance(home, tile)));
     if (!retreat && objective === undefined && danger === 0 && !enemy.length) {
-      if (canPillage) attempt(pillage);
+      if (canPillage && pillageValue(state, ctx, pillage, view.religionWeight) > 0)
+        attempt(pillage);
       continue;
     }
     const choices = [...reachable(unit.id)]
@@ -523,6 +533,6 @@ export function positionWithTactics(
           (f.line(unit) && next.tile === objective && missing().includes(next.tile)))
     )
       if (attempt({ type: 'MoveUnit', civ, unit: unit.id, path: next.path })) continue;
-    if (canPillage) attempt(pillage);
+    if (canPillage && pillageValue(state, ctx, pillage, view.religionWeight) > 0) attempt(pillage);
   }
 }
