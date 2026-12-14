@@ -19,7 +19,9 @@ async function run(input: Input) {
   );
   const results: GameResult[] = [];
   for (const g of input.indices)
-    results.push(await runGame(rules, input.options, g, input.buildId, input.artifacts));
+    results.push(
+      await runGame(rules, input.options, g, input.buildId, input.artifacts, input.overrides),
+    );
   return results;
 }
 

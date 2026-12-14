@@ -32,6 +32,7 @@ export async function runGame(
   g: number,
   buildId: string,
   artifacts: string,
+  overrides: readonly unknown[] = [],
 ) {
   const ctx = createContext(rules, {
     checkInvariants: options.checkInvariants === 'command',
@@ -148,6 +149,7 @@ export async function runGame(
       JSON.stringify({
         setup,
         rulesetHash: rules.hash,
+        overrides,
         buildId,
         commands,
         checkpoints,

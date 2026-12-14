@@ -1,0 +1,49 @@
+import { execFile } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { expect, test } from 'vitest';
+
+const invoke = (cwd: string, tool: 'sim' | 'replay', ...args: string[]) =>
+  promisify(execFile)(
+    process.execPath,
+    [fileURLToPath(new URL(`../../tools/${tool}.ts`, import.meta.url)), ...args],
+    { cwd },
+  );
+
+async function workspace(run: (dir: string) => Promise<void>) {
+  const dir = await mkdtemp(join(tmpdir(), 'wp125-review-'));
+  try {
+    await run(dir);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}
+
+test('WP-125b-AC3 TEST-430: replay applies a spectator failure prefix once with the embedded rules overrides', async () => {
+  await workspace(async (dir) => {
+    await mkdir(join(dir, 'artifacts', 'sim-save-0-2.json.gz'), { recursive: true });
+    for (const overrides of [[], ['--set', 'TEST.IDLE_SETTLER_TURNS=11']]) {
+      await expect(
+        invoke(
+          dir,
+          'sim',
+          '--size',
+          'small',
+          '--max-turns',
+          '2',
+          '--save-every',
+          '1',
+          ...overrides,
+        ),
+      ).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('EISDIR') });
+      const log = 'artifacts/sim-fail-0.json';
+      const { checkpoints } = JSON.parse(await readFile(join(dir, log), 'utf8'));
+      expect(checkpoints).toHaveLength(2);
+      const { stdout } = await invoke(dir, 'replay', log);
+      expect(stdout).toBe(`Turn 3: ${checkpoints[1].hash}\n`);
+    }
+  });
+}, 30_000);
