@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { useGreatPeople } from '#ai/greatPeople.ts';
+import { personValue, recruitGreatPeople, useGreatPeople } from '#ai/greatPeople.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
@@ -8,6 +8,32 @@ import type { Command } from '#rules/api.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-124h-AC2 AI-780: recruiting refreshes the quote for another Scientist', () => {
+  const { state, ctx, view, commands, attempt } = fixture();
+  state.ai[0]!.focus = 'science';
+  state.eras.world = 'era.classical';
+  state.greatPeople.claimed['person.hypatia'] = { civ: 1, city: null, turn: state.meta.turn };
+  state.greatPeople.offers['gp.great_scientist'] = ['person.euclid', 'person.aryabhata'];
+  state.greatPeople.points[0] = { 'gp.great_scientist': 250 };
+  const quote = () =>
+    view()
+      .greatPeople()
+      .offers()
+      .find(({ cls }) => cls === 'gp.great_scientist')!
+      .offers.find(({ person }) => person === 'person.aryabhata')!.gold.total;
+  const before = quote();
+  expect(personValue(view(), 'person.aryabhata')).toBeGreaterThan(0);
+  const gold = 2 * before + view().greatPeople().reserve;
+  state.civs[0]!.gold = gold;
+  recruitGreatPeople(0, view, attempt, (command) => {
+    expect(quote()).toBeGreaterThan(before);
+    return attempt(command);
+  });
+  expect(commands).toEqual([{ type: 'RecruitGreatPerson', civ: 0, person: 'person.euclid' }]);
+  expect(state.civs[0]!.gold).toBe(gold);
+  expectInvariants(state, ctx);
+});
 
 function fixture() {
   const f = makeState(['gSgAgBgPgCg.g.gT'], {

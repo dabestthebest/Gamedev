@@ -261,9 +261,16 @@ export function recruitGreatPeople(
     else if (available.has(person)) attempt({ type: 'RecruitGreatPerson', civ, person });
   }
   const tuning = people.rules.constants.AIWORLD!;
-  for (const { person, value, cls, gold, faith } of ordered) {
+  for (const { person, value, cls } of ordered) {
     if (value <= 0 || available.has(person)) continue;
     const current = view();
+    const market = current.greatPeople();
+    const offer = market
+      .offers()
+      .find((row) => row.cls === cls)
+      ?.offers.find((row) => row.person === person);
+    if (!offer) continue;
+    const { gold, faith } = offer;
     const eligible = (price: number) =>
       cls === focusClass(people.focus) || value * 1000 >= price * tuning.GP_PATRON_VALUE_PCT!;
     if (
@@ -274,7 +281,7 @@ export function recruitGreatPeople(
       purchase({ type: 'PatronizeGreatPerson', civ, person, currency: 'gold' })
     )
       continue;
-    const bank = current.greatPeople().faith;
+    const bank = market.faith;
     if (
       faith &&
       eligible(faith.total) &&
