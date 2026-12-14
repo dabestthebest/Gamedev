@@ -10,8 +10,8 @@ import { createBitset, encodeBitset, setBit } from '#core/bitset.ts';
 import { applyCommand, isWater } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
-import { makeState } from '#tests/support/makeState.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
+import { makeState } from '#tests/support/makeState.ts';
 
 function fixture(landing = false, scouts = false) {
   const { state, ctx, units, tiles } = makeState(
@@ -33,8 +33,8 @@ function fixture(landing = false, scouts = false) {
         P: { owner: 1, type: 'unit.archer' },
         S: { owner: 1, type: 'unit.galley' },
         T: { owner: 1, type: 'unit.quadrireme' },
-      },
         ...(scouts ? { F: { owner: 1 as const, type: 'unit.scout' as const } } : {}),
+      },
     },
   );
   const attempt = (command: Command) => applyCommand(state, command, ctx).ok;
@@ -148,7 +148,6 @@ test('WP-123-AC6 AI-640: gathers an inland unit inside the rally radius before e
   expect(memory.operation?.stage).toBe('sail');
 });
 
-test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the siege', () => {
 test('WP-123-AC6 AI-640: assigns the existing observer to a remembered landing target', () => {
   const { state, units, tiles, ctx, city, memory, plan, view } = fixture(true, true);
   initialVisibility(state, ctx);
@@ -165,6 +164,7 @@ test('WP-123-AC6 AI-640: assigns the existing observer to a remembered landing t
   expect(applyCommand(state, command!, ctx).ok).toBe(true);
   expect(ctx.cache.visible.get(1)?.has(city.tile)).toBe(true);
 });
+
 test('WP-123-AC6 AI-640: a sailing ranged escort fires on a blocking ship', () => {
   const { state, ctx, units, memory, view, plan, move, advance } = fixture();
   plan();
@@ -206,6 +206,7 @@ test('WP-123-AC6 AI-640: excludes beaches across a strait from the target', () =
   expect(view().landing(city.tile)?.beaches.has(tile)).toBe(false);
 });
 
+test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the siege', () => {
   const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
   plan();
   move();
@@ -326,7 +327,6 @@ test('WP-123-AC6 AI-650: aborts and returns when more than one embarked unit is 
   expect(memory.numbers['landing.return']).toBeUndefined();
 });
 
-test('WP-123-AC5 WP-123f-AC1 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
 test('WP-123-AC6 AI-650: an aborted landing leaves unrelated embarked units alone', () => {
   const { state, units, memory, plan, move, advance } = fixture();
   plan();
@@ -344,6 +344,7 @@ test('WP-123-AC6 AI-650: an aborted landing leaves unrelated embarked units alon
   expect(state.units[id]).toMatchObject({ tile, embarked: true });
 });
 
+test('WP-123-AC5 WP-123f-AC1 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
   const { state, ctx, units, view } = fixture();
   const port = state.cities[state.civs[1]!.capital!]!;
   state.units[units.T!]!.owner = 0;
