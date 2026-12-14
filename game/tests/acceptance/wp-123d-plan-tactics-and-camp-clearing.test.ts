@@ -114,6 +114,38 @@ test('WP-123d-AC1 AI-550: a major AI resolves capture choices', () => {
   expect(city.captureChoice).toBeNull();
 });
 
+test('WP-123d-AC1 AI-580: attacks an empty Encampment that blocks movement', () => {
+  const { state, ctx, city, unit, attack } = siegeFixture('unit.warrior');
+  const tile = city.tile + 2;
+  unit.tile = city.tile + 1;
+  initialVisibility(state, ctx);
+  state.map.tiles[tile]!.owner = 0;
+  const district = (state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.encampment',
+    builtAs: 'dist.encampment',
+    complete: true,
+    progress: 0,
+    cost: 0,
+    hp: 1,
+    pillaged: false,
+    strikeTurn: null,
+    buildings: [],
+  });
+  expect(
+    validateCommand(state, { type: 'MoveUnit', civ: 1, unit: unit.id, path: [tile] }, ctx),
+  ).toMatchObject({
+    ok: false,
+    reason: 'ERR_MOVEMENT_OCCUPIED',
+  });
+  expect(
+    validateCommand(state, { type: 'MeleeAttack', civ: 1, unit: unit.id, target: tile }, ctx).ok,
+  ).toBe(true);
+  expect(attack().has(unit.id)).toBe(true);
+  expect(district.pillaged).toBe(true);
+});
+
 test('WP-123d-AC1 AI-550 AI-570: ranged finishing attack commits before melee', () => {
   const { state, ctx, tiles, units } = makeState(['gAgBgC'], {
     units: {

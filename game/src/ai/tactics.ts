@@ -14,6 +14,7 @@ import type { aiView } from './view.ts';
 type View = ReturnType<typeof aiView>;
 type Context = Parameters<typeof aiView>[2];
 type Unit = GameState['units'][number];
+type District = GameState['districts']['byTile'][number];
 type Attack = Extract<Command, { type: 'MeleeAttack' | 'RangedAttack' }>;
 type Attempt = (command: Command | undefined) => boolean;
 
@@ -128,9 +129,20 @@ export function attackWithTactics(
   const { distance, ownUnits, hostileMilitary } = view.automation;
   const f = battlefield(ctx, civ, view);
   const t = rules.constants.AIOPERATIONS!;
+  const minScore = rules.constants.AI!.ATTACK_MIN_SCORE!;
   const op = view.memory?.operation;
   const cities = () =>
     Object.values(state.cities).filter(({ owner, tile }) => f.hostile(owner) && f.visible(tile));
+  const encampments = () =>
+    Object.values(state.districts.byTile).filter(
+      ({ city, tile, type, complete, pillaged, hp }) =>
+        type === 'dist.encampment' &&
+        complete &&
+        !pillaged &&
+        hp > 0 &&
+        f.visible(tile) &&
+        f.hostile(state.cities[city]?.owner ?? civ),
+    );
   const own = () =>
     ownUnits()
       .filter(f.military)
@@ -237,8 +249,9 @@ export function attackWithTactics(
   for (const unit of own().sort((a, b) => Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id)) {
     if (acted.has(unit.id) || !state.units[unit.id]) continue;
     const enemies = hostileMilitary();
-    const targets = new Map<number, GameState['cities'][number] | Unit>();
+    const targets = new Map<number, GameState['cities'][number] | Unit | District>();
     for (const enemy of enemies) targets.set(enemy.tile, enemy);
+    for (const district of encampments()) targets.set(district.tile, district);
     for (const city of cities()) targets.set(city.tile, city);
     const choices = [...targets]
       .flatMap(([tile, target]) => {
@@ -249,7 +262,7 @@ export function attackWithTactics(
         if (taken >= unit.hp) return [];
         const melee = command.type === 'MeleeAttack';
         let score: number;
-        if ('wallHp' in target) {
+        if ('wallHp' in target || 'builtAs' in target) {
           const friends = own().filter((other) => other.id !== unit.id);
           if (
             melee &&
@@ -257,7 +270,7 @@ export function attackWithTactics(
             friends.filter((u) => distance(u.tile, tile) <= 3).length < t.MELEE_CITY_FRIENDS!
           )
             return [];
-          if (melee && target.wallHp > 0) {
+          if (melee && 'wallHp' in target && target.wallHp > 0) {
             const support = friends.filter(
               (u) =>
                 f.siege(u) &&
@@ -281,11 +294,15 @@ export function attackWithTactics(
             )
               return [];
           }
+          const maxHp =
+            'wallHp' in target
+              ? (rules.constants.UNIT?.CITY_MAX_HP ?? 200)
+              : (rules.constants.UNIT?.ENCAMPMENT_MAX_HP ?? 100);
           score =
             100 +
             100 * Number(f.siege(unit)) +
             10 * Number(!melee) -
-            ((100 * target.hp) / (rules.constants.UNIT?.CITY_MAX_HP ?? 200) - 60) / 2 +
+            ((100 * target.hp) / maxHp - 60) / 2 +
             15 * friends.filter((u) => distance(u.tile, tile) <= 2).length -
             5 * enemies.filter((u) => distance(u.tile, tile) <= 2).length;
         } else {
@@ -318,7 +335,7 @@ export function attackWithTactics(
             30 * Number(hit) +
             5 * Math.floor(moves / 4);
         }
-        return score > rules.constants.AI!.ATTACK_MIN_SCORE! ? [{ command, score, id: target.id }] : [];
+        return score > minScore ? [{ command, score, id: 'id' in target ? target.id : tile }] : [];
       })
       .sort((a, b) => b.score - a.score || a.id - b.id);
     if (choices[0]) run(choices[0].command);
