@@ -76,13 +76,14 @@ export function planCityStateDiplomacy(
         (row.suzerain === civ && row.margin <= 1 ? tuning.ENVOY_SCORE_CONTEST! : 0);
       return {
         id: row.id,
+        registryOrder: row.registryOrder,
         score:
           value * (match ? tuning.ENVOY_FOCUS_MULT! : 100) +
           (row.far ? tuning.ENVOY_SCORE_FAR! * 100 : 0) +
           (row.routeQuest ? questBonus * 100 : 0),
       };
     });
-    scored.sort((a, b) => b.score - a.score || a.id - b.id);
+    scored.sort((a, b) => b.score - a.score || a.registryOrder - b.registryOrder || a.id - b.id);
     if (!scored.some(({ id }) => attempt({ type: 'SendEnvoy', civ, cityState: id, count: 1 })))
       break;
   }

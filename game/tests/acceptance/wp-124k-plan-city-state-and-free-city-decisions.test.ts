@@ -11,13 +11,14 @@ import { transact } from '#rules/engine/transaction.ts';
 import { initialVisibility, revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
-function cityStateFixture(gold = 0) {
+function cityStateFixture(gold = 0, tradePartner = false) {
   const fixture = makeState(['gMg.g.gCgAgBg.gWg.gXg.'], {
     turn: 80,
     civs: [
       { civType: 'civ.rome' },
       { civType: 'civ.korea' },
       { kind: 'cityState', cityStateType: 'cs.geneva' },
+      ...(tradePartner ? [{ kind: 'cityState', cityStateType: 'cs.antananarivo' } as const] : []),
     ],
     gold: { 0: gold },
     units: {
@@ -134,6 +135,48 @@ test('WP-124k-AC2 AI-330 AI-870: upgrading two units leaves no purchase budget f
     ['UpgradeUnit', 'LevyMilitary'].includes(type),
   );
   expect(purchases.map(({ type }) => type)).toEqual(['UpgradeUnit', 'UpgradeUnit']);
+});
+
+test('WP-124k-AC2 AI-030 AI-870: equal envoy scores prefer registry order over seat ID', () => {
+  const { state, ctx, tiles } = cityStateFixture(0, true);
+  state.civs[1]!.capital = null;
+  state.civs[2]!.cityStateType = 'cs.antananarivo';
+  state.civs[3]!.cityStateType = 'cs.geneva';
+  state.cityStates.states[2]!.type = 'cs.antananarivo';
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (active) => createCityStateCity(state, active, 3, tiles.W! + 1, []),
+    {
+      logged: new Set(),
+      depthMax: 16,
+      deliver: true,
+    },
+  );
+  Object.assign(state.cityStates.states[2]!, { envoys: {}, suzerain: null });
+  state.cityStates.states[3] = {
+    ...state.cityStates.states[2]!,
+    city: state.civs[3]!.capital,
+    type: 'cs.geneva',
+  };
+  state.diplomacy.pairs['0:3']!.met = 80;
+  state.cityStates.influence[0] = { points: 0, unspent: 1 };
+  const candidates = aiView(state, 0, ctx).cityStateDiplomacy().candidates;
+  expect(candidates.map(({ id, count, far }) => ({ id, count, far }))).toEqual([
+    { id: 2, count: 0, far: false },
+    { id: 3, count: 0, far: false },
+  ]);
+  const commands: Command[] = [];
+  planCityStateDiplomacy(
+    0,
+    () => aiView(state, 0, ctx),
+    (command) => {
+      commands.push(command);
+      return true;
+    },
+  );
+  expect(commands).toEqual([{ type: 'SendEnvoy', civ: 0, cityState: 3, count: 1 }]);
 });
 
 test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than path length', () => {

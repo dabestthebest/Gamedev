@@ -760,6 +760,7 @@ export function aiView(
             far,
             targetNearby,
             routeQuest,
+            registryOrder: rules.order.cs?.indexOf(record.type) ?? -1,
             type: rules.records[record.type]?.type,
           },
         ];
