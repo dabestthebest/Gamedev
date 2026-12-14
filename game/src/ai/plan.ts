@@ -186,9 +186,11 @@ export function planCivTurn(
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
     if (strategyMemory && tactical) {
       if (attempt(scoutOperation(state, ctx, civ, strategyMemory, view()))) chooseReward();
-      const scout = strategyMemory.numbers['operation.scout'];
-      if (scout === undefined) delete numbers['operation.scout'];
-      else numbers['operation.scout'] = scout;
+      for (const key of ['operation.scout', 'operation.scoutFrom']) {
+        const value = strategyMemory.numbers[key];
+        if (value === undefined) delete numbers[key];
+        else numbers[key] = value;
+      }
     }
     const camp = tactical ? planCamp(state, ctx, civ, view(), numbers) : new Map<number, number>();
     const acted = tactical

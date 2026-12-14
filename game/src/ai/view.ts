@@ -16,6 +16,7 @@ import {
   goldBalance,
   isVisible,
   legalCommands,
+  lineOfSight,
   predict,
   productionRemaining,
   reachablePaths,
@@ -57,6 +58,19 @@ export function aiView(
   const explored = (tile: number) => hasBit(bits, tile);
   const ownUnits = () => Object.values(state.units).filter(({ owner }) => owner === civ);
   const known = (tile: number) => (visible(tile) ? tiles[tile] : own?.seen[tile]);
+  let observedMap: GameState['map'] | undefined;
+  const canObserveFrom = (origin: number, target: number, radius: number) => {
+    observedMap ??= {
+      ...state.map,
+      tiles: tiles.map((tile, at) => {
+        const observation = known(at);
+        return observation
+          ? { ...tile, feature: observation.feature }
+          : { ...tile, terrain: 'ter.grassland', relief: 'mountain', feature: null };
+      }),
+    };
+    return lineOfSight({ map: observedMap }, origin, radius).has(target);
+  };
   const passable = (tile: number, naval = false) => {
     const row = tiles[tile];
     const knowledge = known(tile);
@@ -432,6 +446,7 @@ export function aiView(
         ),
       knownTiles: () => tiles.flatMap((_, tile) => (explored(tile) ? [tile] : [])),
       known,
+      canObserveFrom,
       visibleTile: (tile: number) => (visible(tile) ? tiles[tile] : undefined),
       canPlaceRoad: (tile: number) => {
         const observed = visible(tile);

@@ -115,3 +115,55 @@ test('WP-123e-AC1 WP-123e-AC2 WP-123e-AC3 AI-040 AI-490 AI-510: an observer brea
   planCivTurn(state, 1, ctx);
   expect(state.ai[1]?.operation?.stage).toBe('march');
 });
+
+test('WP-123e-AC2 AI-040: prefers a revealing Warrior to a Scout circling a ridge', () => {
+  const { state, ctx, tiles, units } = makeState(
+    ['g.g.g.gVm.gSg.g.', ' g.g.gLm.gTg.g.gW', 'g.g.m.m.g.g.g.g.'],
+    {
+      units: {
+        S: { owner: 1, type: 'unit.scout' },
+        W: { owner: 1, type: 'unit.warrior' },
+        T: { owner: 0, type: 'unit.settler' },
+      },
+    },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+  state.meta.activeCiv = 1;
+  const scout = state.units[units.S!]!;
+  scout.tile = tiles.V!;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+  scout.tile = tiles.L!;
+  scout.moves = 4;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+  const memory = initialMemory(state.meta.turn);
+  memory.posture = 'buildup';
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 0,
+    targetCity: state.civs[0]!.capital,
+    units: [],
+    rally: tiles.L!,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  memory.numbers['operation.tile'] = tiles.T!;
+  memory.numbers['operation.scout'] = scout.id;
+  memory.numbers['operation.scoutFrom'] = tiles.V!;
+  const view = () => aiView(state, 1, ctx, memory);
+  expect(view().automation.reachable(scout.id).has(tiles.V!)).toBe(true);
+  const warrior = state.units[units.W!]!;
+  const moves = warrior.moves;
+  warrior.moves = 0;
+  const fallback = scoutOperation(state, ctx, 1, structuredClone(memory), view());
+  expect(fallback?.type === 'MoveUnit' ? fallback.path.at(-1) : undefined).not.toBe(tiles.V);
+  warrior.moves = moves;
+  const move = scoutOperation(state, ctx, 1, memory, view());
+  expect(move).toMatchObject({ type: 'MoveUnit', unit: units.W });
+  expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+});
