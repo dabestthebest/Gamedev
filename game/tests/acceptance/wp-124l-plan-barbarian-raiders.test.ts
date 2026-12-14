@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { planBarbarians } from '#ai/barbarians.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand } from '#rules/api.ts';
+import { applyCommand, referenceUnitRoute } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
@@ -105,4 +105,31 @@ test('WP-124l-AC3 AI-910: a raider ignores a target outside its home leash', () 
   state.world.camps[tile] = { tile, created: 70, guard: null, nextSpawnTurn: 84, spawns: 0 };
   state.world.homes[units.R!] = { kind: 'camp', tile };
   expect(raid(fixture, civ)).toEqual([{ type: 'MoveUnit', civ, unit: units.R, path: [5, 4] }]);
+});
+
+test('WP-124l-AC3 AI-910: a wounded raider takes the slower route inside its home leash', () => {
+  const civ = 3;
+  const fixture = makeState(
+    ['g.g.g.g.g.g.g.', ' g.m.m.m.m.m.g.', 'gCm.m.m.m.m.gR', ' G.G.G.G.G.G.m.'],
+    {
+      turn: 80,
+      activeCiv: civ,
+      units: { R: { owner: civ, type: 'unit.warrior', hp: 40 } },
+    },
+  );
+  const { state, ctx, tiles, units } = fixture;
+  const tile = tiles.C!;
+  state.world.camps[tile] = { tile, created: 70, guard: null, nextSpawnTurn: 84, spawns: 0 };
+  state.world.homes[units.R!] = { kind: 'camp', tile };
+  for (const [index] of state.map.tiles.entries()) ctx.cache.visible.get(civ)!.add(index);
+  expect(
+    referenceUnitRoute(state, ctx, civ, 'unit.warrior', tiles.R!, [tile], {
+      maxTurns: 28,
+      unitId: units.R!,
+      landOnly: true,
+    })
+      ?.path.filter(({ turn }) => turn === 1)
+      .map(({ tile }) => tile),
+  ).toEqual([13, 6]);
+  expect(raid(fixture, civ)).toEqual([{ type: 'MoveUnit', civ, unit: units.R, path: [26] }]);
 });

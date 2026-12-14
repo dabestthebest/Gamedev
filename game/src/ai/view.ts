@@ -817,11 +817,16 @@ export function aiView(
                   (!district.pillaged || district.buildings.some(({ pillaged }) => !pillaged)))
               );
             },
-            homeRoute: (unit: GameState['units'][number], goals: number[]) =>
+            homeRoute: (
+              unit: GameState['units'][number],
+              goals: number[],
+              canEndTurnAt: (tile: number) => boolean,
+            ) =>
               referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
                 maxTurns: tiles.length,
                 landOnly: ctx.rules.records[unit.type]?.domain !== 'naval',
                 unitId: unit.id,
+                canEndTurnAt,
               }),
             type: (type: string) => ctx.rules.records[type],
             reachable: (id: number) => reachablePaths(state, ctx, id, visible),
