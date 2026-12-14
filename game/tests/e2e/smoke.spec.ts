@@ -1925,7 +1925,13 @@ test('WP-068b review: Escape returns focus to the board when the source hex lost
   await page.goto('/?seed=42');
   const board = page.getByLabel(/^Hex map/);
   await page.getByRole('button', { name: /settler/i }).click();
-  const hex = board.locator('[data-tile="149"]');
+  const site = board
+    .getByRole('button', { name: /^Inspect tile \d+$/ })
+    .filter({ has: page.locator('title', { hasText: /^Site value:/ }) })
+    .filter({ has: page.locator('.lens-overlay > text[x="6"]:empty') })
+    .first();
+  const tile = await site.getAttribute('data-tile');
+  const hex = board.locator(`[data-tile="${tile}"]`);
   await hex.press('Space');
   const preview = page.getByLabel('Tile preview');
   await expect(preview).toBeFocused();

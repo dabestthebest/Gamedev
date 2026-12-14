@@ -7743,6 +7743,7 @@
         "tests/fixtures/ruleset/{FROZEN.json,maps.json}",
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-126d-tune-map-generation.test.ts",
+        "tests/e2e/smoke.spec.ts",
         "docs/design/map.md",
         "docs/workpackages/{index.json,README.md,WP-126b-check-map-fairness.md,WP-126d-tune-map-generation.md}",
         "docs/progress/log/WP-126d.md"
