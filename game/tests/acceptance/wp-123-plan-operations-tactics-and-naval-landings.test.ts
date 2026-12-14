@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { moveLanding, planLanding } from '#ai/landing.ts';
 import { positionNavy, recruitNavy } from '#ai/naval.ts';
+import { scoutOperation } from '#ai/operationScout.ts';
 import { planLandOperation } from '#ai/operations.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
@@ -9,15 +10,16 @@ import { applyCommand, isWater } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
 
-function fixture(landing = false) {
+function fixture(landing = false, scouts = false) {
   const { state, ctx, units, tiles } = makeState(
     [
       landing ? 'gA~S~.~.~.~BgEg.g.' : 'gA~S~.~.~.~.gXg.g.',
       landing ? ' gL~T~.~.~.~CgFgXg.' : ' gL~T~.~.~.~.g.g.g.',
       landing ? 'gMgN~.~.~.~DgGg.g.' : 'gMgN~.~.~.~.g.g.g.',
       landing ? ' g.gP~.~.~.~IgHg.g.' : ' g.gP~.~.~.~.g.g.g.',
-    ],
+    ].map((row, i) => row + (scouts ? (i === 3 ? 'g.g.gJ' : 'g.g.g.') : '')),
     {
       activeCiv: 1,
       turn: 80,
@@ -31,6 +33,7 @@ function fixture(landing = false) {
         S: { owner: 1, type: 'unit.galley' },
         T: { owner: 1, type: 'unit.quadrireme' },
       },
+        ...(scouts ? { F: { owner: 1 as const, type: 'unit.scout' as const } } : {}),
     },
   );
   const attempt = (command: Command) => applyCommand(state, command, ctx).ok;
@@ -145,6 +148,23 @@ test('WP-123-AC6 AI-640: gathers an inland unit inside the rally radius before e
 });
 
 test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the siege', () => {
+test('WP-123-AC6 AI-640: assigns the existing observer to a remembered landing target', () => {
+  const { state, units, tiles, ctx, city, memory, plan, view } = fixture(true, true);
+  initialVisibility(state, ctx);
+  expect(ctx.cache.visible.get(1)?.has(city.tile)).toBe(true);
+  const scout = state.units[units.F!]!;
+  scout.tile = tiles.J!;
+  initialVisibility(state, ctx);
+  expect(ctx.cache.visible.get(1)?.has(city.tile)).toBe(false);
+  expect(state.civs[1]!.seen[city.tile]?.city).toBe(city.id);
+  plan();
+  expect(memory.operation).toMatchObject({ kind: 'landing', stage: 'gather', targetCity: city.id });
+  const command = scoutOperation(state, ctx, 1, memory, view());
+  expect(command).toMatchObject({ type: 'MoveUnit', unit: scout.id });
+  expect(applyCommand(state, command!, ctx).ok).toBe(true);
+  expect(ctx.cache.visible.get(1)?.has(city.tile)).toBe(true);
+});
+
   const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
   plan();
   move();
