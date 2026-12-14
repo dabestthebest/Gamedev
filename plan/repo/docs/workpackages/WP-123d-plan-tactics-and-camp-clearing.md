@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / S |
 | Depends on | [WP-123c](WP-123c-plan-land-operations.md) |
-| Unblocks | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md) |
+| Unblocks | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-123f](WP-123f-defend-coasts-and-size-fleets.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-550..AI-615` |
 

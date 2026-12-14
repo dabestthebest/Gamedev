@@ -6940,7 +6940,7 @@
       "type": "ai",
       "size": "S",
       "deps": ["WP-123c"],
-      "unblocks": ["WP-123"],
+      "unblocks": ["WP-123", "WP-123f"],
       "owns": ["src/ai/**", "tests/acceptance/wp-123d-plan-tactics-and-camp-clearing.test.ts", "docs/progress/log/WP-123d.md"],
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
       "specRefs": ["AI-550..AI-615"],
@@ -6968,6 +6968,24 @@
       "pr": null
     },
     {
+      "id": "WP-123f",
+      "slug": "defend-coasts-and-size-fleets",
+      "title": "Defend coasts and size fleets",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-123d"],
+      "unblocks": ["WP-123"],
+      "owns": ["src/ai/**", "tests/acceptance/wp-123-plan-operations-tactics-and-naval-landings.test.ts", "docs/progress/log/WP-123f.md"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": ["AI-620..AI-630"],
+      "goal": "Respond to coastal threats and size a separate fleet from the land military target.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-123",
       "slug": "plan-operations-tactics-and-naval-landings",
       "title": "Plan operations, tactics and naval landings",
@@ -6977,7 +6995,8 @@
       "size": "M",
       "deps": [
         "WP-123d",
-        "WP-123e"
+        "WP-123e",
+        "WP-123f"
       ],
       "unblocks": [
         "WP-124",
@@ -6998,7 +7017,7 @@
         "docs/design/ai.md"
       ],
       "specRefs": [
-        "AI-620..AI-650"
+        "AI-640..AI-650"
       ],
       "goal": "Reproduce siege staging and retreat and complete the specified overseas invasion fixture without information leaks.",
       "humanCheckpoint": "PT-3",
