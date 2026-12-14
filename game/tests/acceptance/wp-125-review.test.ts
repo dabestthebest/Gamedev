@@ -38,12 +38,24 @@ test('WP-125b-AC3 TEST-430: replay applies a spectator failure prefix once with 
           '1',
           ...overrides,
         ),
-      ).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('EISDIR') });
+      ).rejects.toMatchObject({ code: 1, stderr: expect.stringContaining('EEXIST') });
       const log = 'artifacts/sim-fail-0.json';
       const { checkpoints } = JSON.parse(await readFile(join(dir, log), 'utf8'));
       expect(checkpoints).toHaveLength(2);
       const { stdout } = await invoke(dir, 'replay', log);
       expect(stdout).toBe(`Turn 3: ${checkpoints[1].hash}\n`);
     }
+  });
+}, 30_000);
+
+test('WP-125-AC2 ARCH-970: two runs keep both snapshots for the same game index and round', async () => {
+  await workspace(async (dir) => {
+    const args = ['--size', 'small', '--max-turns', '1', '--save-every', '1'];
+    await invoke(dir, 'sim', ...args, '--seed', '1');
+    const first = join(dir, 'artifacts/sim-save-0-1.json.gz');
+    const contents = await readFile(first);
+    await invoke(dir, 'sim', ...args, '--seed', '2');
+    expect(await readFile(first)).toEqual(contents);
+    expect(await readFile(join(dir, 'artifacts/sim-save-0-1-1.json.gz'))).not.toEqual(contents);
   });
 }, 30_000);

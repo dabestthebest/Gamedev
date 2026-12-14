@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { lstat, mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import type { Ruleset } from '#data/ruleset.ts';
 import { createSave } from '#host/persistence/save.ts';
@@ -16,6 +16,19 @@ export type GameOptions = SetupOptions & {
 };
 
 const samples = new Set([50, 100, 150]);
+async function writeSnapshot(directory: string, stem: string, bytes: Uint8Array) {
+  for (let copy = 0; ; copy++) {
+    const path = join(directory, `${stem}${copy ? '-' + copy : ''}.json.gz`);
+    try {
+      await writeFile(path, bytes, { flag: 'wx' });
+      return;
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST' || !(await lstat(path)).isFile())
+        throw error;
+    }
+  }
+}
+
 function empire(state: Readonly<GameState>, civ: number) {
   const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
   return {
@@ -125,10 +138,7 @@ export async function runGame(
           );
           await store.write(save);
           await mkdir(artifacts, { recursive: true });
-          await writeFile(
-            join(artifacts, `sim-save-${g}-${round}.json.gz`),
-            await store.read(save.id),
-          );
+          await writeSnapshot(artifacts, `sim-save-${g}-${round}`, await store.read(save.id));
           await store.remove(save.id);
         }
       },
