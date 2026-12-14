@@ -155,6 +155,29 @@ test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the sie
   expect(all.filter((id) => state.units[id]?.embarked)).toHaveLength(0);
 });
 
+test('WP-123-AC6 AI-640: sails from port and forms up for four distinct beaches', () => {
+  const { state, memory, city, units, plan, move, advance, view } = fixture(true);
+  plan();
+  move();
+  expect(memory.operation?.stage).toBe('sail');
+  const land = [units.L!, units.M!, units.N!, units.P!];
+  const route = view().landing(city.tile)!;
+  expect(land.every((id) => state.units[id]?.embarked)).toBe(true);
+  expect(land.every((id) => route.depths.get(state.units[id]!.tile)! > 1)).toBe(true);
+  for (let i = 0; i < 8 && memory.operation?.stage !== 'siege'; i++) {
+    advance();
+    plan();
+    move();
+  }
+  expect(memory.operation?.stage, JSON.stringify(land.map((id) => state.units[id]?.tile))).toBe(
+    'siege',
+  );
+  const endpoints = land.map((id) => state.units[id]!.tile);
+  expect(new Set(endpoints).size).toBe(land.length);
+  expect(endpoints.every((tile) => route.beaches.has(tile))).toBe(true);
+  expect(land.every((id) => !state.units[id]?.embarked)).toBe(true);
+});
+
 test('WP-123-AC6 AI-640: assigns distinct legal embark endpoints to all four land units', () => {
   const { state, ctx, memory, units, view, plan, city } = fixture();
   plan();

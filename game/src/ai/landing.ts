@@ -9,6 +9,7 @@ import {
   warRecord,
 } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
+import { distinctDestinations, waterDistances } from './landingRoutes.ts';
 import { simulateSiege } from './siege.ts';
 import { aiView } from './view.ts';
 
@@ -274,22 +275,12 @@ export function moveLanding(
     const scratch = JSON.parse(JSON.stringify(state)) as GameState;
     const frame = createContext(ctx.rules);
     frame.cache.visible.set(civ, new Set(ctx.cache.visible.get(civ)));
-    const options = new Map(group.map((unit) => [unit.id, choices(scratch, frame, unit)]));
-    const owners = new Map<number, number>();
-    const destinations = new Map<number, number>();
-    function assign(id: number, visited: Set<number>): boolean {
-      for (const { tile } of options.get(id)!) {
-        if (visited.has(tile)) continue;
-        visited.add(tile);
-        const owner = owners.get(tile);
-        if (owner !== undefined && !assign(owner, visited)) continue;
-        owners.set(tile, id);
-        destinations.set(id, tile);
-        return true;
-      }
-      return false;
-    }
-    if (!group.every(({ id }) => assign(id, new Set()))) return false;
+    const destinations = distinctDestinations(
+      new Map(
+        group.map((unit) => [unit.id, choices(scratch, frame, unit).map(({ tile }) => tile)]),
+      ),
+    );
+    if (destinations.size !== group.length) return false;
     const moves: Move[] = [];
     for (const unit of group) {
       const candidate = choices(scratch, frame, scratch.units[unit.id]!).find(
@@ -348,19 +339,39 @@ export function moveLanding(
     op.lastProgressTurn = view.turn;
     return;
   }
+  const { neighbours } = view.automation;
+  const staging = distinctDestinations(
+    new Map(
+      [...route.beaches]
+        .sort((a, b) => a - b)
+        .map((beach) => [
+          beach,
+          neighbours(beach)
+            .filter((at) => depth(at) === 1)
+            .toSorted((a, b) => a - b),
+        ]),
+    ),
+  );
+  const lanes = [...staging.values()].map((at) => waterDistances(at, route.depths, neighbours));
+  const available = new Set(lanes.keys());
+  const formation = land.map((unit) => {
+    const index = [...available].sort(
+      (a, b) =>
+        (lanes[a]!.get(unit.tile) ?? Infinity) - (lanes[b]!.get(unit.tile) ?? Infinity) || a - b,
+    )[0];
+    if (index === undefined) return undefined;
+    available.delete(index);
+    return lanes[index];
+  });
   for (const unit of fleet) {
-    const beachDistance = (tile: number) =>
-      Math.min(...[...route.beaches].map((beach) => view.automation.distance(tile, beach)));
+    const lane = formation[land.indexOf(unit)];
+    const remaining = (at: number) => lane?.get(at) ?? depth(at);
     const next = liveMoves(state, ctx, unit)
       .filter(
-        ({ tile }) =>
-          (depth(tile) < depth(unit.tile) ||
-            (op.stage === 'land' &&
-              depth(tile) === depth(unit.tile) &&
-              beachDistance(tile) < beachDistance(unit.tile))) &&
-          (op.stage === 'land' || depth(tile) >= t.LANDING_STAGING_DIST!),
+        ({ tile, path }) =>
+          path.every((at) => route.depths.has(at)) && remaining(tile) < remaining(unit.tile),
       )
-      .sort((a, b) => depth(a.tile) - depth(b.tile) || a.tile - b.tile)[0];
+      .sort((a, b) => remaining(a.tile) - remaining(b.tile) || a.tile - b.tile)[0];
     if (next) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: next.path });
   }
 }
