@@ -23,6 +23,7 @@ export function buildProbes(rules: Ruleset) {
   ];
   const values: (Probe & { turn: number; nominalTurns: number })[] = [];
   let unlocked = false;
+  let typicalCities: number[] = [];
   const wonders = (rules.order.won ?? []).map((id) => ({ id, row: rules.records[id]! }));
   return {
     values,
@@ -65,19 +66,26 @@ export function buildProbes(rules: Ruleset) {
     },
     sample(state: Readonly<GameState>, ctx: Context, civ: number, turn: number) {
       const capital = state.civs[civ]?.capital;
-      if (turn === 50) pending.push({ id: 'P3b', scheduled: turn, cost: district });
+      if (turn === 50) {
+        typicalCities = Object.values(state.cities)
+          .filter(
+            ({ owner, id, foundedTurn }) => owner === civ && id !== capital && foundedTurn <= 30,
+          )
+          .map(({ id }) => id);
+        if (typicalCities.length) pending.push({ id: 'P3b', scheduled: turn, cost: district });
+      }
       for (const probe of [...pending]) {
         if (turn < probe.scheduled) continue;
         const city = capital == null ? undefined : state.cities[capital];
         const prod =
           probe.id === 'P3b'
             ? (quartiles(
-                Object.values(state.cities)
-                  .filter(
-                    ({ owner, id, foundedTurn }) =>
-                      owner === civ && id !== capital && foundedTurn <= 30,
-                  )
-                  .map((entry) => cityYields(state, ctx, entry).production.total),
+                typicalCities.flatMap((id) => {
+                  const entry = state.cities[id];
+                  return entry?.owner === civ
+                    ? [cityYields(state, ctx, entry).production.total]
+                    : [];
+                }),
               ).median ?? 0)
             : city
               ? cityYields(state, ctx, city).production.total
