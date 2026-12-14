@@ -141,6 +141,7 @@ export function attackWithTactics(
   const t = rules.constants.AIOPERATIONS!;
   const minScore = rules.constants.AI!.ATTACK_MIN_SCORE!;
   const op = view.memory?.operation;
+  const gathering = (unit: Unit) => op?.stage === 'gather' && op.units.includes(unit.id);
   const cities = () =>
     Object.values(state.cities).filter(({ owner, tile }) => f.hostile(owner) && f.visible(tile));
   const encampments = () =>
@@ -159,7 +160,7 @@ export function attackWithTactics(
         (unit) =>
           f.military(unit) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
-          !(op?.stage === 'gather' && op.units.includes(unit.id)),
+          (!gathering(unit) || f.ranged(unit)),
       )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();
@@ -262,7 +263,7 @@ export function attackWithTactics(
       }
   }
   for (const unit of own().sort((a, b) => Number(f.siege(b)) - Number(f.siege(a)) || a.id - b.id)) {
-    if (acted.has(unit.id) || !state.units[unit.id]) continue;
+    if (gathering(unit) || acted.has(unit.id) || !state.units[unit.id]) continue;
     const enemies = hostileMilitary();
     const targets = new Map<number, GameState['cities'][number] | Unit | District>();
     for (const enemy of enemies) targets.set(enemy.tile, enemy);

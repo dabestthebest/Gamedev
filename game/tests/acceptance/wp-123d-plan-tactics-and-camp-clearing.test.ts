@@ -79,6 +79,39 @@ test('WP-123d-AC1 AI-580: scored attacks bombard a vulnerable city without a kil
   expect(city.hp).toBeLessThan(hp);
 });
 
+test('WP-123d-AC1 AI-570: a gathering Archer can finish an enemy without leaving the rally', () => {
+  const { state, ctx, units, tiles } = makeState(['gRgAgWg.'], {
+    units: {
+      A: { owner: 0, type: 'unit.archer' },
+      W: { owner: 3, type: 'unit.warrior', hp: 1 },
+    },
+  });
+  const memory = initialMemory(state.meta.turn);
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 1,
+    targetCity: null,
+    units: [units.A!],
+    rally: tiles.R!,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  const shot = { type: 'RangedAttack', civ: 0, unit: units.A!, target: tiles.W! } as const;
+  expect(predict(state, ctx, shot)?.kill).toBe('certain');
+  const acted = attackWithTactics(
+    state,
+    ctx,
+    0,
+    aiView(state, 0, ctx, memory),
+    (command) => !!command && applyCommand(state, command, ctx).ok,
+  );
+  expect(acted.has(units.A!)).toBe(true);
+  expect(state.units[units.W!]).toBeUndefined();
+  expect(state.units[units.A!]!.tile).toBe(tiles.A);
+});
+
 test('WP-123d-AC1 AI-550: a major AI resolves capture choices', () => {
   const { state, ctx, city, unit } = siegeFixture('unit.warrior');
   city.hp = 0;
