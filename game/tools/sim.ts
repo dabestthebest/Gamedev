@@ -138,6 +138,8 @@ function mergeReports(reports: Report[]): Report {
   if (reports.some(({ meta }) => JSON.stringify(meta) !== JSON.stringify(first.meta)))
     throw new Error('Shard metadata does not match');
   const games = reports.flatMap(({ games }) => games).sort((a, b) => a.g - b.g);
+  if (games.some(({ sieges }) => !Array.isArray(sieges)))
+    throw new Error('Shard game records lack WP-126 metrics; rerun the shards');
   if (new Set(games.map(({ g }) => g)).size !== games.length)
     throw new Error('Duplicate game index in shards');
   return {
