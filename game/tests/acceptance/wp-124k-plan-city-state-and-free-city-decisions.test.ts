@@ -83,27 +83,29 @@ test('WP-124k-AC1 AI-860 scenario 18: a city-state only attacks enemies within i
   expectInvariants(state, ctx);
 });
 
-test.each([0, 500])(
-  'WP-124k-AC2 AI-870 scenario 49: levy respects the gold reserve with %i gold',
-  (gold) => {
-    const { state, ctx, tiles, units } = cityStateFixture(gold);
-    state.diplomacy.pairs['0:1']!.status = 'war';
-    ctx.cache.visible.get(0)!.add(tiles.X!);
-    const commands: Command[] = [];
-    planCityStateDiplomacy(
-      0,
-      () => aiView(state, 0, ctx),
-      (command) => {
-        if (!applyCommand(state, command, ctx).ok) return false;
-        commands.push(command);
-        return true;
-      },
-    );
-    expect(commands).toEqual(gold ? [{ type: 'LevyMilitary', civ: 0, cityState: 2 }] : []);
-    expect(state.units[units.A!]!.owner).toBe(gold ? 0 : 2);
-    expectInvariants(state, ctx);
-  },
-);
+function checkLevy(gold: number) {
+  const { state, ctx, tiles, units } = cityStateFixture(gold);
+  state.diplomacy.pairs['0:1']!.status = 'war';
+  ctx.cache.visible.get(0)!.add(tiles.X!);
+  const commands: Command[] = [];
+  planCityStateDiplomacy(
+    0,
+    () => aiView(state, 0, ctx),
+    (command) => {
+      if (!applyCommand(state, command, ctx).ok) return false;
+      commands.push(command);
+      return true;
+    },
+  );
+  expect(commands).toEqual(gold ? [{ type: 'LevyMilitary', civ: 0, cityState: 2 }] : []);
+  expect(state.units[units.A!]!.owner).toBe(gold ? 0 : 2);
+  expectInvariants(state, ctx);
+}
+
+test('WP-124k-AC2 AI-870 scenario 49: levy preserves the gold reserve', () => {
+  checkLevy(0);
+  checkLevy(500);
+});
 
 test.each([
   ['diff.prince', 1, 4],
@@ -131,31 +133,33 @@ test.each([
   },
 );
 
-test.each([0, 50])(
-  'WP-124k-AC3 AI-880 scenario 50: a Free City with %i wall HP only strikes if its walls stand',
-  (wallHp) => {
-    const { state, ctx, units, tiles } = makeState(['gAgWgXg.g.'], {
-      units: {
-        X: { owner: 0, type: 'unit.settler' },
-        W: { owner: 1, type: 'unit.warrior', hp: 60 },
-        A: { owner: 1, type: 'unit.archer', hp: 40 },
-      },
-    });
-    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.X! }, ctx).ok).toBe(true);
-    const city = Object.values(state.cities)[0]!;
-    const free = state.civs.find(({ kind }) => kind === 'freeCities')!;
-    for (const tile of state.map.tiles) if (tile.city === city.id) tile.owner = free.id;
-    city.owner = free.id;
-    state.civs[0]!.capital = null;
-    free.alive = true;
-    city.wallHp = wallHp;
-    state.meta.activeCiv = free.id;
-    state.meta.phase = 'ai';
-    initialVisibility(state, ctx);
-    const commands = planCivTurn(state, free.id, ctx);
-    expect(commands.map(({ type }) => type)).toEqual(
-      wallHp ? ['CityStrike', 'SetAIMemory', 'EndTurn'] : ['SetAIMemory', 'EndTurn'],
-    );
-    if (wallHp) expect(commands[0]).toMatchObject({ city: city.id, target: tiles.A });
-  },
-);
+function checkFreeCityStrike(wallHp: number) {
+  const { state, ctx, units, tiles } = makeState(['gAgWgXg.g.'], {
+    units: {
+      X: { owner: 0, type: 'unit.settler' },
+      W: { owner: 1, type: 'unit.warrior', hp: 60 },
+      A: { owner: 1, type: 'unit.archer', hp: 40 },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.X! }, ctx).ok).toBe(true);
+  const city = Object.values(state.cities)[0]!;
+  const free = state.civs.find(({ kind }) => kind === 'freeCities')!;
+  for (const tile of state.map.tiles) if (tile.city === city.id) tile.owner = free.id;
+  city.owner = free.id;
+  state.civs[0]!.capital = null;
+  free.alive = true;
+  city.wallHp = wallHp;
+  state.meta.activeCiv = free.id;
+  state.meta.phase = 'ai';
+  initialVisibility(state, ctx);
+  const commands = planCivTurn(state, free.id, ctx);
+  expect(commands.map(({ type }) => type)).toEqual(
+    wallHp ? ['CityStrike', 'SetAIMemory', 'EndTurn'] : ['SetAIMemory', 'EndTurn'],
+  );
+  if (wallHp) expect(commands[0]).toMatchObject({ city: city.id, target: tiles.A });
+}
+
+test('WP-124k-AC3 AI-880 scenario 50: a Free City only strikes if its walls stand', () => {
+  checkFreeCityStrike(0);
+  checkFreeCityStrike(50);
+});
