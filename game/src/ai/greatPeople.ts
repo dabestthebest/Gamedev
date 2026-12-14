@@ -333,8 +333,7 @@ export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) 
     const row = people.rules.records[person]!;
     const domain = people.rules.records[String(row.class)]?.aura;
     const activate = { type: 'ActivateGreatPerson', civ, unit: unit.id } as const;
-    if (typeof domain === 'string') {
-      if (retirement(people, person, unit, domain) && attempt(activate)) continue;
+    if (typeof domain === 'string' && !retirement(people, person, unit, domain)) {
       const units = domainUnits(people, domain).filter(({ id }) => id !== unit.id);
       const assigned = units.filter(({ id }) => people.operation?.units.includes(id));
       const group = assigned.length ? assigned : largestGroup(people, units);

@@ -69,6 +69,25 @@ function fixture() {
   return { ...f, view, commands, attempt };
 }
 
+test('WP-124h-AC3 AI-790: an obsolete General travels to city territory to retire', () => {
+  const { state, ctx, units, tiles, view, commands, attempt } = fixture();
+  const unit = units.P!;
+  const person = 'person.boudica';
+  state.greatPeople.units[unit] = { person };
+  state.greatPeople.claimed[person] = {
+    civ: 0,
+    city: state.civs[0]!.capital,
+    turn: state.meta.turn,
+  };
+  for (const id of [units.A!, units.B!, units.C!]) state.units[id]!.type = 'unit.infantry';
+  useGreatPeople(0, view, attempt);
+  expect(commands).toEqual([
+    { type: 'MoveUnit', civ: 0, unit, path: [tiles.B!, tiles.A!] },
+    { type: 'ActivateGreatPerson', civ: 0, unit },
+  ]);
+  expectInvariants(state, ctx);
+});
+
 test('WP-124h-AC3 AI-790: a Great Person searches for a safe detour', () => {
   const { state, ctx, units, tiles } = makeState(
     Array.from({ length: 9 }, (_, r) =>
