@@ -187,7 +187,7 @@ export {
 } from '#rules/culture/selectors.ts';
 export { availableResearch, researchCost, researchPath } from '#rules/tech/selectors.ts';
 export { predict, siegeCityStrength } from '#rules/combat/land.ts';
-export { damage as combatDamage, woundPenalty } from '#rules/combat/math.ts';
+export { damage as combatDamage, unitDefender, woundPenalty } from '#rules/combat/math.ts';
 export {
   allianceLevel,
   attitude,

@@ -4,6 +4,7 @@ import {
   publicAvailableMoments,
   referenceUnitRoute,
   siegeCityStrength,
+  unitDefender,
   unitSlot,
   validateCommand,
 } from '#rules/api.ts';
@@ -272,7 +273,11 @@ export function attackWithTactics(
       continue;
     const enemies = hostileMilitary();
     const targets = new Map<number, GameState['cities'][number] | Unit | District>();
-    for (const enemy of enemies) targets.set(enemy.tile, enemy);
+    for (const { tile } of enemies) {
+      if (targets.has(tile)) continue;
+      const defender = unitDefender(state, rules, tile, civ);
+      if (defender) targets.set(tile, defender);
+    }
     for (const district of encampments()) targets.set(district.tile, district);
     for (const city of cities()) targets.set(city.tile, city);
     const choices = [...targets]
