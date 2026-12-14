@@ -1,0 +1,45 @@
+import type { Ruleset } from '#data/ruleset.ts';
+import { planBatch } from '#host/syncAIHost.ts';
+import { applyCommand, checkInvariants, hashState } from '#rules/api.ts';
+import type { Command, GameEvent, GameState, createContext } from '#rules/api.ts';
+
+type Context = ReturnType<typeof createContext<Ruleset>>;
+type Options = {
+  rounds?: number;
+  maxTurn?: number;
+  checkRound?: boolean;
+  onRound?: (state: Readonly<GameState>) => void | Promise<void>;
+  onCommand?: (command: Command, state: Readonly<GameState>, events: readonly GameEvent[]) => void;
+  onPlan?: (civ: number, milliseconds: number) => void;
+};
+
+export async function playRounds(state: GameState, ctx: Context, options: Options = {}) {
+  const limit = Math.min(
+    options.maxTurn ?? Infinity,
+    state.meta.turn + (options.rounds ?? Infinity) - 1,
+  );
+  while (state.meta.phase !== 'ended' && state.meta.turn <= limit) {
+    const started = performance.now();
+    const batch = planBatch(state, ctx.rules);
+    options.onPlan?.(batch.civ, performance.now() - started);
+    const last = batch.commands.at(-1);
+    if (last?.type !== 'EndTurn' || last.force)
+      throw new Error(`aiBlockerUnresolved: civ ${batch.civ}`);
+    const turn = state.meta.turn;
+    let rounded = false;
+    for (const command of batch.commands) {
+      const result = applyCommand(state, command, ctx);
+      if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
+      options.onCommand?.(command, state, result.events);
+      rounded ||= result.events.some(({ type }) => type === 'RoundStarted');
+    }
+    if (hashState(state) !== batch.hashAfter) throw new Error('Synchronous AI divergence');
+    if (rounded || state.meta.turn !== turn) {
+      if (options.checkRound) {
+        const errors = checkInvariants(state, ctx);
+        if (errors.length) throw new Error(errors.map(({ message }) => message).join('; '));
+      }
+      await options.onRound?.(state);
+    }
+  }
+}
