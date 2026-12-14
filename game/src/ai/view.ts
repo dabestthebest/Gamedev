@@ -589,13 +589,18 @@ export function aiView(
             return knownCities.find(
               ({ queue: [item] }) => item?.kind === 'project' && item.id === 'proj.utopia',
             )?.id;
-          if (warned('domination'))
-            return knownCities
+          if (
+            state.meta.setup.victories.domination &&
+            (warned('domination') || (!warned('science') && state.meta.setup.players.length >= 4))
+          ) {
+            const capital = knownCities
               .filter(
                 (city) =>
                   city.founder !== id && state.civs[city.founder]?.originalCapital === city.id,
               )
               .sort((a, b) => b.acquired.turn - a.acquired.turn || a.id - b.id)[0]?.id;
+            if (capital !== undefined) return capital;
+          }
           const components = Object.values(state.victory.spaceComponents[id] ?? {});
           const count = (city: number) => components.filter((site) => site === city).length;
           return knownCities

@@ -8,7 +8,8 @@ import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { transact } from '#rules/engine/transaction.ts';
-import { refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
+import { transferCity } from '#rules/engine/cities.ts';
+import { refreshCiv, refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 function fixture(human = true, third = false) {
@@ -165,6 +166,30 @@ test('WP-124j-AC5 WP-124j-AC6 AI-850 scenarios 15 and 29: denial claims are capp
   refresh();
   expect(memory.numbers.denialTarget).toBeUndefined();
   expectInvariants(state, f.ctx);
+});
+
+test('WP-124j-AC5 AI-850: visible captured capitals are denial targets before a warning', () => {
+  const f = fixture(false, true);
+  const { state, ctx, memory } = f;
+  state.meta.setup.players.push({ civType: 'civ.egypt', human: false });
+  f.attitude(0, 1, -40);
+  const city = state.civs[2]!.capital!;
+  state.units[f.units.H!]!.tile = f.tiles.C! - 1;
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (tx) => {
+      transferCity(state, tx, state.cities[city]!, 1, 'captured');
+      refreshCiv(state, tx, 0, f.units.H!);
+    },
+    { logged: new Set(), depthMax: 16, deliver: true },
+  );
+  expect(state.victory.warnings).toEqual([]);
+  const v = f.view();
+  updateDenial(v.strategy(), v, memory);
+  expect(memory.numbers.denialTarget).toBe(1);
+  expect(memory.numbers.denialCity).toBe(city);
 });
 
 test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: joint war launches a gathered army and recruits ally support', () => {
