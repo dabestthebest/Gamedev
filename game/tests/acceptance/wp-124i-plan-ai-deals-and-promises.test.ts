@@ -1,9 +1,13 @@
 import { expect, test } from 'vitest';
 import { planDeals } from '#ai/diplomacyDeals.ts';
+import { planCivTurn } from '#ai/plan.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
+import { SYSTEMS } from '#rules/_generated/registry.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import { revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 function fixture(human = true, hp = 10) {
@@ -179,4 +183,53 @@ test('WP-124i-AC5 WP-124i-AC6 AI-825 scenario 48: request a triggered promise on
   });
   expect(f.relation.cooldowns['promise:promise.no_settling']).toBeGreaterThan(80);
   expect(f.run()).toEqual([]);
+});
+
+test('WP-124i-AC5 AI-210 AI-825: a settler does not head toward a promised exclusion zone', () => {
+  for (const promised of [false, true]) {
+    const { state, ctx, units, tiles } = makeState(
+      ['gAg.g.gSg.g.g.g.g.gBg.g.', ' g.g.g.g.g.g.g.g.g.g.g.g.', 'g.g.g.g.g.g.g.g.g.g.g.g.'],
+      {
+        turn: 80,
+        civs: [{ civType: 'civ.rome' }, { civType: 'civ.korea', human: true }],
+        units: {
+          A: { owner: 0, type: 'unit.settler' },
+          S: { owner: 0, type: 'unit.settler' },
+          B: { owner: 1, type: 'unit.settler' },
+        },
+      },
+    );
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.A! }, ctx).ok).toBe(true);
+    state.meta.activeCiv = 1;
+    expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.B! }, ctx).ok).toBe(true);
+    state.meta.activeCiv = 0;
+    state.diplomacy.pairs['0:1']!.met = 80;
+    if (promised)
+      state.diplomacy.views['1>0']!.promises.push({
+        kind: 'promise.no_settling',
+        made: 75,
+        until: 100,
+        state: 'active',
+      });
+    transact(
+      state,
+      ctx,
+      SYSTEMS,
+      (tx) =>
+        revealTiles(
+          state,
+          tx,
+          0,
+          state.map.tiles.map((_, i) => i),
+        ),
+      { logged: new Set(), depthMax: 16, deliver: true },
+    );
+    const commands = planCivTurn(state, 0, ctx);
+    const target = state.ai[0]!.numbers[`settleTarget.${units.S}`];
+    const v = aiView(state, 0, ctx);
+    if (!promised)
+      expect(commands.some((cmd) => cmd.type === 'MoveUnit' && cmd.unit === units.S)).toBe(true);
+    expect(target === undefined || v.automation.distance(target, tiles.B!) > 5).toBe(promised);
+    expectInvariants(state, ctx);
+  }
 });

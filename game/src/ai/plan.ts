@@ -175,6 +175,7 @@ export function planCivTurn(
         civ,
         ctx,
         current.explored,
+        current.allowsSettlement,
       )(id, settleTargets, current.legal());
       if (!plan) continue;
       if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);

@@ -46,7 +46,7 @@ import {
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
-import { denouncedEither, isMet } from '#rules/diplomacy/selectors.ts';
+import { denouncedEither, isMet, viewOf } from '#rules/diplomacy/selectors.ts';
 import { meetsSite } from '#rules/greatpeople/selectors.ts';
 import {
   isCoastal,
@@ -520,6 +520,22 @@ export function aiView(
       };
     },
     keepsPromises: (command: Command) => !promiseBreaks(state, ctx.rules, command).length,
+    allowsSettlement: (tile: number) =>
+      !state.civs.some(
+        ({ id, kind }) =>
+          id !== civ &&
+          kind === 'major' &&
+          viewOf(state, id, civ)?.promises.some(
+            ({ kind, state }) => kind === 'promise.no_settling' && state === 'active',
+          ) &&
+          tiles.some(
+            (cell, at) =>
+              (visible(at)
+                ? cell.city !== null && state.cities[cell.city]?.tile === at && cell.owner === id
+                : own?.seen[at]?.cityPopulation != null && own.seen[at]?.owner === id) &&
+              distance(tile, at) <= ctx.rules.constants.DIP!.SETTLE_NEAR_RANGE!,
+          ),
+      ),
     treatyPlanning: () => {
       const { rules } = ctx;
       const weariness = {
