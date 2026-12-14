@@ -129,6 +129,54 @@ test('WP-124h-AC3 AI-790: a Great Person searches for a safe detour', () => {
   expectInvariants(state, ctx);
 });
 
+test('WP-124h-AC3 AI-790 scenario 46: Nelson retires in Harbor territory without moving away from the fleet', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgHgP~A~B~.', ' g.g.g.~C~.~.'], {
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      P: { owner: 0, type: 'unit.great_admiral' },
+      A: { owner: 0, type: 'unit.galley' },
+      B: { owner: 0, type: 'unit.galley' },
+      C: { owner: 0, type: 'unit.galley' },
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.civs[0]!.capital!;
+  const harbor = tiles.A!;
+  for (const tile of [tiles.H!, tiles.P!, harbor])
+    Object.assign(state.map.tiles[tile]!, { city, owner: 0 });
+  state.districts.byTile[harbor] = {
+    tile: harbor,
+    city,
+    type: 'dist.harbor',
+    builtAs: 'dist.harbor',
+    complete: true,
+    pillaged: false,
+    hp: 0,
+    progress: 0,
+    cost: 0,
+    strikeTurn: null,
+    buildings: [],
+  };
+  const unit = units.P!;
+  const person = 'person.horatio_nelson';
+  state.greatPeople.units[unit] = { person };
+  state.greatPeople.claimed[person] = { civ: 0, city, turn: state.meta.turn };
+  const commands: Command[] = [];
+  useGreatPeople(
+    0,
+    () => aiView(state, 0, ctx),
+    (command) => {
+      if (!applyCommand(state, command, ctx).ok) return false;
+      commands.push(command);
+      return true;
+    },
+  );
+  expect(commands).toEqual([{ type: 'ActivateGreatPerson', civ: 0, unit }]);
+  for (const ship of [units.A!, units.B!, units.C!])
+    expect(state.units[ship]!.xp).toBeGreaterThan(0);
+  expectInvariants(state, ctx);
+});
+
 test('WP-124h-AC3 AI-790: an unassigned General approaches the largest connected group', () => {
   const { state, ctx, units, tiles, view, commands, attempt } = fixture();
   const unit = units.P!;
