@@ -38,7 +38,10 @@ export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => bo
   return (
     command: Extract<
       Command,
-      { type: 'UpgradeUnit' | 'PurchaseTile' | 'PurchaseItem' | 'LevyMilitary' }
+      {
+        type:
+          'UpgradeUnit' | 'PurchaseTile' | 'PurchaseItem' | 'LevyMilitary' | 'PatronizeGreatPerson';
+      }
     >,
   ) => {
     if (remaining <= 0 || !attempt(command)) return false;

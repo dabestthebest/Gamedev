@@ -15,6 +15,7 @@ import {
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
+import { recruitGreatPeople, useGreatPeople } from './greatPeople.ts';
 import { moveLanding, planLanding } from './landing.ts';
 import { positionNavy, recruitNavy, sawHostileShip } from './naval.ts';
 import { scoutOperation } from './operationScout.ts';
@@ -193,6 +194,7 @@ export function planCivTurn(
     recruitScouts(view(), attempt);
     const purchase = purchaseBudget(ctx.rules, attempt);
     manageUnits(view, civ, attempt, purchase);
+    if (majorAI && ctx.rules.constants.AIWORLD) recruitGreatPeople(civ, view, attempt, purchase);
     planCityProduction(
       state,
       ctx,
@@ -228,6 +230,7 @@ export function planCivTurn(
       moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
       moveLanding(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
     }
+    if (majorAI && ctx.rules.constants.AIWORLD) useGreatPeople(civ, view, attempt);
     if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
     if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
     if (

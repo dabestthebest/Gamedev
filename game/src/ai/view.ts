@@ -14,14 +14,17 @@ import {
   districtActive,
   getBlockers,
   goldBalance,
+  greatPeopleDashboard,
   isVisible,
   legalCommands,
   levyPrice,
   lineOfSight,
+  loyaltyOf,
   predict,
   productionRemaining,
   reachablePaths,
   referenceUnitRoute,
+  researchCost,
   resourceVisible,
   suzerainMargin,
   suzerainOf,
@@ -33,6 +36,7 @@ import type { Command, GameState, createContext } from '#rules/api.ts';
 import { dangerSelector } from '#rules/combat/selectors.ts';
 import { districtCost } from '#rules/districts/selectors.ts';
 import { isMet } from '#rules/diplomacy/selectors.ts';
+import { meetsSite } from '#rules/greatpeople/selectors.ts';
 import {
   isCoastal,
   isImpassableTerrain,
@@ -43,6 +47,7 @@ import {
 import { atWar, canEmbark, canEnterOcean, canEnterTerritory } from '#rules/movement/selectors.ts';
 import type { PressureWorld } from '#rules/religion/selectors.ts';
 import { improvementTriggersEureka } from '#rules/tech/improvements/selectors.ts';
+import { civEra, eurekaPool, futureTechCost, hasEureka, techRow } from '#rules/tech/selectors.ts';
 import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
@@ -610,6 +615,144 @@ export function aiView(
       },
     },
     legal,
+    greatPeople: () => {
+      const { rules } = ctx;
+      const ai = rules.constants.AI!;
+      const research = state.tech.civs[civ];
+      const targets = (person: Extract<Command, { type: 'RecruitGreatPerson' }>['person']) =>
+        cities.filter((city) => meetsSite(state, rules, city, person));
+      const cityTiles = new Map<number, number[]>();
+      for (const [tile, { city }] of tiles.entries()) {
+        if (city == null || state.cities[city]?.owner !== civ) continue;
+        const list = cityTiles.get(city) ?? [];
+        list.push(tile);
+        cityTiles.set(city, list);
+      }
+      const eureka = (tech: Parameters<typeof researchCost>[3]) =>
+        research && hasEureka(tech) && !research.known.includes(tech) && !(tech in research.boosted)
+          ? ((researchCost(state, rules, civ, tech) ?? 0) *
+              (rules.constants.TECH?.EUREKA_PERCENT ?? 30)) /
+            500
+          : 0;
+      const loyalty = cities.flatMap((city) => {
+        const record = loyaltyOf(state, ctx, city.id);
+        return record ? [{ city, ...record }] : [];
+      });
+      const wonders = Object.entries(state.wonders.sites).flatMap(([tile, site]) => {
+        if (state.cities[site.city]?.owner !== civ) return [];
+        const row = rules.records[site.wonder]!;
+        return [
+          {
+            city: site.city,
+            tile: Number(tile),
+            era: row.era,
+            cost: Number(row.cost),
+            remaining: Math.max(0, Number(row.cost) - site.progress),
+          },
+        ];
+      });
+      const units = ownUnits();
+      return {
+        rules,
+        focus: memory?.focus,
+        faith: own?.faith ?? 0,
+        reserve:
+          10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),
+        offers: () => greatPeopleDashboard(state, ctx, civ).rows,
+        targets,
+        cityTiles,
+        cityAt: (tile: number) => cities.find(({ id }) => id === tiles[tile]?.city),
+        hasCoastalCity: cities.some(({ tile }) =>
+          isCoastal(state, tile, (adjacent) => (explored(adjacent) ? tiles[adjacent] : undefined)),
+        ),
+        eureka,
+        eurekaPool: (eras: readonly string[]) =>
+          eurekaPool(state, rules, civ, (era) => eras.includes(era)).map(({ id }) => eureka(id)),
+        loyalty,
+        wonders,
+        cities,
+        capital: own?.capital,
+        researched: research?.known ?? [],
+        yieldWeight: (yieldId: string) =>
+          (rules.constants.AIPLANNING?.[
+            `${(memory?.focus ?? 'balanced').toUpperCase()}_W_${yieldId.toUpperCase()}`
+          ] ??
+            ai[`BALANCED_W_${yieldId.toUpperCase()}`] ??
+            0) / 100,
+        scienceGrant: (city: GameState['cities'][number], params: Record<string, unknown>) => {
+          if (!research) return 0;
+          const era = Number(rules.records[civEra(state, ctx, civ)]?.eraIndex);
+          const costs = (rules.order.tech ?? []).flatMap((id) => {
+            const row = techRow(rules, id as Parameters<typeof researchCost>[3]);
+            return row &&
+              !research.known.includes(row.id) &&
+              Number(rules.records[row.era]?.eraIndex) >= era
+              ? [row.cost]
+              : [];
+          });
+          const campus = Object.values(state.districts.byTile).find(
+            (site) =>
+              site.city === city.id &&
+              site.complete &&
+              baseDistrictType(rules, site.type) === 'dist.campus',
+          );
+          const mountains = campus
+            ? neighbours(state, campus.tile).filter(
+                (tile) => known(tile) && tiles[tile]?.relief === 'mountain',
+              ).length
+            : 0;
+          const wonders = tiles.filter(
+            (tile, index) =>
+              distance(city.tile, index) <= 3 && explored(index) && tile.naturalWonder,
+          ).length;
+          const base = costs.length
+            ? Math.min(...costs)
+            : futureTechCost(rules, research.futureTechs);
+          const pct =
+            Number(params.pct ?? 0) +
+            mountains * Number(params.perMountain ?? 0) +
+            wonders * Number(params.perNaturalWonder ?? 0);
+          return Math.floor((base * pct) / 100) / 5;
+        },
+        units,
+        militaryTarget: militaryTarget(),
+        people: units.flatMap((unit) => {
+          const person = state.greatPeople.units[unit.id]?.person;
+          return person ? [{ unit, person }] : [];
+        }),
+        hasBuilding: (city: number, building: string) =>
+          Object.values(state.districts.byTile).some(
+            (site) =>
+              site.city === city &&
+              districtActive(state, rules, site) &&
+              site.buildings.some(
+                ({ id, pillaged }) =>
+                  !pillaged && (id === building || rules.records[id]?.replaces === building),
+              ),
+          ),
+        operation: memory?.operation,
+        distance,
+        enemies: Object.values(state.units).filter(
+          ({ owner, tile }) => hostile(owner) && visible(tile),
+        ),
+        reachable: (unit: GameState['units'][number]) =>
+          reachablePaths(
+            state,
+            ctx,
+            unit.id,
+            (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
+          ),
+        route: (unit: GameState['units'][number], goals: readonly number[]) => {
+          const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+            unitId: unit.id,
+            maxTurns: tiles.length,
+          });
+          return route?.path.every(({ tile }) => known(tile) && dangerTo(unit, tile) === 0)
+            ? route
+            : null;
+        },
+      };
+    },
     religionChoice,
     pantheonChoice: () =>
       getBlockers(state, civ, ctx).some(({ kind }) => kind === 'pantheon')
