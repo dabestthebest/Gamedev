@@ -9,9 +9,8 @@ import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { openSlots } from '#rules/religion/prophets.ts';
 import type { CivId, GreatPersonClassId, GreatPersonId, UnitTypeId } from '#rules/state/ids.ts';
 import { createUnit } from '#rules/units/placement.ts';
-import { meetsSite } from './activation.ts';
 import { classes, greatPersonCost, offer, prophet, recomputeOffers } from './offers.ts';
-import { canStillGetProphet } from './selectors.ts';
+import { canStillGetProphet, meetsSite } from './selectors.ts';
 
 type Method = Extract<GameEvent, { type: 'GreatPersonRecruited' }>['method'];
 type Currency = 'gold' | 'faith';

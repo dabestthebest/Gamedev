@@ -14,6 +14,27 @@ interface TechRow {
 
 export const futureTech = 'tech.future_tech';
 
+const noEureka = new Set(['tech.pottery', 'tech.mining', 'tech.animal_husbandry', futureTech]);
+export const hasEureka = (tech: TechId) => !noEureka.has(tech);
+
+export function eurekaPool(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  inEra: (era: string) => boolean,
+) {
+  const research = state.tech.civs[civ];
+  if (!research) return [];
+  return ((rules.order.tech ?? []) as readonly TechId[])
+    .flatMap((id) => {
+      const tech = techRow(rules, id);
+      if (!tech || !hasEureka(id) || research.known.includes(id) || id in research.boosted)
+        return [];
+      return inEra(tech.era) ? [tech] : [];
+    })
+    .sort((a, b) => a.col - b.col || a.row - b.row);
+}
+
 export function civEra(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   const { rules } = ctx;
   return (state.tech.civs[civ]?.known ?? []).reduce<EraId>((highest, tech) => {

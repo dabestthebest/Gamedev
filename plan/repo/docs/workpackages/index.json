@@ -5781,7 +5781,8 @@
         "WP-027a",
         "WP-121",
         "WP-124",
-        "WP-124h"
+        "WP-124h",
+        "WP-124n"
       ],
       "owns": [
         "src/rules/_generated/registry.ts",
@@ -7302,12 +7303,14 @@
       "deps": [
         "WP-117",
         "WP-134",
-        "WP-124g"
+        "WP-124g",
+        "WP-124n"
       ],
       "unblocks": [
         "WP-124"
       ],
       "owns": [
+        "src/ai/civicEconomy.ts",
         "src/ai/greatPeople.ts",
         "src/ai/plan.ts",
         "src/ai/view.ts",
@@ -7499,6 +7502,32 @@
       "reads": ["AGENTS.md", "docs/design/victory-flow.md"],
       "specRefs": [],
       "goal": "Register the required VIC-200 fields for victory denial and envoy reserves.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124n",
+      "slug": "expose-great-person-planning-selectors",
+      "title": "Expose Great Person planning selectors",
+      "milestone": "M3",
+      "lane": "C",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-117"],
+      "unblocks": ["WP-124h"],
+      "owns": [
+        "src/rules/greatpeople/{activation,recruitment,selectors}.ts",
+        "src/rules/tech/{eurekas,greatPersonResearch,selectors,system}.ts",
+        "src/rules/citystates/quests.ts",
+        "src/rules/diplomacy/alliances.ts",
+        "tests/acceptance/wp-124n-expose-great-person-planning-selectors.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-117-activate-great-people-and-transfer-great-works.md,WP-124h-plan-great-people.md,WP-124n-expose-great-person-planning-selectors.md}",
+        "docs/progress/log/WP-124n.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/great-people.md", "docs/design/technology.md"],
+      "specRefs": [],
+      "goal": "Expose the existing Great Person site and eureka eligibility queries without changing rules behavior.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

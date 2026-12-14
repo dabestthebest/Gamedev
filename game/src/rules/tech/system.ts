@@ -3,11 +3,12 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { completeTech } from './completion.ts';
-import { boostTech, eurekaPool } from './eurekas.ts';
+import { boostTech } from './eurekas.ts';
 import { grantFreeTechs } from './freeTech.ts';
 import { applyGreatPersonResearch } from './greatPersonResearch.ts';
 import {
   availableResearch,
+  eurekaPool,
   futureTech,
   hasCompletedTree,
   researchCost,
