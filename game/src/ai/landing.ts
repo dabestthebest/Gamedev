@@ -274,9 +274,27 @@ export function moveLanding(
     const scratch = JSON.parse(JSON.stringify(state)) as GameState;
     const frame = createContext(ctx.rules);
     frame.cache.visible.set(civ, new Set(ctx.cache.visible.get(civ)));
+    const options = new Map(group.map((unit) => [unit.id, choices(scratch, frame, unit)]));
+    const owners = new Map<number, number>();
+    const destinations = new Map<number, number>();
+    function assign(id: number, visited: Set<number>): boolean {
+      for (const { tile } of options.get(id)!) {
+        if (visited.has(tile)) continue;
+        visited.add(tile);
+        const owner = owners.get(tile);
+        if (owner !== undefined && !assign(owner, visited)) continue;
+        owners.set(tile, id);
+        destinations.set(id, tile);
+        return true;
+      }
+      return false;
+    }
+    if (!group.every(({ id }) => assign(id, new Set()))) return false;
     const moves: Move[] = [];
     for (const unit of group) {
-      const candidate = choices(scratch, frame, scratch.units[unit.id]!)[0];
+      const candidate = choices(scratch, frame, scratch.units[unit.id]!).find(
+        ({ tile }) => tile === destinations.get(unit.id),
+      );
       if (!candidate) return false;
       const command: Move = { type: 'MoveUnit', civ, unit: unit.id, path: candidate.path };
       if (

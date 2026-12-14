@@ -4,14 +4,19 @@ import { planLandOperation } from '#ai/operations.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
 import { createBitset, encodeBitset, setBit } from '#core/bitset.ts';
-import { applyCommand } from '#rules/api.ts';
+import { applyCommand, isWater } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-function fixture() {
+function fixture(landing = false) {
   const { state, ctx, units, tiles } = makeState(
-    ['gA~S~.~.~.~.gXg.g.', ' gL~T~.~.~.~.g.g.g.', 'gMgN~.~.~.~.g.g.g.', ' g.gP~.~.~.~.g.g.g.'],
+    [
+      landing ? 'gA~S~.~.~.~BgEg.g.' : 'gA~S~.~.~.~.gXg.g.',
+      landing ? ' gL~T~.~.~.~CgFgXg.' : ' gL~T~.~.~.~.g.g.g.',
+      landing ? 'gMgN~.~.~.~DgGg.g.' : 'gMgN~.~.~.~.g.g.g.',
+      landing ? ' g.gP~.~.~.~IgHg.g.' : ' g.gP~.~.~.~.g.g.g.',
+    ],
     {
       activeCiv: 1,
       turn: 80,
@@ -75,7 +80,10 @@ function fixture() {
   const move = () => moveLanding(state, ctx, 1, memory, attempt);
   const advance = () => {
     state.meta.turn++;
-    for (const unit of Object.values(state.units)) unit.moves = unit.maxMoves;
+    for (const unit of Object.values(state.units)) {
+      unit.moves = unit.maxMoves;
+      unit.movementLocked = false;
+    }
     ctx.cache.visible.set(1, new Set(all));
   };
   return { state, ctx, city, units, tiles, memory, view, plan, move, advance };
@@ -94,8 +102,8 @@ test('WP-123-AC6 AI-640: overseas reachability requires embarkation and ocean te
   expect(view().landing(city.tile)?.port).toBe(tiles.A);
 });
 
-test('WP-123-AC1 WP-123-AC6 AI-640: assembles, embarks and disembarks an escorted overseas army', () => {
-  const { state, memory, city, tiles, plan, move, advance, view } = fixture();
+test('WP-123-AC6 AI-640: transitions from embark to sail in one turn', () => {
+  const { state, memory, city, tiles, plan, move } = fixture();
   plan();
   expect(memory.operation).toMatchObject({
     kind: 'landing',
@@ -107,11 +115,32 @@ test('WP-123-AC1 WP-123-AC6 AI-640: assembles, embarks and disembarks an escorte
   move();
   expect(memory.operation?.stage).toBe('sail');
   expect(all.filter((id) => state.units[id]?.embarked)).toHaveLength(4);
-  for (let i = 0; i < 8 && memory.operation?.stage !== 'siege'; i++) {
-    advance();
-    plan();
-    move();
+});
+
+test('WP-123-AC1 WP-123-AC6 AI-640: disembarks all land units and starts the siege', () => {
+  const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
+  plan();
+  move();
+  expect(memory.operation?.stage).toBe('sail');
+  const all = memory.operation!.units;
+  const land = [units.L!, units.M!, units.N!, units.P!];
+  expect(land.every((id) => state.units[id]?.embarked)).toBe(true);
+  const staging = [tiles.B!, tiles.C!, tiles.D!, tiles.I!];
+  const beaches = [tiles.E!, tiles.F!, tiles.G!, tiles.H!];
+  for (const [index, id] of land.entries()) {
+    state.units[id]!.tile = staging[index]!;
   }
+  state.units[units.S!]!.tile = staging[0]!;
+  state.units[units.T!]!.tile = staging[3]!;
+  advance();
+  const route = view().landing(city.tile)!;
+  expect(new Set(beaches).size).toBe(land.length);
+  for (const [index, id] of land.entries()) {
+    expect(route.beaches.has(beaches[index]!)).toBe(true);
+    expect(view().automation.reachable(id).has(beaches[index]!)).toBe(true);
+  }
+  plan();
+  move();
   expect(
     memory.operation?.stage,
     JSON.stringify({
@@ -126,10 +155,48 @@ test('WP-123-AC1 WP-123-AC6 AI-640: assembles, embarks and disembarks an escorte
   expect(all.filter((id) => state.units[id]?.embarked)).toHaveLength(0);
 });
 
-test('WP-123-AC6 AI-650: aborts when more than one embarked unit is lost', () => {
+test('WP-123-AC6 AI-640: assigns distinct legal embark endpoints to all four land units', () => {
+  const { state, ctx, memory, units, view, plan, city } = fixture();
+  plan();
+  expect(memory.operation?.stage).toBe('embark');
+  const land = [units.L!, units.M!, units.N!, units.P!];
+  const frame = view();
+  const route = frame.landing(city.tile)!;
+  const endpoints = Object.fromEntries(
+    land.map((id) => [
+      id,
+      [...frame.automation.reachable(id).keys()]
+        .filter(
+          (tile) =>
+            isWater(state, tile) &&
+            route.depths.has(tile) &&
+            frame.automation.distance(tile, route.port) <=
+              ctx.rules.constants.AIOPERATIONS!.RALLY_RADIUS! + 1,
+        )
+        .sort((a, b) => a - b),
+    ]),
+  );
+  const assigned: Record<number, number> = {};
+  moveLanding(state, ctx, 1, memory, (command) => {
+    if (!applyCommand(state, command, ctx).ok) return false;
+    if (command.type === 'MoveUnit' && land.includes(command.unit))
+      assigned[command.unit] = command.path.at(-1)!;
+    return true;
+  });
+  const diagnostic = JSON.stringify({ endpoints, assigned });
+  expect(new Set(Object.values(assigned)).size, diagnostic).toBe(land.length);
+  for (const id of land) {
+    expect(endpoints[id], diagnostic).toContain(assigned[id]);
+    expect(state.units[id]?.tile).toBe(assigned[id]);
+  }
+});
+
+test('WP-123-AC6 AI-650: aborts and returns when more than one embarked unit is lost', () => {
   const { state, units, memory, plan, move, advance, tiles } = fixture();
   plan();
   move();
+  expect(memory.operation?.stage).toBe('sail');
+  expect(memory.operation!.units.filter((id) => state.units[id]?.embarked)).toHaveLength(4);
   advance();
   plan();
   delete state.units[units.L!];
@@ -138,4 +205,12 @@ test('WP-123-AC6 AI-650: aborts when more than one embarked unit is lost', () =>
   plan();
   expect(memory.operation).toBeNull();
   expect(memory.numbers['landing.return']).toBe(tiles.A);
+  const survivors = [units.N!, units.P!];
+  expect(survivors.every((id) => state.units[id]?.embarked)).toBe(true);
+  for (let i = 0; i < 6 && memory.numbers['landing.return'] !== undefined; i++) {
+    move();
+    advance();
+  }
+  expect(survivors.every((id) => state.units[id] && !state.units[id].embarked)).toBe(true);
+  expect(memory.numbers['landing.return']).toBeUndefined();
 });
