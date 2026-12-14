@@ -1290,7 +1290,7 @@
       ],
       "unblocks": [
         "WP-029",
-        "WP-125",
+        "WP-125b",
         "WP-192"
       ],
       "owns": [
@@ -7063,7 +7063,7 @@
         "WP-124l"
       ],
       "unblocks": [
-        "WP-125",
+        "WP-125b",
         "WP-153"
       ],
       "owns": [
@@ -7566,6 +7566,58 @@
       "pr": null
     },
     {
+      "id": "WP-125a",
+      "slug": "register-simulation-constants",
+      "title": "Register simulation constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": ["WP-125", "WP-125b"],
+      "owns": [
+        "data/rules/constants/test.json",
+        "data/rules/manifest.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,manifest.json,constants/test.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-125a-register-simulation-constants.test.ts",
+        "docs/workpackages/{index.json,README.md,WP-023-integrate-worker-planning-and-replay-checks.md,WP-124-resolve-world-system-and-diplomacy-decisions.md,WP-125*.md}",
+        "docs/architecture.md",
+        "docs/progress/log/WP-125a.md",
+        "package.json"
+      ],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/testing-balance.md"],
+      "specRefs": [],
+      "goal": "Register simulation defaults and shared CLI script contract.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-125b",
+      "slug": "drive-seeded-spectator-games",
+      "title": "Drive seeded spectator games",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "infra",
+      "size": "S",
+      "deps": ["WP-023", "WP-124", "WP-125a"],
+      "unblocks": ["WP-125"],
+      "owns": [
+        "tools/lib/drive.ts",
+        "tools/sim/{setup,game}.ts",
+        "tests/acceptance/wp-125b-drive-seeded-spectator-games.test.ts",
+        "docs/progress/log/WP-125b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md", "docs/design/victory-flow.md"],
+      "specRefs": ["TEST-410..TEST-430"],
+      "goal": "Drive and record individual spectator games with a reproducible seed and turn cap.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-125",
       "slug": "run-seeded-headless-spectator-games",
       "title": "Run seeded headless spectator games",
@@ -7574,8 +7626,8 @@
       "type": "infra",
       "size": "M",
       "deps": [
-        "WP-023",
-        "WP-124"
+        "WP-125a",
+        "WP-125b"
       ],
       "unblocks": [
         "WP-126",
@@ -7597,7 +7649,8 @@
       ],
       "specRefs": [
         "ARCH-970",
-        "TEST-400..TEST-440"
+        "TEST-400",
+        "TEST-440"
       ],
       "goal": "Run identical seed ranges with different worker counts and compare reports apart from timing; keep incomplete milestone runs turn-capped.",
       "humanCheckpoint": "PT-3",

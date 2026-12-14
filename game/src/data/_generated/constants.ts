@@ -524,6 +524,12 @@ export interface Constants {
     RELIGIOUS_DISCOUNT_FLOOR: Pct;
     TRADE_ROUTE_PRESSURE: number;
   };
+  TEST: {
+    IDLE_SETTLER_TURNS: number;
+    SIM_MAX_TURNS_DEFAULT: number;
+    SIM_NIGHTLY_SHARDS: number;
+    SIM_SMOKE_TIMEOUT_S: number;
+  };
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;

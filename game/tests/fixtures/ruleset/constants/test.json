@@ -1,0 +1,6 @@
+{
+  "SIM_MAX_TURNS_DEFAULT": { "kind": "int", "value": 350 },
+  "SIM_SMOKE_TIMEOUT_S": { "kind": "int", "value": 600 },
+  "SIM_NIGHTLY_SHARDS": { "kind": "int", "value": 8 },
+  "IDLE_SETTLER_TURNS": { "kind": "int", "value": 10 }
+}
