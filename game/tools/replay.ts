@@ -19,7 +19,7 @@ type Log = ReturnType<ReturnType<typeof createController>['commandLog']> & {
 export async function replay(log: Log, rules: Ruleset) {
   if (log.rulesetHash !== rules.hash) throw new Error('Replay ruleset hash does not match');
   if (!log.setup.players.some(({ human }) => human)) {
-    const ctx = createContext(rules, { allowDebug: false });
+    const ctx = createContext(rules, { checkInvariants: false, allowDebug: false });
     const state = log.base ? structuredClone(log.base) : createGame(log.setup, ctx).state;
     rebuildVisibility(state, ctx);
     return replayCommands(
