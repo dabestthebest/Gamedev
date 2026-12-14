@@ -4,7 +4,7 @@ import { planLandOperation } from '#ai/operations.ts';
 import { planCivTurn } from '#ai/plan.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand, isVisible, siegeCityStrength } from '#rules/api.ts';
+import { applyCommand, isVisible, isWater, siegeCityStrength } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -261,5 +261,71 @@ test.each([
   expect(move).toMatchObject({ type: 'MoveUnit', unit: scout.id });
   expect(move?.type === 'MoveUnit' && move.path).toEqual([tiles.B, tiles.C, tiles.D]);
   expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(scout.tile).toBe(tiles.D);
+});
+
+test('WP-123e-AC2 AI-040: a coastal observer takes the land route rather than embarking', () => {
+  const { state, ctx, tiles, units } = makeState(
+    ['gA~W~.~.gDg.g.g.gTgS', ' GBGCGEgFm.m.m.m.m.m.'],
+    {
+      units: {
+        A: { owner: 1, type: 'unit.settler' },
+        D: { owner: 1, type: 'unit.settler' },
+        S: { owner: 1, type: 'unit.scout' },
+        T: { owner: 0, type: 'unit.settler' },
+      },
+    },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 1;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.A! }, ctx).ok).toBe(true);
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.D! }, ctx).ok).toBe(true);
+  state.tech.civs[1] = {
+    known: ['tech.shipbuilding', 'tech.steam_power'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+  const scout = state.units[units.S!]!;
+  scout.tile = tiles.A!;
+  scout.movesBonus = 5;
+  scout.moves = scout.maxMoves = 32;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+
+  const memory = initialMemory(state.meta.turn);
+  memory.posture = 'buildup';
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 0,
+    targetCity: state.civs[0]!.capital,
+    units: [],
+    rally: scout.tile,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  memory.numbers['operation.tile'] = tiles.T!;
+  const view = aiView(state, 1, ctx, memory);
+  const route = view.automation.reachable(scout.id).get(tiles.D!)?.path;
+  expect(
+    route?.some((at) => isWater(state, at)),
+    JSON.stringify(route),
+  ).toBe(true);
+  const move = scoutOperation(state, ctx, 1, memory, view);
+  expect(move).toEqual({
+    type: 'MoveUnit',
+    civ: 1,
+    unit: scout.id,
+    path: [tiles.B, tiles.C, tiles.E, tiles.F, tiles.D],
+  });
+  expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(scout.embarked).toBe(false);
   expect(scout.tile).toBe(tiles.D);
 });

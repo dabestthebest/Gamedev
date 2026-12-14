@@ -1,4 +1,11 @@
-import { isVisible, reachablePaths, referenceUnitRoute, seenTile, unitSlot } from '#rules/api.ts';
+import {
+  isVisible,
+  isWater,
+  reachablePaths,
+  referenceUnitRoute,
+  seenTile,
+  unitSlot,
+} from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import type { aiView } from './view.ts';
 
@@ -99,7 +106,12 @@ export function scoutOperation(
   memory.numbers['operation.scout'] = chosen.unit.id;
   memory.numbers['operation.scoutViewpoint'] = chosen.viewpoint;
   memory.numbers['operation.scoutTarget'] = op.targetCity;
-  const paths = reachablePaths(state, ctx, chosen.unit.id, visible);
+  const paths = reachablePaths(
+    state,
+    ctx,
+    chosen.unit.id,
+    (at) => visible(at) && !isWater(state, at),
+  );
   const next = chosen.route.path.findLast(({ turn, tile }) => turn === 1 && paths.has(tile));
   if (next)
     return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: paths.get(next.tile)!.path };
