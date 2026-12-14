@@ -193,6 +193,18 @@ test('WP-123-AC6 AI-640: a sailing ranged escort fires on a blocking ship', () =
   expect(state.units[enemy.id]).toBeUndefined();
 });
 
+test('WP-123-AC6 AI-640: excludes beaches across a strait from the target', () => {
+  const { state, city, tiles, view } = fixture(true);
+  const tile = tiles.G!;
+  expect(view().automation.distance(city.tile, tile)).toBeLessThanOrEqual(2);
+  expect(
+    view()
+      .automation.neighbours(tile)
+      .some((at) => isWater(state, at)),
+  ).toBe(true);
+  state.map.tiles[tile]!.landmass = state.map.tiles[tiles.A!]!.landmass;
+  expect(view().landing(city.tile)?.beaches.has(tile)).toBe(false);
+});
 
   const { state, memory, city, units, tiles, plan, move, advance, view } = fixture(true);
   plan();

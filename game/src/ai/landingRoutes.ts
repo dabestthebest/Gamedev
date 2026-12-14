@@ -34,7 +34,7 @@ export function landingRoutes(
   neighbours: (tile: number) => readonly number[],
   distance: (a: number, b: number) => number,
   water: (tile: number) => boolean,
-  coast: (tile: number) => boolean,
+  coast: (tile: number, target: number) => boolean,
   maxWater: number,
   radius: number,
 ) {
@@ -43,7 +43,7 @@ export function landingRoutes(
     const frontier = new Set([target]);
     for (const tile of frontier)
       if (distance(tile, target) < radius) for (const next of neighbours(tile)) frontier.add(next);
-    for (const tile of frontier) if (tile !== target && coast(tile)) beaches.add(tile);
+    for (const tile of frontier) if (tile !== target && coast(tile, target)) beaches.add(tile);
     const depths = new Map<number, number>();
     for (const beach of beaches)
       for (const tile of neighbours(beach)) if (water(tile)) depths.set(tile, 1);

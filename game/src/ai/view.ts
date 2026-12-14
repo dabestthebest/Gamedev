@@ -102,7 +102,7 @@ export function aiView(
           (tile) =>
             passable(tile, true) &&
             (tiles[tile]!.terrain !== 'ter.ocean' || researched.includes('tech.navigation')),
-          (tile) => passable(tile),
+          (tile, target) => passable(tile) && tiles[tile]!.landmass === tiles[target]?.landmass,
           tuning.LANDING_MAX_WATER!,
           tuning.LANDING_RADIUS!,
         )
