@@ -137,9 +137,13 @@ test('WP-124k-AC2 AI-330 AI-870: upgrading two units leaves no purchase budget f
 });
 
 test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than path length', () => {
-  const { state, ctx, tiles, units } = makeState(['gMg.g.g.g.g.g.g.g.g.gCg.'], {
+  const { state, ctx, tiles, units } = makeState(['gMg.g.g.gDg.g.g.g.g.gCg.'], {
     turn: 80,
-    civs: [{ civType: 'civ.rome' }, { kind: 'cityState', cityStateType: 'cs.geneva' }],
+    civs: [
+      { civType: 'civ.rome' },
+      { kind: 'cityState', cityStateType: 'cs.geneva' },
+      { kind: 'cityState', cityStateType: 'cs.antananarivo' },
+    ],
     units: {
       M: [
         { owner: 0, type: 'unit.settler' },
@@ -149,6 +153,11 @@ test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than
   });
   expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.M! }, ctx).ok).toBe(true);
   transact(state, ctx, SYSTEMS, (active) => createCityStateCity(state, active, 1, tiles.C!, []), {
+    logged: new Set(),
+    depthMax: 16,
+    deliver: true,
+  });
+  transact(state, ctx, SYSTEMS, (active) => createCityStateCity(state, active, 2, tiles.D!, []), {
     logged: new Set(),
     depthMax: 16,
     deliver: true,
@@ -200,6 +209,26 @@ test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than
   const trade = tradeView(state, 0, trader.id, ctx);
   const option = trade.options().find(({ owner }) => owner === 1)!;
   expect(option.path).toHaveLength(11);
+  expect(aiView(state, 0, ctx).cityStateDiplomacy().candidates[0]?.routeQuest).toBe(true);
+  state.diplomacy.pairs['0:2']!.met = 80;
+  expect(
+    applyCommand(
+      state,
+      {
+        type: 'StartTradeRoute',
+        civ: 0,
+        unit: trader.id,
+        destination: state.civs[2]!.capital!,
+      },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  const route = Object.values(state.trade.routes)[0]!;
+  route.lockedUntil = 83;
+  const quest = state.cityStates.states[1]!.quests[0]!;
+  quest.issued = 53;
+  expect(aiView(state, 0, ctx).cityStateDiplomacy().candidates[0]?.routeQuest).toBe(false);
+  quest.issued++;
   expect(aiView(state, 0, ctx).cityStateDiplomacy().candidates[0]?.routeQuest).toBe(true);
   expectInvariants(state, ctx);
 });

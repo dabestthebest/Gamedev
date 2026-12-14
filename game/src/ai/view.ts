@@ -733,17 +733,20 @@ export function aiView(
                 (memory?.posture === 'buildup' && memory.warTarget === other.owner)) &&
               distance(tile, other.tile) <= rules.constants.AIWORLD!.LEVY_RANGE!,
           );
+        const quest = record.quests[civ];
         const routeQuest =
-          record.quests[civ]?.kind === 'quest.trade_route' &&
+          quest?.kind === 'quest.trade_route' &&
           ownUnits().some((unit) => {
             if (unit.type !== 'unit.trader') return false;
             const trader = tradeView(state, civ, unit.id, ctx);
             const wait = Math.max(0, (trader.route?.lockedUntil ?? trader.turn) - trader.turn);
+            const expiry = quest.issued + rules.constants.CS!.CS_QUEST_MAX_TURNS!;
             return trader
               .options()
               .some(
                 (route) =>
                   !route.active &&
+                  trader.turn + wait < expiry &&
                   route.destination === record.city &&
                   wait + movementTurns(route.path) < rules.constants.AI!.QUEST_MAX_TURNS!,
               );
