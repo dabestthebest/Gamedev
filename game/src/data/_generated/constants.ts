@@ -508,6 +508,7 @@ export interface Constants {
     MAPCHECK_SLOT0_PCT: number;
     MAPCHECK_UNFAIR_NW_PER_100: number;
     MAPGEN_P99_MS: number;
+    NW_FAIR_GAP: number;
   };
   REL: {
     BASE_PRESSURE: number;

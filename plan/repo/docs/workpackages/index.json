@@ -7676,6 +7676,8 @@
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-126a-register-balance-constants.test.ts",
         "package.json",
+        "src/rules/setup.ts",
+        "src/rules/mapgen/wonders.ts",
         "docs/workpackages/{index.json,README.md,WP-126*.md}",
         "docs/progress/log/WP-126a.md"
       ],

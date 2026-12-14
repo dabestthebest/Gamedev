@@ -126,7 +126,7 @@ export function placeWonders(
       const fair = (tiles: number[]) => {
         if (map.starts.length < 2) return true;
         const nearest = map.starts.map((s) => distance(map, s, tiles[0]!)).sort((a, b) => a - b);
-        return nearest[1]! - nearest[0]! <= 4;
+        return nearest[1]! - nearest[0]! <= rules.constants.MAP!.NW_FAIR_GAP!;
       };
       const preferred = candidates.filter(fair);
       const choice = (preferred.length ? preferred : candidates)
