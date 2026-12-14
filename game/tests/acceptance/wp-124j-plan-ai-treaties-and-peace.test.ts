@@ -1,34 +1,48 @@
 import { expect, test } from 'vitest';
 import { planTreaties, updateDenial } from '#ai/diplomacyStrategy.ts';
-import { initialMemory } from '#ai/posture.ts';
+import { planLandOperation } from '#ai/operations.ts';
+import { planCivTurn } from '#ai/plan.ts';
+import { initialMemory, planPosture } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { transact } from '#rules/engine/transaction.ts';
-import { revealTiles } from '#rules/visibility/memory.ts';
+import { refreshSeenTile, revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 function fixture(human = true, third = false) {
-  const f = makeState(['gAg.g.g.gBg.g.g.gCgDgE', ' g.g.g.g.g.g.g.g.g.gFgG'], {
-    turn: 80,
-    gold: { 0: 300, 1: 300 },
-    civs: [
-      { civType: 'civ.rome' },
-      { civType: 'civ.korea', human },
-      ...(third ? [{ civType: 'civ.greece' as const }] : []),
-    ],
-    units: {
-      A: { owner: 0, type: 'unit.settler' },
-      B: { owner: 1, type: 'unit.settler' },
-      ...(third ? { C: { owner: 2, type: 'unit.settler' as const } } : {}),
-      ...Object.fromEntries(
-        third
-          ? [...'DEFG'].map((label) => [label, { owner: 2, type: 'unit.warrior' as const }])
-          : [],
-      ),
+  const f = makeState(
+    ['gAgHgIgQg.gBgTg.g.gCgDgE', ' gKgLgMgNg.g.g.g.g.g.gFgG', 'gJg.g.g.g.g.g.g.g.g.g.g.'],
+    {
+      turn: 80,
+      gold: { 0: 300, 1: 300 },
+      civs: [
+        { civType: 'civ.rome' },
+        { civType: 'civ.korea', human },
+        ...(third ? [{ civType: 'civ.greece' as const }] : []),
+      ],
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 1, type: 'unit.settler' },
+        ...(third ? { C: { owner: 2, type: 'unit.settler' as const } } : {}),
+        ...Object.fromEntries(
+          third
+            ? [...'DEFG'].map((label) => [label, { owner: 2, type: 'unit.warrior' as const }])
+            : [],
+        ),
+        H: { owner: 0, type: 'unit.warrior' },
+        I: { owner: 0, type: 'unit.warrior' },
+        J: { owner: 0, type: 'unit.warrior' },
+        K: { owner: 0, type: 'unit.archer' },
+        L: { owner: 0, type: 'unit.archer' },
+        M: { owner: 0, type: 'unit.catapult', hp: 1 },
+        N: { owner: 0, type: 'unit.catapult', hp: 1 },
+        Q: { owner: 0, type: 'unit.heavy_chariot', hp: 1 },
+        ...(third ? { T: { owner: 1, type: 'unit.tank' as const } } : {}),
+      },
     },
-  });
+  );
   const { state, ctx, units } = f;
   for (const [civ, unit] of [units.A!, units.B!, ...(third ? [units.C!] : [])].entries()) {
     state.meta.activeCiv = civ;
@@ -144,13 +158,20 @@ test('WP-124j-AC5 WP-124j-AC6 AI-850 scenarios 15 and 29: denial claims are capp
   expectInvariants(state, f.ctx);
 });
 
-test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: the willing neighbour joins the war at once', () => {
+test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: joint war launches a gathered army and recruits ally support', () => {
   const f = fixture(false, true);
   const { state, ctx, tiles } = f;
   f.attitude(0, 1, -40);
   state.ai[0] = initialMemory(80);
   state.ai[2] = initialMemory(80);
   state.ai[0]!.motivation[1] = 100;
+  Object.assign(state.ai[0]!, {
+    posture: 'buildup',
+    postureSince: 72,
+    warTarget: 1,
+    plannedWar: { target: 1, reason: 'AI_REASON_HOSTILITY', declareTurn: 80 },
+  });
+  state.ai[0]!.numbers['pers.aggression'] = 250;
   state.ai[2]!.motivation[1] = 5;
   state.diplomacy.views['0>1']!.massingWarned = 72;
   state.diplomacy.views['0>1']!.denounced = 74;
@@ -165,7 +186,7 @@ test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: the willing neighbour jo
   ];
   for (const civ of [0, 2])
     state.tech.civs[civ] = {
-      known: ['tech.currency'],
+      known: ['tech.currency', 'tech.archery'],
       queue: [],
       progress: {},
       boosted: {},
@@ -180,16 +201,50 @@ test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: the willing neighbour jo
     state,
     ctx,
     SYSTEMS,
-    (active) =>
-      revealTiles(
-        state,
-        active,
-        0,
-        state.map.tiles.map((_, i) => i),
-      ),
+    (active) => {
+      for (const civ of [0, 2])
+        revealTiles(
+          state,
+          active,
+          civ,
+          state.map.tiles.map((_, i) => i),
+        );
+      refreshSeenTile(state, active, 0, tile);
+    },
     { logged: new Set(), depthMax: 16, deliver: true },
   );
-  expect(f.run({ type: 'DeclareWar', civ: 0, target: 1 })).toContainEqual({
+  const capital = state.cities[state.civs[1]!.capital!]!;
+  state.units[f.units.T!]!.tile = capital.tile;
+  for (const label of ['H', 'I', 'J', 'K', 'L']) state.units[f.units[label]!]!.hp = 10;
+  state.ai[0]!.operation = {
+    kind: 'siege',
+    target: 1,
+    targetCity: capital.id,
+    stage: 'gather',
+    units: [],
+    rally: tiles.H!,
+    started: 72,
+    startPower: 0,
+    lastProgressTurn: 72,
+  };
+  state.ai[0]!.numbers['operation.tile'] = capital.tile;
+  capital.wallHp = 75;
+  state.districts.byTile[capital.tile]!.buildings.push({
+    id: 'bld.ancient_walls',
+    builtAs: 'bld.ancient_walls',
+    pillaged: false,
+    turn: 79,
+  });
+  const preview = structuredClone(state.ai[0]!);
+  let gathered = false;
+  const initial = f.view();
+  expect(initial.treatyPlanning().borders(2, 1)).toBe(true);
+  planLandOperation(state, ctx, 0, preview, initial.management.era(), initial, () => {
+    gathered = true;
+  });
+  expect(gathered).toBe(true);
+  expect(preview.operation?.stage).toBe('gather');
+  expect(planCivTurn(state, 0, ctx)).toContainEqual({
     type: 'Propose',
     civ: 0,
     to: 2,
@@ -197,5 +252,19 @@ test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: the willing neighbour jo
   });
   expect(f.pair.status).toBe('war');
   expect(state.diplomacy.pairs['1:2']!.status).toBe('war');
+  expectInvariants(state, ctx);
+  state.meta.turn = 81;
+  state.meta.activeCiv = 0;
+  const proposer = state.ai[0]!;
+  planPosture(f.view().strategy(), proposer);
+  planLandOperation(state, ctx, 0, proposer, initial.management.era(), f.view());
+  expect(proposer.posture).toBe('attack');
+  expect(proposer.operation?.stage).toBe('march');
+  const ally = state.ai[2]!;
+  state.meta.activeCiv = 2;
+  const allyView = aiView(state, 2, ctx);
+  planLandOperation(state, ctx, 2, ally, allyView.management.era(), allyView);
+  expect(ally.operation).toMatchObject({ kind: 'supportAlly', target: 1 });
+  expect(ally.operation!.units.length).toBeGreaterThanOrEqual(2);
   expectInvariants(state, ctx);
 });

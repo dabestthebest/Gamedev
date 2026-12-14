@@ -258,6 +258,7 @@ export function warAction(
   view: View,
   memory: Memory,
   previous: Memory | undefined,
+  gathered = false,
 ): Command | undefined {
   const { turn, civ, tuning, diplomacy } = view;
   const plan = memory.plannedWar;
@@ -281,7 +282,8 @@ export function warAction(
     (rival.band !== 'hostile' &&
       !rival.denouncedAt.some((since) => turn >= since + diplomacy.FORMAL_WAR_DENOUNCE_TURNS!)) ||
     memory.operation?.target !== rival.id ||
-    memory.operation.stage !== (memory.operation.kind === 'landing' ? 'embark' : 'march')
+    (!gathered &&
+      memory.operation.stage !== (memory.operation.kind === 'landing' ? 'embark' : 'march'))
   )
     return;
   return { type: 'DeclareWar', civ, target: rival.id };

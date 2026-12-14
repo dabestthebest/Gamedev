@@ -86,30 +86,52 @@ export function planCivTurn(
       });
     if (ctx.rules.constants.AIWORLD) updateDenial(strategy, initial, memory);
     planPosture(strategy, memory);
+    let gathered = false;
+    const onGathered = () => {
+      gathered = true;
+    };
     if (ctx.rules.constants.AIOPERATIONS) {
-      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era(), initial);
+      recruits = planLandOperation(
+        state,
+        ctx,
+        civ,
+        memory,
+        initial.management.era(),
+        initial,
+        onGathered,
+      );
       if (memory.operation?.kind === 'landing')
-        recruits = planLanding(state, ctx, civ, memory, aiView(state, civ, ctx, memory));
+        recruits = planLanding(
+          state,
+          ctx,
+          civ,
+          memory,
+          aiView(state, civ, ctx, memory),
+          onGathered,
+        );
     }
     war = warAction(strategy, memory, initial.memory);
     if (war?.type === 'Denounce') war = undefined;
     strategyMemory = memory;
     if (ctx.rules.constants.AIWORLD) {
+      const jointDeclaration = gathered
+        ? warAction(strategy, memory, initial.memory, true)
+        : undefined;
       const result = planTreaties(
         initial,
         strategy,
         memory,
         attempt,
-        war?.type === 'DeclareWar' ? war : undefined,
+        jointDeclaration?.type === 'DeclareWar' ? jointDeclaration : undefined,
         ctx.rules.constants.AIWORLD.AI_PROPOSALS_PER_TURN!,
       );
       if (result.jointWar) {
         if (
-          war?.type === 'DeclareWar' &&
-          memory.numbers.denialTarget === war.target &&
-          view().treatyPlanning().war(war.target)
+          jointDeclaration?.type === 'DeclareWar' &&
+          memory.numbers.denialTarget === jointDeclaration.target &&
+          view().treatyPlanning().war(jointDeclaration.target)
         )
-          memory.numbers[`denialWar.${war.target}`] = 1;
+          memory.numbers[`denialWar.${jointDeclaration.target}`] = 1;
         war = undefined;
       }
       let remaining = result.budget;

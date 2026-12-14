@@ -49,6 +49,7 @@ export function planLandOperation(
   memory: Memory,
   era: number,
   view?: ReturnType<typeof aiView>,
+  onGathered?: () => void,
 ) {
   const { rules } = ctx;
   const t = rules.constants.AIOPERATIONS!;
@@ -378,6 +379,7 @@ export function planLandOperation(
   const supportReady =
     current.kind !== 'supportAlly' || present.length * 100 >= field.length * t.SUPPORT_COMMIT_PCT!;
   if (gathered && supportReady && present.length && current.targetCity !== null) {
+    onGathered?.();
     const canArrive = present.every(
       (unit) => targetRoute(unit.type, current.rally, targetTile) !== null,
     );

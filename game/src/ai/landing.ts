@@ -35,6 +35,7 @@ export function planLanding(
   civ: number,
   memory: Memory,
   view: View,
+  onGathered?: () => void,
 ): Queue[] {
   const { operation: op, numbers } = memory;
   if (op?.kind !== 'landing' || memory.posture === 'defend') return [];
@@ -167,15 +168,18 @@ export function planLanding(
           land.map((unit) => [unit.id, embarkEndpoints(view, unit, landing, t.RALLY_RADIUS!)]),
         ),
       ).size === land.length;
-    if (
+    const gathered =
       present &&
-      squad.filter((unit) => !ship(unit)).length >= 4 &&
-      squad.filter(({ type }) => line.includes(cls(type))).length >= 2 &&
-      squad.some(({ type }) => cls(type) === 'uclass.siege') &&
-      squad.filter(ship).length >= t.LANDING_MIN_ESCORTS! &&
-      currentDefense &&
-      Math.ceil(landing.length / 2) + 2 <= t.MARCH_MAX_TURNS!
-    ) {
+      land.length >= 4 &&
+      land.filter(({ type }) => line.includes(cls(type))).length >= 2 &&
+      land.some(({ type }) => cls(type) === 'uclass.siege') &&
+      squad.filter(ship).length >= t.LANDING_MIN_ESCORTS!;
+    if (gathered) onGathered?.();
+    if (gathered && currentDefense && Math.ceil(landing.length / 2) + 2 <= t.MARCH_MAX_TURNS!) {
+      if (warRecord(state, civ, op.target)?.jointPartners[civ] != null) {
+        op.stage = 'embark';
+        return queues;
+      }
       const city = state.cities[op.targetCity!]!;
       const result = simulateSiege(
         ctx.rules,
