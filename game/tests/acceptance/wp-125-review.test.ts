@@ -59,3 +59,28 @@ test('WP-125-AC2 ARCH-970: two runs keep both snapshots for the same game index 
     expect(await readFile(join(dir, 'artifacts/sim-save-0-1-1.json.gz'))).not.toEqual(contents);
   });
 }, 30_000);
+
+test('WP-125-AC5 TEST-400: the effective default turn cap must be positive', async () => {
+  await workspace(async (dir) => {
+    for (const cap of [0, -1]) {
+      await expect(
+        invoke(dir, 'sim', '--set', `TEST.SIM_MAX_TURNS_DEFAULT=${cap}`),
+      ).rejects.toMatchObject({ code: 2, stderr: 'ERROR sim: unknown --max-turns\n' });
+    }
+    await expect(readFile(join(dir, 'artifacts/sim-results.json'))).rejects.toMatchObject({
+      code: 'ENOENT',
+    });
+    await invoke(
+      dir,
+      'sim',
+      '--set',
+      'TEST.SIM_MAX_TURNS_DEFAULT=0',
+      '--max-turns',
+      '1',
+      '--size',
+      'small',
+    );
+    const result = JSON.parse(await readFile(join(dir, 'artifacts/sim-results.json'), 'utf8'));
+    expect(result.games[0].turn).toBe(2);
+  });
+}, 30_000);

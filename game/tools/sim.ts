@@ -122,6 +122,7 @@ export async function main(args: string[]) {
   let opts: ReturnType<typeof parseOptions>;
   let overrides: unknown[];
   let rules: ReturnType<typeof loadRuleset>;
+  let maxTurns: number;
   try {
     opts = parseOptions(args);
     overrides = [
@@ -138,6 +139,9 @@ export async function main(args: string[]) {
         }
       });
     });
+    maxTurns = opts.game.maxTurns ?? rules.constants.TEST!.SIM_MAX_TURNS_DEFAULT!;
+    if (!opts.merge.length && (!Number.isSafeInteger(maxTurns) || maxTurns < 1))
+      throw new InvalidOption('--max-turns');
   } catch (error) {
     console.error('ERROR sim: ' + (error instanceof Error ? error.message : String(error)));
     return 2;
@@ -145,7 +149,7 @@ export async function main(args: string[]) {
   const { game, workers, shard, only, json, report, baseline, merge } = opts;
   const options: Options = {
     ...game,
-    maxTurns: game.maxTurns ?? rules.constants.TEST!.SIM_MAX_TURNS_DEFAULT!,
+    maxTurns,
   };
   const started = performance.now();
   const base = baseline ? await readReport(baseline) : undefined;
