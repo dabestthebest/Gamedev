@@ -254,6 +254,9 @@ export function strategyView(
             return hostile > 0 && hostile * 100 >= tuning!.DEFEND_RATIO! * sum('friendly');
           })) ||
         cities.some(({ hp }) => 100 * hp < maxCityHp * tuning!.DEFEND_CITY_HP_PCT!) ||
+        Object.keys(state.ai[civ]?.cityPlans ?? {}).some(
+          (id) => state.cities[Number(id)]?.owner !== civ,
+        ) ||
         Object.values(state.cities).some(
           ({ owner, acquired }) => owner !== civ && acquired.from === civ && acquired.turn === turn,
         ),
