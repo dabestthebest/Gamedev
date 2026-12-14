@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | H |
 | Type / size | infra / M |
-| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-125](WP-125-run-seeded-headless-spectator-games.md) |
+| Depends on | [WP-101](WP-101-place-city-states-and-natural-wonders.md), [WP-125](WP-125-run-seeded-headless-spectator-games.md), [WP-126a](WP-126a-register-balance-constants.md) |
 | Unblocks | [WP-162](WP-162-enable-full-game-smoke-nightly-and-weekly-gates.md), [WP-166](WP-166-provide-reproducible-ai-scenario-fixtures.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `TEST-450..TEST-490`, `TEST-750..TEST-760` |

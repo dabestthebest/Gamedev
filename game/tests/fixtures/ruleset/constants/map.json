@@ -1,0 +1,8 @@
+{
+  "MAPGEN_P99_MS": { "kind": "int", "value": 1500 },
+  "MAPCHECK_PASS_PCT": { "kind": "int", "value": 99 },
+  "MAPCHECK_MEAN_ATTEMPTS": { "kind": "int", "value": 4 },
+  "MAPCHECK_P99_ATTEMPTS": { "kind": "int", "value": 20 },
+  "MAPCHECK_SLOT0_PCT": { "kind": "int", "value": 3 },
+  "MAPCHECK_UNFAIR_NW_PER_100": { "kind": "int", "value": 50 }
+}

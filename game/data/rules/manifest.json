@@ -44,6 +44,8 @@
     "constants/aioperations.json",
     "constants/aiworld.json",
     "constants/test.json",
+    "constants/map.json",
+    "constants/balance.json",
     "ai-profiles.json"
   ]
 }

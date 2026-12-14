@@ -7659,6 +7659,34 @@
       "pr": null
     },
     {
+      "id": "WP-126a",
+      "slug": "register-balance-constants",
+      "title": "Register balance and mapcheck constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": ["WP-126"],
+      "owns": [
+        "data/rules/constants/{map,balance}.json",
+        "data/rules/manifest.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,manifest.json,constants/map.json,constants/balance.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-126a-register-balance-constants.test.ts",
+        "package.json",
+        "docs/workpackages/{index.json,README.md,WP-126*.md}",
+        "docs/progress/log/WP-126a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/map.md", "docs/design/testing-balance.md"],
+      "specRefs": [],
+      "goal": "Register the authored balance and map fairness defaults and the mapcheck script contract.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-126",
       "slug": "report-simulation-metrics-and-map-fairness",
       "title": "Report simulation metrics and map fairness",
@@ -7668,7 +7696,8 @@
       "size": "M",
       "deps": [
         "WP-101",
-        "WP-125"
+        "WP-125",
+        "WP-126a"
       ],
       "unblocks": [
         "WP-162",

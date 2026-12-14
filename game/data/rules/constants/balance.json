@@ -1,0 +1,4 @@
+{
+  "DELTA_WARN_TURNS": { "kind": "int", "value": 5 },
+  "PROBE_MAX_DELAY_TURNS": { "kind": "int", "value": 4 }
+}

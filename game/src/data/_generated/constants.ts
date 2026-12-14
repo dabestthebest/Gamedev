@@ -222,6 +222,10 @@ export interface Constants {
   ARCH: {
     MAX_QUEUE_ITEMS: number;
   };
+  BALANCE: {
+    DELTA_WARN_TURNS: number;
+    PROBE_MAX_DELAY_TURNS: number;
+  };
   CITY: {
     CLAIM_RADIUS: number;
     FAITH_PER_PRODUCTION: number;
@@ -496,6 +500,14 @@ export interface Constants {
     LOYALTY_YIELD_PCT_DEFIANT: Pct;
     LOYALTY_YIELD_PCT_DISLOYAL: Pct;
     LOYALTY_YIELD_PCT_WAVERING: Pct;
+  };
+  MAP: {
+    MAPCHECK_MEAN_ATTEMPTS: number;
+    MAPCHECK_P99_ATTEMPTS: number;
+    MAPCHECK_PASS_PCT: number;
+    MAPCHECK_SLOT0_PCT: number;
+    MAPCHECK_UNFAIR_NW_PER_100: number;
+    MAPGEN_P99_MS: number;
   };
   REL: {
     BASE_PRESSURE: number;
