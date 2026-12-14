@@ -7635,7 +7635,8 @@
       ],
       "owns": [
         "tools/sim.ts",
-        "tools/sim/**",
+        "tools/sim/{batch,options,overrides}.ts",
+        "tools/validate-data.ts",
         "tests/acceptance/wp-125-run-seeded-headless-spectator-games.test.ts",
         "docs/progress/log/WP-125.md"
       ],

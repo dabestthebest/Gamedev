@@ -17,7 +17,7 @@ Run identical seed ranges with different worker counts and compare reports apart
 Setup, driver and per-game capture (TEST-410 through TEST-430) are implemented
 by WP-125b; authored constants are registered by WP-125a.
 
-- **Owns in the game repo:** `tools/sim.ts`, `tools/sim/**`, `tests/acceptance/wp-125-run-seeded-headless-spectator-games.test.ts`, `docs/progress/log/WP-125.md`.
+- **Owns in the game repo:** `tools/sim.ts`, `tools/sim/{batch,options,overrides}.ts`, `tools/validate-data.ts`, `tests/acceptance/wp-125-run-seeded-headless-spectator-games.test.ts`, `docs/progress/log/WP-125.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/testing-balance.md](../design/testing-balance.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
 - **Out of scope:** other packages’ rules or paths, protected changes without approval, and behaviour not yet scheduled. Use the existing contracts rather than inventing transitional APIs.
