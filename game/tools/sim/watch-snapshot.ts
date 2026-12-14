@@ -49,7 +49,9 @@ export function watchSnapshot(
     })),
     districts: Object.values(state.districts.byTile).filter(
       ({ city, complete, type }) =>
-        complete && type !== 'dist.city_center' && state.cities[city]?.owner === civ,
+        complete &&
+        ctx.rules.records[type]?.specialty === true &&
+        state.cities[city]?.owner === civ,
     ).length,
     worked: cities.reduce((sum, { worked }) => sum + worked.length, 0),
     improved: cities.reduce(

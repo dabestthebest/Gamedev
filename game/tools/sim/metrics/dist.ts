@@ -6,8 +6,9 @@ export default {
   doc: 'districts-buildings-wonders.md',
   collect(game, events, _snapshots, rules) {
     const placed = eventsOf(events, 'DistrictPlaced');
-    const completed = eventsOf(events, 'DistrictCompleted');
-    const first = completed.find(({ district }) => district !== 'dist.city_center');
+    const completed = eventsOf(events, 'DistrictCompleted').filter(
+      ({ district }) => rules?.records[district]?.specialty === true,
+    );
     const adjacencies = completed.flatMap(({ adjacency }) =>
       adjacency === undefined ? [] : [adjacency],
     );
@@ -22,13 +23,17 @@ export default {
       return start ? [event.turn - start.turn + 1] : [];
     });
     const rows = [
-      row('First specialty district completion turn', first?.turn ?? null),
+      row('First specialty district completion turn', completed[0]?.turn ?? null),
       row(
         'Median specialty district build time (turns)',
         median(
           completed.flatMap((event) => {
             const start = placed.findLast(
-              ({ tile, seq }) => tile === event.tile && seq < event.seq,
+              ({ tile, district, city, seq }) =>
+                tile === event.tile &&
+                district === event.district &&
+                city === event.city &&
+                seq < event.seq,
             );
             return start ? [event.turn - start.turn + 1] : [];
           }),

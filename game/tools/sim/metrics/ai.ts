@@ -4,7 +4,7 @@ import { eventsOf, pct, row } from '../measure.ts';
 export default {
   id: 'ai',
   doc: 'ai.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     const majors = new Set(game.majors.map(({ civ }) => civ));
     const wars = eventsOf(events, 'WarDeclared').filter(
       ({ target, aggressor }) => majors.has(target) && majors.has(aggressor),
@@ -34,7 +34,8 @@ export default {
           row(
             `Seat ${civ}: first specialty district in capital turn`,
             eventsOf(events, 'DistrictCompleted').find(
-              ({ city, district }) => city === capital && district !== 'dist.city_center',
+              ({ city, district }) =>
+                city === capital && rules?.records[district]?.specialty === true,
             )?.turn ?? null,
           ),
         );
