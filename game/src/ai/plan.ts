@@ -12,6 +12,7 @@ import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
+import { attackWithTactics, planCamp, positionWithTactics } from './tactics.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
 
 export { planCity };
@@ -183,9 +184,22 @@ export function planCivTurn(
       purchase,
     );
     spendCharges(view(), civ, cityPlans, attempt);
+    const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
+    const camp = tactical ? planCamp(state, ctx, civ, view(), numbers) : new Map<number, number>();
+    const acted = tactical
+      ? attackWithTactics(state, ctx, civ, view(), attempt)
+      : new Set<number>();
     automateUnits(view, civ, false, attempt, batch, chooseReward);
     if (strategyMemory && ctx.rules.constants.AIOPERATIONS)
       moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
+    if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
+    if (
+      numbers.campTarget !== undefined &&
+      !view()
+        .automation.knownCamps()
+        .some(({ tile }) => tile === numbers.campTarget)
+    )
+      delete numbers.campTarget;
     chooseReward();
     attempt(view().pantheonChoice());
     attempt(view().religionChoice());
