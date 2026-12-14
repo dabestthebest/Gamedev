@@ -253,6 +253,20 @@ test('WP-124j-AC4 WP-123-AC3 AI-840 AI-540 scenario 28: joint war launches a gat
   });
   expect(gathered).toBe(true);
   expect(preview.operation?.stage).toBe('gather');
+  state.diplomacy.views['1>2']!.promises.push({
+    kind: 'promise.no_war',
+    made: 75,
+    until: 100,
+    state: 'active',
+  });
+  const jointWar: Extract<Command, { type: 'Propose' }> = {
+    type: 'Propose',
+    civ: 0,
+    to: 2,
+    terms: { kind: 'jointWar', target: 1, give: [] },
+  };
+  expect(f.view().treatyPlanning().accepts(jointWar)).toBe(false);
+  expect(state.diplomacy.views['1>2']!.promises.pop()?.state).toBe('active');
   expect(planCivTurn(state, 0, ctx)).toContainEqual({
     type: 'Propose',
     civ: 0,

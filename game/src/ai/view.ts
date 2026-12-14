@@ -545,7 +545,13 @@ export function aiView(
         accepts: (command: Extract<Command, { type: 'Propose' }>) =>
           validateCommand(state, command, ctx).ok &&
           (state.civs[command.to]?.isHuman ||
-            wouldAccept(state, ctx, civ, command.to, command.terms).accept),
+            ((command.terms.kind !== 'jointWar' ||
+              !promiseBreaks(state, rules, {
+                type: 'DeclareWar',
+                civ: command.to,
+                target: command.terms.target,
+              }).length) &&
+              wouldAccept(state, ctx, civ, command.to, command.terms).accept)),
         awaitingJointWar: (target: number) =>
           Object.values(state.diplomacy.proposals).some(
             ({ from, terms }) =>
