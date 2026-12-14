@@ -162,7 +162,7 @@ export function observeEvents(
 ) {
   for (const event of events) {
     if (event.type === 'CivTurnEnded') observers[event.civ]?.end(event.turn);
-    const civ = 'civ' in event ? event.civ : event.type === 'UnitRemoved' ? event.owner : null;
+    const civ = 'civ' in event ? event.civ : 'owner' in event ? event.owner : null;
     if (typeof civ === 'number') observers[civ]?.event(event, state.ai[civ]?.focus ?? null);
     if (event.turn < 6 || !completions.has(event.type)) continue;
     if (event.type === 'TileClaimed' && event.cause !== 'culture' && event.cause !== 'growth')
@@ -173,8 +173,8 @@ export function observeEvents(
         : event.type === 'CivsMet'
           ? [event.a, event.b]
           : [
-              'civ' in event && typeof event.civ === 'number'
-                ? event.civ
+              typeof civ === 'number'
+                ? civ
                 : 'city' in event && typeof event.city === 'number'
                   ? state.cities[event.city]?.owner
                   : 'unit' in event && typeof event.unit === 'number'
