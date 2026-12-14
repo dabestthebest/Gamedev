@@ -1,6 +1,8 @@
 import type { Collector } from '../collectors.ts';
 import { eventsOf, groupBy, pct, row } from '../measure.ts';
 
+const eras = ['Ancient', 'Classical', 'Medieval', 'Renaissance', 'Industrial', 'Modern'];
+
 export default {
   id: 'tech',
   doc: 'technology.md',
@@ -19,20 +21,18 @@ export default {
     ];
     for (const [tech, entries] of groupBy(boosts, ({ tech }) => tech))
       rows.push(row(`${tech}: eurekas`, entries.length));
-    const milestones = eventsOf(events, 'CivEraEntered');
-    for (const { civ, focus } of game.majors) {
-      let start = 1;
-      for (const event of milestones.filter((entry) => entry.civ === civ)) {
-        const profile = focus.findLast(({ focusTurn }) => focusTurn <= event.turn)?.focus ?? 'none';
+    for (const { civ, focus, metrics } of game.majors) {
+      let previous = 0;
+      for (const [index, milestone] of metrics.eras.entries()) {
         rows.push(
           row(
-            `Seat ${civ} (${profile}): turns before ${event.era}`,
-            event.turn - start + Number(start === 1),
-            start === 1 ? 40 : 22,
-            start === 1 ? 45 : 30,
+            `Seat ${civ} (${milestone.focus ?? 'none'}): ${eras[index]} tech era length (turns)`,
+            milestone.turn - previous,
+            index === 0 ? 40 : 22,
+            index === 0 ? 45 : 30,
           ),
         );
-        start = event.turn;
+        previous = milestone.turn;
       }
       const tree = eventsOf(events, 'TreeCompleted').find((entry) => entry.civ === civ);
       if (tree) {
