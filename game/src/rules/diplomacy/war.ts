@@ -89,12 +89,12 @@ export function aiWarGate(
 ) {
   if (state.civs[civ]?.isHuman || !major(state, target)) return null;
   const dip = ctx.rules.constants.DIP!;
-  const difficulty = state.meta.setup.difficulty;
-  if (
-    state.civs[target]?.isHuman &&
-    state.meta.turn < (ctx.rules.aiProfiles?.difficulties[difficulty]?.warGraceTurn ?? 0)
-  )
-    return 'ERR_DIP_GRACE';
+  if (state.civs[target]?.isHuman) {
+    const difficulty = state.meta.setup.difficulty;
+    const profile = ctx.rules.aiProfiles?.difficulties[difficulty];
+    if (!profile) throw new Error(`Missing AI difficulty profile: ${difficulty}`);
+    if (state.meta.turn < profile.warGraceTurn) return 'ERR_DIP_GRACE';
+  }
   const band = attitude(state, ctx.rules, civ, target)?.total ?? 0;
   if (acceptingJointWar) return band >= dip.FRIENDLY_MIN! ? 'ERR_DIP_AI_GATE' : null;
   const limit =

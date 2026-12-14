@@ -39,4 +39,11 @@ test('WP-110c-AC1 WP-110c-AC2 WP-110c-AC3 DIP-940 VIC-180: command validation us
   expect(validateCommand(state, command, ctx)).toEqual({ ok: true });
   state.meta.setup.difficulty = 'diff.prince';
   expect(validateCommand(state, command, ctx)).toMatchObject({ reason: 'ERR_DIP_GRACE' });
+  const difficulties = { ...rules.aiProfiles!.difficulties };
+  delete difficulties['diff.prince'];
+  const invalid = {
+    ...ctx,
+    rules: { ...rules, aiProfiles: { ...rules.aiProfiles!, difficulties } },
+  };
+  expect(() => validateCommand(state, command, invalid)).toThrow(/diff\.prince/);
 });

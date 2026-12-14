@@ -145,12 +145,46 @@ function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, i
   );
 }
 
+export function sciencePreparation(
+  state: Readonly<GameState>,
+  ctx: Context,
+  cities: readonly City[],
+  focus: Memory['focus'],
+) {
+  const civ = cities[0]?.owner;
+  const value = ctx.rules.constants.AIPLANNING?.SCIENCE_PREP_VALUE ?? 0;
+  const desired = new Map<number, string>();
+  if (
+    civ !== undefined &&
+    focus === 'science' &&
+    state.tech.civs[civ]?.known.includes('tech.industrialization')
+  ) {
+    const top = cities
+      .map((city) => ({ city, production: cityYields(state, ctx, city).production.total }))
+      .sort((a, b) => b.production - a.production || a.city.id - b.city.id)
+      .slice(0, 3);
+    for (const { city } of top) {
+      const zone = Object.values(state.districts.byTile).find(
+        (site) =>
+          site.city === city.id &&
+          site.complete &&
+          baseDistrictType(ctx.rules, site.type) === 'dist.industrial_zone',
+      );
+      if (!zone) desired.set(city.id, 'dist.industrial_zone');
+      else if (!zone.buildings.some(({ id }) => id === 'bld.factory'))
+        desired.set(city.id, 'bld.factory');
+    }
+  }
+  return (city: number, item: string) => (desired.get(city) === item ? value : 0);
+}
+
 function districtChoices(
   state: Readonly<GameState>,
   ctx: Context,
   city: City,
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
+  prep: ReturnType<typeof sciencePreparation>,
 ) {
   const assumed: AssumedSite[] = Object.entries(plans).flatMap(([id, plan]) =>
     state.cities[Number(id)]?.owner === city.owner
@@ -188,16 +222,17 @@ function districtChoices(
       const priority = aqueduct && id === 'dist.aqueduct' && aqueductHousing(water) - water >= 2;
       const value =
         (ctx.rules.constants.AI?.DISTRICT_VALUE_SCALE ?? 2) *
-        buildValue(
-          state,
-          ctx,
-          city,
-          id,
-          tile,
-          nearby,
-          cityPlanWeight(state, ctx, city, id, focus),
-          known,
-        );
+          buildValue(
+            state,
+            ctx,
+            city,
+            id,
+            tile,
+            nearby,
+            cityPlanWeight(state, ctx, city, id, focus),
+            known,
+          ) +
+        prep(city.id, id);
       return [{ item, priority, value }];
     })
     .sort(
@@ -223,6 +258,7 @@ export function planCityProduction(
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
   const { AI } = ctx.rules.constants;
+  const prep = sciencePreparation(state, ctx, cities, focus);
   const gold = () => state.civs[civ]!.gold;
   const clean = (city: City, item?: Queue['items'][number]) =>
     !(
@@ -246,7 +282,9 @@ export function planCityProduction(
       .flatMap((command) => {
         const item = command.items[0];
         if (item?.kind === 'building')
-          return [{ command, value: buildingUtility(state, ctx, city, item.id) }];
+          return [
+            { command, value: buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id) },
+          ];
         if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
         const have =
           Object.values(state.units).filter(
@@ -259,7 +297,7 @@ export function planCityProduction(
         return value > 0 ? [{ command, value }] : [];
       })
       .sort((a, b) => b.value - a.value)[0];
-    for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus)) {
+    for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus, prep)) {
       if (!priority && value <= (best?.value ?? 0)) break;
       if (state.map.tiles[item.tile]?.city !== city.id) {
         if (
@@ -310,7 +348,10 @@ export function planCityProduction(
           city,
           item,
           turns,
-          value: item.kind === 'building' ? buildingUtility(state, ctx, city, item.id) : 0,
+          value:
+            item.kind === 'building'
+              ? buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id)
+              : 0,
         },
       ];
     })

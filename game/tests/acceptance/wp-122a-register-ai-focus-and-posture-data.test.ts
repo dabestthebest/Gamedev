@@ -72,4 +72,14 @@ test('WP-122a-AC3 ARCH-170: reject out-of-range or nonintegral data', () => {
   expect(() =>
     build((data) => Object.assign(data.difficulties['diff.prince']!, { ratioHumanDivisorPct: 0 })),
   ).toThrow(/\/ratioHumanDivisorPct/);
+  expect(() =>
+    build((data) => {
+      const difficulties = data.difficulties as Record<string, unknown>;
+      difficulties['diff.prnce'] = difficulties['diff.prince'];
+      delete difficulties['diff.prince'];
+    }),
+  ).toThrow(/diff\.prince/);
+  expect(() =>
+    build((data) => delete (data.leaders as Record<string, unknown>)['ldr.seondeok']),
+  ).toThrow(/ldr\.seondeok/);
 });

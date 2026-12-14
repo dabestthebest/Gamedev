@@ -7,6 +7,8 @@ import { cityPlanTypes, planCity } from './cityPlan.ts';
 import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
+import { reviewFocus } from './focus.ts';
+import { initialMemory, planPosture, warAction } from './posture.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
@@ -48,18 +50,39 @@ export function planCivTurn(
   ctx: ReturnType<typeof createContext<Ruleset>>,
 ) {
   const { commands, attempt, batch } = collector(state, ctx);
-  const view = () => aiView(state, civ, ctx);
+  let strategyMemory = state.ai[civ];
+  const view = () => aiView(state, civ, ctx, strategyMemory);
   const initial = view();
+  let war: Command | undefined;
+  if (
+    initial.major &&
+    !state.civs[civ]?.isHuman &&
+    ctx.rules.aiProfiles &&
+    ctx.rules.constants.AIPLANNING
+  ) {
+    const strategy = initial.strategy();
+    const stored = initial.memory ?? initialMemory(initial.turn);
+    const memory = { ...stored, numbers: { ...stored.numbers }, timers: { ...stored.timers } };
+    if (strategy.profile)
+      reviewFocus(memory, strategy.profile, strategy.tuning, {
+        ...strategy,
+        techs: strategy.techs.length,
+      });
+    planPosture(strategy, memory);
+    war = warAction(strategy, memory, initial.memory);
+    strategyMemory = memory;
+  }
+  const prepared = view();
   if (initial.raids) planBarbarians(civ, view, attempt);
   if (state.civs[civ]?.kind === 'cityState') planCityStateProduction(state, civ, ctx, attempt);
   const settleTargets: number[] = [];
   const numbers = Object.fromEntries(
-    Object.entries(initial.memory?.numbers ?? {}).filter(
+    Object.entries(prepared.memory?.numbers ?? {}).filter(
       ([key]) => !key.startsWith('settleTarget.'),
     ),
   );
-  const cityPlans = { ...initial.memory?.cityPlans };
-  const timers = { ...initial.memory?.timers };
+  const cityPlans = { ...prepared.memory?.cityPlans };
+  const timers = { ...prepared.memory?.timers };
   if (view().major) {
     if (state.eras.civs[civ]?.dedicationChoice)
       attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
@@ -120,12 +143,13 @@ export function planCivTurn(
       const elapsed = turn - (timers[key] ?? turn);
       if (
         cityPlans[city.id] &&
+        prepared.memory?.focus === initial.memory?.focus &&
         !changes &&
         (!claims || elapsed < (ctx.rules.constants.AI?.AI_PLAN_REFRESH_TURNS ?? 5))
       )
         continue;
       const entries = planCity(state, ctx, city, {
-        focus: initial.memory?.focus ?? null,
+        focus: prepared.memory?.focus ?? null,
         explored,
         otherPlans: cityPlans,
         ...(acquired ? {} : { previous: cityPlans[city.id] }),
@@ -136,7 +160,7 @@ export function planCivTurn(
       numbers[`plan.types.${city.id}`] = types;
       numbers[`plan.acquired.${city.id}`] = city.acquired.turn;
     }
-    const focus = initial.memory?.focus ?? null;
+    const focus = prepared.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
     recruitScouts(view(), attempt);
     const purchase = purchaseBudget(ctx.rules, attempt);
@@ -158,33 +182,25 @@ export function planCivTurn(
     attempt(view().religionChoice());
   }
   const current = view();
-  attempt({
-    type: 'SetAIMemory',
-    civ,
-    memory: {
-      ...(current.memory ?? {
-        focus: null,
-        focusTurn: current.turn,
-        posture: 'peace',
-        postureSince: current.turn,
-        postureBeforeDefend: null,
-        warTarget: null,
-        plannedWar: null,
-        operation: null,
-        defensiveWars: [],
-        motivation: {},
-        cityPlans: {},
-        settleTargets: [],
-        timers: {},
-        numbers: {},
-      }),
-      researchTarget: current.research[0] ?? null,
-      settleTargets,
-      cityPlans,
-      timers,
-      numbers,
-    },
-  });
+  const memory = {
+    ...(current.memory ?? initialMemory(current.turn)),
+    researchTarget: current.research[0] ?? null,
+    settleTargets,
+    cityPlans,
+    timers,
+    numbers,
+  };
+  if (
+    attempt({ type: 'SetAIMemory', civ, memory }) &&
+    attempt(war) &&
+    war?.type === 'DeclareWar' &&
+    numbers.denialTarget === war.target
+  )
+    attempt({
+      type: 'SetAIMemory',
+      civ,
+      memory: { ...memory, numbers: { ...numbers, [`denialWar.${war.target}`]: 1 } },
+    });
   attempt({ type: 'EndTurn', civ, force: false });
   return commands;
 }
