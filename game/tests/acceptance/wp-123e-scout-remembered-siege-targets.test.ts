@@ -222,16 +222,22 @@ test('WP-123e-AC2 AI-040: backtracks to reach a viewpoint around a ridge', () =>
   expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
 });
 
-test('WP-123e-AC2 AI-040: scouts toward a known viewpoint across unexplored terrain', () => {
-  const { state, ctx, tiles, units } = makeState(
-    ['gAgBg.g.g.g.gFg.g.g.g.gSg.gTg.'],
-    { units: { S: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } } },
-  );
+test.each([
+  ['an open route', false],
+  ['a friendly military unit on the first tile', true],
+] as const)('WP-123e-AC2 AI-040: uses a full scouting move with %s', (_, occupied) => {
+  const { state, ctx, tiles, units } = makeState(['gAgBgCgDg.g.gFg.g.g.g.gSg.gTg.'], {
+    units: { S: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } },
+  });
   expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
   expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
   state.meta.activeCiv = 1;
   const scout = state.units[units.S!]!;
   scout.tile = tiles.A!;
+  if (occupied) {
+    const id = state.meta.nextId++;
+    state.units[id] = { ...scout, id, tile: tiles.B!, type: 'unit.warrior' };
+  }
   initialVisibility(state, ctx);
 
   const memory = initialMemory(state.meta.turn);
@@ -241,7 +247,7 @@ test('WP-123e-AC2 AI-040: scouts toward a known viewpoint across unexplored terr
     stage: 'gather',
     target: 0,
     targetCity: state.civs[0]!.capital,
-    units: [],
+    units: occupied ? [state.meta.nextId - 1] : [],
     rally: scout.tile,
     started: state.meta.turn,
     startPower: 0,
@@ -253,6 +259,7 @@ test('WP-123e-AC2 AI-040: scouts toward a known viewpoint across unexplored terr
   expect(view.explored(tiles.F!)).toBe(false);
   const move = scoutOperation(state, ctx, 1, memory, view);
   expect(move).toMatchObject({ type: 'MoveUnit', unit: scout.id });
-  expect(move?.type === 'MoveUnit' && move.path[0]).toBe(tiles.B);
+  expect(move?.type === 'MoveUnit' && move.path).toEqual([tiles.B, tiles.C, tiles.D]);
   expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(scout.tile).toBe(tiles.D);
 });

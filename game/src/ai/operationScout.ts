@@ -100,7 +100,7 @@ export function scoutOperation(
   memory.numbers['operation.scoutViewpoint'] = chosen.viewpoint;
   memory.numbers['operation.scoutTarget'] = op.targetCity;
   const paths = reachablePaths(state, ctx, chosen.unit.id, visible);
-  const first = chosen.route.path[0];
-  if (first?.turn === 1 && paths.has(first.tile))
-    return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: [first.tile] };
+  const next = chosen.route.path.findLast(({ turn, tile }) => turn === 1 && paths.has(tile));
+  if (next)
+    return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: paths.get(next.tile)!.path };
 }
