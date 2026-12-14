@@ -670,6 +670,25 @@ export function aiView(
     },
     cityStateDiplomacy: () => {
       const { rules } = ctx;
+      const trade = rules.constants.TRADE;
+      const movementTurns = (path: readonly number[]) => {
+        const budget = trade?.TRADER_SHUTTLE_POINTS ?? 4;
+        let turns = 0;
+        let remaining = 0;
+        for (const tile of path.slice(1)) {
+          if (!known(tile)) return Infinity;
+          const step = isWater(state, tile)
+            ? (trade?.ROUTE_WATER_STEP ?? 1)
+            : (trade?.ROUTE_LAND_STEP ?? 2);
+          if (step > budget) return Infinity;
+          if (step > remaining) {
+            turns++;
+            remaining = budget;
+          }
+          remaining -= step;
+        }
+        return turns;
+      };
       const capital = cities.find(({ id }) => id === own?.capital)?.tile;
       const distance = (a: number, b: number) =>
         hexDistance(toAxial(tileOffset(a, width)), toAxial(tileOffset(b, width)));
@@ -716,17 +735,19 @@ export function aiView(
           );
         const routeQuest =
           record.quests[civ]?.kind === 'quest.trade_route' &&
-          ownUnits().some(
-            (unit) =>
-              unit.type === 'unit.trader' &&
-              tradeView(state, civ, unit.id, ctx)
-                .options()
-                .some(
-                  (route) =>
-                    route.owner === id &&
-                    route.path.length - 1 < rules.constants.AI!.QUEST_MAX_TURNS!,
-                ),
-          );
+          ownUnits().some((unit) => {
+            if (unit.type !== 'unit.trader') return false;
+            const trader = tradeView(state, civ, unit.id, ctx);
+            const wait = Math.max(0, (trader.route?.lockedUntil ?? trader.turn) - trader.turn);
+            return trader
+              .options()
+              .some(
+                (route) =>
+                  !route.active &&
+                  route.destination === record.city &&
+                  wait + movementTurns(route.path) < rules.constants.AI!.QUEST_MAX_TURNS!,
+              );
+          });
         return [
           {
             id,

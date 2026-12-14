@@ -1,13 +1,14 @@
 import { expect, test } from 'vitest';
 import { defendCityState, planCityStateDiplomacy } from '#ai/cityStates.ts';
 import { planCivTurn } from '#ai/plan.ts';
+import { tradeView } from '#ai/tradeView.ts';
 import { aiView } from '#ai/view.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { createCityStateCity } from '#rules/cities/founding.ts';
 import { transact } from '#rules/engine/transaction.ts';
-import { initialVisibility } from '#rules/visibility/memory.ts';
+import { initialVisibility, revealTiles } from '#rules/visibility/memory.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 function cityStateFixture(gold = 0) {
@@ -105,6 +106,74 @@ function checkLevy(gold: number) {
 test('WP-124k-AC2 AI-870 scenario 49: levy preserves the gold reserve', () => {
   checkLevy(0);
   checkLevy(500);
+});
+
+test('WP-124k-AC2 AI-870 scenario 49: trade quests use shuttle turns rather than path length', () => {
+  const { state, ctx, tiles, units } = makeState(['gMg.g.g.g.g.g.g.g.g.gCg.'], {
+    turn: 80,
+    civs: [{ civType: 'civ.rome' }, { kind: 'cityState', cityStateType: 'cs.geneva' }],
+    units: {
+      M: [
+        { owner: 0, type: 'unit.settler' },
+        { owner: 0, type: 'unit.trader' },
+      ],
+    },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.M! }, ctx).ok).toBe(true);
+  transact(state, ctx, SYSTEMS, (active) => createCityStateCity(state, active, 1, tiles.C!, []), {
+    logged: new Set(),
+    depthMax: 16,
+    deliver: true,
+  });
+  state.cityStates.states[1] = {
+    type: 'cs.geneva',
+    city: state.civs[1]!.capital,
+    envoys: {},
+    suzerain: null,
+    quests: { 0: { kind: 'quest.trade_route', target: null, issued: 80 } },
+    firstMet: 0,
+    questEmptied: {},
+    directWars: [],
+    envoysAtConquest: {},
+    levy: null,
+    levyReadyTurn: 0,
+  };
+  state.diplomacy.pairs['0:1']!.met = 80;
+  state.tech.civs[0] = {
+    known: ['tech.the_wheel'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const trader = Object.values(state.units).find(({ type }) => type === 'unit.trader')!;
+  trader.homeCity = state.civs[0]!.capital;
+  initialVisibility(state, ctx);
+  transact(
+    state,
+    ctx,
+    SYSTEMS,
+    (active) =>
+      revealTiles(
+        state,
+        active,
+        0,
+        state.map.tiles.map((_, tile) => tile),
+      ),
+    {
+      logged: new Set(),
+      depthMax: 16,
+      deliver: true,
+    },
+  );
+  const trade = tradeView(state, 0, trader.id, ctx);
+  const option = trade.options().find(({ owner }) => owner === 1)!;
+  expect(option.path).toHaveLength(11);
+  expect(aiView(state, 0, ctx).cityStateDiplomacy().candidates[0]?.routeQuest).toBe(true);
+  expectInvariants(state, ctx);
 });
 
 test.each([
