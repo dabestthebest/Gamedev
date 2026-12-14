@@ -7387,6 +7387,8 @@
       ],
       "owns": [
         "src/ai/diplomacyStrategy.ts",
+        "src/ai/operations.ts",
+        "src/ai/landing.ts",
         "src/ai/posture.ts",
         "src/ai/strategyView.ts",
         "src/ai/plan.ts",
