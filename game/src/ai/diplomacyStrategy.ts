@@ -53,18 +53,19 @@ export function planTreaties(
   const ready = (key: string) => (memory.timers[key] ?? 0) <= turn;
   const emptyPeace: Proposal['terms'] = { kind: 'peace', give: [], take: [] };
   const planned = rivals.find(
-    ({ id, war, blocked, attitude, band, denouncedAt }) =>
+    ({ id, war, blocked, attitude, relation }) =>
       id === memory.plannedWar?.target &&
       !war &&
       !blocked &&
       attitude < dip.FRIENDLY_MIN! &&
-      band !== 'hostile' &&
-      !denouncedAt.length,
+      !relation.denouncedBy.includes(civ),
   );
   const reserveDenouncement =
     planned &&
     (attempt({ type: 'Denounce', civ, target: planned.id }) ||
-      view.memory?.plannedWar?.target !== planned.id);
+      (planned.band !== 'hostile' &&
+        !planned.denouncedAt.length &&
+        view.memory?.plannedWar?.target !== planned.id));
   for (const rival of rivals) {
     const { id, attitude, war } = rival;
     if (war && ready(`peace.${id}`) && turn >= war.since + dip.MIN_WAR_TURNS!) {

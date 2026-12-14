@@ -100,6 +100,23 @@ test('WP-124j-AC1 AI-460 AI-810 scenario 21: denounce the planned war target bef
   f.attitude(0, 1, -50);
   f.memory.plannedWar = { target: 2, reason: 'AI_REASON_HOSTILITY', declareTurn: 90 };
   f.state.ai[0] = f.memory;
+  expect(f.view().strategy().rivals.find(({ id }) => id === 2)?.band).toBe('neutral');
+  expect(f.run()).toContainEqual({ type: 'Denounce', civ: 0, target: 2 });
+  expect(f.state.diplomacy.views['0>1']!.denounced).toBeNull();
+});
+
+test('WP-124j-AC1 WP-124j-AC4 AI-810 AI-840 scenarios 21 and 28: denounce the Hostile war target before an unrelated rival', () => {
+  const f = fixture(false, true);
+  f.attitude(0, 1, -50);
+  f.attitude(0, 2, -50);
+  f.memory.plannedWar = { target: 2, reason: 'AI_REASON_HOSTILITY', declareTurn: 90 };
+  f.state.ai[0] = f.memory;
+  expect(
+    f
+      .view()
+      .strategy()
+      .rivals.find(({ id }) => id === 2)?.band,
+  ).toBe('hostile');
   expect(f.run()).toContainEqual({ type: 'Denounce', civ: 0, target: 2 });
   expect(f.state.diplomacy.views['0>1']!.denounced).toBeNull();
 });
