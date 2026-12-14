@@ -186,7 +186,7 @@ export function planCivTurn(
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
     if (strategyMemory && tactical) {
       if (attempt(scoutOperation(state, ctx, civ, strategyMemory, view()))) chooseReward();
-      for (const key of ['operation.scout', 'operation.scoutFrom']) {
+      for (const key of ['operation.scout', 'operation.scoutViewpoint', 'operation.scoutTarget']) {
         const value = strategyMemory.numbers[key];
         if (value === undefined) delete numbers[key];
         else numbers[key] = value;

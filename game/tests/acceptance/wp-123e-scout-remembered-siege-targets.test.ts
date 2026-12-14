@@ -11,7 +11,7 @@ import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-123e-AC2 AI-040: a sideways scouting move reveals a city behind a mountain', () => {
   const { state, ctx, tiles, units } = makeState(
-    ['g.g.g.gVgSg.', ' g.g.gLm.gTg.', 'g.g.m.m.g.g.'],
+    ['g.g.m.gVgSg.', ' g.g.gLm.gTg.', 'g.g.m.m.g.g.'],
     { units: { S: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } } },
   );
   expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
@@ -153,17 +153,71 @@ test('WP-123e-AC2 AI-040: prefers a revealing Warrior to a Scout circling a ridg
   };
   memory.numbers['operation.tile'] = tiles.T!;
   memory.numbers['operation.scout'] = scout.id;
-  memory.numbers['operation.scoutFrom'] = tiles.V!;
   const view = () => aiView(state, 1, ctx, memory);
   expect(view().automation.reachable(scout.id).has(tiles.V!)).toBe(true);
-  const warrior = state.units[units.W!]!;
-  const moves = warrior.moves;
-  warrior.moves = 0;
-  const fallback = scoutOperation(state, ctx, 1, structuredClone(memory), view());
-  expect(fallback?.type === 'MoveUnit' ? fallback.path.at(-1) : undefined).not.toBe(tiles.V);
-  warrior.moves = moves;
+  expect(view().automation.canObserveFrom(tiles.V!, tiles.T!, 3)).toBe(false);
+  const sideways = [...view().automation.reachable(scout.id).keys()].filter(
+    (tile) =>
+      tile !== scout.tile &&
+      view().automation.distance(tile, tiles.T!) ===
+        view().automation.distance(scout.tile, tiles.T!),
+  );
+  expect(sideways).toContain(tiles.V);
+  for (const tile of sideways)
+    expect(view().automation.canObserveFrom(tile, tiles.T!, 3)).toBe(false);
   const move = scoutOperation(state, ctx, 1, memory, view());
   expect(move).toMatchObject({ type: 'MoveUnit', unit: units.W });
   expect(applyCommand(state, move!, ctx).ok).toBe(true);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
+});
+
+test('WP-123e-AC2 AI-040: backtracks to reach a viewpoint around a ridge', () => {
+  const { state, ctx, tiles, units } = makeState(
+    ['gAg.gBg.gCg.gDgTg.', ' g.m.m.m.m.m.m.m.m.', 'g.gVgLm.m.m.m.m.m.'],
+    { units: { A: { owner: 1, type: 'unit.scout' }, T: { owner: 0, type: 'unit.settler' } } },
+  );
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.T! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 1;
+  const scout = state.units[units.A!]!;
+  for (const label of ['D', 'C', 'B', 'A', 'V']) {
+    scout.tile = tiles[label]!;
+    initialVisibility(state, ctx);
+  }
+  scout.tile = tiles.L!;
+  scout.moves = 4;
+  initialVisibility(state, ctx);
+  expect(isVisible(ctx, 1, tiles.T!)).toBe(false);
+  expect(state.civs[1]!.seen[tiles.T!]?.city).toBe(state.civs[0]!.capital);
+
+  const memory = initialMemory(state.meta.turn);
+  memory.posture = 'buildup';
+  memory.operation = {
+    kind: 'siege',
+    stage: 'gather',
+    target: 0,
+    targetCity: state.civs[0]!.capital,
+    units: [],
+    rally: tiles.L!,
+    started: state.meta.turn,
+    startPower: 0,
+    lastProgressTurn: state.meta.turn,
+  };
+  memory.numbers['operation.tile'] = tiles.T!;
+  memory.numbers['operation.scout'] = scout.id;
+  memory.numbers['operation.scoutFrom'] = tiles.V!;
+  const move = () => scoutOperation(state, ctx, 1, memory, aiView(state, 1, ctx, memory));
+  const first = move();
+  expect(first).toEqual({ type: 'MoveUnit', civ: 1, unit: scout.id, path: [tiles.V] });
+  const viewpoint = memory.numbers['operation.scoutViewpoint'];
+  expect(viewpoint).toBeDefined();
+  expect(applyCommand(state, first!, ctx).ok).toBe(true);
+  for (let turn = 0; turn < 6 && !isVisible(ctx, 1, tiles.T!); turn++) {
+    scout.moves = scout.maxMoves;
+    state.meta.turn++;
+    const next = move();
+    expect(next?.type).toBe('MoveUnit');
+    expect(memory.numbers['operation.scoutViewpoint']).toBe(viewpoint);
+    expect(applyCommand(state, next!, ctx).ok).toBe(true);
+  }
   expect(isVisible(ctx, 1, tiles.T!)).toBe(true);
 });

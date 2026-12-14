@@ -14,9 +14,11 @@ export function scoutOperation(
   view: View,
 ): Command | undefined {
   const previous = memory.numbers['operation.scout'];
-  const previousFrom = memory.numbers['operation.scoutFrom'];
+  const previousViewpoint = memory.numbers['operation.scoutViewpoint'];
+  const previousTarget = memory.numbers['operation.scoutTarget'];
   delete memory.numbers['operation.scout'];
-  delete memory.numbers['operation.scoutFrom'];
+  delete memory.numbers['operation.scoutViewpoint'];
+  delete memory.numbers['operation.scoutTarget'];
   const op = memory.operation;
   const tile = memory.numbers['operation.tile'];
   if (
@@ -48,73 +50,58 @@ export function scoutOperation(
   if (seen?.city !== op.targetCity || seen.cityPopulation === null) return;
   const maxTurns = ctx.rules.constants.AIOPERATIONS!.MARCH_MAX_TURNS!;
   const sight = (type: string) => Number(ctx.rules.records[type]?.sight ?? 1);
-  const radius = Math.max(0, ...units.map(({ type }) => sight(type)));
-  const nearby = state.map.tiles.flatMap((_, at) => {
-    const gap = distance(at, tile);
-    return gap > 0 && gap <= radius ? [{ at, gap }] : [];
-  });
-  const recon = (type: string) => ctx.rules.records[type]?.class === 'uclass.recon';
-  const ranked = units
-    .flatMap((unit) => {
-      const gap = distance(unit.tile, tile);
-      const paths = reachablePaths(state, ctx, unit.id, visible);
-      if (unit.id === previous && previousFrom !== undefined) paths.delete(previousFrom);
-      const observation = [...paths]
-        .filter(
-          ([at]) =>
-            distance(at, tile) <= sight(unit.type) + 1 &&
-            passable(at) &&
-            canObserveFrom(at, tile, sight(unit.type)),
-        )
-        .sort(
-          ([a, left], [b, right]) =>
-            left.path.length - right.path.length || distance(a, tile) - distance(b, tile) || a - b,
-        )[0];
-      if (observation) return [{ unit, reveals: true, turns: 1, path: observation[1].path }];
-      const goals = nearby.filter((next) => next.gap < gap && next.gap <= sight(unit.type));
-      const route = referenceUnitRoute(
-        state,
-        ctx,
-        civ,
-        unit.type,
-        unit.tile,
-        goals.map(({ at }) => at),
-        { maxTurns, landOnly: true },
-      );
-      const next = route?.path.findLast(({ tile }) => paths.has(tile));
-      const sideways = next
-        ? undefined
-        : nearby.find(
-            ({ at, gap: nextGap }) =>
-              nextGap === gap && gap <= sight(unit.type) && paths.has(at) && passable(at),
-          );
-      const end = next?.tile ?? sideways?.at;
-      return route || sideways
-        ? [
-            {
-              unit,
-              reveals: false,
-              turns: sideways ? 1 : route!.turns,
-              path: end === undefined ? undefined : paths.get(end)!.path,
-            },
-          ]
-        : [];
-    })
-    .sort(
-      (a, b) =>
-        Number(b.reveals) - Number(a.reveals) ||
-        Number(b.unit.id === previous) - Number(a.unit.id === previous) ||
-        Number(recon(b.unit.type)) - Number(recon(a.unit.type)) ||
-        a.turns - b.turns ||
-        a.unit.id - b.unit.id,
+  const viewpoints = new Map<number, number[]>();
+  const goalsFor = (radius: number) => {
+    const cached = viewpoints.get(radius);
+    if (cached) return cached;
+    const goals = state.map.tiles.flatMap((_, at) =>
+      at !== tile &&
+      distance(at, tile) <= radius + 1 &&
+      passable(at) &&
+      canObserveFrom(at, tile, radius)
+        ? [at]
+        : [],
     );
-  const chosen = ranked.find(({ path }) => path?.length) ?? ranked[0];
+    viewpoints.set(radius, goals);
+    return goals;
+  };
+  const routeFor = (unit: (typeof units)[number], goals: readonly number[]) => {
+    const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+      maxTurns,
+      landOnly: true,
+      knownOnly: true,
+      unitId: unit.id,
+    });
+    const viewpoint = route?.path.at(-1)?.tile;
+    return route && viewpoint !== undefined ? { unit, route, viewpoint } : undefined;
+  };
+  const observer = units.find(({ id }) => id === previous);
+  const retained =
+    observer &&
+    previousTarget === op.targetCity &&
+    previousViewpoint !== undefined &&
+    goalsFor(sight(observer.type)).includes(previousViewpoint)
+      ? routeFor(observer, [previousViewpoint])
+      : undefined;
+  const chosen =
+    retained ??
+    units
+      .flatMap((unit) => {
+        const candidate = routeFor(unit, goalsFor(sight(unit.type)));
+        return candidate ? [candidate] : [];
+      })
+      .sort(
+        (a, b) =>
+          a.route.turns - b.route.turns ||
+          a.route.path.length - b.route.path.length ||
+          a.unit.id - b.unit.id,
+      )[0];
   if (!chosen) return;
   memory.numbers['operation.scout'] = chosen.unit.id;
-  if (chosen.path?.length) {
-    memory.numbers['operation.scoutFrom'] = chosen.unit.tile;
-    return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: chosen.path };
-  }
-  if (chosen.unit.id === previous && previousFrom !== undefined)
-    memory.numbers['operation.scoutFrom'] = previousFrom;
+  memory.numbers['operation.scoutViewpoint'] = chosen.viewpoint;
+  memory.numbers['operation.scoutTarget'] = op.targetCity;
+  const paths = reachablePaths(state, ctx, chosen.unit.id, visible);
+  const next = chosen.route.path.findLast(({ tile, turn }) => turn === 1 && paths.has(tile));
+  if (next)
+    return { type: 'MoveUnit', civ, unit: chosen.unit.id, path: paths.get(next.tile)!.path };
 }
