@@ -5,6 +5,54 @@ import { applyCommand, referenceUnitRoute } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
+function gathered() {
+  const scenario = fixture();
+  const { state, ctx, units, city, memory } = scenario;
+  city.hp = 8;
+  planLandOperation(state, ctx, 1, memory, 0);
+  state.meta.turn++;
+  state.units[units.E!]!.tile = 20;
+  state.units[units.F!]!.tile = 21;
+  return scenario;
+}
+
+test('WP-123c-AC3 AI-520: an unreachable unit does not freeze reachable units', () => {
+  const { state, ctx, units, city, memory } = gathered();
+  const pair = addPair(state, '0:1');
+  pair.status = 'war';
+  pair.war = {
+    since: 80,
+    aggressor: 1,
+    casusBelli: 'casus.surprise',
+    points: {},
+    cities: {},
+    lastCityChangeTurn: 80,
+    lastCombatTurn: null,
+    lastKillTurn: null,
+    jointPartners: {},
+    separatePeaceAfter: null,
+  };
+  planLandOperation(state, ctx, 1, memory, 0);
+  expect(memory.operation?.stage).toBe('march');
+  state.units[units.B!]!.tile = 0;
+  for (const tile of [1, 10]) state.map.tiles[tile]!.relief = 'mountain';
+  expect(
+    referenceUnitRoute(state, ctx, 1, 'unit.warrior', 0, [6, 7, 16, 17, 18, 27, 28, 29], {
+      maxTurns: 12,
+      landOnly: true,
+    }),
+  ).toBeNull();
+  expect(memory.numbers['operation.tile']).toBe(city.tile);
+  const moved: number[] = [];
+  moveLandOperation(state, ctx, 1, memory, (cmd) => {
+    if (cmd?.type !== 'MoveUnit' || !applyCommand(state, cmd, ctx).ok) return false;
+    moved.push(cmd.unit);
+    return true;
+  });
+  expect(moved.length).toBeGreaterThan(0);
+  expect(moved).not.toContain(units.B);
+});
+
 function fixture() {
   const { state, ctx, units } = makeState(
     ['gAg.g.g.g.g.g.g.g.gH', ' gBgCgDg.g.gEgFgGg.g.', 'g.g.g.g.g.g.g.g.g.g.'],

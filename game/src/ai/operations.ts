@@ -485,10 +485,11 @@ export function moveLandOperation(
         })?.path.length ?? Infinity);
   const ranked = units
     .map((unit) => ({ unit, left: remaining(unit, unit.tile) }))
+    .filter(({ left }) => Number.isFinite(left))
     .sort((a, b) => a.left - b.left || a.unit.id - b.unit.id);
-  const minimum = march ? Math.max(0, ranked.at(-1)!.left - t.COHESION_GAP!) : 0;
+  const minimum = march ? Math.max(0, (ranked.at(-1)?.left ?? 0) - t.COHESION_GAP!) : 0;
   for (const { unit, left } of ranked) {
-    if (!Number.isFinite(left) || left <= (march ? 0 : t.RALLY_RADIUS!)) continue;
+    if (left <= (march ? 0 : t.RALLY_RADIUS!)) continue;
     const choices = [...paths(unit.id).entries()]
       .map(([tile, path]) => ({ tile, path, left: remaining(unit, tile) }))
       .filter((choice) => choice.left < left && choice.left >= minimum)
