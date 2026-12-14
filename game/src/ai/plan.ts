@@ -8,6 +8,7 @@ import { planCityStateProduction } from './cityStates.ts';
 import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { reviewFocus } from './focus.ts';
+import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
@@ -54,6 +55,7 @@ export function planCivTurn(
   const view = () => aiView(state, civ, ctx, strategyMemory);
   const initial = view();
   let war: Command | undefined;
+  let recruits: Command[] = [];
   if (
     initial.major &&
     !state.civs[civ]?.isHuman &&
@@ -69,6 +71,8 @@ export function planCivTurn(
         techs: strategy.techs.length,
       });
     planPosture(strategy, memory);
+    if (ctx.rules.constants.AIOPERATIONS)
+      recruits = planLandOperation(state, ctx, civ, memory, initial.management.era());
     war = warAction(strategy, memory, initial.memory);
     strategyMemory = memory;
   }
@@ -162,6 +166,9 @@ export function planCivTurn(
     }
     const focus = prepared.memory?.focus ?? null;
     for (const city of cities) manageCity(state, ctx, city, focus, attempt);
+    for (const command of recruits)
+      if (command.type === 'SetQueue' && !state.cities[command.city]?.queue.length)
+        attempt(command);
     recruitScouts(view(), attempt);
     const purchase = purchaseBudget(ctx.rules, attempt);
     manageUnits(view, civ, attempt, purchase);
@@ -177,6 +184,8 @@ export function planCivTurn(
     );
     spendCharges(view(), civ, cityPlans, attempt);
     automateUnits(view, civ, false, attempt, batch, chooseReward);
+    if (strategyMemory && ctx.rules.constants.AIOPERATIONS)
+      moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
     chooseReward();
     attempt(view().pantheonChoice());
     attempt(view().religionChoice());

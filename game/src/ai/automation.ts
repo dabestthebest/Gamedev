@@ -65,6 +65,7 @@ export function automateUnits(
   const roads = roadJobs(initial, civ);
   let navalScouts = 0;
   for (const unit of initial.automation.ownUnits().sort((a, b) => a.id - b.id)) {
+    if (!human && initial.memory?.operation?.units.includes(unit.id)) continue;
     const order = unit.order?.kind;
     const type = initial.automation.rules.records[unit.type];
     if (unit.type === 'unit.builder' && (!human || order === 'automate')) {
