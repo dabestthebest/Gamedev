@@ -20,6 +20,7 @@ import {
   predict,
   productionRemaining,
   reachablePaths,
+  referenceUnitRoute,
   resourceVisible,
   unitSlot,
   villageOfferPreview,
@@ -630,6 +631,7 @@ export function aiView(
         ? {
             width,
             constants: ctx.rules.constants.AI,
+            tuning: ctx.rules.constants.AIWORLD,
             home: (id: number) => state.world.homes[id],
             cityTile: (id: number) => state.cities[id]?.tile,
             camps: () => Object.values(state.world.camps),
@@ -641,6 +643,25 @@ export function aiView(
             visibleCities: () => Object.values(state.cities).filter(({ tile }) => visible(tile)),
             tile: (index: number) => (visible(index) ? tiles[index] : undefined),
             neighbours: (index: number) => neighbours(state, index),
+            canRaid: (index: number) => {
+              if (!visible(index)) return false;
+              const tile = tiles[index];
+              if (tile?.owner == null || tile.owner === civ || isWater(state, index)) return false;
+              const district = state.districts.byTile[index];
+              return (
+                (!!tile.improvement && !tile.pillaged && isWorkable(state, index)) ||
+                (district?.complete &&
+                  district.type !== 'dist.city_center' &&
+                  district.type !== 'dist.encampment' &&
+                  (!district.pillaged || district.buildings.some(({ pillaged }) => !pillaged)))
+              );
+            },
+            homeRoute: (unit: GameState['units'][number], goals: number[]) =>
+              referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+                maxTurns: tiles.length,
+                landOnly: ctx.rules.records[unit.type]?.domain !== 'naval',
+                unitId: unit.id,
+              }),
             type: (type: string) => ctx.rules.records[type],
             reachable: (id: number) => reachablePaths(state, ctx, id, visible),
             predict: (command: Parameters<typeof predict>[2]) => predict(state, ctx, command),

@@ -7456,6 +7456,8 @@
         "src/ai/barbarians.ts",
         "src/ai/plan.ts",
         "src/ai/view.ts",
+        "src/rules/movement/referenceRoute.ts",
+        "docs/workpackages/{index.json,WP-124l-plan-barbarian-raiders.md}",
         "tests/acceptance/wp-124l-plan-barbarian-raiders.test.ts",
         "docs/progress/log/WP-124l.md"
       ],

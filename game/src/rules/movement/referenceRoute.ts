@@ -1,4 +1,4 @@
-import { decodeBitset, hasBit } from '#core/bitset.ts';
+import { createBitset, decodeBitset, hasBit } from '#core/bitset.ts';
 import { MinHeap } from '#core/heap.ts';
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
@@ -47,7 +47,9 @@ export function referenceUnitRoute(
     return null;
   const visible = (tile: number) => isVisible(ctx, civ, tile);
   const known = (tile: number) => visible(tile) || !!own.seen[tile];
-  const explored = decodeBitset(own.explored, state.map.tiles.length);
+  const explored = own.explored
+    ? decodeBitset(own.explored, state.map.tiles.length)
+    : createBitset(state.map.tiles.length);
   const tiles = state.map.tiles.map((tile, at) => {
     if (visible(at)) return tile;
     const seen = own.seen[at];

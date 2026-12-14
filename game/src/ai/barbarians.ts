@@ -11,7 +11,7 @@ export function planBarbarians(
   const { width, constants } = initial;
   const axial = (tile: number) => toAxial(tileOffset(tile, width));
   const distance = (a: number, b: number) => hexDistance(axial(a), axial(b));
-  const range = constants?.RAIDER_RANGE ?? 6;
+  const range = initial.tuning?.RAIDER_RANGE ?? 6;
   const ranged = (type: string) =>
     ['uclass.ranged', 'uclass.siege', 'uclass.naval_ranged'].includes(
       String(initial.type(type)?.class),
@@ -48,12 +48,23 @@ export function planBarbarians(
       return best ? move(best[1].path) : false;
     };
     const camps = raids.camps();
+    const headHome = (tile: number, exact: boolean) => {
+      const goals = exact ? [tile] : [tile, ...raids.neighbours(tile)];
+      if (goals.includes(unit.tile)) return false;
+      const candidates = inRange(unit.tile) ? paths : reachable;
+      const route = raids.homeRoute(unit, goals);
+      const next = route?.path.findLast(
+        ({ tile, turn }) => turn === 1 && candidates.some(([end]) => tile === end),
+      );
+      const path = candidates.find(([end]) => end === next?.tile)?.[1].path;
+      return path ? move(path) : false;
+    };
     const back = () => {
       if (homeTile !== undefined) {
         const exact =
           home?.kind === 'camp' &&
           camps.some(({ tile, guard }) => tile === homeTile && guard === null);
-        return toward(homeTile, exact ? 0 : 1, inRange(unit.tile) ? paths : reachable);
+        return headHome(homeTile, !naval && exact);
       }
       const camp = camps
         .filter(
@@ -65,7 +76,7 @@ export function planBarbarians(
         .sort(
           (a, b) => distance(unit.tile, a.tile) - distance(unit.tile, b.tile) || a.tile - b.tile,
         )[0];
-      return camp ? toward(camp.tile, naval ? 1 : 0) : false;
+      return camp ? headHome(camp.tile, !naval) : false;
     };
     const legal = current.legal();
     const pillage = () => {
@@ -76,16 +87,9 @@ export function planBarbarians(
       const site = paths.find(
         ([tile, { left }]) =>
           left > 0 &&
-          (naval ? (coastalRaid ? raids.neighbours(tile) : []) : [tile]).some((at) => {
-            const entry = raids.tile(at);
-            return (
-              entry?.owner != null &&
-              entry.owner !== civ &&
-              entry.improvement !== null &&
-              !entry.pillaged &&
-              inRange(at)
-            );
-          }),
+          (naval ? (coastalRaid ? raids.neighbours(tile) : []) : [tile]).some(
+            (at) => inRange(at) && raids.canRaid(at),
+          ),
       );
       if (!site || !move(site[1].path)) return false;
       const shifted = view()
@@ -94,7 +98,7 @@ export function planBarbarians(
       if (shifted) attempt(shifted);
       return true;
     };
-    if (unit.hp < (constants?.BARB_PILLAGE_HP ?? 50)) {
+    if (unit.hp < (raids.tuning?.BARB_PILLAGE_HP ?? 50)) {
       if (!pillage()) back();
       continue;
     }
@@ -183,15 +187,7 @@ export function planBarbarians(
       ...new Set([
         ...enemies.map(({ tile }) => tile),
         ...cities.map(({ tile }) => tile),
-        ...[...seenImprovements].filter((tile) => {
-          const entry = raids.tile(tile);
-          return (
-            entry?.owner != null &&
-            entry.owner !== civ &&
-            entry.improvement !== null &&
-            !entry.pillaged
-          );
-        }),
+        ...[...seenImprovements].filter(raids.canRaid),
       ]),
     ]
       .filter(inRange)

@@ -16,7 +16,7 @@
 
 - **AI-910** **Home and leash.** Heading home moves the raider by `findPath` toward its home: a raider whose home camp has no guard enters the camp tile and becomes its guard (WORLD-300); with a guard it stops on a tile adjacent to the camp; a rebel stops within 1 of its city. A raider never ends a move more than `RAIDER_RANGE` from its home (camp tile or rebel city), and every move obeys world.md's entry limits (WORLD-300, WORLD-320). A homeless unit measures `RAIDER_RANGE` from its current tile, and in place of heading home moves toward the nearest camp in `world.camps` with no guard and enters it, else stays where it is.
 
-- **Owns in the game repo:** `src/ai/barbarians.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `tests/acceptance/wp-124l-plan-barbarian-raiders.test.ts`, `docs/progress/log/WP-124l.md`.
+- **Owns in the game repo:** `src/ai/barbarians.ts`, `src/ai/plan.ts`, `src/ai/view.ts`, `src/rules/movement/referenceRoute.ts`, `tests/acceptance/wp-124l-plan-barbarian-raiders.test.ts`, `docs/progress/log/WP-124l.md`, `docs/workpackages/{index.json,WP-124l-plan-barbarian-raiders.md}`.
 
 ## Acceptance checks
 
