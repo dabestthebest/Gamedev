@@ -262,7 +262,10 @@ export async function main(args: string[]) {
     }
   await output(json, JSON.stringify(data, null, 2) + '\n');
   if (report)
-    await output(report, markdown(data, reproArgs, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base));
+    await output(
+      report,
+      markdown(data, reproArgs, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base),
+    );
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
     console.error(
