@@ -34,6 +34,7 @@ import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/sel
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
 import { chooseAIReligion } from './religions.ts';
+import { strategyView } from './strategyView.ts';
 import { tradeView } from './tradeView.ts';
 import { chooseVillageReward } from './villageRewards.ts';
 
@@ -41,6 +42,7 @@ export function aiView(
   state: Readonly<GameState>,
   civ: number,
   ctx: ReturnType<typeof createContext<Ruleset>>,
+  memory = state.ai[civ],
 ) {
   const { width, height, tiles } = state.map;
   const own = state.civs[civ];
@@ -78,8 +80,8 @@ export function aiView(
     ownUnits().filter((unit) => unitSlot(ctx.rules, unit.type) === 'military');
   const militaryTarget = () => {
     const AI = ctx.rules.constants.AI!;
-    const aggression = (state.ai[civ]?.numbers['pers.aggression'] ?? 100) / 100;
-    const domination = state.ai[civ]?.focus === 'domination';
+    const aggression = (memory?.numbers['pers.aggression'] ?? 100) / 100;
+    const domination = memory?.focus === 'domination';
     const metHostile = state.civs.some((other) => {
       if (other.id === civ || !other.alive || other.kind !== 'major') return false;
       const pair = state.diplomacy.pairs[`${Math.min(civ, other.id)}:${Math.max(civ, other.id)}`];
@@ -113,10 +115,13 @@ export function aiView(
   function pantheonValues(): PantheonValues {
     const rules = ctx.rules;
     const ai = rules.constants.AI!;
-    const focus = state.ai[civ]?.focus;
+    const focus = memory?.focus;
+    const weights = rules.constants.AIPLANNING;
     const productionWeight =
-      focus === 'domination' ? 1.5 : focus === 'science' || focus === 'culture' ? 1.2 : 1;
-    const faithWeight = ((focus === 'culture' ? 0.8 : 0.5) * (religionWeight + 1)) / 2;
+      (focus ? (weights?.[`${focus.toUpperCase()}_W_PRODUCTION`] ?? 100) : 100) / 100;
+    const faithWeight =
+      ((focus ? (weights?.[`${focus.toUpperCase()}_W_FAITH`] ?? 50) : 50) * (religionWeight + 1)) /
+      200;
     const values = {
       'bel.earth_spirits': 0,
       'bel.sacred_path': 0,
@@ -131,7 +136,7 @@ export function aiView(
     const early =
       districtEra(state, rules, civ) <= Number(rules.records['era.classical']?.eraIndex);
     const sites = Object.values(state.districts.byTile);
-    const plannedCities = (state.ai[civ]?.settleTargets ?? []).slice(
+    const plannedCities = (memory?.settleTargets ?? []).slice(
       0,
       cities
         .flatMap(({ queue }) => queue)
@@ -154,7 +159,7 @@ export function aiView(
       if (early) values['bel.god_of_the_forge'] += 0.25 * 0.2 * production;
 
       const plans = new Map<number, string>();
-      for (const [tile, type] of Object.entries(state.ai[civ]?.cityPlans[city.id] ?? {}))
+      for (const [tile, type] of Object.entries(memory?.cityPlans[city.id] ?? {}))
         plans.set(Number(tile), baseDistrictType(rules, type));
       for (const site of districtSites) {
         if (districtActive(state, rules, site) || !site.complete)
@@ -309,7 +314,6 @@ export function aiView(
       ({ id, tile }) =>
         !ownCities.has(id) && cities.some((city) => distance(tile, city.tile) <= range),
     );
-    const memory = state.ai[civ];
     const queuedSettlers = cities
       .flatMap(({ queue }) => queue)
       .filter((item) => item.kind === 'unit' && item.id === 'unit.settler').length;
@@ -342,9 +346,10 @@ export function aiView(
   return {
     major: own?.kind === 'major',
     turn: state.meta.turn,
-    memory: state.ai[civ],
+    memory,
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
+    strategy: () => strategyView(state, ctx, civ, cities, visible, distance),
     management: {
       gold: () => own?.gold ?? 0,
       deficitTurns: own?.deficitTurns ?? 0,
@@ -450,7 +455,7 @@ export function aiView(
             unitSlot(ctx.rules, type) !== 'civilian' &&
             unitSlot(ctx.rules, type) !== 'trader',
         ),
-      plans: state.ai[civ]?.cityPlans ?? {},
+      plans: memory?.cityPlans ?? {},
       researched: state.tech.civs[civ]?.known ?? [],
       protectedSites: new Set([
         ...Object.entries(state.wonders.sites)
