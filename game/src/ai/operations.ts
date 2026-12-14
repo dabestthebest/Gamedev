@@ -288,7 +288,8 @@ export function planLandOperation(
       memory.numbers['operation.tile'] = next.tile;
     } else {
       current.units = survivors.map(({ id }) => id);
-      if (op.stage !== 'gather') {
+      if (!openWar && op.stage === 'march') current.stage = 'gather';
+      if (current.stage !== 'gather') {
         if (!openWar && op.stage === 'siege') return end();
         const city = original && visible(original.tile) ? state.cities[original.id] : undefined;
         const progress = state.log.entries.reduce((latest, event) => {

@@ -1,6 +1,7 @@
 import { expect, test } from 'vitest';
 import { moveLandOperation, planLandOperation } from '#ai/operations.ts';
-import { initialMemory } from '#ai/posture.ts';
+import { initialMemory, warAction } from '#ai/posture.ts';
+import { aiView } from '#ai/view.ts';
 import { applyCommand, referenceUnitRoute } from '#rules/api.ts';
 import { addPair } from '#rules/diplomacy/contact.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -51,6 +52,43 @@ test('WP-123c-AC3 AI-520: an unreachable unit does not freeze reachable units', 
   });
   expect(moved.length).toBeGreaterThan(0);
   expect(moved).not.toContain(units.B);
+});
+
+test('WP-123c-AC2 AI-510: a declaration delayed by diplomacy requires a fresh passing forecast', () => {
+  const { state, ctx, city, memory, units } = gathered();
+  addPair(state, '0:1').met = 72;
+  memory.plannedWar = { target: 0, reason: 'AI_REASON_HOSTILITY', declareTurn: 82 };
+  memory.motivation[0] = 100;
+  const previous = structuredClone(memory);
+  const action = () => {
+    const view = aiView(state, 1, ctx).strategy();
+    const rival = view.rivals.find(({ id }) => id === 0)!;
+    expect(rival.reachable).toBe(true);
+    return warAction(
+      {
+        ...view,
+        rivals: [{ ...rival, warned: 72, band: 'hostile' }],
+      },
+      memory,
+      previous,
+    );
+  };
+  planLandOperation(state, ctx, 1, memory, 0);
+  expect(memory.operation?.stage).toBe('march');
+  expect(action()).toBeUndefined();
+  state.meta.turn = 82;
+  city.hp = 200;
+  city.wallHp = 75;
+  state.districts.byTile[city.tile]!.buildings.push({
+    id: 'bld.ancient_walls',
+    builtAs: 'bld.ancient_walls',
+    pillaged: false,
+    turn: 82,
+  });
+  for (const label of ['B', 'C', 'D', 'E', 'F'] as const) state.units[units[label]!]!.hp = 1;
+  planLandOperation(state, ctx, 1, memory, 0);
+  expect(action()).toBeUndefined();
+  expect(memory.operation?.stage).toBe('gather');
 });
 
 function fixture() {
