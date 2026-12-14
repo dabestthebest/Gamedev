@@ -5,10 +5,10 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-110b](WP-110b-expose-diplomacy-planner-selectors.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md), [WP-122a](WP-122a-register-ai-focus-and-posture-data.md), [WP-110c](WP-110c-enforce-ai-war-grace-from-profiles.md) |
+| Depends on | [WP-070](WP-070-automate-builder-trader-and-unit-upgrades.md), [WP-110b](WP-110b-expose-diplomacy-planner-selectors.md), [WP-070a](WP-070a-evaluate-visible-tile-danger.md), [WP-070d](WP-070d-complete-ai-unit-and-policy-management.md), [WP-122a](WP-122a-register-ai-focus-and-posture-data.md), [WP-122b](WP-122b-project-visible-strength-and-threat.md), [WP-110c](WP-110c-enforce-ai-war-grace-from-profiles.md) |
 | Unblocks | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md) |
 | Human checkpoint | PT-3 |
-| Owned rules | `AI-100..AI-130`, `AI-170..AI-180`, `AI-440..AI-480` |
+| Owned rules | `AI-100..AI-130`, `AI-440..AI-480` |
 
 ## Scope and deliverables
 
@@ -33,7 +33,7 @@ Canonical input: [ai.md](../design/ai.md#23-personality-and-victory-focus).
 
 ### 2.5 Strength metric, influence and danger
 
-Canonical input: [ai.md](../design/ai.md#25-strength-metric-influence-and-danger).
+The public and viewer-scoped strength inputs in this section are supplied by [WP-122b](WP-122b-project-visible-strength-and-threat.md).
 
 - **AI-170** **Power** of a military unit (hundredths) is units-combat.md section 8's strength metric `floor(AI_POWER_X100[CS] x hp / 100)`, CS being the unit type's base combat strength for every class (ARCH-590, ruling B11), the number diplomacy.md validates demands and pacts with (DIP-850, DIP-860, DIP-960). **Total power** of a civilization sums its living military units and is public. A city's power, used only for threat (AI-180), is `floor(AI_POWER_X100[cityCS] x (hp + wallHp) / CITY_MAX_HP)`.
 - **AI-180** **Influence and threat.** `influence[side][tile] = sum(power(u) / (1 + d))` over visible military units within `INFLUENCE_RADIUS`; sides are own-and-allied and hostile (at war with the AI, barbarians, Free Cities). An own city is **threatened** when hostile power within `THREAT_RADIUS` is at least `THREAT_RATIO`% of its garrison's plus its city power.
@@ -47,6 +47,8 @@ Canonical input: [ai.md](../design/ai.md#212-posture-motivation-and-war-gates).
 - **AI-460** **Planning a war.** The target is the met major or Free City with the highest motivation above the threshold for the AI's attitude band toward it, `WAR_MOTIVATION_HOSTILE`, `WAR_MOTIVATION_UNFRIENDLY` or `WAR_MOTIVATION_NEUTRAL` (diplomacy.md, the same gate as DIP-940; never Friendly or better; a Free City uses `WAR_MOTIVATION_HOSTILE`), that passes AI-470 items 2, 4 and 6 (a Free City only items 4 and 6) and to which the AI holds no active `promise.no_war`. A major toward which the AI is not Hostile is eligible only when a denunciation either way is already active between them, or while the AI holds no active denunciation of another civilization it is at peace with (otherwise DIP-970 refuses the denunciation that AI-470 item 5 needs). The AI sets `warTarget` and creates the operation (AI-490). For a major it also sets `plannedWar = {target, declareTurn, reason}` with `declareTurn = turn + max(TROOPS_MASSING_LEAD, WAR_PLAN_TURNS - floor(motivation / 10))` (R-ai 1.5) and `reason` the Reason of the largest positive table 3.12 term (ties: the term listed first; none positive: `AI_REASON_HOSTILITY`); diplomacy.md shows the troops-massing warning from it (DIP-920). If no denunciation either way is active and the AI is not Hostile toward the target, it denounces the target on its next turn, once `SetAIMemory` has stored the plan (DIP-970 permits the stored `plannedWar` target, ARCH-550), starting the formal-war wait of AI-470 item 5. A Free City target needs no `plannedWar`, denunciation or `DeclareWar` (it is always at war, DIP-010); its operation launches on AI-510 alone.
 - **AI-470** **War gates.** `DeclareWar` on a major requires all of: (1) turn at least the difficulty's `warGraceTurn` against the human (victory-flow.md table 3.4, VIC-180, ruling B5), `AI_WAR_MIN_TURN` against an AI; (2) diplomacy.md permits it (DIP-280: no treaty, including one under notice, and no peace treaty); (3) attitude at most Neutral and motivation above the band threshold, both this turn's value and the stored `motivation[target]` that DIP-940 reads (ARCH-550); (4) no other offensive operation (ruling B11); (5) `plannedWar.declareTurn <= turn`, the massing lead passed (`turn >= massingWarned + TROOPS_MASSING_LEAD`, DIP-950) and, unless the AI is Hostile toward the target, DIP-290's formal casus (a denunciation either way at least `FORMAL_WAR_DENOUNCE_TURNS` old); (6) a land path or an allowed landing (AI-640); (7) the launch test (AI-510). The war's reason is `plannedWar.reason` (DIP-300 step 10). A war declared on its `denialTarget` (AI-850) sets `denialWar.<target>`. The AI never declares war on a city-state.
 - **AI-480** **Attacked.** A civilization that declares war on the AI joins `defensiveWars`; it leaves on `PeaceMade` with the AI or on its elimination. If it is the AI's buildup target, the operation attacks as soon as the gather completes, without the launch test.
+
+Victory-project queueing in AI-130 (including AC3's Rocketry component sequencing) is deferred-to-WP-155. Science preparation stays in this package. Operation gathering, launch and naval path evaluation are deferred-to-WP-123.
 
 Use the linked source sections for continued rules, constants, tables, exact signatures and fixtures. Architecture Tables 3.1b and 3.6–3.11 govern exported selectors, state, commands, events and round order. For a content package, transcribe the applicable data rows and IDs as written; do not infer or tune missing values.
 

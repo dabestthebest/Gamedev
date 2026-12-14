@@ -6770,6 +6770,7 @@
         "WP-070a",
         "WP-070d",
         "WP-122a",
+        "WP-122b",
         "WP-110c"
       ],
       "unblocks": [
@@ -6791,7 +6792,6 @@
       ],
       "specRefs": [
         "AI-100..AI-130",
-        "AI-170..AI-180",
         "AI-440..AI-480"
       ],
       "goal": "Set preferred or adaptive focus, evaluate visible threats and refuse unqualified war deterministically.",
@@ -6808,7 +6808,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-070c"],
-      "unblocks": ["WP-122", "WP-110c"],
+      "unblocks": ["WP-122", "WP-110c", "WP-122b"],
       "owns": [
         "docs/workpackages/index.json",
         "docs/workpackages/README.md",
@@ -6817,6 +6817,7 @@
         "docs/workpackages/WP-110c-enforce-ai-war-grace-from-profiles.md",
         "docs/workpackages/WP-122-estimate-strength-and-plan-war-posture.md",
         "docs/workpackages/WP-122a-register-ai-focus-and-posture-data.md",
+        "docs/workpackages/WP-122b-project-visible-strength-and-threat.md",
         "docs/architecture.md",
         "data/rules/manifest.json",
         "data/rules/ai-profiles.json",
@@ -6842,6 +6843,29 @@
       ],
       "specRefs": [],
       "goal": "Register canonical leader focus and personality and the tuning inputs needed by WP-122.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-122b",
+      "slug": "project-visible-strength-and-threat",
+      "title": "Project visible strength and threat",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-122a"],
+      "unblocks": ["WP-122"],
+      "owns": [
+        "src/ai/strategyView.ts",
+        "src/ai/view.ts",
+        "tests/acceptance/wp-122b-project-visible-strength-and-threat.test.ts",
+        "docs/progress/log/WP-122b.md"
+      ],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/ai.md"],
+      "specRefs": ["AI-170..AI-180"],
+      "goal": "Project public power and viewer-scoped influence and city threat.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
