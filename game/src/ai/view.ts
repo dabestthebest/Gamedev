@@ -742,15 +742,12 @@ export function aiView(
             unit.id,
             (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
           ),
-        route: (unit: GameState['units'][number], goals: readonly number[]) => {
-          const route = referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
+        route: (unit: GameState['units'][number], goals: readonly number[]) =>
+          referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
             unitId: unit.id,
             maxTurns: tiles.length,
-          });
-          return route?.path.every(({ tile }) => known(tile) && dangerTo(unit, tile) === 0)
-            ? route
-            : null;
-        },
+            canEnter: (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
+          }),
       };
     },
     religionChoice,

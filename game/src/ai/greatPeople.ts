@@ -22,6 +22,24 @@ function domainUnits(people: People, domain: unknown) {
   return people.units.filter((unit) => unit.hp > 0 && unitSlot(people.rules, unit.type) === slot);
 }
 
+function largestGroup(people: People, units: Unit[]) {
+  const remaining = new Set(units.toSorted((a, b) => a.id - b.id));
+  let largest: Unit[] = [];
+  for (const first of remaining) {
+    remaining.delete(first);
+    const group = [first];
+    for (const member of group) {
+      for (const next of remaining) {
+        if (people.distance(member.tile, next.tile) > 1) continue;
+        remaining.delete(next);
+        group.push(next);
+      }
+    }
+    if (group.length > largest.length) largest = group;
+  }
+  return largest;
+}
+
 function focusClass(focus: People['focus']) {
   return focus === 'science'
     ? 'gp.great_scientist'
@@ -312,7 +330,7 @@ export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) 
       if (retirement(people, person, unit, domain) && attempt(activate)) continue;
       const units = domainUnits(people, domain).filter(({ id }) => id !== unit.id);
       const assigned = units.filter(({ id }) => people.operation?.units.includes(id));
-      const group = assigned.length ? assigned : units;
+      const group = assigned.length ? assigned : largestGroup(people, units);
       if (!group.length) continue;
       const rank = (tile: number) => [
         Number(people.enemies.some((enemy) => people.distance(tile, enemy.tile) <= 1)),
