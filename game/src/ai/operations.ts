@@ -13,6 +13,7 @@ import {
 } from '#rules/api.ts';
 import type { Command, GameState, createContext } from '#rules/api.ts';
 import { simulateSiege } from './siege.ts';
+import type { aiView } from './view.ts';
 
 type Context = ReturnType<typeof createContext<Ruleset>>;
 type Memory = GameState['ai'][number];
@@ -47,6 +48,7 @@ export function planLandOperation(
   civ: number,
   memory: Memory,
   era: number,
+  view?: ReturnType<typeof aiView>,
 ) {
   const { rules } = ctx;
   const t = rules.constants.AIOPERATIONS!;
@@ -173,7 +175,17 @@ export function planLandOperation(
             return route ? [{ rally, turns: route.turns }] : [];
           })
           .sort((a, b) => a.turns - b.turns || a.rally - b.rally);
-        const best = rallies[0];
+        const route =
+          from === undefined &&
+          !rallies.length &&
+          view &&
+          !homes.some(
+            (home) => state.map.tiles[home.tile]!.landmass === state.map.tiles[tile]!.landmass,
+          )
+            ? view.landing(tile)
+            : undefined;
+        const best =
+          rallies[0] ?? (route && { rally: route.port, turns: Math.ceil(route.length / 2) + 2 });
         if (!best) return [];
         const defense = siegeCityStrength(state, ctx, civ, id);
         const city = defense ? state.cities[id] : undefined;
@@ -209,7 +221,7 @@ export function planLandOperation(
                     : [],
                 ),
               );
-        return [{ id, tile, ...best, score, allyDistance }];
+        return [{ id, tile, ...best, score, allyDistance, landing: !!route }];
       })
       .sort((a, b) => a.allyDistance - b.allyDistance || b.score - a.score || a.id - b.id)[0];
   const forecast = (id: number, units: readonly Unit[]) => {
@@ -236,9 +248,9 @@ export function planLandOperation(
   if (!op) {
     if (memory.posture !== 'buildup' && supportTarget === undefined) return [];
     const selected = choose();
-    if (!selected) return [];
+    if (!selected || selected.turns > t.MARCH_MAX_TURNS!) return [];
     current = {
-      kind: supportTarget === undefined ? 'siege' : 'supportAlly',
+      kind: selected.landing ? 'landing' : supportTarget === undefined ? 'siege' : 'supportAlly',
       target,
       targetCity: selected.id,
       stage: 'gather',
@@ -315,6 +327,7 @@ export function planLandOperation(
     }
   }
   memory.operation = current;
+  if (current.kind === 'landing') return [];
   if (current.stage !== 'gather') return [];
   const targetTile = memory.numbers['operation.tile']!;
   const ancient = era === 0;
@@ -436,6 +449,7 @@ export function moveLandOperation(
   }
   if (
     !op ||
+    op.kind === 'landing' ||
     target === undefined ||
     memory.posture === 'defend' ||
     (op.stage !== 'gather' && op.stage !== 'march')

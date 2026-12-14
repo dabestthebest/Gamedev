@@ -160,7 +160,8 @@ export function attackWithTactics(
         (unit) =>
           f.military(unit) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
-          (!gathering(unit) || f.ranged(unit)),
+          (!gathering(unit) || f.ranged(unit)) &&
+          !(op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id)),
       )
       .sort((a, b) => a.id - b.id);
   const acted = new Set<number>();

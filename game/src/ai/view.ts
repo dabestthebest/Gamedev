@@ -35,6 +35,7 @@ import { resourcesOf } from '#rules/tiles/selectors.ts';
 import { hasFreeResourceSlot, shortages, upgradePreview } from '#rules/units/selectors.ts';
 import { chooseAIPantheon } from './pantheons.ts';
 import type { PantheonValues } from './pantheons.ts';
+import { landingRoutes } from './landingRoutes.ts';
 import { chooseAIReligion } from './religions.ts';
 import { strategyView } from './strategyView.ts';
 import { tradeView } from './tradeView.ts';
@@ -77,13 +78,29 @@ export function aiView(
     return (
       !!row &&
       !!knowledge &&
-      explored(tile) &&
+      (visible(tile) || explored(tile)) &&
       !isImpassableTerrain({ ...row, feature: knowledge.feature }) &&
       isWater(state, tile) === naval
     );
   };
   const distance = (a: number, b: number) =>
     hexDistance(toAxial(tileOffset(a, width)), toAxial(tileOffset(b, width)));
+  const researched = state.tech.civs[civ]?.known ?? [];
+  const tuning = ctx.rules.constants.AIOPERATIONS;
+  const landing =
+    tuning && researched.includes('tech.shipbuilding')
+      ? landingRoutes(
+          cities.map(({ tile }) => tile),
+          (tile) => neighbours(state, tile),
+          distance,
+          (tile) =>
+            passable(tile, true) &&
+            (tiles[tile]!.terrain !== 'ter.ocean' || researched.includes('tech.navigation')),
+          (tile) => passable(tile),
+          tuning.LANDING_MAX_WATER!,
+          tuning.LANDING_RADIUS!,
+        )
+      : () => undefined;
   const hostile = (owner: number) =>
     owner !== civ &&
     (['barbarian', 'freeCities'].includes(state.civs[owner]?.kind ?? '') ||
@@ -374,7 +391,8 @@ export function aiView(
     memory,
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
-    strategy: () => strategyView(state, ctx, civ, cities, visible, distance),
+    strategy: () => strategyView(state, ctx, civ, cities, visible, distance, landing),
+    landing,
     management: {
       gold: () => own?.gold ?? 0,
       deficitTurns: own?.deficitTurns ?? 0,

@@ -29,6 +29,7 @@ export function strategyView(
   cities: readonly City[],
   visible: (tile: number) => boolean,
   distance: (a: number, b: number) => number,
+  landing: (tile: number) => unknown,
 ) {
   const { rules } = ctx;
   const own = state.civs[civ]!;
@@ -116,7 +117,7 @@ export function strategyView(
         power: militaryPower(state, rules, id),
         techs: state.tech.civs[id]?.known.length ?? 0,
         policies: state.culture.civs[id]?.policies.length ?? 0,
-        reachable: tiles.some(isLandReachable),
+        reachable: tiles.some(isLandReachable) || tiles.some(landing),
         nearby: landmasses.size && tiles.length ? Math.min(...tiles.map(distanceToOwn)) : null,
         forwardSettled: cities.some(
           ({ tile, founder, foundedTurn }) =>
