@@ -14,6 +14,13 @@ import { addStartingUnits } from '#rules/units/placement.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
 
 export { validateMapSetup };
+export { generateMap };
+export { mapSize, mapType } from '#rules/mapgen/inputs.ts';
+export { distance as mapDistance, siteScore as startSiteScore } from '#rules/mapgen/placement.ts';
+export {
+  isPassableLand as isPassableMapLand,
+  neighbours as mapNeighbours,
+} from '#rules/map/selectors.ts';
 
 function seat(id: number, kind: Civ['kind'], difficulty: Civ['difficulty']): Civ {
   return {

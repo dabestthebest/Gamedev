@@ -8,6 +8,8 @@ import { InvalidOption, parseOptions } from './sim/options.ts';
 import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
 import { simulationSetup } from './sim/setup.ts';
+import { quartiles } from './sim/statistics.ts';
+import { summarizeGames, timingSummary } from './sim/summary.ts';
 import { loadRuleset } from './validate-data.ts';
 
 type Report = {
@@ -22,11 +24,6 @@ type Report = {
   timing: { runs: unknown[]; games: GameResult['timing'][] };
 };
 const readReport = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Report;
-const victory = (data: Report) => data.games.filter(({ outcome }) => outcome === 'victory');
-const counts = (keys: string[]) =>
-  Object.fromEntries(
-    [...new Set(keys)].sort().map((key) => [key, keys.filter((value) => value === key).length]),
-  );
 const quote = (arg: string) =>
   /^[\w./:=,-]+$/.test(arg) ? arg : "'" + arg.replaceAll("'", "'\\''") + "'";
 const reproduction = (args: string[], g: number, seed: string) => {
@@ -57,43 +54,76 @@ function reportArgs({ options, overrides }: Report['meta']) {
   ];
 }
 
-function markdown(data: Report, baseline?: Report) {
+function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline?: Report) {
   const games = data.games;
-  const wins = victory(data);
-  const turns = wins.map(({ turn }) => turn).sort((a, b) => a - b);
-  const plan = data.timing.games.flatMap(({ plans }) => plans).sort((a, b) => a - b);
-  const at = (fraction: number) => turns[Math.floor((turns.length - 1) * fraction)] ?? '—';
-  const timing = (pct: number) => plan[Math.ceil((plan.length * pct) / 100) - 1]?.toFixed(2) ?? '—';
+  const summary = summarizeGames(games);
+  const before = baseline
+    ? quartiles(
+        baseline.games.filter(({ outcome }) => outcome === 'victory').map(({ turn }) => turn),
+      ).median
+    : null;
+  const median = summary.victories.all.median;
+  const delta = before === null || median === null ? null : median - before;
+  const section = (title: string, value: unknown) => [
+    '',
+    '## ' + title,
+    '',
+    '```json',
+    JSON.stringify(value, null, 2),
+    '```',
+  ];
   const errors = games.filter(({ error }) => error);
   return (
     [
       '# Simulation results',
       '',
       `Ruleset: ${data.meta.rulesetVersion} (${data.meta.rulesetHash}); overrides: ${JSON.stringify(data.meta.overrides)}`,
-      `Games: ${games.length}, victories: ${wins.length}, timeouts: ${games.filter(({ outcome }) => outcome === 'timeout').length}, errors: ${errors.length}`,
-      `Wins by civilization: ${JSON.stringify(counts(wins.map(({ majors, winner }) => majors.find(({ civ }) => civ === winner)?.civilization ?? 'unknown')))}`,
-      `Wins by type: ${JSON.stringify(counts(wins.map(({ type }) => type ?? 'unknown')))}`,
-      `Victory turn median: ${at(0.5)}; IQR: ${at(0.25)}–${at(0.75)}`,
-      `Idle settlers: ${games.reduce((sum, game) => sum + game.idleSettlers, 0)}`,
-      `Major planning (ms): p90 ${timing(90)}, p95 ${timing(95)}, p99 ${timing(99)}, max ${timing(100)}`,
-      ...(baseline
-        ? [`Victory count delta vs. baseline: ${wins.length - victory(baseline).length}`]
-        : []),
+      `Games: ${games.length}, victories: ${summary.victories.all.count}, timeouts: ${games.filter(({ outcome }) => outcome === 'timeout').length}, errors: ${errors.length}`,
       '',
-      '| Game | First war turn | Seat | Turn | Cities | Population | Techs | Policies |',
-      '|---|---|---|---|---|---|---|---|',
-      ...games.flatMap(({ g, firstWar, majors }) =>
-        majors.flatMap(({ civ, samples }) =>
-          Object.entries(samples).map(
-            ([turn, sample]) =>
-              `| ${g} | ${firstWar ?? '—'} | ${civ} | ${turn} | ${sample.cities} | ${sample.population} | ${sample.techs} | ${sample.policies} |`,
-          ),
-        ),
-      ),
+      '## Gates',
+      'Gate evaluation is not available at this milestone (WP-162/WP-163).',
+      ...section('Victories', summary.victories),
+      ...section('Pacing', summary.pacing),
+      ...section('Build probes', summary.probes),
+      ...section('Empire curves', summary.empire),
+      ...section('Solvency', summary.solvency),
+      ...section('AI behavior', summary.behavior),
+      ...section('Cadence', summary.cadence),
+      ...section('Timing (ms)', timingSummary(data.timing.games.flatMap(({ plans }) => plans))),
+      '',
+      '## Errors',
       ...errors.map(
         ({ error }) =>
-          `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}`,
+          `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}\n  ${reproduction(reproArgs, error!.g, data.meta.options.seed)}`,
       ),
+      ...section('Seat fairness (informational)', summary.seats),
+      ...[...new Set(games.flatMap(({ collectors }) => collectors?.map(({ doc }) => doc) ?? []))]
+        .sort()
+        .flatMap((doc) =>
+          section(
+            doc,
+            games.flatMap(({ g, collectors }) =>
+              (collectors ?? [])
+                .filter((collector) => collector.doc === doc)
+                .flatMap(({ rows }) =>
+                  rows.map(({ warning, ...row }) => ({
+                    game: g,
+                    ...row,
+                    status: warning ? 'WARN' : 'OK',
+                  })),
+                ),
+            ),
+          ),
+        ),
+      ...(baseline
+        ? [
+            '',
+            '## Baseline delta',
+            delta === null
+              ? 'Victory median: N/A'
+              : `${Math.abs(delta) > warnTurns ? 'WARN: ' : ''}Victory median delta: ${delta} turns`,
+          ]
+        : []),
     ].join('\n') + '\n'
   );
 }
@@ -108,6 +138,8 @@ function mergeReports(reports: Report[]): Report {
   if (reports.some(({ meta }) => JSON.stringify(meta) !== JSON.stringify(first.meta)))
     throw new Error('Shard metadata does not match');
   const games = reports.flatMap(({ games }) => games).sort((a, b) => a.g - b.g);
+  if (games.some(({ sieges }) => !Array.isArray(sieges)))
+    throw new Error('Shard game records lack WP-126 metrics; rerun the shards');
   if (new Set(games.map(({ g }) => g)).size !== games.length)
     throw new Error('Duplicate game index in shards');
   return {
@@ -222,17 +254,18 @@ export async function main(args: string[]) {
         } else combined[file] = edits;
     await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
   }
+  const reproArgs = merge.length ? reportArgs(data.meta) : args;
   for (const { error } of data.games)
     if (error) {
-      const command = reproduction(
-        merge.length ? reportArgs(data.meta) : args,
-        error.g,
-        data.meta.options.seed,
-      );
+      const command = reproduction(reproArgs, error.g, data.meta.options.seed);
       console.error(`ERROR sim: game ${error.g}: ${error.message}\n${command}`);
     }
   await output(json, JSON.stringify(data, null, 2) + '\n');
-  if (report) await output(report, markdown(data, base));
+  if (report)
+    await output(
+      report,
+      markdown(data, reproArgs, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base),
+    );
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
     console.error(

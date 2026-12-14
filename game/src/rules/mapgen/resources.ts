@@ -10,7 +10,7 @@ import {
 } from '#rules/map/selectors.ts';
 import type { ResourceId } from '#rules/state/ids.ts';
 import type { MapState, Tile } from '#rules/state/types.ts';
-import { distance } from './placement.ts';
+import { distance, ring } from './placement.ts';
 
 const land = ['grassland', 'plains', 'desert', 'tundra', 'snow'];
 const coast = ['coast'],
@@ -122,6 +122,11 @@ export function placeResources(
   const sites = [...map.starts, ...cityStates];
   const excluded = new Set(sites);
   const all = map.tiles.map((_, i) => i);
+  const adjacent = all.map((i) => neighbours({ map }, i));
+  const nearTwo = all.map((i) => ring(map, i, 2));
+  const nearbyResources = adjacent.map((row) => row.filter((i) => map.tiles[i]!.resource).length);
+  const startDistances = map.starts.map((start) => all.map((i) => distance(map, start, i)));
+  const nearestStart = all.map((i) => Math.min(...startDistances.map((row) => row[i]!)));
   const landCount = all.filter(
     (i) =>
       isLand({ map }, i) && map.tiles[i]!.relief !== 'mountain' && !map.tiles[i]!.naturalWonder,
@@ -135,26 +140,24 @@ export function placeResources(
   const counts = new Map<Name, number>();
   const copy = (name: Name) => counts.get(name) ?? 0;
   const available = (i: number) =>
-    !excluded.has(i) &&
-    !map.tiles[i]!.resource &&
-    map.starts.every((start) => distance(map, start, i) > 1);
+    !excluded.has(i) && !map.tiles[i]!.resource && nearestStart[i]! > 1;
   const candidates = (name: Name, allowed: (i: number) => boolean) =>
     all.filter((i) => available(i) && legalResource(map.tiles[i]!, name) && allowed(i));
   const bounded = (site: number, lo: number, hi: number) => (i: number) => {
     const d = distance(map, site, i);
     return d >= lo && d <= hi;
   };
-  const farFromStarts = (i: number) => map.starts.every((s) => distance(map, s, i) > 3);
+  const farFromStarts = (i: number) => nearestStart[i]! > 3;
   function place(name: Name, allowed: (i: number) => boolean, sparse = false) {
     let choices = candidates(name, allowed);
     if (sparse) {
-      const neighbourhood = (i: number) =>
-        neighbours({ map }, i).filter((j) => map.tiles[j]!.resource).length;
-      const low = Math.min(...choices.map(neighbourhood));
-      choices = choices.filter((i) => neighbourhood(i) === low);
+      const low = Math.min(...choices.map((i) => nearbyResources[i]!));
+      choices = choices.filter((i) => nearbyResources[i] === low);
     }
     if (!choices.length) return false;
-    map.tiles[choices[int(rng, 0, choices.length - 1)]!]!.resource = resourceId(name);
+    const tile = choices[int(rng, 0, choices.length - 1)]!;
+    map.tiles[tile]!.resource = resourceId(name);
+    for (const i of adjacent[tile]!) nearbyResources[i]!++;
     counts.set(name, copy(name) + 1);
     return true;
   }
@@ -255,7 +258,8 @@ export function placeResources(
         );
   });
   const spaced = (i: number, n: number, match: (t: Tile) => boolean) =>
-    all.every((j) => !match(map.tiles[j]!) || distance(map, i, j) >= n);
+    adjacent[i]!.every((j) => !match(map.tiles[j]!)) &&
+    (n === 2 || nearTwo[i]!.every((j) => !match(map.tiles[j]!)));
   const luxRemaining = totals.landLuxury - lux.reduce((sum, name) => sum + copy(name), 0);
   for (let i = 0; i < luxRemaining; i++) {
     const name = worlds[i % worlds.length]!;

@@ -1,0 +1,167 @@
+import type { GameResult } from './batch.ts';
+import { percentile, quartiles, survival, winShare } from './statistics.ts';
+
+type Game = GameResult['game'];
+function group<T>(items: T[], key: (item: T) => string) {
+  const groups = new Map<string, T[]>();
+  for (const item of items) {
+    const label = key(item);
+    const rows = groups.get(label);
+    if (rows) rows.push(item);
+    else groups.set(label, [item]);
+  }
+  return groups;
+}
+const summarize = (values: number[]) => ({ count: values.length, ...quartiles(values) });
+const lastPlayedTurn = ({ turn, outcome }: Game) => turn - Number(outcome === 'timeout');
+const grouped = <T>(items: T[], key: (item: T) => string, value: (item: T) => number) =>
+  Object.fromEntries(
+    [...group(items, key)]
+      .sort(([a], [b]) => (a < b ? -1 : Number(a > b)))
+      .map(([label, rows]) => [label, summarize(rows.map(value))]),
+  );
+const layout = ({ setup }: Game) =>
+  setup
+    ? [
+        setup.mapSize,
+        setup.mapType,
+        setup.players.length,
+        setup.flags.continentsTwoPlusTwo ? '2+2' : 'default',
+      ].join('/')
+    : '';
+
+export function summarizeGames(records: Game[]) {
+  const games = records.filter(({ outcome }) => outcome !== 'error');
+  const wins = games.filter(({ outcome }) => outcome === 'victory');
+  const majors = games.flatMap((game) => game.majors.map((seat) => ({ game, seat })));
+  const winsBy = (key: (game: Game) => string) => grouped(wins, key, ({ turn }) => turn);
+  const shares = (key: (seat: Game['majors'][number]) => string) =>
+    Object.fromEntries(
+      [...group(majors, ({ seat }) => key(seat))].map(([id, rows]) => [
+        id,
+        winShare(
+          rows.filter(({ game, seat }) => game.winner === seat.civ).length,
+          rows.map(({ game }) => game.majors.length),
+        ),
+      ]),
+    );
+  const milestones = (
+    value: (seat: Game['majors'][number]) => { turn: number; focus: string | null } | null,
+  ) => {
+    const rows = majors.map(({ game, seat }) => {
+      const event = value(seat);
+      return {
+        focus: event ? event.focus : (seat.focus.at(-1)?.focus ?? null),
+        turn: event?.turn ?? seat.eliminatedTurn ?? lastPlayedTurn(game),
+        event: event !== null,
+      };
+    });
+    return Object.fromEntries(
+      [...group(rows, ({ focus }) => focus ?? 'none')].map(([focus, sample]) => [
+        focus,
+        survival(sample),
+      ]),
+    );
+  };
+  const sieges = games.flatMap(({ sieges }) => sieges);
+  const captures = sieges.flatMap(({ length, lost }) =>
+    length === null ? [] : [{ length, lost }],
+  );
+  const probes = majors.flatMap(({ seat }) => seat.probes);
+  const samples = majors.flatMap(({ seat }) =>
+    Object.entries(seat.samples).map(([turn, row]) => [turn, row] as const),
+  );
+  return {
+    victories: {
+      all: summarize(wins.map(({ turn }) => turn)),
+      type: winsBy(({ type }) => type ?? 'none'),
+      civilization: winsBy(
+        ({ majors, winner }) => majors.find(({ civ }) => civ === winner)?.civilization ?? 'none',
+      ),
+      seat: winsBy(({ winner }) => String(winner)),
+      focus: winsBy(({ victoryFocus }) => victoryFocus ?? 'none'),
+      layout: winsBy(layout),
+      civilizationShare: shares(({ civilization }) => civilization),
+      seatShare: shares(({ civ }) => String(civ)),
+    },
+    pacing: {
+      eras: Array.from({ length: 6 }, (_, era) =>
+        milestones(({ metrics }) => metrics.eras[era] ?? null),
+      ),
+      policy20: milestones(({ metrics }) => metrics.policy20),
+      landOut: milestones(({ metrics }) => metrics.landOut),
+      navigation: survival(
+        games.map((game) => ({
+          event: game.firstNavigation !== null,
+          turn: game.firstNavigation ?? lastPlayedTurn(game),
+        })),
+      ),
+    },
+    probes: grouped(
+      probes,
+      ({ id, era }) => (era ? `${id}/${era}` : id),
+      ({ nominalTurns }) => nominalTurns,
+    ),
+    empire: Object.fromEntries(
+      [...group(samples, ([turn, row]) => `${turn}/${row.focus ?? 'none'}`)].map(([key, rows]) => [
+        key,
+        Object.fromEntries(
+          (
+            [
+              'cities',
+              'population',
+              'techs',
+              'policies',
+              'science',
+              'culture',
+              'gold',
+              'bestProduction',
+              'military',
+            ] as const
+          ).map((column) => [column, summarize(rows.map(([, row]) => row[column]))]),
+        ),
+      ]),
+    ),
+    solvency: {
+      shortfallTurns: majors.reduce((sum, { seat }) => sum + seat.metrics.shortfalls.length, 0),
+      majorTurns: majors.reduce((sum, { seat }) => sum + seat.metrics.turns, 0),
+      debtDisbands: majors.reduce((sum, { seat }) => sum + seat.metrics.debtDisbands, 0),
+    },
+    behavior: {
+      firstWar: summarize(games.flatMap(({ firstWar }) => (firstWar === null ? [] : [firstWar]))),
+      capturesBefore100: games.filter(({ captures }) => captures.some((turn) => turn < 100)).length,
+      idleSettlers: games.reduce((sum, game) => sum + game.idleSettlers, 0),
+      sieges: {
+        successful: captures.length,
+        total: sieges.length,
+        length: summarize(captures.map(({ length }) => length)),
+        unitsLost: summarize(captures.map(({ lost }) => lost)),
+      },
+      mainlandB: {
+        reached: games.filter(({ mainlandBCity }) => mainlandBCity).length,
+        sampled: games.filter(({ mainlandBCity }) => mainlandBCity !== null).length,
+      },
+    },
+    cadence: {
+      emptyTurns: majors.reduce((sum, { seat }) => sum + seat.metrics.emptyTurns, 0),
+      sampledTurns: majors.reduce((sum, { seat }) => sum + seat.metrics.cadenceTurns, 0),
+      emptyStreak: summarize(majors.map(({ seat }) => seat.metrics.emptyStreak)),
+    },
+    seats: Object.fromEntries(
+      [...group(majors, ({ seat }) => seat.civ.toString())].map(([id, rows]) => {
+        const total = rows.filter(({ game }) => game.firstVillage !== null).length;
+        const first = rows.filter(({ game, seat }) => game.firstVillage === seat.civ).length;
+        return [
+          id,
+          {
+            siteValue: quartiles(rows.map(({ seat }) => seat.siteValue)).median,
+            firstVillageShare: total ? first / total : null,
+          },
+        ];
+      }),
+    ),
+  };
+}
+
+export const timingSummary = (plans: number[]) =>
+  Object.fromEntries([90, 95, 99, 100].map((pct) => [`p${pct}`, percentile(plans, pct)]));

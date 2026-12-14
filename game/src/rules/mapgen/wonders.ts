@@ -12,7 +12,48 @@ export function placeWonders(
   seed: string,
   attempt: number,
 ) {
-  const rng = rngFor(seed, 'map', 'wonders', attempt);
+  if (map.starts.length !== 2) return wonderLayout(map, rules, sites, seed, attempt);
+  let best:
+    | { result: ReturnType<typeof wonderLayout>; tiles: MapState['tiles']; unfair: number }
+    | undefined;
+  for (let trial = 0; trial < 4; trial++) {
+    const candidate = { ...map, tiles: map.tiles.map((tile) => ({ ...tile })) };
+    const result = wonderLayout(candidate, rules, sites, seed, attempt, trial);
+    const unfair = Object.values(result.naturalWonders).filter(
+      ([first]) => !fairSite(map, rules, first!),
+    ).length;
+    const count = Object.keys(result.naturalWonders).length;
+    if (
+      !best ||
+      count > Object.keys(best.result.naturalWonders).length ||
+      (count === Object.keys(best.result.naturalWonders).length &&
+        (result.spacing < best.result.spacing ||
+          (result.spacing === best.result.spacing && unfair < best.unfair)))
+    )
+      best = { result, tiles: candidate.tiles, unfair };
+    if (count === map.starts.length + 1 && result.spacing === 0 && unfair === 0) break;
+  }
+  map.tiles = best!.tiles;
+  return best!.result;
+}
+
+function fairSite(map: MapState, rules: Ruleset, tile: number) {
+  if (map.starts.length < 2) return true;
+  const nearest = map.starts.map((s) => distance(map, s, tile)).sort((a, b) => a - b);
+  return nearest[1]! - nearest[0]! <= rules.constants.MAP!.NW_FAIR_GAP!;
+}
+
+function wonderLayout(
+  map: MapState,
+  rules: Ruleset,
+  sites: number[],
+  seed: string,
+  attempt: number,
+  trial = 0,
+) {
+  const rng = trial
+    ? rngFor(seed, 'map', 'wonders', attempt, 'fairness', trial)
+    : rngFor(seed, 'map', 'wonders', attempt);
   const order = shuffle(rng, [...(rules.order.nw ?? [])] as NaturalWonderId[]);
   const result: Record<NaturalWonderId, number[]> = {};
   const placed: number[] = [];
@@ -92,7 +133,11 @@ export function placeWonders(
     }
     return true;
   }
-  for (const min of [8, 6])
+  for (const [min, fairOnly] of [
+    [8, true],
+    [8, false],
+    [6, false],
+  ] as const)
     for (const id of order) {
       if (result[id] || Object.keys(result).length === limit) continue;
       const row = rules.records[id]!;
@@ -115,6 +160,7 @@ export function placeWonders(
               : [[i]]
             : [],
         )
+        .filter((tiles) => !fairOnly || fairSite(map, rules, tiles[0]!))
         .filter((tiles) => {
           const adjacent = new Set(tiles.flatMap(near).filter((j) => !tiles.includes(j) && dry(j)));
           return (
@@ -123,12 +169,9 @@ export function placeWonders(
           );
         });
       if (!candidates.length) continue;
-      const fair = (tiles: number[]) => {
-        if (map.starts.length < 2) return true;
-        const nearest = map.starts.map((s) => distance(map, s, tiles[0]!)).sort((a, b) => a - b);
-        return nearest[1]! - nearest[0]! <= 4;
-      };
-      const preferred = candidates.filter(fair);
+      const preferred = fairOnly
+        ? candidates
+        : candidates.filter(([first]) => fairSite(map, rules, first!));
       const choice = (preferred.length ? preferred : candidates)
         .map((tiles) => ({
           tiles,

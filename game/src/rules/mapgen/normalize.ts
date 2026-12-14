@@ -7,7 +7,7 @@ import {
   neighbours,
 } from '#rules/map/selectors.ts';
 import type { GameSetup, MapState } from '#rules/state/types.ts';
-import { ring, siteScore } from './placement.ts';
+import { distance, ring, siteScore } from './placement.ts';
 import { foodResources, legalResource, resourceId } from './resources.ts';
 
 export function baseYield(
@@ -32,6 +32,34 @@ export const isFood = (map: MapState, rules: Ruleset, tile: number) =>
   foodResources.some((name) => resourceId(name) === map.tiles[tile]!.resource);
 export const isGood = (map: MapState, rules: Ruleset, tile: number) =>
   baseYield(map, rules, tile, 'food') + baseYield(map, rules, tile, 'production') >= 3;
+
+export function rebalanceHills(map: MapState, rules: Ruleset, protectedTiles: ReadonlySet<number>) {
+  const land = map.tiles.filter(({ landmass }) => landmass > 0);
+  let excess =
+    land.filter(({ relief }) => relief === 'hills').length - Math.round((land.length * 180) / 1000);
+  if (excess <= 0) return;
+  const candidates = map.tiles.flatMap((tile, i) => {
+    if (
+      tile.relief !== 'hills' ||
+      !tile.landmass ||
+      tile.resource ||
+      tile.feature ||
+      tile.naturalWonder ||
+      tile.rivers ||
+      protectedTiles.has(i)
+    )
+      return [];
+    const nearest = Math.min(...map.starts.map((start) => distance(map, start, i)));
+    if (nearest <= 3) return [];
+    if (baseTileValue(rules, tile) >= 3 !== baseTileValue(rules, { ...tile, relief: 'flat' }) >= 3)
+      return [];
+    return [{ i, nearest }];
+  });
+  for (const { i } of candidates.sort((a, b) => b.nearest - a.nearest || a.i - b.i)) {
+    map.tiles[i]!.relief = 'flat';
+    if (--excess === 0) break;
+  }
+}
 
 export function normalize(
   map: MapState,
@@ -130,10 +158,11 @@ export function normalize(
       const inner = [...ring(map, site.tile, 1), ...ring(map, site.tile, 2)];
       const food = inner.reduce((sum, i) => sum + baseYield(map, rules, i, 'food'), 0);
       const production = inner.reduce((sum, i) => sum + baseYield(map, rules, i, 'production'), 0);
+      const addFood = () => improveFood(site.tile, [2, 3, 1]);
+      const addProduction = () =>
+        convert(site.tile, 2) || convert(site.tile, 3) || convert(site.tile, 1);
       const improved =
-        food <= production
-          ? improveFood(site.tile, [2, 3])
-          : convert(site.tile, 2) || convert(site.tile, 3);
+        food <= production ? addFood() || addProduction() : addProduction() || addFood();
       actions[site.civ] = improved ? actions[site.civ]! + 1 : 20;
     }
   }

@@ -55,14 +55,14 @@
       "3+0": {
         "civsA": 3,
         "civsB": 0,
-        "split": 680,
+        "split": 690,
         "shareA": 740
       },
       "4+0": {
         "civsA": 4,
         "civsB": 0,
-        "split": 680,
-        "shareA": 760
+        "split": 750,
+        "shareA": 830
       },
       "2+2": {
         "civsA": 2,

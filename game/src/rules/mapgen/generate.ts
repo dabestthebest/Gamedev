@@ -6,7 +6,7 @@ import type { CivId, CivTypeId } from '#rules/state/ids.ts';
 import type { GameSetup, MapState } from '#rules/state/types.ts';
 import { mapSize, mapType, validateMapSetup } from './inputs.ts';
 import { components, generateLand } from './land.ts';
-import { isFood, isGood, normalize } from './normalize.ts';
+import { isFood, isGood, normalize, rebalanceHills } from './normalize.ts';
 import {
   distance,
   isStartCandidate,
@@ -230,12 +230,14 @@ export function generateMap(
     failedChecks: [],
     relaxedStartDistance: null,
     nwSpacingRelaxed: 0,
+    mainlandB: 0,
     shortfalls: {},
   };
   type Attempt = Omit<MapGenResult, 'log'> & {
     shortfalls: Record<string, number>;
     failedChecks: string[];
     spacing: number;
+    mainlandB: number;
   };
   type Land = ReturnType<typeof generateLand>;
   let best: Attempt | undefined;
@@ -285,6 +287,7 @@ export function generateMap(
       sites.biasTiles,
     );
     normalize(map, rules, setup.startQuality, cityStateSites, sites.biasTiles);
+    rebalanceHills(map, rules, new Set([...cityStateSites, ...sites.biasTiles]));
     const placedVillages = setup.villages ? villages(map, cityStateSites, setup.seed, attempt) : [];
     const failedChecks = placementChecks(map, setup, rules, cityStateSites, placedVillages, min);
     if (!land.landMask.accepted && !failedChecks.includes('F14')) failedChecks.push('F14');
@@ -293,23 +296,29 @@ export function generateMap(
       cityStateSites,
       naturalWonders,
       spacing,
+      mainlandB: land.mainlandB,
       villages: placedVillages,
       shortfalls: { ...land.shortfalls, ...shortfalls },
       failedChecks,
     };
   }
   function result(placement: Attempt): MapGenResult {
-    const { shortfalls, failedChecks, spacing, ...placed } = placement;
-    Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing });
+    const { shortfalls, failedChecks, spacing, mainlandB, ...placed } = placement;
+    Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing, mainlandB });
     return { ...placed, log };
   }
   function tryLand(land: Land, index: number) {
     log.landMaps++;
     bestLand ??= { land, index };
+    let consecutiveStartFailures = 0;
     for (let trial = 0; trial < 10; trial++) {
       const candidate = place(land, index, trial, D);
       if (!candidate) break;
-      if (candidate === 'retry') continue;
+      if (candidate === 'retry') {
+        if (++consecutiveStartFailures >= 2 && setup.startQuality !== 'standard') break;
+        continue;
+      }
+      consecutiveStartFailures = 0;
       if (!candidate.failedChecks.length) return candidate;
       if (!best || candidate.failedChecks.length < best.failedChecks.length) {
         best = candidate;

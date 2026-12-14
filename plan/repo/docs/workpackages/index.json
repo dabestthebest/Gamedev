@@ -7631,6 +7631,7 @@
       ],
       "unblocks": [
         "WP-126",
+        "WP-126c",
         "WP-161"
       ],
       "owns": [
@@ -7659,6 +7660,102 @@
       "pr": null
     },
     {
+      "id": "WP-126a",
+      "slug": "register-balance-constants",
+      "title": "Register balance and mapcheck constants",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": ["WP-126", "WP-126b", "WP-126c"],
+      "owns": [
+        "data/rules/constants/{map,balance}.json",
+        "data/rules/manifest.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,manifest.json,constants/map.json,constants/balance.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-126a-register-balance-constants.test.ts",
+        "package.json",
+        "src/rules/setup.ts",
+        "src/rules/mapgen/wonders.ts",
+        "src/rules/mapgen/{generate,types}.ts",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-125-run-seeded-headless-spectator-games.md,WP-126*.md}",
+        "docs/progress/log/WP-126a.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/map.md", "docs/design/testing-balance.md"],
+      "specRefs": [],
+      "goal": "Register the authored balance and map fairness defaults and the mapcheck script contract.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126b",
+      "slug": "check-map-fairness",
+      "title": "Check map fairness",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "infra",
+      "size": "S",
+      "deps": ["WP-126a"],
+      "unblocks": ["WP-126", "WP-126d"],
+      "owns": ["tools/mapcheck.ts", "tests/acceptance/wp-126b-check-map-fairness.test.ts", "docs/progress/log/WP-126b.md"],
+      "reads": ["AGENTS.md", "docs/design/map.md", "docs/design/testing-balance.md"],
+      "specRefs": ["TEST-750"],
+      "goal": "Check the MAP-900 configurations and retain reproducible seeds for failed checks.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126c",
+      "slug": "record-simulation-observations",
+      "title": "Record simulation observations",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "infra",
+      "size": "S",
+      "deps": ["WP-125", "WP-126a"],
+      "unblocks": ["WP-126"],
+      "owns": ["tools/sim/{game,observations,probes,siege,statistics}.ts", "tests/acceptance/wp-126c-record-simulation-observations.test.ts", "docs/progress/log/WP-126c.md"],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md"],
+      "specRefs": ["TEST-470..TEST-480"],
+      "goal": "Record headless simulation metrics and build probes at their canonical sample points.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126d",
+      "slug": "tune-map-generation",
+      "title": "Tune deterministic map generation",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126b"],
+      "unblocks": [],
+      "owns": [
+        "data/rules/maps.json",
+        "src/rules/mapgen/{generate,normalize,placement,resources,wonders}.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,maps.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-126d-tune-map-generation.test.ts",
+        "tests/e2e/smoke.spec.ts",
+        "docs/design/map.md",
+        "docs/workpackages/{index.json,README.md,WP-126b-check-map-fairness.md,WP-126d-tune-map-generation.md}",
+        "docs/progress/log/WP-126d.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/map.md", "docs/design/testing-balance.md"],
+      "specRefs": [],
+      "goal": "Pass all 16 MAP-900 configurations without changing thresholds or existing test assertions.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-126",
       "slug": "report-simulation-metrics-and-map-fairness",
       "title": "Report simulation metrics and map fairness",
@@ -7668,15 +7765,19 @@
       "size": "M",
       "deps": [
         "WP-101",
-        "WP-125"
+        "WP-125",
+        "WP-126a",
+        "WP-126b",
+        "WP-126c"
       ],
       "unblocks": [
         "WP-162",
         "WP-166"
       ],
       "owns": [
-        "tools/sim/**",
-        "tools/mapcheck.ts",
+        "tools/sim/{batch,collectors,summary}.ts",
+        "tools/sim/metrics/**",
+        "tools/sim.ts",
         "tests/acceptance/wp-126-report-simulation-metrics-and-map-fairness.test.ts",
         "docs/progress/log/WP-126.md"
       ],
@@ -7689,8 +7790,9 @@
         "docs/design/testing-balance.md"
       ],
       "specRefs": [
-        "TEST-450..TEST-490",
-        "TEST-750..TEST-760"
+        "TEST-450..TEST-460",
+        "TEST-490",
+        "TEST-760"
       ],
       "goal": "Emit deterministic metric summaries and fixed-seed map fairness results, retaining sample seeds for investigation.",
       "humanCheckpoint": "PT-3",
