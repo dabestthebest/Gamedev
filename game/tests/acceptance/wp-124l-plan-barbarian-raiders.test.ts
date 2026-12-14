@@ -133,3 +133,17 @@ test('WP-124l-AC3 AI-910: a wounded raider takes the slower route inside its hom
   ).toEqual([13, 6]);
   expect(raid(fixture, civ)).toEqual([{ type: 'MoveUnit', civ, unit: units.R, path: [26] }]);
 });
+
+test('WP-124l-AC3 AI-910: a homeless raider heads toward an empty camp beyond one leash', () => {
+  const civ = 3;
+  const fixture = makeState(['gRg.g.g.g.g.g.g.gCg.'], {
+    turn: 80,
+    activeCiv: civ,
+    units: { R: { owner: civ, type: 'unit.warrior', hp: 40 } },
+  });
+  const { state, tiles, units } = fixture;
+  const tile = tiles.C!;
+  state.world.camps[tile] = { tile, created: 70, guard: null, nextSpawnTurn: 84, spawns: 0 };
+  expect(state.world.homes[units.R!]).toBeUndefined();
+  expect(raid(fixture, civ)).toEqual([{ type: 'MoveUnit', civ, unit: units.R, path: [1, 2] }]);
+});

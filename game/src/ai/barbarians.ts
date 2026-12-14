@@ -51,11 +51,11 @@ export function planBarbarians(
     const headHome = (tile: number, exact: boolean) => {
       const goals = exact ? [tile] : [tile, ...raids.neighbours(tile)];
       if (goals.includes(unit.tile)) return false;
-      const anchor = homeTile ?? unit.tile;
-      const from = distance(unit.tile, anchor);
-      const homeward = (end: number) => inRange(end) || distance(end, anchor) < from;
+      const from = homeTile === undefined ? 0 : distance(unit.tile, homeTile);
+      const homeward = (end: number) =>
+        inRange(end) || (homeTile !== undefined && distance(end, homeTile) < from);
       const candidates = reachable.filter(([end]) => homeward(end));
-      const route = raids.homeRoute(unit, goals, homeward);
+      const route = raids.homeRoute(unit, goals, homeTile === undefined ? undefined : homeward);
       const next = route?.path.findLast(
         ({ tile, turn }) => turn === 1 && candidates.some(([end]) => tile === end),
       );
