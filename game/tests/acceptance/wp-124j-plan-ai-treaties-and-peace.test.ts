@@ -94,6 +94,15 @@ test('WP-124j-AC1 AI-810 scenario 21: attitude drop may trigger a denunciation',
   expect(f.run()).toEqual([]);
 });
 
+test('WP-124j-AC1 AI-460 AI-810 scenario 21: denounce the planned war target before other rivals', () => {
+  const f = fixture(false, true);
+  f.attitude(0, 1, -50);
+  f.memory.plannedWar = { target: 2, reason: 'AI_REASON_HOSTILITY', declareTurn: 90 };
+  f.state.ai[0] = f.memory;
+  expect(f.run()).toContainEqual({ type: 'Denounce', civ: 0, target: 2 });
+  expect(f.state.diplomacy.views['0>1']!.denounced).toBeNull();
+});
+
 test('WP-124j-AC2 AI-830 scenario 14: stale war earns white peace and a cooldown', () => {
   const f = fixture();
   Object.assign(f.pair, {

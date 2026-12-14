@@ -52,6 +52,9 @@ export function planTreaties(
   };
   const ready = (key: string) => (memory.timers[key] ?? 0) <= turn;
   const emptyPeace: Proposal['terms'] = { kind: 'peace', give: [], take: [] };
+  const planned = rivals.find(({ id }) => id === memory.plannedWar?.target);
+  if (planned && !planned.war && planned.attitude < dip.FRIENDLY_MIN!)
+    attempt({ type: 'Denounce', civ, target: planned.id });
   for (const rival of rivals) {
     const { id, attitude, war } = rival;
     if (war && ready(`peace.${id}`) && turn >= war.since + dip.MIN_WAR_TURNS!) {
@@ -70,7 +73,13 @@ export function planTreaties(
         if (propose(id, terms)) memory.timers[`peace.${id}`] = turn + tuning.PEACE_OFFER_COOLDOWN!;
       }
     }
-    if (!war && attitude < dip.FRIENDLY_MIN!) attempt({ type: 'Denounce', civ, target: id });
+    if (
+      !war &&
+      attitude < dip.FRIENDLY_MIN! &&
+      id !== planned?.id &&
+      !(planned && planned.band !== 'hostile' && !planned.denouncedAt.length)
+    )
+      attempt({ type: 'Denounce', civ, target: id });
     if (!war) {
       for (const [kind, keep] of [
         ['friendship', dip.DOF_KEEP!],
