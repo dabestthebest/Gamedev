@@ -159,6 +159,7 @@ export function attackWithTactics(
       .filter(
         (unit) =>
           f.military(unit) &&
+          !(unitSlot(rules, unit.type) === 'ship' && unit.hp < t.SHIP_RETREAT_HP!) &&
           view.memory?.numbers['operation.scout'] !== unit.id &&
           (!gathering(unit) || f.ranged(unit)) &&
           !(op?.kind === 'landing' && op.stage !== 'siege' && op.units.includes(unit.id)),
@@ -278,6 +279,14 @@ export function attackWithTactics(
         const taken = p.expected.attacker.damage;
         if (taken >= unit.hp) return [];
         const melee = command.type === 'MeleeAttack';
+        const ship = unitSlot(rules, unit.type) === 'ship';
+        if (
+          ship &&
+          melee &&
+          !('embarked' in target && target.embarked) &&
+          p.expected.defender.hpAfter > 0
+        )
+          return [];
         let score: number;
         if ('wallHp' in target || 'builtAs' in target) {
           const friends = own().filter((other) => other.id !== unit.id);
@@ -352,7 +361,10 @@ export function attackWithTactics(
             30 * Number(hit) +
             5 * Math.floor(moves / 4);
         }
-        return score > minScore ? [{ command, score, id: 'id' in target ? target.id : tile }] : [];
+        if (ship && !melee) score = p.expectedDamage;
+        return ship || score > minScore
+          ? [{ command, score, id: 'id' in target ? target.id : tile }]
+          : [];
       })
       .sort((a, b) => b.score - a.score || a.id - b.id);
     if (choices[0]) run(choices[0].command);

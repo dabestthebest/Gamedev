@@ -300,7 +300,7 @@ export function moveLanding(
   const depth = (tile: number) => route.depths.get(tile) ?? Infinity;
   if (op.stage === 'embark') {
     const fromPort = (at: number) => view.automation.distance(at, op.rally) <= t.RALLY_RADIUS! + 1;
-    for (const unit of fleet.filter(ship)) {
+    for (const unit of fleet.filter((unit) => ship(unit) && unit.hp >= t.SHIP_RETREAT_HP!)) {
       const first = liveMoves(state, ctx, unit)
         .filter(({ tile }) => fromPort(tile) && depth(tile) < depth(unit.tile))
         .sort((a, b) => depth(a.tile) - depth(b.tile) || a.tile - b.tile)[0];
@@ -364,6 +364,7 @@ export function moveLanding(
     return lanes[index];
   });
   for (const unit of fleet) {
+    if (ship(unit) && unit.hp < t.SHIP_RETREAT_HP!) continue;
     const lane = formation[land.indexOf(unit)];
     const remaining = (at: number) => lane?.get(at) ?? depth(at);
     const next = liveMoves(state, ctx, unit)

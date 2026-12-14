@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import { moveLanding, planLanding } from '#ai/landing.ts';
+import { positionNavy, recruitNavy } from '#ai/naval.ts';
 import { planLandOperation } from '#ai/operations.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
@@ -236,4 +237,64 @@ test('WP-123-AC6 AI-650: aborts and returns when more than one embarked unit is 
   }
   expect(survivors.every((id) => state.units[id] && !state.units[id].embarked)).toBe(true);
   expect(memory.numbers['landing.return']).toBeUndefined();
+});
+
+test('WP-123-AC5 AI-620: a visible hostile ship triggers one coastal ranged ship', () => {
+  const { state, ctx, units, view } = fixture();
+  const port = state.cities[state.civs[1]!.capital!]!;
+  state.units[units.T!]!.owner = 0;
+  const queued: Command[] = [];
+  const attempt = (command: Command | undefined) => {
+    if (!command || !applyCommand(state, command, ctx).ok) return false;
+    queued.push(command);
+    return true;
+  };
+  recruitNavy(state, ctx, 1, view, attempt);
+  expect(queued).toEqual([
+    {
+      type: 'SetQueue',
+      civ: 1,
+      city: port.id,
+      items: [{ kind: 'unit', id: 'unit.quadrireme' }],
+      repeat: false,
+    },
+  ]);
+  recruitNavy(state, ctx, 1, view, attempt);
+  expect(queued).toHaveLength(1);
+});
+
+test('WP-123-AC5 AI-620: a wounded warship returns to its port', () => {
+  const { state, ctx, units, tiles, view } = fixture();
+  state.units[units.S!]!.hp = 49;
+  positionNavy(
+    state,
+    ctx,
+    1,
+    view,
+    new Set(),
+    (command) => !!command && applyCommand(state, command, ctx).ok,
+  );
+  expect(state.units[units.S!]!.tile).toBe(tiles.A);
+});
+
+test('WP-123-AC5 AI-630: an overseas fleet is sized separately from the land army', () => {
+  const { state, ctx, memory, units, view, plan } = fixture();
+  plan();
+  expect(memory.operation?.kind).toBe('landing');
+  memory.focus = 'domination';
+  memory.numbers['pers.aggression'] = 150;
+  const landTarget = view().automation.militaryTarget();
+  expect(
+    Math.floor((landTarget * ctx.rules.constants.AIOPERATIONS!.NAVAL_SHARE_OVERSEAS!) / 100),
+  ).toBe(1);
+  delete state.units[units.S!];
+  delete state.units[units.T!];
+  state.meta.setup.mapType = 'maptype.pangaea';
+  const attempt = (command: Command | undefined) =>
+    !!command && applyCommand(state, command, ctx).ok;
+  recruitNavy(state, ctx, 1, view, attempt);
+  expect(state.cities[state.civs[1]!.capital!]!.queue).toEqual([
+    { kind: 'unit', id: 'unit.quadrireme' },
+  ]);
+  expect(view().automation.militaryTarget()).toBe(landTarget);
 });
