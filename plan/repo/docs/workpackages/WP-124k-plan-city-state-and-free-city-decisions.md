@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / S |
-| Depends on | [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-124f](WP-124f-choose-city-state-production.md), [WP-124g](WP-124g-register-world-system-ai-constants.md) |
+| Depends on | [WP-111a](WP-111a-expose-city-state-diplomacy-queries.md), [WP-113](WP-113-revolt-and-rejoin-through-free-cities.md), [WP-124f](WP-124f-choose-city-state-production.md), [WP-124g](WP-124g-register-world-system-ai-constants.md), [WP-124m](WP-124m-register-ai-difficulty-fields.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-860..AI-880` |

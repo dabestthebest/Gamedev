@@ -6817,7 +6817,7 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-070c"],
-      "unblocks": ["WP-122", "WP-110c", "WP-122b"],
+      "unblocks": ["WP-122", "WP-110c", "WP-122b", "WP-124m"],
       "owns": [
         "docs/workpackages/index.json",
         "docs/workpackages/README.md",
@@ -7372,7 +7372,8 @@
       "size": "M",
       "deps": [
         "WP-123",
-        "WP-124i"
+        "WP-124i",
+        "WP-124m"
       ],
       "unblocks": [
         "WP-124"
@@ -7411,7 +7412,8 @@
         "WP-111a",
         "WP-113",
         "WP-124f",
-        "WP-124g"
+        "WP-124g",
+        "WP-124m"
       ],
       "unblocks": [
         "WP-124"
@@ -7465,6 +7467,36 @@
         "AI-890..AI-910"
       ],
       "goal": "Plan barbarian raiders.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-124m",
+      "slug": "register-ai-difficulty-fields",
+      "title": "Register AI difficulty fields",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-122a"],
+      "unblocks": ["WP-124j", "WP-124k"],
+      "owns": [
+        "data/schema/ai-profiles.schema.json",
+        "data/rules/ai-profiles.json",
+        "src/data/ruleset.ts",
+        "tests/acceptance/wp-122a-register-ai-focus-and-posture-data.test.ts",
+        "tests/acceptance/wp-124m-register-ai-difficulty-fields.test.ts",
+        "tests/fixtures/ruleset/FROZEN.json",
+        "tests/fixtures/ruleset/ai-profiles.json",
+        "tests/fixtures/states/art-calibration.json",
+        "docs/architecture.md",
+        "docs/workpackages/{index.json,README.md,WP-122a-register-ai-focus-and-posture-data.md,WP-124j-plan-ai-treaties-and-peace.md,WP-124k-plan-city-state-and-free-city-decisions.md,WP-124m-register-ai-difficulty-fields.md}",
+        "docs/progress/log/WP-124m.md"
+      ],
+      "reads": ["AGENTS.md", "docs/design/victory-flow.md"],
+      "specRefs": [],
+      "goal": "Register the required VIC-200 fields for victory denial and envoy reserves.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

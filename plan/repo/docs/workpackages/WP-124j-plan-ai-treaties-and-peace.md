@@ -5,7 +5,7 @@
 | Milestone | M3 |
 | Lane | D |
 | Type / size | ai / M |
-| Depends on | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124i](WP-124i-plan-ai-deals-and-promises.md) |
+| Depends on | [WP-123](WP-123-plan-operations-tactics-and-naval-landings.md), [WP-124i](WP-124i-plan-ai-deals-and-promises.md), [WP-124m](WP-124m-register-ai-difficulty-fields.md) |
 | Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-810`, `AI-830..AI-850` |

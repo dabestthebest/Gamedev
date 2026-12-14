@@ -750,6 +750,8 @@ AI purchase and quest thresholds use whole turns (`TILE_BUY_UPKEEP_TURNS`, `PURC
 
 WP-122a registers `ai-profiles.json` as non-display data. The loader validates and freezes it as `Ruleset.aiProfiles`, outside `records` and `order`. Its leader map is keyed by canonical `ldr.*` ID and contains `civ`, `aiPersonality` and `focusPref`. Its difficulty map is keyed by `diff.*` ID and contains `warGraceTurn`, `aiWarMotivation` and `ratioHumanDivisorPct`. The setup contract does not change.
 
+WP-124m adds the required integer fields `victoryDenialMax` and `aiEnvoyKeep` to each AI profile difficulty row, using VIC-200's table 3.4 without defaults.
+
 Focus and posture constants in `AIPLANNING` retain their authored integer turns, scores, distances and percentages. They do not change the existing `AI` namespace. `RAZE_LOYALTY_CHANGE` is whole loyalty per turn; consumers convert it to tenths to compare with the capture preview.
 
 WP-053b registers the schema-backed `projects.json` and `improvements.json` files before tile constants. It ships both registered files and the matching fixtures; WP-053 supplies the roster. See [ADR 0010](adr/0010-register-projects-and-improvements.md).
