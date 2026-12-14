@@ -230,12 +230,14 @@ export function generateMap(
     failedChecks: [],
     relaxedStartDistance: null,
     nwSpacingRelaxed: 0,
+    mainlandB: 0,
     shortfalls: {},
   };
   type Attempt = Omit<MapGenResult, 'log'> & {
     shortfalls: Record<string, number>;
     failedChecks: string[];
     spacing: number;
+    mainlandB: number;
   };
   type Land = ReturnType<typeof generateLand>;
   let best: Attempt | undefined;
@@ -293,14 +295,15 @@ export function generateMap(
       cityStateSites,
       naturalWonders,
       spacing,
+      mainlandB: land.mainlandB,
       villages: placedVillages,
       shortfalls: { ...land.shortfalls, ...shortfalls },
       failedChecks,
     };
   }
   function result(placement: Attempt): MapGenResult {
-    const { shortfalls, failedChecks, spacing, ...placed } = placement;
-    Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing });
+    const { shortfalls, failedChecks, spacing, mainlandB, ...placed } = placement;
+    Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing, mainlandB });
     return { ...placed, log };
   }
   function tryLand(land: Land, index: number) {

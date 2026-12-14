@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | — |
-| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md) |
+| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md), [WP-126b](WP-126b-check-map-fairness.md), [WP-126c](WP-126c-record-simulation-observations.md) |
 | Owned rules | — |
 
 Register the MAP-900 limits from map.md and the TEST-480 and TEST-490

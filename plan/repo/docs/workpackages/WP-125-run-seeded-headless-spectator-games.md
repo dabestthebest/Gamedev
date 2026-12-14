@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | infra / M |
 | Depends on | [WP-125a](WP-125a-register-simulation-constants.md), [WP-125b](WP-125b-drive-seeded-spectator-games.md) |
-| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md), [WP-161](WP-161-run-determinism-and-golden-suites.md) |
+| Unblocks | [WP-126](WP-126-report-simulation-metrics-and-map-fairness.md), [WP-126c](WP-126c-record-simulation-observations.md), [WP-161](WP-161-run-determinism-and-golden-suites.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `ARCH-970`, `TEST-400`, `TEST-440` |
 

@@ -881,6 +881,7 @@ export interface MapGenResult {                  // MAP-130; never stored in Gam
 export interface MapGenLog {                     // MAP-130; holds no time
   landAttempts: number; landMaps: number; placementAttempts: number; fallback: boolean;
   failedChecks: string[]; relaxedStartDistance: number | null; nwSpacingRelaxed: number;
+  mainlandB?: number;                           // 0 when there is no mainland B
   shortfalls: Record<ContentId, number>;
 }
 export interface CityYieldSnapshot {

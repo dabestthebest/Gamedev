@@ -10,6 +10,7 @@ export interface MapGenLog {
   failedChecks: string[];
   relaxedStartDistance: number | null;
   nwSpacingRelaxed: number;
+  mainlandB?: number;
   shortfalls: Record<string, number>;
 }
 export interface MapGenResult {

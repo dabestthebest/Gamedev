@@ -272,7 +272,9 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-125b"></a>[WP-125b: Drive seeded spectator games](WP-125b-drive-seeded-spectator-games.md) | H | [WP-023](#wp-023), [WP-124](#wp-124), [WP-125a](#wp-125a) | `TEST-410..TEST-430` |
 | <a id="wp-125"></a>[WP-125: Run seeded headless spectator games](WP-125-run-seeded-headless-spectator-games.md) | H | [WP-125a](#wp-125a), [WP-125b](#wp-125b) | `ARCH-970`, `TEST-400`, `TEST-440` |
 | <a id="wp-126a"></a>[WP-126a: Register balance and mapcheck constants](WP-126a-register-balance-constants.md) | H | — | — |
-| <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a) | `TEST-450..TEST-490`, `TEST-750..TEST-760` |
+| <a id="wp-126b"></a>[WP-126b: Check map fairness](WP-126b-check-map-fairness.md) | H | [WP-126a](#wp-126a) | `TEST-750` |
+| <a id="wp-126c"></a>[WP-126c: Record simulation observations](WP-126c-record-simulation-observations.md) | H | [WP-125](#wp-125), [WP-126a](#wp-126a) | `TEST-470..TEST-480` |
+| <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |
 | <a id="wp-127b"></a>[WP-127b: Publish browser era queries](WP-127b-publish-browser-era-queries.md) | H | [WP-127](#wp-127) | — |
