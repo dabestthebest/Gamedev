@@ -1,10 +1,10 @@
 import type { Collector } from '../collectors.ts';
-import { eventsOf, median, row } from '../measure.ts';
+import { eventsOf, median, pct, row } from '../measure.ts';
 
 export default {
   id: 'loy',
   doc: 'loyalty.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     const revolts = eventsOf(events, 'CityRevolted');
     const captures = eventsOf(events, 'CityTransferred').filter(({ how }) => how === 'captured');
     const delays = revolts.flatMap(({ city, turn, seq, from }) => {
@@ -18,7 +18,14 @@ export default {
     ];
     for (const { civ } of game.majors) {
       const losses = revolts.filter(({ from }) => from === civ);
+      const retained = (game.retainedCaptures ?? []).filter((capture) => capture.civ === civ);
+      const balance = rules?.constants.BALANCE;
       rows.push(
+        row(
+          `Seat ${civ}: garrisoned captures held after ${balance?.CAPTURE_RETENTION_TURNS ?? 'observation window'} turns (%)`,
+          pct(retained.filter(({ held }) => held).length, retained.length),
+          balance?.CAPTURE_RETENTION_MIN_PCT,
+        ),
         row(`Seat ${civ}: revolts`, losses.length, 0, 2),
         row(
           `Seat ${civ}: revolt cascade`,

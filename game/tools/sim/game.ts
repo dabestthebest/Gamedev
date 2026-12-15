@@ -14,6 +14,7 @@ import type { SetupOptions } from './setup.ts';
 import { siegeTracker } from './siege.ts';
 import { watchSnapshot } from './watch-snapshot.ts';
 import { economicWatch } from './watch-economy.ts';
+import { captureRetention } from './capture-retention.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -57,6 +58,7 @@ export async function runGame(
   const captures: number[] = [];
   const siege = siegeTracker();
   const economy = economicWatch();
+  const retention = captureRetention(rules);
   const observers: ReturnType<typeof majorObservation>[] = [];
   const probes: ReturnType<typeof buildProbes>[] = [];
   const freeSites: ReturnType<typeof landSites>[] = [];
@@ -128,6 +130,7 @@ export async function runGame(
         observeEvents(observers, current, events);
         for (const event of events) {
           siege.event(event);
+          retention.event(event);
           if ('civ' in event && typeof event.civ === 'number')
             probes[event.civ]?.event(event, current, event.civ);
           if (
@@ -168,6 +171,7 @@ export async function runGame(
       },
       async onRound(current) {
         const round = current.meta.turn - Number(current.meta.phase !== 'ended');
+        retention.round(current, round);
         for (const seat of majors) probes[seat.civ]!.sample(current, ctx, seat.civ, round);
         for (const seat of majors)
           if (
@@ -259,6 +263,7 @@ export async function runGame(
       watch,
       income: economy.income,
       production: [...economy.production.values()],
+      retainedCaptures: retention.results,
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,
