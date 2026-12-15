@@ -11,6 +11,10 @@ export default {
         currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
     );
     const converts = eventsOf(events, 'CityConverted');
+    const chosen = new Set([
+      ...founded.flatMap(({ beliefs }) => beliefs),
+      ...eventsOf(events, 'ReligionEnhanced').flatMap(({ beliefs }) => beliefs),
+    ]);
     const rows = [
       row('First religion founding turn', founded[0]?.turn ?? null),
       row('Religions founded by T85', founded.filter(({ turn }) => turn <= 85).length),
@@ -39,6 +43,11 @@ export default {
       );
     }
     return rows.concat(
+      (rules?.order.bel ?? []).flatMap((id) =>
+        rules?.records[id]?.class === 'pantheon'
+          ? []
+          : [row(`${id}: chosen`, Number(chosen.has(id)))],
+      ),
       (game.income ?? []).flatMap(({ civ, beliefs }) =>
         beliefs.map(({ kind, amount, total }) =>
           row(

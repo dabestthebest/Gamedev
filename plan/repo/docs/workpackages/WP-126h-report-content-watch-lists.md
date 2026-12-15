@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126g](WP-126g-report-simulation-event-watch-lists.md) |
-| Unblocks | — |
+| Unblocks | [WP-126i](WP-126i-register-watch-bands.md) |
 | Owned rules | — |
 
 1. **WP-126h-AC1.** Report registered but unused content (TEST-490).

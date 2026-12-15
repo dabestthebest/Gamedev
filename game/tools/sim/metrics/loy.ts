@@ -11,9 +11,21 @@ export default {
       const capture = captures.findLast((event) => event.city === city && event.seq < seq);
       return capture?.to === from ? [turn - capture.turn] : [];
     });
+    const freeSince = new Map<number, number>();
+    const lifetimes: number[] = [];
+    for (const event of events) {
+      if (event.type === 'CityRevolted') freeSince.set(event.city, event.turn);
+      if (event.type !== 'CityTransferred' && event.type !== 'CityRemoved') continue;
+      if (event.type === 'CityTransferred' && event.how === 'revolted') continue;
+      const start = freeSince.get(event.city);
+      if (start === undefined) continue;
+      lifetimes.push(event.turn - start);
+      freeSince.delete(event.city);
+    }
     const rows = [
       row('Median capture-to-revolt delay (turns)', median(delays), 8),
       row('Free Cities created', revolts.length),
+      row('Median completed Free City lifetime (turns)', median(lifetimes)),
       row('Free Cities joining an AI', eventsOf(events, 'FreeCityJoined').length),
     ];
     for (const { civ } of game.majors) {

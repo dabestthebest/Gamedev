@@ -7,6 +7,16 @@ export default {
   collect(game, events) {
     const rows = [];
     const founding = groupBy(eventsOf(events, 'CityFounded'), ({ civ }) => civ);
+    const owners = new Map<number, number>();
+    const purchases = new Map<number, number>();
+    for (const event of events) {
+      if (event.type === 'CityFounded') owners.set(event.city, event.civ);
+      if (event.type === 'CityTransferred') owners.set(event.city, event.to);
+      if (event.type === 'CityRemoved') owners.delete(event.city);
+      if (event.type !== 'TileClaimed' || event.cause !== 'purchase') continue;
+      const owner = owners.get(event.city);
+      if (owner !== undefined) purchases.set(owner, (purchases.get(owner) ?? 0) + 1);
+    }
     for (const { civ, metrics } of game.majors) {
       for (const [i, turn] of [17, 29, 40, 53, 62, 82].entries()) {
         const event = founding.get(civ)?.[i + 1];
@@ -15,6 +25,7 @@ export default {
       }
       rows.push(row(`Seat ${civ}: treasury shortfall turns`, metrics.shortfalls.length));
       rows.push(row(`Seat ${civ}: debt disbands`, metrics.debtDisbands));
+      rows.push(row(`Seat ${civ}: purchased tiles`, purchases.get(civ) ?? 0));
     }
     const watches = (game.watch ?? []).filter(({ turn }) => [50, 100, 150, 200].includes(turn));
     for (const [turn, snapshots] of groupBy(watches, ({ turn }) => turn)) {
