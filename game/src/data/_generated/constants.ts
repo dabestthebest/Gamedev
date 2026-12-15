@@ -223,10 +223,7 @@ export interface Constants {
     MAX_QUEUE_ITEMS: number;
   };
   BALANCE: {
-    CAPTURE_RETENTION_MIN_PCT: number;
-    CAPTURE_RETENTION_TURNS: number;
     DELTA_WARN_TURNS: number;
-    FOUNDER_YIELD_MAX_PCT: number;
     PROBE_MAX_DELAY_TURNS: number;
   };
   CITY: {
@@ -463,6 +460,8 @@ export interface Constants {
     PROPHET_LAST_WORLD_ERA: number;
   };
   LOY: {
+    CAPTURE_RETENTION_MIN_PCT: number;
+    CAPTURE_RETENTION_TURNS: number;
     FREE_CITY_BASE_CHANGE: T10;
     FREE_CITY_RESPAWN_TURNS: number;
     LOYALTY_AMENITY_DISPLEASED: T10;
@@ -517,6 +516,7 @@ export interface Constants {
     BASE_PRESSURE: number;
     ENHANCE_COST: T10;
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+    FOUNDER_YIELD_MAX_PCT: number;
     FOUNDING_PRESSURE_MULT: number;
     GROWTH_PRESSURE: number;
     HOLY_CITY_PRESSURE_MULT: number;

@@ -54,7 +54,7 @@ export default {
             `T150 seat ${civ}: founder belief share of ${kind} (%)`,
             pct(amount, total),
             undefined,
-            rules?.constants.BALANCE?.FOUNDER_YIELD_MAX_PCT,
+            rules?.constants.REL?.FOUNDER_YIELD_MAX_PCT,
           ),
         ),
       ),

@@ -26,5 +26,6 @@
   "FOUNDER_FOREIGN_FOLLOWERS_PER_POINT": {
     "kind": "int",
     "value": 4
-  }
+  },
+  "FOUNDER_YIELD_MAX_PCT": { "kind": "int", "value": 15 }
 }

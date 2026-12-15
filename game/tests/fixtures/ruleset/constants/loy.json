@@ -110,5 +110,7 @@
   "FREE_CITY_BASE_CHANGE": { "kind": "amount", "value": 5 },
   "FREE_CITY_RESPAWN_TURNS": { "kind": "int", "value": 10 },
   "LOYALTY_BAND_UNSAFE": { "kind": "amount", "value": -5 },
-  "LOYALTY_LENS_SOURCES": { "kind": "int", "value": 3 }
+  "LOYALTY_LENS_SOURCES": { "kind": "int", "value": 3 },
+  "CAPTURE_RETENTION_TURNS": { "kind": "int", "value": 20 },
+  "CAPTURE_RETENTION_MIN_PCT": { "kind": "int", "value": 80 }
 }

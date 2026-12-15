@@ -15,7 +15,7 @@ export function captureRetention(rules: Ruleset) {
       if (event.type !== 'CityTransferred' || event.how !== 'captured') return;
       waiting.set(event.city, {
         civ: event.to,
-        due: event.turn + rules.constants.BALANCE!.CAPTURE_RETENTION_TURNS!,
+        due: event.turn + rules.constants.LOY!.CAPTURE_RETENTION_TURNS!,
       });
     },
     round(state: Readonly<GameState>, turn: number) {

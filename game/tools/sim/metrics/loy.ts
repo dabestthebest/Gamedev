@@ -31,12 +31,12 @@ export default {
     for (const { civ } of game.majors) {
       const losses = revolts.filter(({ from }) => from === civ);
       const retained = (game.retainedCaptures ?? []).filter((capture) => capture.civ === civ);
-      const balance = rules?.constants.BALANCE;
+      const band = rules?.constants.LOY;
       rows.push(
         row(
-          `Seat ${civ}: garrisoned captures held after ${balance?.CAPTURE_RETENTION_TURNS ?? 'observation window'} turns (%)`,
+          `Seat ${civ}: garrisoned captures held after ${band?.CAPTURE_RETENTION_TURNS ?? 'observation window'} turns (%)`,
           pct(retained.filter(({ held }) => held).length, retained.length),
-          balance?.CAPTURE_RETENTION_MIN_PCT,
+          band?.CAPTURE_RETENTION_MIN_PCT,
         ),
         row(`Seat ${civ}: revolts`, losses.length, 0, 2),
         row(
