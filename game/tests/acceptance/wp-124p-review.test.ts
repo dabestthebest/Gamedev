@@ -5,7 +5,13 @@ import { applyCommand, validateCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-function retirementFixture(values: number[], origin: 'A' | 'P', moves: number, blocked = false) {
+function retirementFixture(
+  values: number[],
+  origin: 'A' | 'P',
+  moves: number,
+  blocked = false,
+  loss = 30,
+) {
   const { state, ctx, units, tiles } = makeState(['gAg.g.gPgBgCgD'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },
@@ -37,8 +43,8 @@ function retirementFixture(values: number[], origin: 'A' | 'P', moves: number, b
           loyalty: people.loyalty.map((entry, i) => ({
             ...entry,
             value: values[i]!,
-            change: { ...entry.change, total: -30 },
-            turnsToRevolt: Math.ceil(values[i]! / 30),
+            change: { ...entry.change, total: -loss },
+            turnsToRevolt: Math.ceil(values[i]! / loss),
           })),
         };
       },
@@ -105,4 +111,23 @@ test('WP-124p-AC1 AI-790: retirement can save an unreachable neighbor from a saf
     activate,
   ]);
   expect(state.loyalty.cities[atRisk.id]?.value).toBe(310);
+});
+
+test('WP-124p-AC1 AI-790: an indirect grant must still save the city at arrival', () => {
+  const { commands, general, tiles, view, retire } = retirementFixture(
+    [480, 160],
+    'P',
+    4,
+    true,
+    80,
+  );
+  general.tile = tiles.P! - 1;
+  expect(
+    view()
+      .greatPeople()
+      .reachable(general)
+      .get(tiles.A! + 1)?.left,
+  ).toBe(0);
+  retire();
+  expect(commands).toEqual([]);
 });

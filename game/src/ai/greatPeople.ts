@@ -50,7 +50,7 @@ function focusClass(focus: People['focus']) {
         : null;
 }
 
-function loyaltyGain(people: People, city: City, params: Params) {
+function loyaltyGain(people: People, city: City, params: Params, turns = 0) {
   return people.loyalty.flatMap((row) => {
     const amount =
       row.city.id === city.id
@@ -58,7 +58,8 @@ function loyaltyGain(people: People, city: City, params: Params) {
         : people.distance(city.tile, row.city.tile) <= people.rules.constants.GP!.GP_LOYALTY_RANGE!
           ? number(params.other)
           : 0;
-    const gain = Math.min(amount, (people.rules.constants.LOY!.LOYALTY_MAX! - row.value) / 10);
+    const arrivalValue = row.value + turns * row.change.total;
+    const gain = Math.min(amount, (people.rules.constants.LOY!.LOYALTY_MAX! - arrivalValue) / 10);
     return gain > 0 && row.change.total < 0 ? [{ ...row, gain }] : [];
   });
 }
@@ -292,13 +293,14 @@ export function recruitGreatPeople(
   }
 }
 
-function rescuedCities(people: People, city: City, params: Params) {
+function rescuedCities(people: People, city: City, params: Params, turns = 0) {
   const horizon = people.rules.constants.AIWORLD!.GP_RETIRE_REVOLT_TURNS!;
-  return loyaltyGain(people, city, params).filter(
+  return loyaltyGain(people, city, params, turns).filter(
     ({ turnsToRevolt, value, change, gain }) =>
       turnsToRevolt !== null &&
+      turns < turnsToRevolt &&
       turnsToRevolt <= horizon &&
-      Math.ceil((value + 10 * gain) / -change.total) > horizon,
+      Math.ceil((value + turns * change.total + 10 * gain) / -change.total) > horizon,
   );
 }
 
@@ -334,8 +336,7 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
   return people
     .targets(person)
     .flatMap((city) => {
-      const risks = rescuedCities(people, city, loyalty[1]);
-      if (!risks.length) return [];
+      if (!rescuedCities(people, city, loyalty[1]).length) return [];
       const goals = people.cityTiles.get(city.id) ?? [city.tile];
       const here = goals.includes(unit.tile);
       const direct = goals
@@ -350,8 +351,8 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
       const hostDeadline = people.loyalty.find((entry) => entry.city.id === city.id)?.turnsToRevolt;
       if (hostDeadline != null && turns >= hostDeadline) return [];
       const projected = Math.min(
-        ...risks.flatMap(({ turnsToRevolt, value, change }) =>
-          turnsToRevolt !== null && turns < turnsToRevolt ? [value + horizon * change.total] : [],
+        ...rescuedCities(people, city, loyalty[1], turns).map(
+          ({ value, change }) => value + horizon * change.total,
         ),
       );
       if (projected === Infinity) return [];
