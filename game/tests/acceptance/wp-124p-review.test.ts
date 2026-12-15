@@ -7,7 +7,7 @@ import { makeState } from '#tests/support/makeState.ts';
 
 function retirementFixture(
   values: number[],
-  origin: 'A' | 'P',
+  origin: 'A' | 'B' | 'P',
   moves: number,
   blocked = false,
   loss = 30,
@@ -130,4 +130,23 @@ test('WP-124p-AC1 AI-790: an indirect grant must still save the city at arrival'
   ).toBe(0);
   retire();
   expect(commands).toEqual([]);
+});
+
+test('WP-124p-AC1 AI-790: a same-turn tie prefers the larger grant to the endangered city', () => {
+  const { activate, commands, general, state, tiles, view, retire } = retirementFixture(
+    [180, 60],
+    'B',
+    16,
+  );
+  expect(
+    view()
+      .greatPeople()
+      .reachable(general)
+      .get(tiles.A! + 1)?.left,
+  ).toBeGreaterThan(0);
+  const atRisk = Object.values(state.cities).find((city) => city.tile === tiles.B)!;
+  state.loyalty.cities[atRisk.id]!.value = 60;
+  retire();
+  expect(commands).toEqual([activate]);
+  expect(state.loyalty.cities[atRisk.id]?.value).toBe(560);
 });

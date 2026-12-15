@@ -350,22 +350,28 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
       const turns = here ? 0 : direct ? Number(direct.left <= 0) : route!.turns - 1;
       const hostDeadline = people.loyalty.find((entry) => entry.city.id === city.id)?.turnsToRevolt;
       if (hostDeadline != null && turns >= hostDeadline) return [];
-      const projected = Math.min(
-        ...rescuedCities(people, city, loyalty[1], turns).map(
-          ({ value, change }) => value + horizon * change.total,
-        ),
-      );
-      if (projected === Infinity) return [];
+      const [risk] = rescuedCities(people, city, loyalty[1], turns)
+        .map(({ value, change, gain }) => ({ projected: value + horizon * change.total, gain }))
+        .sort((a, b) => a.projected - b.projected || b.gain - a.gain);
+      if (!risk) return [];
       return [
         {
           city,
-          projected,
+          ...risk,
           turns,
+          here,
           path: here ? undefined : (direct?.path ?? (step && reachable.get(step.tile)?.path)),
         },
       ];
     })
-    .sort((a, b) => a.projected - b.projected || a.turns - b.turns || a.city.id - b.city.id)[0];
+    .sort(
+      (a, b) =>
+        a.projected - b.projected ||
+        a.turns - b.turns ||
+        b.gain - a.gain ||
+        Number(b.here) - Number(a.here) ||
+        a.city.id - b.city.id,
+    )[0];
 }
 
 export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) {
