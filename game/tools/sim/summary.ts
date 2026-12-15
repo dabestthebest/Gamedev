@@ -1,4 +1,5 @@
 import type { GameResult } from './batch.ts';
+import { pct, row } from './measure.ts';
 import { percentile, quartiles, survival, winShare } from './statistics.ts';
 
 type Game = GameResult['game'];
@@ -29,6 +30,47 @@ const layout = ({ setup }: Game) =>
         setup.flags.continentsTwoPlusTwo ? '2+2' : 'default',
       ].join('/')
     : '';
+
+export function beliefPickRates(
+  records: readonly Pick<Game, 'outcome' | 'collectors'>[],
+  min?: number,
+  max?: number,
+) {
+  const picks = new Map<string, { chosen: number; games: number }>();
+  for (const { outcome, collectors } of records) {
+    if (outcome === 'error') continue;
+    for (const collector of collectors ?? []) {
+      if (collector.id !== 'reg' && collector.id !== 'rel') continue;
+      for (const { metric, value } of collector.rows) {
+        if (!metric.startsWith('bel.') || !metric.endsWith(': chosen') || value === null) continue;
+        const sample = picks.get(metric) ?? { chosen: 0, games: 0 };
+        sample.chosen += value;
+        sample.games++;
+        picks.set(metric, sample);
+      }
+    }
+  }
+  return [...picks]
+    .sort(([a], [b]) => (a < b ? -1 : Number(a > b)))
+    .map(([metric, { chosen, games }]) => ({
+      ...row(metric.replace(': chosen', ': games chosen (%)'), pct(chosen, games), min, max),
+      games,
+    }));
+}
+
+export function princeVictoryTypes(
+  records: readonly (Pick<Game, 'outcome' | 'type' | 'turn'> & {
+    setup: Pick<NonNullable<Game['setup']>, 'difficulty'> | null;
+  })[],
+) {
+  const wins = records.filter(
+    ({ setup, outcome }) => setup?.difficulty === 'diff.prince' && outcome === 'victory',
+  );
+  return (['science', 'culture', 'domination'] as const).map((type) => {
+    const turns = wins.filter((game) => game.type === type).map(({ turn }) => turn);
+    return { type, share: pct(turns.length, wins.length), ...summarize(turns) };
+  });
+}
 
 export function summarizeGames(records: Game[]) {
   const games = records.filter(({ outcome }) => outcome !== 'error');

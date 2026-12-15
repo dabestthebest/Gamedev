@@ -9,7 +9,12 @@ import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
 import { simulationSetup } from './sim/setup.ts';
 import { quartiles } from './sim/statistics.ts';
-import { summarizeGames, timingSummary } from './sim/summary.ts';
+import {
+  beliefPickRates,
+  princeVictoryTypes,
+  summarizeGames,
+  timingSummary,
+} from './sim/summary.ts';
 import { loadRuleset } from './validate-data.ts';
 
 type Report = {
@@ -54,7 +59,12 @@ function reportArgs({ options, overrides }: Report['meta']) {
   ];
 }
 
-function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline?: Report) {
+function markdown(
+  data: Report,
+  reproArgs: string[],
+  rules: ReturnType<typeof loadRuleset>,
+  baseline?: Report,
+) {
   const games = data.games;
   const summary = summarizeGames(games);
   const before = baseline
@@ -64,6 +74,7 @@ function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline
     : null;
   const median = summary.victories.all.median;
   const delta = before === null || median === null ? null : median - before;
+  const warnTurns = rules.constants.BALANCE!.DELTA_WARN_TURNS!;
   const section = (title: string, value: unknown) => [
     '',
     '## ' + title,
@@ -83,6 +94,7 @@ function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline
       '## Gates',
       'Gate evaluation is not available at this milestone (WP-162/WP-163).',
       ...section('Victories', summary.victories),
+      ...section('Prince victory types (victory-flow.md)', princeVictoryTypes(games)),
       ...section('Pacing', summary.pacing),
       ...section('Build probes', summary.probes),
       ...section('Empire curves', summary.empire),
@@ -97,6 +109,14 @@ function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline
           `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}\n  ${reproduction(reproArgs, error!.g, data.meta.options.seed)}`,
       ),
       ...section('Seat fairness (informational)', summary.seats),
+      ...section(
+        'Belief picks across games (religion.md)',
+        beliefPickRates(
+          games,
+          rules.constants.REL?.BELIEF_PICK_RATE_MIN_PCT,
+          rules.constants.REL?.BELIEF_PICK_RATE_MAX_PCT,
+        ),
+      ),
       ...[...new Set(games.flatMap(({ collectors }) => collectors?.map(({ doc }) => doc) ?? []))]
         .sort()
         .flatMap((doc) =>
@@ -195,8 +215,12 @@ export async function main(args: string[]) {
   const started = performance.now();
   const base = baseline ? await readReport(baseline) : undefined;
   let data: Report;
-  if (merge.length) data = mergeReports(await Promise.all(merge.map(readReport)));
-  else {
+  if (merge.length) {
+    data = mergeReports(await Promise.all(merge.map(readReport)));
+    rules = loadRuleset((raw) =>
+      data.meta.overrides.forEach((patch) => applyOverrides(raw, patch)),
+    );
+  } else {
     const selected = (
       only === undefined ? Array.from({ length: options.games }, (_, g) => g) : [only]
     ).filter((g) => !shard || g % shard[1]! === shard[0]! - 1);
@@ -268,11 +292,7 @@ export async function main(args: string[]) {
       console.error(`ERROR sim: game ${error.g}: ${error.message}\n${command}`);
     }
   await output(json, JSON.stringify(data, null, 2) + '\n');
-  if (report)
-    await output(
-      report,
-      markdown(data, reproArgs, rules.constants.BALANCE!.DELTA_WARN_TURNS!, base),
-    );
+  if (report) await output(report, markdown(data, reproArgs, rules, base));
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
     console.error(

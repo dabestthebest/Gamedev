@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126l](WP-126l-report-additional-event-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-126n](WP-126n-summarize-cohort-watches.md) |
 | Owned rules | — |
 
 1. **WP-126m-AC1.** Tally constrained housing and unrest per city-turn (TEST-490).
