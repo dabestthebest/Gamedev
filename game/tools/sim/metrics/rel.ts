@@ -4,7 +4,7 @@ import { eventsOf, pct, row } from '../measure.ts';
 export default {
   id: 'rel',
   doc: 'religion.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     const founded = eventsOf(events, 'ReligionFounded');
     const missionaries = eventsOf(events, 'ItemPurchased').filter(
       ({ currency, item }) =>
@@ -38,6 +38,17 @@ export default {
         ),
       );
     }
-    return rows;
+    return rows.concat(
+      (game.income ?? []).flatMap(({ civ, beliefs }) =>
+        beliefs.map(({ kind, amount, total }) =>
+          row(
+            `T150 seat ${civ}: founder belief share of ${kind} (%)`,
+            pct(amount, total),
+            undefined,
+            rules?.constants.BALANCE?.FOUNDER_YIELD_MAX_PCT,
+          ),
+        ),
+      ),
+    );
   },
 } satisfies Collector;
