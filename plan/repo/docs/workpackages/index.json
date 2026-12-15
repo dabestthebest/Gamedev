@@ -7293,6 +7293,24 @@
       "pr": null
     },
     {
+      "id": "WP-124p",
+      "slug": "prioritize-loyalty-retirement-sites",
+      "title": "Prioritize loyalty retirement sites",
+      "milestone": "M3",
+      "lane": "D",
+      "type": "ai",
+      "size": "S",
+      "deps": ["WP-124h"],
+      "unblocks": [],
+      "owns": ["src/ai/greatPeople.ts", "tests/acceptance/wp-124p-prioritize-loyalty-retirement-sites.test.ts", "docs/progress/log/WP-124p.md", "docs/workpackages/WP-124p-prioritize-loyalty-retirement-sites.md"],
+      "reads": ["AGENTS.md", "docs/design/ai.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Prefer the endangered eligible city with the lowest projected loyalty for a loyalty retirement.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
       "id": "WP-124h",
       "slug": "plan-great-people",
       "title": "Plan Great People decisions",

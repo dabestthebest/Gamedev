@@ -261,6 +261,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-124f"></a>[WP-124f: Choose city-state production](WP-124f-choose-city-state-production.md) | D | [WP-104](#wp-104) | Partial rule; see brief |
 | <a id="wp-124g"></a>[WP-124g: Register world-system AI constants](WP-124g-register-world-system-ai-constants.md) | H | — | — |
 | <a id="wp-124h"></a>[WP-124h: Plan Great People decisions](WP-124h-plan-great-people.md) | D | [WP-117](#wp-117), [WP-134](#wp-134), [WP-124g](#wp-124g), [WP-124n](#wp-124n) | `AI-770..AI-790` |
+| <a id="wp-124p"></a>[WP-124p: Prioritize loyalty retirement sites](WP-124p-prioritize-loyalty-retirement-sites.md) | D | [WP-124h](#wp-124h) | — |
 | <a id="wp-124i"></a>[WP-124i: Plan AI deals and promises](WP-124i-plan-ai-deals-and-promises.md) | D | [WP-119](#wp-119), [WP-124g](#wp-124g), [WP-124o](#wp-124o) | `AI-800`, `AI-820..AI-825` |
 | <a id="wp-124j"></a>[WP-124j: Plan AI treaties and peace](WP-124j-plan-ai-treaties-and-peace.md) | D | [WP-123](#wp-123), [WP-124i](#wp-124i), [WP-124m](#wp-124m), [WP-124o](#wp-124o) | `AI-810`, `AI-830..AI-850` |
 | <a id="wp-124k"></a>[WP-124k: Plan city-state and Free City decisions](WP-124k-plan-city-state-and-free-city-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-124f](#wp-124f), [WP-124g](#wp-124g), [WP-124m](#wp-124m) | `AI-860..AI-880` |
