@@ -6,7 +6,7 @@ import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 test('WP-124p-AC1 WP-124p-AC2 WP-124p-AC3 AI-790: a General starting in an eligible city retires at the higher-risk city', () => {
-  const { state, ctx, units, tiles } = makeState(['gAgPg.g.gBg.g.'], {
+  const { state, ctx, units, tiles } = makeState(['gAgPg.g.g.g.g.g.gBg.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },
       B: { owner: 0, type: 'unit.settler' },
@@ -18,6 +18,9 @@ test('WP-124p-AC1 WP-124p-AC2 WP-124p-AC3 AI-790: a General starting in an eligi
   const cities = Object.values(state.cities);
   const [near, farther] = cities;
   expect(cities).toHaveLength(2);
+  expect(aiView(state, 0, ctx).greatPeople().distance(near!.tile, farther!.tile)).toBeGreaterThan(
+    ctx.rules.constants.GP!.GP_LOYALTY_RANGE!,
+  );
   const general = state.units[units.P!]!;
   const person = 'person.aethelflaed';
   let currentTile = tiles.A!;

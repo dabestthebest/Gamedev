@@ -55,7 +55,7 @@ function retirementFixture(values: number[], origin: 'A' | 'P', moves: number, b
 }
 
 test('WP-124p-AC1 AI-790: arriving without time to activate cannot displace a feasible loyalty rescue', () => {
-  const { activate, commands, ctx, state, general, tiles, view, retire } = retirementFixture(
+  const { activate, commands, state, general, tiles, view, retire } = retirementFixture(
     [100, 20],
     'A',
     4,
@@ -84,4 +84,25 @@ test('WP-124p-AC1 AI-790: arriving without time to activate cannot displace a fe
     ok: false,
     reason: 'ERR_GP_NO_MOVES',
   });
+});
+
+test('WP-124p-AC1 AI-790: retirement can save an unreachable neighbor from a safe host city', () => {
+  const { activate, commands, state, tiles, general, view, retire } = retirementFixture(
+    [180, 60],
+    'P',
+    8,
+    true,
+  );
+  general.tile = tiles.P! - 1;
+  expect(view().greatPeople().cityAt(general.tile)).toBeUndefined();
+  const people = view().greatPeople();
+  const atRisk = Object.values(state.cities).find((city) => city.tile === tiles.B)!;
+  expect(people.route(general, people.cityTiles.get(atRisk.id)!)).toBeNull();
+  state.loyalty.cities[atRisk.id]!.value = 60;
+  retire();
+  expect(commands).toEqual([
+    { type: 'MoveUnit', civ: 0, unit: general.id, path: [tiles.A! + 1] },
+    activate,
+  ]);
+  expect(state.loyalty.cities[atRisk.id]?.value).toBe(310);
 });

@@ -334,10 +334,8 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
   return people
     .targets(person)
     .flatMap((city) => {
-      const risk = rescuedCities(people, city, loyalty[1]).find(
-        (entry) => entry.city.id === city.id,
-      );
-      if (risk?.turnsToRevolt == null) return [];
+      const risks = rescuedCities(people, city, loyalty[1]);
+      if (!risks.length) return [];
       const goals = people.cityTiles.get(city.id) ?? [city.tile];
       const here = goals.includes(unit.tile);
       const direct = goals
@@ -349,11 +347,18 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
         .findLast(({ tile }) => reachable.has(tile));
       if (!here && !direct && !step) return [];
       const turns = here ? 0 : direct ? Number(direct.left <= 0) : route!.turns - 1;
-      if (turns >= risk.turnsToRevolt) return [];
+      const hostDeadline = people.loyalty.find((entry) => entry.city.id === city.id)?.turnsToRevolt;
+      if (hostDeadline != null && turns >= hostDeadline) return [];
+      const projected = Math.min(
+        ...risks.flatMap(({ turnsToRevolt, value, change }) =>
+          turnsToRevolt !== null && turns < turnsToRevolt ? [value + horizon * change.total] : [],
+        ),
+      );
+      if (projected === Infinity) return [];
       return [
         {
           city,
-          projected: risk.value + horizon * risk.change.total,
+          projected,
           turns,
           path: here ? undefined : (direct?.path ?? (step && reachable.get(step.tile)?.path)),
         },
