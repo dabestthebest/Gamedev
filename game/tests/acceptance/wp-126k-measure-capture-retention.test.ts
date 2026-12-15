@@ -5,7 +5,7 @@ import type { Record } from '#tools/sim/collectors.ts';
 import loy from '#tools/sim/metrics/loy.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-test('WP-126k-AC1 TEST-490 LOY-210: only settled garrisoned captures get a 20-turn grade', () => {
+test('WP-126k-AC1 WP-126k-AC2 WP-126k-AC3 TEST-490 LOY-210: only settled garrisoned captures get a 20-turn grade', () => {
   const { state, ctx, units } = makeState(['gAgBg.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },

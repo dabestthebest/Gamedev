@@ -11,7 +11,7 @@ export default {
         currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
     );
     const converts = eventsOf(events, 'CityConverted');
-    const chosen = new Set([
+    const chosen = new Set<string>([
       ...founded.flatMap(({ beliefs }) => beliefs),
       ...eventsOf(events, 'ReligionEnhanced').flatMap(({ beliefs }) => beliefs),
     ]);

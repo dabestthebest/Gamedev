@@ -5,11 +5,12 @@ import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-test('WP-124p-AC1 AI-790: a General starting in an eligible city retires at the higher-risk city', () => {
-  const { state, ctx, units, tiles } = makeState(['gAg.g.g.gBg.g.'], {
+test('WP-124p-AC1 WP-124p-AC2 WP-124p-AC3 AI-790: a General starting in an eligible city retires at the higher-risk city', () => {
+  const { state, ctx, units, tiles } = makeState(['gAgPg.g.gBg.g.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },
       B: { owner: 0, type: 'unit.settler' },
+      P: { owner: 0, type: 'unit.great_general' },
     },
   });
   for (const unit of [units.A!, units.B!])
@@ -17,22 +18,16 @@ test('WP-124p-AC1 AI-790: a General starting in an eligible city retires at the 
   const cities = Object.values(state.cities);
   const [near, farther] = cities;
   expect(cities).toHaveLength(2);
-  const general = {
-    id: 99,
-    owner: 0,
-    tile: tiles.A!,
-    type: 'unit.great_general',
-    moves: 16,
-  } as const;
+  const general = state.units[units.P!]!;
   const person = 'person.aethelflaed';
-  let currentTile = general.tile;
+  let currentTile = tiles.A!;
   const view = () => {
     const base = aiView(state, 0, ctx);
     return {
       ...base,
       greatPeople() {
         const people = base.greatPeople();
-        const unit = { ...general, tile: currentTile } as (typeof people.units)[number];
+        const unit = { ...general, tile: currentTile };
         return {
           ...people,
           people: [{ unit, person }] as typeof people.people,

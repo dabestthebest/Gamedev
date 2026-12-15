@@ -7,7 +7,7 @@ import unit from '#tools/sim/metrics/unit.ts';
 import { economicWatch } from '#tools/sim/watch-economy.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
-test('WP-126j-AC1 TEST-490: sample founder yields, unit upkeep and district-project production', () => {
+test('WP-126j-AC1 WP-126j-AC2 WP-126j-AC3 TEST-490: sample founder yields, unit upkeep and district-project production', () => {
   const { state, ctx, units } = makeState(['gAgBg.g.g.gCg.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },
