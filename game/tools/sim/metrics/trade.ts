@@ -1,12 +1,23 @@
 import type { Collector } from '../collectors.ts';
 import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
 
+const idleTraderLimit = 5;
+
 export default {
   id: 'trade',
   doc: 'trade.md',
   collect(game, events) {
     const snapshots = game.watch ?? [];
     const rows = [row('Traders plundered', eventsOf(events, 'TraderPlundered').length)];
+    if (game.traderTurns) {
+      const value = pct(game.traderTurns.idle, game.traderTurns.total);
+      rows.push({
+        metric: 'Idle Trader-turns (%)',
+        value,
+        band: `< ${idleTraderLimit}`,
+        warning: value !== null && value >= idleTraderLimit,
+      });
+    }
     for (const [turn, min, max] of [
       [50, 0, 1],
       [100, 1, 5],

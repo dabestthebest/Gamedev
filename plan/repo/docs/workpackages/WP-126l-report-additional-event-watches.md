@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126k](WP-126k-measure-capture-retention.md) |
-| Unblocks | — |
+| Unblocks | [WP-126m](WP-126m-tally-round-watch-counts.md) |
 | Owned rules | — |
 
 1. **WP-126l-AC1.** Report tile purchases by the seat owning the city at purchase (TEST-490).

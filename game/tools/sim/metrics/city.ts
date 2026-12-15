@@ -26,6 +26,8 @@ export default {
       rows.push(row(`Seat ${civ}: treasury shortfall turns`, metrics.shortfalls.length));
       rows.push(row(`Seat ${civ}: debt disbands`, metrics.debtDisbands));
       rows.push(row(`Seat ${civ}: purchased tiles`, purchases.get(civ) ?? 0));
+      if (game.emptyTreasury)
+        rows.push(row(`Seat ${civ}: zero-treasury turns`, game.emptyTreasury[civ] ?? 0));
     }
     const watches = (game.watch ?? []).filter(({ turn }) => [50, 100, 150, 200].includes(turn));
     for (const [turn, snapshots] of groupBy(watches, ({ turn }) => turn)) {
@@ -85,6 +87,13 @@ export default {
         eventsOf(events, 'CityTransferred').filter(({ how }) => how === 'liberated').length,
       ),
     );
+    const turns = game.cityTurns;
+    if (turns)
+      rows.push(
+        row('City-turns at 0% housing growth (%)', pct(turns.stopped, turns.total)),
+        row('City-turns at 25% housing growth (%)', pct(turns.slow, turns.total)),
+        row('City-turns in unrest (%)', pct(turns.unrest, turns.total), undefined, 2),
+      );
     return rows;
   },
 } satisfies Collector;

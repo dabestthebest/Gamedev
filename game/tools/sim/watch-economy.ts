@@ -1,4 +1,11 @@
-import { cityYields, goldBalance, projectActive, projectProduction } from '#rules/api.ts';
+import {
+  amenities,
+  cityYields,
+  goldBalance,
+  housingMultiplier,
+  projectActive,
+  projectProduction,
+} from '#rules/api.ts';
 import type { GameState, createContext } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 
@@ -6,6 +13,9 @@ type Context = ReturnType<typeof createContext<Ruleset>>;
 type Focus = GameState['ai'][number]['focus'];
 
 export function economicWatch() {
+  const cityTurns = { total: 0, stopped: 0, slow: 0, unrest: 0 };
+  const traderTurns = { total: 0, idle: 0 };
+  const emptyTreasury = new Map<number, number>();
   const production = new Map<Focus, { focus: Focus; total: number; district: number }>();
   const income: {
     civ: number;
@@ -18,7 +28,26 @@ export function economicWatch() {
   return {
     production,
     income,
+    cityTurns,
+    traderTurns,
+    emptyTreasury,
+    afterRound(state: Readonly<GameState>) {
+      for (const { id, kind, alive, gold } of state.civs)
+        if (kind === 'major' && alive && gold === 0)
+          emptyTreasury.set(id, (emptyTreasury.get(id) ?? 0) + 1);
+    },
     round(state: Readonly<GameState>, ctx: Context) {
+      const active = new Set(Object.values(state.trade.routes).map(({ trader }) => trader));
+      for (const { id, owner, type } of Object.values(state.units)) {
+        if (
+          type !== 'unit.trader' ||
+          state.civs[owner]?.kind !== 'major' ||
+          !state.civs[owner]?.alive
+        )
+          continue;
+        traderTurns.total++;
+        if (!active.has(id)) traderTurns.idle++;
+      }
       for (const { id: civ, kind, alive } of state.civs) {
         if (kind !== 'major' || !alive) continue;
         const focus = state.ai[civ]?.focus ?? null;
@@ -27,6 +56,11 @@ export function economicWatch() {
         const totals = { science: 0, culture: 0, gold: 0 };
         for (const city of Object.values(state.cities)) {
           if (city.owner !== civ) continue;
+          const housing = housingMultiplier(state, ctx, city);
+          cityTurns.total++;
+          cityTurns.slow += Number(housing === 25);
+          cityTurns.stopped += Number(housing === 0);
+          cityTurns.unrest += Number(amenities(state, ctx, city).unrest);
           const yields = cityYields(state, ctx, city);
           for (const kind of ['science', 'culture', 'gold'] as const)
             totals[kind] += yields[kind].total;

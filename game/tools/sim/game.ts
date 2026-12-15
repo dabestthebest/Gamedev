@@ -171,6 +171,7 @@ export async function runGame(
       },
       async onRound(current) {
         const round = current.meta.turn - Number(current.meta.phase !== 'ended');
+        economy.afterRound(current);
         retention.round(current, round);
         for (const seat of majors) probes[seat.civ]!.sample(current, ctx, seat.civ, round);
         for (const seat of majors)
@@ -263,6 +264,9 @@ export async function runGame(
       watch,
       income: economy.income,
       production: [...economy.production.values()],
+      cityTurns: economy.cityTurns,
+      traderTurns: economy.traderTurns,
+      emptyTreasury: Object.fromEntries(economy.emptyTreasury),
       retainedCaptures: retention.results,
       idleSettlers: idle.size,
       error,
