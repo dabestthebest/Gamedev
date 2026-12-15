@@ -27,5 +27,7 @@
     "kind": "int",
     "value": 4
   },
-  "FOUNDER_YIELD_MAX_PCT": { "kind": "int", "value": 15 }
+  "FOUNDER_YIELD_MAX_PCT": { "kind": "int", "value": 15 },
+  "BELIEF_PICK_RATE_MIN_PCT": { "kind": "pct", "value": 2 },
+  "BELIEF_PICK_RATE_MAX_PCT": { "kind": "pct", "value": 40 }
 }

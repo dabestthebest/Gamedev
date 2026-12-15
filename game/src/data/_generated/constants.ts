@@ -514,6 +514,8 @@ export interface Constants {
   };
   REL: {
     BASE_PRESSURE: number;
+    BELIEF_PICK_RATE_MAX_PCT: Pct;
+    BELIEF_PICK_RATE_MIN_PCT: Pct;
     ENHANCE_COST: T10;
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
     FOUNDER_YIELD_MAX_PCT: number;
