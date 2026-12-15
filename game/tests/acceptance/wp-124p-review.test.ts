@@ -1,0 +1,87 @@
+import { expect, test } from 'vitest';
+import { useGreatPeople } from '#ai/greatPeople.ts';
+import { aiView } from '#ai/view.ts';
+import { applyCommand, validateCommand } from '#rules/api.ts';
+import type { Command } from '#rules/api.ts';
+import { makeState } from '#tests/support/makeState.ts';
+
+function retirementFixture(values: number[], origin: 'A' | 'P', moves: number, blocked = false) {
+  const { state, ctx, units, tiles } = makeState(['gAg.g.gPgBgCgD'], {
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.settler' },
+      P: { owner: 0, type: 'unit.great_general' },
+      C: { owner: 0, type: 'unit.builder' },
+      D: { owner: 0, type: 'unit.builder' },
+    },
+  });
+  for (const unit of [units.A!, units.B!])
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit }, ctx).ok).toBe(true);
+  const general = state.units[units.P!]!;
+  const person = 'person.aethelflaed';
+  general.tile = tiles[origin]!;
+  general.moves = moves;
+  state.greatPeople.units[general.id] = { person };
+  if (blocked) {
+    state.units[units.C!]!.tile = tiles.B!;
+    state.units[units.D!]!.tile = tiles.P!;
+  }
+  const view = () => {
+    const base = aiView(state, 0, ctx);
+    return {
+      ...base,
+      greatPeople() {
+        const people = base.greatPeople();
+        return {
+          ...people,
+          loyalty: people.loyalty.map((entry, i) => ({
+            ...entry,
+            value: values[i]!,
+            change: { ...entry.change, total: -30 },
+            turnsToRevolt: Math.ceil(values[i]! / 30),
+          })),
+        };
+      },
+    };
+  };
+  const activate = { type: 'ActivateGreatPerson', civ: 0, unit: general.id } as const;
+  const commands: Command[] = [];
+  const retire = () =>
+    useGreatPeople(0, view, (command) => {
+      commands.push(command);
+      return applyCommand(state, command, ctx).ok;
+    });
+  return { activate, commands, ctx, state, general, tiles, view, retire };
+}
+
+test('WP-124p-AC1 AI-790: arriving without time to activate cannot displace a feasible loyalty rescue', () => {
+  const { activate, commands, ctx, state, general, tiles, view, retire } = retirementFixture(
+    [100, 20],
+    'A',
+    4,
+  );
+  expect(view().greatPeople().route(general, [tiles.B!])?.turns).toBeGreaterThan(1);
+  retire();
+  expect(commands).toEqual([activate]);
+  expect(state.units[general.id]).toBeUndefined();
+
+  const lastMove = retirementFixture([100, 20], 'P', 4);
+  lastMove.state.map.tiles[lastMove.tiles.P!]!.city = lastMove.state.civs[0]!.capital;
+  const path = lastMove.view().greatPeople().reachable(lastMove.general).get(lastMove.tiles.B!);
+  expect(path?.left).toBe(0);
+  expect(lastMove.view().greatPeople().route(lastMove.general, [lastMove.tiles.B!], true)).toEqual({
+    turns: 2,
+    path: [{ tile: lastMove.tiles.B!, turn: 1 }],
+  });
+  expect(
+    applyCommand(
+      lastMove.state,
+      { type: 'MoveUnit', civ: 0, unit: lastMove.general.id, path: path!.path },
+      lastMove.ctx,
+    ).ok,
+  ).toBe(true);
+  expect(validateCommand(lastMove.state, lastMove.activate, lastMove.ctx)).toMatchObject({
+    ok: false,
+    reason: 'ERR_GP_NO_MOVES',
+  });
+});

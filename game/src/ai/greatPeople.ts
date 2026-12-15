@@ -337,22 +337,24 @@ function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
       const risk = rescuedCities(people, city, loyalty[1]).find(
         (entry) => entry.city.id === city.id,
       );
-      if (!risk) return [];
+      if (risk?.turnsToRevolt == null) return [];
       const goals = people.cityTiles.get(city.id) ?? [city.tile];
       const here = goals.includes(unit.tile);
       const direct = goals
         .flatMap((tile) => reachable.get(tile) ?? [])
         .sort((a, b) => b.left - a.left)[0];
-      const route = here || direct ? null : people.route(unit, goals);
+      const route = here || direct ? null : people.route(unit, goals, true);
       const step = route?.path
         .filter(({ turn }) => turn === 1)
         .findLast(({ tile }) => reachable.has(tile));
       if (!here && !direct && !step) return [];
+      const turns = here ? 0 : direct ? Number(direct.left <= 0) : route!.turns - 1;
+      if (turns >= risk.turnsToRevolt) return [];
       return [
         {
           city,
           projected: risk.value + horizon * risk.change.total,
-          turns: here ? 0 : (route?.turns ?? 1),
+          turns,
           path: here ? undefined : (direct?.path ?? (step && reachable.get(step.tile)?.path)),
         },
       ];
@@ -374,7 +376,8 @@ export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) 
       if (rescue.path?.length) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: rescue.path });
       const after = view().greatPeople();
       const moved = after.units.find(({ id }) => id === unit.id);
-      if (moved && after.cityAt(moved.tile)?.id === rescue.city.id) attempt(activate);
+      if (moved && moved.moves > 0 && after.cityAt(moved.tile)?.id === rescue.city.id)
+        attempt(activate);
       continue;
     }
     const retiring = aura && retirement(people, person, unit, domain);

@@ -31,6 +31,7 @@ export function referenceUnitRoute(
     unitId?: number;
     canEndTurnAt?: (tile: number) => boolean;
     canEnter?: (tile: number) => boolean;
+    requireMovesAtDestination?: boolean;
   },
 ) {
   const rules = ctx.rules;
@@ -173,8 +174,12 @@ export function referenceUnitRoute(
       goals.has(current.tile) &&
       (current.tile === origin || !stacked(current.tile)) &&
       (options.canEndTurnAt?.(current.tile) ?? true)
-    )
-      return { turns: current.path.length ? current.turn : 0, path: current.path };
+    ) {
+      if (!options.requireMovesAtDestination)
+        return { turns: current.path.length ? current.turn : 0, path: current.path };
+      const turns = current.turn + Number(current.left <= 0);
+      return turns <= options.maxTurns ? { turns, path: current.path } : null;
+    }
     const { tile: from } = current;
     Object.assign(reference, { tile: from, embarked: current.embarked });
     const full = maxMovement(world, ctx, reference);

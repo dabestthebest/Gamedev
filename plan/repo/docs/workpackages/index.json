@@ -7302,7 +7302,7 @@
       "size": "S",
       "deps": ["WP-124h"],
       "unblocks": [],
-      "owns": ["src/ai/greatPeople.ts", "tests/acceptance/wp-124p-prioritize-loyalty-retirement-sites.test.ts", "docs/progress/log/WP-124p.md", "docs/workpackages/WP-124p-prioritize-loyalty-retirement-sites.md"],
+      "owns": ["src/ai/{greatPeople,view}.ts", "src/rules/movement/referenceRoute.ts", "tests/acceptance/wp-124p-{prioritize-loyalty-retirement-sites,review}.test.ts", "docs/progress/log/WP-124p.md", "docs/workpackages/WP-124p-prioritize-loyalty-retirement-sites.md"],
       "reads": ["AGENTS.md", "docs/design/ai.md", "docs/design/loyalty.md"],
       "specRefs": [],
       "goal": "Prefer the endangered eligible city with the lowest projected loyalty for a loyalty retirement.",
