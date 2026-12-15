@@ -223,7 +223,10 @@ export interface Constants {
     MAX_QUEUE_ITEMS: number;
   };
   BALANCE: {
+    CAPTURE_RETENTION_MIN_PCT: number;
+    CAPTURE_RETENTION_TURNS: number;
     DELTA_WARN_TURNS: number;
+    FOUNDER_YIELD_MAX_PCT: number;
     PROBE_MAX_DELAY_TURNS: number;
   };
   CITY: {

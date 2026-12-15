@@ -1,4 +1,7 @@
 {
   "DELTA_WARN_TURNS": { "kind": "int", "value": 5 },
-  "PROBE_MAX_DELAY_TURNS": { "kind": "int", "value": 4 }
+  "PROBE_MAX_DELAY_TURNS": { "kind": "int", "value": 4 },
+  "CAPTURE_RETENTION_TURNS": { "kind": "int", "value": 20 },
+  "CAPTURE_RETENTION_MIN_PCT": { "kind": "int", "value": 80 },
+  "FOUNDER_YIELD_MAX_PCT": { "kind": "int", "value": 15 }
 }
