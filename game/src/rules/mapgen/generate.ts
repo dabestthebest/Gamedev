@@ -234,6 +234,7 @@ export function generateMap(
     shortfalls: {},
   };
   type Attempt = Omit<MapGenResult, 'log'> & {
+    biasScores: (number | null)[];
     shortfalls: Record<string, number>;
     failedChecks: string[];
     spacing: number;
@@ -297,14 +298,21 @@ export function generateMap(
       naturalWonders,
       spacing,
       mainlandB: land.mainlandB,
+      biasScores: sites.biasScores,
       villages: placedVillages,
       shortfalls: { ...land.shortfalls, ...shortfalls },
       failedChecks,
     };
   }
   function result(placement: Attempt): MapGenResult {
-    const { shortfalls, failedChecks, spacing, mainlandB, ...placed } = placement;
-    Object.assign(log, { shortfalls, failedChecks, nwSpacingRelaxed: spacing, mainlandB });
+    const { shortfalls, failedChecks, spacing, mainlandB, biasScores, ...placed } = placement;
+    Object.assign(log, {
+      shortfalls,
+      failedChecks,
+      nwSpacingRelaxed: spacing,
+      mainlandB,
+      biasScores,
+    });
     return { ...placed, log };
   }
   function tryLand(land: Land, index: number) {

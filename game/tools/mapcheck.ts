@@ -81,6 +81,10 @@ export function sampleMap(rules: Ruleset, config: Config, index: number) {
     unfair,
     ms,
     scores: map.starts.map((tile) => startSiteScore(map, rules, tile)),
+    biases: setup.players.flatMap(({ civType }, civ) => {
+      const score = log.biasScores?.[civ];
+      return score == null ? [] : [{ civType, score }];
+    }),
   };
 }
 
@@ -162,6 +166,14 @@ export function summarizeMaps(
     ({ log }) => log.nwSpacingRelaxed > 0,
   );
   const resources = [...new Set(samples.flatMap(({ log }) => Object.keys(log.shortfalls)))].sort();
+  const biased = new Map<string, { maps: number; positive: number }>();
+  for (const { biases } of samples)
+    for (const { civType, score } of biases) {
+      const totals = biased.get(civType) ?? { maps: 0, positive: 0 };
+      totals.maps++;
+      totals.positive += Number(score > 0);
+      biased.set(civType, totals);
+    }
   return {
     samples: n,
     passed,
@@ -175,6 +187,12 @@ export function summarizeMaps(
     unfairPer100: (100 * unfair) / n,
     relaxed,
     meanLandMaps: mean(samples.map(({ log }) => log.landMaps)),
+    startBias: Object.fromEntries(
+      [...biased.keys()].sort().map((civ) => {
+        const { maps, positive } = biased.get(civ)!;
+        return [civ, { maps, positive, pct: (100 * positive) / maps }];
+      }),
+    ),
     shortfalls: Object.fromEntries(
       resources.map((resource) => [
         resource,

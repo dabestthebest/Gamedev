@@ -275,6 +275,10 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126b"></a>[WP-126b: Check map fairness](WP-126b-check-map-fairness.md) | H | [WP-126a](#wp-126a) | `TEST-750` |
 | <a id="wp-126c"></a>[WP-126c: Record simulation observations](WP-126c-record-simulation-observations.md) | H | [WP-125](#wp-125), [WP-126a](#wp-126a) | `TEST-470..TEST-480` |
 | <a id="wp-126d"></a>[WP-126d: Tune deterministic map generation](WP-126d-tune-map-generation.md) | H | [WP-126b](#wp-126b) | — |
+| <a id="wp-126e"></a>[WP-126e: Report map start bias](WP-126e-report-map-start-bias.md) | H | [WP-126d](#wp-126d) | — |
+| <a id="wp-126f"></a>[WP-126f: Sample simulation watch lists](WP-126f-sample-simulation-watch-lists.md) | H | [WP-126e](#wp-126e) | — |
+| <a id="wp-126g"></a>[WP-126g: Report simulation event watch lists](WP-126g-report-simulation-event-watch-lists.md) | H | [WP-126f](#wp-126f) | — |
+| <a id="wp-126h"></a>[WP-126h: Report content watch lists](WP-126h-report-content-watch-lists.md) | H | [WP-126g](#wp-126g) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

@@ -12,6 +12,7 @@ import { buildProbes } from './probes.ts';
 import { simulationSetup } from './setup.ts';
 import type { SetupOptions } from './setup.ts';
 import { siegeTracker } from './siege.ts';
+import { watchSnapshot } from './watch-snapshot.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -67,6 +68,7 @@ export async function runGame(
   } | null = null;
   const commands: Command[] = [];
   const collectedEvents: GameEvent[] = [];
+  const watch: ReturnType<typeof watchSnapshot>[] = [];
   const checkpoints: { command: number; turn: number; hash: string }[] = [];
   const majors: {
     civ: number;
@@ -171,8 +173,15 @@ export async function runGame(
             !freeSites[seat.civ]!(current)
           )
             seat.metrics.landOut = { turn: round, focus: current.ai[seat.civ]?.focus ?? null };
-        if (samples.has(round))
-          for (const seat of majors) seat.samples[round] = empire(current, ctx, seat.civ);
+        const sampleEmpire = samples.has(round);
+        if (sampleEmpire || [60, 120, 180].includes(round))
+          for (const seat of majors) {
+            if (!sampleEmpire && !current.civs[seat.civ]?.alive) continue;
+            const summary = empire(current, ctx, seat.civ);
+            if (sampleEmpire) seat.samples[round] = summary;
+            if (current.civs[seat.civ]?.alive)
+              watch.push(watchSnapshot(current, ctx, seat.civ, round, summary.gold));
+          }
         if (round === 140)
           mainlandBCity =
             secondary === 0
@@ -244,6 +253,7 @@ export async function runGame(
       victoryFocus,
       captures,
       sieges: siege.sieges,
+      watch,
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,

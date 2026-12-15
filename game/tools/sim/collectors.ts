@@ -1,5 +1,6 @@
 import { readdir } from 'node:fs/promises';
 import type { GameEvent } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import type { runGame } from './game.ts';
 
 export type Record = Awaited<ReturnType<typeof runGame>>['game'];
@@ -8,7 +9,12 @@ export type Row = { metric: string; value: number | null; band: string; warning:
 export type Collector = {
   id: string;
   doc: string;
-  collect(record: Record, events: readonly GameEvent[], snapshots: Snapshots): Row[];
+  collect(
+    record: Record,
+    events: readonly GameEvent[],
+    snapshots: Snapshots,
+    rules?: Ruleset,
+  ): Row[];
 };
 
 export async function loadCollectors(directory = new URL('./metrics/', import.meta.url)) {

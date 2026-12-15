@@ -33,7 +33,7 @@ async function run(input: Input) {
     const rows = collectors.map(({ id, doc, collect }) => ({
       id,
       doc,
-      rows: collect(game, events, snapshots),
+      rows: game.outcome === 'error' ? [] : collect(game, events, snapshots, rules),
     }));
     results.push({ game: { ...game, collectors: rows }, timing });
   }

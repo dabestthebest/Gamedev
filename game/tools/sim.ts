@@ -109,7 +109,14 @@ function markdown(data: Report, reproArgs: string[], warnTurns: number, baseline
                   rows.map(({ warning, ...row }) => ({
                     game: g,
                     ...row,
-                    status: warning ? 'WARN' : 'OK',
+                    status:
+                      row.value === null
+                        ? 'N/A'
+                        : warning
+                          ? 'WARN'
+                          : row.band === 'informational'
+                            ? 'INFO'
+                            : 'OK',
                   })),
                 ),
             ),

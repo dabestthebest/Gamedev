@@ -112,6 +112,7 @@ export function assignStarts(
   const free = [...sites].sort((a, b) => a - b);
   const rng = rngFor(setup.seed, 'map', 'assign', attempt);
   const starts: number[] = [];
+  const biasScores: (number | null)[] = [];
   const biasTiles = new Set<number>();
   const seats = setup.players.map(({ civType }, civ) => {
     const biases = (rules.records[civType]?.startBias ?? []) as readonly StartBias[];
@@ -142,6 +143,7 @@ export function assignStarts(
   for (const { civ, biases } of seats.sort((a, b) => a.tier - b.tier || a.civ - b.civ)) {
     if (!biases.length) {
       starts[civ] = free.splice(int(rng, 0, free.length - 1), 1)[0]!;
+      biasScores[civ] = null;
       continue;
     }
     const candidates = free.map((site) => {
@@ -157,10 +159,11 @@ export function assignStarts(
     });
     const selected = candidates.sort((a, b) => b.score - a.score || a.site - b.site)[0]!;
     starts[civ] = selected.site;
+    biasScores[civ] = selected.score;
     free.splice(free.indexOf(selected.site), 1);
     for (const tile of selected.tiles) biasTiles.add(tile);
   }
-  return { starts, biasTiles };
+  return { starts, biasTiles, biasScores };
 }
 
 export function isStartCandidate(map: MapState, tile: number) {
@@ -296,7 +299,7 @@ export function placeStarts(
         return land && expansion;
       });
   if (!best) return combos.length ? { retry: true as const } : null;
-  const { starts, biasTiles } = assignStarts(map, rules, setup, attempt, best.tiles);
+  const { starts, biasTiles, biasScores } = assignStarts(map, rules, setup, attempt, best.tiles);
   const csRng = rngFor(setup.seed, 'map', 'citystates', attempt);
   const cityStateSites: number[] = [];
   const mainlandCounts = new Map<number, number>();
@@ -336,5 +339,5 @@ export function placeStarts(
     map.tiles[selected.tile]!.feature = null;
     cityStateSites.push(selected.tile);
   }
-  return { starts, biasTiles, cityStateSites, retry: false as const };
+  return { starts, biasTiles, biasScores, cityStateSites, retry: false as const };
 }

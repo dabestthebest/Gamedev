@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126b](WP-126b-check-map-fairness.md) |
-| Unblocks | — |
+| Unblocks | [WP-126e](WP-126e-report-map-start-bias.md) |
 | Owned rules | — |
 
 Tune the existing generation rules and Continents split data without

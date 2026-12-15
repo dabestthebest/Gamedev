@@ -11,6 +11,7 @@ export interface MapGenLog {
   relaxedStartDistance: number | null;
   nwSpacingRelaxed: number;
   mainlandB?: number;
+  biasScores?: (number | null)[];
   shortfalls: Record<string, number>;
 }
 export interface MapGenResult {
