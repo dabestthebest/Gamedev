@@ -103,6 +103,8 @@ export const pillage: CommandHandler<CommandOf<'Pillage'>, Ruleset> = {
           },
           { tiles: [], civs: [civ], global: false },
         );
+    const owner = state.map.tiles[tile]!.owner!;
+    ctx.observeWar?.(state, civ, owner, { kind: 'pillaged', loot });
     ctx.emit(
       {
         type: 'Pillaged',
@@ -116,7 +118,7 @@ export const pillage: CommandHandler<CommandOf<'Pillage'>, Ruleset> = {
       },
       {
         tiles: [unit.tile, ...(tile === unit.tile ? [] : [tile])],
-        civs: [civ, state.map.tiles[tile]!.owner!],
+        civs: [civ, owner],
         global: false,
       },
     );

@@ -8126,7 +8126,7 @@
       "deps": [
         "WP-126t"
       ],
-      "unblocks": ["WP-126v"],
+      "unblocks": ["WP-126v", "WP-176"],
       "owns": [
         "tools/sim/{game,metrics/era,metrics/trade}.ts",
         "docs/progress/log/WP-126.md",
@@ -8332,6 +8332,24 @@
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/testing-balance.md"],
       "specRefs": [],
       "goal": "Approve shipped balance separately from the pinned mechanics ruleset and calibration fixtures.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-176",
+      "slug": "report-war-loot-watches",
+      "title": "Report war loot and city-state Trader plunders",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126u"],
+      "unblocks": [],
+      "owns": ["src/rules/{engine/types,diplomacy/warLifecycle,districts/pillage,trade/lifecycle}.ts", "tools/sim/{game,war-watch,metrics/{tile,trade}}.ts", "tests/acceptance/wp-176-report-war-loot-watches.test.ts", "docs/architecture.md", "docs/workpackages/{README.md,index.json,WP-126u-report-era-and-trade-watches.md,WP-176-report-war-loot-watches.md}", "docs/progress/log/WP-176.md"],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md", "docs/design/tiles-improvements.md", "docs/design/trade.md", "docs/design/diplomacy.md"],
+      "specRefs": [],
+      "goal": "Report pillage counts and loot by war and Trader plunders in city-state wars.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

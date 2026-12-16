@@ -33,6 +33,7 @@ export function beginWar(
     jointPartners: { [civ]: null, [target]: null },
     separatePeaceAfter: null,
   };
+  ctx.observeWar?.(state, civ, target, { kind: 'started' });
   for (const deal of Object.values(state.diplomacy.deals))
     if (pairKey(deal.a, deal.b) === pairKey(civ, target)) endDeal(state, ctx, deal, 'war', breaker);
   for (const [a, b] of [

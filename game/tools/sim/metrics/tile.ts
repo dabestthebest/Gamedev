@@ -1,5 +1,6 @@
 import type { Collector } from '../collectors.ts';
 import { eventsOf, median, pct, row } from '../measure.ts';
+import { lootYields, warWatchLabel } from '../war-watch.ts';
 
 export default {
   id: 'tile',
@@ -82,6 +83,12 @@ export default {
       row('Improvement pillages censored before repair', censoredTimes.length),
       row('Median observed turns for censored improvement pillages', median(censoredTimes)),
     ];
+    for (const war of game.wars ?? []) {
+      const label = warWatchLabel(war);
+      rows.push(row(`${label}: pillage events`, war.pillages));
+      for (const yieldId of lootYields)
+        rows.push(row(`${label}: pillage ${yieldId} loot`, war.loot[yieldId] / 10));
+    }
     for (const turn of [50, 100, 150]) {
       const snapshots = (game.watch ?? []).filter((sample) => sample.turn === turn);
       rows.push(

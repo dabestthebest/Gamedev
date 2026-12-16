@@ -42,6 +42,7 @@ export function canPlunderTrader(
 
 function plunder(state: GameState, ctx: RulesContext<Ruleset>, unit: Unit, by: CivId) {
   const { id, owner, tile } = unit;
+  ctx.observeWar?.(state, owner, by, { kind: 'traderPlundered' });
   removeUnit(state, ctx, unit, 'plundered', by);
   const route = Object.values(state.trade.routes).find(({ trader }) => trader === id);
   if (route) endRoute(state, ctx, route, 'traderLost', by);

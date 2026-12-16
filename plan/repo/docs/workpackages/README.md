@@ -292,7 +292,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126r"></a>[WP-126r: Compare simulation cohorts](WP-126r-compare-simulation-cohorts.md) | H | [WP-126q](#wp-126q) | [WP-126s](#wp-126s) |
 | <a id="wp-126s"></a>[WP-126s: Register remaining watch bands](WP-126s-register-remaining-watch-bands.md) | H | [WP-126r](#wp-126r) | [WP-126t](#wp-126t) |
 | <a id="wp-126t"></a>[WP-126t: Report settlement and victory watches](WP-126t-report-settlement-and-victory-watches.md) | H | [WP-126s](#wp-126s) | [WP-126u](#wp-126u) |
-| <a id="wp-126u"></a>[WP-126u: Report era and trade watches](WP-126u-report-era-and-trade-watches.md) | H | [WP-126t](#wp-126t) | [WP-126v](#wp-126v) |
+| <a id="wp-126u"></a>[WP-126u: Report era and trade watches](WP-126u-report-era-and-trade-watches.md) | H | [WP-126t](#wp-126t) | [WP-126v](#wp-126v), [WP-176](#wp-176) |
+| <a id="wp-176"></a>[WP-176: Report war loot and city-state Trader plunders](WP-176-report-war-loot-watches.md) | H | [WP-126u](#wp-126u) | — |
 | <a id="wp-126v"></a>[WP-126v: Report construction and repair watches](WP-126v-report-construction-and-repair-watches.md) | H | [WP-126u](#wp-126u) | [WP-126w](#wp-126w) |
 | <a id="wp-126w"></a>[WP-126w: Register Missionary watch band](WP-126w-register-missionary-watch-band.md) | H | [WP-126v](#wp-126v) | [WP-126x](#wp-126x) |
 | <a id="wp-126x"></a>[WP-126x: Report Missionary flips](WP-126x-report-missionary-flips.md) | H | [WP-126w](#wp-126w) | [WP-126y](#wp-126y) |
