@@ -19,8 +19,8 @@ test('WP-126z-AC1 WP-126z-AC2 WP-126z-AC3 TEST-490 TILE-410: report active owned
   });
   const watch = [watchSnapshot(state, ctx, 0, 60, 0), watchSnapshot(state, ctx, 1, 59, 0)];
   const game = { majors: [{ civ: 0 }, { civ: 1 }], watch } as unknown as Record;
-  expect(watch[1]?.luxurySources).toBeNull();
-  expect(tiles.collect(game, [], [])).toEqual(
+  expect(watch[1]?.luxurySources).toBeUndefined();
+  expect(tiles.collect(game, [])).toEqual(
     expect.arrayContaining([
       row('Seat 0 T60: luxury sources', 2),
       row('Seat 1 T60: luxury sources', null),

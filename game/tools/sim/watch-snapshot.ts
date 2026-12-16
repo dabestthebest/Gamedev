@@ -64,9 +64,9 @@ export function watchSnapshot(
         }).length,
       0,
     ),
-    luxurySources:
-      turn === 60
-        ? state.map.tiles.reduce(
+    ...(turn === 60
+      ? {
+          luxurySources: state.map.tiles.reduce(
             (count, { resource }, at) =>
               count +
               Number(
@@ -75,8 +75,9 @@ export function watchSnapshot(
                   isSource(state, ctx, at, civ),
               ),
             0,
-          )
-        : null,
+          ),
+        }
+      : {}),
     routes: owned.length,
     domestic: owned.filter(({ destination }) => state.cities[destination]?.owner === civ).length,
     capacity: tradeCapacity(state, ctx, civ),

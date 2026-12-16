@@ -26,14 +26,14 @@ test('WP-126y-AC1 WP-126y-AC2 WP-126y-AC3 TEST-490: censor at replacement or obs
     { ...meta, type: 'ImprovementRepaired', tile: 10, improvement: 'imp.farm', turn: 12 },
   ];
   const game = { turn: 18, majors: [] } as unknown as Record;
-  expect(tiles.collect(game, events, [])).toEqual(
+  expect(tiles.collect(game, events)).toEqual(
     expect.arrayContaining([
       row('Median turns from improvement pillage to repair', 7),
       row('Improvement pillages censored before repair', 3),
       row('Median observed turns for censored improvement pillages', 9),
     ]),
   );
-  expect(tiles.collect(game, [], [])).toContainEqual(
+  expect(tiles.collect(game, [])).toContainEqual(
     row('Median observed turns for censored improvement pillages', null),
   );
 });
