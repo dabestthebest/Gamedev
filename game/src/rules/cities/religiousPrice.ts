@@ -4,7 +4,7 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
 import { civEra } from '#rules/tech/selectors.ts';
 
-export function religiousPrice(
+export function religiousQuote(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   city: City,
@@ -33,10 +33,12 @@ export function religiousPrice(
           : total,
       0,
     );
-  return (
-    Math.max(
-      1,
-      Math.floor((base * (100 + Math.max(rel.RELIGIOUS_DISCOUNT_FLOOR!, discount))) / 1000),
-    ) * 10
-  );
+  const floor = rel.RELIGIOUS_DISCOUNT_FLOOR!;
+  return {
+    price: Math.max(1, Math.floor((base * (100 + Math.max(floor, discount))) / 1000)) * 10,
+    atFloor: discount <= floor,
+  };
 }
+
+export const religiousPrice = (...args: Parameters<typeof religiousQuote>) =>
+  religiousQuote(...args).price;

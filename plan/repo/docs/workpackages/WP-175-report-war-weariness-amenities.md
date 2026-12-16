@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-174](WP-174-report-policy-adoption-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-177](WP-177-report-religious-economy-watches.md) |
 | Owned rules | — |
 
 1. **WP-175-AC1.** Report each sampled major's actual amenities lost after CITY-500's city caps (TEST-490, CITY-500).

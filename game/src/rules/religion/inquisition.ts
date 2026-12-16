@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { CommandOf } from '#rules/_generated/registry.ts';
-import { religiousPrice } from '#rules/cities/religiousPrice.ts';
+import { religiousPrice, religiousQuote } from '#rules/cities/religiousPrice.ts';
 import { addFaith } from '#rules/engine/treasury.ts';
 import type { CommandHandler } from '#rules/engine/types.ts';
 import { createCityReligion, recomputeFollowers } from './followers.ts';
@@ -31,7 +31,8 @@ export const launchInquisition: CommandHandler<CommandOf<'LaunchInquisition'>, R
     const record = createCityReligion(state, ctx, city);
     const religion = stateReligion(state, civ);
     const rel = ctx.rules.constants.REL!;
-    addFaith(state, ctx, civ, -religiousPrice(state, ctx, target, 'inquisition'), 'inquisition');
+    const quote = religiousQuote(state, ctx, target, 'inquisition');
+    addFaith(state, ctx, civ, -quote.price, 'inquisition');
     for (const key of Object.keys(record.pressure))
       if (opposed(key, religion))
         record.pressure[key] = Math.floor(
@@ -48,6 +49,7 @@ export const launchInquisition: CommandHandler<CommandOf<'LaunchInquisition'>, R
         global: false,
       },
     );
+    ctx.observeReligiousPurchase?.('inquisition', quote.atFloor);
   },
   legal: (state, civ) =>
     Object.values(state.cities)

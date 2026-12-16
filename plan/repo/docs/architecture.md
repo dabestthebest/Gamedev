@@ -436,6 +436,7 @@ Rules code reads no global state, no clock, no environment and no settings.
 TEST-490 simulation observers are optional and do not write to game state or the event log.
 
 WP-176's `observeWar` observes a bilateral war when created, a tile's owner and loot when pillaged, and the Trader owner and plunderer at removal. It reads the active war at each call without changing commands, events, or saves.
+WP-177's `observeFaithIncome` reads the completed round faith yield before treasury credit, and `observeReligiousPurchase` reads the executed price quote's discount-floor flag, not the rounded price. Neither hook is used during pricing previews.
 Revolt observations compare the capped loyalty change with and without the religion term.
 Site observations count progress within the site cost; existing overflow carries no source.
 
