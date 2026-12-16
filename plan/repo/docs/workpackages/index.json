@@ -8037,7 +8037,7 @@
       "size": "S",
       "deps": ["WP-126q"],
       "unblocks": [],
-      "owns": ["tools/sim.ts", "tools/sim/cohort.ts", "tests/acceptance/wp-126r-compare-simulation-cohorts.test.ts", "docs/workpackages/{index.json,README.md,WP-126q-attribute-tile-production.md,WP-126r-compare-simulation-cohorts.md}", "docs/progress/log/{WP-126,WP-126r}.md"],
+      "owns": ["tools/sim.ts", "tools/sim/{cohort,metrics/rel}.ts", "tests/acceptance/wp-126r-compare-simulation-cohorts.test.ts", "docs/workpackages/{index.json,README.md,WP-126q-attribute-tile-production.md,WP-126r-compare-simulation-cohorts.md}", "docs/progress/log/{WP-126,WP-126r}.md"],
       "reads": ["AGENTS.md", "docs/design/testing-balance.md"],
       "specRefs": [],
       "goal": "Compare simulation cohorts.",

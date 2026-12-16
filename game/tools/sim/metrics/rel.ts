@@ -6,6 +6,11 @@ export default {
   doc: 'religion.md',
   collect(game, events, _snapshots, rules) {
     const founded = eventsOf(events, 'ReligionFounded');
+    const claimedByT85 = rules
+      ? eventsOf(events, 'GreatPersonRecruited').filter(
+          ({ person, turn }) => turn <= 85 && rules.records[person]?.class === 'gp.great_prophet',
+        ).length
+      : null;
     const missionaries = eventsOf(events, 'ItemPurchased').filter(
       ({ currency, item }) =>
         currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
@@ -18,6 +23,7 @@ export default {
     const rows = [
       row('First religion founding turn', founded[0]?.turn ?? null),
       row('Religions founded by T85', founded.filter(({ turn }) => turn <= 85).length),
+      row('Religion slots claimed by T85', claimedByT85),
       row(
         'City conversions after T120',
         converts.filter(({ turn, from, to }) => turn > 120 && from !== to).length,

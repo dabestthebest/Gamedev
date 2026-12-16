@@ -39,9 +39,9 @@ export function cohortWatches(records: readonly CohortGame[], religionsBase: num
   return {
     fourMajorReligionSlotsFilledByT85: measure(
       fourMajor.map((game) => {
-        const founded = value(game, 'rel', 'Religions founded by T85');
+        const claimed = value(game, 'rel', 'Religion slots claimed by T85');
         const slots = game.setup?.religionLimit === 'onePerCiv' ? 4 : religionsBase + 2;
-        return founded === null ? null : founded >= slots ? true : reached(game, 85) ? false : null;
+        return claimed === null ? null : claimed >= slots ? true : reached(game, 85) ? false : null;
       }),
     ),
     fourMajorGamesWithAlliance: measure(
