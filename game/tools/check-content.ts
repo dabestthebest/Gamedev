@@ -182,7 +182,7 @@ export function readContentInputs(raw?: Readonly<Record<string, unknown>>) {
     raw ??
     Object.fromEntries(
       readdirSync(rules)
-        .filter((name) => name.endsWith('.json'))
+        .filter((name) => name !== 'manifest.json' && name.endsWith('.json'))
         .map((name) => [name, JSON.parse(readFileSync(new URL(name, rules), 'utf8')) as unknown]),
     );
   const files = Object.fromEntries(

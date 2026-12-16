@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { expect, test } from 'vitest';
 import { loadRuleset, validateShippedData } from '#tools/validate-data.ts';
 
@@ -101,4 +105,27 @@ test('WP-171-AC3 ARCH-740 ARCH-745: recommend belief tags and name the bundle th
       'ERROR authoring data/rules/beliefs.json: bel.earth_spirits: add English key BEL_EARTH_SPIRITS_DESC to data/i18n/en/beliefs.json',
     ].join('\n'),
   );
+});
+
+test('WP-171-AC1 ARCH-745 REG-400: standalone catalog lint ignores unfinished manifest JSON', () => {
+  const root = mkdtempSync(join(tmpdir(), 'gamedev-content-'));
+  try {
+    for (const dir of ['game/tools', 'game/data/rules', 'plan/repo/docs/design'])
+      mkdirSync(join(root, dir), { recursive: true });
+    const script = join(root, 'game/tools/check-content.ts');
+    copyFileSync(new URL('../../tools/check-content.ts', import.meta.url), script);
+    writeFileSync(
+      join(root, 'plan/repo/docs/design/content-registry.md'),
+      '| `unit` | Units | `units.json` | per row |\n',
+    );
+    writeFileSync(join(root, 'game/data/rules/manifest.json'), '{');
+    writeFileSync(join(root, 'game/data/rules/units.json'), '[{"id":"unit.catalog_typo"}]');
+    const run = spawnSync(process.execPath, [script, '--partial'], { encoding: 'utf8' });
+    expect(run.status).toBe(1);
+    expect(run.stderr.trim()).toBe(
+      'ERROR content data/rules/units.json: unit.catalog_typo: no documented ID row',
+    );
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
