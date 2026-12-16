@@ -1,0 +1,76 @@
+import { expect, test } from 'vitest';
+import { loadRuleset, validateShippedData } from '#tools/validate-data.ts';
+
+function row(input: Record<string, unknown>, file: string, id: string) {
+  return (input[file] as { id: string }[]).find((record) => record.id === id)! as Record<
+    string,
+    unknown
+  >;
+}
+
+test('WP-171-AC1 ARCH-780 REG-400: shipped text and catalog pass without changing the ruleset', () => {
+  expect(validateShippedData().hash).toBe(loadRuleset().hash);
+});
+
+test('WP-171-AC1 ARCH-780 REG-400: missing English and catalog messages name the new unit', () => {
+  expect(() =>
+    validateShippedData((raw) => {
+      const units = raw['units.json'] as unknown[];
+      units.push({
+        ...row(raw, 'units.json', 'unit.warrior'),
+        id: 'unit.practice_warrior',
+      });
+    }),
+  ).toThrow(
+    [
+      'ERROR content data/rules/units.json: unit.practice_warrior: no documented ID row',
+      'ERROR authoring data/rules/units.json: unit.practice_warrior: add English key UNIT_PRACTICE_WARRIOR_NAME to data/i18n/en/*.json',
+      'ERROR authoring data/rules/units.json: unit.practice_warrior: add English key UNIT_PRACTICE_WARRIOR_DESC to data/i18n/en/*.json',
+    ].join('\n'),
+  );
+});
+
+test('WP-171-AC2 TECH-040 REG-410: name both ends of a missing or inconsistent tech link', () => {
+  expect(() =>
+    validateShippedData((raw) => {
+      const iron = row(raw, 'techs.json', 'tech.iron_working');
+      iron.unlocks = (iron.unlocks as string[]).filter((id) => id !== 'unit.swordsman');
+    }),
+  ).toThrow(
+    'ERROR data/rules/units.json /unit.swordsman/tech: add unit.swordsman to tech.iron_working.unlocks in techs.json',
+  );
+  expect(() =>
+    validateShippedData((raw) => {
+      row(raw, 'units.json', 'unit.swordsman').tech = 'tech.bronze_working';
+    }),
+  ).toThrow(
+    'ERROR data/rules/units.json /unit.swordsman/tech: tech.bronze_working disagrees with tech.iron_working.unlocks in techs.json',
+  );
+});
+
+test('WP-171-AC2 TECH-040 REG-410: reject a mistyped unlock without rejecting planned IDs', () => {
+  expect(() =>
+    validateShippedData((raw) => {
+      const iron = row(raw, 'techs.json', 'tech.iron_working');
+      iron.unlocks = [...(iron.unlocks as string[]), 'unit.swordsmna'];
+    }),
+  ).toThrow(
+    'ERROR authoring data/rules/techs.json: tech.iron_working: unlocks contains unit.swordsmna; use a documented content ID',
+  );
+});
+
+test('WP-171-AC3 ARCH-740 ARCH-745: recommend belief tags and name the bundle that needs text', () => {
+  expect(() =>
+    validateShippedData((raw, english) => {
+      delete row(raw, 'beliefs.json', 'bel.earth_spirits').aiTags;
+      const beliefs = english['beliefs.json'] as Record<string, unknown>;
+      english['other.json'] = { BEL_EARTH_SPIRITS_DESC: beliefs.BEL_EARTH_SPIRITS_DESC };
+      delete beliefs.BEL_EARTH_SPIRITS_DESC;
+    }),
+  ).toThrow(
+    [
+      'ERROR content data/rules/beliefs.json: bel.earth_spirits: expected aiTags [yields]',
+      'ERROR authoring data/rules/beliefs.json: bel.earth_spirits: add English key BEL_EARTH_SPIRITS_DESC to data/i18n/en/beliefs.json',
+    ].join('\n'),
+  );
+});
