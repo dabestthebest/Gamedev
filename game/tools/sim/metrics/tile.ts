@@ -4,18 +4,53 @@ import { eventsOf, median, pct, row } from '../measure.ts';
 export default {
   id: 'tile',
   doc: 'tiles-improvements.md',
-  collect(game, events) {
+  collect(
+    game,
+    events,
+    _snapshots?: Parameters<Collector['collect']>[2],
+    rules?: Parameters<Collector['collect']>[3],
+  ) {
     const chops = eventsOf(events, 'FeatureRemoved').filter(({ city }) => city !== null);
     const harvests = eventsOf(events, 'ResourceHarvested').filter(({ city }) => city !== null);
     const pillagedAt = new Map<number, number>();
     const repairTimes: number[] = [];
     const censoredTimes: number[] = [];
+    const trained = new Map<string, number>();
+    const owners = new Map<number, number>();
+    const eras = new Map<number, string>();
+    const majors = new Set(game.majors.map(({ civ }) => civ));
+    const eraIndex = (era: string) => Number(rules?.records[era]?.eraIndex ?? 0);
+    const builderBucket = (city: number, owner: number, increment = 0) => {
+      if (!majors.has(owner)) return;
+      const metric = `City ${city} ${eras.get(owner) ?? 'era.ancient'}: Builders trained`;
+      trained.set(metric, (trained.get(metric) ?? 0) + increment);
+    };
     function censor(tile: number, turn: number) {
       const start = pillagedAt.get(tile);
       if (start !== undefined) censoredTimes.push(turn - start);
       pillagedAt.delete(tile);
     }
     for (const event of events) {
+      if (event.type === 'CityFounded' || event.type === 'CityTransferred') {
+        const owner = event.type === 'CityFounded' ? event.civ : event.to;
+        owners.set(event.city, owner);
+        builderBucket(event.city, owner);
+      } else if (event.type === 'CityRemoved') owners.delete(event.city);
+      else if (
+        event.type === 'CivEraEntered' &&
+        eraIndex(event.era) > eraIndex(eras.get(event.civ) ?? 'era.ancient')
+      ) {
+        eras.set(event.civ, event.era);
+        for (const [city, owner] of owners) if (owner === event.civ) builderBucket(city, owner);
+      } else if (
+        event.type === 'ItemProduced' &&
+        event.item.kind === 'unit' &&
+        event.item.id === 'unit.builder' &&
+        event.unit !== null
+      ) {
+        const owner = owners.get(event.city);
+        if (owner !== undefined) builderBucket(event.city, owner, 1);
+      }
       if (event.type === 'Pillaged' && event.target === 'improvement') {
         censor(event.tile, event.turn);
         pillagedAt.set(event.tile, event.turn);
@@ -67,6 +102,7 @@ export default {
             null,
         ),
       );
+    for (const [metric, count] of trained) rows.push(row(metric, count));
     return rows;
   },
 } satisfies Collector;

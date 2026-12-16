@@ -12,6 +12,7 @@ import { simulationSetup } from './sim/setup.ts';
 import { quartiles } from './sim/statistics.ts';
 import {
   beliefPickRates,
+  policyCohortWatches,
   princeVictoryTypes,
   summarizeGames,
   timingSummary,
@@ -97,6 +98,10 @@ function markdown(
       ...section('Victories', summary.victories),
       ...section('Prince victory types (victory-flow.md)', princeVictoryTypes(games)),
       ...section('Cohort watches', cohortWatches(games, rules.constants.REL!.RELIGIONS_BASE!)),
+      ...section(
+        'Culture policy cohorts (observed completions)',
+        policyCohortWatches(games, rules),
+      ),
       ...section('Pacing', summary.pacing),
       ...section('Build probes', summary.probes),
       ...section('Empire curves', summary.empire),
