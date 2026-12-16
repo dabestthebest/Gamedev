@@ -30,6 +30,34 @@ test('WP-171-AC1 ARCH-780 REG-400: missing English and catalog messages name the
   );
 });
 
+test('WP-171-AC1 ARCH-780: nested English bundles cannot supply a visible unlock name', () => {
+  expect(() =>
+    validateShippedData((_, english) => {
+      const bundle = english['barbarians.json'] as Record<string, unknown>;
+      english['nested/units.json'] = { UNIT_SWORDSMAN_NAME: bundle.UNIT_SWORDSMAN_NAME };
+      delete bundle.UNIT_SWORDSMAN_NAME;
+    }),
+  ).toThrow(
+    'ERROR authoring data/rules/units.json: unit.swordsman: add English key UNIT_SWORDSMAN_NAME to data/i18n/en/*.json',
+  );
+});
+
+test('WP-171-AC1 ARCH-780: only the last top-level English definition supplies an unlock name', () => {
+  const duplicateName = { UNIT_SWORDSMAN_NAME: 123 };
+  expect(() =>
+    validateShippedData((_, english) => {
+      english['zz-units.json'] = duplicateName;
+    }),
+  ).toThrow(
+    'ERROR authoring data/rules/units.json: unit.swordsman: set English key UNIT_SWORDSMAN_NAME to nonblank text in data/i18n/en/zz-units.json',
+  );
+  expect(() =>
+    validateShippedData((_, english) => {
+      english['00-units.json'] = duplicateName;
+    }),
+  ).not.toThrow();
+});
+
 test('WP-171-AC2 TECH-040 REG-410: name both ends of a missing or inconsistent tech link', () => {
   expect(() =>
     validateShippedData((raw) => {
