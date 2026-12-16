@@ -91,11 +91,12 @@ test('WP-126r-AC1 WP-126r-AC2 WP-126r-AC3 WP-126r-AC4 TEST-490: cohorts use obse
 
 test('WP-126r-AC1 TEST-490: the last Prophet claims the slot on T85 before founding', () => {
   const sample = game({ turn: 86 });
+  const meta = { seenBy: [] };
   const recruit = {
+    ...meta,
     type: 'GreatPersonRecruited',
     method: 'points',
     unit: null,
-    seenBy: [],
   } as const;
   const rows = religion.collect(
     sample as unknown as Record,
