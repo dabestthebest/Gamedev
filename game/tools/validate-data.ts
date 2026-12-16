@@ -5,7 +5,7 @@ import { checkAuthoring } from './check-authoring.ts';
 
 const rulesRoot = new URL('../data/rules/', import.meta.url);
 
-function readJson(root: URL): Record<string, unknown> {
+export function readJson(root: URL): Record<string, unknown> {
   const files: Record<string, unknown> = Object.create(null);
   function scan(prefix: string) {
     for (const entry of readdirSync(new URL(prefix, root), { withFileTypes: true }).sort((a, b) =>

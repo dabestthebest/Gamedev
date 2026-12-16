@@ -17,7 +17,7 @@ test('WP-070c-AC1 WP-070c-AC4 ARCH-170 ARCH-770: the manifest registers and free
     'constants/city.json',
     'constants/dist.json',
   ]);
-  expect(testRuleset().hash).toBe(loadRuleset().hash);
+  expect(testRuleset().constants.AI).toHaveProperty('BUILDER_VALUE');
 });
 
 test('WP-070c-AC2 WP-070c-AC5 WP-070c-AC6 ARCH-730 ARCH-760 AI-330 AI-380 AI-410 AI-740 TILE-680: automation weights load in exact units', () => {

@@ -157,6 +157,7 @@ Example: `import { hexDistance } from '#core/hex.ts'`. Vite, Vitest, TypeScript 
 | `content:check` | `node tools/check-content.ts` | content-registry.md's REG-400 and REG-420 (ARCH-745) |
 | `test` | `vitest run` | Every Vitest project |
 | `test:unit`, `test:property`, `test:acceptance`, `test:determinism`, `test:golden` | `vitest run --project <name>` | One project each (ARCH-930) |
+| `golden:update -- --only ruleset` | `node tools/golden.ts --only ruleset` | Validate and regenerate the review snapshot of shipped rules (TEST-140); does not refresh fixtures |
 | `coverage` | `vitest run --project unit --project acceptance --coverage` | Line coverage report and gate |
 | `golden:update` | `node tools/golden.ts --update` | Rewrites `tests/golden/*.json`; only when the work package says goldens change |
 | `sim` | `node tools/sim.ts` | Headless AI-vs-AI batches (ARCH-970) |
@@ -749,6 +750,8 @@ WP-124g registers the remaining world-system AI tuning in `AIWORLD`. Project fal
 The science launch-project rows derive their fixed-point `baseCost` from `VIC.SPACE_COMPONENT_COST`. Their registration under WP-155 does not enable victory project runtime.
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
+
+WP-172 runs shipped schema/reference validation and the TEST-140 ruleset snapshot check in `check:fast`. The frozen mechanics ruleset and calibration saves stay on their independent TEST-100 pin ([ADR 0016](adr/0016-separate-balance-snapshot-from-fixtures.md)).
 
 Building area effects use the shared effect schema, so yield amounts and references in `aoe.effects` receive the same validation and fixed-point conversion as local building effects.
 

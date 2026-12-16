@@ -57,6 +57,12 @@ export interface Ruleset {
 const cityStateGroups = ['cityStates', 'cityStateKinds', 'quests'] as const;
 const diplomacyGroups = ['attitudeModifiers', 'promises', 'casusBelli'] as const;
 
+function recordGroups(file: string) {
+  if (file === 'city-states.json') return cityStateGroups;
+  if (file === 'diplomacy.json') return diplomacyGroups;
+  return null;
+}
+
 export class RulesetError extends Error {
   readonly problems: readonly string[];
   constructor(problems: string[]) {
@@ -99,6 +105,17 @@ function canonicalRaw(value: unknown): string {
   )
     return JSON.stringify(value);
   throw new TypeError('Expected JSON in raw ruleset');
+}
+
+export function canonicalRulesFile(file: string, data: unknown): string {
+  if (!isRecord(data) || file === 'manifest.json' || file.startsWith('constants/'))
+    return canonicalRaw(data);
+
+  const groups = file === 'ai-profiles.json' ? ['leaders'] : recordGroups(file);
+  const order = groups
+    ? groups.map((group) => Object.keys(isRecord(data[group]) ? data[group] : {}))
+    : Object.keys(data);
+  return canonicalRaw({ data, order });
 }
 
 function schemaErrors(file: string, errors: ErrorObject[] | null | undefined): string[] {
@@ -442,12 +459,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
       aiProfiles = converted as AiProfiles;
       continue;
     }
-    const groupNames =
-      file === 'city-states.json'
-        ? cityStateGroups
-        : file === 'diplomacy.json'
-          ? diplomacyGroups
-          : null;
+    const groupNames = recordGroups(file);
     const groups = groupNames && isRecord(converted) ? converted : null;
     const groupedRows: unknown[] = [];
     if (groups && groupNames) {

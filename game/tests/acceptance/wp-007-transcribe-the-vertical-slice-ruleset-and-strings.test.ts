@@ -288,11 +288,16 @@ test('WP-007-AC4: shipped references are validated and deferred targets are cata
   expect(catalog.ids.has(rules.records['unit.warrior']!.upgradesTo as string)).toBe(true);
 });
 
-test('WP-007-AC6: frozen ruleset is a byte-identical copy with a reproducible hash', () => {
+test('WP-007-AC6: the pinned ruleset validates and has a reproducible byte hash', () => {
   const { 'FROZEN.json': metadata, ...frozen } = readFiles(
     new URL('../fixtures/ruleset/', import.meta.url),
   );
-  expect(frozen).toEqual(rawText);
+  expect(() =>
+    buildRuleset(
+      Object.fromEntries(Object.entries(frozen).map(([file, text]) => [file, JSON.parse(text)])),
+      schemas,
+    ),
+  ).not.toThrow();
   expect(JSON.parse(metadata!)).toMatchObject({
     sourceHash: hashState(frozen),
     wp: expect.stringMatching(/^WP-\d{3}[a-z]?$/),

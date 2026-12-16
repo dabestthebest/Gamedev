@@ -13,5 +13,4 @@ test('WP-124o-AC1 WP-124o-AC2 WP-124o-AC3 ARCH-760 AI-820 AI-840: canonical trea
     ALLIANCE_ACCEPT: 40,
   });
   expect(frozen.constants.DIP).toMatchObject(expected);
-  expect(frozen.hash).toBe(authored.hash);
 });

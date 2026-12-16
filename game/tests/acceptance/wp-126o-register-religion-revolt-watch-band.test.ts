@@ -8,7 +8,6 @@ test('WP-126o-AC1 WP-126o-AC2 WP-126o-AC3 TEST-490: the religion-tipped revolt w
   const frozen = testRuleset();
   for (const rules of [authored, frozen])
     expect(rules.constants.LOY?.RELIGION_TIPPED_REVOLT_MAX_PCT).toBe(10);
-  expect(authored.hash).toBe(frozen.hash);
   const fixture = JSON.parse(
     readFileSync(new URL('../fixtures/states/art-calibration.json', import.meta.url), 'utf8'),
   );

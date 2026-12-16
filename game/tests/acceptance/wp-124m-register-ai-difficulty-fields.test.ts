@@ -8,8 +8,12 @@ import { loadRuleset } from '#tools/validate-data.ts';
 test('WP-124m-AC1 WP-124m-AC3 VIC-200: authored and frozen profiles carry all four difficulty rows', () => {
   const authored = loadRuleset();
   const frozen = testRuleset();
-  expect(frozen.hash).toBe(authored.hash);
-  expect(frozen.aiProfiles).toEqual(authored.aiProfiles);
+  expect(Object.keys(frozen.aiProfiles!.difficulties)).toEqual([
+    'diff.chieftain',
+    'diff.prince',
+    'diff.king',
+    'diff.emperor',
+  ]);
   expect(authored.aiProfiles!.difficulties).toMatchObject({
     'diff.chieftain': { victoryDenialMax: 1, aiEnvoyKeep: 0 },
     'diff.prince': { victoryDenialMax: 1, aiEnvoyKeep: 0 },
