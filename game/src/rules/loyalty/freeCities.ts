@@ -25,10 +25,16 @@ function spawnDefender(state: GameState, ctx: RulesContext<Ruleset>, city: City)
   if (id !== null) state.units[id]!.order = { kind: 'fortify' };
 }
 
-export function revolt(state: GameState, ctx: RulesContext<Ruleset>, city: City) {
+export function revolt(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  religionTipped: boolean,
+) {
   const freeCities = state.civs.find(({ kind }) => kind === 'freeCities');
   if (!freeCities) return;
   const from = city.owner;
+  ctx.observeRevolt?.(from, religionTipped);
   state.loyalty.revolted[city.id] = { turn: state.meta.turn, from };
   ctx.emit(
     { type: 'CityRevolted', city: city.id, from },

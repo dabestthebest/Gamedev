@@ -7964,11 +7964,198 @@
       "type": "contract",
       "size": "S",
       "deps": ["WP-126m"],
-      "unblocks": [],
+      "unblocks": ["WP-126o"],
       "owns": ["tools/sim.ts", "tools/sim/summary.ts", "tests/acceptance/wp-126n-summarize-cohort-watches.test.ts", "docs/progress/log/{WP-126,WP-126n}.md", "docs/workpackages/{index.json,README.md,WP-126m-tally-round-watch-counts.md,WP-126n-summarize-cohort-watches.md}"],
       "reads": ["AGENTS.md", "docs/design/religion.md", "docs/design/victory-flow.md"],
       "specRefs": [],
       "goal": "Report belief picks across games and Prince victory-type shares and medians.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126o",
+      "slug": "register-religion-revolt-watch-band",
+      "title": "Register religion revolt watch band",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126n"],
+      "unblocks": ["WP-126p"],
+      "owns": ["data/rules/constants/loy.json", "src/data/_generated/constants.ts", "tests/fixtures/ruleset/{FROZEN.json,constants/loy.json}", "tests/fixtures/states/art-calibration.json", "tests/acceptance/wp-126o-register-religion-revolt-watch-band.test.ts", "docs/workpackages/{index.json,README.md,WP-126n-summarize-cohort-watches.md,WP-126o-register-religion-revolt-watch-band.md}", "docs/progress/log/WP-126o.md"],
+      "reads": ["AGENTS.md", "docs/design/loyalty.md", "docs/design/religion.md"],
+      "specRefs": [],
+      "goal": "Register the existing 10 percent watch for religion deciding a revolt.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126p",
+      "slug": "measure-religion-revolts",
+      "title": "Measure religion-tipped revolts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126o"],
+      "unblocks": ["WP-126q"],
+      "owns": ["src/rules/engine/types.ts", "src/rules/loyalty/{change,freeCities}.ts", "tools/sim/game.ts", "tools/sim/metrics/loy.ts", "tests/acceptance/wp-126p-measure-religion-revolts.test.ts", "docs/architecture.md", "docs/workpackages/{index.json,README.md,WP-126o-register-religion-revolt-watch-band.md,WP-126p-measure-religion-revolts.md}", "docs/progress/log/WP-126p.md"],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md", "docs/design/loyalty.md"],
+      "specRefs": [],
+      "goal": "Measure religion-tipped revolts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126q",
+      "slug": "attribute-tile-production",
+      "title": "Attribute tile production to sites",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126p"],
+      "unblocks": ["WP-126r"],
+      "owns": ["src/rules/engine/types.ts", "src/rules/cities/{production,system,wonderGrants}.ts", "tools/sim/{game,site-progress,metrics/dist}.ts", "tests/acceptance/wp-126q-attribute-tile-production.test.ts", "docs/architecture.md", "docs/workpackages/{index.json,README.md,WP-126p-measure-religion-revolts.md,WP-126q-attribute-tile-production.md}", "docs/progress/log/WP-126q.md"],
+      "reads": ["AGENTS.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Attribute tile production to sites.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126r",
+      "slug": "compare-simulation-cohorts",
+      "title": "Compare simulation cohorts",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "infra",
+      "size": "S",
+      "deps": ["WP-126q"],
+      "unblocks": ["WP-126s"],
+      "owns": ["tools/sim.ts", "tools/sim/{cohort,metrics/rel}.ts", "tests/acceptance/wp-126r-compare-simulation-cohorts.test.ts", "docs/workpackages/{index.json,README.md,WP-126q-attribute-tile-production.md,WP-126r-compare-simulation-cohorts.md}", "docs/progress/log/{WP-126,WP-126r}.md"],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md"],
+      "specRefs": [],
+      "goal": "Compare simulation cohorts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126s",
+      "slug": "register-remaining-watch-bands",
+      "title": "Register remaining watch bands",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126r"
+      ],
+      "unblocks": [
+        "WP-126t"
+      ],
+      "owns": [
+        "data/rules/constants/{balance,watch}.json",
+        "data/rules/manifest.json",
+        "docs/architecture.md",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,manifest.json,constants/balance.json,constants/watch.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-126s-register-remaining-watch-bands.test.ts",
+        "tools/sim/{metrics/era,metrics/map,summary}.ts",
+        "docs/progress/log/WP-126s.md",
+        "docs/workpackages/{index.json,README.md,WP-126r-compare-simulation-cohorts.md,WP-126s-register-remaining-watch-bands.md,WP-126t-report-settlement-and-victory-watches.md,WP-126u-report-era-and-trade-watches.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Register remaining watch bands.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126t",
+      "slug": "report-settlement-and-victory-watches",
+      "title": "Report settlement and victory watches",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126s"
+      ],
+      "unblocks": [
+        "WP-126u"
+      ],
+      "owns": [
+        "tools/sim.ts",
+        "tools/sim/{game,metrics/map,settlement-watch,summary}.ts",
+        "docs/progress/log/WP-126.md",
+        "tests/acceptance/wp-126t-report-settlement-and-victory-watches.test.ts",
+        "docs/progress/log/WP-126t.md",
+        "docs/workpackages/{index.json,README.md,WP-126s-register-remaining-watch-bands.md,WP-126t-report-settlement-and-victory-watches.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Report settlement and victory watches.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126u",
+      "slug": "report-era-and-trade-watches",
+      "title": "Report era and trade watches",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126t"
+      ],
+      "unblocks": ["WP-126v"],
+      "owns": [
+        "tools/sim/{game,metrics/era,metrics/trade}.ts",
+        "docs/progress/log/WP-126.md",
+        "tests/acceptance/wp-126u-report-era-and-trade-watches.test.ts",
+        "docs/progress/log/WP-126u.md",
+        "docs/workpackages/{index.json,README.md,WP-126t-report-settlement-and-victory-watches.md,WP-126u-report-era-and-trade-watches.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Report era and trade watches.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126v",
+      "slug": "report-construction-and-repair-watches",
+      "title": "Report construction and repair watches",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-126u"],
+      "unblocks": [],
+      "owns": ["tools/sim/metrics/{dist,tile}.ts", "tests/acceptance/{wp-126v-report-construction-and-repair-watches,wp-126-review-watch-district}.test.ts", "docs/workpackages/{index.json,README.md,WP-126u-report-era-and-trade-watches.md,WP-126v-report-construction-and-repair-watches.md}", "docs/progress/log/{WP-126,WP-126v}.md"],
+      "reads": ["AGENTS.md", "docs/design/testing-balance.md", "docs/design/tiles-improvements.md", "docs/design/districts-buildings-wonders.md"],
+      "specRefs": [],
+      "goal": "Report construction and repair watches.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null

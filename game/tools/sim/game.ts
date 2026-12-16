@@ -12,9 +12,11 @@ import { buildProbes } from './probes.ts';
 import { simulationSetup } from './setup.ts';
 import type { SetupOptions } from './setup.ts';
 import { siegeTracker } from './siege.ts';
+import { siteProgressWatch } from './site-progress.ts';
 import { watchSnapshot } from './watch-snapshot.ts';
 import { economicWatch } from './watch-economy.ts';
 import { captureRetention } from './capture-retention.ts';
+import { settlementWatch } from './settlement-watch.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -48,11 +50,20 @@ export async function runGame(
     checkInvariants: options.checkInvariants === 'command',
     allowDebug: false,
   });
+  const religionRevolts: { civ: number; tipped: boolean }[] = [];
+  ctx.observeRevolt = (civ, tipped) => religionRevolts.push({ civ, tipped });
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
+  const siteProgress = siteProgressWatch();
+  ctx.observeSiteProgress = (civ, kind, source, amount) => {
+    if (state?.civs[civ]?.kind === 'major')
+      siteProgress.record(state.ai[civ]?.focus ?? null, kind, source, amount);
+  };
   let firstWar: number | null = null;
   let firstNavigation: number | null = null;
   let mainlandBCity: boolean | null = null;
+  let mainlandB = 0;
+  const settlements = settlementWatch();
   let firstVillage: number | null = null;
   let victoryFocus: GameState['ai'][number]['focus'] = null;
   const captures: number[] = [];
@@ -93,7 +104,13 @@ export async function runGame(
     setup = simulationSetup(rules, options, g);
     const created = createGame(setup, ctx);
     state = created.state;
+    const { starts, tiles } = state.map;
     const secondary = created.mapLog.mainlandB ?? 0;
+    mainlandB =
+      setup.mapType === 'maptype.continents' &&
+      starts.every((tile) => tiles[tile]!.landmass !== secondary)
+        ? secondary
+        : 0;
     for (const [civ, { civType }] of setup.players.entries()) {
       const observation = majorObservation();
       const probe = buildProbes(rules);
@@ -129,6 +146,11 @@ export async function runGame(
         }
         observeEvents(observers, current, events);
         for (const event of events) {
+          settlements.observe(
+            event,
+            majors.length,
+            (tile) => mainlandB !== 0 && current.map.tiles[tile]?.landmass === mainlandB,
+          );
           siege.event(event);
           retention.event(event);
           if ('civ' in event && typeof event.civ === 'number')
@@ -257,6 +279,12 @@ export async function runGame(
       firstWar,
       firstNavigation,
       mainlandBCity,
+      cityMilestones: settlements.milestones,
+      mainlandBFoundings: mainlandB === 0 ? null : settlements.mainlandBFoundings,
+      ancientScores: majors.flatMap(({ civ }) => {
+        const score = state?.eras.civs[civ]?.ages.find(({ era }) => era === 'era.classical')?.score;
+        return score == null ? [] : [score];
+      }),
       firstVillage,
       victoryFocus,
       captures,
@@ -268,6 +296,8 @@ export async function runGame(
       traderTurns: economy.traderTurns,
       emptyTreasury: Object.fromEntries(economy.emptyTreasury),
       retainedCaptures: retention.results,
+      religionRevolts,
+      siteProgress: siteProgress.results(),
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,

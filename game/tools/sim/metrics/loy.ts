@@ -28,6 +28,18 @@ export default {
       row('Median completed Free City lifetime (turns)', median(lifetimes)),
       row('Free Cities joining an AI', eventsOf(events, 'FreeCityJoined').length),
     ];
+    const religionRevolts = game.religionRevolts ?? [];
+    const religionShare = (sample: typeof religionRevolts) =>
+      pct(sample.filter(({ tipped }) => tipped).length, sample.length);
+    const maxReligionShare = rules?.constants.LOY?.RELIGION_TIPPED_REVOLT_MAX_PCT;
+    rows.push(
+      row(
+        'Revolts tipped by religion (%)',
+        religionShare(religionRevolts),
+        undefined,
+        maxReligionShare,
+      ),
+    );
     for (const { civ } of game.majors) {
       const losses = revolts.filter(({ from }) => from === civ);
       const retained = (game.retainedCaptures ?? []).filter((capture) => capture.civ === civ);
@@ -39,6 +51,10 @@ export default {
           band?.CAPTURE_RETENTION_MIN_PCT,
         ),
         row(`Seat ${civ}: revolts`, losses.length, 0, 2),
+        row(
+          `Seat ${civ}: revolts tipped by religion (%)`,
+          religionShare(religionRevolts.filter((revolt) => revolt.civ === civ)),
+        ),
         row(
           `Seat ${civ}: revolt cascade`,
           Number(

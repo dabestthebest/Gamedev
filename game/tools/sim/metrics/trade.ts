@@ -9,6 +9,32 @@ export default {
   collect(game, events) {
     const snapshots = game.watch ?? [];
     const rows = [row('Traders plundered', eventsOf(events, 'TraderPlundered').length)];
+    const majors = new Set(game.majors.map(({ civ }) => civ));
+    const pair = (a: number, b: number) => (a < b ? `${a}/${b}` : `${b}/${a}`);
+    const activeWars = new Map<string, { turn: number; plunders: number }>();
+    const wars: { pair: string; turn: number; plunders: number }[] = [];
+    for (const event of events) {
+      if (event.type === 'WarDeclared' && majors.has(event.aggressor)) {
+        for (const defender of [event.target, ...event.joined]) {
+          if (!majors.has(defender)) continue;
+          const key = pair(event.aggressor, defender);
+          if (activeWars.has(key)) continue;
+          const war = { pair: key, turn: event.turn, plunders: 0 };
+          wars.push(war);
+          activeWars.set(key, war);
+        }
+      } else if (event.type === 'PeaceMade') {
+        activeWars.delete(pair(event.a, event.b));
+      } else if (event.type === 'CivEliminated') {
+        for (const key of activeWars.keys())
+          if (key.split('/').includes(String(event.civ))) activeWars.delete(key);
+      } else if (event.type === 'TraderPlundered') {
+        const war = activeWars.get(pair(event.owner, event.by));
+        if (war) war.plunders++;
+      }
+    }
+    for (const war of wars)
+      rows.push(row(`Major war ${war.pair} from T${war.turn}: Trader plunders`, war.plunders));
     if (game.traderTurns) {
       const value = pct(game.traderTurns.idle, game.traderTurns.total);
       rows.push({

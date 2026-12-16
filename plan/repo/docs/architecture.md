@@ -423,10 +423,16 @@ export interface RulesContext {
   emit(payload: EventPayload, scope: EmitScope): void;  // valid inside handlers, reactions, round steps, settle hooks,
                                                         // init and createGame's step 6 (ARCH-490)
   requestRelocation(civs: readonly CivId[]): void;      // ARCH-445: adds civs to the next settle pass's `relocate`
+  observeRevolt?(civ: CivId, religionTipped: boolean): void;
+  observeSiteProgress?(civ: CivId, kind: 'district' | 'wonder',
+                       source: 'chop' | 'harvest' | 'other', amount: number): void;
 }
 ```
 
 Rules code reads no global state, no clock, no environment and no settings.
+TEST-490 simulation observers are optional and do not write to game state or the event log.
+Revolt observations compare the capped loyalty change with and without the religion term.
+Site observations count progress within the site cost; existing overflow carries no source.
 
 **ARCH-490** `src/rules/api.ts` is the public surface for everything outside `rules`: `createGame(setup, rules) => GameState` and `createGameWithLog(setup, rules) => { state, mapLog: MapGenLog }` (the same function, also returning MAP-130's log), `applyCommand`, `validateCommand`, `legalCommands`, `processRound` (exported for tests), `getBlockers(state, civ, ctx)`, `validateSetup(setup, rules)` (VIC-020, from `rules/victory`), `checkInvariants`, `hashState`, `canonicalJson`, `createDerivedCache`, `createContext(rules, options)`, `migrateSave(raw) => GameState`, and every system's `selectors.ts` re-exported under its system name (`selectors.cities.cityYields(state, ctx, cityId)`). The engine functions receive the system list from the generated registry here, so `rules/engine` never imports the registry. `createGame` (`src/rules/create.ts`) runs, in order:
 
@@ -537,6 +543,8 @@ The exported file extension is `.civsave`.
 **ARCH-750** `buildRuleset(raw: Record<string, unknown>): Ruleset` (in `src/data`) is environment-agnostic and is the only way to obtain a `Ruleset`: it converts schema-marked numbers to tenths and quarters (driven by the schema definitions, not by hand-written per-file code, at any nesting depth inside arrays and objects, ARCH-740), freezes the result, checks that every referenced ID exists and has the right category, that every ID is unique, that every unlocking tech exists, that every effect matches its kind's schema, that every derived i18n key exists, and computes `hash = cyrb128(canonicalJson(raw))`. It also resolves the constant-name strings that design documents allow in place of numbers (for example `"CS.<NAME>"` effect parameters in `city-states.json`, city-states.md table 3.7) to the converted constant values, and sets the fields a design document says `buildRuleset` derives (for example the space components' `baseCost` from `SPACE_COMPONENT_COST`, victory-flow.md table 3.7, and the difficulty effects of victory-flow.md table 3.5). It throws `RulesetError` with the full list of problems. The browser obtains `raw` in `src/client/boot/ruleset.ts` with `import.meta.glob('/data/rules/**/*.json', { eager: true, import: 'default' })` and sends the same `raw` object to the worker at start-up; Node tools read the files with `fs` (`tools/lib/nodeRuleset.ts`). Tests use `testRuleset()` (ARCH-940).
 
 **ARCH-760** Constants: each design document's constants table becomes `data/rules/constants/<prefix>.json` of the form `{ "NAME": { "kind": "amount" | "moves" | "int" | "pct", "value": number } }`. `gen` emits `src/data/_generated/constants.ts` with a typed interface, so rules read `ctx.rules.constants.CITY.SETTLER_BASE_COST` (already converted). A constant is never duplicated between files; a rule that uses another document's constant reads it from that document's namespace. A constant that a design document stores only as a ruleset field (for example culture-policies.md's `UTOPIA_*`, which are fields of `proj.utopia` in `projects.json`) is not repeated in `constants/<prefix>.json` (ruling F5).
+
+The `WATCH` namespace registers cross-document TEST-490 report bands; these values grade observations and do not change simulation rules.
 
 **ARCH-770** The converted `Ruleset` (outline in Table 3.7) includes `order` arrays (ruleset file order) for every content category; rules iterate content in `order`, and the UI lists content in `order` unless a screen specifies another sort.
 

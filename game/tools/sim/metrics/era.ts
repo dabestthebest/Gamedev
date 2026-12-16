@@ -1,10 +1,12 @@
+import { eraConstant } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import type { Collector } from '../collectors.ts';
-import { eventsOf, groupBy, pct, row } from '../measure.ts';
+import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
 
 export default {
   id: 'era',
   doc: 'eras-ages.md',
-  collect(game, events) {
+  collect(game, events, _snapshots?: Parameters<Collector['collect']>[2], rules?: Ruleset) {
     if (game.setup?.difficulty !== 'diff.prince') return [];
     const ages = eventsOf(events, 'AgeStarted');
     const rows = [...groupBy(ages, ({ era }) => era)].flatMap(([era, group]) => {
@@ -21,9 +23,16 @@ export default {
       ];
     });
     let turn = 1;
-    let previous = 'era.ancient';
+    let previous: (typeof ages)[number]['era'] = 'era.ancient';
+    let bounded = 0;
+    let atMax = 0;
     for (const event of eventsOf(events, 'WorldEraStarted')) {
       const starts = event.turn + 1;
+      const limit = rules && eraConstant(rules, previous, 'maxTurns');
+      if (limit !== undefined) {
+        bounded++;
+        if (starts - turn >= limit) atMax++;
+      }
       rows.push(
         row(
           `${previous}: world-era length (turns)`,
@@ -35,6 +44,21 @@ export default {
       turn = starts;
       previous = event.era;
     }
+    const band = rules?.constants.WATCH;
+    rows.push(
+      row(
+        'Ancient median score',
+        median(game.ancientScores ?? []),
+        band?.ANCIENT_SCORE_MEDIAN_MIN,
+        band?.ANCIENT_SCORE_MEDIAN_MAX,
+      ),
+      row(
+        'Completed world eras ending at maximum length (%)',
+        pct(atMax, bounded),
+        undefined,
+        band?.ERA_MAX_LENGTH_ENDINGS_MAX_PCT,
+      ),
+    );
     const afterGolden = [...groupBy(ages, ({ civ }) => civ).values()].flatMap((history) =>
       history.filter((_, i) => history[i - 1]?.age === 'golden'),
     );

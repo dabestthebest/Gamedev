@@ -33,6 +33,12 @@ export function grantWonderProduction(
   const row = ctx.rules.records[site.wonder];
   if (typeof row?.cost !== 'number' || typeof row.era !== 'string') return;
   const production = pctOf(row.cost, matchEras.includes(row.era) ? matchPct : otherPct);
+  ctx.observeSiteProgress?.(
+    city.owner,
+    'wonder',
+    'other',
+    Math.min(production, Math.max(0, row.cost - site.progress)),
+  );
   setWonderProgress(state, tile, site.progress + production);
   if (site.progress < row.cost || militaryOccupies(state, ctx.rules, city, tile)) return;
 

@@ -1,0 +1,9 @@
+{
+  "MAINLAND_B_FIRST_CITY_MIN_TURN": { "kind": "int", "value": 110 },
+  "MAINLAND_B_FIRST_CITY_MAX_TURN": { "kind": "int", "value": 140 },
+  "CIV_VICTORY_MEDIAN_MIN_TURN": { "kind": "int", "value": 160 },
+  "CIV_VICTORY_MEDIAN_MAX_TURN": { "kind": "int", "value": 185 },
+  "ANCIENT_SCORE_MEDIAN_MIN": { "kind": "int", "value": 15 },
+  "ANCIENT_SCORE_MEDIAN_MAX": { "kind": "int", "value": 18 },
+  "ERA_MAX_LENGTH_ENDINGS_MAX_PCT": { "kind": "pct", "value": 10 }
+}

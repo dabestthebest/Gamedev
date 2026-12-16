@@ -4,6 +4,7 @@ import { dirname } from 'node:path';
 import { validateMapSetup } from '#rules/setup.ts';
 import { runBatch } from './sim/batch.ts';
 import type { GameResult } from './sim/batch.ts';
+import { cohortWatches } from './sim/cohort.ts';
 import { InvalidOption, parseOptions } from './sim/options.ts';
 import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
@@ -66,7 +67,7 @@ function markdown(
   baseline?: Report,
 ) {
   const games = data.games;
-  const summary = summarizeGames(games);
+  const summary = summarizeGames(games, rules);
   const before = baseline
     ? quartiles(
         baseline.games.filter(({ outcome }) => outcome === 'victory').map(({ turn }) => turn),
@@ -95,6 +96,7 @@ function markdown(
       'Gate evaluation is not available at this milestone (WP-162/WP-163).',
       ...section('Victories', summary.victories),
       ...section('Prince victory types (victory-flow.md)', princeVictoryTypes(games)),
+      ...section('Cohort watches', cohortWatches(games, rules.constants.REL!.RELIGIONS_BASE!)),
       ...section('Pacing', summary.pacing),
       ...section('Build probes', summary.probes),
       ...section('Empire curves', summary.empire),

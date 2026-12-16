@@ -21,7 +21,7 @@ test('WP-126h TEST-490: Aqueducts do not enter specialty district metrics', () =
   state.districts.byTile[1] = { ...center, type: 'dist.aqueduct', tile: 1 };
   state.districts.byTile[2] = { ...center, type: 'dist.campus', tile: 2 };
   const snapshot = watchSnapshot(state, ctx, 0, 100, 0);
-  const game = { majors: [], watch: [snapshot] } as unknown as Record;
+  const game = { majors: [{ civ: 0 }], watch: [snapshot] } as unknown as Record;
   const events: GameEvent[] = [
     {
       ...meta,
@@ -63,7 +63,14 @@ test('WP-126h TEST-490: Aqueducts do not enter specialty district metrics', () =
       adjacency: 20,
     },
   ];
-  expect(collector.collect(game, events, [], rules)).toEqual(
+  expect(
+    collector.collect(
+      game,
+      [{ ...meta, type: 'CityFounded', civ: 0, city: center.city, tile: 0, turn: 1 }, ...events],
+      [],
+      rules,
+    ),
+  ).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ metric: 'First specialty district completion turn', value: 49 }),
       expect.objectContaining({

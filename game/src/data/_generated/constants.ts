@@ -502,6 +502,7 @@ export interface Constants {
     LOYALTY_YIELD_PCT_DEFIANT: Pct;
     LOYALTY_YIELD_PCT_DISLOYAL: Pct;
     LOYALTY_YIELD_PCT_WAVERING: Pct;
+    RELIGION_TIPPED_REVOLT_MAX_PCT: Pct;
   };
   MAP: {
     MAPCHECK_MEAN_ATTEMPTS: number;
@@ -590,5 +591,14 @@ export interface Constants {
   };
   VIC: {
     SPACE_COMPONENT_COST: T10;
+  };
+  WATCH: {
+    ANCIENT_SCORE_MEDIAN_MAX: number;
+    ANCIENT_SCORE_MEDIAN_MIN: number;
+    CIV_VICTORY_MEDIAN_MAX_TURN: number;
+    CIV_VICTORY_MEDIAN_MIN_TURN: number;
+    ERA_MAX_LENGTH_ENDINGS_MAX_PCT: Pct;
+    MAINLAND_B_FIRST_CITY_MAX_TURN: number;
+    MAINLAND_B_FIRST_CITY_MIN_TURN: number;
   };
 }
