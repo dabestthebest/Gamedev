@@ -48,6 +48,8 @@ export async function runGame(
     checkInvariants: options.checkInvariants === 'command',
     allowDebug: false,
   });
+  const religionRevolts: { civ: number; tipped: boolean }[] = [];
+  ctx.observeRevolt = (civ, tipped) => religionRevolts.push({ civ, tipped });
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   let firstWar: number | null = null;
@@ -268,6 +270,7 @@ export async function runGame(
       traderTurns: economy.traderTurns,
       emptyTreasury: Object.fromEntries(economy.emptyTreasury),
       retainedCaptures: retention.results,
+      religionRevolts,
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,

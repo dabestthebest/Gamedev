@@ -287,6 +287,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126m"></a>[WP-126m: Tally round watch counts](WP-126m-tally-round-watch-counts.md) | H | [WP-126l](#wp-126l) | — |
 | <a id="wp-126n"></a>[WP-126n: Summarize cohort watches](WP-126n-summarize-cohort-watches.md) | H | [WP-126m](#wp-126m) | — |
 | <a id="wp-126o"></a>[WP-126o: Register religion revolt watch band](WP-126o-register-religion-revolt-watch-band.md) | H | [WP-126n](#wp-126n) | — |
+| <a id="wp-126p"></a>[WP-126p: Measure religion-tipped revolts](WP-126p-measure-religion-revolts.md) | H | [WP-126o](#wp-126o) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

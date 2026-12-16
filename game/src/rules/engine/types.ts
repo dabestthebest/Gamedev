@@ -42,6 +42,7 @@ export interface DerivedCache {
 }
 export interface RulesContext<R = unknown> {
   readonly rules: R;
+  observeRevolt?(civ: CivId, religionTipped: boolean): void;
   providedEffects?(
     state: Readonly<GameState>,
     ctx: RulesContext<R>,

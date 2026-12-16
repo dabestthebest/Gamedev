@@ -50,26 +50,48 @@ export function tickLoyalty(state: GameState, ctx: RulesContext<Ruleset>) {
   const changes = Object.keys(state.loyalty.cities)
     .map(Number)
     .sort((a, b) => a - b)
-    .flatMap<{ city: City; delta: number; target: number | null; free: boolean }>((id) => {
+    .flatMap<{
+      city: City;
+      delta: number;
+      target: number | null;
+      free: boolean;
+      withoutReligion: number | undefined;
+    }>((id) => {
       const city = state.cities[id];
       if (!city) return [];
       const free = state.civs[city.owner]?.kind === 'freeCities';
       if (city.captureChoice || state.loyalty.joinOffers[id] !== undefined)
-        return [{ city, delta: 0, target: null, free }];
-      if (!free) return [{ city, delta: majorChange(state, ctx, city).total, target: null, free }];
+        return [{ city, delta: 0, target: null, free, withoutReligion: undefined }];
+      if (!free) {
+        const change = majorChange(state, ctx, city);
+        const cap = loy.LOYALTY_CHANGE_CAP!;
+        const withoutReligion = ctx.observeRevolt
+          ? clamp(
+              change.parts.reduce(
+                (sum, { label, value }) =>
+                  label === 'BD_LOY_RELIGION' || label === 'BD_LOY_CAP' ? sum : sum + value,
+                0,
+              ),
+              -cap,
+              cap,
+            )
+          : undefined;
+        return [{ city, delta: change.total, target: null, free, withoutReligion }];
+      }
       const { change, target } = freeCityChange(state, ctx, city);
-      return [{ city, delta: change.total, target, free }];
+      return [{ city, delta: change.total, target, free, withoutReligion: undefined }];
     });
   const changedOwner = new Set<number>();
-  for (const { city, delta, target, free } of changes) {
+  for (const { city, delta, target, free, withoutReligion } of changes) {
     const record = state.loyalty.cities[city.id]!;
+    const previous = record.value;
     const floor = protectedCity(state, city) ? loy.LOYALTY_PROTECTED_FLOOR! : 0;
     const next = clamp(record.value + delta, floor, loy.LOYALTY_MAX!);
     record.lastDelta = next - record.value;
     record.value = next;
     if (next !== 0 || delta >= 0) continue;
     if (!free) {
-      revolt(state, ctx, city);
+      revolt(state, ctx, city, withoutReligion !== undefined && previous + withoutReligion > 0);
       changedOwner.add(city.id);
     } else if (target !== null) offerOrJoin(state, ctx, city, target);
   }
