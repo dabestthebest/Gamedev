@@ -1,6 +1,6 @@
 import { writeFileSync } from 'node:fs';
 import { cyrb128 } from '#core/hash.ts';
-import { canonicalRaw } from '#data/ruleset.ts';
+import { canonicalRulesFile } from '#data/ruleset.ts';
 import { loadRuleset, readJson } from './validate-data.ts';
 
 export const rulesetSnapshotFile = new URL(
@@ -12,7 +12,7 @@ export function rulesetSnapshot(raw = readJson(new URL('../data/rules/', import.
   const files: Record<string, string> = {};
   const constants: Record<string, Record<string, number>> = {};
   for (const path of Object.keys(raw).sort()) {
-    files[path] = cyrb128(canonicalRaw(raw[path]))
+    files[path] = cyrb128(canonicalRulesFile(path, raw[path]))
       .map((word) => word.toString(16).padStart(8, '0'))
       .join('');
     if (!path.startsWith('constants/')) continue;

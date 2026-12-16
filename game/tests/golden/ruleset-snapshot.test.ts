@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { expect, test } from 'vitest';
 import { testRuleset } from '#tests/support/ruleset.ts';
 import { rulesetSnapshot, rulesetSnapshotFile } from '#tools/golden.ts';
-import { loadRuleset } from '#tools/validate-data.ts';
+import { loadRuleset, readJson } from '#tools/validate-data.ts';
 
 test('WP-172-AC1 TEST-140: shipped ruleset matches the approved balance snapshot', () => {
   expect(rulesetSnapshot()).toEqual(JSON.parse(readFileSync(rulesetSnapshotFile, 'utf8')));
@@ -41,4 +41,14 @@ test('WP-172-AC3 TEST-100 TEST-130 TEST-140: shipped tuning leaves the calibrati
   });
   expect(edited.hash).not.toBe(loadRuleset().hash);
   expect(calibration.meta.rulesetHash).toBe(frozen.hash);
+});
+
+test('WP-172-AC2 TEST-140 CS-620: reordering the shipped quest records makes the snapshot stale', () => {
+  const approved = JSON.parse(readFileSync(rulesetSnapshotFile, 'utf8'));
+  const raw = readJson(new URL('../../data/rules/', import.meta.url));
+  const cityStates = raw['city-states.json'] as { quests: Record<string, unknown> };
+  cityStates.quests = Object.fromEntries(Object.entries(cityStates.quests).reverse());
+  expect(rulesetSnapshot(raw).files['city-states.json']).not.toBe(
+    approved.files['city-states.json'],
+  );
 });
