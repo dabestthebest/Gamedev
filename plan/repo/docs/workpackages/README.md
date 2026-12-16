@@ -293,7 +293,8 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126s"></a>[WP-126s: Register remaining watch bands](WP-126s-register-remaining-watch-bands.md) | H | [WP-126r](#wp-126r) | [WP-126t](#wp-126t) |
 | <a id="wp-126t"></a>[WP-126t: Report settlement and victory watches](WP-126t-report-settlement-and-victory-watches.md) | H | [WP-126s](#wp-126s) | [WP-126u](#wp-126u) |
 | <a id="wp-126u"></a>[WP-126u: Report era and trade watches](WP-126u-report-era-and-trade-watches.md) | H | [WP-126t](#wp-126t) | [WP-126v](#wp-126v) |
-| <a id="wp-126v"></a>[WP-126v: Report construction and repair watches](WP-126v-report-construction-and-repair-watches.md) | H | [WP-126u](#wp-126u) | — |
+| <a id="wp-126v"></a>[WP-126v: Report construction and repair watches](WP-126v-report-construction-and-repair-watches.md) | H | [WP-126u](#wp-126u) | [WP-126w](#wp-126w) |
+| <a id="wp-126w"></a>[WP-126w: Register Missionary watch band](WP-126w-register-missionary-watch-band.md) | H | [WP-126v](#wp-126v) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

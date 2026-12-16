@@ -600,5 +600,6 @@ export interface Constants {
     ERA_MAX_LENGTH_ENDINGS_MAX_PCT: Pct;
     MAINLAND_B_FIRST_CITY_MAX_TURN: number;
     MAINLAND_B_FIRST_CITY_MIN_TURN: number;
+    MISSIONARY_FLIP_MIN_PCT: Pct;
   };
 }
