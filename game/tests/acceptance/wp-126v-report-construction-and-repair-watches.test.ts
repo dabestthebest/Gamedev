@@ -50,7 +50,7 @@ test('WP-126v-AC3 TEST-490: replaced and unresolved improvements do not count as
     { ...pillage, tile: 12, turn: 8 },
     { ...meta, type: 'ImprovementRepaired', tile: 10, improvement: 'imp.farm', turn: 12 },
   ];
-  expect(tiles.collect(record, events, [])).toEqual(
+  expect(tiles.collect(record, events)).toEqual(
     expect.arrayContaining([
       row('Improvements repaired', 1),
       row('Median turns from improvement pillage to repair', 7),

@@ -63,7 +63,7 @@ test('WP-126u-AC3 TEST-490: plunders belong only to the active major war, includ
     { ...declaration, turn: 50, target: 2, joined: [] },
     { ...plunder, turn: 51, owner: 2, by: 0 },
   ];
-  expect(trade.collect(game, events, [], rules)).toEqual(
+  expect(trade.collect(game, events)).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ metric: 'Traders plundered', value: 3 }),
       expect.objectContaining({ metric: 'Major war 0/1 from T30: Trader plunders', value: 0 }),

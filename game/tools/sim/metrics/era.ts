@@ -1,11 +1,12 @@
 import { eraConstant } from '#rules/api.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import type { Collector } from '../collectors.ts';
 import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
 
 export default {
   id: 'era',
   doc: 'eras-ages.md',
-  collect(game, events, _snapshots, rules) {
+  collect(game, events, _snapshots?: Parameters<Collector['collect']>[2], rules?: Ruleset) {
     if (game.setup?.difficulty !== 'diff.prince') return [];
     const ages = eventsOf(events, 'AgeStarted');
     const rows = [...groupBy(ages, ({ era }) => era)].flatMap(([era, group]) => {
