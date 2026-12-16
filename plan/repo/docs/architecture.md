@@ -423,10 +423,16 @@ export interface RulesContext {
   emit(payload: EventPayload, scope: EmitScope): void;  // valid inside handlers, reactions, round steps, settle hooks,
                                                         // init and createGame's step 6 (ARCH-490)
   requestRelocation(civs: readonly CivId[]): void;      // ARCH-445: adds civs to the next settle pass's `relocate`
+  observeRevolt?(civ: CivId, religionTipped: boolean): void;
+  observeSiteProgress?(civ: CivId, kind: 'district' | 'wonder',
+                       source: 'chop' | 'harvest' | 'other', amount: number): void;
 }
 ```
 
 Rules code reads no global state, no clock, no environment and no settings.
+TEST-490 simulation observers are optional and do not write to game state or the event log.
+Revolt observations compare the capped loyalty change with and without the religion term.
+Site observations count progress within the site cost; existing overflow carries no source.
 
 **ARCH-490** `src/rules/api.ts` is the public surface for everything outside `rules`: `createGame(setup, rules) => GameState` and `createGameWithLog(setup, rules) => { state, mapLog: MapGenLog }` (the same function, also returning MAP-130's log), `applyCommand`, `validateCommand`, `legalCommands`, `processRound` (exported for tests), `getBlockers(state, civ, ctx)`, `validateSetup(setup, rules)` (VIC-020, from `rules/victory`), `checkInvariants`, `hashState`, `canonicalJson`, `createDerivedCache`, `createContext(rules, options)`, `migrateSave(raw) => GameState`, and every system's `selectors.ts` re-exported under its system name (`selectors.cities.cityYields(state, ctx, cityId)`). The engine functions receive the system list from the generated registry here, so `rules/engine` never imports the registry. `createGame` (`src/rules/create.ts`) runs, in order:
 
