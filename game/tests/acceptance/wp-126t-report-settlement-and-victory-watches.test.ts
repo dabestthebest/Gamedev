@@ -1,5 +1,6 @@
 import { expect, test } from 'vitest';
 import settlement from '#tools/sim/metrics/map.ts';
+import { runGame } from '#tools/sim/game.ts';
 import { settlementWatch } from '#tools/sim/settlement-watch.ts';
 import { summarizeGames } from '#tools/sim/summary.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
@@ -94,3 +95,30 @@ test('WP-126t-AC3 TEST-490: median victory turns are split by civilization and v
     { metric: 'civ.rome/science', median: 170, count: 1, warning: false },
   ]);
 });
+
+test('WP-126t-AC1 TEST-490 MAP-250: the mainland-B watch follows the generated Continents layout', async () => {
+  for (const civs of [2, 3, 4] as const) {
+    const { game, events } = await runGame(
+      rules,
+      {
+        seed: 'wp126-mainland-b',
+        size: 'medium',
+        type: 'continents',
+        civs,
+        flags: { continentsTwoPlusTwo: true },
+        maxTurns: 1,
+        checkInvariants: 'round',
+      },
+      0,
+      'fixture',
+      'artifacts',
+    );
+    expect(game.outcome).toBe('timeout');
+    expect(game.mainlandBFoundings).toEqual(civs === 4 ? null : []);
+    expect(
+      settlement
+        .collect(game, events, [], rules)
+        .some(({ metric }) => metric === 'First major founding turn on mainland B'),
+    ).toBe(civs !== 4);
+  }
+}, 30_000);

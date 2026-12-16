@@ -104,9 +104,13 @@ export async function runGame(
     setup = simulationSetup(rules, options, g);
     const created = createGame(setup, ctx);
     state = created.state;
+    const { starts, tiles } = state.map;
     const secondary = created.mapLog.mainlandB ?? 0;
     mainlandB =
-      setup.mapType === 'maptype.continents' && !setup.flags.continentsTwoPlusTwo ? secondary : 0;
+      setup.mapType === 'maptype.continents' &&
+      starts.every((tile) => tiles[tile]!.landmass !== secondary)
+        ? secondary
+        : 0;
     for (const [civ, { civType }] of setup.players.entries()) {
       const observation = majorObservation();
       const probe = buildProbes(rules);
