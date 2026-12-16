@@ -1,6 +1,7 @@
 # Gamedev
 
 - [Game implementation](game/): install and run the browser project here.
+- [Content and balance authoring guide](game/docs/modding.md): edit game data, test balance changes, and add units or buildings.
 - [Development plan](plan/repo/docs/plan/overview.md): scope, game rules, architecture, work packages and progress.
 
 ```sh
