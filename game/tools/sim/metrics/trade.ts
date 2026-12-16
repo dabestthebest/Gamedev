@@ -1,5 +1,6 @@
 import type { Collector } from '../collectors.ts';
 import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
+import { warWatchLabel } from '../war-watch.ts';
 
 const idleTraderLimit = 5;
 
@@ -35,6 +36,9 @@ export default {
     }
     for (const war of wars)
       rows.push(row(`Major war ${war.pair} from T${war.turn}: Trader plunders`, war.plunders));
+    for (const war of game.wars ?? [])
+      if (war.kind === 'City-state')
+        rows.push(row(`${warWatchLabel(war)}: Trader plunders`, war.traderPlunders));
     if (game.traderTurns) {
       const value = pct(game.traderTurns.idle, game.traderTurns.total);
       rows.push({

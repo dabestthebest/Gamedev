@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126t](WP-126t-report-settlement-and-victory-watches.md) |
-| Unblocks | [WP-126v](WP-126v-report-construction-and-repair-watches.md) |
+| Unblocks | [WP-126v](WP-126v-report-construction-and-repair-watches.md), [WP-176](WP-176-report-war-loot-watches.md) |
 | Owned rules | — |
 
 1. **WP-126u-AC1.** Report Ancient median scores from completed Ancient eras. (TEST-490).
