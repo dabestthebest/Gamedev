@@ -14,18 +14,31 @@ export default {
     );
     const capitals = new Set<number>();
     const founded = new Set<number>();
+    const majors = new Set(game.majors.map(({ civ }) => civ));
+    const majorCities = new Set<number>();
     const districtTimes = { capital: [] as number[], other: [] as number[] };
     const specialty = new Set(completed);
+    let firstMajorCompletion: number | null = null;
     for (const event of events) {
-      if (event.type === 'CityFounded' && !founded.has(event.civ)) {
-        founded.add(event.civ);
-        capitals.add(event.city);
+      if (event.type === 'CityFounded' && majors.has(event.civ)) {
+        majorCities.add(event.city);
+        if (!founded.has(event.civ)) {
+          founded.add(event.civ);
+          capitals.add(event.city);
+        }
       } else if (event.type === 'CityTransferred' || event.type === 'CityRemoved') {
         capitals.delete(event.city);
+        if (event.type === 'CityTransferred' && majors.has(event.to)) majorCities.add(event.city);
+        else majorCities.delete(event.city);
       } else if (event.type === 'CapitalMoved') {
         if (event.from !== null) capitals.delete(event.from);
         capitals.add(event.to);
-      } else if (event.type === 'DistrictCompleted' && specialty.has(event)) {
+      } else if (
+        event.type === 'DistrictCompleted' &&
+        specialty.has(event) &&
+        majorCities.has(event.city)
+      ) {
+        firstMajorCompletion ??= event.turn;
         const start = placed.findLast(
           ({ tile, district, city, seq }) =>
             tile === event.tile &&
@@ -50,7 +63,7 @@ export default {
       return start ? [event.turn - start.turn + 1] : [];
     });
     const rows = [
-      row('First specialty district completion turn', completed[0]?.turn ?? null),
+      row('First specialty district completion turn', firstMajorCompletion),
       row(
         'Median specialty district build time (turns)',
         median([...districtTimes.capital, ...districtTimes.other]),

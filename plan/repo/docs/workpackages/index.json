@@ -8152,7 +8152,7 @@
       "size": "S",
       "deps": ["WP-126u"],
       "unblocks": [],
-      "owns": ["tools/sim/metrics/{dist,tile}.ts", "tests/acceptance/wp-126v-report-construction-and-repair-watches.test.ts", "docs/workpackages/{index.json,README.md,WP-126u-report-era-and-trade-watches.md,WP-126v-report-construction-and-repair-watches.md}", "docs/progress/log/{WP-126,WP-126v}.md"],
+      "owns": ["tools/sim/metrics/{dist,tile}.ts", "tests/acceptance/{wp-126v-report-construction-and-repair-watches,wp-126-review-watch-district}.test.ts", "docs/workpackages/{index.json,README.md,WP-126u-report-era-and-trade-watches.md,WP-126v-report-construction-and-repair-watches.md}", "docs/progress/log/{WP-126,WP-126v}.md"],
       "reads": ["AGENTS.md", "docs/design/testing-balance.md", "docs/design/tiles-improvements.md", "docs/design/districts-buildings-wonders.md"],
       "specRefs": [],
       "goal": "Report construction and repair watches.",
