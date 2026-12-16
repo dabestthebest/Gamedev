@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-178](WP-178-report-culture-citystate-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-180](WP-180-report-research-and-supply-watches.md) |
 | Owned rules | — |
 
 1. **WP-179-AC1.** Observe empty-term peace accepted by the stalemate or weariness branch, not previews, manual answers, refusals or concessions (TEST-490, DIP-450).

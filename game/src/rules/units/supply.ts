@@ -64,11 +64,15 @@ export function hasFreeResourceSlot(
 }
 
 export function shortages(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
-  if (state.civs[civ]?.kind !== 'major') return [];
+  return supplyStatus(state, ctx, civ).shortages;
+}
+
+export function supplyStatus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+  if (state.civs[civ]?.kind !== 'major') return { gated: 0, shortages: [] };
   const byResource = holders(state, ctx.rules, civ);
-  if (!byResource.size) return [];
+  if (!byResource.size) return { gated: 0, shortages: [] };
   const copies = availableCopies(state, ctx, civ);
-  return ((ctx.rules.order.res ?? []) as readonly ResourceId[]).flatMap((resource) => {
+  const short = ((ctx.rules.order.res ?? []) as readonly ResourceId[]).flatMap((resource) => {
     const units = byResource.get(resource) ?? [];
     const slots = (copies[resource] ?? 0) * multiplier(state, ctx.rules);
     return units.length > slots
@@ -83,4 +87,8 @@ export function shortages(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
         ]
       : [];
   });
+  return {
+    gated: [...byResource.values()].reduce((sum, units) => sum + units.length, 0),
+    shortages: short,
+  };
 }

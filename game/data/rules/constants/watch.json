@@ -30,5 +30,6 @@
   "MATCHING_SIX_ENVOYS_MIN_TURN": { "kind": "int", "value": 65 },
   "MATCHING_SIX_ENVOYS_MAX_TURN": { "kind": "int", "value": 90 },
   "MILITARISTIC_CLEAR_CAMP_MIN_PCT": { "kind": "pct", "value": 30 },
-  "FORCED_WHITE_PEACE_LIMIT_PCT": { "kind": "pct", "value": 40 }
+  "FORCED_WHITE_PEACE_LIMIT_PCT": { "kind": "pct", "value": 40 },
+  "NAMED_EUREKA_FALLBACK_MAX_PCT": { "kind": "pct", "value": 20 }
 }

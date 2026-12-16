@@ -17,6 +17,17 @@ export default {
         ),
       ),
     ];
+    if (game.namedEurekas) {
+      const { attempts, fallbacks } = game.namedEurekas;
+      rows.push(
+        row(
+          'Named Great Person eurekas falling back (%)',
+          pct(fallbacks, attempts),
+          undefined,
+          rules?.constants.WATCH?.NAMED_EUREKA_FALLBACK_MAX_PCT,
+        ),
+      );
+    }
     for (const { civ, amount, total } of game.greatWorkCulture ?? [])
       rows.push(
         row(

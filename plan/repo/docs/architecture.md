@@ -439,6 +439,7 @@ WP-176's `observeWar` observes a bilateral war when created, a tile's owner and 
 WP-177's `observeFaithIncome` reads the completed round faith yield before treasury credit, and `observeReligiousPurchase` reads the executed price quote's discount-floor flag, not the rounded price. Neither hook is used during pricing previews.
 WP-178's `observeEnvoyPlacement` reads the previous and new placement totals at the point of assignment so the simulator need not reconstruct war and conquest resets. Its T150 Great Work watch uses the read-only `empireCulture` API for the income denominator.
 WP-179 observes the selected AI denunciation eligibility condition and the forced empty-peace acceptance branch only during command application; negotiation previews and human decisions do not emit observations.
+WP-180 observes named Great Person eureka attempts when the tech reaction chooses their actual outcome. Its supply snapshots read the same active holder groups as UNIT-950.
 Revolt observations compare the capped loyalty change with and without the religion term.
 Site observations count progress within the site cost; existing overflow carries no source.
 

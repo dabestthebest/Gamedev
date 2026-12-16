@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Ruleset } from '#data/ruleset.ts';
 import { createSave } from '#host/persistence/save.ts';
 import { MemorySaveStore } from '#host/persistence/store.ts';
-import { createContext, createGame, hashState } from '#rules/api.ts';
+import { createContext, createGame, hashState, supplyStatus } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
 import { startSiteScore } from '#rules/setup.ts';
 import { playRounds } from '../lib/drive.ts';
@@ -65,6 +65,12 @@ export async function runGame(
   };
   ctx.observeDenouncement = (civ, origin) => diplomacyDecisions.denouncements.push({ civ, origin });
   ctx.observeForcedWhitePeace = (a, b) => diplomacyDecisions.forcedWhitePeace.push({ a, b });
+  const namedEurekas = { attempts: 0, fallbacks: 0 };
+  ctx.observeNamedEureka = (fallback) => {
+    namedEurekas.attempts++;
+    if (fallback) namedEurekas.fallbacks++;
+  };
+  const supply: { turn: number; civ: number; gated: number; unsupplied: number }[] = [];
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   const siteProgress = siteProgressWatch();
@@ -222,8 +228,18 @@ export async function runGame(
             if (!sampleEmpire && !current.civs[seat.civ]?.alive) continue;
             const summary = empire(current, ctx, seat.civ);
             if (sampleEmpire) seat.samples[round] = summary;
-            if (current.civs[seat.civ]?.alive)
+            if (current.civs[seat.civ]?.alive) {
               watch.push(watchSnapshot(current, ctx, seat.civ, round, summary.gold));
+              if (sampleEmpire) {
+                const { gated, shortages } = supplyStatus(current, ctx, seat.civ);
+                supply.push({
+                  turn: round,
+                  civ: seat.civ,
+                  gated,
+                  unsupplied: shortages.reduce((sum, entry) => sum + entry.unsupplied.length, 0),
+                });
+              }
+            }
           }
         if (round === 140)
           mainlandBCity =
@@ -307,6 +323,8 @@ export async function runGame(
       greatWorkCulture: economy.greatWorkCulture,
       cityStateWatches: cityStateWatches.result(state),
       diplomacyDecisions,
+      namedEurekas,
+      supply,
       lifetimeCulture: Object.fromEntries(
         majors.map(({ civ }) => [civ, state?.culture.civs[civ]?.lifetime ?? 0]),
       ),
