@@ -47,7 +47,7 @@ export function cohortWatches(records: readonly CohortGame[], religionsBase: num
     fourMajorGamesWithAlliance: measure(
       fourMajor.map((game) => {
         const alliance = value(game, 'dip', 'At least one alliance');
-        return alliance === 1 ? true : alliance === 0 && game.outcome === 'victory' ? false : null;
+        return alliance === null ? null : alliance === 1;
       }),
     ),
     princeWinsPrecededByWarning: measure(

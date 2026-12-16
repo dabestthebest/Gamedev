@@ -79,7 +79,7 @@ test('WP-126r-AC1 WP-126r-AC2 WP-126r-AC3 WP-126r-AC4 TEST-490: cohorts use obse
     ),
   ).toMatchObject({
     fourMajorReligionSlotsFilledByT85: { games: 2, share: 50 },
-    fourMajorGamesWithAlliance: { games: 1, share: 100 },
+    fourMajorGamesWithAlliance: { games: 3, share: 100 / 3 },
     princeWinsPrecededByWarning: { games: 2, share: 100 },
     princeWithoutWinnerAtT250: { games: 3, share: 200 / 3 },
     princeScienceFocusScienceWinTurns: { count: 1, median: 170 },
@@ -123,4 +123,16 @@ test('WP-126r-AC1 TEST-490: the last Prophet claims the slot on T85 before found
   expect(rows).toContainEqual(row('Religions founded by T85', 0));
   expect(report('standard')).toEqual({ games: 1, share: 100 });
   expect(report('onePerCiv')).toEqual({ games: 1, share: 0 });
+});
+
+test('WP-126r-AC1 TEST-490: timed-out games with and without an alliance share the same denominator', () => {
+  const noAlliance = game({ turn: 351 });
+  const withAlliance = game({
+    turn: 351,
+    collectors: [{ id: 'dip', doc: 'diplomacy.md', rows: [row('At least one alliance', 1)] }],
+  });
+  expect(cohortWatches([withAlliance, noAlliance], 1).fourMajorGamesWithAlliance).toEqual({
+    games: 2,
+    share: 50,
+  });
 });
