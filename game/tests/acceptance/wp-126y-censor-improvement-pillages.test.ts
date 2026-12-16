@@ -37,3 +37,14 @@ test('WP-126y-AC1 WP-126y-AC2 WP-126y-AC3 TEST-490: censor at replacement or obs
     row('Median observed turns for censored improvement pillages', null),
   );
 });
+
+test('WP-126y-AC1 TEST-490: a timeout censors at the last played turn, not the next turn', () => {
+  const game = { outcome: 'timeout', turn: 19, majors: [] } as unknown as Record;
+  const events: GameEvent[] = [{ ...pillage, tile: 10, turn: 18 }];
+  expect(tiles.collect(game, events)).toContainEqual(
+    row('Median observed turns for censored improvement pillages', 0),
+  );
+  expect(tiles.collect({ ...game, outcome: 'victory' }, events)).toContainEqual(
+    row('Median observed turns for censored improvement pillages', 1),
+  );
+});

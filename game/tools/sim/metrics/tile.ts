@@ -27,7 +27,8 @@ export default {
         pillagedAt.delete(event.tile);
       }
     }
-    for (const tile of pillagedAt.keys()) censor(tile, game.turn);
+    const lastPlayedTurn = game.turn - Number(game.outcome === 'timeout');
+    for (const tile of pillagedAt.keys()) censor(tile, lastPlayedTurn);
     const rows = [
       row(
         'Improvements built',
