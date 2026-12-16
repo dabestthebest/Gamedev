@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126p](WP-126p-measure-religion-revolts.md) |
-| Unblocks | — |
+| Unblocks | [WP-126r](WP-126r-compare-simulation-cohorts.md) |
 | Owned rules | — |
 
 1. **WP-126q-AC1.** Attribute direct chop and harvest production to the destination site and active AI profile (DIST-910, TEST-490).
