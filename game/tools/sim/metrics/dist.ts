@@ -58,6 +58,14 @@ export default {
           : null,
       ),
     ];
+    for (const { focus, kind, total, chop, harvest } of game.siteProgress ?? []) {
+      const label = `${focus ?? 'unassigned'}: ${kind} progress`;
+      rows.push(
+        row(`${label} from direct chops and harvests (%)`, pct(chop + harvest, total)),
+        row(`${label} from direct chops (%)`, pct(chop, total)),
+        row(`${label} from direct harvests (%)`, pct(harvest, total)),
+      );
+    }
     for (const { civ } of game.majors)
       rows.push(
         row(`Seat ${civ}: wonders completed`, builds.filter((event) => event.civ === civ).length),

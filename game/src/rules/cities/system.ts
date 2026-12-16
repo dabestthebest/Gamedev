@@ -27,12 +27,19 @@ interface BorderScratch {
 
 function applyTileGrant(
   state: GameState,
-  { city: id, gained }: Extract<GameEvent, { type: 'FeatureRemoved' | 'ResourceHarvested' }>,
+  { city: id, gained, type }: Extract<GameEvent, { type: 'FeatureRemoved' | 'ResourceHarvested' }>,
   ctx: RulesContext<Ruleset>,
 ) {
   const city = id === null ? undefined : state.cities[id];
   if (!city) return;
-  if (gained.production > 0) addLumpProduction(state, ctx, city, gained.production);
+  if (gained.production > 0)
+    addLumpProduction(
+      state,
+      ctx,
+      city,
+      gained.production,
+      type === 'FeatureRemoved' ? 'chop' : 'harvest',
+    );
   city.food += gained.food;
   if (gained.gold > 0) addGold(state, ctx, city.owner, gained.gold, 'tile');
 }

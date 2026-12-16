@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126o](WP-126o-register-religion-revolt-watch-band.md) |
-| Unblocks | — |
+| Unblocks | [WP-126q](WP-126q-attribute-tile-production.md) |
 | Owned rules | — |
 
 1. **WP-126p-AC1.** Observe loyalty at the actual revolt step (LOY-230, TEST-490).

@@ -12,6 +12,7 @@ import { buildProbes } from './probes.ts';
 import { simulationSetup } from './setup.ts';
 import type { SetupOptions } from './setup.ts';
 import { siegeTracker } from './siege.ts';
+import { siteProgressWatch } from './site-progress.ts';
 import { watchSnapshot } from './watch-snapshot.ts';
 import { economicWatch } from './watch-economy.ts';
 import { captureRetention } from './capture-retention.ts';
@@ -52,6 +53,11 @@ export async function runGame(
   ctx.observeRevolt = (civ, tipped) => religionRevolts.push({ civ, tipped });
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
+  const siteProgress = siteProgressWatch();
+  ctx.observeSiteProgress = (civ, kind, source, amount) => {
+    if (state?.civs[civ]?.kind === 'major')
+      siteProgress.record(state.ai[civ]?.focus ?? null, kind, source, amount);
+  };
   let firstWar: number | null = null;
   let firstNavigation: number | null = null;
   let mainlandBCity: boolean | null = null;
@@ -271,6 +277,7 @@ export async function runGame(
       emptyTreasury: Object.fromEntries(economy.emptyTreasury),
       retainedCaptures: retention.results,
       religionRevolts,
+      siteProgress: siteProgress.results(),
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,

@@ -76,18 +76,34 @@ export function addLumpProduction(
   ctx: RulesContext<Ruleset>,
   city: City,
   amount: number,
+  source: 'chop' | 'harvest',
 ) {
   const item = city.queue[0];
   if (!item) {
     city.overflow += amount;
   } else if (item.kind === 'district') {
     const site = state.districts.byTile[item.tile];
-    if (site && !site.complete && site.city === city.id && site.type === item.id)
+    if (site && !site.complete && site.city === city.id && site.type === item.id) {
+      ctx.observeSiteProgress?.(
+        city.owner,
+        'district',
+        source,
+        Math.min(amount, Math.max(0, site.cost - site.progress)),
+      );
       setSiteProgress(state, item.tile, site.progress + amount);
+    }
   } else if (item.kind === 'wonder') {
     const site = state.wonders.sites[item.tile];
-    if (site?.city === city.id && site.wonder === item.id)
+    if (site?.city === city.id && site.wonder === item.id) {
+      const cost = ctx.rules.records[item.id]!.cost as number;
+      ctx.observeSiteProgress?.(
+        city.owner,
+        'wonder',
+        source,
+        Math.min(amount, Math.max(0, cost - site.progress)),
+      );
       setWonderProgress(state, item.tile, site.progress + amount);
+    }
   } else {
     const entry = key(item);
     if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
@@ -738,6 +754,12 @@ export function produceItems(
       const cost = ctx.rules.records[item.id]!.cost as number;
       production = wonderProduction(state, ctx, city, item, production);
       const progress = site.progress + city.overflow + production;
+      ctx.observeSiteProgress?.(
+        city.owner,
+        'wonder',
+        'other',
+        Math.max(0, Math.min(progress, cost) - site.progress),
+      );
       const canComplete =
         !blocked.has(item) && !militaryOccupies(state, ctx.rules, city, item.tile);
       if (canComplete && progress >= cost) {
@@ -765,6 +787,12 @@ export function produceItems(
         if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
       } else {
         const progress = site.progress + production + city.overflow;
+        ctx.observeSiteProgress?.(
+          city.owner,
+          'district',
+          'other',
+          Math.max(0, Math.min(progress, site.cost) - site.progress),
+        );
         setSiteProgress(state, item.tile, Math.min(progress, site.cost));
         city.overflow = Math.min(
           Math.max(0, progress - site.cost),
