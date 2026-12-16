@@ -8,4 +8,4 @@
 
 1. **WP-126u-AC1.** Report Ancient median scores from completed Ancient eras. (TEST-490).
 2. **WP-126u-AC2.** Report the share of world eras ending at maximum length. (TEST-490).
-3. **WP-126u-AC3.** Attribute Trader plunders to the active war for that pair, including defensive-pact entrants. (TEST-490).
+3. **WP-126u-AC3.** Attribute Trader plunders to active major-versus-major wars, including defensive-pact entrants (TEST-490).

@@ -277,6 +277,10 @@ export async function runGame(
       mainlandBCity,
       cityMilestones: settlements.milestones,
       mainlandBFoundings: mainlandB === 0 ? null : settlements.mainlandBFoundings,
+      ancientScores: majors.flatMap(({ civ }) => {
+        const score = state?.eras.civs[civ]?.ages.find(({ era }) => era === 'era.classical')?.score;
+        return score == null ? [] : [score];
+      }),
       firstVillage,
       victoryFocus,
       captures,
