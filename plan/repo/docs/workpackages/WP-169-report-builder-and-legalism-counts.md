@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-168](WP-168-compare-culture-policy-cohorts.md) |
-| Unblocks | — |
+| Unblocks | [WP-173](WP-173-register-policy-adoption-bands.md) |
 | Owned rules | — |
 
 1. **WP-169-AC1.** Count trained Builders by producing city and owning civilization's tech era, including observed city/era pairs with zero trained (TEST-490, TILE-610).
