@@ -7,6 +7,7 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { unitSlot } from '#rules/units/placement.ts';
+import { campGold } from './rewards.ts';
 
 export function civEraIndex(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
   return (state.tech.civs[civ]?.known ?? []).reduce((highest, tech) => {
@@ -23,15 +24,11 @@ export function clearCamp(
   by: CivId,
 ) {
   const { world } = state;
-  const constants = ctx.rules.constants.WORLD;
   delete world.camps[tile];
-  world.campBlocks[tile] = state.meta.turn + (constants?.CAMP_BLOCK_TURNS ?? 20);
+  world.campBlocks[tile] = state.meta.turn + ctx.rules.constants.WORLD!.CAMP_BLOCK_TURNS!;
   let gold = 0;
   if (state.civs[by]?.kind === 'major') {
-    gold =
-      10 *
-      ((constants?.CAMP_GOLD_BASE ?? 25) +
-        (constants?.CAMP_GOLD_PER_ERA ?? 10) * civEraIndex(state, ctx.rules, by));
+    gold = campGold(ctx.rules, civEraIndex(state, ctx.rules, by));
     addGold(state, ctx, by, gold, 'camp');
     const stats = (state.stats[by] ??= {});
     stats['world.camps_cleared'] = (stats['world.camps_cleared'] ?? 0) + 1;

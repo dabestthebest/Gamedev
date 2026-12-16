@@ -148,7 +148,7 @@ export function createGame(setup: GameSetup, ctx: RulesContext<Ruleset>) {
       world: {
         camps: {},
         campBlocks: {},
-        nextCampTurn: ctx.rules.constants.WORLD?.BARB_FIRST_CAMP_TURN ?? 10,
+        nextCampTurn: ctx.rules.constants.WORLD!.BARB_FIRST_CAMP_TURN!,
         spawnCount: 0,
         villages: [],
         villageOffers: {},

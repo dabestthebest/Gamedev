@@ -22,7 +22,7 @@ export function stepRebels(state: GameState, ctx: RulesContext<Ruleset>) {
       city.rebelTurn = turn;
       continue;
     }
-    if (turn - city.rebelTurn < (ctx.rules.constants.WORLD?.REBEL_INTERVAL ?? 5)) continue;
+    if (turn - city.rebelTurn < ctx.rules.constants.WORLD!.REBEL_INTERVAL!) continue;
     city.rebelTurn = turn;
     const type = bestUnitKnownByHalf(state, ctx.rules, 'melee');
     if (!type) continue;

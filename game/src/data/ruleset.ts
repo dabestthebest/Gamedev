@@ -4,6 +4,7 @@ import { cyrb128 } from '#core/hash.ts';
 import common from '#data-schema/common.schema.json' with { type: 'json' };
 import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'json' };
 import effectSchema from './_generated/effect-schema.ts';
+import { constantBounds } from './constantBounds.ts';
 
 type RecordData = Record<string, unknown>;
 type RecordGroup = Readonly<Record<string, Readonly<RecordData>>>;
@@ -294,9 +295,19 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     for (const [name, cell] of Object.entries(
       source as Record<string, { kind: string; value: number }>,
     )) {
+      const path = `ERROR data/rules/${file} /${name}/value`;
+      const bounds = constantBounds[namespace]?.[name];
+      if (bounds) {
+        const [minimum, maximum] = bounds;
+        if (cell.value < minimum) problems.push(`${path}: must be >= ${minimum}`);
+        if (maximum !== undefined && cell.value > maximum)
+          problems.push(`${path}: must be <= ${maximum}`);
+      }
       rawConstants.set(namespace + '.' + name, cell);
-      values[name] = convert(cell.value, cell.kind, `ERROR data/rules/${file} /${name}/value`);
+      values[name] = convert(cell.value, cell.kind, path);
     }
+    if (namespace === 'WORLD' && values.CAMP_CAP_MIN! > values.CAMP_CAP_MAX!)
+      problems.push(`ERROR data/rules/${file} /CAMP_CAP_MAX/value: must be >= CAMP_CAP_MIN`);
     constants[namespace] = values;
   }
 

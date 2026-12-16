@@ -15,7 +15,7 @@ export function reportBarbarianApproach(
   from: TileIndex | null,
 ) {
   if (state.civs[owner]?.kind !== 'barbarian') return;
-  const radius = ctx.rules.constants.WORLD?.BARB_APPROACH_DISTANCE ?? 3;
+  const radius = ctx.rules.constants.WORLD!.BARB_APPROACH_DISTANCE!;
   const axial = (index: TileIndex) => toAxial(tileOffset(index, state.map.width));
   const end = axial(tile);
   const start = from === null ? null : axial(from);

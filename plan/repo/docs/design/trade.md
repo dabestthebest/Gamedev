@@ -27,7 +27,7 @@ A trade route is a long-lived link chosen once and then left alone: domestic rou
 
 ### 2.2 The Trader
 
-- **TRADE-100** `unit.trader` (table 3.1) is unlocked by `tech.the_wheel`. Base cost `TRADER_BASE_COST + TRADER_COST_STEP x n` production, n = Traders the civilization owns when the cost is read (CITY-600 recomputes on every read). Bought with gold at CITY-700's price; never with faith (REL-800). No upkeep.
+- **TRADE-100** `unit.trader` (table 3.1) is unlocked by `tech.the_wheel`. Cost is the unit record's `cost` plus `TRADER_COST_STEP x n` production, n = Traders the civilization owns when the cost is read (CITY-600 recomputes on every read). Bought with gold at CITY-700's price; never with faith (REL-800). No upkeep.
 - **TRADE-110** A Trader is buildable (CITY-590) only while `n < capacity` (TRADE-200); otherwise `SetQueue` and `PurchaseItem` are refused with `ERR_TRADE_TRADER_LIMIT {owned: n, max: capacity}`. A queued Trader is blocked (CITY-670) while `n >= capacity` when its city's production step begins (CITY-620 step 1); cities are processed in order, so two cities cannot both exceed capacity in one round.
 - **TRADE-120** Every Trader, however created (trained, bought, granted by a wonder, great person or village), appears idle on its city's City Center with `homeCity` = that city, never on another tile (UNIT-080's search does not apply to Traders, section 6). Granted Traders appear even when `n >= capacity`.
 - **TRADE-130** A Trader never occupies a stacking slot (UNIT-120, UNIT-130), never blocks another unit's step (UNIT-140, UNIT-180), and neither exerts nor suffers zone of control. Its only interactions with other units are plunder (TRADE-710), being blocked by a hostile unit (TRADE-610) and returning to O (TRADE-700 (3), TRADE-740).
@@ -213,7 +213,6 @@ TRADE-110's `ERR_TRADE_TRADER_LIMIT {owned, max}` (`owned` = Traders owned) is r
 
 | Name | Value | Unit | Tuning range | Source |
 |---|---|---|---|---|
-| `TRADER_BASE_COST` | 30 | production | fixed | canonical ruling A4 (Civ VI 40 x 0.8) |
 | `TRADER_COST_STEP` | 10 | production per Trader owned | 5 to 15 | ruling A4; trade report 3.1 |
 | `TRADE_BASE_CAPACITY` | 1 | routes | 1 to 2 | Civ VI Foreign Trade |
 | `ROUTE_RANGE` | 20 | points per leg | 16 to 26 | trade report 3.1 |

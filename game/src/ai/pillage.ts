@@ -22,13 +22,14 @@ export function pillageValue(
   if (!result.ok) return 0;
   const event = result.events.find(({ type }) => type === 'Pillaged');
   if (event?.type !== 'Pillaged') return 0;
+  const tuning = ctx.rules.constants.AIREWARDS!;
   const weights = {
-    food: 1.5,
-    production: 4,
-    gold: 1,
-    science: 2,
-    culture: 2,
-    faith: (religionWeight + 1) / 2,
+    food: tuning.PILLAGE_FOOD_WEIGHT! / 10,
+    production: tuning.PILLAGE_PRODUCTION_WEIGHT! / 10,
+    gold: tuning.PILLAGE_GOLD_WEIGHT! / 10,
+    science: tuning.PILLAGE_SCIENCE_WEIGHT! / 10,
+    culture: tuning.PILLAGE_CULTURE_WEIGHT! / 10,
+    faith: (religionWeight + 1) * (tuning.PILLAGE_FAITH_WEIGHT! / 10),
   };
   const kinds = Object.keys(weights) as (keyof typeof weights)[];
   const loot = kinds.reduce((sum, kind) => sum + weights[kind] * event.loot[kind], 0);
@@ -58,7 +59,7 @@ export function pillageValue(
     loot +
     ctx.rules.constants.AIOPERATIONS!.PILLAGE_DENIAL_W! *
       denial *
-      2 *
+      tuning.PILLAGE_DENIAL_MULT! *
       ctx.rules.constants.AI!.LUMP_TURNS!
   );
 }

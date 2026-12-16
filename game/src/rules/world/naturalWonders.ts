@@ -9,6 +9,7 @@ import type { Unit } from '#rules/state/types.ts';
 import { grantUnitXp } from '#rules/units/experience.ts';
 import { unitSlot } from '#rules/units/placement.ts';
 import { civEraIndex } from './clearCamp.ts';
+import { scaleWorldReward } from './rewards.ts';
 
 export function discoverWonders(
   state: GameState,
@@ -40,12 +41,8 @@ export function discoverWonders(
       scope,
     );
     if (first) {
-      const { WORLD } = ctx.rules.constants;
       const era = civEraIndex(state, ctx.rules, civ);
-      const amount = Math.floor(
-        ((WORLD?.NW_FIRST_GOLD ?? 50) * 10 * (100 + era * (WORLD?.VILLAGE_ERA_STEP_PCT ?? 50))) /
-          100,
-      );
+      const amount = scaleWorldReward(ctx.rules, ctx.rules.constants.WORLD!.NW_FIRST_GOLD!, era);
       ctx.emit(
         {
           type: 'EffectGranted',
