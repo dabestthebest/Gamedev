@@ -8472,7 +8472,7 @@
       "size": "S",
       "deps": ["WP-177"],
       "unblocks": ["WP-179"],
-      "owns": ["data/rules/constants/watch.json", "src/data/_generated/constants.ts", "src/{ai/cityStates,rules/{api,citystates/envoys,engine/types}}.ts", "tools/sim.ts", "tools/sim/{city-state-watch,game,summary,watch-economy,metrics/{cs,gp,pol}}.ts", "tests/acceptance/wp-178-report-culture-citystate-watches.test.ts", "tests/golden/ruleset-snapshot.json", "docs/architecture.md", "docs/workpackages/{README.md,index.json,WP-177-report-religious-economy-watches.md,WP-178-report-culture-citystate-watches.md}", "docs/progress/log/{WP-126,WP-178}.md"],
+      "owns": ["data/rules/constants/watch.json", "src/data/_generated/constants.ts", "src/{ai/cityStates,rules/{api,citystates/envoys,engine/types}}.ts", "tools/lib/drive.ts", "tools/sim.ts", "tools/sim/{city-state-watch,game,summary,watch-economy,metrics/{cs,gp,pol}}.ts", "tests/acceptance/wp-178-report-culture-citystate-watches.test.ts", "tests/golden/ruleset-snapshot.json", "docs/architecture.md", "docs/workpackages/{README.md,index.json,WP-177-report-religious-economy-watches.md,WP-178-report-culture-citystate-watches.md}", "docs/progress/log/{WP-126,WP-178}.md"],
       "reads": ["AGENTS.md", "docs/design/city-states.md", "docs/design/culture-policies.md", "docs/design/great-people.md"],
       "specRefs": [],
       "goal": "Report Honor and Great Work culture shares, matching envoy timing, and Clear Camp issuance.",

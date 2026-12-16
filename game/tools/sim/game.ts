@@ -153,8 +153,9 @@ export async function runGame(
       maxTurn: options.maxTurns,
       checkRound: options.checkInvariants !== 'off',
       beforeRound: (current) => economy.round(current, ctx),
-      onPlan: (civ, milliseconds) => {
+      onPlan: (civ, milliseconds, plannedCommands, turn) => {
         if (civ < majors.length) plans.push(milliseconds);
+        cityStateWatches.plan(civ, turn, plannedCommands);
       },
       onCommand(command, current, events) {
         commands.push(command);

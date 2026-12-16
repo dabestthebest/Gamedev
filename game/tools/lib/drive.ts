@@ -11,7 +11,7 @@ type Options = {
   onRound?: (state: Readonly<GameState>) => void | Promise<void>;
   beforeRound?: (state: Readonly<GameState>) => void;
   onCommand?: (command: Command, state: Readonly<GameState>, events: readonly GameEvent[]) => void;
-  onPlan?: (civ: number, milliseconds: number) => void;
+  onPlan?: (civ: number, milliseconds: number, commands: readonly Command[], turn: number) => void;
 };
 
 export async function playRounds(state: GameState, ctx: Context, options: Options = {}) {
@@ -22,9 +22,9 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
   while (state.meta.phase !== 'ended' && state.meta.turn <= limit) {
     const started = performance.now();
     const batch = planBatch(state, ctx.rules);
-    options.onPlan?.(batch.civ, performance.now() - started);
     const last = batch.commands.at(-1);
     const turn = state.meta.turn;
+    options.onPlan?.(batch.civ, performance.now() - started, batch.commands, turn);
     let rounded = false;
     for (const command of batch.commands) {
       if (options.beforeRound && command.type === 'EndTurn' && !nextTurnSeat(state, command.civ))

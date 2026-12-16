@@ -1,11 +1,13 @@
 import { expect, test } from 'vitest';
 import { initialMemory } from '#ai/posture.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
-import { applyCommand } from '#rules/api.ts';
+import { applyCommand, rebuildVisibility } from '#rules/api.ts';
 import type { GameEvent } from '#rules/api.ts';
 import { placeEnvoys } from '#rules/citystates/envoys.ts';
+import { createCityStateCity } from '#rules/cities/founding.ts';
 import { transact } from '#rules/engine/transaction.ts';
 import { makeState } from '#tests/support/makeState.ts';
+import { playRounds } from '#tools/lib/drive.ts';
 import { cityStateWatch } from '#tools/sim/city-state-watch.ts';
 import type { Record as GameRecord } from '#tools/sim/collectors.ts';
 import { pct, row } from '#tools/sim/measure.ts';
@@ -143,6 +145,65 @@ test('WP-178-AC3 TEST-490 CS-330 CS-340: observe current envoy totals and focus 
     row('First six envoys in a matching city-state (turn)', 66, 65, 90),
   );
 });
+
+test.each([
+  ['cs.geneva', 66],
+  ['cs.kabul', null],
+] as const)(
+  'WP-178-AC3 TEST-490 CS-330 AI-870: sixth envoy in %s uses the focus chosen for this AI turn',
+  async (cityStateType, expected) => {
+    const { state, ctx, units, tiles } = makeState(['gAg.g.g.gCg.g.g.gBg.'], {
+      turn: 66,
+      civs: [
+        { civType: 'civ.korea' },
+        { civType: 'civ.rome' },
+        { kind: 'cityState', cityStateType },
+      ],
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 1, type: 'unit.settler' },
+      },
+    });
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.A! }, ctx).ok).toBe(true);
+    state.meta.activeCiv = 1;
+    expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.B! }, ctx).ok).toBe(true);
+    state.meta.activeCiv = 0;
+    transact(state, ctx, SYSTEMS, (active) => createCityStateCity(state, active, 2, tiles.C!, []), {
+      logged: new Set(),
+      depthMax: 16,
+      deliver: true,
+    });
+    state.cityStates.states[2] = {
+      type: cityStateType,
+      city: state.civs[2]!.capital,
+      envoys: { 0: 5 },
+      suzerain: 0,
+      quests: {},
+      firstMet: 0,
+      questEmptied: {},
+      directWars: [],
+      envoysAtConquest: {},
+      levy: null,
+      levyReadyTurn: 0,
+    };
+    state.diplomacy.pairs['0:2']!.met = 66;
+    state.cityStates.influence[0] = { points: 0, unspent: 1 };
+    state.ai[0] = { ...initialMemory(1), focus: 'domination' };
+    rebuildVisibility(state, ctx);
+    const watch = cityStateWatch(ctx);
+    const focuses: (string | null | undefined)[] = [];
+    await playRounds(state, ctx, {
+      rounds: 1,
+      onPlan: (civ, _milliseconds, commands, turn) => watch.plan(civ, turn, commands),
+      onCommand: (command, current) => {
+        if (command.civ === 0 && command.type === 'SendEnvoy') focuses.push(current.ai[0]?.focus);
+      },
+    });
+    expect(focuses).toEqual(['domination']);
+    expect(state.ai[0]?.focus).toBe('science');
+    expect(watch.result(state).firstMatchingSix).toBe(expected);
+  },
+);
 
 test('WP-178-AC4 TEST-490 CS-620 scenario 7: the Clear Camp rate counts eligible games, not quests', () => {
   const issued = {
