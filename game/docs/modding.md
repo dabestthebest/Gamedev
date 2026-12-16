@@ -16,6 +16,10 @@ This is a development workflow for a local checkout, not an in-game mod manager.
 
 Check the field's [schema](../data/schema/) before editing. In [`common.schema.json`](../data/schema/common.schema.json), `amount` uses whole game units with up to one decimal place (`1.5` becomes 15 tenths in code); `moves` uses movement points in quarter-point increments (`1.25` becomes 5 quarters); `int` is a whole number; and `pct` is a whole percentage (`25` means 25%, not `0.25`). These units also apply to patches and nested effect fields. Content IDs are lower-case, such as `unit.swordsman`. Its English keys are `UNIT_SWORDSMAN_NAME` and `UNIT_SWORDSMAN_DESC`.
 
+- **Trader:** Set the base production cost on `unit.trader.cost` in [`units.json`](../data/rules/units.json). Set the added cost per Trader already owned with `TRADE.TRADER_COST_STEP` in [`constants/trade.json`](../data/rules/constants/trade.json).
+- **World rewards:** [`constants/world.json`](../data/rules/constants/world.json) defines `WORLD`, including camp, village, and first-discovery rewards. Camp reward edits apply to both gameplay and AI planning.
+- **AI reward scoring:** [`constants/airewards.json`](../data/rules/constants/airewards.json) defines `AIREWARDS` for village and pillage valuation. These weights change AI choices, not the rewards players receive.
+
 ## Try a balance change before shipping it
 
 Make a `trial.json` outside the shipped rules directory:
