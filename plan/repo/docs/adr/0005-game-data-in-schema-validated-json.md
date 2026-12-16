@@ -25,4 +25,4 @@ The game has hundreds of content entries (terrains, resources, improvements, 40 
 - Saves record the ruleset version and hash; tuning changes do not break saves, renamed IDs need a migration.
 - The schema-driven converter is a small piece of infrastructure we own; its tests are part of the contract work package.
 - Runtime validation in the browser is limited to `buildRuleset`'s checks; a malformed file that passes CI cannot reach players because data is bundled at build time.
-- The ruleset types in `src/data/types.ts` must be kept in step with the schemas by contract work packages; `data:check` plus the typed loader detect a mismatch.
+- The ruleset types in `src/data/ruleset.ts` must be kept in step with the schemas by contract work packages; `data:check` plus the typed loader detect a mismatch.
