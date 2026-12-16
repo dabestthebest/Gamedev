@@ -4,7 +4,12 @@ import { eventsOf, median, pct, row } from '../measure.ts';
 export default {
   id: 'dip',
   doc: 'diplomacy.md',
-  collect(game, events, _snapshots, rules) {
+  collect(
+    game,
+    events,
+    _snapshots?: Parameters<Collector['collect']>[2],
+    rules?: Parameters<Collector['collect']>[3],
+  ) {
     const majors = new Set(game.majors.map(({ civ }) => civ));
     const key = (a: number, b: number) => (a < b ? `${a}/${b}` : `${b}/${a}`);
     const active = new Map<string, { turn: number; captured: boolean }>();

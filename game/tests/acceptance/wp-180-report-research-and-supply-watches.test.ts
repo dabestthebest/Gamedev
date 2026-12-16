@@ -84,7 +84,7 @@ test('WP-180-AC3 TEST-490 UNIT-950: only actual holders enter the unsupplied sha
       { turn: 50, civ: 1, gated: 0, unsupplied: 0 },
     ],
   } as unknown as GameRecord;
-  expect(unit.collect(game, [], [])).toEqual([
+  expect(unit.collect(game)).toEqual([
     {
       metric: 'T50 seat 0: unsupplied gated units (%)',
       value: 100,
