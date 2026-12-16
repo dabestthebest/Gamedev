@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126q](WP-126q-attribute-tile-production.md) |
-| Unblocks | — |
+| Unblocks | [WP-126s](WP-126s-register-remaining-watch-bands.md) |
 | Owned rules | — |
 
 1. **WP-126r-AC1.** Report four-major religion-slot and alliance shares without treating unobserved outcomes as failures (TEST-490).

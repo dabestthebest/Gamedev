@@ -223,7 +223,14 @@ export interface Constants {
     MAX_QUEUE_ITEMS: number;
   };
   BALANCE: {
+    ANCIENT_SCORE_MEDIAN_MAX: number;
+    ANCIENT_SCORE_MEDIAN_MIN: number;
+    CIV_VICTORY_MEDIAN_MAX_TURN: number;
+    CIV_VICTORY_MEDIAN_MIN_TURN: number;
     DELTA_WARN_TURNS: number;
+    ERA_MAX_LENGTH_ENDINGS_MAX_PCT: Pct;
+    MAINLAND_B_FIRST_CITY_MAX_TURN: number;
+    MAINLAND_B_FIRST_CITY_MIN_TURN: number;
     PROBE_MAX_DELAY_TURNS: number;
   };
   CITY: {

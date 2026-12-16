@@ -289,7 +289,10 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126o"></a>[WP-126o: Register religion revolt watch band](WP-126o-register-religion-revolt-watch-band.md) | H | [WP-126n](#wp-126n) | — |
 | <a id="wp-126p"></a>[WP-126p: Measure religion-tipped revolts](WP-126p-measure-religion-revolts.md) | H | [WP-126o](#wp-126o) | — |
 | <a id="wp-126q"></a>[WP-126q: Attribute tile production to sites](WP-126q-attribute-tile-production.md) | H | [WP-126p](#wp-126p) | — |
-| <a id="wp-126r"></a>[WP-126r: Compare simulation cohorts](WP-126r-compare-simulation-cohorts.md) | H | [WP-126q](#wp-126q) | — |
+| <a id="wp-126r"></a>[WP-126r: Compare simulation cohorts](WP-126r-compare-simulation-cohorts.md) | H | [WP-126q](#wp-126q) | [WP-126s](#wp-126s) |
+| <a id="wp-126s"></a>[WP-126s: Register remaining watch bands](WP-126s-register-remaining-watch-bands.md) | H | [WP-126r](#wp-126r) | [WP-126t](#wp-126t) |
+| <a id="wp-126t"></a>[WP-126t: Report settlement and victory watches](WP-126t-report-settlement-and-victory-watches.md) | H | [WP-126s](#wp-126s) | [WP-126u](#wp-126u) |
+| <a id="wp-126u"></a>[WP-126u: Report era and trade watches](WP-126u-report-era-and-trade-watches.md) | H | [WP-126t](#wp-126t) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

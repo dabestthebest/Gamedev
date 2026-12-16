@@ -8036,11 +8036,104 @@
       "type": "infra",
       "size": "S",
       "deps": ["WP-126q"],
-      "unblocks": [],
+      "unblocks": ["WP-126s"],
       "owns": ["tools/sim.ts", "tools/sim/{cohort,metrics/rel}.ts", "tests/acceptance/wp-126r-compare-simulation-cohorts.test.ts", "docs/workpackages/{index.json,README.md,WP-126q-attribute-tile-production.md,WP-126r-compare-simulation-cohorts.md}", "docs/progress/log/{WP-126,WP-126r}.md"],
       "reads": ["AGENTS.md", "docs/design/testing-balance.md"],
       "specRefs": [],
       "goal": "Compare simulation cohorts.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126s",
+      "slug": "register-remaining-watch-bands",
+      "title": "Register remaining watch bands",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126r"
+      ],
+      "unblocks": [
+        "WP-126t"
+      ],
+      "owns": [
+        "data/rules/constants/balance.json",
+        "src/data/_generated/constants.ts",
+        "tests/fixtures/ruleset/{FROZEN.json,constants/balance.json}",
+        "tests/fixtures/states/art-calibration.json",
+        "tests/acceptance/wp-126s-register-remaining-watch-bands.test.ts",
+        "docs/progress/log/WP-126s.md",
+        "docs/workpackages/{index.json,README.md,WP-126r-compare-simulation-cohorts.md,WP-126s-register-remaining-watch-bands.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Register remaining watch bands.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126t",
+      "slug": "report-settlement-and-victory-watches",
+      "title": "Report settlement and victory watches",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126s"
+      ],
+      "unblocks": [
+        "WP-126u"
+      ],
+      "owns": [
+        "tools/sim/{game,metrics/map,summary}.ts",
+        "docs/progress/log/WP-126.md",
+        "tests/acceptance/wp-126t-report-settlement-and-victory-watches.test.ts",
+        "docs/progress/log/WP-126t.md",
+        "docs/workpackages/{index.json,README.md,WP-126s-register-remaining-watch-bands.md,WP-126t-report-settlement-and-victory-watches.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Report settlement and victory watches.",
+      "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-126u",
+      "slug": "report-era-and-trade-watches",
+      "title": "Report era and trade watches",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": [
+        "WP-126t"
+      ],
+      "unblocks": [],
+      "owns": [
+        "tools/sim/{game,metrics/era,metrics/trade}.ts",
+        "docs/progress/log/WP-126.md",
+        "tests/acceptance/wp-126u-report-era-and-trade-watches.test.ts",
+        "docs/progress/log/WP-126u.md",
+        "docs/workpackages/{index.json,README.md,WP-126t-report-settlement-and-victory-watches.md,WP-126u-report-era-and-trade-watches.md}"
+      ],
+      "reads": [
+        "AGENTS.md",
+        "docs/design/testing-balance.md"
+      ],
+      "specRefs": [],
+      "goal": "Report era and trade watches.",
       "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
