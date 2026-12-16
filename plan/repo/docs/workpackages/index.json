@@ -3842,7 +3842,8 @@
         "WP-114a",
         "WP-118",
         "WP-118a",
-        "WP-150"
+        "WP-150",
+        "WP-171"
       ],
       "owns": [
         "data/rules/**/!(manifest).json",
@@ -8301,6 +8302,24 @@
       "specRefs": [],
       "goal": "Make shipped world and AI weights data-driven and share production and camp quotes without retuning defaults.",
       "humanCheckpoint": null,
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-171",
+      "slug": "content-authoring-check",
+      "title": "Check shipped content authoring",
+      "milestone": "M3",
+      "lane": "H",
+      "type": "contract",
+      "size": "S",
+      "deps": ["WP-071"],
+      "unblocks": [],
+      "owns": ["tools/{check-content,check-authoring,validate-data}.ts", "src/data/ruleset.ts", "tests/acceptance/wp-171-content-authoring-check.test.ts", "docs/modding.md", "docs/{architecture.md,workpackages/{README.md,index.json,WP-071-transcribe-world-system-ruleset-data.md,WP-171-content-authoring-check.md},progress/log/WP-171.md}"],
+      "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/content-registry.md"],
+      "specRefs": [],
+      "goal": "Identify actionable authoring omissions in shipped rules and English data without changing the runtime ruleset.",
+      "humanCheckpoint": "PT-3",
       "status": "todo",
       "pr": null
     },

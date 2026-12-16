@@ -125,6 +125,7 @@ const constantsSchema: AnySchemaObject = {
 function checkUnlocks(
   records: Readonly<Record<string, RecordData>>,
   order: Readonly<Record<string, string[]>>,
+  sourceFiles: ReadonlyMap<string, string>,
   problems: string[],
 ) {
   const unlockedBy = new Map<string, string>();
@@ -142,12 +143,15 @@ function checkUnlocks(
   }
   for (const [id, item] of Object.entries(records)) {
     if (item.tech !== null && typeof item.tech !== 'string') continue;
-    const path = `ERROR ruleset /${id}`;
+    const path = `ERROR data/rules/${sourceFiles.get(id)} /${id}`;
     const listed = unlockedBy.get(id);
-    if (listed !== (item.tech ?? undefined))
-      problems.push(
-        `${path}/tech: expected ${listed ?? 'no unlocking technology'}, found ${item.tech}`,
-      );
+    if (listed !== (item.tech ?? undefined)) {
+      if (!listed) problems.push(`${path}/tech: add ${id} to ${item.tech}.unlocks in techs.json`);
+      else
+        problems.push(
+          `${path}/tech: ${item.tech ?? 'null'} disagrees with ${listed}.unlocks in techs.json; make the links agree`,
+        );
+    }
     if (typeof item.tech === 'string' && typeof item.era === 'string') {
       const techEra = records[item.tech]?.era;
       if (typeof techEra === 'string' && item.era !== techEra)
@@ -266,6 +270,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     throw new RulesetError(schemaErrors('manifest.json', validateManifest.errors));
   const problems: string[] = [];
   const records: Record<string, RecordData> = Object.create(null);
+  const sourceFiles = new Map<string, string>();
   const order: Record<string, string[]> = Object.create(null);
   const constants: Record<string, Record<string, number>> = Object.create(null);
   const rawConstants = new Map<string, { kind: string; value: number }>();
@@ -518,12 +523,13 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
         else row.baseCost = cost;
       }
       records[row.id] = row;
+      sourceFiles.set(row.id, file);
       (order[row.id.split('.')[0]!] ??= []).push(row.id);
     }
   }
   for (const { id, path } of references)
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
-  checkUnlocks(records, order, problems);
+  checkUnlocks(records, order, sourceFiles, problems);
   checkPolicyRosters(records, order, problems);
   for (const id of order.person ?? []) {
     const grants = records[id]?.grants;
