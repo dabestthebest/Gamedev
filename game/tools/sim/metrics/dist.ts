@@ -72,6 +72,13 @@ export default {
         ),
       );
     }
-    return rows;
+    return rows.concat(
+      (game.production ?? []).map(({ focus, total, district }) =>
+        row(
+          `${focus ?? 'none'}: production committed to district projects (%)`,
+          pct(district, total),
+        ),
+      ),
+    );
   },
 } satisfies Collector;

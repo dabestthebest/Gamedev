@@ -261,6 +261,7 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-124f"></a>[WP-124f: Choose city-state production](WP-124f-choose-city-state-production.md) | D | [WP-104](#wp-104) | Partial rule; see brief |
 | <a id="wp-124g"></a>[WP-124g: Register world-system AI constants](WP-124g-register-world-system-ai-constants.md) | H | — | — |
 | <a id="wp-124h"></a>[WP-124h: Plan Great People decisions](WP-124h-plan-great-people.md) | D | [WP-117](#wp-117), [WP-134](#wp-134), [WP-124g](#wp-124g), [WP-124n](#wp-124n) | `AI-770..AI-790` |
+| <a id="wp-124p"></a>[WP-124p: Prioritize loyalty retirement sites](WP-124p-prioritize-loyalty-retirement-sites.md) | D | [WP-124h](#wp-124h) | — |
 | <a id="wp-124i"></a>[WP-124i: Plan AI deals and promises](WP-124i-plan-ai-deals-and-promises.md) | D | [WP-119](#wp-119), [WP-124g](#wp-124g), [WP-124o](#wp-124o) | `AI-800`, `AI-820..AI-825` |
 | <a id="wp-124j"></a>[WP-124j: Plan AI treaties and peace](WP-124j-plan-ai-treaties-and-peace.md) | D | [WP-123](#wp-123), [WP-124i](#wp-124i), [WP-124m](#wp-124m), [WP-124o](#wp-124o) | `AI-810`, `AI-830..AI-850` |
 | <a id="wp-124k"></a>[WP-124k: Plan city-state and Free City decisions](WP-124k-plan-city-state-and-free-city-decisions.md) | D | [WP-111a](#wp-111a), [WP-113](#wp-113), [WP-124f](#wp-124f), [WP-124g](#wp-124g), [WP-124m](#wp-124m) | `AI-860..AI-880` |
@@ -279,6 +280,12 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-126f"></a>[WP-126f: Sample simulation watch lists](WP-126f-sample-simulation-watch-lists.md) | H | [WP-126e](#wp-126e) | — |
 | <a id="wp-126g"></a>[WP-126g: Report simulation event watch lists](WP-126g-report-simulation-event-watch-lists.md) | H | [WP-126f](#wp-126f) | — |
 | <a id="wp-126h"></a>[WP-126h: Report content watch lists](WP-126h-report-content-watch-lists.md) | H | [WP-126g](#wp-126g) | — |
+| <a id="wp-126i"></a>[WP-126i: Register simulation watch bands](WP-126i-register-watch-bands.md) | H | [WP-126h](#wp-126h) | — |
+| <a id="wp-126j"></a>[WP-126j: Measure economic simulation watches](WP-126j-measure-economic-watches.md) | H | [WP-126i](#wp-126i) | — |
+| <a id="wp-126k"></a>[WP-126k: Measure capture retention](WP-126k-measure-capture-retention.md) | H | [WP-126j](#wp-126j) | — |
+| <a id="wp-126l"></a>[WP-126l: Report additional event watches](WP-126l-report-additional-event-watches.md) | H | [WP-126k](#wp-126k) | — |
+| <a id="wp-126m"></a>[WP-126m: Tally round watch counts](WP-126m-tally-round-watch-counts.md) | H | [WP-126l](#wp-126l) | — |
+| <a id="wp-126n"></a>[WP-126n: Summarize cohort watches](WP-126n-summarize-cohort-watches.md) | H | [WP-126m](#wp-126m) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |

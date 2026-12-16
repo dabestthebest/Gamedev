@@ -460,6 +460,8 @@ export interface Constants {
     PROPHET_LAST_WORLD_ERA: number;
   };
   LOY: {
+    CAPTURE_RETENTION_MIN_PCT: number;
+    CAPTURE_RETENTION_TURNS: number;
     FREE_CITY_BASE_CHANGE: T10;
     FREE_CITY_RESPAWN_TURNS: number;
     LOYALTY_AMENITY_DISPLEASED: T10;
@@ -512,8 +514,11 @@ export interface Constants {
   };
   REL: {
     BASE_PRESSURE: number;
+    BELIEF_PICK_RATE_MAX_PCT: Pct;
+    BELIEF_PICK_RATE_MIN_PCT: Pct;
     ENHANCE_COST: T10;
     FOUNDER_FOREIGN_FOLLOWERS_PER_POINT: number;
+    FOUNDER_YIELD_MAX_PCT: number;
     FOUNDING_PRESSURE_MULT: number;
     GROWTH_PRESSURE: number;
     HOLY_CITY_PRESSURE_MULT: number;

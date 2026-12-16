@@ -13,6 +13,8 @@ import { simulationSetup } from './setup.ts';
 import type { SetupOptions } from './setup.ts';
 import { siegeTracker } from './siege.ts';
 import { watchSnapshot } from './watch-snapshot.ts';
+import { economicWatch } from './watch-economy.ts';
+import { captureRetention } from './capture-retention.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -55,6 +57,8 @@ export async function runGame(
   let victoryFocus: GameState['ai'][number]['focus'] = null;
   const captures: number[] = [];
   const siege = siegeTracker();
+  const economy = economicWatch();
+  const retention = captureRetention(rules);
   const observers: ReturnType<typeof majorObservation>[] = [];
   const probes: ReturnType<typeof buildProbes>[] = [];
   const freeSites: ReturnType<typeof landSites>[] = [];
@@ -110,6 +114,7 @@ export async function runGame(
     await playRounds(state, ctx, {
       maxTurn: options.maxTurns,
       checkRound: options.checkInvariants !== 'off',
+      beforeRound: (current) => economy.round(current, ctx),
       onPlan: (civ, milliseconds) => {
         if (civ < majors.length) plans.push(milliseconds);
       },
@@ -125,6 +130,7 @@ export async function runGame(
         observeEvents(observers, current, events);
         for (const event of events) {
           siege.event(event);
+          retention.event(event);
           if ('civ' in event && typeof event.civ === 'number')
             probes[event.civ]?.event(event, current, event.civ);
           if (
@@ -165,6 +171,8 @@ export async function runGame(
       },
       async onRound(current) {
         const round = current.meta.turn - Number(current.meta.phase !== 'ended');
+        economy.afterRound(current);
+        retention.round(current, round);
         for (const seat of majors) probes[seat.civ]!.sample(current, ctx, seat.civ, round);
         for (const seat of majors)
           if (
@@ -254,6 +262,12 @@ export async function runGame(
       captures,
       sieges: siege.sieges,
       watch,
+      income: economy.income,
+      production: [...economy.production.values()],
+      cityTurns: economy.cityTurns,
+      traderTurns: economy.traderTurns,
+      emptyTreasury: Object.fromEntries(economy.emptyTreasury),
+      retainedCaptures: retention.results,
       idleSettlers: idle.size,
       error,
       hash: state ? hashState(state) : null,

@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import { planBatch } from '#host/syncAIHost.ts';
-import { applyCommand, checkInvariants, hashState } from '#rules/api.ts';
+import { applyCommand, checkInvariants, hashState, nextTurnSeat } from '#rules/api.ts';
 import type { Command, GameEvent, GameState, createContext } from '#rules/api.ts';
 
 type Context = ReturnType<typeof createContext<Ruleset>>;
@@ -9,6 +9,7 @@ type Options = {
   maxTurn?: number;
   checkRound?: boolean;
   onRound?: (state: Readonly<GameState>) => void | Promise<void>;
+  beforeRound?: (state: Readonly<GameState>) => void;
   onCommand?: (command: Command, state: Readonly<GameState>, events: readonly GameEvent[]) => void;
   onPlan?: (civ: number, milliseconds: number) => void;
 };
@@ -26,6 +27,8 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
     const turn = state.meta.turn;
     let rounded = false;
     for (const command of batch.commands) {
+      if (options.beforeRound && command.type === 'EndTurn' && !nextTurnSeat(state, command.civ))
+        options.beforeRound(state);
       const result = applyCommand(state, command, ctx);
       if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
       options.onCommand?.(command, state, result.events);

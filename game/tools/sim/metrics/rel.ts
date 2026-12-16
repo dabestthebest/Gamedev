@@ -4,13 +4,17 @@ import { eventsOf, pct, row } from '../measure.ts';
 export default {
   id: 'rel',
   doc: 'religion.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     const founded = eventsOf(events, 'ReligionFounded');
     const missionaries = eventsOf(events, 'ItemPurchased').filter(
       ({ currency, item }) =>
         currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
     );
     const converts = eventsOf(events, 'CityConverted');
+    const chosen = new Set<string>([
+      ...founded.flatMap(({ beliefs }) => beliefs),
+      ...eventsOf(events, 'ReligionEnhanced').flatMap(({ beliefs }) => beliefs),
+    ]);
     const rows = [
       row('First religion founding turn', founded[0]?.turn ?? null),
       row('Religions founded by T85', founded.filter(({ turn }) => turn <= 85).length),
@@ -38,6 +42,22 @@ export default {
         ),
       );
     }
-    return rows;
+    return rows.concat(
+      (rules?.order.bel ?? []).flatMap((id) =>
+        rules?.records[id]?.class === 'pantheon'
+          ? []
+          : [row(`${id}: chosen`, Number(chosen.has(id)))],
+      ),
+      (game.income ?? []).flatMap(({ civ, beliefs }) =>
+        beliefs.map(({ kind, amount, total }) =>
+          row(
+            `T150 seat ${civ}: founder belief share of ${kind} (%)`,
+            pct(amount, total),
+            undefined,
+            rules?.constants.REL?.FOUNDER_YIELD_MAX_PCT,
+          ),
+        ),
+      ),
+    );
   },
 } satisfies Collector;

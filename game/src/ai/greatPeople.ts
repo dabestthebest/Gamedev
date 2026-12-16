@@ -50,7 +50,7 @@ function focusClass(focus: People['focus']) {
         : null;
 }
 
-function loyaltyGain(people: People, city: City, params: Params) {
+function loyaltyGain(people: People, city: City, params: Params, turns = 0) {
   return people.loyalty.flatMap((row) => {
     const amount =
       row.city.id === city.id
@@ -58,7 +58,8 @@ function loyaltyGain(people: People, city: City, params: Params) {
         : people.distance(city.tile, row.city.tile) <= people.rules.constants.GP!.GP_LOYALTY_RANGE!
           ? number(params.other)
           : 0;
-    const gain = Math.min(amount, (people.rules.constants.LOY!.LOYALTY_MAX! - row.value) / 10);
+    const arrivalValue = row.value + turns * row.change.total;
+    const gain = Math.min(amount, (people.rules.constants.LOY!.LOYALTY_MAX! - arrivalValue) / 10);
     return gain > 0 && row.change.total < 0 ? [{ ...row, gain }] : [];
   });
 }
@@ -292,6 +293,17 @@ export function recruitGreatPeople(
   }
 }
 
+function rescuedCities(people: People, city: City, params: Params, turns = 0) {
+  const horizon = people.rules.constants.AIWORLD!.GP_RETIRE_REVOLT_TURNS!;
+  return loyaltyGain(people, city, params, turns).filter(
+    ({ turnsToRevolt, value, change, gain }) =>
+      turnsToRevolt !== null &&
+      turns < turnsToRevolt &&
+      turnsToRevolt <= horizon &&
+      Math.ceil((value + turns * change.total + 10 * gain) / -change.total) > horizon,
+  );
+}
+
 function retirement(people: People, person: GreatPersonId, unit: Unit, domain: string) {
   const { rules } = people;
   const tuning = rules.constants.AIWORLD!;
@@ -312,17 +324,54 @@ function retirement(people: People, person: GreatPersonId, unit: Unit, domain: s
         ).length >= tuning.GP_RETIRE_PROMOTE_UNITS!
       );
     const city = people.cityAt(unit.tile);
-    return (
-      kind === 'loyalty' &&
-      city &&
-      loyaltyGain(people, city, params).some(
-        ({ turnsToRevolt, value, change, gain }) =>
-          turnsToRevolt !== null &&
-          turnsToRevolt <= tuning.GP_RETIRE_REVOLT_TURNS! &&
-          Math.ceil((value + 10 * gain) / -change.total) > tuning.GP_RETIRE_REVOLT_TURNS!,
-      )
-    );
+    return kind === 'loyalty' && city && rescuedCities(people, city, params).length > 0;
   });
+}
+
+function loyaltyRetirement(people: People, person: GreatPersonId, unit: Unit) {
+  const loyalty = grants(people, person).find(([kind]) => kind === 'loyalty');
+  if (!loyalty) return;
+  const horizon = people.rules.constants.AIWORLD!.GP_RETIRE_REVOLT_TURNS!;
+  const reachable = people.reachable(unit);
+  return people
+    .targets(person)
+    .flatMap((city) => {
+      if (!rescuedCities(people, city, loyalty[1]).length) return [];
+      const goals = people.cityTiles.get(city.id) ?? [city.tile];
+      const here = goals.includes(unit.tile);
+      const direct = goals
+        .flatMap((tile) => reachable.get(tile) ?? [])
+        .sort((a, b) => b.left - a.left)[0];
+      const route = here || direct ? null : people.route(unit, goals, true);
+      const step = route?.path
+        .filter(({ turn }) => turn === 1)
+        .findLast(({ tile }) => reachable.has(tile));
+      if (!here && !direct && !step) return [];
+      const turns = here ? 0 : direct ? Number(direct.left <= 0) : route!.turns - 1;
+      const hostDeadline = people.loyalty.find((entry) => entry.city.id === city.id)?.turnsToRevolt;
+      if (hostDeadline != null && turns >= hostDeadline) return [];
+      const [risk] = rescuedCities(people, city, loyalty[1], turns)
+        .map(({ value, change, gain }) => ({ projected: value + horizon * change.total, gain }))
+        .sort((a, b) => a.projected - b.projected || b.gain - a.gain);
+      if (!risk) return [];
+      return [
+        {
+          city,
+          ...risk,
+          turns,
+          here,
+          path: here ? undefined : (direct?.path ?? (step && reachable.get(step.tile)?.path)),
+        },
+      ];
+    })
+    .sort(
+      (a, b) =>
+        a.projected - b.projected ||
+        a.turns - b.turns ||
+        b.gain - a.gain ||
+        Number(b.here) - Number(a.here) ||
+        a.city.id - b.city.id,
+    )[0];
 }
 
 export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) {
@@ -334,6 +383,15 @@ export function useGreatPeople(civ: number, view: () => View, attempt: Attempt) 
     const domain = people.rules.records[String(row.class)]?.aura;
     const activate = { type: 'ActivateGreatPerson', civ, unit: unit.id } as const;
     const aura = typeof domain === 'string';
+    const rescue = aura && loyaltyRetirement(people, person, unit);
+    if (rescue) {
+      if (rescue.path?.length) attempt({ type: 'MoveUnit', civ, unit: unit.id, path: rescue.path });
+      const after = view().greatPeople();
+      const moved = after.units.find(({ id }) => id === unit.id);
+      if (moved && moved.moves > 0 && after.cityAt(moved.tile)?.id === rescue.city.id)
+        attempt(activate);
+      continue;
+    }
     const retiring = aura && retirement(people, person, unit, domain);
     if (retiring && attempt(activate)) continue;
     if (aura && !retiring) {

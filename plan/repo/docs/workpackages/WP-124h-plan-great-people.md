@@ -6,7 +6,7 @@
 | Lane | D |
 | Type / size | ai / S |
 | Depends on | [WP-117](WP-117-activate-great-people-and-transfer-great-works.md), [WP-134](WP-134-recruit-pass-and-patronize-great-people.md), [WP-124g](WP-124g-register-world-system-ai-constants.md), [WP-124n](WP-124n-expose-great-person-planning-selectors.md) |
-| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md) |
+| Unblocks | [WP-124](WP-124-resolve-world-system-and-diplomacy-decisions.md), [WP-124p](WP-124p-prioritize-loyalty-retirement-sites.md) |
 | Human checkpoint | PT-3 |
 | Owned rules | `AI-770..AI-790` |
 

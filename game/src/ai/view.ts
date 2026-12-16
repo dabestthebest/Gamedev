@@ -940,11 +940,16 @@ export function aiView(
             unit.id,
             (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
           ),
-        route: (unit: GameState['units'][number], goals: readonly number[]) =>
+        route: (
+          unit: GameState['units'][number],
+          goals: readonly number[],
+          requireMovesAtDestination = false,
+        ) =>
           referenceUnitRoute(state, ctx, civ, unit.type, unit.tile, goals, {
             unitId: unit.id,
             maxTurns: tiles.length,
             canEnter: (tile) => !!known(tile) && dangerTo(unit, tile) === 0,
+            requireMovesAtDestination,
           }),
       };
     },
