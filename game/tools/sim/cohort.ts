@@ -1,10 +1,16 @@
 import type { GameResult } from './batch.ts';
+import type { GameState } from '#rules/api.ts';
 import { pct } from './measure.ts';
 import { quartiles } from './statistics.ts';
 
 type Game = GameResult['game'];
-type CohortGame = Pick<Game, 'outcome' | 'turn' | 'type' | 'victoryFocus' | 'collectors'> & {
-  setup: Pick<NonNullable<Game['setup']>, 'difficulty' | 'players' | 'religionLimit'> | null;
+type CohortGame = Pick<Game, 'outcome' | 'turn' | 'type' | 'collectors'> & {
+  victoryFocus: GameState['ai'][number]['focus'];
+  setup:
+    | (Pick<NonNullable<Game['setup']>, 'difficulty' | 'religionLimit'> & {
+        players: { readonly length: number };
+      })
+    | null;
 };
 
 export function cohortWatches(records: readonly CohortGame[], religionsBase: number) {

@@ -5,9 +5,9 @@ import { row } from '#tools/sim/measure.ts';
 type Sample = Parameters<typeof cohortWatches>[0][number];
 const setup = {
   difficulty: 'diff.prince',
-  players: Array.from({ length: 4 }, () => ({})),
+  players: { length: 4 },
   religionLimit: 'standard',
-} as Sample['setup'];
+} satisfies Sample['setup'];
 
 function game(fields: Partial<Sample>): Sample {
   return {

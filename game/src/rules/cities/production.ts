@@ -76,7 +76,7 @@ export function addLumpProduction(
   ctx: RulesContext<Ruleset>,
   city: City,
   amount: number,
-  source: 'chop' | 'harvest',
+  source: 'chop' | 'harvest' | 'other' = 'other',
 ) {
   const item = city.queue[0];
   if (!item) {
