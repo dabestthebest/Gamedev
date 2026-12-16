@@ -90,10 +90,11 @@ test('WP-169-AC3 TEST-490 POL-570: count Legalism grants only for adopting civs'
         game,
         [adopted, grant, { ...grant, source: { ...grant.source, kind: 'wonder' } }],
         [],
+        testRuleset(),
       )
       .filter(({ metric }) => metric.endsWith('Legalism Monument grants')),
   ).toEqual([row('Seat 0: Legalism Monument grants', 1)]);
-  expect(pol.collect(game, [adopted], [])).toContainEqual(
+  expect(pol.collect(game, [adopted], [], testRuleset())).toContainEqual(
     row('Seat 0: Legalism Monument grants', 0),
   );
 });
