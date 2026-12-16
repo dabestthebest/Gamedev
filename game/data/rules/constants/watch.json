@@ -6,5 +6,10 @@
   "ANCIENT_SCORE_MEDIAN_MIN": { "kind": "int", "value": 15 },
   "ANCIENT_SCORE_MEDIAN_MAX": { "kind": "int", "value": 18 },
   "ERA_MAX_LENGTH_ENDINGS_MAX_PCT": { "kind": "pct", "value": 10 },
-  "MISSIONARY_FLIP_MIN_PCT": { "kind": "pct", "value": 50 }
+  "MISSIONARY_FLIP_MIN_PCT": { "kind": "pct", "value": 50 },
+  "POLICY_TALL_CITY_COUNT": { "kind": "int", "value": 4 },
+  "POLICY_WIDE_CITY_COUNT_MIN": { "kind": "int", "value": 8 },
+  "POLICY_WIDE_CITY_COUNT_MAX": { "kind": "int", "value": 9 },
+  "POLICY_TALL_WIDE_MAX_GAP_TURNS": { "kind": "int", "value": 10 },
+  "POLICY_FREE_MAX_GAP_TURNS": { "kind": "int", "value": 10 }
 }
