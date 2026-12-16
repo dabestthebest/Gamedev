@@ -98,3 +98,25 @@ test('WP-169-AC3 TEST-490 POL-570: count Legalism grants only for adopting civs'
     row('Seat 0: Legalism Monument grants', 0),
   );
 });
+
+test('WP-169-AC3 TEST-490 POL-570: a patched Legalism building does not count as a Monument', () => {
+  const policy = 'pol.tradition_legalism';
+  const events: GameEvent[] = [
+    { ...meta, type: 'PolicyAdopted', civ: 0, policy, free: false },
+    {
+      ...meta,
+      type: 'EffectGranted',
+      target: { kind: 'city', city: 5 },
+      effect: {
+        kind: 'building',
+        scope: 'thisCity',
+        params: { buildings: ['bld.granary'], cities: { kind: 'target' }, goldFallback: false },
+        when: [],
+      },
+      source: { kind: 'policy', id: policy, civ: 0, city: null },
+    },
+  ];
+  expect(pol.collect(game, events, [], testRuleset())).toContainEqual(
+    row('Seat 0: Legalism Monument grants', 0),
+  );
+});

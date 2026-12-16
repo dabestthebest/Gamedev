@@ -39,7 +39,9 @@ export default {
       ({ source, effect }) =>
         source.kind === 'policy' &&
         source.id === 'pol.tradition_legalism' &&
-        effect.kind === 'building',
+        effect.kind === 'building' &&
+        Array.isArray(effect.params.buildings) &&
+        effect.params.buildings.includes('bld.monument'),
     );
     const milestones = policyMilestones(events);
     const watch = rules?.constants.WATCH;
