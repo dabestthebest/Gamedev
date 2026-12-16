@@ -179,7 +179,7 @@ export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
 export { prophetCost } from '#rules/religion/prophets.ts';
 export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
-export { policyDeferredOwners } from '#rules/culture/policies.ts';
+export { empireCulture, policyDeferredOwners } from '#rules/culture/policies.ts';
 export {
   canAdopt,
   cultureIncome,

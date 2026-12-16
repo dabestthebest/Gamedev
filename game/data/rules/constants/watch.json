@@ -23,5 +23,11 @@
   "FAITH_HOLY_SITE_T120_MAX": { "kind": "int", "value": 45 },
   "FAITH_NO_HOLY_SITE_MIN": { "kind": "int", "value": 1 },
   "FAITH_NO_HOLY_SITE_MAX": { "kind": "int", "value": 4 },
-  "RELIGIOUS_PURCHASE_FLOOR_MAX_PCT": { "kind": "pct", "value": 30 }
+  "RELIGIOUS_PURCHASE_FLOOR_MAX_PCT": { "kind": "pct", "value": 30 },
+  "HONOR_CULTURE_MAX_PCT": { "kind": "pct", "value": 25 },
+  "GREAT_WORK_CULTURE_MIN_PCT": { "kind": "pct", "value": 10 },
+  "GREAT_WORK_CULTURE_MAX_PCT": { "kind": "pct", "value": 20 },
+  "MATCHING_SIX_ENVOYS_MIN_TURN": { "kind": "int", "value": 65 },
+  "MATCHING_SIX_ENVOYS_MAX_TURN": { "kind": "int", "value": 90 },
+  "MILITARISTIC_CLEAR_CAMP_MIN_PCT": { "kind": "pct", "value": 30 }
 }

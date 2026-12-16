@@ -35,7 +35,8 @@ export default {
   collect(game, events, _snapshots, rules) {
     const policies = eventsOf(events, 'PolicyAdopted');
     const works = eventsOf(events, 'GreatWorkCreated');
-    const legalism = eventsOf(events, 'EffectGranted').filter(
+    const grants = eventsOf(events, 'EffectGranted');
+    const legalism = grants.filter(
       ({ source, effect }) =>
         source.kind === 'policy' &&
         source.id === 'pol.tradition_legalism' &&
@@ -46,7 +47,7 @@ export default {
     const milestones = policyMilestones(events);
     const watch = rules?.constants.WATCH;
     const rows = [];
-    for (const { civ, metrics } of game.majors) {
+    for (const { civ, metrics, focus } of game.majors) {
       const adopted = policies.filter((event) => event.civ === civ);
       const twentieth = metrics.policy20;
       rows.push(row(`Seat ${civ}: first policy turn`, adopted[0]?.turn ?? null, 15, 22));
@@ -97,6 +98,28 @@ export default {
           );
       }
       rows.push(row(`Seat ${civ}: Great Works`, works.filter((event) => event.civ === civ).length));
+      if (focus?.at(-1)?.focus === 'domination' && game.lifetimeCulture) {
+        const killCulture = grants.reduce(
+          (sum, { target, effect, source }) =>
+            target.kind === 'civ' &&
+            target.civ === civ &&
+            source.kind === 'policy' &&
+            source.id === 'pol.honor_opener' &&
+            effect.kind === 'culture' &&
+            typeof effect.params.amount === 'number'
+              ? sum + effect.params.amount
+              : sum,
+          0,
+        );
+        rows.push(
+          row(
+            `Seat ${civ}: Honor kill culture share (%)`,
+            pct(killCulture, game.lifetimeCulture[civ] ?? 0),
+            undefined,
+            watch?.HONOR_CULTURE_MAX_PCT,
+          ),
+        );
+      }
     }
     if (rules) {
       const tree = (policy: string) => rules.records[policy]?.tree;

@@ -2,6 +2,7 @@ import type { GameResult } from './batch.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { pct, row } from './measure.ts';
 import { policyCohortPrefix } from './metrics/pol.ts';
+import { clearCampMetric } from './metrics/cs.ts';
 import { percentile, quartiles, survival, winShare } from './statistics.ts';
 
 type Game = GameResult['game'];
@@ -99,6 +100,30 @@ export function beliefPickRates(
       ...row(metric.replace(': chosen', ': games chosen (%)'), pct(chosen, games), min, max),
       games,
     }));
+}
+
+export function militaristicQuestRate(
+  games: readonly Pick<Game, 'outcome' | 'collectors'>[],
+  rules: Ruleset,
+) {
+  const results = games.flatMap(({ outcome, collectors }) => {
+    if (outcome === 'error') return [];
+    const value = collectors
+      ?.find(({ id }) => id === 'cs')
+      ?.rows.find(({ metric }) => metric === clearCampMetric)?.value;
+    return value == null ? [] : [value];
+  });
+  return {
+    ...row(
+      'Clear Camp issued among games with a militaristic city-state (%)',
+      pct(
+        results.reduce((sum, value) => sum + value, 0),
+        results.length,
+      ),
+      rules.constants.WATCH?.MILITARISTIC_CLEAR_CAMP_MIN_PCT,
+    ),
+    games: results.length,
+  };
 }
 
 export function princeVictoryTypes(

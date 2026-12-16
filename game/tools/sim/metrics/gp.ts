@@ -17,6 +17,15 @@ export default {
         ),
       ),
     ];
+    for (const { civ, amount, total } of game.greatWorkCulture ?? [])
+      rows.push(
+        row(
+          `T150 seat ${civ}: Great Work culture income share (%)`,
+          pct(amount, total),
+          rules?.constants.WATCH?.GREAT_WORK_CULTURE_MIN_PCT,
+          rules?.constants.WATCH?.GREAT_WORK_CULTURE_MAX_PCT,
+        ),
+      );
     for (const [cls, entries] of groupBy(offers, ({ cls }) => cls)) {
       if (entries.at(-1)?.people.length === 0)
         rows.push(row(`${cls}: exhaustion turn`, entries.at(-1)!.turn, 150));

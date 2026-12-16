@@ -1,10 +1,12 @@
 import type { Collector } from '../collectors.ts';
 import { eventsOf, groupBy, pct, row } from '../measure.ts';
 
+export const clearCampMetric = 'Clear Camp issued (game with militaristic city-state)';
+
 export default {
   id: 'cs',
   doc: 'city-states.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     if (!game.setup?.cityStateCount) return [];
     const envoys = groupBy(eventsOf(events, 'EnvoysEarned'), ({ civ }) => civ);
     const rows = [
@@ -52,6 +54,24 @@ export default {
       );
     }
     const quests = eventsOf(events, 'QuestIssued');
+    if (game.cityStateWatches) {
+      rows.push(
+        row(
+          'First six envoys in a matching city-state (turn)',
+          game.cityStateWatches.firstMatchingSix,
+          rules?.constants.WATCH?.MATCHING_SIX_ENVOYS_MIN_TURN,
+          rules?.constants.WATCH?.MATCHING_SIX_ENVOYS_MAX_TURN,
+        ),
+      );
+      rows.push(
+        row(
+          clearCampMetric,
+          game.cityStateWatches.militaristic
+            ? Number(quests.some(({ quest }) => quest.kind === 'quest.clear_camp'))
+            : null,
+        ),
+      );
+    }
     const completed = eventsOf(events, 'QuestCompleted');
     for (const [kind, issued] of groupBy(quests, ({ quest }) => quest.kind))
       rows.push(

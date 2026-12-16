@@ -164,7 +164,9 @@ export function placeEnvoys(
   >,
 ) {
   const record = state.cityStates.states[cityState]!;
-  record.envoys[civ] = (record.envoys[civ] ?? 0) + count;
+  const before = record.envoys[civ] ?? 0;
+  record.envoys[civ] = before + count;
+  ctx.observeEnvoyPlacement?.(state, civ, cityState, before, record.envoys[civ]);
   if (source) ctx.emit({ type: 'EnvoysEarned', civ, count, source }, scope(civ));
   ctx.emit({ type: 'EnvoysSent', civ, cityState, count }, scope(civ));
   updateSuzerain(state, ctx, cityState);

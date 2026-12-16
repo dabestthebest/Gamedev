@@ -45,6 +45,13 @@ export interface RulesContext<R = unknown> {
   observeRevolt?(civ: CivId, religionTipped: boolean): void;
   observeFaithIncome?(state: Readonly<GameState>, civ: CivId, income: number): void;
   observeReligiousPurchase?(kind: 'unitReligious' | 'inquisition', atFloor: boolean): void;
+  observeEnvoyPlacement?(
+    state: Readonly<GameState>,
+    civ: CivId,
+    cityState: CivId,
+    before: number,
+    after: number,
+  ): void;
   observeWar?(
     state: Readonly<GameState>,
     a: CivId,

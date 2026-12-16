@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-175](WP-175-report-war-weariness-amenities.md) |
-| Unblocks | — |
+| Unblocks | [WP-178](WP-178-report-culture-citystate-watches.md) |
 | Owned rules | — |
 
 1. **WP-177-AC1.** Register the authored religion.md §12 faith income and discount floor share bands in WATCH; refresh only the shipped snapshot (TEST-490, REL-020, REL-610, REL-700).

@@ -1,6 +1,7 @@
 import {
   amenities,
   cityYields,
+  empireCulture,
   goldBalance,
   housingMultiplier,
   projectActive,
@@ -13,6 +14,7 @@ type Context = ReturnType<typeof createContext<Ruleset>>;
 type Focus = GameState['ai'][number]['focus'];
 
 export function economicWatch() {
+  const greatWorkCulture: { civ: number; amount: number; total: number }[] = [];
   const cityTurns = { total: 0, stopped: 0, slow: 0, unrest: 0 };
   const traderTurns = { total: 0, idle: 0 };
   const emptyTreasury = new Map<number, number>();
@@ -28,6 +30,7 @@ export function economicWatch() {
   return {
     production,
     income,
+    greatWorkCulture,
     cityTurns,
     traderTurns,
     emptyTreasury,
@@ -54,6 +57,9 @@ export function economicWatch() {
         const profile = production.get(focus) ?? { focus, total: 0, district: 0 };
         production.set(focus, profile);
         const totals = { science: 0, culture: 0, gold: 0 };
+        const sampleWorks = state.meta.turn === 150 && focus === 'culture';
+        let faith = 0;
+        let works = 0;
         for (const city of Object.values(state.cities)) {
           if (city.owner !== civ) continue;
           const housing = housingMultiplier(state, ctx, city);
@@ -62,6 +68,11 @@ export function economicWatch() {
           cityTurns.stopped += Number(housing === 0);
           cityTurns.unrest += Number(amenities(state, ctx, city).unrest);
           const yields = cityYields(state, ctx, city);
+          if (sampleWorks) {
+            faith += yields.faith.total;
+            for (const part of yields.culture.parts)
+              if (part.source?.kind === 'greatWork') works += part.value;
+          }
           for (const kind of ['science', 'culture', 'gold'] as const)
             totals[kind] += yields[kind].total;
           const { total } = yields.production;
@@ -88,6 +99,12 @@ export function economicWatch() {
             amounts[kind] += amount;
         }
         const gold = totals.gold + amounts.gold;
+        if (sampleWorks)
+          greatWorkCulture.push({
+            civ,
+            amount: works,
+            total: empireCulture(state, ctx, civ, totals.culture, faith).total,
+          });
         const balance = goldBalance(state, ctx, civ, { goldIncome: { [civ]: gold } });
         const upkeep = -(
           balance.parts.find(({ label }) => label === 'BD_GOLD_UNIT_UPKEEP')?.value ?? 0

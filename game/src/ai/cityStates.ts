@@ -50,6 +50,14 @@ export function defendCityState(
   }
 }
 
+export function matchesCityStateFocus(focus: GameState['ai'][number]['focus'], type: unknown) {
+  return (
+    (focus === 'science' && type === 'scientific') ||
+    (focus === 'culture' && type === 'cultural') ||
+    (focus === 'domination' && (type === 'militaristic' || type === 'industrial'))
+  );
+}
+
 export function planCityStateDiplomacy(
   civ: number,
   view: () => ReturnType<typeof aiView>,
@@ -64,10 +72,7 @@ export function planCityStateDiplomacy(
       break;
     const scored = candidates.map((row) => {
       const next = row.count + 1;
-      const match =
-        (focus === 'science' && row.type === 'scientific') ||
-        (focus === 'culture' && row.type === 'cultural') ||
-        (focus === 'domination' && (row.type === 'militaristic' || row.type === 'industrial'));
+      const match = matchesCityStateFocus(focus ?? null, row.type);
       const value =
         (row.count === 0 ? tuning.ENVOY_SCORE_FIRST! : 0) +
         (next === tierTwo ? tuning.ENVOY_SCORE_TIER_3! : 0) +
