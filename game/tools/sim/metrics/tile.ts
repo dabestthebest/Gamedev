@@ -58,6 +58,14 @@ export default {
         ),
       );
     }
+    for (const { civ } of game.majors)
+      rows.push(
+        row(
+          `Seat ${civ} T60: luxury sources`,
+          game.watch?.find((sample) => sample.turn === 60 && sample.civ === civ)?.luxurySources ??
+            null,
+        ),
+      );
     return rows;
   },
 } satisfies Collector;

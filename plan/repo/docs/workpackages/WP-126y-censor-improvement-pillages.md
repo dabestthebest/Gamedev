@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126x](WP-126x-report-missionary-flips.md) |
-| Unblocks | — |
+| Unblocks | [WP-126z](WP-126z-report-t60-luxury-sources.md) |
 | Owned rules | — |
 
 1. **WP-126y-AC1.** Censor the observation at replacement or the end of the game if no repair was observed (TEST-490).

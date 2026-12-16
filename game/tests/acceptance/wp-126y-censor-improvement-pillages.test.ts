@@ -25,7 +25,7 @@ test('WP-126y-AC1 WP-126y-AC2 WP-126y-AC3 TEST-490: censor at replacement or obs
     { ...pillage, tile: 12, turn: 9 },
     { ...meta, type: 'ImprovementRepaired', tile: 10, improvement: 'imp.farm', turn: 12 },
   ];
-  const game = { turn: 18 } as Record;
+  const game = { turn: 18, majors: [] } as unknown as Record;
   expect(tiles.collect(game, events, [])).toEqual(
     expect.arrayContaining([
       row('Median turns from improvement pillage to repair', 7),
