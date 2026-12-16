@@ -12,6 +12,33 @@ export default {
     const adjacencies = completed.flatMap(({ adjacency }) =>
       adjacency === undefined ? [] : [adjacency],
     );
+    const capitals = new Set<number>();
+    const founded = new Set<number>();
+    const districtTimes = { capital: [] as number[], other: [] as number[] };
+    const specialty = new Set(completed);
+    for (const event of events) {
+      if (event.type === 'CityFounded' && !founded.has(event.civ)) {
+        founded.add(event.civ);
+        capitals.add(event.city);
+      } else if (event.type === 'CityTransferred' || event.type === 'CityRemoved') {
+        capitals.delete(event.city);
+      } else if (event.type === 'CapitalMoved') {
+        if (event.from !== null) capitals.delete(event.from);
+        capitals.add(event.to);
+      } else if (event.type === 'DistrictCompleted' && specialty.has(event)) {
+        const start = placed.findLast(
+          ({ tile, district, city, seq }) =>
+            tile === event.tile &&
+            district === event.district &&
+            city === event.city &&
+            seq < event.seq,
+        );
+        if (start)
+          districtTimes[capitals.has(event.city) ? 'capital' : 'other'].push(
+            event.turn - start.turn + 1,
+          );
+      }
+    }
     const starts = eventsOf(events, 'WonderPlaced');
     const builds = eventsOf(events, 'WonderCompleted');
     const lost = eventsOf(events, 'WonderLost');
@@ -26,18 +53,23 @@ export default {
       row('First specialty district completion turn', completed[0]?.turn ?? null),
       row(
         'Median specialty district build time (turns)',
-        median(
-          completed.flatMap((event) => {
-            const start = placed.findLast(
-              ({ tile, district, city, seq }) =>
-                tile === event.tile &&
-                district === event.district &&
-                city === event.city &&
-                seq < event.seq,
-            );
-            return start ? [event.turn - start.turn + 1] : [];
-          }),
-        ),
+        median([...districtTimes.capital, ...districtTimes.other]),
+      ),
+      row(
+        'Median specialty district build time in capitals (turns)',
+        median(districtTimes.capital),
+      ),
+      row(
+        'Median specialty district build time in other cities (turns)',
+        median(districtTimes.other),
+      ),
+      row(
+        'Districts repaired',
+        eventsOf(events, 'DistrictRepaired').filter(({ building }) => building === null).length,
+      ),
+      row(
+        'District buildings repaired',
+        eventsOf(events, 'DistrictRepaired').filter(({ building }) => building !== null).length,
       ),
       row(
         'Completed districts below 1 adjacency (%)',
