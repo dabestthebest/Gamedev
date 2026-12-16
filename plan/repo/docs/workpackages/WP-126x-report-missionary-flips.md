@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126w](WP-126w-register-missionary-watch-band.md) |
-| Unblocks | — |
+| Unblocks | [WP-126y](WP-126y-censor-improvement-pillages.md) |
 | Owned rules | — |
 
 1. **WP-126x-AC1.** Match a purchased Missionary to the majority changes caused by its spreads (TEST-490).
