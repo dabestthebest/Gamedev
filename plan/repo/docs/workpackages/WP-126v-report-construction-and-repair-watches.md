@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126u](WP-126u-report-era-and-trade-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-126w](WP-126w-register-missionary-watch-band.md) |
 | Owned rules | — |
 
 1. **WP-126v-AC1.** Report actual specialty district build times in capital and other cities separately (TEST-490).

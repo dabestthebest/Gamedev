@@ -3,6 +3,7 @@ import {
   amenitySurplus,
   attitude,
   housingMultiplier,
+  isSource,
   partnerTradeGold,
   routeYields,
   tradeCapacity,
@@ -63,6 +64,20 @@ export function watchSnapshot(
         }).length,
       0,
     ),
+    ...(turn === 60
+      ? {
+          luxurySources: state.map.tiles.reduce(
+            (count, { resource }, at) =>
+              count +
+              Number(
+                resource !== null &&
+                  ctx.rules.records[resource]?.class === 'luxury' &&
+                  isSource(state, ctx, at, civ),
+              ),
+            0,
+          ),
+        }
+      : {}),
     routes: owned.length,
     domestic: owned.filter(({ destination }) => state.cities[destination]?.owner === civ).length,
     capacity: tradeCapacity(state, ctx, civ),
