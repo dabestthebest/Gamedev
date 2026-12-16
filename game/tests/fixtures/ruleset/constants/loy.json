@@ -91,6 +91,7 @@
     "kind": "amount",
     "value": -3
   },
+  "RELIGION_TIPPED_REVOLT_MAX_PCT": { "kind": "pct", "value": 10 },
   "LOYALTY_STARVING": {
     "kind": "amount",
     "value": -4

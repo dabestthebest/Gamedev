@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126m](WP-126m-tally-round-watch-counts.md) |
-| Unblocks | — |
+| Unblocks | [WP-126o](WP-126o-register-religion-revolt-watch-band.md) |
 | Owned rules | — |
 
 1. **WP-126n-AC1.** Report pantheon and belief selection as a share of observed games (TEST-490).
