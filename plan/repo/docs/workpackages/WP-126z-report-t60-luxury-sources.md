@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126y](WP-126y-censor-improvement-pillages.md) |
-| Unblocks | — |
+| Unblocks | [WP-167](WP-167-register-policy-cohort-bands.md) |
 | Owned rules | — |
 
 1. **WP-126z-AC1.** Use the live source predicate for luxury tiles at T60 (TILE-410, TEST-490).

@@ -601,5 +601,10 @@ export interface Constants {
     MAINLAND_B_FIRST_CITY_MAX_TURN: number;
     MAINLAND_B_FIRST_CITY_MIN_TURN: number;
     MISSIONARY_FLIP_MIN_PCT: Pct;
+    POLICY_FREE_MAX_GAP_TURNS: number;
+    POLICY_TALL_CITY_COUNT: number;
+    POLICY_TALL_WIDE_MAX_GAP_TURNS: number;
+    POLICY_WIDE_CITY_COUNT_MAX: number;
+    POLICY_WIDE_CITY_COUNT_MIN: number;
   };
 }

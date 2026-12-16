@@ -1,6 +1,7 @@
 import type { GameResult } from './batch.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { pct, row } from './measure.ts';
+import { policyCohortPrefix } from './metrics/pol.ts';
 import { percentile, quartiles, survival, winShare } from './statistics.ts';
 
 type Game = GameResult['game'];
@@ -31,6 +32,47 @@ const layout = ({ setup }: Game) =>
         setup.flags.continentsTwoPlusTwo ? '2+2' : 'default',
       ].join('/')
     : '';
+
+export function policyCohortWatches(
+  games: readonly Pick<Game, 'outcome' | 'collectors'>[],
+  rules: Ruleset,
+) {
+  const policyRows = games.flatMap(({ outcome, collectors }) =>
+    outcome === 'error' ? [] : (collectors?.find(({ id }) => id === 'pol')?.rows ?? []),
+  );
+  const cohortSummary = (cohort: Parameters<typeof policyCohortPrefix>[0]) =>
+    summarize(
+      policyRows.flatMap(({ metric, value }) =>
+        value !== null && metric.startsWith(policyCohortPrefix(cohort)) ? [value] : [],
+      ),
+    );
+  const tall = cohortSummary('tall');
+  const wide = cohortSummary('wide');
+  const free = cohortSummary('with free policies');
+  const paid = cohortSummary('without free policies');
+  const gap = (a: number | null, b: number | null) =>
+    a === null || b === null ? null : Math.abs(a - b);
+  return {
+    tall,
+    wide,
+    withFreePolicies: free,
+    withoutFreePolicies: paid,
+    gaps: [
+      row(
+        'Tall versus wide median gap (turns)',
+        gap(tall.median, wide.median),
+        undefined,
+        rules.constants.WATCH?.POLICY_TALL_WIDE_MAX_GAP_TURNS,
+      ),
+      row(
+        'Free versus paid-only median gap (turns)',
+        gap(free.median, paid.median),
+        undefined,
+        rules.constants.WATCH?.POLICY_FREE_MAX_GAP_TURNS,
+      ),
+    ],
+  };
+}
 
 export function beliefPickRates(
   records: readonly Pick<Game, 'outcome' | 'collectors'>[],

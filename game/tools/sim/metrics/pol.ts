@@ -1,5 +1,33 @@
 import type { Collector } from '../collectors.ts';
+import type { GameEvent } from '#rules/api.ts';
 import { eventsOf, pct, row } from '../measure.ts';
+
+type PolicyCohort = 'tall' | 'wide' | 'with free policies' | 'without free policies';
+export const policyCohortPrefix = (cohort: PolicyCohort) =>
+  `Culture 20th policy (${cohort}): seat `;
+
+function policyMilestones(events: readonly GameEvent[]) {
+  const owners = new Map<number, number>();
+  const progress = new Map<number, { adoptions: number; free: number }>();
+  const milestones = new Map<number, { cities: number; free: number }>();
+  for (const event of events) {
+    if (event.type === 'CityFounded') owners.set(event.city, event.civ);
+    else if (event.type === 'CityTransferred') owners.set(event.city, event.to);
+    else if (event.type === 'CityRemoved') owners.delete(event.city);
+    else if (event.type === 'PolicyAdopted') {
+      const { civ, free } = event;
+      const count = progress.get(civ) ?? { adoptions: 0, free: 0 };
+      progress.set(civ, count);
+      count.free += Number(free);
+      if (++count.adoptions === 20)
+        milestones.set(civ, {
+          cities: [...owners.values()].filter((owner) => owner === civ).length,
+          free: count.free,
+        });
+    }
+  }
+  return milestones;
+}
 
 export default {
   id: 'pol',
@@ -7,13 +35,50 @@ export default {
   collect(game, events, _snapshots, rules) {
     const policies = eventsOf(events, 'PolicyAdopted');
     const works = eventsOf(events, 'GreatWorkCreated');
+    const legalism = eventsOf(events, 'EffectGranted').filter(
+      ({ source, effect }) =>
+        source.kind === 'policy' &&
+        source.id === 'pol.tradition_legalism' &&
+        effect.kind === 'building' &&
+        Array.isArray(effect.params.buildings) &&
+        effect.params.buildings.includes('bld.monument'),
+    );
+    const milestones = policyMilestones(events);
+    const watch = rules?.constants.WATCH;
     const rows = [];
     for (const { civ, metrics } of game.majors) {
       const adopted = policies.filter((event) => event.civ === civ);
       const twentieth = metrics.policy20;
       rows.push(row(`Seat ${civ}: first policy turn`, adopted[0]?.turn ?? null, 15, 22));
+      if (adopted.some(({ policy }) => policy === 'pol.tradition_legalism'))
+        rows.push(
+          row(
+            `Seat ${civ}: Legalism Monument grants`,
+            legalism.filter(({ source }) => source.civ === civ).length,
+          ),
+        );
       if (twentieth?.focus === 'culture') {
         rows.push(row(`Seat ${civ}: culture-focus 20th policy turn`, twentieth.turn, 150, 170));
+        const milestone = milestones.get(civ);
+        if (milestone) {
+          const { cities, free } = milestone;
+          const cohort =
+            cities === watch?.POLICY_TALL_CITY_COUNT
+              ? 'tall'
+              : watch?.POLICY_WIDE_CITY_COUNT_MIN !== undefined &&
+                  watch.POLICY_WIDE_CITY_COUNT_MAX !== undefined &&
+                  cities >= watch.POLICY_WIDE_CITY_COUNT_MIN &&
+                  cities <= watch.POLICY_WIDE_CITY_COUNT_MAX
+                ? 'wide'
+                : null;
+          if (cohort) rows.push(row(policyCohortPrefix(cohort) + civ, twentieth.turn));
+          rows.push(
+            row(
+              policyCohortPrefix(free > 0 ? 'with free policies' : 'without free policies') + civ,
+              twentieth.turn,
+            ),
+          );
+        }
         for (const other of game.majors.filter(
           ({ focus, civ: id }) =>
             id !== civ &&
