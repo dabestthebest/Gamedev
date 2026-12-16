@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-126v](WP-126v-report-construction-and-repair-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-126x](WP-126x-report-missionary-flips.md) |
 | Owned rules | — |
 
 1. **WP-126w-AC1.** Register the religion design's minimum share of purchased Missionaries that flip a city (TEST-490).

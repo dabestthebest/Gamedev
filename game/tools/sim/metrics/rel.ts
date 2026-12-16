@@ -16,6 +16,21 @@ export default {
         currency === 'faith' && item.kind === 'unit' && item.id === 'unit.missionary',
     );
     const converts = eventsOf(events, 'CityConverted');
+    const purchased = new Set(missionaries.flatMap(({ unit }) => (unit === null ? [] : [unit])));
+    const flipped = new Set<number>();
+    for (const [i, spread] of events.entries()) {
+      if (spread.type !== 'ReligionSpread' || !purchased.has(spread.unit)) continue;
+      const conversion = events[i - 1];
+      if (
+        conversion?.type === 'CityConverted' &&
+        conversion.cause === 'missionary' &&
+        conversion.city === spread.city &&
+        conversion.by === spread.civ &&
+        conversion.turn === spread.turn &&
+        conversion.to === spread.religion
+      )
+        flipped.add(spread.unit);
+    }
     const chosen = new Set<string>([
       ...founded.flatMap(({ beliefs }) => beliefs),
       ...eventsOf(events, 'ReligionEnhanced').flatMap(({ beliefs }) => beliefs),
@@ -31,6 +46,11 @@ export default {
         2,
       ),
       row('Missionaries bought', missionaries.length),
+      row(
+        'Purchased Missionaries that flipped a city (%)',
+        pct(flipped.size, purchased.size),
+        rules?.constants.WATCH?.MISSIONARY_FLIP_MIN_PCT,
+      ),
       row(
         'Cities flipped by Missionary actions',
         converts.filter(({ cause }) => cause === 'missionary').length,
