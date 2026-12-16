@@ -40,6 +40,23 @@ test('WP-170-AC1 WORLD-120 WORLD-130: simulator overrides change camp placement 
   ]);
 });
 
+test.each([
+  ['WORLD', 'BARB_SPAWN_JITTER', -1],
+  ['WORLD', 'BARB_SPAWN_JITTER', 0x1_0000_0000],
+  ['WORLD', 'CAMP_CAP_LAND_PER_CAMP', 0],
+  ['WORLD', 'CAMP_CAP_MAX', 1],
+  ['WORLD', 'BARB_RANGED_EVERY', 0],
+  ['WORLD', 'SACK_HP_PCT', 101],
+  ['WORLD', 'VILLAGE_OPTIONS', 0],
+  ['AIREWARDS', 'VILLAGE_GOLD_DIVISOR', 0],
+  ['AIREWARDS', 'PILLAGE_FOOD_WEIGHT', -0.1],
+  ['AIREWARDS', 'VILLAGE_SURPLUS_UNIT_PCT', 101],
+])('WP-170-AC1 WP-170-AC4 ARCH-760: rejects invalid %s.%s=%s at load', (namespace, name, value) => {
+  expect(() =>
+    loadRuleset((raw) => applyOverrides(raw, constantOverrides([`${namespace}.${name}=${value}`]))),
+  ).toThrow(`ERROR data/rules/constants/${namespace.toLowerCase()}.json /${name}/value:`);
+});
+
 test('WP-170-AC2 WP-170-AC3 TRADE-100 CITY-600: production and the AI quote use the same unit prices', () => {
   const rules = withRules(testRuleset(), {
     'units.json': { 'unit.trader': { cost: 45 }, 'unit.builder': { cost: 0.5 } },
