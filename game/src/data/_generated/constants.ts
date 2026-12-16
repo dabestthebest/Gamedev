@@ -615,6 +615,13 @@ export interface Constants {
     CIV_VICTORY_MEDIAN_MAX_TURN: number;
     CIV_VICTORY_MEDIAN_MIN_TURN: number;
     ERA_MAX_LENGTH_ENDINGS_MAX_PCT: Pct;
+    FAITH_HOLY_SITE_T120_MAX: number;
+    FAITH_HOLY_SITE_T120_MIN: number;
+    FAITH_HOLY_SITE_T25_REFERENCE: number;
+    FAITH_HOLY_SITE_T60_MAX: number;
+    FAITH_HOLY_SITE_T60_MIN: number;
+    FAITH_NO_HOLY_SITE_MAX: number;
+    FAITH_NO_HOLY_SITE_MIN: number;
     LEGALISM_MONUMENTS_MAX: number;
     LEGALISM_MONUMENTS_MIN: number;
     MAINLAND_B_FIRST_CITY_MAX_TURN: number;
@@ -627,6 +634,7 @@ export interface Constants {
     POLICY_TREE_SHARE_MIN_PCT: Pct;
     POLICY_WIDE_CITY_COUNT_MAX: number;
     POLICY_WIDE_CITY_COUNT_MIN: number;
+    RELIGIOUS_PURCHASE_FLOOR_MAX_PCT: Pct;
   };
   WORLD: {
     BARB_APPROACH_DISTANCE: number;

@@ -18,6 +18,7 @@ import { economicWatch } from './watch-economy.ts';
 import { captureRetention } from './capture-retention.ts';
 import { settlementWatch } from './settlement-watch.ts';
 import { warWatch } from './war-watch.ts';
+import { religionWatch } from './religion-watch.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -55,6 +56,7 @@ export async function runGame(
   ctx.observeRevolt = (civ, tipped) => religionRevolts.push({ civ, tipped });
   const wars = warWatch();
   ctx.observeWar = wars.observe;
+  const religiousWatches = religionWatch(ctx);
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   const siteProgress = siteProgressWatch();
@@ -301,6 +303,7 @@ export async function runGame(
       emptyTreasury: Object.fromEntries(economy.emptyTreasury),
       retainedCaptures: retention.results,
       religionRevolts,
+      ...religiousWatches,
       siteProgress: siteProgress.results(),
       idleSettlers: idle.size,
       error,

@@ -44,7 +44,7 @@ import { wonderPlacement, wonderPlacements } from '#rules/wonders/selectors.ts';
 import { warnWonderRaces } from '#rules/wonders/race.ts';
 import { placeWonderSite, setWonderProgress } from '#rules/wonders/sites.ts';
 import { amenities } from './amenities.ts';
-import { religiousPrice } from './religiousPrice.ts';
+import { religiousPrice, religiousQuote } from './religiousPrice.ts';
 import { cityStateBelowUnitCap } from './selectors.ts';
 import { finishWonder } from './wonderGrants.ts';
 
@@ -652,7 +652,11 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
   apply(state, { civ, city: id, item, currency }, ctx) {
     const city = state.cities[id]!;
     if (item.kind !== 'unit' && item.kind !== 'building' && item.kind !== 'repair') return;
-    const price = itemPrice(state, ctx.rules, city, item, currency, ctx);
+    const quote =
+      currency === 'faith' && isReligiousPurchase(ctx.rules, item)
+        ? religiousQuote(state, ctx, city, 'unitReligious')
+        : null;
+    const price = quote?.price ?? itemPrice(state, ctx.rules, city, item, currency, ctx);
     (currency === 'gold' ? addGold : addFaith)(state, ctx, civ, -price, 'item');
     const unit = finish(state, ctx, city, item, target(state, ctx.rules, city, item)!, 'purchased');
     delete city.progress[key(item)];
@@ -661,6 +665,7 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     );
     if (position !== -1) city.queue.splice(position, 1);
     ctx.emit({ type: 'ItemPurchased', city: id, item, currency, cost: price, unit }, scope(city));
+    if (quote) ctx.observeReligiousPurchase?.('unitReligious', quote.atFloor);
   },
   legal: (state, civ, ctx) =>
     Object.values(state.cities)

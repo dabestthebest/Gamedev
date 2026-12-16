@@ -35,6 +35,7 @@ export default {
       ...founded.flatMap(({ beliefs }) => beliefs),
       ...eventsOf(events, 'ReligionEnhanced').flatMap(({ beliefs }) => beliefs),
     ]);
+    const watch = rules?.constants.WATCH;
     const rows = [
       row('First religion founding turn', founded[0]?.turn ?? null),
       row('Religions founded by T85', founded.filter(({ turn }) => turn <= 85).length),
@@ -56,6 +57,42 @@ export default {
         converts.filter(({ cause }) => cause === 'missionary').length,
       ),
     ];
+    for (const { civ, turn, income, holySite } of game.faithIncome ?? []) {
+      const [min, max] = !holySite
+        ? [watch?.FAITH_NO_HOLY_SITE_MIN, watch?.FAITH_NO_HOLY_SITE_MAX]
+        : turn === 60
+          ? [watch?.FAITH_HOLY_SITE_T60_MIN, watch?.FAITH_HOLY_SITE_T60_MAX]
+          : turn === 120
+            ? [watch?.FAITH_HOLY_SITE_T120_MIN, watch?.FAITH_HOLY_SITE_T120_MAX]
+            : [];
+      const buildout = holySite ? 'Holy Site' : 'no Holy Site';
+      const reference =
+        holySite && turn === 25 && watch?.FAITH_HOLY_SITE_T25_REFERENCE !== undefined
+          ? `, reference ${watch.FAITH_HOLY_SITE_T25_REFERENCE}`
+          : '';
+      rows.push(
+        row(`T${turn} seat ${civ}: faith income (${buildout}${reference})`, income / 10, min, max),
+      );
+    }
+    if (game.religiousPurchases) {
+      const { unitReligious, inquisition } = game.religiousPurchases;
+      rows.push(
+        row(
+          'Missionary purchases at religious discount floor (%)',
+          pct(unitReligious.atFloor, unitReligious.total),
+        ),
+        row(
+          'Inquisitions at religious discount floor (%)',
+          pct(inquisition.atFloor, inquisition.total),
+        ),
+        row(
+          'Religious purchases at discount floor (%)',
+          pct(unitReligious.atFloor + inquisition.atFloor, unitReligious.total + inquisition.total),
+          undefined,
+          watch?.RELIGIOUS_PURCHASE_FLOOR_MAX_PCT,
+        ),
+      );
+    }
     for (const turn of [100, 150]) {
       const atTurn = (game.watch ?? []).filter((sample) => sample.turn === turn);
       rows.push(

@@ -198,6 +198,7 @@ const system = {
           if (yieldKind === 'faith') faith[id] = (faith[id] ?? 0) + amount;
           if (yieldKind === 'culture') culture[id] = (culture[id] ?? 0) + amount;
         }
+        ctx.observeFaithIncome?.(state, id, faith[id] ?? 0);
       }
       scratch.science = science;
       scratch.culture = culture;
