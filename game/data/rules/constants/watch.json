@@ -31,5 +31,7 @@
   "MATCHING_SIX_ENVOYS_MAX_TURN": { "kind": "int", "value": 90 },
   "MILITARISTIC_CLEAR_CAMP_MIN_PCT": { "kind": "pct", "value": 30 },
   "FORCED_WHITE_PEACE_LIMIT_PCT": { "kind": "pct", "value": 40 },
-  "NAMED_EUREKA_FALLBACK_MAX_PCT": { "kind": "pct", "value": 20 }
+  "NAMED_EUREKA_FALLBACK_MAX_PCT": { "kind": "pct", "value": 20 },
+  "CAPITAL_WONDER_UNLOCK_MIN_TURNS": { "kind": "int", "value": 15 },
+  "CAPITAL_WONDER_UNLOCK_MAX_TURNS": { "kind": "int", "value": 22 }
 }

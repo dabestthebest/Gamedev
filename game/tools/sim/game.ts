@@ -20,6 +20,7 @@ import { settlementWatch } from './settlement-watch.ts';
 import { warWatch } from './war-watch.ts';
 import { religionWatch } from './religion-watch.ts';
 import { cityStateWatch } from './city-state-watch.ts';
+import { earlyProductionWatch } from './early-production.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -59,6 +60,7 @@ export async function runGame(
   ctx.observeWar = wars.observe;
   const religiousWatches = religionWatch(ctx);
   const cityStateWatches = cityStateWatch(ctx);
+  const earlyProduction = earlyProductionWatch(ctx);
   const diplomacyDecisions = {
     forcedWhitePeace: [] as { a: number; b: number }[],
     denouncements: [] as { civ: number; origin: 'hostile' | 'attitudeDrop' | 'plannedWar' }[],
@@ -322,6 +324,7 @@ export async function runGame(
       income: economy.income,
       greatWorkCulture: economy.greatWorkCulture,
       cityStateWatches: cityStateWatches.result(state),
+      earlyProduction,
       diplomacyDecisions,
       namedEurekas,
       supply,

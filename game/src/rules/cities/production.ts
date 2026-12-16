@@ -81,10 +81,12 @@ export function addLumpProduction(
 ) {
   const item = city.queue[0];
   if (!item) {
+    ctx.observeProduction?.(state, city.owner, source, amount);
     city.overflow += amount;
   } else if (item.kind === 'district') {
     const site = state.districts.byTile[item.tile];
     if (site && !site.complete && site.city === city.id && site.type === item.id) {
+      ctx.observeProduction?.(state, city.owner, source, amount);
       ctx.observeSiteProgress?.(
         city.owner,
         'district',
@@ -96,6 +98,7 @@ export function addLumpProduction(
   } else if (item.kind === 'wonder') {
     const site = state.wonders.sites[item.tile];
     if (site?.city === city.id && site.wonder === item.id) {
+      ctx.observeProduction?.(state, city.owner, source, amount);
       const cost = ctx.rules.records[item.id]!.cost as number;
       ctx.observeSiteProgress?.(
         city.owner,
@@ -106,6 +109,7 @@ export function addLumpProduction(
       setWonderProgress(state, item.tile, site.progress + amount);
     }
   } else {
+    ctx.observeProduction?.(state, city.owner, source, amount);
     const entry = key(item);
     if (item.kind === 'project' && !Object.hasOwn(city.progress, entry))
       ctx.emit({ type: 'ProjectStarted', city: city.id, project: item.id }, scope(city));
@@ -769,6 +773,7 @@ export function produceItems(
       const site = state.wonders.sites[item.tile]!;
       const cost = ctx.rules.records[item.id]!.cost as number;
       production = wonderProduction(state, ctx, city, item, production);
+      ctx.observeProduction?.(state, city.owner, 'other', production);
       const progress = site.progress + city.overflow + production;
       ctx.observeSiteProgress?.(
         city.owner,
@@ -796,6 +801,7 @@ export function produceItems(
       }
       continue;
     }
+    ctx.observeProduction?.(state, city.owner, 'other', production);
     if (item?.kind === 'district') {
       const site = state.districts.byTile[item.tile];
       if (!site || site.complete || site.type !== item.id || site.city !== city.id) {

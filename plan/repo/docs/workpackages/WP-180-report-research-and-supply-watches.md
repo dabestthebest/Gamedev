@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-179](WP-179-report-diplomacy-decisions.md) |
-| Unblocks | — |
+| Unblocks | [WP-181](WP-181-report-early-production-and-wonder-probes.md) |
 | Owned rules | — |
 
 1. **WP-180-AC1.** Record only attempted named Great Person eurekas (TEST-490, GP-770, TECH-470).
