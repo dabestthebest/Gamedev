@@ -1,4 +1,5 @@
 import type { GameResult } from './batch.ts';
+import type { Ruleset } from '#data/ruleset.ts';
 import { pct, row } from './measure.ts';
 import { percentile, quartiles, survival, winShare } from './statistics.ts';
 
@@ -72,11 +73,14 @@ export function princeVictoryTypes(
   });
 }
 
-export function summarizeGames(records: Game[]) {
+export function summarizeGames(records: Game[], rules?: Ruleset) {
   const games = records.filter(({ outcome }) => outcome !== 'error');
   const wins = games.filter(({ outcome }) => outcome === 'victory');
   const majors = games.flatMap((game) => game.majors.map((seat) => ({ game, seat })));
   const winsBy = (key: (game: Game) => string) => grouped(wins, key, ({ turn }) => turn);
+  const winnerCiv = ({ majors, winner }: Game) =>
+    majors.find(({ civ }) => civ === winner)?.civilization ?? 'none';
+  const band = rules?.constants.BALANCE;
   const shares = (key: (seat: Game['majors'][number]) => string) =>
     Object.fromEntries(
       [...group(majors, ({ seat }) => key(seat))].map(([id, rows]) => [
@@ -88,10 +92,14 @@ export function summarizeGames(records: Game[]) {
       ]),
     );
   const milestones = (
-    value: (seat: Game['majors'][number]) => { turn: number; focus: string | null } | null,
+    value: (
+      seat: Game['majors'][number],
+      game: Game,
+    ) => { turn: number; focus: string | null } | null,
+    sample = majors,
   ) => {
-    const rows = majors.map(({ game, seat }) => {
-      const event = value(seat);
+    const rows = sample.map(({ game, seat }) => {
+      const event = value(seat, game);
       return {
         focus: event ? event.focus : (seat.focus.at(-1)?.focus ?? null),
         turn: event?.turn ?? seat.eliminatedTurn ?? lastPlayedTurn(game),
@@ -105,6 +113,16 @@ export function summarizeGames(records: Game[]) {
       ]),
     );
   };
+  const ownedCities = (count: 5 | 7) =>
+    milestones(
+      ({ civ, focus }, game) => {
+        const turn = game.cityMilestones?.[civ]?.[count];
+        return turn === undefined
+          ? null
+          : { turn, focus: focus.findLast(({ focusTurn }) => focusTurn <= turn)?.focus ?? null };
+      },
+      majors.filter(({ game }) => game.cityMilestones !== undefined),
+    );
   const sieges = games.flatMap(({ sieges }) => sieges);
   const captures = sieges.flatMap(({ length, lost }) =>
     length === null ? [] : [{ length, lost }],
@@ -117,9 +135,18 @@ export function summarizeGames(records: Game[]) {
     victories: {
       all: summarize(wins.map(({ turn }) => turn)),
       type: winsBy(({ type }) => type ?? 'none'),
-      civilization: winsBy(
-        ({ majors, winner }) => majors.find(({ civ }) => civ === winner)?.civilization ?? 'none',
-      ),
+      civilization: winsBy(winnerCiv),
+      civilizationByVictoryType: Object.entries(
+        winsBy((game) => `${winnerCiv(game)}/${game.type ?? 'none'}`),
+      ).map(([group, stats]) => ({
+        ...row(
+          group,
+          stats.median,
+          band?.CIV_VICTORY_MEDIAN_MIN_TURN,
+          band?.CIV_VICTORY_MEDIAN_MAX_TURN,
+        ),
+        ...stats,
+      })),
       seat: winsBy(({ winner }) => String(winner)),
       focus: winsBy(({ victoryFocus }) => victoryFocus ?? 'none'),
       layout: winsBy(layout),
@@ -132,6 +159,8 @@ export function summarizeGames(records: Game[]) {
       ),
       policy20: milestones(({ metrics }) => metrics.policy20),
       landOut: milestones(({ metrics }) => metrics.landOut),
+      fiveCities: ownedCities(5),
+      sevenCities: ownedCities(7),
       navigation: survival(
         games.map((game) => ({
           event: game.firstNavigation !== null,

@@ -16,6 +16,7 @@ import { siteProgressWatch } from './site-progress.ts';
 import { watchSnapshot } from './watch-snapshot.ts';
 import { economicWatch } from './watch-economy.ts';
 import { captureRetention } from './capture-retention.ts';
+import { settlementWatch } from './settlement-watch.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -61,6 +62,8 @@ export async function runGame(
   let firstWar: number | null = null;
   let firstNavigation: number | null = null;
   let mainlandBCity: boolean | null = null;
+  let mainlandB = 0;
+  const settlements = settlementWatch();
   let firstVillage: number | null = null;
   let victoryFocus: GameState['ai'][number]['focus'] = null;
   const captures: number[] = [];
@@ -102,6 +105,8 @@ export async function runGame(
     const created = createGame(setup, ctx);
     state = created.state;
     const secondary = created.mapLog.mainlandB ?? 0;
+    mainlandB =
+      setup.mapType === 'maptype.continents' && !setup.flags.continentsTwoPlusTwo ? secondary : 0;
     for (const [civ, { civType }] of setup.players.entries()) {
       const observation = majorObservation();
       const probe = buildProbes(rules);
@@ -137,6 +142,11 @@ export async function runGame(
         }
         observeEvents(observers, current, events);
         for (const event of events) {
+          settlements.observe(
+            event,
+            majors.length,
+            (tile) => mainlandB !== 0 && current.map.tiles[tile]?.landmass === mainlandB,
+          );
           siege.event(event);
           retention.event(event);
           if ('civ' in event && typeof event.civ === 'number')
@@ -265,6 +275,8 @@ export async function runGame(
       firstWar,
       firstNavigation,
       mainlandBCity,
+      cityMilestones: settlements.milestones,
+      mainlandBFoundings: mainlandB === 0 ? null : settlements.mainlandBFoundings,
       firstVillage,
       victoryFocus,
       captures,

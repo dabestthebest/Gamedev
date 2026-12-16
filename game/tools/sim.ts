@@ -67,7 +67,7 @@ function markdown(
   baseline?: Report,
 ) {
   const games = data.games;
-  const summary = summarizeGames(games);
+  const summary = summarizeGames(games, rules);
   const before = baseline
     ? quartiles(
         baseline.games.filter(({ outcome }) => outcome === 'victory').map(({ turn }) => turn),
