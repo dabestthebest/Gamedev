@@ -32,6 +32,11 @@ export default {
     const watches = (game.watch ?? []).filter(({ turn }) => [50, 100, 150, 200].includes(turn));
     for (const [turn, snapshots] of groupBy(watches, ({ turn }) => turn)) {
       const target = [4, 8, 12, 15][turn / 50 - 1]!;
+      for (const { civ, warWearinessAmenitiesLost } of snapshots)
+        if (warWearinessAmenitiesLost !== undefined)
+          rows.push(
+            row(`T${turn} seat ${civ}: amenities lost to war weariness`, warWearinessAmenitiesLost),
+          );
       rows.push(
         row(
           `T${turn}: median capital population (reference ${target})`,

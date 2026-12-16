@@ -167,7 +167,7 @@ export {
   housingMultiplier,
   waterHousing,
 } from '#rules/cities/economy.ts';
-export { amenities, amenitySurplus } from '#rules/cities/amenities.ts';
+export { amenities, amenitySurplus, warWearinessAmenityLoss } from '#rules/cities/amenities.ts';
 export { specialistOptions } from '#rules/cities/specialists.ts';
 export { goldBalance } from '#rules/cities/treasury.ts';
 export { projectActive, projectProduction } from '#rules/districts/projects.ts';

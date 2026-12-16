@@ -7,6 +7,7 @@ import {
   partnerTradeGold,
   routeYields,
   tradeCapacity,
+  warWearinessAmenityLoss,
 } from '#rules/api.ts';
 import type { createContext, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
@@ -43,6 +44,14 @@ export function watchSnapshot(
     cities: cities.length,
     housing: cities.map((city) => housingMultiplier(state, ctx, city)),
     amenities: cities.map((city) => amenitySurplus(state, ctx, city)),
+    ...([50, 100, 150, 200].includes(turn)
+      ? {
+          warWearinessAmenitiesLost: cities.reduce(
+            (sum, city) => sum + warWearinessAmenityLoss(state, ctx, city),
+            0,
+          ),
+        }
+      : {}),
     unrest: cities.filter((city) => amenities(state, ctx, city).unrest).length,
     specialists: cities.map(({ focus, specialists }) => ({
       focus,
