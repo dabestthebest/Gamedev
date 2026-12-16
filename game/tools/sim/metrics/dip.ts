@@ -4,7 +4,7 @@ import { eventsOf, median, pct, row } from '../measure.ts';
 export default {
   id: 'dip',
   doc: 'diplomacy.md',
-  collect(game, events) {
+  collect(game, events, _snapshots, rules) {
     const majors = new Set(game.majors.map(({ civ }) => civ));
     const key = (a: number, b: number) => (a < b ? `${a}/${b}` : `${b}/${a}`);
     const active = new Map<string, { turn: number; captured: boolean }>();
@@ -50,6 +50,34 @@ export default {
       row('Median completed major war length (turns)', median(lengths), 10, 25),
       row('Major wars over 40 turns without a capture', long, undefined, 0),
     ];
+    if (game.diplomacyDecisions) {
+      const majorWars = (game.wars ?? []).filter(({ kind }) => kind === 'Major');
+      const { forcedWhitePeace, denouncements } = game.diplomacyDecisions;
+      const value = pct(
+        forcedWhitePeace.filter(({ a, b }) => majors.has(a) && majors.has(b)).length,
+        majorWars.length,
+      );
+      const limit = rules?.constants.WATCH?.FORCED_WHITE_PEACE_LIMIT_PCT;
+      const peace = row('Major wars ending in forced white peace (%)', value);
+      rows.push(
+        limit === undefined
+          ? peace
+          : {
+              ...peace,
+              band: `< ${limit}`,
+              warning: value !== null && value >= limit,
+            },
+      );
+      for (const { civ } of game.majors)
+        for (const origin of ['hostile', 'attitudeDrop', 'plannedWar'] as const)
+          rows.push(
+            row(
+              `Seat ${civ}: ${origin} denunciations`,
+              denouncements.filter((decision) => decision.civ === civ && decision.origin === origin)
+                .length,
+            ),
+          );
+    }
     for (const turn of [50, 100, 150]) {
       const attitudes = (game.watch ?? [])
         .filter((sample) => sample.turn === turn)

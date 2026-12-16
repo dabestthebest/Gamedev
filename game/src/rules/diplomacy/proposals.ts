@@ -109,6 +109,7 @@ function evaluateProposal(
   from: CivId,
   to: CivId,
   terms: ProposalTerms,
+  observe = false,
 ) {
   if (terms.kind === 'jointWar') return evaluateJointWar(state, ctx, from, to, terms);
   if (terms.kind === 'deal') {
@@ -119,7 +120,16 @@ function evaluateProposal(
     terms.kind === 'peace'
       ? state.civs[to]?.kind === 'cityState'
         ? peaceAnswer(state, ctx.rules, to, from)
-        : evaluatePeace(state, ctx, to, from, { ...terms, give: terms.take, take: terms.give })
+        : evaluatePeace(
+            state,
+            ctx,
+            to,
+            from,
+            { ...terms, give: terms.take, take: terms.give },
+            observe && ctx.observeForcedWhitePeace
+              ? () => ctx.observeForcedWhitePeace?.(from, to)
+              : undefined,
+          )
       : terms.kind === 'promise'
         ? evaluatePromise(state, ctx.rules, from, to, terms.promise)
         : terms.kind === 'demand'
@@ -160,7 +170,7 @@ export const propose: CommandHandler<CommandOf<'Propose'>, Ruleset> = {
       state.diplomacy.proposals[id] = proposal;
       return;
     }
-    const { reason, gap } = evaluateProposal(state, ctx, from, to, terms);
+    const { reason, gap } = evaluateProposal(state, ctx, from, to, terms, true);
     answer(state, ctx, proposal, !reason, reason, gap);
   },
   legal(state, civ, ctx) {

@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Depends on | [WP-177](WP-177-report-religious-economy-watches.md) |
-| Unblocks | — |
+| Unblocks | [WP-179](WP-179-report-diplomacy-decisions.md) |
 | Owned rules | — |
 
 1. **WP-178-AC1.** For majors ending with domination focus, report Honor kill grants as a share of lifetime culture; warn above the authored 25% (TEST-490, POL-540).

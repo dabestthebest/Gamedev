@@ -59,6 +59,12 @@ export async function runGame(
   ctx.observeWar = wars.observe;
   const religiousWatches = religionWatch(ctx);
   const cityStateWatches = cityStateWatch(ctx);
+  const diplomacyDecisions = {
+    forcedWhitePeace: [] as { a: number; b: number }[],
+    denouncements: [] as { civ: number; origin: 'hostile' | 'attitudeDrop' | 'plannedWar' }[],
+  };
+  ctx.observeDenouncement = (civ, origin) => diplomacyDecisions.denouncements.push({ civ, origin });
+  ctx.observeForcedWhitePeace = (a, b) => diplomacyDecisions.forcedWhitePeace.push({ a, b });
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   const siteProgress = siteProgressWatch();
@@ -300,6 +306,7 @@ export async function runGame(
       income: economy.income,
       greatWorkCulture: economy.greatWorkCulture,
       cityStateWatches: cityStateWatches.result(state),
+      diplomacyDecisions,
       lifetimeCulture: Object.fromEntries(
         majors.map(({ civ }) => [civ, state?.culture.civs[civ]?.lifetime ?? 0]),
       ),

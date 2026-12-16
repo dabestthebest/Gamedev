@@ -622,6 +622,7 @@ export interface Constants {
     FAITH_HOLY_SITE_T60_MIN: number;
     FAITH_NO_HOLY_SITE_MAX: number;
     FAITH_NO_HOLY_SITE_MIN: number;
+    FORCED_WHITE_PEACE_LIMIT_PCT: Pct;
     GREAT_WORK_CULTURE_MAX_PCT: Pct;
     GREAT_WORK_CULTURE_MIN_PCT: Pct;
     HONOR_CULTURE_MAX_PCT: Pct;

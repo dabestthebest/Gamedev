@@ -113,6 +113,7 @@ export function evaluatePeace(
   civ: CivId,
   other: CivId,
   terms: PeaceTerms,
+  onForcedWhitePeace?: () => void,
 ): I18nKey | null {
   const dip = ctx.rules.constants.DIP!;
   const war = pairOf(state, civ, other)?.war;
@@ -127,7 +128,10 @@ export function evaluatePeace(
     Math.floor(
       state.civs[civ]!.warWeariness / ctx.rules.constants.CITY!.WAR_WEARINESS_PER_AMENITY!,
     ) >= dip.PEACE_WW_AMENITIES!;
-  if ((stalemate || exhausted) && net >= 0 && givenCities === 0) return null;
+  if ((stalemate || exhausted) && net >= 0 && givenCities === 0) {
+    if (!terms.give.length && !terms.take.length) onForcedWhitePeace?.();
+    return null;
+  }
   const score = warScore(state, ctx.rules, civ, other);
   if (
     score >= dip.PEACE_REFUSE_SCORE! &&
