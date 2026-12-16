@@ -1,4 +1,5 @@
 import {
+  campGold,
   isVisible,
   predict,
   publicAvailableMoments,
@@ -68,8 +69,7 @@ export function planCamp(
     ({ id }) => id === 'moment.camp_destroyed',
   );
   const value =
-    (rules.constants.WORLD?.CAMP_GOLD_BASE ?? 25) +
-    (rules.constants.WORLD?.CAMP_GOLD_PER_ERA ?? 10) * view.management.era() +
+    campGold(rules, view.management.era()) / 10 +
     Number(moment?.score ?? 0) * rules.constants.AI!.LUMP_TURNS! +
     t.CAMP_SOURCE_VALUE!;
   const options = view.automation

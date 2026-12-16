@@ -42,7 +42,7 @@ export function healUnits(state: GameState, ctx: RulesContext<Ruleset>) {
     if (state.civs[unit.owner]?.kind === 'barbarian') {
       amount =
         state.world.camps[unit.tile] && unitSlot(ctx.rules, unit.type) !== 'ship'
-          ? (ctx.rules.constants.WORLD?.BARB_CAMP_HEAL ?? 15)
+          ? ctx.rules.constants.WORLD!.BARB_CAMP_HEAL!
           : 0;
     } else if (unitSlot(ctx.rules, unit.type) === 'ship') {
       amount =

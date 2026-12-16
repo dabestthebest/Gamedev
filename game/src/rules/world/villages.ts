@@ -19,6 +19,7 @@ import { XP_THRESHOLDS } from '#rules/units/promotions.ts';
 import { revealTiles } from '#rules/visibility/memory.ts';
 import { isExplored } from '#rules/visibility/selectors.ts';
 import { civEraIndex } from './clearCamp.ts';
+import { scaleWorldReward } from './rewards.ts';
 import type { VillageOffer } from './slice.ts';
 
 type Condition =
@@ -66,9 +67,9 @@ function nearestCity(state: Readonly<GameState>, civ: CivId, tile: TileIndex) {
 }
 
 function mapReveal(state: Readonly<GameState>, rules: Ruleset, civ: CivId, from: TileIndex) {
-  const { WORLD } = rules.constants;
-  const center = WORLD?.VILLAGE_MAP_CENTER_DIST ?? 4;
-  const radius = WORLD?.VILLAGE_MAP_RADIUS ?? 4;
+  const world = rules.constants.WORLD!;
+  const center = world.VILLAGE_MAP_CENTER_DIST!;
+  const radius = world.VILLAGE_MAP_RADIUS!;
   return orderedTiles(state, from, center)
     .filter(({ dist }) => dist === center)
     .map(({ tile }) => {
@@ -85,7 +86,8 @@ function mapReveal(state: Readonly<GameState>, rules: Ruleset, civ: CivId, from:
 function offeredRows(state: Readonly<GameState>, rules: Ruleset, unit: Unit, tile: TileIndex) {
   const civ = unit.owner;
   const era = civEraIndex(state, rules, civ);
-  const n = rules.constants.WORLD?.VILLAGE_OPTIONS ?? 2;
+  const world = rules.constants.WORLD!;
+  const n = world.VILLAGE_OPTIONS!;
   const rows = ((rules.order.reward ?? []) as readonly VillageRewardId[])
     .map((id) => rewardRow(rules, id))
     .filter(({ conditions }) =>
@@ -106,7 +108,7 @@ function offeredRows(state: Readonly<GameState>, rules: Ruleset, unit: Unit, til
           case 'mapUnexplored':
             return (
               (mapReveal(state, rules, civ, tile)?.unknown ?? 0) >=
-              (rules.constants.WORLD?.VILLAGE_MAP_MIN_UNEXPLORED ?? 10)
+              world.VILLAGE_MAP_MIN_UNEXPLORED!
             );
         }
       }),
@@ -174,16 +176,16 @@ function rewardPreview(
   const { rules } = ctx;
   const row = rewardRow(rules, chosen);
   const era = civEraIndex(state, rules, civ);
-  const { WORLD } = rules.constants;
-  const scaled = (value: number) => scaledReward(value, era, WORLD?.VILLAGE_ERA_STEP_PCT ?? 50);
-  const gold = { kind: 'gold', amount: scaled(WORLD?.VILLAGE_GOLD ?? 50) } as const;
+  const world = rules.constants.WORLD!;
+  const scaled = (value: number) => scaleWorldReward(rules, value, era);
+  const gold = { kind: 'gold', amount: scaled(world.VILLAGE_GOLD!) } as const;
   switch (row.kind) {
     case 'gold':
       return gold;
     case 'faith':
-      return { kind: row.kind, amount: scaled(WORLD?.VILLAGE_FAITH ?? 15) } as const;
+      return { kind: row.kind, amount: scaled(world.VILLAGE_FAITH!) } as const;
     case 'culture':
-      return { kind: row.kind, amount: scaled(WORLD?.VILLAGE_CULTURE ?? 15) } as const;
+      return { kind: row.kind, amount: scaled(world.VILLAGE_CULTURE!) } as const;
     case 'population': {
       const city = nearestCity(state, civ, tile);
       return city ? ({ kind: row.kind, amount: 1, city: city.id } as const) : gold;
@@ -211,7 +213,7 @@ function rewardPreview(
     case 'xp': {
       const unit = state.units[offer.unit];
       if (unit?.owner !== civ) return gold;
-      const base = WORLD?.VILLAGE_XP ?? 10;
+      const base = world.VILLAGE_XP!;
       const after = previewUnitXp(state, ctx, unit, base);
       return {
         kind: row.kind,
@@ -240,16 +242,11 @@ function rewardPreview(
   }
 }
 
-function scaledReward(value: number, era: number, step: number) {
-  return Math.floor((value * 10 * (100 + step * era)) / 100);
-}
-
 function villageGold(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
-  const { WORLD } = rules.constants;
-  return scaledReward(
-    WORLD?.VILLAGE_GOLD ?? 50,
+  return scaleWorldReward(
+    rules,
+    rules.constants.WORLD!.VILLAGE_GOLD!,
     civEraIndex(state, rules, civ),
-    WORLD?.VILLAGE_ERA_STEP_PCT ?? 50,
   );
 }
 
