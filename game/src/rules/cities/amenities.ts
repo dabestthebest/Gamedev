@@ -17,10 +17,15 @@ const lastCombat = 'cities.ww_combat_turn';
 const atWar = (state: Readonly<GameState>, a: number, b: number) =>
   state.diplomacy.pairs[`${Math.min(a, b)}:${Math.max(a, b)}`]?.status === 'war';
 
-function fatigue(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+export function warWearinessAmenityLoss(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+) {
   let left = Math.floor(
     state.civs[city.owner]!.warWeariness / count(ctx, 'WAR_WEARINESS_PER_AMENITY', 50),
   );
+  if (left <= 0) return 0;
   const cities = Object.values(state.cities)
     .filter(({ owner }) => owner === city.owner)
     .sort(
@@ -68,7 +73,7 @@ export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Rul
         : sum,
     0,
   );
-  return flat - fatigue(state, ctx, city) - need(ctx, city);
+  return flat - warWearinessAmenityLoss(state, ctx, city) - need(ctx, city);
 }
 
 export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {

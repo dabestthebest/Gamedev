@@ -407,6 +407,8 @@ WP-113a exposes the LOY-800 selectors through `rules/api.ts`. Forecasts return l
 
 WP-126j and WP-126k expose the round-seat successor, district-project production and activity queries, and loyalty's city-garrison predicate through `rules/api.ts` for TEST-490 simulation reporting.
 
+WP-175 exposes `warWearinessAmenityLoss(state, ctx, city)` through `rules/api.ts` for TEST-490. It returns the city's allocated CITY-500 loss in whole amenities after applying the city caps and never changes state.
+
 WP-132a registers the whole-unit `unitCap.flat` effect and the REL constants for Missionaries and Inquisitions. Faith prices round in whole faith before conversion to treasury tenths.
 
 WP-133a activates `purchase.allow` and the existing `city.hasActiveBuilding`, `tile.followsOwnReligion`, and `combat.targetFollowsOwnReligion` condition contracts. WP-133 resolves their targets at purchase, city effect, and combat evaluation time.

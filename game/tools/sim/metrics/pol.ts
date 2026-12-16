@@ -55,6 +55,8 @@ export default {
           row(
             `Seat ${civ}: Legalism Monument grants`,
             legalism.filter(({ source }) => source.civ === civ).length,
+            watch?.LEGALISM_MONUMENTS_MIN,
+            watch?.LEGALISM_MONUMENTS_MAX,
           ),
         );
       if (twentieth?.focus === 'culture') {
@@ -103,8 +105,28 @@ export default {
           policies.filter(({ policy }) => tree(policy) === id).length,
           policies.length,
         );
-        rows.push(row(`${id}: policy adoption share (%)`, share));
+        rows.push(
+          row(
+            `${id}: policy adoption share (%)`,
+            share,
+            watch?.POLICY_TREE_SHARE_MIN_PCT,
+            watch?.POLICY_TREE_SHARE_MAX_PCT,
+          ),
+        );
       }
+      const first = new Map<number, (typeof policies)[number]>();
+      const majors = new Set(game.majors.map(({ civ }) => civ));
+      for (const adoption of policies)
+        if (majors.has(adoption.civ) && !first.has(adoption.civ)) first.set(adoption.civ, adoption);
+      rows.push(
+        row(
+          'Tradition share of first policies (%)',
+          pct(
+            [...first.values()].filter(({ policy }) => tree(policy) === 'ptree.tradition').length,
+            first.size,
+          ),
+        ),
+      );
     }
     const utopia = eventsOf(events, 'ProjectCompleted').findLast(
       ({ project }) => project === 'proj.utopia',

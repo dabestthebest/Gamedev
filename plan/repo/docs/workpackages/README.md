@@ -304,7 +304,9 @@ Run all world systems and examine a seeded spectator report.
 | <a id="wp-170"></a>[WP-170: Centralize gameplay defaults](WP-170-centralize-gameplay-defaults.md) | G | — | — |
 | <a id="wp-171"></a>[WP-171: Check shipped content authoring](WP-171-content-authoring-check.md) | H | [WP-071](#wp-071) | — |
 | <a id="wp-172"></a>[WP-172: Separate shipped balance approval from mechanics fixtures](WP-172-separate-balance-snapshot-from-fixtures.md) | H | [WP-008](#wp-008) | — |
-| <a id="wp-173"></a>[WP-173: Register policy adoption bands](WP-173-register-policy-adoption-bands.md) | H | [WP-169](#wp-169) | — |
+| <a id="wp-173"></a>[WP-173: Register policy adoption bands](WP-173-register-policy-adoption-bands.md) | H | [WP-169](#wp-169) | [WP-174](#wp-174) |
+| <a id="wp-174"></a>[WP-174: Report policy adoption watches](WP-174-report-policy-adoption-watches.md) | H | [WP-173](#wp-173) | [WP-175](#wp-175) |
+| <a id="wp-175"></a>[WP-175: Report war-weariness amenity loss](WP-175-report-war-weariness-amenities.md) | H | [WP-174](#wp-174) | — |
 | <a id="wp-126"></a>[WP-126: Report simulation metrics and map fairness](WP-126-report-simulation-metrics-and-map-fairness.md) | H | [WP-101](#wp-101), [WP-125](#wp-125), [WP-126a](#wp-126a), [WP-126b](#wp-126b), [WP-126c](#wp-126c) | `TEST-450..TEST-460`, `TEST-490`, `TEST-760` |
 | <a id="wp-127"></a>[WP-127: Publish era timeline and selectors](WP-127-publish-era-timeline-and-selectors.md) | C | [WP-103](#wp-103), [WP-127a](#wp-127a) | `ERA-610..ERA-730` |
 | <a id="wp-127a"></a>[WP-127a: Forecast dedications](WP-127a-forecast-dedications.md) | C | [WP-102](#wp-102) | Partial rule; see brief |
