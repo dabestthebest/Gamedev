@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import { chooseVillageReward } from '#ai/villageRewards.ts';
 import { applyCommand, campGold, productionRemaining, unitProductionCost } from '#rules/api.ts';
+import { transact } from '#rules/engine/transaction.ts';
+import world from '#rules/world/system.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset, withRules } from '#tests/support/ruleset.ts';
-import { applyOverrides } from '#tools/sim/overrides.ts';
+import { applyOverrides, constantOverrides } from '#tools/sim/overrides.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 test('WP-170-AC1 ARCH-760 WORLD-410: camp gold uses the authored amount and era step', () => {
@@ -12,6 +14,30 @@ test('WP-170-AC1 ARCH-760 WORLD-410: camp gold uses the authored amount and era 
     applyOverrides(raw, { constants: { WORLD: { CAMP_GOLD_BASE: 12.5, CAMP_GOLD_PER_ERA: 2 } } }),
   );
   expect(campGold(rules, 1)).toBe(145);
+});
+
+test('WP-170-AC1 WORLD-120 WORLD-130: simulator overrides change camp placement and spawn delay', () => {
+  const rules = loadRuleset((raw) =>
+    applyOverrides(
+      raw,
+      constantOverrides(['WORLD.CAMP_NEAR_CITY_MAX=5', 'WORLD.BARB_FIRST_SPAWN_DELAY=7']),
+    ),
+  );
+  const { state, ctx, units } = makeState(['gA' + 'g.'.repeat(19)], {
+    rules,
+    turn: 10,
+    units: { A: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.A! }, ctx).ok).toBe(true);
+  state.world.nextCampTurn = 10;
+  transact(state, ctx, [world], (tx) => world.roundSteps.barbarians(state, tx), {
+    logged: new Set(),
+    depthMax: 8,
+    deliver: true,
+  });
+  expect(Object.values(state.world.camps)).toEqual([
+    expect.objectContaining({ tile: 5, nextSpawnTurn: 17 }),
+  ]);
 });
 
 test('WP-170-AC2 WP-170-AC3 TRADE-100 CITY-600: production and the AI quote use the same unit prices', () => {

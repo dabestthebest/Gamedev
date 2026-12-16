@@ -18,15 +18,15 @@ function distanceFrom(state: Readonly<GameState>, tile: TileIndex) {
 }
 
 export function campCap(state: Readonly<GameState>, rules: Ruleset) {
-  const c = rules.constants.WORLD;
+  const c = rules.constants.WORLD!;
   const land = state.map.tiles.filter(({ landmass }) => landmass > 0).length;
-  const divisor = c?.CAMP_CAP_LAND_PER_CAMP ?? 100;
+  const divisor = c.CAMP_CAP_LAND_PER_CAMP!;
   const cap = Math.min(
-    c?.CAMP_CAP_MAX ?? 12,
-    Math.max(c?.CAMP_CAP_MIN ?? 2, Math.floor((2 * land + divisor) / (2 * divisor))),
+    c.CAMP_CAP_MAX!,
+    Math.max(c.CAMP_CAP_MIN!, Math.floor((2 * land + divisor) / (2 * divisor))),
   );
   return state.meta.setup.barbarians === 'raging'
-    ? Math.floor((cap * (c?.RAGING_CAP_PCT ?? 150)) / 100)
+    ? Math.floor((cap * c.RAGING_CAP_PCT!) / 100)
     : cap;
 }
 
@@ -60,13 +60,11 @@ function guard(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId, tile:
 
 function attempt(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId) {
   const { world, meta } = state;
-  const c = ctx.rules.constants.WORLD;
+  const c = ctx.rules.constants.WORLD!;
   if (meta.turn < world.nextCampTurn) return;
   world.nextCampTurn =
     meta.turn +
-    (meta.setup.barbarians === 'raging'
-      ? (c?.RAGING_ATTEMPT_INTERVAL ?? 4)
-      : (c?.CAMP_ATTEMPT_INTERVAL ?? 8));
+    (meta.setup.barbarians === 'raging' ? c.RAGING_ATTEMPT_INTERVAL! : c.CAMP_ATTEMPT_INTERVAL!);
   if (Object.keys(world.camps).length >= campCap(state, ctx.rules)) return;
   const legal = state.map.tiles.flatMap((_, tile) =>
     isLegalCampSite(state, ctx, tile) ? [tile] : [],
@@ -75,16 +73,14 @@ function attempt(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId) {
   const majors = Object.values(state.cities)
     .filter(({ owner }) => state.civs[owner]?.kind === 'major')
     .map(({ tile }) => distanceFrom(state, tile));
-  const near = legal.filter((tile) =>
-    majors.some((dist) => dist(tile) <= (c?.CAMP_NEAR_CITY_MAX ?? 10)),
-  );
+  const near = legal.filter((tile) => majors.some((dist) => dist(tile) <= c.CAMP_NEAR_CITY_MAX!));
   const tile = pick(meta.rng.barbarians, near.length ? near : legal);
   const id = guard(state, ctx, owner, tile);
   if (id === null) return;
   world.camps[tile] = {
     tile,
     created: meta.turn,
-    nextSpawnTurn: meta.turn + (c?.BARB_FIRST_SPAWN_DELAY ?? 4),
+    nextSpawnTurn: meta.turn + c.BARB_FIRST_SPAWN_DELAY!,
     spawns: 0,
     guard: id,
   };
@@ -116,7 +112,7 @@ function spawnTile(state: Readonly<GameState>, rules: Ruleset, camp: Camp, naval
 
 function spawnDue(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId, camp: Camp) {
   const { world, meta } = state;
-  const c = ctx.rules.constants.WORLD;
+  const c = ctx.rules.constants.WORLD!;
   const raging = meta.setup.barbarians === 'raging';
   if (camp.nextSpawnTurn > meta.turn) return;
   if (camp.guard === null) {
@@ -127,17 +123,15 @@ function spawnDue(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId, ca
     const distance = distanceFrom(state, camp.tile);
     const local = Object.values(state.units).filter(
       (unit) =>
-        unit.owner === owner &&
-        !guards.has(unit.id) &&
-        distance(unit.tile) <= (c?.BARB_LOCAL_RADIUS ?? 4),
+        unit.owner === owner && !guards.has(unit.id) && distance(unit.tile) <= c.BARB_LOCAL_RADIUS!,
     ).length;
-    if (local >= (raging ? (c?.RAGING_LOCAL_CAP ?? 3) : (c?.BARB_LOCAL_CAP ?? 2))) return;
+    if (local >= (raging ? c.RAGING_LOCAL_CAP! : c.BARB_LOCAL_CAP!)) return;
     const naval =
-      meta.turn >= (c?.BARB_NAVAL_START_TURN ?? 30) && camp.spawns % 2 === 1
+      meta.turn >= c.BARB_NAVAL_START_TURN! && camp.spawns % 2 === 1
         ? bestUnitKnownByHalf(state, ctx.rules, 'naval')
         : null;
     const coast = naval ? spawnTile(state, ctx.rules, camp, true) : undefined;
-    const ranged = (world.spawnCount + 1) % (c?.BARB_RANGED_EVERY ?? 3) === 0;
+    const ranged = (world.spawnCount + 1) % c.BARB_RANGED_EVERY! === 0;
     const type =
       coast !== undefined
         ? naval
@@ -151,10 +145,9 @@ function spawnDue(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId, ca
     camp.spawns++;
     if (coast === undefined) world.spawnCount++;
   }
-  const interval =
-    (c?.BARB_SPAWN_INTERVAL ?? 10) + int(meta.rng.barbarians, 0, c?.BARB_SPAWN_JITTER ?? 2);
+  const interval = c.BARB_SPAWN_INTERVAL! + int(meta.rng.barbarians, 0, c.BARB_SPAWN_JITTER!);
   camp.nextSpawnTurn =
-    meta.turn + (raging ? Math.floor((interval * (c?.RAGING_SPAWN_PCT ?? 50)) / 100) : interval);
+    meta.turn + (raging ? Math.floor((interval * c.RAGING_SPAWN_PCT!) / 100) : interval);
 }
 
 export function stepCamps(state: GameState, ctx: RulesContext<Ruleset>) {
