@@ -1,6 +1,9 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import type { AnySchemaObject } from 'ajv';
-import { buildRuleset } from '#data/ruleset.ts';
+import { buildRuleset, RulesetError } from '#data/ruleset.ts';
+import { checkAuthoring } from './check-authoring.ts';
+
+const rulesRoot = new URL('../data/rules/', import.meta.url);
 
 export function readJson(root: URL): Record<string, unknown> {
   const files: Record<string, unknown> = Object.create(null);
@@ -19,9 +22,7 @@ export function readJson(root: URL): Record<string, unknown> {
   return files;
 }
 
-export function loadRuleset(edit?: (raw: Record<string, unknown>) => void) {
-  const raw = readJson(new URL('../data/rules/', import.meta.url));
-  edit?.(raw);
+function buildFromDiskSchemas(raw: Record<string, unknown>) {
   const schemas = readJson(new URL('../data/schema/', import.meta.url)) as Record<
     string,
     AnySchemaObject
@@ -31,9 +32,32 @@ export function loadRuleset(edit?: (raw: Record<string, unknown>) => void) {
   return buildRuleset(raw, schemas);
 }
 
+export function loadRuleset(edit?: (raw: Record<string, unknown>) => void) {
+  const raw = readJson(rulesRoot);
+  edit?.(raw);
+  return buildFromDiskSchemas(raw);
+}
+
+export function validateShippedData(
+  edit?: (raw: Record<string, unknown>, english: Record<string, unknown>) => void,
+) {
+  const raw = readJson(rulesRoot);
+  const english = readJson(new URL('../data/i18n/en/', import.meta.url));
+  edit?.(raw, english);
+  const problems = checkAuthoring(raw, english);
+  try {
+    const rules = buildFromDiskSchemas(raw);
+    if (!problems.length) return rules;
+  } catch (error) {
+    if (!(error instanceof RulesetError)) throw error;
+    problems.push(...error.problems);
+  }
+  throw new RulesetError(problems);
+}
+
 if (import.meta.main) {
   try {
-    const rules = loadRuleset();
+    const rules = validateShippedData();
     console.log(
       `Ruleset ${rules.version}: ${Object.keys(rules.records).length} records validated.`,
     );
