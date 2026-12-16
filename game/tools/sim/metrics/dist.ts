@@ -1,5 +1,5 @@
 import type { Collector } from '../collectors.ts';
-import { eventsOf, median, pct, row } from '../measure.ts';
+import { eventsOf, groupBy, median, pct, row } from '../measure.ts';
 
 export default {
   id: 'dist',
@@ -103,6 +103,18 @@ export default {
           : null,
       ),
     ];
+    const unlocks = game.majors.flatMap(({ probes }) =>
+      (probes ?? []).filter(({ id }) => id === 'P4'),
+    );
+    for (const [era, entries] of groupBy(unlocks, ({ era }) => era))
+      rows.push(
+        row(
+          `${era}: nominal capital wonder build time at unlock, excluding chops (turns)`,
+          median(entries.map(({ nominalTurns }) => nominalTurns)),
+          rules?.constants.WATCH?.CAPITAL_WONDER_UNLOCK_MIN_TURNS,
+          rules?.constants.WATCH?.CAPITAL_WONDER_UNLOCK_MAX_TURNS,
+        ),
+      );
     for (const { focus, kind, total, chop, harvest } of game.siteProgress ?? []) {
       const label = `${focus ?? 'unassigned'}: ${kind} progress`;
       rows.push(

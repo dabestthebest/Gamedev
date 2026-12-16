@@ -37,13 +37,17 @@ function refusal(state: Readonly<GameState>, rules: Ruleset, civ: CivId, target:
     return 'ERR_DIP_AI_GATE';
   if (state.civs.some(({ id }) => !atWar(state, civ, id) && denounced(state, rules, civ, id)))
     return 'ERR_DIP_AI_GATE';
+  return denouncementOrigin(state, rules, civ, target) ? null : 'ERR_DIP_AI_GATE';
+}
+
+function denouncementOrigin(state: Readonly<GameState>, rules: Ruleset, civ: CivId, target: CivId) {
+  const dip = rules.constants.DIP!;
   const current = attitude(state, rules, civ, target)?.total ?? 0;
   const past = viewOf(state, civ, target)?.attitudeHistory ?? [];
-  return current <= dip.DENOUNCE_HOSTILE! ||
-    (current <= dip.UNFRIENDLY_MAX! && Math.max(...past) - current >= dip.DENOUNCE_DROP!) ||
-    state.ai[civ]?.plannedWar?.target === target
-    ? null
-    : 'ERR_DIP_AI_GATE';
+  if (current <= dip.DENOUNCE_HOSTILE!) return 'hostile';
+  if (current <= dip.UNFRIENDLY_MAX! && Math.max(...past) - current >= dip.DENOUNCE_DROP!)
+    return 'attitudeDrop';
+  return state.ai[civ]?.plannedWar?.target === target ? 'plannedWar' : null;
 }
 
 export function denouncementBlocks(
@@ -68,6 +72,10 @@ export const denounce: CommandHandler<CommandOf<'Denounce'>, Ruleset> = {
   apply(state, { civ, target }, ctx) {
     const { rules } = ctx;
     const dip = rules.constants.DIP!;
+    if (ctx.observeDenouncement && !state.civs[civ]?.isHuman) {
+      const origin = denouncementOrigin(state, rules, civ, target);
+      if (origin) ctx.observeDenouncement(civ, origin);
+    }
     viewOf(state, civ, target)!.denounced = state.meta.turn;
     changeGrievances(state, target, civ, 'other', dip.G_DENOUNCE!);
     applyAttitudeModifier(state, ctx, target, civ, 'attitude.denounced_us');

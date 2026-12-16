@@ -33,6 +33,7 @@ export function grantWonderProduction(
   const row = ctx.rules.records[site.wonder];
   if (typeof row?.cost !== 'number' || typeof row.era !== 'string') return;
   const production = pctOf(row.cost, matchEras.includes(row.era) ? matchPct : otherPct);
+  ctx.observeProduction?.(state, city.owner, 'other', production);
   ctx.observeSiteProgress?.(
     city.owner,
     'wonder',

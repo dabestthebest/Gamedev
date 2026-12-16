@@ -83,6 +83,13 @@ export default {
       row('Improvement pillages censored before repair', censoredTimes.length),
       row('Median observed turns for censored improvement pillages', median(censoredTimes)),
     ];
+    if (game.earlyProduction)
+      rows.push(
+        row(
+          'Share of pre-T60 major production from chops (%)',
+          pct(game.earlyProduction.chop, game.earlyProduction.total),
+        ),
+      );
     for (const war of game.wars ?? []) {
       const label = warWatchLabel(war);
       rows.push(row(`${label}: pillage events`, war.pillages));

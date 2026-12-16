@@ -179,7 +179,7 @@ export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
 export { prophetCost } from '#rules/religion/prophets.ts';
 export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';
-export { policyDeferredOwners } from '#rules/culture/policies.ts';
+export { empireCulture, policyDeferredOwners } from '#rules/culture/policies.ts';
 export {
   canAdopt,
   cultureIncome,
@@ -216,6 +216,7 @@ export { tradableItems } from '#rules/diplomacy/tradableItems.ts';
 export { canPlunderTrader } from '#rules/trade/lifecycle.ts';
 export { traderRange } from '#rules/trade/paths.ts';
 export { unitSlot } from '#rules/units/placement.ts';
+export { supplyStatus } from '#rules/units/supply.ts';
 export { militaryPower } from '#rules/units/selectors.ts';
 export { villageOfferPreview } from '#rules/world/villages.ts';
 

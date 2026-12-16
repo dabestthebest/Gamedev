@@ -21,6 +21,9 @@ export default {
           ];
     return [
       ...siege,
+      ...(record.supply ?? []).map(({ turn, civ, gated, unsupplied }) =>
+        row(`T${turn} seat ${civ}: unsupplied gated units (%)`, pct(unsupplied, gated)),
+      ),
       ...(record.income ?? []).flatMap(({ civ, focus, gold, upkeep, net }) => [
         row(`T150 seat ${civ}: unit upkeep share of gold income (%)`, pct(upkeep, gold)),
         ...(focus === 'domination'

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Ruleset } from '#data/ruleset.ts';
 import { createSave } from '#host/persistence/save.ts';
 import { MemorySaveStore } from '#host/persistence/store.ts';
-import { createContext, createGame, hashState } from '#rules/api.ts';
+import { createContext, createGame, hashState, supplyStatus } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
 import { startSiteScore } from '#rules/setup.ts';
 import { playRounds } from '../lib/drive.ts';
@@ -19,6 +19,8 @@ import { captureRetention } from './capture-retention.ts';
 import { settlementWatch } from './settlement-watch.ts';
 import { warWatch } from './war-watch.ts';
 import { religionWatch } from './religion-watch.ts';
+import { cityStateWatch } from './city-state-watch.ts';
+import { earlyProductionWatch } from './early-production.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -57,6 +59,20 @@ export async function runGame(
   const wars = warWatch();
   ctx.observeWar = wars.observe;
   const religiousWatches = religionWatch(ctx);
+  const cityStateWatches = cityStateWatch(ctx);
+  const earlyProduction = earlyProductionWatch(ctx);
+  const diplomacyDecisions = {
+    forcedWhitePeace: [] as { a: number; b: number }[],
+    denouncements: [] as { civ: number; origin: 'hostile' | 'attitudeDrop' | 'plannedWar' }[],
+  };
+  ctx.observeDenouncement = (civ, origin) => diplomacyDecisions.denouncements.push({ civ, origin });
+  ctx.observeForcedWhitePeace = (a, b) => diplomacyDecisions.forcedWhitePeace.push({ a, b });
+  const namedEurekas = { attempts: 0, fallbacks: 0 };
+  ctx.observeNamedEureka = (fallback) => {
+    namedEurekas.attempts++;
+    if (fallback) namedEurekas.fallbacks++;
+  };
+  const supply: { turn: number; civ: number; gated: number; unsupplied: number }[] = [];
   let setup: GameSetup | null = null;
   let state: GameState | undefined;
   const siteProgress = siteProgressWatch();
@@ -137,8 +153,9 @@ export async function runGame(
       maxTurn: options.maxTurns,
       checkRound: options.checkInvariants !== 'off',
       beforeRound: (current) => economy.round(current, ctx),
-      onPlan: (civ, milliseconds) => {
+      onPlan: (civ, milliseconds, plannedCommands, turn) => {
         if (civ < majors.length) plans.push(milliseconds);
+        cityStateWatches.plan(civ, turn, plannedCommands);
       },
       onCommand(command, current, events) {
         commands.push(command);
@@ -214,8 +231,18 @@ export async function runGame(
             if (!sampleEmpire && !current.civs[seat.civ]?.alive) continue;
             const summary = empire(current, ctx, seat.civ);
             if (sampleEmpire) seat.samples[round] = summary;
-            if (current.civs[seat.civ]?.alive)
+            if (current.civs[seat.civ]?.alive) {
               watch.push(watchSnapshot(current, ctx, seat.civ, round, summary.gold));
+              if (sampleEmpire) {
+                const { gated, shortages } = supplyStatus(current, ctx, seat.civ);
+                supply.push({
+                  turn: round,
+                  civ: seat.civ,
+                  gated,
+                  unsupplied: shortages.reduce((sum, entry) => sum + entry.unsupplied.length, 0),
+                });
+              }
+            }
           }
         if (round === 140)
           mainlandBCity =
@@ -296,6 +323,15 @@ export async function runGame(
       sieges: siege.sieges,
       watch,
       income: economy.income,
+      greatWorkCulture: economy.greatWorkCulture,
+      cityStateWatches: cityStateWatches.result(state),
+      earlyProduction,
+      diplomacyDecisions,
+      namedEurekas,
+      supply,
+      lifetimeCulture: Object.fromEntries(
+        majors.map(({ civ }) => [civ, state?.culture.civs[civ]?.lifetime ?? 0]),
+      ),
       production: [...economy.production.values()],
       cityTurns: economy.cityTurns,
       traderTurns: economy.traderTurns,

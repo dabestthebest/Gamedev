@@ -12,6 +12,7 @@ import { simulationSetup } from './sim/setup.ts';
 import { quartiles } from './sim/statistics.ts';
 import {
   beliefPickRates,
+  militaristicQuestRate,
   policyCohortWatches,
   princeVictoryTypes,
   summarizeGames,
@@ -116,6 +117,10 @@ function markdown(
           `\n- Game ${error!.g}, turn ${error!.turn}, civ ${error!.civ}: ${error!.message}\n  ${reproduction(reproArgs, error!.g, data.meta.options.seed)}`,
       ),
       ...section('Seat fairness (informational)', summary.seats),
+      ...section(
+        'Quest issuance across games (city-states.md)',
+        militaristicQuestRate(games, rules),
+      ),
       ...section(
         'Belief picks across games (religion.md)',
         beliefPickRates(

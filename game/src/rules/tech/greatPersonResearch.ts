@@ -32,8 +32,10 @@ export function applyGreatPersonResearch(
   const { kind, tech, eras, count, pct, perMountain, perNaturalWonder } = effect.params;
   if (effect.kind === 'grant' && kind === 'eureka' && typeof tech === 'string') {
     const row = techRow(rules, tech as TechId);
-    if (!row || !hasEureka(row.id) || research.known.includes(row.id) || row.id in research.boosted)
-      fallback();
+    const fallsBack =
+      !row || !hasEureka(row.id) || research.known.includes(row.id) || row.id in research.boosted;
+    ctx.observeNamedEureka?.(fallsBack);
+    if (fallsBack) fallback();
     else boostTech(state, ctx, civ, row, 'greatPerson');
   } else if (
     effect.kind === 'grant' &&
