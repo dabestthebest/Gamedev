@@ -46,6 +46,7 @@
     "constants/test.json",
     "constants/map.json",
     "constants/balance.json",
+    "constants/watch.json",
     "ai-profiles.json"
   ]
 }

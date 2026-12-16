@@ -544,6 +544,8 @@ The exported file extension is `.civsave`.
 
 **ARCH-760** Constants: each design document's constants table becomes `data/rules/constants/<prefix>.json` of the form `{ "NAME": { "kind": "amount" | "moves" | "int" | "pct", "value": number } }`. `gen` emits `src/data/_generated/constants.ts` with a typed interface, so rules read `ctx.rules.constants.CITY.SETTLER_BASE_COST` (already converted). A constant is never duplicated between files; a rule that uses another document's constant reads it from that document's namespace. A constant that a design document stores only as a ruleset field (for example culture-policies.md's `UTOPIA_*`, which are fields of `proj.utopia` in `projects.json`) is not repeated in `constants/<prefix>.json` (ruling F5).
 
+The `WATCH` namespace registers cross-document TEST-490 report bands; these values grade observations and do not change simulation rules.
+
 **ARCH-770** The converted `Ruleset` (outline in Table 3.7) includes `order` arrays (ruleset file order) for every content category; rules iterate content in `order`, and the UI lists content in `order` unless a screen specifies another sort.
 
 **ARCH-780** All player-facing text lives in `data/i18n/en/<area>.json` (keys `UPPER_SNAKE`); content names and descriptions use keys derived from content IDs (`unit.warrior` gives `UNIT_WARRIOR_NAME` and `UNIT_WARRIOR_DESC`). Messages use `{name}` placeholders and the ICU plural subset `{n, plural, one {# turn} other {# turns}}` resolved with `Intl.PluralRules` in `client/ui/i18n`. `gen` emits the key union `I18nKey` from all string files; `data:check` fails on a missing or unused key. Rules emit keys and parameters only (G10).

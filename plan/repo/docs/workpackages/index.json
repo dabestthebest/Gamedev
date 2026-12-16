@@ -8060,13 +8060,16 @@
         "WP-126t"
       ],
       "owns": [
-        "data/rules/constants/balance.json",
+        "data/rules/constants/{balance,watch}.json",
+        "data/rules/manifest.json",
+        "docs/architecture.md",
         "src/data/_generated/constants.ts",
-        "tests/fixtures/ruleset/{FROZEN.json,constants/balance.json}",
+        "tests/fixtures/ruleset/{FROZEN.json,manifest.json,constants/balance.json,constants/watch.json}",
         "tests/fixtures/states/art-calibration.json",
         "tests/acceptance/wp-126s-register-remaining-watch-bands.test.ts",
+        "tools/sim/{metrics/era,metrics/map,summary}.ts",
         "docs/progress/log/WP-126s.md",
-        "docs/workpackages/{index.json,README.md,WP-126r-compare-simulation-cohorts.md,WP-126s-register-remaining-watch-bands.md}"
+        "docs/workpackages/{index.json,README.md,WP-126r-compare-simulation-cohorts.md,WP-126s-register-remaining-watch-bands.md,WP-126t-report-settlement-and-victory-watches.md,WP-126u-report-era-and-trade-watches.md}"
       ],
       "reads": [
         "AGENTS.md",

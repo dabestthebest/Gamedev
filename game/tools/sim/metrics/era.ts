@@ -44,7 +44,7 @@ export default {
       turn = starts;
       previous = event.era;
     }
-    const band = rules?.constants.BALANCE;
+    const band = rules?.constants.WATCH;
     rows.push(
       row(
         'Ancient median score',

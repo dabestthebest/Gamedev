@@ -80,7 +80,7 @@ export function summarizeGames(records: Game[], rules?: Ruleset) {
   const winsBy = (key: (game: Game) => string) => grouped(wins, key, ({ turn }) => turn);
   const winnerCiv = ({ majors, winner }: Game) =>
     majors.find(({ civ }) => civ === winner)?.civilization ?? 'none';
-  const band = rules?.constants.BALANCE;
+  const band = rules?.constants.WATCH;
   const shares = (key: (seat: Game['majors'][number]) => string) =>
     Object.fromEntries(
       [...group(majors, ({ seat }) => key(seat))].map(([id, rows]) => [

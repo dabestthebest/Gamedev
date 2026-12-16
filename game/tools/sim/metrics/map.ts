@@ -17,7 +17,7 @@ export default {
     if (game.mainlandBCity !== null)
       rows.push(row('Any major city on mainland B at T140', Number(game.mainlandBCity)));
     if (game.mainlandBFoundings) {
-      const band = rules?.constants.BALANCE;
+      const band = rules?.constants.WATCH;
       rows.push(
         row(
           'First major founding turn on mainland B',
