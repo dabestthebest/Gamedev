@@ -737,6 +737,8 @@ WP-071a registers religion labels, grouped city-state data, and the Era and Trad
 
 WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
 
+WP-170 registers `constants/world.json` as `WORLD` and exposes read-only camp and unit production quotes through the rules facade. The loader checks `WORLD` and `AIREWARDS` value bounds before fixed-point conversion. Camp and village yields are loaded in tenths; the Trader's base cost comes from its unit record ([ADR 0015](adr/0015-centralize-gameplay-defaults.md)).
+
 WP-124c adds `LUMP_TURNS` (whole turns), `AMENITY_VALUE` (whole value points), and `GPP_VALUE` (tenths of a value point) to the existing `AI` constants namespace for AI-710.
 
 WP-124e adds `BELIEF_HORIZON` (whole turns) and `BELIEF_FOCUS_MULT` (whole percent) to the same namespace for AI-720.
@@ -749,7 +751,7 @@ The science launch-project rows derive their fixed-point `baseCost` from `VIC.SP
 
 `content:check:m2` runs in `check:fast` locally and on CI. It requires M2-owned records and M2 references owned in M2 or earlier; missing later-owned records must name their owner in the deferral manifest. The full `content:check` still requires the full registry.
 
-WP-172 runs shipped schema/reference validation and the TEST-140 ruleset snapshot check in `check:fast`. The frozen mechanics ruleset and calibration saves stay on their independent TEST-100 pin ([ADR 0015](adr/0015-separate-balance-snapshot-from-fixtures.md)).
+WP-172 runs shipped schema/reference validation and the TEST-140 ruleset snapshot check in `check:fast`. The frozen mechanics ruleset and calibration saves stay on their independent TEST-100 pin ([ADR 0016](adr/0016-separate-balance-snapshot-from-fixtures.md)).
 
 Building area effects use the shared effect schema, so yield amounts and references in `aoe.effects` receive the same validation and fixed-point conversion as local building effects.
 

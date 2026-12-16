@@ -1,5 +1,4 @@
 {
-  "TRADER_BASE_COST": { "kind": "amount", "value": 30 },
   "TRADER_COST_STEP": { "kind": "amount", "value": 10 },
   "TRADE_BASE_CAPACITY": { "kind": "int", "value": 1 },
   "ROUTE_RANGE": { "kind": "int", "value": 20 },

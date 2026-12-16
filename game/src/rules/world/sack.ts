@@ -16,23 +16,16 @@ export function sackCity(
   const unit = state.units[attacker];
   if (!city || !unit) return;
   const { owner } = city;
-  const constants = ctx.rules.constants.WORLD;
+  const constants = ctx.rules.constants.WORLD!;
   const goldLost = Math.min(
     state.civs[owner]!.gold,
-    10 *
-      ((constants?.SACK_GOLD_BASE ?? 25) +
-        (constants?.SACK_GOLD_PER_ERA ?? 10) * civEraIndex(state, ctx.rules, owner)),
+    constants.SACK_GOLD_BASE! + constants.SACK_GOLD_PER_ERA! * civEraIndex(state, ctx.rules, owner),
   );
   if (goldLost > 0) addGold(state, ctx, owner, -goldLost, 'sack');
-  const to = Math.max(1, city.population - (constants?.SACK_POP_LOSS ?? 1));
+  const to = Math.max(1, city.population - constants.SACK_POP_LOSS!);
   const populationLost = city.population - to;
   if (populationLost > 0) setPopulation(state, ctx, city, to, 'sack');
-  setCityHp(
-    state,
-    ctx,
-    city,
-    Math.floor((cityMaxHp(ctx.rules) * (constants?.SACK_HP_PCT ?? 50)) / 100),
-  );
+  setCityHp(state, ctx, city, Math.floor((cityMaxHp(ctx.rules) * constants.SACK_HP_PCT!) / 100));
   removeUnit(state, ctx, unit, 'consumed', null);
   ctx.emit(
     { type: 'CitySacked', city: id, by: unit.owner, goldLost, populationLost },

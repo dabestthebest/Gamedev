@@ -1,0 +1,18 @@
+{
+  "PILLAGE_FOOD_WEIGHT": { "kind": "amount", "value": 1.5 },
+  "PILLAGE_PRODUCTION_WEIGHT": { "kind": "amount", "value": 4 },
+  "PILLAGE_GOLD_WEIGHT": { "kind": "amount", "value": 1 },
+  "PILLAGE_SCIENCE_WEIGHT": { "kind": "amount", "value": 2 },
+  "PILLAGE_CULTURE_WEIGHT": { "kind": "amount", "value": 2 },
+  "PILLAGE_FAITH_WEIGHT": { "kind": "amount", "value": 0.5 },
+  "PILLAGE_DENIAL_MULT": { "kind": "int", "value": 2 },
+  "VILLAGE_GOLD_DIVISOR": { "kind": "int", "value": 10 },
+  "VILLAGE_FAITH_DIVISOR": { "kind": "int", "value": 20 },
+  "VILLAGE_KNOWLEDGE_DIVISOR": { "kind": "int", "value": 5 },
+  "VILLAGE_UNIT_MULT": { "kind": "int", "value": 4 },
+  "VILLAGE_SURPLUS_UNIT_PCT": { "kind": "pct", "value": 30 },
+  "VILLAGE_MAP_MULT": { "kind": "int", "value": 2 },
+  "VILLAGE_POPULATION_VALUE": { "kind": "int", "value": 60 },
+  "VILLAGE_XP_LEVEL_VALUE": { "kind": "int", "value": 15 },
+  "VILLAGE_XP_VALUE": { "kind": "int", "value": 5 }
+}

@@ -8327,12 +8327,30 @@
         "tests/acceptance/wp-126w-register-missionary-watch-band.test.ts",
         "tests/acceptance/wp-167-register-policy-cohort-bands.test.ts",
         "docs/modding.md",
-        "docs/{architecture.md,adr/0015-separate-balance-snapshot-from-fixtures.md,design/testing-balance.md,workpackages/{README.md,index.json,WP-008-build-deterministic-test-fixtures-and-helpers.md,WP-172-separate-balance-snapshot-from-fixtures.md},progress/log/WP-172.md}"
+        "docs/{architecture.md,adr/0016-separate-balance-snapshot-from-fixtures.md,design/testing-balance.md,workpackages/{README.md,index.json,WP-008-build-deterministic-test-fixtures-and-helpers.md,WP-172-separate-balance-snapshot-from-fixtures.md},progress/log/WP-172.md}"
       ],
       "reads": ["AGENTS.md", "docs/progress/STATUS.md", "docs/architecture.md", "docs/design/testing-balance.md"],
       "specRefs": [],
       "goal": "Approve shipped balance separately from the pinned mechanics ruleset and calibration fixtures.",
       "humanCheckpoint": "PT-3",
+      "status": "todo",
+      "pr": null
+    },
+    {
+      "id": "WP-170",
+      "slug": "centralize-gameplay-defaults",
+      "title": "Centralize gameplay defaults",
+      "milestone": "M3",
+      "lane": "G",
+      "type": "contract",
+      "size": "S",
+      "deps": [],
+      "unblocks": [],
+      "owns": ["data/rules/{manifest.json,constants/{airewards,trade,world}.json}", "src/data/{_generated/constants,constantBounds,ruleset}.ts", "src/ai/{pillage,tactics,view,villageRewards}.ts", "src/rules/{api,setup,cities/production,movement/approach,units/healing,world/{camps,clearCamp,naturalWonders,rebels,rewards,sack,villages}}.ts", "tests/fixtures/{ruleset/{FROZEN.json,manifest.json,constants/{airewards,trade,world}.json},states/art-calibration.json}", "tests/acceptance/wp-170-centralize-gameplay-defaults.test.ts", "docs/{architecture.md,adr/0015-centralize-gameplay-defaults.md,design/trade.md,workpackages/{index.json,README.md,WP-170-centralize-gameplay-defaults.md,WP-065-manage-trader-units-and-route-legality.md},progress/log/WP-170.md}", "docs/modding.md"],
+      "reads": ["AGENTS.md", "docs/architecture.md", "docs/design/ai.md", "docs/design/trade.md", "docs/design/world.md"],
+      "specRefs": [],
+      "goal": "Make shipped world and AI weights data-driven and share production and camp quotes without retuning defaults.",
+      "humanCheckpoint": null,
       "status": "todo",
       "pr": null
     },

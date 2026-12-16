@@ -1,4 +1,4 @@
-# 0015 — Separate shipped balance approval from mechanics fixtures
+# 0016 — Separate shipped balance approval from mechanics fixtures
 
 **Status:** Accepted (WP-172)
 

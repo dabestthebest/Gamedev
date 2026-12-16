@@ -36,6 +36,7 @@ import {
   tradableItems,
   treaties,
   unitDefender,
+  unitProductionCost,
   unitSlot,
   validateCommand,
   villageOfferPreview,
@@ -214,13 +215,9 @@ export function aiView(
         .flatMap(({ queue }) => queue)
         .filter((item) => item.kind === 'unit' && item.id === 'unit.settler').length,
     );
-    const builder = rules.records['unit.builder']?.cost;
+    const builder = unitProductionCost(state, rules, civ, 'unit.builder');
     if (typeof builder === 'number')
-      values['bel.fertility_rites'] =
-        ((builder + (own?.buildersTrained ?? 0) * (rules.constants.TILE?.BUILDER_COST_STEP ?? 30)) *
-          4) /
-        10 /
-        ai.LUMP_TURNS!;
+      values['bel.fertility_rites'] = (builder * 4) / 10 / ai.LUMP_TURNS!;
     for (const city of cities) {
       const yields = cityYields(state, ctx, city);
       values['bel.fertility_rites'] += (1.5 * Math.max(0, yields.food.total)) / 100;
@@ -967,6 +964,7 @@ export function aiView(
       });
       return chooseVillageReward(
         choices,
+        ctx.rules,
         ctx.rules.order.reward ?? [],
         religionWeight,
         landMilitary().length > militaryTarget(),

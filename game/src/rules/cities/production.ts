@@ -28,6 +28,7 @@ import type { CommandHandler, RulesContext, Validation } from '#rules/engine/typ
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type {
   CityId,
+  CivId,
   DistrictTypeId,
   ProjectId,
   TechId,
@@ -204,26 +205,36 @@ function buildable(
   return canQueueBuilding(state, rules, city, item.id, earlier, allowBlocked);
 }
 
-function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
-  if (item.kind === 'repair') return repairCost(state, rules, item);
-  const base = rules.records[item.id]!.cost as number;
-  if (item.id === 'unit.trader')
+export function unitProductionCost(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  civ: CivId,
+  id: UnitTypeId,
+) {
+  const base = rules.records[id]?.cost;
+  if (typeof base !== 'number') return undefined;
+  if (id === 'unit.trader')
     return (
-      (rules.constants.TRADE?.TRADER_BASE_COST ?? base) +
-      (rules.constants.TRADE?.TRADER_COST_STEP ?? 100) *
-        Object.values(state.units).filter(
-          ({ owner, type }) => owner === city.owner && type === item.id,
-        ).length
+      base +
+      rules.constants.TRADE!.TRADER_COST_STEP! *
+        Object.values(state.units).filter(({ owner, type }) => owner === civ && type === id).length
     );
-  if (item.id === 'unit.builder') {
-    const { buildersTrained } = state.civs[city.owner]!;
-    return Math.max(10, base + (rules.constants.TILE?.BUILDER_COST_STEP ?? 30) * buildersTrained);
-  }
+  if (id === 'unit.builder')
+    return Math.max(
+      10,
+      base + rules.constants.TILE!.BUILDER_COST_STEP! * (state.civs[civ]?.buildersTrained ?? 0),
+    );
   const extra =
-    item.id === 'unit.settler'
-      ? (rules.constants.CITY?.SETTLER_COST_STEP ?? 250) * state.civs[city.owner]!.settlersTrained
+    id === 'unit.settler'
+      ? (rules.constants.CITY?.SETTLER_COST_STEP ?? 250) * state.civs[civ]!.settlersTrained
       : 0;
   return Math.max(10, base + extra);
+}
+
+function cost(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {
+  if (item.kind === 'repair') return repairCost(state, rules, item);
+  if (item.kind === 'unit') return unitProductionCost(state, rules, city.owner, item.id)!;
+  return Math.max(10, rules.records[item.id]!.cost as number);
 }
 
 function target(state: Readonly<GameState>, rules: Ruleset, city: City, item: SliceItem) {

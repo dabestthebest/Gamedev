@@ -1,3 +1,4 @@
+import type { Ruleset } from '#data/ruleset.ts';
 import type { Command, villageOfferPreview } from '#rules/api.ts';
 
 type Choice = Extract<Command, { type: 'ChooseVillageReward' }>;
@@ -5,29 +6,35 @@ type Preview = NonNullable<ReturnType<typeof villageOfferPreview>>;
 
 export function chooseVillageReward(
   choices: readonly { command: Choice; preview: Preview }[],
+  rules: Ruleset,
   order: readonly string[],
   religionWeight: number,
   overMilitaryTarget: boolean,
 ) {
+  const tuning = rules.constants.AIREWARDS!;
   function score(preview: Preview) {
     switch (preview.kind) {
       case 'gold':
-        return preview.amount / 10;
+        return preview.amount / tuning.VILLAGE_GOLD_DIVISOR!;
       case 'faith':
-        return (preview.amount * (religionWeight + 1)) / 20;
+        return (preview.amount * (religionWeight + 1)) / tuning.VILLAGE_FAITH_DIVISOR!;
       case 'culture':
       case 'science':
-        return preview.amount / 5;
+        return preview.amount / tuning.VILLAGE_KNOWLEDGE_DIVISOR!;
       case 'eureka':
-        return preview.meanScience / 5;
+        return preview.meanScience / tuning.VILLAGE_KNOWLEDGE_DIVISOR!;
       case 'unit':
-        return preview.cost * 4 * (preview.military && overMilitaryTarget ? 0.3 : 1);
+        return (
+          preview.cost *
+          tuning.VILLAGE_UNIT_MULT! *
+          (preview.military && overMilitaryTarget ? tuning.VILLAGE_SURPLUS_UNIT_PCT! / 100 : 1)
+        );
       case 'map':
-        return preview.amount * 2;
+        return preview.amount * tuning.VILLAGE_MAP_MULT!;
       case 'population':
-        return 60;
+        return tuning.VILLAGE_POPULATION_VALUE!;
       case 'xp':
-        return preview.level ? 15 : 5;
+        return preview.level ? tuning.VILLAGE_XP_LEVEL_VALUE! : tuning.VILLAGE_XP_VALUE!;
     }
   }
   return choices

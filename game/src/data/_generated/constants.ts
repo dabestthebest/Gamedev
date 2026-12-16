@@ -182,6 +182,24 @@ export interface Constants {
     VICTORY_PROJECT_UTILITY_OTHER: number;
     WAR_PLAN_TURNS: number;
   };
+  AIREWARDS: {
+    PILLAGE_CULTURE_WEIGHT: T10;
+    PILLAGE_DENIAL_MULT: number;
+    PILLAGE_FAITH_WEIGHT: T10;
+    PILLAGE_FOOD_WEIGHT: T10;
+    PILLAGE_GOLD_WEIGHT: T10;
+    PILLAGE_PRODUCTION_WEIGHT: T10;
+    PILLAGE_SCIENCE_WEIGHT: T10;
+    VILLAGE_FAITH_DIVISOR: number;
+    VILLAGE_GOLD_DIVISOR: number;
+    VILLAGE_KNOWLEDGE_DIVISOR: number;
+    VILLAGE_MAP_MULT: number;
+    VILLAGE_POPULATION_VALUE: number;
+    VILLAGE_SURPLUS_UNIT_PCT: Pct;
+    VILLAGE_UNIT_MULT: number;
+    VILLAGE_XP_LEVEL_VALUE: number;
+    VILLAGE_XP_VALUE: number;
+  };
   AIWORLD: {
     AI_PROPOSALS_PER_TURN: number;
     BARB_PILLAGE_HP: number;
@@ -580,7 +598,6 @@ export interface Constants {
     ROUTE_RANGE: number;
     ROUTE_SEARCH_CAP: number;
     ROUTE_WATER_STEP: number;
-    TRADER_BASE_COST: T10;
     TRADER_COST_STEP: T10;
     TRADER_SHUTTLE_POINTS: number;
     TRADE_ALLIANCE_POINTS: T10;
@@ -606,5 +623,44 @@ export interface Constants {
     POLICY_TALL_WIDE_MAX_GAP_TURNS: number;
     POLICY_WIDE_CITY_COUNT_MAX: number;
     POLICY_WIDE_CITY_COUNT_MIN: number;
+  };
+  WORLD: {
+    BARB_APPROACH_DISTANCE: number;
+    BARB_CAMP_HEAL: number;
+    BARB_FIRST_CAMP_TURN: number;
+    BARB_FIRST_SPAWN_DELAY: number;
+    BARB_LOCAL_CAP: number;
+    BARB_LOCAL_RADIUS: number;
+    BARB_NAVAL_START_TURN: number;
+    BARB_RANGED_EVERY: number;
+    BARB_SPAWN_INTERVAL: number;
+    BARB_SPAWN_JITTER: number;
+    CAMP_ATTEMPT_INTERVAL: number;
+    CAMP_BLOCK_TURNS: number;
+    CAMP_CAP_LAND_PER_CAMP: number;
+    CAMP_CAP_MAX: number;
+    CAMP_CAP_MIN: number;
+    CAMP_GOLD_BASE: T10;
+    CAMP_GOLD_PER_ERA: T10;
+    CAMP_NEAR_CITY_MAX: number;
+    NW_FIRST_GOLD: T10;
+    RAGING_ATTEMPT_INTERVAL: number;
+    RAGING_CAP_PCT: Pct;
+    RAGING_LOCAL_CAP: number;
+    RAGING_SPAWN_PCT: Pct;
+    REBEL_INTERVAL: number;
+    SACK_GOLD_BASE: T10;
+    SACK_GOLD_PER_ERA: T10;
+    SACK_HP_PCT: Pct;
+    SACK_POP_LOSS: number;
+    VILLAGE_CULTURE: T10;
+    VILLAGE_ERA_STEP_PCT: Pct;
+    VILLAGE_FAITH: T10;
+    VILLAGE_GOLD: T10;
+    VILLAGE_MAP_CENTER_DIST: number;
+    VILLAGE_MAP_MIN_UNEXPLORED: number;
+    VILLAGE_MAP_RADIUS: number;
+    VILLAGE_OPTIONS: number;
+    VILLAGE_XP: number;
   };
 }
