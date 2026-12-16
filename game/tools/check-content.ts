@@ -170,7 +170,7 @@ export function contentRows(name: string, value: unknown): unknown[] | undefined
     );
 }
 
-export function readContentInputs() {
+export function readContentInputs(raw?: Readonly<Record<string, unknown>>) {
   const design = new URL('../../plan/repo/docs/design/', import.meta.url);
   const rules = new URL('../data/rules/', import.meta.url);
   const docs = Object.fromEntries(
@@ -178,13 +178,19 @@ export function readContentInputs() {
       .filter((name) => name.endsWith('.md'))
       .map((name) => [name, readFileSync(new URL(name, design), 'utf8')]),
   );
+  const source =
+    raw ??
+    Object.fromEntries(
+      readdirSync(rules)
+        .filter((name) => name !== 'manifest.json' && name.endsWith('.json'))
+        .map((name) => [name, JSON.parse(readFileSync(new URL(name, rules), 'utf8')) as unknown]),
+    );
   const files = Object.fromEntries(
-    readdirSync(rules)
-      .filter((name) => name !== 'manifest.json' && name.endsWith('.json'))
-      .flatMap<readonly [string, unknown[]]>((name) => {
-        const rows = contentRows(name, JSON.parse(readFileSync(new URL(name, rules), 'utf8')));
-        return rows ? [[name, rows]] : [];
-      }),
+    Object.entries(source).flatMap<readonly [string, unknown[]]>(([name, value]) => {
+      if (name === 'manifest.json' || name.includes('/')) return [];
+      const rows = contentRows(name, value);
+      return rows ? [[name, rows]] : [];
+    }),
   );
   return { catalog: checkDocumentation(docs), docs, files };
 }

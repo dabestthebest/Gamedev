@@ -58,6 +58,16 @@ To give the new ID an explicit icon, add an entry under `glyphs` in [`art/manife
 
 **Beliefs:** Supply `aiTags` in `beliefs.json` as the sorted, deduplicated tags for the effect kinds. For example, `yield.flat` maps to `yields`, while `cost.pct` and `religionPressure.pct` together map to `["faithPurchase", "religionSpread"]`. The authoritative mapping is `beliefEffectTags` in [`tools/check-content.ts`](../tools/check-content.ts); an unmapped effect needs a tooling change, not a guessed tag. The protected [WP-071 acceptance test](../tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts) checks the shipped belief roster and selected tags.
 
+## Check your content before refreshing fixtures
+
+Run `npm run data:check` as soon as you edit shipped content. It checks schemas and references and reports authoring omissions with the source file and content ID: missing English keys, missing catalog rows, unknown or inconsistent technology unlocks, policy-tree membership, and expected belief `aiTags`. For example:
+
+```text
+ERROR data/rules/units.json /unit.swordsman/tech: add unit.swordsman to tech.iron_working.unlocks in techs.json
+```
+
+Most records need nonblank `_NAME` and `_DESC` keys. Use the English bundle of a similar record; if the error names a specific bundle, add the key there. Place a catalog row in the content registry or, for categories documented separately, in the owning design table. An intentionally unshipped unlock can point to a documented future record, but an undocumented ID is an error. Run `npm run content:check:m2` for the separate milestone roster and deferral check.
+
 ## Refresh and validate a shipped change
 
 Run `npm run gen` if you add or rename a constant or change its kind; changing only a value does not normally alter the generated interface. Do not edit generated files or fixture JSON by hand. Once a shipped rules file changes, refresh the frozen copy before regenerating the calibration state:
@@ -70,7 +80,7 @@ npm run content:check:m2
 npm run check:fast
 ```
 
-Replace `WP-123` with your actual work-package ID. The refresh updates the copy under `tests/fixtures/ruleset/` and its `FROZEN.json` metadata. The next command rebuilds `tests/fixtures/states/art-calibration.json` against that copy. `data:check` checks schemas and references; `content:check:m2` checks the documented IDs and milestone roster; `check:fast` also checks generation, types, lint, format, and the unit and acceptance suites.
+Replace `WP-123` with your actual work-package ID. The refresh updates the copy under `tests/fixtures/ruleset/` and its `FROZEN.json` metadata. The next command rebuilds `tests/fixtures/states/art-calibration.json` against that copy. `check:fast` also checks generation, types, lint, format, and the unit and acceptance suites.
 
 ## What isn't supported yet
 
