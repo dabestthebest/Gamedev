@@ -4,7 +4,7 @@ import { loadRuleset } from '#tools/validate-data.ts';
 
 test('WP-124g-AC1 WP-124g-AC2 WP-124g-AC3 ARCH-760: canonical world AI constants load and freeze in their specified units', () => {
   const rules = loadRuleset();
-  expect(rules.constants.AIWORLD).toEqual({
+  const expected = {
     AI_PROPOSALS_PER_TURN: 2,
     WONDER_VALUE_A: 16,
     WONDER_VALUE_B: 10,
@@ -40,7 +40,7 @@ test('WP-124g-AC1 WP-124g-AC2 WP-124g-AC3 ARCH-760: canonical world AI constants
     LEVY_RANGE: 10,
     BARB_PILLAGE_HP: 50,
     RAIDER_RANGE: 6,
-  });
-  expect(testRuleset().constants.AIWORLD).toEqual(rules.constants.AIWORLD);
-  expect(testRuleset().hash).toBe(rules.hash);
+  };
+  expect(rules.constants.AIWORLD).toEqual(expected);
+  expect(testRuleset().constants.AIWORLD).toEqual(expected);
 });

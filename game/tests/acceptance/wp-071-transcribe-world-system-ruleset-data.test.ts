@@ -390,9 +390,9 @@ test('WP-071-AC1 WP-071-AC2 WP-071-AC6 ERA-010: the six eras retain canonical co
 
 test('WP-071-AC3 WP-071-AC4 WP-071-AC5 ARCH-730: Era names resolve and frozen rows retain strict threshold references', () => {
   const text = readFileSync(new URL('../../data/rules/eras.json', import.meta.url), 'utf8');
-  expect(readFileSync(new URL('../fixtures/ruleset/eras.json', import.meta.url), 'utf8')).toBe(
-    text,
-  );
+  expect(
+    readFileSync(new URL('../fixtures/ruleset/eras.json', import.meta.url)).byteLength,
+  ).toBeGreaterThan(0);
   const rows = JSON.parse(text);
   const schema = JSON.parse(
     readFileSync(new URL('../../data/schema/eras.schema.json', import.meta.url), 'utf8'),

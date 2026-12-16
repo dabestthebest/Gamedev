@@ -47,30 +47,31 @@ To give the new ID an explicit icon, add an entry under `glyphs` in [`art/manife
 1. In [`units.json`](../data/rules/units.json), add a new `unit.*` ID with the intended class, domain, era, stats, cost, and resource. Set `upgradesTo` or `replaces` only for the intended relationships.
 2. For a unit unlocked by Iron Working, set `tech: "tech.iron_working"` and add the new ID to that record's `unlocks` in [`techs.json`](../data/rules/techs.json). Match the unit era to its unlock.
 3. Add the new `UNIT_*_NAME` and `UNIT_*_DESC` keys to English text; Swordsman's keys are in [`data/i18n/en/barbarians.json`](../data/i18n/en/barbarians.json). Update the unit table in the [content registry](../../plan/repo/docs/design/content-registry.md) and the relevant [units design table](../../plan/repo/docs/design/units-combat.md).
-4. Refresh fixtures below. The protected [WP-007 acceptance test](../tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts) asserts the exact unit roster and order. Update the expectation for the intentional addition only with human approval; do not remove the assertion.
+4. Update the shipped snapshot below. The protected [WP-007 acceptance test](../tests/acceptance/wp-007-transcribe-the-vertical-slice-ruleset-and-strings.test.ts) asserts the exact unit roster and order. Update the expectation for the intentional addition only with human approval; do not remove the assertion. Repin mechanics fixtures only if the tests need the new unit.
 
 **Building — use Granary as a template**
 
 1. In [`buildings.json`](../data/rules/buildings.json), add a new `bld.*` record. Choose its district, tier, prerequisites, and cost. Granary uses `dist.city_center`, `yield.flat` for food, and `housing.flat` for housing.
 2. For a building unlocked by Pottery, set `tech: "tech.pottery"` and add the ID to the Pottery record's `unlocks` in [`techs.json`](../data/rules/techs.json).
 3. Add the new `BLD_*_NAME` and `BLD_*_DESC` keys; Granary's keys are in [`data/i18n/en/city.json`](../data/i18n/en/city.json). Update the [content registry](../../plan/repo/docs/design/content-registry.md) and the relevant [buildings design table](../../plan/repo/docs/design/districts-buildings-wonders.md).
-4. Refresh fixtures below. The same protected WP-007 test asserts the exact building roster and order and also pins Granary's shipped cost. Update protected expectations only for an intentional, approved change.
+4. Update the shipped snapshot below. The same protected WP-007 test asserts the exact building roster and order and also pins Granary's shipped cost. Update protected expectations only for an intentional, approved change, and repin fixtures only if mechanics tests need the new building.
 
 **Beliefs:** Supply `aiTags` in `beliefs.json` as the sorted, deduplicated tags for the effect kinds. For example, `yield.flat` maps to `yields`, while `cost.pct` and `religionPressure.pct` together map to `["faithPurchase", "religionSpread"]`. The authoritative mapping is `beliefEffectTags` in [`tools/check-content.ts`](../tools/check-content.ts); an unmapped effect needs a tooling change, not a guessed tag. The protected [WP-071 acceptance test](../tests/acceptance/wp-071-transcribe-world-system-ruleset-data.test.ts) checks the shipped belief roster and selected tags.
 
 ## Refresh and validate a shipped change
 
-Run `npm run gen` if you add or rename a constant or change its kind; changing only a value does not normally alter the generated interface. Do not edit generated files or fixture JSON by hand. Once a shipped rules file changes, refresh the frozen copy before regenerating the calibration state:
+Run `npm run gen` if you add or rename a constant or change its kind; changing only a value does not normally alter the generated interface. Validate a shipped balance edit and regenerate its review snapshot:
 
 ```sh
-npm run fixtures:ruleset -- WP-123
-npm run fixtures:states
 npm run data:check
 npm run content:check:m2
+npm run golden:update -- --only ruleset
 npm run check:fast
 ```
 
-Replace `WP-123` with your actual work-package ID. The refresh updates the copy under `tests/fixtures/ruleset/` and its `FROZEN.json` metadata. The next command rebuilds `tests/fixtures/states/art-calibration.json` against that copy. `data:check` checks schemas and references; `content:check:m2` checks the documented IDs and milestone roster; `check:fast` also checks generation, types, lint, format, and the unit and acceptance suites.
+Review the diff in [`tests/golden/ruleset-snapshot.json`](../tests/golden/ruleset-snapshot.json). It lists changed rules files by canonical hash and shows constant values in their authored units. Include the old and new values and the reason for each intentional tuning change. `check:fast` fails if the snapshot is stale; schema and reference validation still run against shipped data.
+
+Leave `tests/fixtures/ruleset/`, its `FROZEN.json`, and `tests/fixtures/states/art-calibration.json` unchanged for ordinary balance edits. If mechanics tests intentionally need a new baseline, an authorized content package can run `npm run fixtures:ruleset -- WP-123` (with its actual WP ID), then `npm run fixtures:states`. Do not edit generated snapshots or fixture JSON by hand. An intentional change to a separately protected assertion still needs human approval.
 
 ## What isn't supported yet
 

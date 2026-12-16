@@ -6,7 +6,7 @@
 | Lane | H |
 | Type / size | contract / M |
 | Depends on | [WP-007](WP-007-transcribe-the-vertical-slice-ruleset-and-strings.md) |
-| Unblocks | [WP-009](WP-009-specify-round-order-and-simulation-interfaces.md) |
+| Unblocks | [WP-009](WP-009-specify-round-order-and-simulation-interfaces.md), [WP-172](WP-172-separate-balance-snapshot-from-fixtures.md) |
 | Human checkpoint | HC-1 |
 | Owned rules | `ARCH-940`, `TEST-040`, `TEST-100..TEST-130`, `TEST-150..TEST-230`, `TEST-280..TEST-290` |
 

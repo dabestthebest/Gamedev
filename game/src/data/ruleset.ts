@@ -80,7 +80,7 @@ function frozen<T>(value: T): T {
   return value;
 }
 
-function canonicalRaw(value: unknown): string {
+export function canonicalRaw(value: unknown): string {
   if (Array.isArray(value)) return '[' + value.map(canonicalRaw).join(',') + ']';
   if (isRecord(value))
     return (

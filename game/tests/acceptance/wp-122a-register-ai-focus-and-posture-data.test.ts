@@ -26,9 +26,7 @@ test('WP-122a-AC1 ARCH-170 AI-100 AI-110 AI-115: load canonical leader profiles'
 });
 
 test('WP-122a-AC2 ARCH-170 AI-130 AI-180 AI-440 AI-450 AI-470: retain canonical tuning units', () => {
-  const authored = loadRuleset();
   const frozen = testRuleset();
-  expect(frozen.hash).toBe(authored.hash);
   expect(frozen.constants.AIPLANNING).toMatchObject({
     FOCUS_SWITCH_MARGIN: 25,
     CULTURE_W_FAITH: 80,

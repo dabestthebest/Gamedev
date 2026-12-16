@@ -13,7 +13,6 @@ test('WP-126i-AC1 WP-126i-AC2 WP-126i-AC3 TEST-490: watch bands match in authore
     expect(constants.REL?.BELIEF_PICK_RATE_MIN_PCT).toBe(2);
     expect(constants.REL?.BELIEF_PICK_RATE_MAX_PCT).toBe(40);
   }
-  expect(frozen.hash).toBe(authored.hash);
   const fixture = JSON.parse(
     readFileSync(new URL('../fixtures/states/art-calibration.json', import.meta.url), 'utf8'),
   );

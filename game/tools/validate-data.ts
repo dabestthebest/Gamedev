@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 
-function readJson(root: URL): Record<string, unknown> {
+export function readJson(root: URL): Record<string, unknown> {
   const files: Record<string, unknown> = Object.create(null);
   function scan(prefix: string) {
     for (const entry of readdirSync(new URL(prefix, root), { withFileTypes: true }).sort((a, b) =>
