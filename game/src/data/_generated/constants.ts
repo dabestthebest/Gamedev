@@ -630,6 +630,26 @@ export interface Constants {
     TRADING_POST_TURNS: number;
   };
   VIC: {
+    CULTURE_WARNING_POLICIES: number;
+    DOMINATION_WARNING_MISSING: number;
+    HALL_OF_FAME_MAX: number;
+    HOF_WIN_BONUS: number;
+    HOF_WIN_BONUS_PER_TURN: number;
+    HOF_WIN_BONUS_TURN: number;
+    RANK_BAND: number;
+    SCIENCE_WARNING_COMPONENTS: number;
+    SCORE_PER_CITIZEN: number;
+    SCORE_PER_CITY: number;
+    SCORE_PER_DISTRICT: number;
+    SCORE_PER_ERA_SCORE: number;
+    SCORE_PER_FOREIGN_CAPITAL: number;
+    SCORE_PER_FUTURE_TECH: number;
+    SCORE_PER_GREAT_PERSON: number;
+    SCORE_PER_POLICY: number;
+    SCORE_PER_RELIGION: number;
+    SCORE_PER_SPACE_COMPONENT: number;
+    SCORE_PER_TECH: number;
+    SCORE_PER_WONDER: number;
     SPACE_COMPONENT_COST: T10;
   };
   WATCH: {

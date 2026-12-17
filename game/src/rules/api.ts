@@ -38,6 +38,14 @@ export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
+export { replayCitiesAt, replayOwnersAt } from '#rules/victory/history.ts';
+export {
+  requiredCapitals,
+  missingCapitals,
+  spaceStatus,
+  victoryProgress,
+} from '#rules/victory/progress.ts';
+export { endGameSummary, score } from '#rules/victory/score.ts';
 export { freeCityOffers } from '#rules/loyalty/pressure.ts';
 export {
   captureLoyaltyPreview,
@@ -262,8 +270,14 @@ export function applyCommand(
   ctx: RulesContext<Ruleset>,
 ): ApplyResult {
   const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
+  const resumeStep = cmd.type === 'ContinueAfterVictory' ? state.victory.resume?.nextStep : null;
   const result = dispatch.applyCommand(state, cmd, ctx);
   if (!result.ok) return result;
+  if (resumeStep != null)
+    return {
+      ok: true,
+      events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {}, resumeStep)],
+    };
   if (state.meta.phase === 'ended' && !result.events.some(({ type }) => type === 'GameEnded'))
     return result;
   if (state.meta.phase === 'ended')

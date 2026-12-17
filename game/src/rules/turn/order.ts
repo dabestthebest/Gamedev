@@ -43,10 +43,11 @@ export function runRoundSteps(run: (step: RoundStep) => void, settle: () => void
   );
 }
 
-function visitRoundSteps(run: (step: RoundStep) => void, ended: () => boolean) {
+function visitRoundSteps(run: (step: RoundStep) => void, ended: () => boolean, start = 1) {
   const steps = Object.keys(ROUND_OWNERS) as RoundStep[];
   let history = false;
-  for (const step of steps) {
+  if (start > 2 && !ended()) run('yields');
+  for (const step of steps.slice(start - 1)) {
     if (ended()) break;
     run(step);
     if (step === 'history') history = true;
@@ -66,6 +67,7 @@ export function processRound<R, Scratch>(
   systems: readonly EngineSystem<R>[],
   handlers: RoundHandlers<R, Scratch>,
   scratch: Scratch,
+  start = 1,
 ): GameEvent[] {
   const events: GameEvent[] = [];
   const order = Object.keys(ROUND_OWNERS);
@@ -86,6 +88,7 @@ export function processRound<R, Scratch>(
       );
     },
     () => state.meta.phase === 'ended',
+    start,
   );
   return events;
 }

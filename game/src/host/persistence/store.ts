@@ -1,4 +1,6 @@
 import type { SaveFile } from './codec.ts';
+import { orderHallOfFame } from './hallOfFame.ts';
+import type { HallOfFameRecord } from './hallOfFame.ts';
 
 export interface SaveRecordMeta {
   id: string;
@@ -31,6 +33,15 @@ async function readRecord(record: SaveRecord | undefined) {
 
 export class MemorySaveStore implements SaveStore {
   readonly records = new Map<string, SaveRecord>();
+  private readonly hall = new Map<string, HallOfFameRecord>();
+  async listHallOfFame() {
+    return structuredClone(orderHallOfFame([...this.hall.values()]));
+  }
+  async writeHallOfFame(record: HallOfFameRecord, keep: number) {
+    this.hall.set(record.gameId, structuredClone(record));
+    for (const { gameId } of orderHallOfFame([...this.hall.values()]).slice(keep))
+      this.hall.delete(gameId);
+  }
   async list() {
     return Array.from(this.records.values(), withoutData).map((entry) => structuredClone(entry));
   }
@@ -50,19 +61,27 @@ export class IdbSaveStore implements SaveStore {
   constructor(db: IDBDatabase) {
     this.db = db;
   }
-  static open() {
+  static open(onBlocked?: () => void) {
     return new Promise<IdbSaveStore>((resolve, reject) => {
-      const request = indexedDB.open('game4x', 1);
-      request.onupgradeneeded = () => request.result.createObjectStore('saves', { keyPath: 'id' });
+      const request = indexedDB.open('game4x', 2);
+      request.onupgradeneeded = () => {
+        if (!request.result.objectStoreNames.contains('saves'))
+          request.result.createObjectStore('saves', { keyPath: 'id' });
+        request.result.createObjectStore('hallOfFame', { keyPath: 'gameId' });
+      };
       request.onsuccess = () => resolve(new IdbSaveStore(request.result));
       request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('Save database unavailable'));
+      request.onblocked = () => onBlocked?.();
     });
   }
-  private query<T>(mode: IDBTransactionMode, run: (store: IDBObjectStore) => IDBRequest<T>) {
+  private query<T>(
+    mode: IDBTransactionMode,
+    run: (store: IDBObjectStore) => IDBRequest<T>,
+    name = 'saves',
+  ) {
     return new Promise<T>((resolve, reject) => {
-      const tx = this.db.transaction('saves', mode);
-      const request = run(tx.objectStore('saves'));
+      const tx = this.db.transaction(name, mode);
+      const request = run(tx.objectStore(name));
       tx.oncomplete = () => resolve(request.result);
       tx.onabort = () => reject(tx.error ?? new Error('Save transaction aborted'));
     });
@@ -80,5 +99,25 @@ export class IdbSaveStore implements SaveStore {
   }
   async remove(id: string) {
     await this.query('readwrite', (store) => store.delete(id));
+  }
+  async listHallOfFame() {
+    return orderHallOfFame(
+      await this.query<HallOfFameRecord[]>('readonly', (store) => store.getAll(), 'hallOfFame'),
+    );
+  }
+  async writeHallOfFame(record: HallOfFameRecord, keep: number) {
+    await this.query<HallOfFameRecord[]>(
+      'readwrite',
+      (store) => {
+        store.put(record);
+        const request = store.getAll();
+        request.onsuccess = () => {
+          for (const { gameId } of orderHallOfFame(request.result).slice(keep))
+            store.delete(gameId);
+        };
+        return request;
+      },
+      'hallOfFame',
+    );
   }
 }

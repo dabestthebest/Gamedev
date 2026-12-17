@@ -53,6 +53,46 @@ const system = {
   id: 'turn',
   order: 230,
   commands: {
+    Retire: {
+      validate(state, { civ }) {
+        return !state.civs[civ]?.isHuman
+          ? { ok: false, reason: 'ERR_TURN_RETIRE_NOT_HUMAN', params: {} }
+          : state.victory.winner !== null
+            ? { ok: false, reason: 'ERR_TURN_RETIRE_DECIDED', params: {} }
+            : { ok: true };
+      },
+      apply(state, _command, ctx) {
+        state.victory.retiredTurn = state.meta.turn;
+        state.victory.resume = null;
+        state.meta.phase = 'ended';
+        ctx.emit(
+          { type: 'GameEnded', winner: null, victoryType: null, humanResult: 'retired' },
+          { tiles: [], civs: [], global: true },
+        );
+      },
+      legal: (_state, civ) => [{ type: 'Retire', civ }],
+    },
+    ContinueAfterVictory: {
+      validate(state, { civ }) {
+        return state.meta.phase === 'ended' &&
+          state.victory.winner !== null &&
+          !state.victory.continued &&
+          state.victory.resume &&
+          state.civs[civ]?.isHuman &&
+          state.civs[civ].alive
+          ? { ok: true }
+          : { ok: false, reason: 'ERR_TURN_CONTINUE_NOT_ALLOWED', params: {} };
+      },
+      apply(state, { civ }, ctx) {
+        const { phase, activeCiv } = state.victory.resume!;
+        state.victory.continued = true;
+        state.victory.resume = null;
+        state.meta.phase = phase;
+        state.meta.activeCiv = activeCiv;
+        ctx.emit({ type: 'GameContinued', civ }, { tiles: [], civs: [], global: true });
+      },
+      legal: (_state, civ) => [{ type: 'ContinueAfterVictory', civ }],
+    },
     EndTurn: {
       validate(state, { civ, force }, ctx) {
         const blocker = getBlockers(state, civ, ctx).find((entry) => !force || entry.hard);
@@ -74,7 +114,7 @@ const system = {
       legal: (_state, civ) => [{ type: 'EndTurn', civ, force: false }],
     },
   },
-  deferredCommands: ['Retire', 'ContinueAfterVictory', 'Debug'],
+  deferredCommands: ['Debug'],
   reactions: {},
   settle: null,
   invariants: [],

@@ -9,7 +9,7 @@ test('WP-121b-AC1 WP-121b-AC2 WP-121b-AC3 UI-530: an affordable untaken pantheon
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });

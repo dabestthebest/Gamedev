@@ -9,7 +9,12 @@ import type {
   Validation,
 } from './types.ts';
 
-const OUTSIDE_TURN = new Set<Command['type']>(['ContinueAfterVictory', 'Debug', 'SetPin']);
+const OUTSIDE_TURN = new Set<Command['type']>([
+  'Retire',
+  'ContinueAfterVictory',
+  'Debug',
+  'SetPin',
+]);
 const CITY_STATE_COMMANDS = new Set<Command['type']>([
   'MoveUnit',
   'SwapUnits',
@@ -83,7 +88,10 @@ export function makeDispatch<R>(
   ): Validation {
     if (state.meta.phase === 'ended' && cmd.type !== 'ContinueAfterVictory' && cmd.type !== 'Debug')
       return invalid('ERR_ENGINE_GAME_ENDED');
-    if (!state.civs.some((civ) => civ.id === cmd.civ && civ.alive))
+    if (
+      cmd.type !== 'ContinueAfterVictory' &&
+      !state.civs.some((civ) => civ.id === cmd.civ && civ.alive)
+    )
       return invalid('ERR_ENGINE_CIV_NOT_ALIVE');
     if (!OUTSIDE_TURN.has(cmd.type) && state.meta.activeCiv !== cmd.civ)
       return invalid('ERR_ENGINE_NOT_YOUR_TURN');

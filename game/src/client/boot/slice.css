@@ -140,6 +140,14 @@ aside {
   align-self: start;
   gap: 12px;
 }
+.save-upgrade-status {
+  margin-block-end: 1rem;
+  padding: 8px 12px;
+  border: 1px solid var(--text-dim);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+}
 button {
   font: inherit;
   color: inherit;
