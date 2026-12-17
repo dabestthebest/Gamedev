@@ -263,7 +263,21 @@ export function applyCommand(
 ): ApplyResult {
   const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
   const result = dispatch.applyCommand(state, cmd, ctx);
-  if (!result.ok || !endRound) return result;
+  if (!result.ok) return result;
+  if (state.meta.phase === 'ended' && !result.events.some(({ type }) => type === 'GameEnded'))
+    return result;
+  if (state.meta.phase === 'ended')
+    return {
+      ok: true,
+      events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],
+    };
+  if (!endRound && state.civs[state.meta.activeCiv]?.alive !== false) return result;
+  const next = !endRound && nextTurnSeat(state, state.meta.activeCiv);
+  if (next) {
+    state.meta.activeCiv = next.id;
+    state.meta.phase = next.isHuman ? 'player' : 'ai';
+    return result;
+  }
   return {
     ok: true,
     events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],

@@ -67,16 +67,22 @@ export function processRound<R, Scratch>(
   handlers: RoundHandlers<R, Scratch>,
   scratch: Scratch,
 ): GameEvent[] {
-  if (state.meta.phase === 'ended') return [];
   const events: GameEvent[] = [];
+  const order = Object.keys(ROUND_OWNERS);
   visitRoundSteps(
     (step) => {
       events.push(
-        ...transact(state, ctx, systems, (active) => handlers[step]?.(state, active, scratch), {
-          logged: LOGGED_EVENTS,
-          depthMax: 8,
-          deliver: true,
-        }),
+        ...transact(
+          state,
+          { ...ctx, roundStep: order.indexOf(step) + 1 },
+          systems,
+          (active) => handlers[step]?.(state, active, scratch),
+          {
+            logged: LOGGED_EVENTS,
+            depthMax: 8,
+            deliver: true,
+          },
+        ),
       );
     },
     () => state.meta.phase === 'ended',
