@@ -1,5 +1,6 @@
 import { loyaltyOf, referenceUnitRoute, unitSlot } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
+import { spawn } from '#rules/units/placement.ts';
 import type { purchaseBudget } from './civicEconomy.ts';
 import type { aiView } from './view.ts';
 
@@ -59,6 +60,7 @@ export function protectLoyaltyGarrisons(
 }
 
 export function buyLoyaltyPriorities(
+  state: Readonly<GameState>,
   ctx: Context,
   view: View,
   purchase: ReturnType<typeof purchaseBudget>,
@@ -80,20 +82,18 @@ export function buyLoyaltyPriorities(
       (command): command is Purchase =>
         command.type === 'PurchaseItem' && command.currency === 'gold',
     );
-  const units = view.automation.ownUnits();
   const cities = view.cities.toSorted((a, b) => a.id - b.id);
   for (const city of cities) {
-    if (
-      !threatened.has(city.id) ||
-      units.some((unit) => unit.tile === city.tile && view.management.isGarrison(unit))
-    )
-      continue;
+    if (!threatened.has(city.id)) continue;
     gold
       .filter((command): command is UnitPurchase => {
         const { city: id, item } = command;
         if (id !== city.id || item.kind !== 'unit') return false;
         const cls = rules.records[item.id]?.class;
-        return cls === 'uclass.melee' || cls === 'uclass.anti_cavalry';
+        return (
+          (cls === 'uclass.melee' || cls === 'uclass.anti_cavalry') &&
+          spawn(state, rules, city, item.id) === city.tile
+        );
       })
       .sort((a, b) => Number(rules.records[b.item.id]?.cs) - Number(rules.records[a.item.id]?.cs))
       .some(purchase);

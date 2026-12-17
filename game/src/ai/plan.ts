@@ -256,7 +256,7 @@ export function planCivTurn(
       recruitNavy(state, ctx, civ, view, attempt);
     }
     const purchase = purchaseBudget(ctx.rules, attempt);
-    if (majorAI && ctx.rules.constants.LOY) buyLoyaltyPriorities(ctx, view(), purchase);
+    if (majorAI && ctx.rules.constants.LOY) buyLoyaltyPriorities(state, ctx, view(), purchase);
     if (strategyMemory && dealBudget)
       planDeals(civ, view, { numbers: strategyMemory.numbers, timers }, (proposal) => {
         if (!dealBudget || !attempt(proposal)) return false;

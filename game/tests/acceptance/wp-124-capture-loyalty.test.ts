@@ -10,7 +10,7 @@ import { createCityStateCity, foundCity } from '#rules/cities/founding.ts';
 import { heldEnvoysBeforeConquest } from '#rules/citystates/diplomacy.ts';
 import { transferCity } from '#rules/engine/cities.ts';
 import { transact } from '#rules/engine/transaction.ts';
-import { revealTiles } from '#rules/visibility/memory.ts';
+import { initialVisibility, revealTiles } from '#rules/visibility/memory.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 const captor = 1;
@@ -298,6 +298,32 @@ function declareWar({ state, ctx }: ReturnType<typeof fixture>) {
 }
 
 test('WP-124-AC3 AI-330 AI-700: emergency garrison goes before the warning Monument', () => {
+test('WP-124-AC3 AI-330 AI-700: do not buy an emergency garrison that cannot enter the center', () => {
+  const f = fixture(5, 210);
+  const { state, ctx, city, capital, unit, capture, resolve, warn } = f;
+  capture();
+  resolve();
+  declareWar(f);
+  state.units[unit]!.type = 'unit.archer';
+  state.units[unit]!.tile = city.tile;
+  Object.values(state.units).find(({ owner }) => owner === 0)!.tile = city.tile + 1;
+  initialVisibility(state, ctx);
+  warn();
+  const threat = aiView(state, captor, ctx).strategy().threat;
+  expect(threat).toContainEqual({ city: city.id, threatened: true });
+  expect(threat).toContainEqual({ city: capital.id, threatened: false });
+  const commands = planCivTurn(state, captor, ctx);
+  expect(commands.filter(({ type }) => type === 'PurchaseItem')).toEqual([
+    {
+      type: 'PurchaseItem',
+      civ: captor,
+      city: city.id,
+      item: { kind: 'building', id: 'bld.monument' },
+      currency: 'gold',
+    },
+  ]);
+});
+
   const f = fixture(5, 330);
   const { state, ctx, city, capital, capture, resolve, warn, unit } = f;
   capture();
