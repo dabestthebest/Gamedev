@@ -50,7 +50,7 @@ export const victoryProjectGate: ItemGate = (state, { rules }, id, item, mode) =
   return mode === 'complete' && !projectSite(state, rules, city, project, true) ? 'blocked' : null;
 };
 
-function components(rules: Ruleset) {
+export function components(rules: Ruleset) {
   return ((rules.order.proj ?? []) as readonly ProjectId[]).filter(
     (project) => victoryProject(rules, project)?.victory === 'science',
   );

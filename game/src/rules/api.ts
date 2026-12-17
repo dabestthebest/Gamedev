@@ -38,6 +38,14 @@ export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 export { createGame } from '#rules/setup.ts';
 export { getBlockers } from '#rules/turn/system.ts';
+export { replayCitiesAt, replayOwnersAt } from '#rules/victory/history.ts';
+export {
+  requiredCapitals,
+  missingCapitals,
+  spaceStatus,
+  victoryProgress,
+} from '#rules/victory/progress.ts';
+export { endGameSummary, score } from '#rules/victory/score.ts';
 export { freeCityOffers } from '#rules/loyalty/pressure.ts';
 export {
   captureLoyaltyPreview,

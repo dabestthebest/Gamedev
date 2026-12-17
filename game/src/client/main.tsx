@@ -549,7 +549,7 @@ function App() {
       (command.type === 'SetQueue' && mapMode?.kind === 'district')
     )
       notifications.setSummaryOpen(false);
-    if (command.type === 'EndTurn') setThinking(true);
+    if (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory') setThinking(true);
     const endingProposals =
       command.type === 'EndTurn'
         ? Object.values(state.diplomacy.proposals).filter(({ to }) => to === human)
@@ -571,9 +571,22 @@ function App() {
         notifications.currentPreferences(),
       );
       notifications.deliver(entries, game.state.meta.turn);
-      if (command.type === 'EndTurn' && result.ok && game.state.meta.phase === 'player') {
+      if (result.ok && game.state.meta.phase === 'player') {
         const started = result.events.findLast(({ type }) => type === 'TurnStarted');
         if (started) notifications.summarize(entries.filter(({ seq }) => seq <= started.seq));
+      }
+      if (result.ok && result.events.some(({ type }) => type === 'GameEnded')) {
+        const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
+        const record = game.hallOfFame({
+          gameId,
+          recordedAt: new Date().toISOString(),
+          buildId: import.meta.env.VITE_BUILD_ID || 'local',
+          playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
+        });
+        if (record && keep !== undefined)
+          void saves
+            .then((store) => store.writeHallOfFame(record, keep))
+            .catch(() => setNotice('Hall of Fame save failed.'));
       }
     }
     const automationNotices =
@@ -625,8 +638,9 @@ function App() {
     );
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
-    if (result.ok && command.type === 'EndTurn') {
-      void save('auto').catch(() => setNotice('Autosave failed.'));
+    if (result.ok && (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory')) {
+      if (command.type === 'EndTurn' || result.events.some(({ type }) => type === 'TurnStarted'))
+        void save('auto').catch(() => setNotice('Autosave failed.'));
       if (game.errors.length) setNotice(game.errors.at(-1)!);
     }
     return result.ok;

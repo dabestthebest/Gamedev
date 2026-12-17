@@ -4,6 +4,7 @@ import {
   cityYields,
   createContext,
   createGame,
+  endGameSummary,
   fogState,
   hashState,
   legalCommands,
@@ -20,6 +21,7 @@ import {
 import type { Command, GameEvent, GameSetupInput, GameState } from '#rules/api.ts';
 import { planAutomation as defaultAutomation, planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
+import { hallOfFameRecord } from './persistence/hallOfFame.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
 
 type AutomationPlanner = (
@@ -131,6 +133,10 @@ export function createController(
     errors,
     get state(): Readonly<typeof state> {
       return state;
+    },
+    hallOfFame(meta: Parameters<typeof hallOfFameRecord>[2] & { playSeconds: number }) {
+      const { playSeconds, ...identity } = meta;
+      return hallOfFameRecord(state, endGameSummary(state, ctx, playSeconds), identity);
     },
     fog: (tile: number) => fogState(state, ctx, human, tile),
     visibleTiles: () => visibleTiles(ctx, human),
