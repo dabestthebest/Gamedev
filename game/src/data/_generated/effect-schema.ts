@@ -139,7 +139,6 @@ export default {
               "const": "city.offHomeLandmass"
             },
             "params": {
-              "$comment": "deferred-to-WP-152",
               "type": "object",
               "required": [],
               "additionalProperties": false,
@@ -1903,7 +1902,6 @@ export default {
           "const": "moves.trainedHere"
         },
         "params": {
-          "$comment": "deferred-to-WP-152",
           "type": "object",
           "required": [
             "domain",
@@ -1913,6 +1911,7 @@ export default {
           "properties": {
             "domain": {
               "enum": [
+                "land",
                 "naval"
               ]
             },
@@ -3028,7 +3027,6 @@ export default {
           "const": "yield.perForeignFollowingCity"
         },
         "params": {
-          "$comment": "deferred-to-WP-152",
           "type": "object",
           "required": [
             "yield",
