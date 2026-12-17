@@ -187,16 +187,15 @@ const system = {
           points[cls] = (points[cls] ?? 0) + amount;
         for (const { effect, source } of effects) {
           const { amount, yield: yieldKind } = effect.params;
-          if (
-            source.kind !== 'belief' ||
-            effect.kind !== 'yield.flat' ||
-            typeof amount !== 'number'
-          )
+          if (effect.scope !== 'civ' || effect.kind !== 'yield.flat' || typeof amount !== 'number')
             continue;
-          if (yieldKind === 'science') science[id] = (science[id] ?? 0) + amount;
+          if (yieldKind === 'science' && (source.kind === 'civAbility' || source.kind === 'belief'))
+            science[id] = (science[id] ?? 0) + amount;
+          if (yieldKind === 'culture' && (source.kind === 'civAbility' || source.kind === 'belief'))
+            culture[id] = (culture[id] ?? 0) + amount;
+          if (source.kind !== 'belief') continue;
           if (yieldKind === 'gold') goldIncome[id] = (goldIncome[id] ?? 0) + amount;
           if (yieldKind === 'faith') faith[id] = (faith[id] ?? 0) + amount;
-          if (yieldKind === 'culture') culture[id] = (culture[id] ?? 0) + amount;
         }
         ctx.observeFaithIncome?.(state, id, faith[id] ?? 0);
       }

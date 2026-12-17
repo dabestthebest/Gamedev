@@ -2,9 +2,13 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { hasRuleset, policyEffects } from '#rules/culture/effects.ts';
 import { civEraIndex } from '#rules/culture/policies.ts';
-import { baseDistrictType, districtActive } from '#rules/districts/selectors.ts';
+import {
+  activeDistrictTypes,
+  baseDistrictType,
+  districtActive,
+} from '#rules/districts/selectors.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { ActiveEffect, Effect, EffectProvider } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isWater, neighbours } from '#rules/map/selectors.ts';
@@ -119,6 +123,7 @@ export function routeYields(
       add('gold', 'BD_TRADE_ERA', era * (constants?.INTL_ERA_GOLD ?? 10), { era });
     }
     const local = policyEffects(state, ctx, { kind: 'city', city: route.origin });
+    const originDistricts = activeDistrictTypes(state, rules, route.origin);
     const effects = collectEffects(
       state,
       ctx,
@@ -126,7 +131,10 @@ export function routeYields(
       {
         content: () => [...local, ...originWonderEffects(state, rules, route)],
         providers: ctx.providedEffects ? [ctx.providedEffects] : [],
-        testCondition: () => false,
+        testCondition: ({ kind, params }) =>
+          kind === 'hasDistrict' &&
+          typeof params.district === 'string' &&
+          conditionEvaluators.hasDistrict({ district: params.district }, originDistricts),
       },
     );
     for (const { effect, source } of effects) {

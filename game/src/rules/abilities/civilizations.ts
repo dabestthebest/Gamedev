@@ -2,12 +2,17 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { Combatant } from '#rules/combat/events.ts';
 import { districtActive } from '#rules/districts/selectors.ts';
+import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { ActiveEffect, Effect, EffectTarget } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { isLand, neighbours } from '#rules/map/selectors.ts';
-import type { CivId } from '#rules/state/ids.ts';
+import { isLand, isPassableLand, neighbours } from '#rules/map/selectors.ts';
+import { majority } from '#rules/religion/followers.ts';
+import { foundedReligion } from '#rules/religion/founding.ts';
+import type { CityId, CivId } from '#rules/state/ids.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
 import { resourcesOf } from '#rules/tiles/resources.ts';
+import { addRoad } from '#rules/tiles/roads.ts';
+import { establishTradingPost } from '#rules/trade/shuttle.ts';
 import { createUnit, unitSlot } from '#rules/units/placement.ts';
 
 function effectsFor(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {
@@ -39,8 +44,42 @@ export function civAbilityDynamics<R>(
   const results: ActiveEffect[] = [];
   for (const { effect, source } of effectsFor(state, ctx.rules, civ)) {
     const { params } = effect;
-    if (target.kind === 'civ' && ['luxury.reach', 'special'].includes(effect.kind))
+    if (
+      target.kind === 'civ' &&
+      ['luxury.reach', 'special', 'tradeRoute.yield', 'greatPerson.reserveLastProphet'].includes(
+        effect.kind,
+      )
+    )
       results.push({ effect, source });
+    if (target.kind === 'unit' && effect.kind === 'moves.flat') results.push({ effect, source });
+    if (
+      target.kind === 'civ' &&
+      effect.kind === 'yield.perForeignFollowingCity' &&
+      typeof params.amount === 'number' &&
+      typeof params.yield === 'string'
+    ) {
+      const religion = foundedReligion(state, civ);
+      const count = religion
+        ? Object.values(state.cities).filter(
+            ({ id, owner }) => owner !== civ && majority(state, id) === religion.id,
+          ).length
+        : 0;
+      if (count)
+        results.push({
+          source,
+          effect: {
+            ...effect,
+            kind: 'yield.flat',
+            params: {
+              yield: params.yield,
+              amount: effectAppliers['yield.perForeignFollowingCity'](
+                { amount: params.amount },
+                count,
+              ),
+            },
+          },
+        });
+    }
     if (target.kind === 'unit' && effect.kind === 'combat.strengthPerLuxury') {
       const unit = state.units[target.unit]!;
       if (!['military', 'ship'].includes(unitSlot(ctx.rules, unit.type))) continue;
@@ -140,5 +179,80 @@ export function eagleCaptive(
       })
     )
       return;
+  }
+}
+
+export function romeFounding(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  city: CityId,
+) {
+  const ability = effectsFor(state, ctx.rules, civ).find(
+    ({ effect }) => effect.kind === 'special' && effect.params.handler === 'romeFreeMonument',
+  );
+  if (ability) {
+    ctx.emit(
+      {
+        type: 'EffectGranted',
+        target: { kind: 'city', city },
+        effect: {
+          kind: 'building',
+          scope: 'thisCity',
+          params: { buildings: ['bld.monument'], cities: { kind: 'target' }, goldFallback: false },
+          when: [],
+        },
+        source: ability.source,
+      },
+      { tiles: [], civs: [civ], global: false },
+    );
+  }
+  romeCityLinks(state, ctx, civ, city);
+}
+
+export function romeCityLinks(
+  state: GameState,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  city: CityId,
+) {
+  if (
+    !effectsFor(state, ctx.rules, civ).some(
+      ({ effect }) => effect.kind === 'special' && effect.params.handler === 'romeCityLinks',
+    )
+  )
+    return;
+  establishTradingPost(state, ctx, civ, city);
+  const origin = state.cities[city]!.tile;
+  const distances = new Map([[origin, 0]]);
+  const queue = [origin];
+  for (const tile of queue) {
+    const distance = distances.get(tile)!;
+    if (distance >= ctx.rules.constants.CIV!.ROME_ROAD_RANGE!) break;
+    for (const next of neighbours(state, tile)) {
+      const { owner, naturalWonder } = state.map.tiles[next]!;
+      if (
+        distances.has(next) ||
+        !isPassableLand(state, next) ||
+        naturalWonder ||
+        (owner !== null && owner !== civ)
+      )
+        continue;
+      distances.set(next, distance + 1);
+      queue.push(next);
+    }
+  }
+  const nearest = Object.values(state.cities)
+    .filter(({ id, owner, tile }) => id !== city && owner === civ && distances.has(tile))
+    .sort((a, b) => distances.get(a.tile)! - distances.get(b.tile)! || a.id - b.id)[0];
+  if (!nearest) return;
+  let tile = nearest.tile;
+  for (;;) {
+    addRoad(state, ctx, tile, 'city');
+    const distance = distances.get(tile)!;
+    if (!distance) break;
+    tile = Math.min(
+      ...neighbours(state, tile).filter((next) => distances.get(next) === distance - 1),
+    );
   }
 }

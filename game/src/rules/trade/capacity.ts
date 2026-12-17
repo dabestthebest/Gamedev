@@ -1,8 +1,13 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { hasRuleset } from '#rules/culture/effects.ts';
-import { baseDistrictType } from '#rules/districts/selectors.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import {
+  activeDistricts,
+  activeDistrictTypes,
+  baseDistrictType,
+} from '#rules/districts/selectors.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import type { Effect } from '#rules/effects/types.ts';
 import type { ItemGate, RulesContext } from '#rules/engine/types.ts';
 import type { CivId } from '#rules/state/ids.ts';
 import { breakdownPart } from '#rules/tiles/selectors.ts';
@@ -57,6 +62,34 @@ export function tradeCapacityBreakdown(
       ...breakdownPart('BD_TRADE_CAP_CITY', 1, 'add'),
       params: { city, district: type },
     });
+  }
+  for (const city of cities) {
+    const types = activeDistrictTypes(state, ctx.rules, city);
+    for (const { type } of activeDistricts(state, ctx.rules, city)) {
+      for (const effect of (ctx.rules.records[type]?.effects ?? []) as Effect[]) {
+        const { amount } = effect.params;
+        if (
+          effect.kind !== 'tradeRoute.capacity' ||
+          effect.scope !== 'thisCity' ||
+          typeof amount !== 'number' ||
+          !effect.when.every(
+            ({ kind, params }) =>
+              kind === 'hasDistrict' &&
+              typeof params.district === 'string' &&
+              conditionEvaluators.hasDistrict({ district: params.district }, types),
+          )
+        )
+          continue;
+        parts.push(
+          breakdownPart(type, effectAppliers['tradeRoute.capacity']({ amount }), 'add', {
+            kind: 'district',
+            id: type,
+            civ,
+            city,
+          }),
+        );
+      }
+    }
   }
   for (const { effect, source } of ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? [])
     if (

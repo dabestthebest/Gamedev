@@ -11,7 +11,7 @@ import type { BuildingId, CivId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { refreshSeenTile } from '#rules/visibility/memory.ts';
 import { fogState } from '#rules/visibility/selectors.ts';
-import { civAbilityDynamics, eagleCaptive } from './civilizations.ts';
+import { civAbilityDynamics, eagleCaptive, romeCityLinks, romeFounding } from './civilizations.ts';
 
 type PolicyHandler = 'honorKillCulture' | 'honorKillGold' | 'honorCampAlert' | 'legalismMonuments';
 const scope = (civ: CivId) => ({ tiles: [], civs: [civ], global: false });
@@ -178,9 +178,13 @@ const system = {
         );
     },
     CityFounded(state, { civ, city }, ctx) {
+      romeFounding(state, ctx, civ, city);
       const record = state.cities[city];
       const ability = record && active(state, ctx, civ, 'legalismMonuments');
       if (record && ability) grantMonuments(state, ctx, civ, [record], ability, true);
+    },
+    CityTransferred(state, { to, city }, ctx) {
+      romeCityLinks(state, ctx, to, city);
     },
   },
   settle: null,
