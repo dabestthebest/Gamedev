@@ -1,0 +1,6 @@
+# ai-s01: adjacent Swordsman and a capturable city
+---
+{"seed":"ai-s01","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.swordsman"},"B":{"owner":0,"type":"unit.settler"}}}
+---
+gAgBg.
+ g.g.g.

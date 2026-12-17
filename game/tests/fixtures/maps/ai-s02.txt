@@ -1,0 +1,6 @@
+# ai-s02: two Archers in range of a wounded Warrior
+---
+{"seed":"ai-s02","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.archer"},"B":{"owner":1,"type":"unit.archer"},"X":{"owner":0,"type":"unit.warrior","hp":20}}}
+---
+gAgXgB
+ g.g.g.

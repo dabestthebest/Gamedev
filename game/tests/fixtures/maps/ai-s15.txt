@@ -1,0 +1,6 @@
+# ai-s15: AI can afford purchases but has no Iron slot
+---
+{"seed":"ai-s15","activeCiv":1,"gold":{"1":500},"units":{"C":{"owner":1,"type":"unit.settler"}}}
+---
+gCg.g.
+ g.g.g.

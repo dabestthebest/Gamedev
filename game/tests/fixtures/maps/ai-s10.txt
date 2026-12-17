@@ -1,0 +1,8 @@
+# ai-s10: equal Campus candidates with unequal mountain adjacency
+---
+{"seed":"ai-s10","activeCiv":1,"civs":[{"civType":"civ.korea","human":true},{"civType":"civ.greece"}],"units":{"C":{"owner":1,"type":"unit.settler"}}}
+---
+m.m.g.m.g.
+ gAg.gBg.g.
+m.g.g.g.g.
+ g.gCg.g.g.

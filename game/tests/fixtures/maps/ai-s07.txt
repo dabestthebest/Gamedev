@@ -1,0 +1,6 @@
+# ai-s07: wounded Warrior in reach of a healthy Musketman
+---
+{"seed":"ai-s07","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.warrior","hp":30},"X":{"owner":0,"type":"unit.musketman"}}}
+---
+g.g.gAgX
+ g.g.g.g.

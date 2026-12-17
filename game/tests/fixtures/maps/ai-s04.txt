@@ -1,0 +1,7 @@
+# ai-s04: unescorted Settler with a Spearman beside the route
+---
+{"seed":"ai-s04","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.settler"},"X":{"owner":3,"type":"unit.spearman"}}}
+---
+m.m.m.m.m.m.m.
+ gAg.g.g.g.g.gB
+m.m.gXm.m.m.m.
