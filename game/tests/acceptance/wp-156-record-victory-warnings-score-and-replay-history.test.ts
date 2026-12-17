@@ -176,6 +176,27 @@ test('WP-156-AC3 WP-155-AC4 WP-155-AC5 POL-740 VIC-640: policy and Utopia warnin
   expect(stage(start(c))).toMatchObject([{ stage: 'utopia', civ: 2 }]);
 });
 
+test('WP-156-AC3 VIC-600 VIC-620 VIC-640: noVictory preserves warnings but not game-ending victories', () => {
+  const { state, a, c, transfer } = fixture(140);
+  state.meta.setup.flags.noVictory = true;
+  expect(transfer(a, 1)).toContainEqual(
+    expect.objectContaining({
+      type: 'VictoryWarning',
+      civ: 1,
+      kind: 'domination',
+      stage: 'capitals',
+      seenBy: [0, 1, 2],
+    }),
+  );
+  transfer(a, 0);
+  expect(state.victory.warnings).toEqual([]);
+  expect(transfer(a, 1).some(({ type }) => type === 'VictoryWarning')).toBe(true);
+  expect(
+    transfer(c, 1).some(({ type }) => type === 'VictoryAchieved' || type === 'GameEnded'),
+  ).toBe(false);
+  expect(state.victory.winner).toBeNull();
+});
+
 test('WP-156-AC4 VIC-720 VIC-730 VIC-740: resume after step six without starting the round again', () => {
   const { state, ctx, b, c, transfer } = fixture(175);
   const id = 'proj.launch_capsule';

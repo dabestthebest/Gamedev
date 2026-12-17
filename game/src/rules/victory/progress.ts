@@ -61,12 +61,7 @@ export function spaceStatus(state: Readonly<GameState>, ctx: RulesContext<Rulese
 }
 
 export function testWarnings(state: GameState, ctx: RulesContext<Ruleset>) {
-  if (
-    state.meta.phase === 'ended' ||
-    state.victory.winner !== null ||
-    state.meta.setup.flags.noVictory
-  )
-    return;
+  if (state.meta.phase === 'ended' || state.victory.winner !== null) return;
   const vic = ctx.rules.constants.VIC;
   const prior = new Set(state.victory.warnings);
   const next: string[] = [];
