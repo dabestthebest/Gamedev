@@ -1,8 +1,10 @@
+import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { resolveEnd } from './domination.ts';
 import { checkElimination } from './elimination.ts';
+import { completeVictoryProject, loseComponents, victoryProjectGate } from './projects.ts';
 
 const system = {
   id: 'victory',
@@ -17,7 +19,11 @@ const system = {
     },
   },
   reactions: {
-    CityTransferred(state, { from, to }, ctx) {
+    ProjectCompleted(state, { city, project, civ }, ctx) {
+      completeVictoryProject(state, ctx, city, project, civ);
+    },
+    CityTransferred(state, { city, from, to }, ctx) {
+      loseComponents(state, ctx, city, from);
       const eliminated = checkElimination(state, ctx, from, to);
       resolveEnd(state, ctx, eliminated && !!state.civs[from]?.isHuman);
     },
@@ -41,14 +47,14 @@ const system = {
   },
   settle: null,
   invariants: [],
-  itemGates: [],
+  itemGates: [victoryProjectGate],
   effectProviders: [],
   blockers: null,
   init: null,
-} satisfies EngineSystem & {
+} satisfies EngineSystem<Ruleset> & {
   init: null;
   roundSteps: object;
-  itemGates: [];
+  itemGates: [typeof victoryProjectGate];
   effectProviders: [];
   blockers: null;
 };
