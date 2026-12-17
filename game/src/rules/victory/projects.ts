@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { hasRuleset } from '#rules/culture/effects.ts';
 import { civEraIndex } from '#rules/culture/policies.ts';
 import { projectSite, victoryProject } from '#rules/districts/projects.ts';
 import type { ItemGate, RulesContext } from '#rules/engine/types.ts';
@@ -11,9 +12,9 @@ import { emitGameEnded, recordVictory } from './domination.ts';
 const global = { tiles: [], civs: [], global: true };
 const refuse = (reason: string, params = {}) => ({ ok: false as const, reason, params });
 
-export const victoryProjectGate: ItemGate<Ruleset> = (state, ctx, id, item, mode) => {
-  if (item.kind !== 'project' || mode === 'purchase') return null;
-  const project = victoryProject(ctx.rules, item.id);
+export const victoryProjectGate: ItemGate = (state, { rules }, id, item, mode) => {
+  if (item.kind !== 'project' || mode === 'purchase' || !hasRuleset(rules)) return null;
+  const project = victoryProject(rules, item.id);
   if (!project) return null;
   const city = state.cities[id]!;
   const civ = city.owner;
@@ -26,10 +27,10 @@ export const victoryProjectGate: ItemGate<Ruleset> = (state, ctx, id, item, mode
     return refuse('ERR_POL_UTOPIA_POLICIES', { adopted, required: project.requiresPolicies });
   if (
     project.requiresEraIndex !== null &&
-    civEraIndex(state, ctx.rules, civ) < project.requiresEraIndex
+    civEraIndex(state, rules, civ) < project.requiresEraIndex
   )
     return refuse('ERR_POL_UTOPIA_ERA');
-  if (!projectSite(state, ctx.rules, city, project, false))
+  if (!projectSite(state, rules, city, project, false))
     return refuse(science ? 'ERR_VICTORY_COMPONENT_FACTORY' : 'ERR_POL_UTOPIA_DISTRICT');
   const done = science
     ? state.victory.spaceComponents[civ]?.[item.id] !== undefined
@@ -46,9 +47,7 @@ export const victoryProjectGate: ItemGate<Ruleset> = (state, ctx, id, item, mode
     )
   )
     return refuse(science ? 'ERR_VICTORY_COMPONENT_QUEUED' : 'ERR_POL_UTOPIA_QUEUED');
-  return mode === 'complete' && !projectSite(state, ctx.rules, city, project, true)
-    ? 'blocked'
-    : null;
+  return mode === 'complete' && !projectSite(state, rules, city, project, true) ? 'blocked' : null;
 };
 
 function components(rules: Ruleset) {
