@@ -26,6 +26,7 @@
     "vendor": "node tools/vendor-assets.ts",
     "art": "node tools/build-art.ts",
     "art:check": "node tools/build-art.ts --check",
+    "audio": "node tools/transcode-audio.ts",
     "licence:check": "node tools/licence-check.ts",
     "replay": "node tools/replay.ts",
     "sim": "node tools/sim.ts",

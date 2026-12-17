@@ -30,6 +30,12 @@ const fields = [
 ];
 const root = new URL('../', import.meta.url);
 
+function ignoredAudioOriginal(path: string) {
+  return /^(?:vendor\/music\/[^/]+\.mp3|vendor\/unciv-sounds\/[^/]+\.mp3|vendor\/kenney\/(?:interface-sounds|ui-audio|impact-sounds|rpg-audio|music-jingles)\/Audio\/.+\.ogg)$/.test(
+    path,
+  );
+}
+
 export function softwareAllowed(expression: unknown) {
   if (typeof expression !== 'string') return false;
   const tokens = expression.match(/\(|\)|[^\s()]+/g) ?? [];
@@ -86,7 +92,13 @@ export async function checkLicences(base = root) {
     pinned.add(source.path);
     try {
       verifySource(source, await readFile(new URL(source.path, base)), false);
-    } catch {
+    } catch (error) {
+      if (
+        (error as NodeJS.ErrnoException).code === 'ENOENT' &&
+        ignoredAudioOriginal(source.path) &&
+        /^[a-f0-9]{64}$/.test(source.sha256 ?? '')
+      )
+        continue;
       errors.push(`ERROR licence:L1: ${source.path}: source missing or SHA-256 differs`);
     }
   }
