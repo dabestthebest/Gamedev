@@ -6,9 +6,26 @@ import { makeState } from '#tests/support/makeState.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 type Queue = GameState['cities'][number]['queue'];
+type City = GameState['cities'][number];
+type District = GameState['districts']['byTile'][number];
 const gardens = (tile: number) => ({ kind: 'wonder', id: 'won.hanging_gardens', tile }) as const;
 const pyramids = (tile: number) => ({ kind: 'wonder', id: 'won.pyramids', tile }) as const;
 const rules = loadRuleset();
+
+function district(state: GameState, city: City, tile: number, type: District['type']) {
+  Object.assign(state.map.tiles[tile]!, { owner: city.owner, city: city.id });
+  const site: District = {
+    ...state.districts.byTile[city.tile]!,
+    tile,
+    type,
+    builtAs: type,
+    buildings: [],
+    cost: 160,
+    complete: true,
+  };
+  state.districts.byTile[tile] = site;
+  return site;
+}
 
 function fixture() {
   const { state, ctx, tiles, units } = makeState(['gAgPg.g.g.gBgQg.g.g.gCgR'], {
@@ -143,30 +160,41 @@ test('WP-124-AC6 AI-320 only switches on a current, viewer-scoped warning that b
 test('WP-124-AC6 AI-320 chooses the highest-weighted fallback and switches to a high-value repair', () => {
   const { state, a, p, plan, setQueue } = fixture();
   state.tech.civs[0]!.known.push('tech.writing', 'tech.currency');
-  const district = (tile: number, type: 'dist.campus' | 'dist.commercial_hub') => ({
-    ...state.districts.byTile[a.tile]!,
-    tile,
-    type,
-    builtAs: type,
-    buildings: [],
-    cost: 160,
-    complete: true,
-  });
-  state.districts.byTile[p] = district(p, 'dist.campus');
-  const hub = p + 1;
-  Object.assign(state.map.tiles[hub]!, { owner: 0, city: a.id });
-  state.districts.byTile[hub] = district(hub, 'dist.commercial_hub');
-  plan();
-  expect(a.queue).toEqual([{ kind: 'project', id: 'proj.campus_research_grants' }]);
-  setQueue(a, []);
-  state.districts.byTile[p]!.pillaged = true;
-  state.districts.byTile[p]!.buildings.push({
+  const campus = district(state, a, p, 'dist.campus');
+  campus.buildings.push({
     id: 'bld.library',
     builtAs: 'bld.library',
     pillaged: false,
     turn: state.meta.turn,
   });
+  const hub = p + 1;
+  district(state, a, hub, 'dist.commercial_hub');
+  plan();
+  expect(a.queue).toEqual([{ kind: 'project', id: 'proj.campus_research_grants' }]);
+  setQueue(a, []);
+  campus.pillaged = true;
   a.overflow = 200;
   plan();
   expect(a.queue).toEqual([{ kind: 'repair', tile: p, building: null }]);
+});
+
+test('WP-124-AC6 AI-140 AI-320 weights Library and University science before Research Grants', () => {
+  const { state, a, p, plan, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.writing');
+  const campus = district(state, a, p, 'dist.campus');
+  a.progress['building:bld.library'] = Number(rules.records['bld.library']!.cost) - 20;
+  plan();
+  expect(a.queue).toEqual([{ kind: 'building', id: 'bld.library' }]);
+
+  setQueue(a, []);
+  campus.buildings.push({
+    id: 'bld.library',
+    builtAs: 'bld.library',
+    pillaged: false,
+    turn: state.meta.turn,
+  });
+  state.tech.civs[0]!.known.push('tech.education');
+  a.progress['building:bld.university'] = Number(rules.records['bld.university']!.cost) - 20;
+  plan();
+  expect(a.queue).toEqual([{ kind: 'building', id: 'bld.university' }]);
 });

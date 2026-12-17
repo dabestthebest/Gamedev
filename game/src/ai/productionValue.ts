@@ -48,6 +48,7 @@ export function productionValue(
   if (jitter === undefined || !AIWORLD || !AIPLANNING) return;
   const rng = rngFor(state.meta.setup.seed, 'ai', state.meta.turn, civ);
   const personality = view.memory?.numbers;
+  const builder = (personality?.['pers.builder'] ?? 100) / 100;
   const yieldWeight = (kind: string) => {
     const weight =
       AIPLANNING[`${(focus ?? 'balanced').toUpperCase()}_W_${kind.toUpperCase()}`]! / 100;
@@ -56,6 +57,7 @@ export function productionValue(
     return weight;
   };
   return {
+    buildingYieldValue: (kind: string) => yieldWeight(kind) * builder,
     score: (value: number, turns: number) =>
       (value * (100 + int(rng, -jitter, jitter))) / (100 * Math.max(1, turns)),
     project: (item: Extract<Item, { kind: 'project' }>) =>
@@ -124,7 +126,7 @@ export function productionValue(
         ({ id }) => id === (old ? 'moment.wonder_built_old' : 'moment.wonder_built'),
       );
       return (
-        (AIWORLD[`WONDER_VALUE_${tier}`]! * (personality?.['pers.builder'] ?? 100)) / 100 +
+        AIWORLD[`WONDER_VALUE_${tier}`]! * builder +
         (Math.max(0, moment?.score ?? 0) * AIPLANNING.ERA_SCORE_VALUE!) / 10
       );
     },

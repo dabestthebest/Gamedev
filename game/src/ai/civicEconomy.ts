@@ -36,7 +36,12 @@ type City = GameState['cities'][number];
 type Memory = GameState['ai'][number];
 type Queue = Extract<Command, { type: 'SetQueue' }>;
 type Building = Extract<Queue['items'][number], { kind: 'building' }>['id'];
-type CivicEffect = { kind: string; scope: string; when: unknown[]; params: { amount?: number } };
+type CivicEffect = {
+  kind: string;
+  scope: string;
+  when: unknown[];
+  params: { amount?: number; yield?: string };
+};
 
 export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => boolean) {
   let remaining = rules.constants.AI!.AI_PURCHASES_PER_TURN!;
@@ -94,21 +99,30 @@ export function manageCity(
       attempt({ type: 'SetSpecialists', civ, city: city.id, district, count });
 }
 
-function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, id: Building) {
+function buildingUtility(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  id: Building,
+  buildingYieldValue?: (kind: string) => number,
+) {
   const { AI } = ctx.rules.constants;
   const row = ctx.rules.records[id];
   const effects = row?.effects as CivicEffect[] | undefined;
   let housing = 0;
   let amenities = 0;
+  let yieldValue = 0;
   for (const {
     kind,
     scope,
     when,
-    params: { amount = 0 },
+    params: { amount = 0, yield: yieldKind },
   } of effects ?? []) {
     if (scope !== 'thisCity' || when.length) continue;
     if (kind === 'housing.flat') housing += amount;
     if (kind === 'amenity.flat') amenities += amount;
+    if (kind === 'yield.flat' && yieldKind)
+      yieldValue += amount * (buildingYieldValue?.(yieldKind) ?? 0);
   }
   const aoe = row?.aoe as { range: number; effects: CivicEffect[] } | null | undefined;
   const tile = aoe && buildingTarget(state, ctx.rules, city, id);
@@ -154,7 +168,8 @@ function buildingUtility(state: Readonly<GameState>, ctx: Context, city: City, i
   const tight = city.population >= cityHousing(state, ctx, city) - 1;
   return (
     10 * neededAmenities * (AI?.AMENITY_VALUE ?? 6) +
-    housing * (tight ? (AI?.HOUSING_VALUE_TIGHT ?? 4) : (AI?.HOUSING_VALUE_LOOSE ?? 1))
+    housing * (tight ? (AI?.HOUSING_VALUE_TIGHT ?? 4) : (AI?.HOUSING_VALUE_LOOSE ?? 1)) +
+    yieldValue
   );
 }
 
@@ -297,6 +312,8 @@ export function planCityProduction(
   const districtProject = (item: Queue['items'][number] | undefined) =>
     item?.kind === 'project' && ctx.rules.records[item.id]?.kind === 'district';
   const prep = sciencePreparation(state, ctx, cities, focus);
+  const buildingValue = (city: City, id: Building) =>
+    buildingUtility(state, ctx, city, id, scoring?.buildingYieldValue) + prep(city.id, id);
   const gold = () => state.civs[civ]!.gold;
   const clean = (city: City, item?: Queue['items'][number]) =>
     !(
@@ -423,7 +440,7 @@ export function planCityProduction(
             {
               command,
               value: timed(
-                buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id),
+                buildingValue(city, item.id),
                 productionRemaining(state, ctx.rules, city, item),
               ),
             },
@@ -550,10 +567,7 @@ export function planCityProduction(
           city,
           item,
           turns,
-          value:
-            item.kind === 'building'
-              ? buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id)
-              : 0,
+          value: item.kind === 'building' ? buildingValue(city, item.id) : 0,
         },
       ];
     })
