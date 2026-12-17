@@ -71,7 +71,6 @@ export class IdbSaveStore implements SaveStore {
       };
       request.onsuccess = () => resolve(new IdbSaveStore(request.result));
       request.onerror = () => reject(request.error);
-      request.onblocked = () => reject(new Error('Save database unavailable'));
     });
   }
   private query<T>(
