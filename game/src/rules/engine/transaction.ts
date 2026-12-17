@@ -50,6 +50,7 @@ export function transact<R>(
   let cursor = 0;
   const transaction: RulesContext<R> = {
     ...ctx,
+    flushReactions: drain,
     emit(payload: EventPayload, scope: EmitScope) {
       pending.push({
         event: {

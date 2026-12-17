@@ -723,6 +723,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 **Table 3.3: contract files** (changed only by work packages of type `contract`, ARCH-170)
 
+The WP-155 serial production-contract slice lets the production step drain pending reactions after completing a victory project. It stops before the next city if the reaction chain ends the game (ARCH-560, POL-760). Normal step settlement still runs once after the handler returns.
+
 WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-state seats before calling a command handler. Unit-specific restrictions remain with the command owners (CS-150).
 
 WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` and `yield.pctPerCount` contracts for city-state effects and implements the levy branch of `transferUnit`.

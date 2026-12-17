@@ -14,6 +14,8 @@
 
 Test Rocketry and component order, Utopia eligibility and the rule clearing stored project progress in other cities.
 
+The approved serial production-contract slice goes first in the same branch and PR. It covers victory-project queueing and production in `cities/production.ts` and `districts/projects.ts`, and the production reaction boundary in `engine/transaction.ts` and `engine/types.ts` (POL-760). WP-155 retains rule ownership; the second slice implements the victory gates and reactions. No other package may change these contract paths in parallel.
+
 - **Owns in the game repo:** `data/rules/projects.json`, `data/rules/constants/vic.json`, `data/i18n/en/projects.json`, `src/rules/victory/**/!(slice|commands|events).ts`, `src/rules/culture/**/!(slice|commands|events).ts`, `tests/unit/rules/victory/**/!(slice|commands|events).test.ts`, `tests/unit/rules/culture/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-155-complete-science-and-culture-projects.test.ts`, `docs/progress/log/WP-155.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/victory-flow.md](../design/victory-flow.md), [docs/design/culture-policies.md](../design/culture-policies.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
@@ -62,6 +64,11 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 4. **WP-155-AC4 — `VIC-580`, `POL-700`, `POL-710`, `POL-720`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Culture stages and victory (VIC-580, VIC-620 to VIC-640). Given A with 17 policies, when A adopts its 18th, `VictoryWarning {civ: 0, kind: 'culture', stage: 'policies', detail: {policies: 18}}` is emitted and `0:culture:policies` added. Later A has 20 policies and an Industrial tech, and city M (Theater Square, production toward Utopia 120) receives its first Utopia production in step 6: `ProjectStarted`, then `VictoryWarning {civ: 0, kind: 'culture', stage: 'utopia', detail: {progress: 1200, cost: 4500, turnsLeft: 3}}` (`ceil(3,300 / 1,200)`). When B captures M, Utopia progress in M is deleted (CITY-810) and `0:culture:utopia` is removed while `0:culture:policies` stays. When Utopia, restarted in city N (warning issued again), completes on turn 168, `stats[0]['victory.utopia'] = 1`, `VictoryAchieved {civ: 0, type: 'culture', turn: 168}`, `warnings = []` and `GameEnded {winner: 0, type: 'culture', humanResult: 'victory'}` follow.
 5. **WP-155-AC5 — `POL-730`, `POL-740`, `POL-750`, `POL-760`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
 6. **WP-155-AC6.** Run the package checks twice on the same fixture or input; outputs must agree.
+
+### Deferred integration checks
+
+- AC3: the King difficulty integration fixture is `deferred-to-WP-157`; WP-155 still checks Goddard's component-only modifier and science completion/loss.
+- AC4 and AC5: warning issuance and re-arming are `deferred-to-WP-156`; WP-155 still checks Utopia eligibility, start, progress after transfer, completion, and first-completion order. POL-740 stays owned here; its warning machinery and integrated assertions land with WP-156.
 
 ## Verification and handoff
 
