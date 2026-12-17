@@ -24,13 +24,27 @@ test('WP-156-AC5 ARCH-670 ARCH-680: Quicksave persists after a blocked IndexedDB
         request.onerror = () => reject(request.error);
       }),
   );
+  await page.addInitScript(() => {
+    const observer = new MutationObserver(() => {
+      const status = document.querySelector('[role="status"]');
+      if (status?.textContent !== 'Select a unit to start exploring.') return;
+      status.setAttribute('data-initial-status', '');
+      observer.disconnect();
+    });
+    observer.observe(document, { childList: true, subtree: true });
+  });
   await page.goto('/?seed=42');
   await expect(oldTab).toHaveTitle('Upgrade requested');
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quicksave', exact: true }).click();
   const status = page.getByRole('status');
-  await expect(status).toHaveText('Close other game tabs to finish updating saved games.');
+  await expect(status).toContainText('Close other game tabs to finish updating saved games.');
   await expect(status).toBeInViewport();
+  await expect(status).toHaveAttribute('data-initial-status', '');
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await expect(status).toContainText('City founded.');
+  await expect(status).toContainText('Close other game tabs to finish updating saved games.');
   await page.screenshot({ path: info.outputPath('blocked-save-upgrade.png') });
   await oldTab.close();
   await expect(status).toHaveText('Saved Turn 1.');

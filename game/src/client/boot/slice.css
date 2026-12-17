@@ -140,6 +140,20 @@ aside {
   align-self: start;
   gap: 12px;
 }
+.save-upgrade-status {
+  position: fixed;
+  inset-block-end: 1rem;
+  inset-inline-end: 1rem;
+  z-index: 1;
+  box-sizing: border-box;
+  max-width: calc(100% - 2rem);
+  padding: 8px 12px;
+  border: 1px solid var(--text-dim);
+  border-radius: 7px;
+  background: var(--panel);
+  color: var(--text);
+  pointer-events: none;
+}
 button {
   font: inherit;
   color: inherit;

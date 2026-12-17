@@ -767,7 +767,6 @@ function App() {
           Era dashboard · {eraStatus(eraView)}
         </button>
       )}
-      {saveUpgradeBlocked && <p role="status">{strings.SAVE_UPGRADE_BLOCKED}</p>}
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -1649,7 +1648,15 @@ function App() {
           >
             End Turn
           </ActionButton>
-          {!saveUpgradeBlocked && <p role="status">{notice}</p>}
+          <p role="status" class={saveUpgradeBlocked ? 'save-upgrade-status' : undefined}>
+            {saveUpgradeBlocked && (
+              <>
+                {strings.SAVE_UPGRADE_BLOCKED}
+                <br />
+              </>
+            )}
+            {notice}
+          </p>
         </aside>
       </div>
       {civilopedia.view}
