@@ -1,0 +1,7 @@
+# ai-s06: six-unit attack group versus a walled city
+---
+{"seed":"ai-s06","activeCiv":1,"units":{"X":{"owner":0,"type":"unit.settler"},"A":{"owner":1,"type":"unit.swordsman"},"B":{"owner":1,"type":"unit.swordsman"},"C":{"owner":1,"type":"unit.swordsman"},"D":{"owner":1,"type":"unit.catapult"},"E":{"owner":1,"type":"unit.catapult"},"F":{"owner":1,"type":"unit.archer"}}}
+---
+g.gBg.g.
+ gAgXgCg.
+gDgEgFg.

@@ -1,0 +1,6 @@
+# ai-s16: Seondeok uses the preferred focus flag
+---
+{"seed":"ai-s16","activeCiv":1,"flags":{"aiFocusPreferred":true},"units":{"C":{"owner":1,"type":"unit.settler"}}}
+---
+gCg.g.
+ g.g.g.

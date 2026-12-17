@@ -1,0 +1,6 @@
+# ai-s14: embarked Warrior can reach land under naval ranged threat
+---
+{"seed":"ai-s14","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.warrior","embarked":true},"X":{"owner":0,"type":"unit.quadrireme"}}}
+---
+gL~A~X~.
+ g.~.~.~.

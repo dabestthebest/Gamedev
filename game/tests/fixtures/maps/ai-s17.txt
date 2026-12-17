@@ -1,0 +1,7 @@
+# ai-s17: landing fleet faces six Coast tiles to an enemy city
+---
+{"seed":"ai-s17","activeCiv":1,"tiles":{"A":{"relief":"hills","resource":"res.iron","improvement":"imp.mine"},"C":{"relief":"hills","resource":"res.iron","improvement":"imp.mine"}},"units":{"P":{"owner":1,"type":"unit.settler"},"A":{"owner":1,"type":"unit.swordsman"},"B":{"owner":1,"type":"unit.swordsman"},"C":{"owner":1,"type":"unit.catapult"},"D":{"owner":1,"type":"unit.archer"},"G":{"owner":1,"type":"unit.galley"},"Q":{"owner":1,"type":"unit.quadrireme"},"X":{"owner":0,"type":"unit.settler"}}}
+---
+gAgP~G~.~.~.~.~.gXg.
+ gBgC~Q~.~.~.~.g.g.g.
+gDg.~.~.~.~.~.~.g.g.

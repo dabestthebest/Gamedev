@@ -1,0 +1,6 @@
+# ai-s12: city-state Warrior in reach of a barbarian
+---
+{"seed":"ai-s12","activeCiv":2,"civs":[{"civType":"civ.rome","human":true},{"civType":"civ.korea"},{"kind":"cityState","cityStateType":"cs.geneva"}],"units":{"A":{"owner":2,"type":"unit.warrior"},"X":{"owner":4,"type":"unit.warrior"}}}
+---
+gCgAgXg.
+ g.g.g.g.

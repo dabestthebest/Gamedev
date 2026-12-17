@@ -1,0 +1,6 @@
+# ai-s11: unhappy city with an unimproved luxury and Builder
+---
+{"seed":"ai-s11","activeCiv":1,"tiles":{"L":{"resource":"res.silk","feature":"feat.woods"}},"units":{"C":{"owner":1,"type":"unit.settler"},"L":{"owner":1,"type":"unit.builder"}}}
+---
+gCgLg.
+ g.g.g.

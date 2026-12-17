@@ -1,0 +1,6 @@
+# ai-s08: AI opens with no research queued
+---
+{"seed":"ai-s08","activeCiv":1,"units":{"A":{"owner":1,"type":"unit.settler"}}}
+---
+gAg.g.
+ g.g.g.

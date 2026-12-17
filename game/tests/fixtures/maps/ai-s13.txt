@@ -1,0 +1,6 @@
+# ai-s13: wounded barbarian can pillage an unguarded farm
+---
+{"seed":"ai-s13","activeCiv":3,"owner":{"B":0},"tiles":{"B":{"improvement":"imp.farm"}},"units":{"A":{"owner":3,"type":"unit.warrior","hp":40}}}
+---
+gAgBg.
+ g.g.g.

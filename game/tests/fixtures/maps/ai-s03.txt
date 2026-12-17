@@ -1,0 +1,6 @@
+# ai-s03: Warrior facing a Musketman
+---
+{"seed":"ai-s03","activeCiv":1,"tiles":{"X":{"relief":"hills","feature":"feat.woods"}},"units":{"A":{"owner":1,"type":"unit.warrior"},"X":{"owner":0,"type":"unit.musketman"}}}
+---
+gAgXg.
+ g.g.g.

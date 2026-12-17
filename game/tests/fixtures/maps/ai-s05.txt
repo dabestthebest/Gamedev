@@ -1,0 +1,6 @@
+# ai-s05: capital defender and two nearby field units
+---
+{"seed":"ai-s05","activeCiv":1,"units":{"C":[{"owner":1,"type":"unit.settler"},{"owner":1,"type":"unit.warrior"}],"A":{"owner":1,"type":"unit.warrior"},"B":{"owner":1,"type":"unit.archer"},"X":{"owner":0,"type":"unit.settler"}}}
+---
+gCg.gAg.gBg.gX
+ g.g.g.g.g.g.g.
