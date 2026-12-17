@@ -28,7 +28,7 @@ test('WP-121a-AC1 WP-121a-AC2 WP-121a-AC3 UI-570: a loaded Heroic Age requires t
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -70,7 +70,7 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -143,7 +143,7 @@ async function openPolicySmokeSave(page: Page, mode?: 'humanism') {
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -411,7 +411,7 @@ test('WP-062 WP-116 POL-300 GP-110: Humanism can be adopted but Warrior Code rem
   await expect(page.getByRole('status')).toHaveText('Saved Turn 2.');
   const points = await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('game4x', 1);
+      const request = indexedDB.open('game4x');
       request.onsuccess = () => resolve(request.result);
       request.onerror = () => reject(request.error);
     });
@@ -438,7 +438,7 @@ async function loadQuickFixture(page: Page, save: ReturnType<typeof villageSmoke
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -865,6 +865,7 @@ test('WP-121n UI-690: turning a category off removes its existing popup, log and
   page,
 }) => {
   await loadQuickFixture(page, tradeRouteSmokeSave('growth'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 16.');
   const log = page.getByRole('dialog', { name: 'Notification log' });
   await page.keyboard.press('F7');
   await log.getByText('Notification levels', { exact: true }).click();
@@ -1555,7 +1556,7 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
@@ -1617,7 +1618,7 @@ async function openWalledCombatSave(page: Page) {
   await page.evaluate(
     async ({ fixture, bytes }) => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('game4x', 1);
+        const request = indexedDB.open('game4x');
         request.onsuccess = () => resolve(request.result);
         request.onerror = () => reject(request.error);
       });
