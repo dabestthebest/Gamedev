@@ -416,7 +416,17 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
         byBase.set(base, candidates);
       }
       const selected = candidates.findIndex((entry) => ajv.validate(entry, value));
-      if (selected !== -1) return walk(value, alternatives[selected]!, base, path);
+      if (selected !== -1) {
+        const alternative = alternatives[selected]!;
+        return walk(
+          value,
+          schema.properties
+            ? { ...alternative, properties: { ...schema.properties, ...alternative.properties } }
+            : alternative,
+          base,
+          path,
+        );
+      }
     }
     if (typeof value === 'string' && typeof schema.idCategory === 'string')
       references.push({ id: value, path });

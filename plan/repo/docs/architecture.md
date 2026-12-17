@@ -808,7 +808,7 @@ WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed
 |---|---|---|
 | `src/rules/_generated/registry.ts` | `src/rules/*/system.ts`, `slice.ts`, `commands.ts`, `events.ts` | `SYSTEMS` sorted by `order`; `Command` and `GameEvent` unions; `CommandType`, `EventType`; handler map; reaction lists per event type; round-step implementations keyed by step; blockers, invariants and effect providers in system order; slice keys and initial-slice factories; the composed `GameState` type |
 | `src/rules/effects/_generated/kinds.ts` | `src/rules/effects/kinds/*.ts`, `conditions/*.ts` | `EffectKindId` and `ConditionKindId` unions, parameter types, appliers, evaluators |
-| `data/schema/_generated/effect.schema.json` | `data/schema/effects/*.schema.json` | `oneOf` over all effect and condition kinds |
+| `src/data/_generated/effect-schema.ts` | `data/schema/effects/*.schema.json`, `data/schema/conditions/*.schema.json` | Shared effect envelope and `oneOf` over effect and condition kinds |
 | `src/rules/state/_generated/migrations.ts` | `src/rules/state/migrations/*.ts` | ordered migration list; generation fails unless versions are consecutive from 1 |
 | `src/data/_generated/constants.ts` | `data/rules/constants/*.json` | `Constants` interface namespaced by document prefix, with each constant's kind |
 | `src/data/_generated/i18nKeys.ts` | `data/i18n/en/*.json` | `I18nKey` union and the merged English string table |
