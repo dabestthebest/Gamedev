@@ -4,6 +4,8 @@ import { applyCommand, hashState } from '#rules/api.ts';
 import { cityYields } from '#rules/cities/economy.ts';
 import { produceItems } from '#rules/cities/production.ts';
 import cities from '#rules/cities/system.ts';
+import { cultureIncome } from '#rules/culture/selectors.ts';
+import culture from '#rules/culture/system.ts';
 import { canQueueBuilding, hasBuilding } from '#rules/districts/buildings.ts';
 import type { District } from '#rules/districts/slice.ts';
 import { transferCity } from '#rules/engine/cities.ts';
@@ -217,8 +219,17 @@ test('WP-152-AC3 AC4 CIV-600 CIV-610 CIV-620: Arabia reserves the last Prophet, 
   cities.roundSteps.yields(state, ctx, scratch);
   expect(scratch).toMatchObject({
     science: { 0: local.science.total + 30 },
-    culture: { 0: local.culture.total + 10 },
+    culture: { 0: local.culture.total },
   });
+  const expectedCulture = local.culture.total + ctx.rules.constants.CIV!.ARABIA_CULTURE_PER_CITY!;
+  expect(cultureIncome(state, ctx, 0).income).toBe(expectedCulture);
+  const before = state.culture.civs[0]?.culture ?? 0;
+  transact(state, ctx, SYSTEMS, (tx) => culture.roundSteps.culture(state, tx, scratch), {
+    depthMax: 8,
+    deliver: true,
+    logged: new Set(),
+  });
+  expect(state.culture.civs[0]!.culture - before).toBe(expectedCulture);
 });
 
 test('WP-152-AC4 AC5 AC6 CIV-700 CIV-710 CIV-720 CIV-730: Roman founding and Legion creation are deterministic', () => {
