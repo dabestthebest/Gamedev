@@ -56,6 +56,8 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
   expect(rules.records['maptype.continents']?.landShare).toBe(400);
   expect(rules.records['unit.builder']).toMatchObject({ moves: 8, charges: 3, cost: 400 });
   expect(rules.order.unit).toEqual([
+    'unit.eagle_warrior',
+    'unit.legion',
     'unit.settler',
     'unit.builder',
     'unit.warrior',
@@ -101,6 +103,9 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'unit.great_artist',
   ]);
   expect(rules.order.dist).toEqual([
+    'dist.seowon',
+    'dist.acropolis',
+    'dist.royal_navy_dockyard',
     'dist.city_center',
     'dist.campus',
     'dist.holy_site',
@@ -113,6 +118,7 @@ test('WP-007-AC1 WP-007-AC2 WP-007-AC3 WP-007-AC5 ARCH-780: vertical slice value
     'dist.aqueduct',
   ]);
   expect(rules.order.bld).toEqual([
+    'bld.madrasa',
     'bld.palace',
     'bld.monument',
     'bld.granary',
