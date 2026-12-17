@@ -35,7 +35,7 @@ function district(state: GameState, city: City, tile: number, type: District['ty
   return site;
 }
 
-function fixture(occupier = false) {
+function fixture({ occupier = false, thirdOwner = 1 } = {}) {
   const { state, ctx, tiles, units } = makeState(
     [occupier ? 'gAgPg.g.g.gBgQg.g.gWgCgR' : 'gAgPg.g.g.gBgQg.g.g.gCgR'],
     {
@@ -45,7 +45,7 @@ function fixture(occupier = false) {
       units: {
         A: { owner: 0, type: 'unit.settler' },
         B: { owner: 0, type: 'unit.settler' },
-        C: { owner: 1, type: 'unit.settler' },
+        C: { owner: thirdOwner, type: 'unit.settler' },
         ...(occupier && { W: { owner: 1, type: 'unit.warrior' as const } }),
       },
     },
@@ -65,7 +65,7 @@ function fixture(occupier = false) {
   for (const [label, civ] of [
     ['A', 0],
     ['B', 0],
-    ['C', 1],
+    ['C', thirdOwner],
   ] as const) {
     state.meta.activeCiv = civ;
     expect(applyCommand(state, { type: 'FoundCity', civ, unit: units[label]! }, ctx).ok).toBe(true);
@@ -83,7 +83,7 @@ function fixture(occupier = false) {
     planCityProduction(
       state,
       ctx,
-      [a!, b!],
+      thirdOwner === 0 ? [a!, b!, rival!] : [a!, b!],
       {},
       'science',
       (command) => !!command && applyCommand(state, command, ctx).ok,
@@ -212,7 +212,7 @@ test('WP-124-AC6 AI-140 AI-320 weights Library and University science before Res
 });
 
 test('WP-124-AC6 AI-320 replaces a stalled district project with a usable one', () => {
-  const { state, ctx, a, p, plan, setQueue } = fixture(true);
+  const { state, ctx, a, p, plan, setQueue } = fixture({ occupier: true });
   district(state, a, p, 'dist.campus');
   district(state, a, p + 1, 'dist.commercial_hub');
   const grants = { kind: 'project', id: 'proj.campus_research_grants' } as const;
@@ -296,4 +296,31 @@ test('WP-124-AC6 AI-140 AI-320 prefers a Factory for newly reached cities, not o
   });
   plan();
   expect(a.queue).toEqual([library]);
+});
+
+test('WP-124-AC6 AI-140 AI-320 gives the wider Factory coverage first choice despite its higher city ID', () => {
+  const { state, ctx, a, b, p, q, plan, setQueue } = fixture({ thirdOwner: 0 });
+  state.tech.civs[0]!.known.push('tech.writing', 'tech.industrialization');
+  district(state, b, q + 1, 'dist.campus');
+  for (const [city, tile] of [
+    [a, p],
+    [b, q],
+  ] as const) {
+    district(state, city, tile, 'dist.industrial_zone').buildings.push({
+      id: 'bld.workshop',
+      builtAs: 'bld.workshop',
+      pillaged: false,
+      turn: state.meta.turn,
+    });
+    setQueue(city, []);
+    city.overflow =
+      Number(rules.records['bld.factory']!.cost) -
+      3 * cityYields(state, ctx, city).production.total;
+  }
+  expect(a.id).toBeLessThan(b.id);
+  plan();
+  expect([a.queue, b.queue]).toEqual([
+    [{ kind: 'building', id: 'bld.monument' }],
+    [{ kind: 'building', id: 'bld.factory' }],
+  ]);
 });

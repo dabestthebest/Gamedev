@@ -396,19 +396,16 @@ export function planCityProduction(
       manageCity(state, ctx, city, focus, attempt);
     return true;
   };
+  const buildTurns = (city: City, remaining: number, rate: number) =>
+    remaining <= city.overflow
+      ? 1
+      : rate > 0
+        ? Math.ceil((remaining - city.overflow) / rate)
+        : Infinity;
   const fillQueue = (city: City, options: Queue[]) => {
     const rate = scoring ? production(city) : 0;
     const timed = (value: number, remaining: number) =>
-      scoring
-        ? scoring.score(
-            value / 10,
-            remaining <= city.overflow
-              ? 1
-              : rate > 0
-                ? Math.ceil((remaining - city.overflow) / rate)
-                : Infinity,
-          )
-        : value;
+      scoring ? scoring.score(value / 10, buildTurns(city, remaining, rate)) : value;
     const local = options.filter((command) => {
       if (command.city !== city.id || !clean(city, command.items[0])) return false;
       const value = projectValue(command);
@@ -536,15 +533,43 @@ export function planCityProduction(
         )
           break;
   }
-  for (const city of [...cities].sort((a, b) => a.id - b.id)) {
-    if (
-      !city.captureChoice &&
-      (!city.queue[0] ||
-        !clean(city, city.queue[0]) ||
-        losesRace(city, city.queue[0]) ||
-        (scoring && districtProject(city.queue[0])))
-    )
-      fillQueue(city, options);
+  const canFill = (city: City) =>
+    !city.captureChoice &&
+    (!city.queue[0] ||
+      !clean(city, city.queue[0]) ||
+      losesRace(city, city.queue[0]) ||
+      (scoring && districtProject(city.queue[0])));
+  const ordered = cities.toSorted((a, b) => a.id - b.id);
+  const regionalPriority = new Map<City['id'], number>();
+  if (scoring) {
+    const eligible = new Map(ordered.filter(canFill).map((city) => [city.id, city]));
+    const contenders = new Map<Building, City[]>();
+    for (const {
+      city: id,
+      items: [item],
+    } of options) {
+      const city = eligible.get(id);
+      if (!city || item?.kind !== 'building' || !ctx.rules.records[item.id]?.aoe) continue;
+      const group = contenders.get(item.id) ?? [];
+      group.push(city);
+      contenders.set(item.id, group);
+    }
+    for (const [id, group] of contenders) {
+      if (group.length < 2) continue;
+      for (const city of group) {
+        const remaining = productionRemaining(state, ctx.rules, city, { kind: 'building', id });
+        const utility = buildingValue(city, id) / buildTurns(city, remaining, production(city));
+        regionalPriority.set(city.id, Math.max(utility, regionalPriority.get(city.id) ?? 0));
+      }
+    }
+  }
+  const regionalOrder = ordered
+    .filter((city) => regionalPriority.has(city.id))
+    .sort((a, b) => regionalPriority.get(b.id)! - regionalPriority.get(a.id)! || a.id - b.id)
+    .values();
+  for (const city of ordered) {
+    const next = regionalPriority.has(city.id) ? regionalOrder.next().value! : city;
+    if (canFill(next)) fillQueue(next, options);
   }
   levy?.();
   const reserve =
