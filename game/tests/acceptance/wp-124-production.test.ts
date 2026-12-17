@@ -225,3 +225,22 @@ test('WP-124-AC6 AI-320 replaces a stalled district project with a usable one', 
   plan();
   expect(a.queue).toEqual([investment]);
 });
+
+test('WP-124-AC6 AI-320 forecasts wonder turns after the worked site is lost', () => {
+  const { state, ctx, a, p, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.pottery');
+  Object.assign(state.map.tiles[p]!, { relief: 'hills', improvement: 'imp.mine' });
+  a.locked = [p];
+  setQueue(a, []);
+  expect(a.worked).toContain(p);
+  const wonder = gardens(p);
+  const cost = Number(rules.records[wonder.id]!.cost);
+  const cap = rules.constants.AIWORLD!.WONDER_MAX_TURNS!;
+  a.overflow = cost - cap * cityYields(state, ctx, a).production.total;
+  const forecast = wonderTurns(state, ctx, a, wonder);
+  setQueue(a, [wonder]);
+  expect(a.worked).not.toContain(p);
+  const settled = Math.ceil((cost - a.overflow) / cityYields(state, ctx, a).production.total);
+  expect(settled).toBeGreaterThan(cap);
+  expect(forecast).toBe(settled);
+});
