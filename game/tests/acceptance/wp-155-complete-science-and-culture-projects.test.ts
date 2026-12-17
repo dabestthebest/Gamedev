@@ -1,6 +1,8 @@
 import { expect, test } from 'vitest';
+import { planCityProduction } from '#ai/civicEconomy.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
-import { applyCommand, hashState, legalCommands } from '#rules/api.ts';
+import { applyCommand, cityYields, hashState, legalCommands } from '#rules/api.ts';
+import type { Command } from '#rules/api.ts';
 import { addLumpProduction, produceItems } from '#rules/cities/production.ts';
 import { policyRow, treeRow } from '#rules/culture/policies.ts';
 import { projectProduction } from '#rules/districts/projects.ts';
@@ -23,11 +25,12 @@ const [booster, guidance, capsule, utopia] = [
 const item = (id: ProjectId) => ({ kind: 'project' as const, id });
 const key = (id: ProjectId) => `project:${id}`;
 
-function fixture() {
+function fixture(spectator = false) {
   const rules = loadRuleset();
   const { state, ctx, tiles, units } = makeState(['gAgPg.g.gBgQg.g.gCgRg.g.gDgS'], {
     rules,
     turn: 168,
+    ...(spectator && { civs: [{ civType: 'civ.rome' }, { civType: 'civ.korea' }] }),
     units: {
       A: { owner: 0, type: 'unit.settler' },
       B: { owner: 0, type: 'unit.settler' },
@@ -42,7 +45,7 @@ function fixture() {
     ['D', 1],
   ] as const) {
     state.meta.activeCiv = civ;
-    state.meta.phase = civ === 0 ? 'player' : 'ai';
+    state.meta.phase = state.civs[civ]!.isHuman ? 'player' : 'ai';
     expect(applyCommand(state, { type: 'FoundCity', civ, unit: units[label]! }, ctx).ok).toBe(true);
   }
   const [a, b, c, rival] = Object.values(state.cities) as [City, City, City, City];
@@ -71,7 +74,7 @@ function fixture() {
   }
   const select = (civ: number) => {
     state.meta.activeCiv = civ;
-    state.meta.phase = civ === 0 ? 'player' : 'ai';
+    state.meta.phase = state.civs[civ]!.isHuman ? 'player' : 'ai';
   };
   select(0);
   const set = (city: City, ...projects: ProjectId[]) => {
@@ -346,4 +349,50 @@ test('WP-155-AC4 WP-155-AC5 POL-700 POL-710 POL-720 VIC-600: a blocked Utopia fi
   expect(state.victory.winner).toBeNull();
   expect(a.queue).toEqual([]);
   expect(set(a, utopia)).toMatchObject({ reason: 'ERR_VICTORY_UTOPIA_DONE' });
+});
+
+test('WP-122-AC3 AI-130: Factory cities take missing components in production order, then sequence the third', () => {
+  const { state, ctx, a, b, c, tech, cost, produce } = fixture(true);
+  tech(0, 'tech.rocketry');
+  b.population += 4;
+  expect(cityYields(state, ctx, b).production.total).toBeGreaterThan(
+    cityYields(state, ctx, a).production.total,
+  );
+  const attempt = (command?: Command) => !!command && applyCommand(state, command, ctx).ok;
+  const plan = () => planCityProduction(state, ctx, [c, a, b], {}, 'science', attempt);
+  plan();
+  expect(b.queue).toEqual([item(booster)]);
+  expect(a.queue).toEqual([item(guidance)]);
+  expect(c.queue.some((entry) => entry.kind === 'project' && entry.id === capsule)).toBe(false);
+  produce({ [a.id]: cost(guidance) });
+  expect(state.victory.spaceComponents[0]).toEqual({ [guidance]: a.id });
+  expect(state.meta.activeCiv).toBe(0);
+  plan();
+  expect(b.queue).toEqual([item(booster)]);
+  expect(a.queue).toEqual([item(capsule)]);
+});
+
+test('WP-122-AC3 AI-130: culture chooses the highest-production eligible Utopia city', () => {
+  const { state, ctx, a, b, c, theater, culture, tech, rules } = fixture(true);
+  theater('P', 'dist.theater_square');
+  theater('Q', 'dist.acropolis');
+  culture(0, Number(rules.records[utopia]!.requiresPolicies));
+  tech(0, 'tech.industrialization');
+  b.population += 4;
+  c.population += 6;
+  const production = (city: City) => cityYields(state, ctx, city).production.total;
+  expect(production(c)).toBeGreaterThan(production(b));
+  expect(production(b)).toBeGreaterThan(production(a));
+  const attempt = (command?: Command) => !!command && applyCommand(state, command, ctx).ok;
+  const cities = [c, a, b];
+  const canBuild = legalCommands(state, 0, ctx).flatMap((command) =>
+    command.type === 'SetQueue' &&
+    command.items.some((entry) => entry.kind === 'project' && entry.id === utopia)
+      ? [command.city]
+      : [],
+  );
+  expect(canBuild).toEqual([a.id, b.id]);
+  planCityProduction(state, ctx, cities, {}, 'culture', attempt, 0, undefined, undefined, true);
+  expect(b.queue).toEqual([item(utopia)]);
+  expect([a, c].every((city) => !city.queue.some((entry) => entry.kind === 'project'))).toBe(true);
 });
