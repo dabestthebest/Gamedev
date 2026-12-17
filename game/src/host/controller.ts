@@ -58,8 +58,7 @@ export function createController(
   let busy = false;
   const blocked = () => ({ ok: false, reason: 'ERR_TURN_AI_IN_PROGRESS', params: {} }) as const;
   function applyBatch(batch: AIBatch): GameEvent[] | null {
-    if (batch.civ !== state.meta.activeCiv || batch.commands.at(-1)?.type !== 'EndTurn')
-      return null;
+    if (batch.civ !== state.meta.activeCiv || !batch.commands.length) return null;
     const copy = structuredClone(state);
     const copyCtx = newContext();
     rebuildVisibility(copy, copyCtx);
@@ -70,6 +69,7 @@ export function createController(
       if (!result.ok) return null;
       events.push(...result.events);
     }
+    if (copy.meta.phase !== 'ended' && batch.commands.at(-1)?.type !== 'EndTurn') return null;
     if (hashState(copy) !== batch.hashAfter) return null;
     state = copy;
     ctx = copyCtx;

@@ -19,7 +19,8 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
     options.maxTurn ?? Infinity,
     state.meta.turn + (options.rounds ?? Infinity) - 1,
   );
-  while (state.meta.phase !== 'ended' && state.meta.turn <= limit) {
+  const ended = () => state.meta.phase === 'ended';
+  while (!ended() && state.meta.turn <= limit) {
     const started = performance.now();
     const batch = planBatch(state, ctx.rules);
     const last = batch.commands.at(-1);
@@ -35,7 +36,7 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
       rounded ||= result.events.some(({ type }) => type === 'RoundStarted');
     }
     if (hashState(state) !== batch.hashAfter) throw new Error('Synchronous AI divergence');
-    if (!state.victory.type && (last?.type !== 'EndTurn' || last.force))
+    if (!ended() && (last?.type !== 'EndTurn' || last.force))
       throw new Error(`aiBlockerUnresolved: civ ${batch.civ}`);
     if (rounded || state.meta.turn !== turn) {
       if (options.checkRound) {
