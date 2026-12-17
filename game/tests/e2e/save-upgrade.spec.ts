@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 test('WP-156-AC5 ARCH-670 ARCH-680: Quicksave persists after a blocked IndexedDB upgrade', async ({
   context,
   page,
-}) => {
+}, info) => {
   const oldTab = await context.newPage();
   await oldTab.route('**/legacy-save-tab', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>Legacy game tab</title>' }),
@@ -28,8 +28,12 @@ test('WP-156-AC5 ARCH-670 ARCH-680: Quicksave persists after a blocked IndexedDB
   await expect(oldTab).toHaveTitle('Upgrade requested');
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quicksave', exact: true }).click();
+  const status = page.getByRole('status');
+  await expect(status).toHaveText('Close other game tabs to finish updating saved games.');
+  await expect(status).toBeInViewport();
+  await page.screenshot({ path: info.outputPath('blocked-save-upgrade.png') });
   await oldTab.close();
-  await expect(page.getByRole('status')).toHaveText('Saved Turn 1.');
+  await expect(status).toHaveText('Saved Turn 1.');
   await page.reload();
   await page.getByText('Game menu', { exact: true }).click();
   await expect(page.getByRole('button', { name: 'Quickload', exact: true })).toBeEnabled();

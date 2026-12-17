@@ -26,6 +26,7 @@ import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
+import { strings } from '#client/state/strings.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
@@ -131,8 +132,6 @@ function workerHost() {
     return undefined;
   }
 }
-const saves = IdbSaveStore.open().catch(() => new MemorySaveStore());
-
 function shouldConfirmPolicy() {
   try {
     return localStorage.getItem('confirmPolicy') !== 'off';
@@ -174,12 +173,17 @@ function App() {
   const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
   const [saveRecords, setSaveRecords] = useState<SaveRecordMeta[]>([]);
   const [persistent, setPersistent] = useState(true);
+  const [saveUpgradeBlocked, setSaveUpgradeBlocked] = useState(false);
+  const [saves] = useState(() =>
+    IdbSaveStore.open(() => setSaveUpgradeBlocked(true)).catch(() => new MemorySaveStore()),
+  );
   const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
   const [started, setStarted] = useState(() => performance.now());
   const [elapsed, setElapsed] = useState(0);
   useEffect(() => {
     void saves
       .then(async (store) => {
+        setSaveUpgradeBlocked(false);
         setPersistent(store instanceof IdbSaveStore);
         await refreshSaves();
       })
@@ -763,6 +767,7 @@ function App() {
           Era dashboard · {eraStatus(eraView)}
         </button>
       )}
+      {saveUpgradeBlocked && <p role="status">{strings.SAVE_UPGRADE_BLOCKED}</p>}
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
@@ -1644,7 +1649,7 @@ function App() {
           >
             End Turn
           </ActionButton>
-          <p role="status">{notice}</p>
+          {!saveUpgradeBlocked && <p role="status">{notice}</p>}
         </aside>
       </div>
       {civilopedia.view}

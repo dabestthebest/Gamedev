@@ -61,7 +61,7 @@ export class IdbSaveStore implements SaveStore {
   constructor(db: IDBDatabase) {
     this.db = db;
   }
-  static open() {
+  static open(onBlocked?: () => void) {
     return new Promise<IdbSaveStore>((resolve, reject) => {
       const request = indexedDB.open('game4x', 2);
       request.onupgradeneeded = () => {
@@ -71,6 +71,7 @@ export class IdbSaveStore implements SaveStore {
       };
       request.onsuccess = () => resolve(new IdbSaveStore(request.result));
       request.onerror = () => reject(request.error);
+      request.onblocked = () => onBlocked?.();
     });
   }
   private query<T>(
