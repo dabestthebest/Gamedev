@@ -99,6 +99,10 @@ const system = {
   effectProviders: [],
   blockers: null,
   init(state: GameState, ctx: RulesContext<Ruleset>) {
+    for (const { id, owner, tile } of Object.values(state.cities)) {
+      if (state.civs[owner]?.kind === 'cityState')
+        mark(state, 'cityFounded', owner, null, tile, id, 0);
+    }
     recordHistory(state, ctx, 0);
   },
 } satisfies EngineSystem<Ruleset> & {

@@ -325,6 +325,19 @@ test('WP-156-AC6 AC7 VIC-840 VIC-850 VIC-860 VIC-870 VIC-880: replay starts with
   );
   expect(state.history.turns[0]).toMatchObject({ turn: 0, ownerDelta: expect.any(Array) });
   expect(state.history.turns[0]?.ownerDelta).toHaveLength(21);
+  const cityStates = Object.values(state.cities).filter(
+    ({ owner }) => state.civs[owner]?.kind === 'cityState',
+  );
+  expect(cityStates).toHaveLength(3);
+  expect([...replayCitiesAt(state, 0).keys()]).toEqual(cityStates.map(({ tile }) => tile));
+  for (const { id, owner, tile } of cityStates) {
+    expect(replayCitiesAt(state, 0).get(tile)).toMatchObject({
+      turn: 0,
+      kind: 'cityFounded',
+      civ: owner,
+      subject: String(id),
+    });
+  }
   const unit = Object.values(state.units).find(
     ({ owner, type }) => owner === 0 && type === 'unit.settler',
   )!;

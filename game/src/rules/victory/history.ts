@@ -16,9 +16,10 @@ export function mark(
   other: number | null = null,
   tile: number | null = null,
   subject: string | number | null = null,
+  turn = state.meta.turn,
 ) {
   state.history.markers.push({
-    turn: state.meta.turn,
+    turn,
     kind,
     civ,
     other,
