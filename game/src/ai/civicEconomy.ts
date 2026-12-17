@@ -281,10 +281,16 @@ export function planCityProduction(
     goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
   const queueOptions = () =>
-    legalCommands(state, civ, ctx).filter(
-      (command): command is Queue =>
-        command.type === 'SetQueue' && command.items[0]?.kind !== 'district',
-    );
+    legalCommands(state, civ, ctx).filter((command): command is Queue => {
+      if (command.type !== 'SetQueue') return false;
+      const item = command.items[0];
+      return (
+        item?.kind !== 'district' &&
+        (item?.kind !== 'project' ||
+          ctx.rules.records[item.id]?.kind !== 'victory' ||
+          ctx.itemGate(state, ctx, command.city, item, 'complete') !== 'blocked')
+      );
+    });
   const projectValue = (command: Queue) => {
     const item = command.items[0];
     const row = item?.kind === 'project' ? ctx.rules.records[item.id] : undefined;

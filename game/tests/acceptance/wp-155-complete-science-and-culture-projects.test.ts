@@ -396,3 +396,14 @@ test('WP-122-AC3 AI-130: culture chooses the highest-production eligible Utopia 
   expect(b.queue).toEqual([item(utopia)]);
   expect([a, c].every((city) => !city.queue.some((entry) => entry.kind === 'project'))).toBe(true);
 });
+
+test('WP-122-AC3 AI-130: the AI skips victory projects blocked by a pillaged prerequisite', () => {
+  const { state, ctx, a, b, tiles, tech } = fixture(true);
+  tech(0, 'tech.rocketry');
+  const zone = state.districts.byTile[tiles.P!]!;
+  zone.pillaged = true;
+  state.districts.byTile[tiles.Q!]!.buildings[0]!.pillaged = true;
+  const attempt = (command?: Command) => !!command && applyCommand(state, command, ctx).ok;
+  planCityProduction(state, ctx, [a, b], {}, 'science', attempt);
+  expect([a, b].map(({ queue }) => queue[0]?.kind)).not.toContain('project');
+});
