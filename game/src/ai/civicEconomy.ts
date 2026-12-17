@@ -280,8 +280,8 @@ export function planCityProduction(
   const expense = () =>
     goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
-  const queueOptions = () =>
-    legalCommands(state, civ, ctx).filter((command): command is Queue => {
+  const queueOptions = () => {
+    const options = legalCommands(state, civ, ctx).filter((command): command is Queue => {
       if (command.type !== 'SetQueue') return false;
       const item = command.items[0];
       return (
@@ -291,6 +291,32 @@ export function planCityProduction(
           ctx.itemGate(state, ctx, command.city, item, 'complete') !== 'blocked')
       );
     });
+    if (focus !== 'culture') return options;
+    const best = new Map<string, { city: number; production: number }>();
+    const cultureProject = (command: Queue) => {
+      const item = command.items[0];
+      return item?.kind === 'project' && ctx.rules.records[item.id]?.victory === 'culture'
+        ? item.id
+        : undefined;
+    };
+    for (const command of options) {
+      const id = cultureProject(command);
+      if (!id) continue;
+      const city = state.cities[command.city]!;
+      const production = cityYields(state, ctx, city).production.total;
+      const current = best.get(id);
+      if (
+        !current ||
+        production > current.production ||
+        (production === current.production && city.id < current.city)
+      )
+        best.set(id, { city: city.id, production });
+    }
+    return options.filter((command) => {
+      const id = cultureProject(command);
+      return !id || best.get(id)?.city === command.city;
+    });
+  };
   const projectValue = (command: Queue) => {
     const item = command.items[0];
     const row = item?.kind === 'project' ? ctx.rules.records[item.id] : undefined;
