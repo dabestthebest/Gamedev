@@ -49,6 +49,7 @@ import { wonderPlacement, wonderPlacements } from '#rules/wonders/selectors.ts';
 import { warnWonderRaces } from '#rules/wonders/race.ts';
 import { placeWonderSite, setWonderProgress } from '#rules/wonders/sites.ts';
 import { amenities } from './amenities.ts';
+import { cityYields } from './economy.ts';
 import { religiousPrice, religiousQuote } from './religiousPrice.ts';
 import { cityStateBelowUnitCap } from './selectors.ts';
 import { finishWonder } from './wonderGrants.ts';
@@ -580,6 +581,25 @@ function wonderProduction(
 
 function matchesFilter(filter: Effect['params'][string] | undefined, id: string) {
   return filter === undefined || (Array.isArray(filter) && filter.includes(id));
+}
+
+export function wonderTurns(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: Extract<QueueItem, { kind: 'wonder' }>,
+) {
+  const site = state.wonders.sites[item.tile];
+  const progress = site?.city === city.id && site.wonder === item.id ? site.progress : 0;
+  const remaining = Number(ctx.rules.records[item.id]?.cost) - progress - city.overflow;
+  const rate = wonderProduction(
+    state,
+    ctx,
+    city,
+    item,
+    cityYields(state, ctx, city).production.total,
+  );
+  return remaining <= 0 ? 1 : rate > 0 ? Math.ceil(remaining / rate) : Infinity;
 }
 
 function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {

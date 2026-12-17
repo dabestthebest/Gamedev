@@ -23,10 +23,13 @@ import {
   tilePrice,
   validateCommand,
   waterHousing,
+  wonderTurns,
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
+import { productionValue } from './productionValue.ts';
+import { aiView } from './view.ts';
 
 type Context = ReturnType<typeof createContext<Ruleset>>;
 type City = GameState['cities'][number];
@@ -266,10 +269,33 @@ export function planCityProduction(
   purchase = purchaseBudget(ctx.rules, attempt),
   levy?: () => void,
   warPlanned = state.ai[cities[0]?.owner ?? -1]?.warTarget != null,
+  view?: ReturnType<typeof aiView>,
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
-  const { AI, AIPLANNING } = ctx.rules.constants;
+  const { AI, AIPLANNING, AIWORLD } = ctx.rules.constants;
+  const productionView = view ?? aiView(state, civ, ctx);
+  const scoring = productionValue(state, ctx, civ, focus, productionView);
+  const warnings = scoring ? productionView.wonderRaceWarnings() : [];
+  const production = (city: City) => cityYields(state, ctx, city).production.total;
+  const wonderCity = scoring
+    ? cities.toSorted((a, b) => production(b) - production(a) || a.id - b.id)[0]?.id
+    : undefined;
+  const losesRace = (city: City, item: Queue['items'][number] | undefined) =>
+    item?.kind === 'wonder' &&
+    warnings.some(
+      ({ wonder, turnsLeft }) =>
+        wonder === item.id && turnsLeft < wonderTurns(state, ctx, city, item),
+    );
+  const wonderQueued = (city: City) =>
+    cities.some((other) =>
+      other.queue.some(
+        (item, index) =>
+          item.kind === 'wonder' && !(city.id === other.id && index === 0 && losesRace(city, item)),
+      ),
+    );
+  const districtProject = (item: Queue['items'][number] | undefined) =>
+    item?.kind === 'project' && ctx.rules.records[item.id]?.kind === 'district';
   const prep = sciencePreparation(state, ctx, cities, focus);
   const gold = () => state.civs[civ]!.gold;
   const clean = (city: City, item?: Queue['items'][number]) =>
@@ -287,7 +313,7 @@ export function planCityProduction(
       ctx.itemGate(state, ctx, city.id, item, 'complete') === 'blocked' ||
       (item.kind === 'building' && buildingTarget(state, ctx.rules, city, item.id) === undefined) ||
       (item.kind === 'project' &&
-        ctx.rules.records[item.id]?.kind === 'district' &&
+        districtProject(item) &&
         !projectActive(state, ctx.rules, city, item.id))
     );
   };
@@ -348,19 +374,59 @@ export function planCityProduction(
     return true;
   };
   const fillQueue = (city: City, options: Queue[]) => {
+    const rate = scoring ? production(city) : 0;
+    const timed = (value: number, remaining: number) =>
+      scoring
+        ? scoring.score(
+            value / 10,
+            remaining <= city.overflow
+              ? 1
+              : rate > 0
+                ? Math.ceil((remaining - city.overflow) / rate)
+                : Infinity,
+          )
+        : value;
     const local = options.filter((command) => {
       if (command.city !== city.id || !clean(city, command.items[0])) return false;
       const value = projectValue(command);
       return value === undefined || (value > 0 && validateCommand(state, command, ctx).ok);
     });
+    const normal = local.filter(
+      ({ items: [item] }) =>
+        item?.kind !== 'wonder' && item?.kind !== 'repair' && !districtProject(item),
+    );
+    const canStartWonder = city.id === wonderCity && !wonderQueued(city);
     const best = local
       .flatMap((command) => {
         const item = command.items[0];
         const project = projectValue(command);
         if (project !== undefined) return [{ command, value: project }];
+        if (item?.kind === 'wonder') {
+          if (!scoring || !canStartWonder || !isExplored(state, civ, item.tile)) return [];
+          const reserved = plans[city.id]?.[item.tile];
+          if (reserved !== undefined && reserved !== item.id) return [];
+          const turns = wonderTurns(state, ctx, city, item);
+          if (turns > AIWORLD!.WONDER_MAX_TURNS! || losesRace(city, item)) return [];
+          const value = scoring.wonder(city, item);
+          return value === undefined ? [] : [{ command, value: scoring.score(value, turns) }];
+        }
+        if (item?.kind === 'repair') {
+          if (!scoring) return [];
+          const value = timed(
+            10 * scoring.repair(city, item),
+            productionRemaining(state, ctx.rules, city, item),
+          );
+          return value > 0 ? [{ command, value }] : [];
+        }
         if (item?.kind === 'building')
           return [
-            { command, value: buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id) },
+            {
+              command,
+              value: timed(
+                buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id),
+                productionRemaining(state, ctx.rules, city, item),
+              ),
+            },
           ];
         if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
         const have =
@@ -371,11 +437,36 @@ export function planCityProduction(
             .flatMap((entry) => entry.queue)
             .filter((queued) => queued.kind === 'unit' && queued.id === 'unit.builder').length;
         const value = 10 * AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
-        return value > 0 ? [{ command, value }] : [];
+        return value > 0
+          ? [{ command, value: timed(value, productionRemaining(state, ctx.rules, city, item)) }]
+          : [];
       })
       .sort((a, b) => b.value - a.value)[0];
-    for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus, prep)) {
-      if (!priority && value <= (best?.value ?? 0)) break;
+    const districts = districtChoices(state, ctx, city, plans, focus, prep)
+      .map((entry) => {
+        if (!scoring) return entry;
+        const site = state.districts.byTile[entry.item.tile];
+        const remaining =
+          site?.city === city.id && site.type === entry.item.id
+            ? site.cost - site.progress
+            : districtCost(state, ctx, city, entry.item.id).total;
+        return { ...entry, value: timed(entry.value, remaining) };
+      })
+      .sort((a, b) => Number(b.priority) - Number(a.priority) || b.value - a.value);
+    const threshold = (AIWORLD?.PROJECT_FALLBACK_UTILITY ?? 0) / 10;
+    const fallback =
+      scoring && (best?.value ?? 0) < threshold
+        ? local
+            .flatMap((command) => {
+              const item = command.items[0];
+              return item?.kind === 'project' && districtProject(item)
+                ? [{ command, value: scoring.project(item) }]
+                : [];
+            })
+            .sort((a, b) => b.value - a.value)[0]?.command
+        : undefined;
+    for (const { item, priority, value } of districts) {
+      if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
       if (state.map.tiles[item.tile]?.city !== city.id) {
         if (
           gold() <
@@ -386,10 +477,14 @@ export function planCityProduction(
       }
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
+    const current = city.queue[0];
+    const item = fallback?.items[0];
+    if (current?.kind === 'project' && item?.kind === 'project' && current.id === item.id) return;
     queue(
       city,
-      best?.command ??
-        local[0] ??
+      fallback ??
+        best?.command ??
+        normal[0] ??
         (city.queue.length
           ? { type: 'SetQueue', civ, city: city.id, items: [], repeat: false }
           : undefined),
@@ -419,7 +514,13 @@ export function planCityProduction(
           break;
   }
   for (const city of [...cities].sort((a, b) => a.id - b.id)) {
-    if (!city.captureChoice && (!city.queue[0] || !clean(city, city.queue[0])))
+    if (
+      !city.captureChoice &&
+      (!city.queue[0] ||
+        !clean(city, city.queue[0]) ||
+        losesRace(city, city.queue[0]) ||
+        (scoring && districtProject(city.queue[0])))
+    )
       fillQueue(city, options);
   }
   levy?.();

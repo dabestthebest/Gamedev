@@ -1,0 +1,172 @@
+import { expect, test } from 'vitest';
+import { planCityProduction } from '#ai/civicEconomy.ts';
+import { applyCommand, cityYields, isExplored, legalCommands, wonderTurns } from '#rules/api.ts';
+import type { GameState } from '#rules/api.ts';
+import { makeState } from '#tests/support/makeState.ts';
+import { loadRuleset } from '#tools/validate-data.ts';
+
+type Queue = GameState['cities'][number]['queue'];
+const gardens = (tile: number) => ({ kind: 'wonder', id: 'won.hanging_gardens', tile }) as const;
+const pyramids = (tile: number) => ({ kind: 'wonder', id: 'won.pyramids', tile }) as const;
+const rules = loadRuleset();
+
+function fixture() {
+  const { state, ctx, tiles, units } = makeState(['gAgPg.g.g.gBgQg.g.g.gCgR'], {
+    rules,
+    turn: 30,
+    civs: [{ civType: 'civ.korea' }, { civType: 'civ.greece' }],
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 0, type: 'unit.settler' },
+      C: { owner: 1, type: 'unit.settler' },
+    },
+  });
+  for (const civ of [0, 1]) {
+    state.tech.civs[civ] = {
+      known: [],
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+  }
+  for (const [label, civ] of [
+    ['A', 0],
+    ['B', 0],
+    ['C', 1],
+  ] as const) {
+    state.meta.activeCiv = civ;
+    expect(applyCommand(state, { type: 'FoundCity', civ, unit: units[label]! }, ctx).ok).toBe(true);
+  }
+  state.meta.activeCiv = 0;
+  const [a, b, rival] = Object.values(state.cities);
+  const [p, q, r] = [tiles.P!, tiles.Q!, tiles.R!];
+  for (const [city, tile] of [
+    [a!, p],
+    [b!, q],
+    [rival!, r],
+  ] as const)
+    Object.assign(state.map.tiles[tile]!, { owner: city.owner, city: city.id, rivers: 1 });
+  const plan = () =>
+    planCityProduction(
+      state,
+      ctx,
+      [a!, b!],
+      {},
+      'science',
+      (command) => !!command && applyCommand(state, command, ctx).ok,
+    );
+  const setQueue = (city: typeof a, items: Queue) => {
+    expect(
+      applyCommand(state, { type: 'SetQueue', civ: 0, city: city!.id, items, repeat: false }, ctx)
+        .ok,
+    ).toBe(true);
+  };
+  return { state, ctx, a: a!, b: b!, rival: rival!, p, q, r, plan, setQueue };
+}
+
+test('WP-124-AC1 WP-124-AC2 WP-124-AC6 AI-320 starts at most one wonder in the highest-production city within the turn cap', () => {
+  const { state, ctx, a, b, p, q, plan, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.pottery', 'tech.masonry');
+  state.map.tiles[p]!.terrain = 'ter.desert';
+  const slow = wonderTurns(state, ctx, a, gardens(p));
+  expect(slow).toBeGreaterThan(25);
+  b.population = 8;
+  for (const [city, item] of [
+    [a, pyramids(p)],
+    [b, gardens(q)],
+  ] as const) {
+    setQueue(city, [item]);
+    setQueue(city, []);
+  }
+  const lowRate = cityYields(state, ctx, a).production.total;
+  const highRate = cityYields(state, ctx, b).production.total;
+  expect(highRate).toBeGreaterThan(lowRate);
+  state.wonders.sites[p]!.progress = Number(rules.records['won.pyramids']!.cost) - lowRate;
+  state.wonders.sites[q]!.progress = Number(rules.records['won.hanging_gardens']!.cost) - highRate;
+  expect(wonderTurns(state, ctx, a, pyramids(p))).toBe(1);
+  expect(wonderTurns(state, ctx, b, gardens(q))).toBe(1);
+  expect(isExplored(state, 0, q)).toBe(true);
+  expect(legalCommands(state, 0, ctx)).toContainEqual({
+    type: 'SetQueue',
+    civ: 0,
+    city: b.id,
+    items: [gardens(q)],
+    repeat: false,
+  });
+  plan();
+  expect(b.queue).toEqual([gardens(q)]);
+  expect(a.queue.some(({ kind }) => kind === 'wonder')).toBe(false);
+});
+
+test('WP-124-AC6 AI-320 only switches on a current, viewer-scoped warning that beats its own forecast', () => {
+  const { state, ctx, a, rival, p, r, plan, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.pottery');
+  setQueue(a, [gardens(p)]);
+  const ownTurns = wonderTurns(state, ctx, a, gardens(p));
+  state.tech.civs[1]!.known.push('tech.pottery');
+  state.meta.activeCiv = 1;
+  expect(
+    applyCommand(
+      state,
+      { type: 'SetQueue', civ: 1, city: rival.id, items: [gardens(r)], repeat: false },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  state.meta.activeCiv = 0;
+  state.wonders.sites[r]!.progress = Number(rules.records['won.hanging_gardens']!.cost) - 1;
+  const warn = (seenBy: number[], turnsLeft: number, turn = state.meta.turn - 1) => {
+    state.log.entries.push({
+      type: 'WonderRaceWarning',
+      seq: state.log.entries.length,
+      turn,
+      civ: 0,
+      rival: 1,
+      wonder: 'won.hanging_gardens',
+      turnsLeft,
+      seenBy,
+    });
+  };
+  warn([1], 1);
+  warn([0], 1, state.meta.turn - 2);
+  warn([0], ownTurns);
+  plan();
+  expect(a.queue).toEqual([gardens(p)]);
+  warn([0], 1);
+  plan();
+  expect(a.queue[0]?.kind).not.toBe('wonder');
+});
+
+test('WP-124-AC6 AI-320 chooses the highest-weighted fallback and switches to a high-value repair', () => {
+  const { state, a, p, plan, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.writing', 'tech.currency');
+  const district = (tile: number, type: 'dist.campus' | 'dist.commercial_hub') => ({
+    ...state.districts.byTile[a.tile]!,
+    tile,
+    type,
+    builtAs: type,
+    buildings: [],
+    cost: 160,
+    complete: true,
+  });
+  state.districts.byTile[p] = district(p, 'dist.campus');
+  const hub = p + 1;
+  Object.assign(state.map.tiles[hub]!, { owner: 0, city: a.id });
+  state.districts.byTile[hub] = district(hub, 'dist.commercial_hub');
+  plan();
+  expect(a.queue).toEqual([{ kind: 'project', id: 'proj.campus_research_grants' }]);
+  setQueue(a, []);
+  state.districts.byTile[p]!.pillaged = true;
+  state.districts.byTile[p]!.buildings.push({
+    id: 'bld.library',
+    builtAs: 'bld.library',
+    pillaged: false,
+    turn: state.meta.turn,
+  });
+  a.overflow = 200;
+  plan();
+  expect(a.queue).toEqual([{ kind: 'repair', tile: p, building: null }]);
+});
