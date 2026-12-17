@@ -292,10 +292,15 @@ export function placeStarts(
     );
   });
   const fairness = fairnessSearch(map, rules);
+  const biased = setup.players.some(({ civType }) => {
+    const biases = rules.records[civType]?.startBias as readonly StartBias[] | undefined;
+    return !!biases?.length;
+  });
   const best = relaxed
     ? combos[0]
     : combos.slice(0, 400).find(({ tiles }) => {
-        const { land, expansion } = fairness(tiles, true);
+        const starts = biased ? assignStarts(map, rules, setup, attempt, tiles).starts : tiles;
+        const { land, expansion } = fairness(starts, true);
         return land && expansion;
       });
   if (!best) return combos.length ? { retry: true as const } : null;

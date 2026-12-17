@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { cityNameText } from '#client/state/strings.ts';
 import type { Command, GameState, routeDiagnostics, tradeCapacityBreakdown } from '#rules/api.ts';
 import { ActionButton, refusal } from './actionButton.tsx';
 import { cityName } from './cityPanel.tsx';
@@ -96,11 +97,7 @@ export function TradeRoutes({
     const city = state.cities[id];
     if (city && (city.owner === civ || isVisible(city.tile))) return cityName(city);
     const seen = memory.find((tile) => tile.city === id && tile.cityPopulation !== null);
-    return (
-      seen?.cityCustomName ??
-      (seen?.cityNameKey === 'CITY_NAME_GENERIC' ? 'Colony' : seen?.cityNameKey) ??
-      'City'
-    );
+    return seen?.cityCustomName ?? cityNameText(seen?.cityNameKey) ?? 'City';
   };
   const open = (mode: Mode, trader: number) => {
     preview([]);

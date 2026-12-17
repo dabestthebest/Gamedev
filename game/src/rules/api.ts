@@ -32,7 +32,7 @@ import { computeVisible } from '#rules/visibility/sight.ts';
 export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
-export type { GameSetup } from '#rules/state/types.ts';
+export type { GameSetup, GameSetupInput } from '#rules/state/types.ts';
 export type { AssumedSite } from '#rules/districts/selectors.ts';
 export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';

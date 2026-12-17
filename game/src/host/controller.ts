@@ -17,7 +17,7 @@ import {
   visibleTiles,
   villageOfferPreview,
 } from '#rules/api.ts';
-import type { Command, GameEvent, GameSetup, GameState } from '#rules/api.ts';
+import type { Command, GameEvent, GameSetupInput, GameState } from '#rules/api.ts';
 import { planAutomation as defaultAutomation, planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
 import type { AIBatch, AIHost } from './workerProtocol.ts';
@@ -30,7 +30,7 @@ type AutomationPlanner = (
 ) => readonly Command[];
 
 export function createController(
-  setup: GameSetup,
+  setup: GameSetupInput,
   rules: Ruleset,
   ai?: AIHost,
   planAutomation: AutomationPlanner = defaultAutomation,
@@ -39,7 +39,7 @@ export function createController(
   let ctx = newContext();
   let { state } = createGame(setup, ctx);
   let human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
-  let replaySetup = structuredClone(setup);
+  let replaySetup = structuredClone(state.meta.setup);
   let replayBase: Readonly<typeof state> | null = null;
   let commands: Command[] = [];
   let checkpoints: { command: number; turn: number; hash: string }[] = [];

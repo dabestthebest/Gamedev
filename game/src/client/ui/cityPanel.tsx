@@ -16,12 +16,12 @@ import { ActionButton, refusal } from './actionButton.tsx';
 import { repairAll } from './cityRepair.ts';
 import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
 import { Num } from './num.tsx';
+import { cityNameText } from '#client/state/strings.ts';
 
 type City = GameState['cities'][number];
 type Tab = 'Overview' | 'Citizens' | 'Buildings' | 'Religion';
 
-export const cityName = (city: City) =>
-  city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey) ?? 'City';
+export const cityName = (city: City) => city.customName ?? cityNameText(city.nameKey) ?? 'City';
 
 interface Props {
   city: City;

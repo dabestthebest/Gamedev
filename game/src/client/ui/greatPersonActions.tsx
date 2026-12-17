@@ -1,5 +1,6 @@
 /** @jsxImportSource preact */
 import { useState } from 'preact/hooks';
+import { cityNameText } from '#client/state/strings.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { Command, greatPeopleDashboard, validateCommand } from '#rules/api.ts';
 import { ActionButton } from './actionButton.tsx';
@@ -99,11 +100,7 @@ export function GreatPersonActions({
                           : civName(owner)}
                     </td>
                     <td>{turn}</td>
-                    <td>
-                      {city?.name ??
-                        (city?.key === 'CITY_NAME_GENERIC' ? 'Colony' : city?.key) ??
-                        '—'}
-                    </td>
+                    <td>{city?.name ?? cityNameText(city?.key) ?? '—'}</td>
                   </tr>
                 ))}
               </tbody>

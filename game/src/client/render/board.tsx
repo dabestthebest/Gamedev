@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useLayoutEffect, useMemo } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
+import { cityNameText } from '#client/state/strings.ts';
 import type { GameState } from '#rules/api.ts';
 import type { MapAtlas } from './mapAtlas.ts';
 import { maxZoom } from './camera.ts';
@@ -133,8 +134,8 @@ export function Board({
         const texture = baseTerrain && atlas?.[terrains[baseTerrain] ?? ''];
         const name =
           city?.tile === tile
-            ? (city.customName ?? (city.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : city.nameKey))
-            : (memory?.cityCustomName ?? memory?.cityNameKey);
+            ? (city.customName ?? cityNameText(city.nameKey))
+            : (memory?.cityCustomName ?? cityNameText(memory?.cityNameKey));
         const target = targets.has(tile);
         const attackTarget = attackTargets?.has(tile) ?? false;
         const ownCity = city?.owner === human && city.tile === tile;

@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'preact/hooks';
 import type { religionDashboard, validateCommand } from '#rules/api.ts';
 import { ActionButton } from './actionButton.tsx';
+import { cityNameText } from '#client/state/strings.ts';
 import { empireDescription, empireName } from './empireContent.ts';
 import { Num } from './num.tsx';
 
@@ -98,9 +99,7 @@ export function ReligionDashboard({
           </h4>
           <p>
             Founder: {founderName(founder)} · Holy City:{' '}
-            {holyCity?.customName ??
-              (holyCity?.nameKey === 'CITY_NAME_GENERIC' ? 'Colony' : holyCity?.nameKey) ??
-              'Unknown city'}
+            {holyCity?.customName ?? cityNameText(holyCity?.nameKey) ?? 'Unknown city'}
           </p>
           <p>Known cities following: {following}</p>
           <ul>
