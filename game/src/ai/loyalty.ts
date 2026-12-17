@@ -1,6 +1,5 @@
-import { loyaltyOf, referenceUnitRoute, unitSlot } from '#rules/api.ts';
+import { loyaltyOf, referenceUnitRoute, unitSlot, unitSpawnTile } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
-import { spawn } from '#rules/units/placement.ts';
 import type { purchaseBudget } from './civicEconomy.ts';
 import type { aiView } from './view.ts';
 
@@ -92,7 +91,7 @@ export function buyLoyaltyPriorities(
         const cls = rules.records[item.id]?.class;
         return (
           (cls === 'uclass.melee' || cls === 'uclass.anti_cavalry') &&
-          spawn(state, rules, city, item.id) === city.tile
+          unitSpawnTile(state, rules, city, item.id) === city.tile
         );
       })
       .sort((a, b) => Number(rules.records[b.item.id]?.cs) - Number(rules.records[a.item.id]?.cs))
