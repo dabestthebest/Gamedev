@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { resolveCaptures } from '#ai/capture.ts';
 import { protectLoyaltyGarrisons } from '#ai/loyalty.ts';
 import { planCivTurn } from '#ai/plan.ts';
+import { planLoyaltyAmenities, purchaseBudget } from '#ai/civicEconomy.ts';
 import { aiView } from '#ai/view.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, captureLoyaltyPreview, loyaltyOf, validateCommand } from '#rules/api.ts';
@@ -15,7 +16,6 @@ import { makeState } from '#tests/support/makeState.ts';
 
 const captor = 1;
 
-function fixture(gap = 5, gold = 0) {
 test('WP-124i-AC3 AI-800 AI-820: the turn saves the gift cooldown', () => {
   const { state, ctx } = fixture(5, 100);
   state.diplomacy.pairs['0:1']!.met = 1;
@@ -41,6 +41,7 @@ test('WP-124i-AC3 AI-800 AI-820: the turn saves the gift cooldown', () => {
   expect(state.ai[captor]?.timers['gift.0']).toBe(60);
 });
 
+function fixture(gap = 5, gold = 0) {
   const { state, ctx, units, tiles } = makeState(
     ['gAgEg.' + 'g.'.repeat(gap - 3) + 'gXgWg.g.g.gBg.g.g.g.gS'],
     {
@@ -297,7 +298,6 @@ function declareWar({ state, ctx }: ReturnType<typeof fixture>) {
   state.meta.phase = 'ai';
 }
 
-test('WP-124-AC3 AI-330 AI-700: emergency garrison goes before the warning Monument', () => {
 test('WP-124-AC3 AI-330 AI-700: do not buy an emergency garrison that cannot enter the center', () => {
   const f = fixture(5, 210);
   const { state, ctx, city, capital, unit, capture, resolve, warn } = f;
@@ -348,6 +348,49 @@ test('WP-124-AC3 AI-700: keep the garrison when it is preventing a decline', () 
   ).toBe(false);
 });
 
+test('WP-124-AC3 AI-330 AI-420 AI-700: buy the planned Entertainment Complex site before queueing it', () => {
+  const { state, ctx, city, capture, resolve } = fixture(5, 210);
+  capture();
+  resolve();
+  city.population = 10;
+  state.tech.civs[captor] = {
+    known: ['tech.horseback_riding'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  const tile = city.tile + 2;
+  expect(state.map.tiles[tile]!.owner).toBeNull();
+  expect(
+    validateCommand(state, { type: 'PurchaseTile', civ: captor, city: city.id, tile }, ctx).ok,
+  ).toBe(true);
+  const dispatched: Command[] = [];
+  const attempt = (cmd: Command) => {
+    if (!applyCommand(state, cmd, ctx).ok) return false;
+    dispatched.push(cmd);
+    return true;
+  };
+  planLoyaltyAmenities(
+    state,
+    ctx,
+    [city],
+    new Set([city.id]),
+    {
+      [city.id]: { [tile]: 'dist.entertainment_complex' },
+    },
+    null,
+    attempt,
+    purchaseBudget(ctx.rules, attempt),
+  );
+  expect(city.queue).toEqual([{ kind: 'district', id: 'dist.entertainment_complex', tile }]);
+  expect(dispatched.map(({ type }) => type)).toEqual(['PurchaseTile', 'SetQueue']);
+});
+
+test('WP-124-AC3 AI-330 AI-700: emergency garrison goes before the warning Monument', () => {
   const f = fixture(5, 330);
   const { state, ctx, city, capital, capture, resolve, warn, unit } = f;
   capture();

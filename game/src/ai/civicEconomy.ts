@@ -266,6 +266,27 @@ function districtChoices(
     );
 }
 
+function claimDistrictSite(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  tile: number,
+  purchase: ReturnType<typeof purchaseBudget>,
+) {
+  if (state.map.tiles[tile]?.city === city.id) return true;
+  const civ = city.owner;
+  const expense = goldBalance(state, ctx, civ).parts.reduce(
+    (sum, { value }) => sum - Math.min(value, 0),
+    0,
+  );
+  return (
+    state.civs[civ]!.gold >=
+      tilePrice(state, ctx, city, tile) +
+        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
+    purchase({ type: 'PurchaseTile', civ, city: city.id, tile })
+  );
+}
+
 export function planLoyaltyAmenities(
   state: Readonly<GameState>,
   ctx: Context,
@@ -274,6 +295,7 @@ export function planLoyaltyAmenities(
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
   attempt: (command: Command) => boolean,
+  purchase: ReturnType<typeof purchaseBudget>,
 ) {
   const candidates = cities.filter(
     (city) =>
@@ -297,6 +319,7 @@ export function planLoyaltyAmenities(
       continue;
     for (const { item } of districtChoices(state, ctx, city, plans, focus, () => 0)) {
       if (baseDistrictType(ctx.rules, item.id) !== 'dist.entertainment_complex') continue;
+      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) break;
     }
   }
@@ -338,8 +361,6 @@ export function planCityProduction(
         !projectActive(state, ctx.rules, city, item.id))
     );
   };
-  const expense = () =>
-    goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
   const queueOptions = () => {
     const options = legalCommands(state, civ, ctx).filter((command): command is Queue => {
@@ -423,14 +444,7 @@ export function planCityProduction(
       .sort((a, b) => b.value - a.value)[0];
     for (const { item, priority, value } of districtChoices(state, ctx, city, plans, focus, prep)) {
       if (!priority && value <= (best?.value ?? 0)) break;
-      if (state.map.tiles[item.tile]?.city !== city.id) {
-        if (
-          gold() <
-            tilePrice(state, ctx, city, item.tile) + AI!.TILE_BUY_UPKEEP_TURNS! * expense() ||
-          !purchase({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
-        )
-          continue;
-      }
+      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
     queue(

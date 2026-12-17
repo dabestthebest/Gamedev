@@ -263,13 +263,22 @@ export function planCivTurn(
         dealBudget--;
         return true;
       });
+    manageUnits(view, civ, attempt, purchase);
     if (majorAI && ctx.rules.constants.LOY)
-      planLoyaltyAmenities(state, ctx, cities, view().loyaltyWarnings(), cityPlans, focus, attempt);
+      planLoyaltyAmenities(
+        state,
+        ctx,
+        cities,
+        view().loyaltyWarnings(),
+        cityPlans,
+        focus,
+        attempt,
+        purchase,
+      );
     for (const command of recruits)
       if (command.type === 'SetQueue' && !state.cities[command.city]?.queue.length)
         attempt(command);
     recruitScouts(view(), attempt);
-    manageUnits(view, civ, attempt, purchase);
     if (majorAI && ctx.rules.constants.AIWORLD) recruitGreatPeople(civ, view, attempt, purchase);
     planCityProduction(
       state,
