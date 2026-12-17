@@ -16,6 +16,31 @@ import { makeState } from '#tests/support/makeState.ts';
 const captor = 1;
 
 function fixture(gap = 5, gold = 0) {
+test('WP-124i-AC3 AI-800 AI-820: the turn saves the gift cooldown', () => {
+  const { state, ctx } = fixture(5, 100);
+  state.diplomacy.pairs['0:1']!.met = 1;
+  state.diplomacy.views['1>0']!.modifiers.push({
+    key: 'attitude.kept_promise',
+    value: 150,
+    since: 30,
+    expires: null,
+    decayPerTurn: 0,
+  });
+  const commands = planCivTurn(state, captor, ctx);
+  expect(commands).toContainEqual(
+    expect.objectContaining({
+      type: 'Propose',
+      to: 0,
+      terms: expect.objectContaining({
+        kind: 'deal',
+        take: [],
+        give: [expect.objectContaining({ kind: 'gold' })],
+      }),
+    }),
+  );
+  expect(state.ai[captor]?.timers['gift.0']).toBe(60);
+});
+
   const { state, ctx, units, tiles } = makeState(
     ['gAgEg.' + 'g.'.repeat(gap - 3) + 'gXgWg.g.g.gBg.g.g.g.gS'],
     {

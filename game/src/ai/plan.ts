@@ -258,7 +258,7 @@ export function planCivTurn(
     const purchase = purchaseBudget(ctx.rules, attempt);
     if (majorAI && ctx.rules.constants.LOY) buyLoyaltyPriorities(ctx, view(), purchase);
     if (strategyMemory && dealBudget)
-      planDeals(civ, view, strategyMemory, (proposal) => {
+      planDeals(civ, view, { numbers: strategyMemory.numbers, timers }, (proposal) => {
         if (!dealBudget || !attempt(proposal)) return false;
         dealBudget--;
         return true;
