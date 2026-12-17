@@ -4,7 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { foundingPreview, newCity } from '#rules/cities/founding.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import type { CityId, CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId, UnitId } from '#rules/state/ids.ts';
 import type { City, CityAcquisition } from '#rules/state/types.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { fogState, isExplored } from '#rules/visibility/selectors.ts';
@@ -51,15 +51,18 @@ export function loyaltyOf(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   id: CityId,
-  garrisoned?: boolean,
+  withoutUnit?: UnitId,
 ) {
+  if (withoutUnit !== undefined) {
+    const units = { ...state.units };
+    delete units[withoutUnit];
+    state = { ...state, units };
+  }
   const city = state.cities[id];
   const level = loyaltyLevel(state, ctx.rules, id);
   if (!city || !level) return null;
   const { value } = state.loyalty.cities[id]!;
-  const change = city.captureChoice
-    ? breakdown('T10', [])
-    : majorChange(state, ctx, city, garrisoned === undefined ? undefined : { garrisoned });
+  const change = city.captureChoice ? breakdown('T10', []) : majorChange(state, ctx, city);
   const protectedFromRevolt = protectedCity(state, city);
   return {
     value,

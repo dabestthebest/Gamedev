@@ -15,8 +15,13 @@ const landMilitary = ({ rules }: Context, unit: Unit) =>
   rules.records[unit.type]?.domain === 'land' &&
   unitSlot(rules, unit.type) === 'military';
 
-function needsGarrison(state: Readonly<GameState>, ctx: Context, city: number, garrisoned?: false) {
-  const loyalty = loyaltyOf(state, ctx, city, garrisoned);
+function needsGarrison(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: number,
+  withoutUnit?: number,
+) {
+  const loyalty = loyaltyOf(state, ctx, city, withoutUnit);
   return !!loyalty && (loyalty.occupied || loyalty.change.total < 0);
 }
 
@@ -35,7 +40,7 @@ export function protectLoyaltyGarrisons(
       !!city &&
       city.owner === civ &&
       city.tile === unit.tile &&
-      (warnings.has(city.id) || needsGarrison(state, ctx, city.id, false))
+      (warnings.has(city.id) || needsGarrison(state, ctx, city.id, id))
     );
   };
   return (command) => {

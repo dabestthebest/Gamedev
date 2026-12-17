@@ -5,7 +5,14 @@ import { planCivTurn } from '#ai/plan.ts';
 import { planLoyaltyAmenities, purchaseBudget } from '#ai/civicEconomy.ts';
 import { aiView } from '#ai/view.ts';
 import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
-import { applyCommand, captureLoyaltyPreview, loyaltyOf, validateCommand } from '#rules/api.ts';
+import {
+  applyCommand,
+  captureLoyaltyPreview,
+  hashState,
+  loyaltyOf,
+  validateCommand,
+} from '#rules/api.ts';
+import { cultureOf } from '#rules/culture/grants.ts';
 import type { Command } from '#rules/api.ts';
 import { createCityStateCity, foundCity } from '#rules/cities/founding.ts';
 import { heldEnvoysBeforeConquest } from '#rules/citystates/diplomacy.ts';
@@ -346,6 +353,38 @@ test('WP-124-AC3 AI-700: keep the garrison when it is preventing a decline', () 
       (cmd) => applyCommand(state, cmd, ctx).ok,
     )(command),
   ).toBe(false);
+});
+
+test('WP-124-AC3 AI-700: retain a defender whose Military Caste amenity prevents loyalty decline', () => {
+  const { state, ctx, city, rival, capital, unit, capture, resolve } = fixture();
+  city.population = 4;
+  capital.population = 2;
+  rival.population = 12;
+  capture();
+  resolve();
+  cultureOf(state, captor).policies.push(
+    'pol.honor_opener',
+    'pol.honor_warrior_code',
+    'pol.honor_military_caste',
+  );
+  const ungarrisoned = loyaltyOf(state, ctx, city.id)!.change.total;
+  expect(ungarrisoned).toBeLessThan(0);
+  state.units[unit]!.tile = city.tile;
+  expect(loyaltyOf(state, ctx, city.id)!.change.total).toBeGreaterThanOrEqual(0);
+  const before = hashState(state);
+  const command = { type: 'DisbandUnit', civ: captor, unit } as const;
+  expect(validateCommand(state, command, ctx).ok).toBe(true);
+  expect(
+    protectLoyaltyGarrisons(
+      state,
+      ctx,
+      captor,
+      new Set(),
+      (cmd) => applyCommand(state, cmd, ctx).ok,
+    )(command),
+  ).toBe(false);
+  expect(loyaltyOf(state, ctx, city.id, unit)!.change.total).toBe(ungarrisoned);
+  expect(hashState(state)).toBe(before);
 });
 
 test('WP-124-AC3 AI-330 AI-420 AI-700: buy the planned Entertainment Complex site before queueing it', () => {
