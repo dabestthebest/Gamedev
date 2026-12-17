@@ -46,6 +46,9 @@ export interface Ruleset {
   readonly order: Readonly<Record<string, readonly string[]>>;
   readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
   readonly aiProfiles?: AiProfiles;
+  readonly civs?: RecordGroup;
+  readonly leaders?: RecordGroup;
+  readonly palette?: readonly Readonly<{ primary: string; secondary: string }>[];
   readonly cityStates?: RecordGroup;
   readonly cityStateKinds?: RecordGroup;
   readonly quests?: RecordGroup;
@@ -56,8 +59,10 @@ export interface Ruleset {
 
 const cityStateGroups = ['cityStates', 'cityStateKinds', 'quests'] as const;
 const diplomacyGroups = ['attitudeModifiers', 'promises', 'casusBelli'] as const;
+const civGroups = ['civs', 'leaders'] as const;
 
 function recordGroups(file: string) {
+  if (file === 'civs.json') return civGroups;
   if (file === 'city-states.json') return cityStateGroups;
   if (file === 'diplomacy.json') return diplomacyGroups;
   return null;
@@ -292,8 +297,14 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   const constants: Record<string, Record<string, number>> = Object.create(null);
   const rawConstants = new Map<string, { kind: string; value: number }>();
   let aiProfiles: AiProfiles | undefined;
+  let palette: Ruleset['palette'];
   const grouped: Partial<
-    Record<(typeof cityStateGroups)[number] | (typeof diplomacyGroups)[number], RecordGroup>
+    Record<
+      | (typeof cityStateGroups)[number]
+      | (typeof diplomacyGroups)[number]
+      | (typeof civGroups)[number],
+      RecordGroup
+    >
   > = {};
   const references: { id: string; path: string }[] = [];
   const convert = (value: number, kind: string, path: string) => {
@@ -461,6 +472,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     }
     const groupNames = recordGroups(file);
     const groups = groupNames && isRecord(converted) ? converted : null;
+    if (file === 'civs.json') palette = groups?.palette as Ruleset['palette'];
     const groupedRows: unknown[] = [];
     if (groups && groupNames) {
       for (const group of groupNames) {
@@ -541,6 +553,11 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   }
   for (const { id, path } of references)
     if (!Object.hasOwn(records, id)) problems.push(path + ': unknown reference ' + id);
+  for (const [id, civ] of Object.entries(grouped.civs ?? {}))
+    if (typeof civ.leader !== 'string' || grouped.leaders?.[civ.leader]?.civ !== id)
+      problems.push(
+        `ERROR data/rules/civs.json /civs/${id}/leader: leader must link back to its civilization`,
+      );
   checkUnlocks(records, order, sourceFiles, problems);
   checkPolicyRosters(records, order, problems);
   for (const id of order.person ?? []) {
@@ -569,6 +586,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     records,
     order,
     ...(aiProfiles && { aiProfiles }),
+    ...(palette && { palette }),
     ...grouped,
   });
 }

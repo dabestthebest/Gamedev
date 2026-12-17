@@ -744,6 +744,8 @@ WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` 
 
 WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
 
+The WP-150 serial contract registers `civs.json`. `buildRuleset` exposes its named `civs` and `leaders` groups through the group maps, `records`, and `order`, and its indexed colours through `palette`. Frozen manifests without this file still load.
+
 WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
 
 WP-170 registers `constants/world.json` as `WORLD` and exposes read-only camp and unit production quotes through the rules facade. The loader checks `WORLD` and `AIREWARDS` value bounds before fixed-point conversion. Camp and village yields are loaded in tenths; the Trader's base cost comes from its unit record ([ADR 0015](adr/0015-centralize-gameplay-defaults.md)).

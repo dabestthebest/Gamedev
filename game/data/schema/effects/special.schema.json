@@ -6,8 +6,26 @@
       "additionalProperties": false,
       "properties": {
         "handler": {
-          "enum": ["honorKillCulture", "honorKillGold", "honorCampAlert", "doubleNavalUnits"]
+          "enum": [
+            "honorKillCulture",
+            "honorKillGold",
+            "honorCampAlert",
+            "doubleNavalUnits",
+            "eagleWarriorCapture",
+            "romeFreeMonument",
+            "romeCityLinks"
+          ]
         }
+      }
+    },
+    {
+      "type": "object",
+      "required": ["handler", "era", "amount"],
+      "additionalProperties": false,
+      "properties": {
+        "handler": { "const": "freePolicyOnEra" },
+        "era": { "type": "string", "idCategory": "era" },
+        "amount": { "$ref": "common.schema.json#/$defs/int" }
       }
     },
     {

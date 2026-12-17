@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["civs", "leaders", "palette"],
+  "additionalProperties": false,
+  "properties": {
+    "civs": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": ["id", "leader", "palette", "startBias", "cityNames", "unique", "effects"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "idCategory": "civ"
+          },
+          "leader": {
+            "type": "string",
+            "idCategory": "ldr"
+          },
+          "palette": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 5
+          },
+          "startBias": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind", "target", "tier"],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": ["coast", "river", "hills", "feature"]
+                },
+                "target": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "idCategory": "feat"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "tier": {
+                  "enum": [1, 2, 3]
+                }
+              }
+            }
+          },
+          "cityNames": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^CITY_[A-Z]+_[0-9]{2}$"
+            },
+            "minItems": 16,
+            "maxItems": 16,
+            "uniqueItems": true
+          },
+          "unique": {
+            "anyOf": [
+              {
+                "type": "string",
+                "idCategory": "unit"
+              },
+              {
+                "type": "string",
+                "idCategory": "dist"
+              },
+              {
+                "type": "string",
+                "idCategory": "bld"
+              }
+            ]
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "effect.schema.json"
+            }
+          }
+        }
+      },
+      "minProperties": 6,
+      "maxProperties": 6
+    },
+    "leaders": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "required": [
+          "id",
+          "civ",
+          "aiPersonality",
+          "warmongerHate",
+          "greed",
+          "religionWeight",
+          "cityTarget",
+          "focusPref",
+          "policyOrder",
+          "agenda",
+          "effects"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "idCategory": "ldr"
+          },
+          "civ": {
+            "type": "string",
+            "idCategory": "civ"
+          },
+          "aiPersonality": {
+            "type": "object",
+            "required": ["expansion", "aggression", "science", "builder", "loyalty"],
+            "additionalProperties": false,
+            "properties": {
+              "expansion": {
+                "type": "integer"
+              },
+              "aggression": {
+                "type": "integer"
+              },
+              "science": {
+                "type": "integer"
+              },
+              "builder": {
+                "type": "integer"
+              },
+              "loyalty": {
+                "type": "integer"
+              }
+            }
+          },
+          "warmongerHate": {
+            "type": "integer"
+          },
+          "greed": {
+            "type": "integer"
+          },
+          "religionWeight": {
+            "type": "integer"
+          },
+          "cityTarget": {
+            "type": "integer"
+          },
+          "focusPref": {
+            "type": "object",
+            "required": ["domination", "science", "culture"],
+            "additionalProperties": false,
+            "properties": {
+              "domination": {
+                "type": "integer"
+              },
+              "science": {
+                "type": "integer"
+              },
+              "culture": {
+                "type": "integer"
+              }
+            }
+          },
+          "policyOrder": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "idCategory": "ptree"
+            },
+            "minItems": 4,
+            "maxItems": 4
+          },
+          "agenda": {
+            "enum": [
+              "tlatoani",
+              "cheomseongdae",
+              "delianLeague",
+              "workshopOfTheWorld",
+              "ayyubidDynasty",
+              "optimusPrinceps"
+            ]
+          },
+          "effects": {
+            "type": "array",
+            "maxItems": 0
+          }
+        }
+      },
+      "minProperties": 6,
+      "maxProperties": 6
+    },
+    "palette": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["primary", "secondary"],
+        "additionalProperties": false,
+        "properties": {
+          "primary": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          },
+          "secondary": {
+            "type": "string",
+            "pattern": "^#[0-9A-F]{6}$"
+          }
+        }
+      },
+      "minItems": 14,
+      "maxItems": 14
+    }
+  }
+}

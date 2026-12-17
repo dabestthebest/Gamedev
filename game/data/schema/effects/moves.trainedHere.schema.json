@@ -1,0 +1,14 @@
+{
+  "$comment": "deferred-to-WP-152",
+  "type": "object",
+  "required": ["domain", "amount"],
+  "additionalProperties": false,
+  "properties": {
+    "domain": {
+      "enum": ["naval"]
+    },
+    "amount": {
+      "type": "integer"
+    }
+  }
+}
