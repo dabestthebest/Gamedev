@@ -129,14 +129,19 @@ function buildingUtility(
   const needed = (recipient: City) => Math.max(0, -amenitySurplus(state, ctx, recipient));
   let neededAmenities = Math.min(amenities, needed(city));
   if (aoe && tile != null) {
-    const amount = aoe.effects.reduce(
-      (total, effect) =>
-        total +
-        (effect.kind === 'amenity.flat' && effect.scope === 'citiesInRange' && !effect.when.length
-          ? (effect.params.amount ?? 0)
-          : 0),
-      0,
-    );
+    let regionalAmenities = 0;
+    let regionalYieldValue = 0;
+    for (const {
+      kind,
+      scope,
+      when,
+      params: { amount = 0, yield: yieldKind },
+    } of aoe.effects) {
+      if (scope !== 'citiesInRange' || when.length) continue;
+      if (kind === 'amenity.flat') regionalAmenities += amount;
+      if (kind === 'yield.flat' && yieldKind)
+        regionalYieldValue += amount * (buildingYieldValue?.(yieldKind) ?? 0);
+    }
     const at = (index: number) => toAxial(tileOffset(index, state.map.width));
     const planned = Object.values(state.cities).flatMap((other) => {
       if (
@@ -160,9 +165,10 @@ function buildingUtility(
       )
         continue;
       neededAmenities += Math.min(
-        amount,
+        regionalAmenities,
         Math.max(0, needed(recipient) - (recipient.id === city.id ? amenities : 0)),
       );
+      yieldValue += regionalYieldValue;
     }
   }
   const tight = city.population >= cityHousing(state, ctx, city) - 1;

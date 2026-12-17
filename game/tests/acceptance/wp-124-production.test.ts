@@ -269,3 +269,31 @@ test('WP-124-AC6 AI-130 AI-320 ranks Factory cities running fallback projects fo
   expect(b.queue).toEqual([{ kind: 'project', id: 'proj.launch_booster' }]);
   expect(a.queue).toEqual([{ kind: 'project', id: 'proj.launch_guidance' }]);
 });
+
+test('WP-124-AC6 AI-140 AI-320 prefers a Factory for newly reached cities, not overlapping coverage', () => {
+  const { state, a, b, p, q, plan, setQueue } = fixture();
+  state.tech.civs[0]!.known.push('tech.writing', 'tech.industrialization');
+  district(state, a, p + 1, 'dist.campus');
+  district(state, a, p, 'dist.industrial_zone').buildings.push({
+    id: 'bld.workshop',
+    builtAs: 'bld.workshop',
+    pillaged: false,
+    turn: state.meta.turn,
+  });
+  const factory = { kind: 'building', id: 'bld.factory' } as const;
+  const library = { kind: 'building', id: 'bld.library' } as const;
+  for (const { id } of [factory, library])
+    a.progress[`building:${id}`] = Number(rules.records[id]!.cost) - 20;
+  plan();
+  expect(a.queue).toEqual([factory]);
+
+  setQueue(a, []);
+  district(state, b, q, 'dist.industrial_zone').buildings.push({
+    id: factory.id,
+    builtAs: factory.id,
+    pillaged: false,
+    turn: state.meta.turn,
+  });
+  plan();
+  expect(a.queue).toEqual([library]);
+});
