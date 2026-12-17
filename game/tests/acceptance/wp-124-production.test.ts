@@ -1,7 +1,15 @@
 import { expect, test } from 'vitest';
 import { planCityProduction } from '#ai/civicEconomy.ts';
-import { applyCommand, cityYields, isExplored, legalCommands, wonderTurns } from '#rules/api.ts';
+import {
+  applyCommand,
+  cityYields,
+  isExplored,
+  legalCommands,
+  projectActive,
+  wonderTurns,
+} from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
+import { addPair } from '#rules/diplomacy/contact.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
@@ -27,17 +35,21 @@ function district(state: GameState, city: City, tile: number, type: District['ty
   return site;
 }
 
-function fixture() {
-  const { state, ctx, tiles, units } = makeState(['gAgPg.g.g.gBgQg.g.g.gCgR'], {
-    rules,
-    turn: 30,
-    civs: [{ civType: 'civ.korea' }, { civType: 'civ.greece' }],
-    units: {
-      A: { owner: 0, type: 'unit.settler' },
-      B: { owner: 0, type: 'unit.settler' },
-      C: { owner: 1, type: 'unit.settler' },
+function fixture(occupier = false) {
+  const { state, ctx, tiles, units } = makeState(
+    [occupier ? 'gAgPg.g.g.gBgQg.g.gWgCgR' : 'gAgPg.g.g.gBgQg.g.g.gCgR'],
+    {
+      rules,
+      turn: 30,
+      civs: [{ civType: 'civ.korea' }, { civType: 'civ.greece' }],
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 0, type: 'unit.settler' },
+        C: { owner: 1, type: 'unit.settler' },
+        ...(occupier && { W: { owner: 1, type: 'unit.warrior' as const } }),
+      },
     },
-  });
+  );
   for (const civ of [0, 1]) {
     state.tech.civs[civ] = {
       known: [],
@@ -197,4 +209,19 @@ test('WP-124-AC6 AI-140 AI-320 weights Library and University science before Res
   a.progress['building:bld.university'] = Number(rules.records['bld.university']!.cost) - 20;
   plan();
   expect(a.queue).toEqual([{ kind: 'building', id: 'bld.university' }]);
+});
+
+test('WP-124-AC6 AI-320 replaces a stalled district project with a usable one', () => {
+  const { state, ctx, a, p, plan, setQueue } = fixture(true);
+  district(state, a, p, 'dist.campus');
+  district(state, a, p + 1, 'dist.commercial_hub');
+  const grants = { kind: 'project', id: 'proj.campus_research_grants' } as const;
+  const investment = { kind: 'project', id: 'proj.commercial_investment' } as const;
+  setQueue(a, [grants]);
+  addPair(state, '0:1').status = 'war';
+  Object.values(state.units).find(({ type }) => type === 'unit.warrior')!.tile = p;
+  expect(projectActive(state, ctx.rules, a, grants.id)).toBe(false);
+  expect(projectActive(state, ctx.rules, a, investment.id)).toBe(true);
+  plan();
+  expect(a.queue).toEqual([investment]);
 });

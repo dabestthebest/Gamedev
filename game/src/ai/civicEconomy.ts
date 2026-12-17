@@ -476,7 +476,7 @@ export function planCityProduction(
         ? local
             .flatMap((command) => {
               const item = command.items[0];
-              return item?.kind === 'project' && districtProject(item)
+              return item?.kind === 'project' && projectActive(state, ctx.rules, city, item.id)
                 ? [{ command, value: scoring.project(item) }]
                 : [];
             })
