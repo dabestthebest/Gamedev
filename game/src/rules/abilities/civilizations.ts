@@ -118,22 +118,27 @@ export function eagleCaptive(
     )
   )
     return;
-  const tile = isLand(state, victim.tile) ? victim.tile : eagle.tile;
-  if (!isLand(state, tile)) return;
-  createUnit(state, ctx, {
-    owner: eagle.civ,
-    type: 'unit.builder',
-    tile,
-    charges: initialCharges(
-      state,
-      ctx,
-      eagle.civ,
-      'unit.builder',
-      ctx.rules.constants.CIV!.EAGLE_BUILDER_CHARGES!,
-    ),
-    xpBonusPct: 0,
-    movesBonus: 0,
-    homeCity: null,
-    cause: 'ability',
-  });
+  const charges = initialCharges(
+    state,
+    ctx,
+    eagle.civ,
+    'unit.builder',
+    ctx.rules.constants.CIV!.EAGLE_BUILDER_CHARGES!,
+  );
+  for (const tile of new Set([victim.tile, eagle.tile])) {
+    if (!isLand(state, tile)) continue;
+    if (
+      createUnit(state, ctx, {
+        owner: eagle.civ,
+        type: 'unit.builder',
+        tile,
+        charges,
+        xpBonusPct: 0,
+        movesBonus: 0,
+        homeCity: null,
+        cause: 'ability',
+      })
+    )
+      return;
+  }
 }
