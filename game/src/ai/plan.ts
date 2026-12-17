@@ -268,6 +268,7 @@ export function planCivTurn(
       majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS
         ? () => planCityStateLevies(civ, view, purchase)
         : undefined,
+      prepared.memory?.warTarget != null,
     );
     spendCharges(view(), civ, cityPlans, attempt);
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;

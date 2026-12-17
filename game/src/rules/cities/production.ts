@@ -9,7 +9,12 @@ import {
   hasBuilding,
   trainingExperience,
 } from '#rules/districts/buildings.ts';
-import { districtProject, projectActive, projectCost } from '#rules/districts/projects.ts';
+import {
+  districtProject,
+  projectActive,
+  projectCost,
+  victoryProject,
+} from '#rules/districts/projects.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
@@ -320,6 +325,7 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
     const buildings = new Set();
     const repairs = new Set<string>();
     const projects = new Set<ProjectId>();
+    const projectGroups = new Set<string>();
     const districts = { ...state.districts.byTile };
     const districtTiles = new Set<TileIndex>();
     const wonderTiles = new Set<TileIndex>();
@@ -356,6 +362,16 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
       }
       if (item.kind === 'project') {
         if (projects.has(item.id)) return refuse('ERR_CITY_QUEUE_DUPLICATE');
+        const victory = victoryProject(ctx.rules, item.id);
+        if (victory) {
+          const group = victory.onePerCityGroup;
+          if (typeof group === 'string') {
+            if (projectGroups.has(group)) return refuse('ERR_VICTORY_COMPONENT_ONE_PER_CITY');
+            projectGroups.add(group);
+          }
+          projects.add(item.id);
+          continue;
+        }
         if (
           !districtProject(ctx.rules, item.id) ||
           (!projectActive(state, ctx.rules, city, item.id) &&
@@ -405,6 +421,9 @@ export const setQueue: CommandHandler<CommandOf<'SetQueue'>, Ruleset> = {
   apply(state, { city: id, items, repeat }, ctx) {
     const city = state.cities[id]!;
     for (const item of items) {
+      if (item.kind === 'project' && victoryProject(ctx.rules, item.id))
+        for (const other of Object.values(state.cities))
+          if (other.owner === city.owner && other.id !== id) delete other.progress[key(item)];
       if (item.kind === 'district') placeDistrictSite(state, ctx, city, item);
       if (item.kind !== 'wonder') continue;
       const oldTile = placeWonderSite(state, ctx, city, item.id, item.tile);
@@ -625,6 +644,8 @@ export const purchaseItem: CommandHandler<CommandOf<'PurchaseItem'>, Ruleset> = 
     const city = state.cities[id]!;
     const religious = isReligiousPurchase(ctx.rules, item);
     if (city.captureChoice) return refuse('ERR_CITY_CAPTURE_PENDING');
+    if (item.kind === 'project' && victoryProject(ctx.rules, item.id))
+      return refuse('ERR_CITY_NOT_PURCHASABLE');
     if (item.kind !== 'repair' && item.kind !== 'unit' && item.kind !== 'building')
       return refuse('ERR_CITY_NOT_BUILDABLE');
     if (religious && currency !== 'faith') return refuse('ERR_CITY_PURCHASE_CURRENCY');
@@ -833,7 +854,8 @@ export function produceItems(
       }
       continue;
     }
-    const project = item?.kind === 'project' && districtProject(ctx.rules, item.id);
+    const victory = item?.kind === 'project' && victoryProject(ctx.rules, item.id);
+    const project = item?.kind === 'project' && (victory || districtProject(ctx.rules, item.id));
     if (
       !item ||
       (item.kind !== 'unit' &&
@@ -857,7 +879,7 @@ export function produceItems(
       !unrestBlocks(state, ctx, city, item) &&
       hasSupply(state, ctx, city, item) &&
       (item.kind === 'project'
-        ? projectActive(state, ctx.rules, city, item.id)
+        ? victory || projectActive(state, ctx.rules, city, item.id)
         : item.kind === 'repair' || buildable(state, ctx, city, item))
         ? item.kind === 'project'
           ? city.tile
@@ -890,6 +912,13 @@ export function produceItems(
         { type: 'ProjectCompleted', city: city.id, project: item.id, civ: city.owner },
         scope(city),
       );
+      if (victory) {
+        city.queue.shift();
+        if (city.queue.length === 0) ctx.emit({ type: 'QueueEmpty', city: city.id }, scope(city));
+        ctx.flushReactions?.();
+        if (state.meta.phase === 'ended') return;
+        continue;
+      }
       if (city.queue.length === 1) {
         city.progress[key(item)] = 0;
         continue;

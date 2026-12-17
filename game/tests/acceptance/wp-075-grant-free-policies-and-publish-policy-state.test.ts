@@ -139,7 +139,8 @@ test('WP-075-AC3 WP-075-AC6 POL-420 POL-820: selector reasons, income forecast a
     applyCommand(state, { type: 'SetQueue', civ, city, items: [utopia], repeat: false }, ctx),
   ).toMatchObject({
     ok: false,
-    reason: 'ERR_CITY_NOT_BUILDABLE',
+    reason: 'ERR_POL_UTOPIA_POLICIES',
+    params: { adopted: 1, required: 20 },
   });
   state.cities[city]!.progress['project:proj.utopia'] = 4480;
   expect(cultureVictoryProgress(state, ctx, civ)?.utopia).toEqual({

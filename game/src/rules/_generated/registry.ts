@@ -350,7 +350,7 @@ export const REACTIONS = {
   ItemProduced: [system9.reactions.ItemProduced],
   ItemPurchased: [system9.reactions.ItemPurchased, system11.reactions.ItemPurchased],
   CityRazed: [system11.reactions.CityRazed, system16.reactions.CityRazed],
-  ProjectCompleted: [system6.reactions.ProjectCompleted, system9.reactions.ProjectCompleted],
+  ProjectCompleted: [system6.reactions.ProjectCompleted, system9.reactions.ProjectCompleted, system19.reactions.ProjectCompleted],
   CityStateMet: [system1.reactions.CityStateMet, system15.reactions.CityStateMet, system16.reactions.CityStateMet],
   SuzerainChanged: [system9.reactions.SuzerainChanged, system16.reactions.SuzerainChanged],
   CombatResolved: [system1.reactions.CombatResolved, system8.reactions.CombatResolved, system16.reactions.CombatResolved, system18.reactions.CombatResolved],

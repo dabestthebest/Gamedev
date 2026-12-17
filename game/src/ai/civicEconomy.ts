@@ -18,8 +18,10 @@ import {
   isExplored,
   legalCommands,
   productionRemaining,
+  projectActive,
   specialistOptions,
   tilePrice,
+  validateCommand,
   waterHousing,
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
@@ -263,10 +265,11 @@ export function planCityProduction(
   wantedBuilders = 0,
   purchase = purchaseBudget(ctx.rules, attempt),
   levy?: () => void,
+  warPlanned = state.ai[cities[0]?.owner ?? -1]?.warTarget != null,
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
-  const { AI } = ctx.rules.constants;
+  const { AI, AIPLANNING } = ctx.rules.constants;
   const prep = sciencePreparation(state, ctx, cities, focus);
   const gold = () => state.civs[civ]!.gold;
   const clean = (city: City, item?: Queue['items'][number]) =>
@@ -275,21 +278,86 @@ export function planCityProduction(
       item.id === 'unit.settler' &&
       amenitySurplus(state, ctx, city) <= -3
     );
+  const availableForVictory = (city: City) => {
+    if (city.captureChoice) return false;
+    const item = city.queue[0];
+    return (
+      !item ||
+      !clean(city, item) ||
+      ctx.itemGate(state, ctx, city.id, item, 'complete') === 'blocked' ||
+      (item.kind === 'building' && buildingTarget(state, ctx.rules, city, item.id) === undefined) ||
+      (item.kind === 'project' &&
+        ctx.rules.records[item.id]?.kind === 'district' &&
+        !projectActive(state, ctx.rules, city, item.id))
+    );
+  };
   const expense = () =>
     goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
-  const queueOptions = () =>
-    legalCommands(state, civ, ctx).filter(
-      (command): command is Queue =>
-        command.type === 'SetQueue' && command.items[0]?.kind !== 'district',
-    );
+  const queueOptions = () => {
+    const options = legalCommands(state, civ, ctx).filter((command): command is Queue => {
+      if (command.type !== 'SetQueue') return false;
+      const item = command.items[0];
+      return (
+        item?.kind !== 'district' &&
+        (item?.kind !== 'project' ||
+          ctx.rules.records[item.id]?.kind !== 'victory' ||
+          ctx.itemGate(state, ctx, command.city, item, 'complete') !== 'blocked')
+      );
+    });
+    if (focus !== 'culture') return options;
+    const best = new Map<string, { city: number; production: number }>();
+    const cultureProject = (command: Queue) => {
+      const item = command.items[0];
+      return item?.kind === 'project' && ctx.rules.records[item.id]?.victory === 'culture'
+        ? item.id
+        : undefined;
+    };
+    for (const command of options) {
+      const id = cultureProject(command);
+      if (!id) continue;
+      const city = state.cities[command.city]!;
+      const production = cityYields(state, ctx, city).production.total;
+      const current = best.get(id);
+      if (
+        !current ||
+        production > current.production ||
+        (production === current.production && city.id < current.city)
+      )
+        best.set(id, { city: city.id, production });
+    }
+    return options.filter((command) => {
+      const id = cultureProject(command);
+      return !id || best.get(id)?.city === command.city;
+    });
+  };
+  const projectValue = (command: Queue) => {
+    const item = command.items[0];
+    const row = item?.kind === 'project' ? ctx.rules.records[item.id] : undefined;
+    if (row?.kind !== 'victory') return undefined;
+    return row.victory === focus
+      ? (AIPLANNING?.VICTORY_PROJECT_UTILITY ?? 0)
+      : warPlanned
+        ? 0
+        : (AIPLANNING?.VICTORY_PROJECT_UTILITY_OTHER ?? 0);
+  };
+  const queue = (city: City, command: Queue | undefined) => {
+    if (!attempt(command)) return false;
+    if (command && projectValue(command) !== undefined)
+      manageCity(state, ctx, city, focus, attempt);
+    return true;
+  };
   const fillQueue = (city: City, options: Queue[]) => {
-    const local = options.filter(
-      (command) => command.city === city.id && clean(city, command.items[0]),
-    );
+    const local = options.filter((command) => {
+      if (command.city !== city.id || !clean(city, command.items[0])) return false;
+      const value = projectValue(command);
+      return value === undefined || (value > 0 && validateCommand(state, command, ctx).ok);
+    });
     const best = local
       .flatMap((command) => {
         const item = command.items[0];
+        const project = projectValue(command);
+        if (project !== undefined) return [{ command, value: project }];
         if (item?.kind === 'building')
           return [
             { command, value: buildingUtility(state, ctx, city, item.id) + prep(city.id, item.id) },
@@ -318,7 +386,8 @@ export function planCityProduction(
       }
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
-    attempt(
+    queue(
+      city,
       best?.command ??
         local[0] ??
         (city.queue.length
@@ -327,6 +396,28 @@ export function planCityProduction(
     );
   };
   const options = queueOptions();
+  const matchingProjects = options.filter((command) => {
+    const item = command.items[0];
+    return (
+      item?.kind === 'project' &&
+      ctx.rules.records[item.id]?.victory === focus &&
+      (projectValue(command) ?? 0) > 0
+    );
+  });
+  if (matchingProjects.length) {
+    const ranked = cities
+      .filter(availableForVictory)
+      .map((city) => ({ city, production: cityYields(state, ctx, city).production.total }))
+      .sort((a, b) => b.production - a.production || a.city.id - b.city.id);
+    for (const { city } of ranked)
+      for (const command of matchingProjects)
+        if (
+          command.city === city.id &&
+          validateCommand(state, command, ctx).ok &&
+          queue(city, command)
+        )
+          break;
+  }
   for (const city of [...cities].sort((a, b) => a.id - b.id)) {
     if (!city.captureChoice && (!city.queue[0] || !clean(city, city.queue[0])))
       fillQueue(city, options);
