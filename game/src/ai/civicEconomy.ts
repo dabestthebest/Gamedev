@@ -331,7 +331,7 @@ export function planCityProduction(
       (item.kind === 'building' && buildingTarget(state, ctx.rules, city, item.id) === undefined) ||
       (item.kind === 'project' &&
         districtProject(item) &&
-        !projectActive(state, ctx.rules, city, item.id))
+        (!!scoring || !projectActive(state, ctx.rules, city, item.id)))
     );
   };
   const expense = () =>

@@ -244,3 +244,28 @@ test('WP-124-AC6 AI-320 forecasts wonder turns after the worked site is lost', (
   expect(settled).toBeGreaterThan(cap);
   expect(forecast).toBe(settled);
 });
+
+test('WP-124-AC6 AI-130 AI-320 ranks Factory cities running fallback projects for space components', () => {
+  const { state, ctx, a, b, p, q, plan, setQueue } = fixture();
+  for (const [city, tile] of [
+    [a, p],
+    [b, q],
+  ] as const) {
+    district(state, city, tile, 'dist.industrial_zone').buildings.push({
+      id: 'bld.factory',
+      builtAs: 'bld.factory',
+      pillaged: false,
+      turn: state.meta.turn,
+    });
+  }
+  district(state, b, q + 1, 'dist.campus');
+  b.population += 4;
+  setQueue(b, [{ kind: 'project', id: 'proj.campus_research_grants' }]);
+  expect(cityYields(state, ctx, b).production.total).toBeGreaterThan(
+    cityYields(state, ctx, a).production.total,
+  );
+  state.tech.civs[0]!.known.push('tech.rocketry');
+  plan();
+  expect(b.queue).toEqual([{ kind: 'project', id: 'proj.launch_booster' }]);
+  expect(a.queue).toEqual([{ kind: 'project', id: 'proj.launch_guidance' }]);
+});
