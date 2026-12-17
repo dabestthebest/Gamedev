@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
-import { SYSTEMS } from '#rules/_generated/registry.ts';
+import { ROUND_STEPS, SYSTEMS } from '#rules/_generated/registry.ts';
 import { applyCommand, hashState } from '#rules/api.ts';
-import { cityYields } from '#rules/cities/economy.ts';
+import { cityYields, foodToGrow } from '#rules/cities/economy.ts';
 import { produceItems } from '#rules/cities/production.ts';
 import cities from '#rules/cities/system.ts';
 import { cultureIncome } from '#rules/culture/selectors.ts';
@@ -18,6 +18,7 @@ import type { DistrictTypeId, TechId } from '#rules/state/ids.ts';
 import type { Civ } from '#rules/state/types.ts';
 import { tradeCapacity } from '#rules/trade/capacity.ts';
 import { routeYields } from '#rules/trade/yields.ts';
+import { processRound } from '#rules/turn/order.ts';
 import { createUnit } from '#rules/units/placement.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
@@ -217,11 +218,11 @@ test('WP-152-AC3 AC4 CIV-600 CIV-610 CIV-620: Arabia reserves the last Prophet, 
   }
   const scratch: NonNullable<Parameters<typeof cities.roundSteps.yields>[2]> = {};
   cities.roundSteps.yields(state, ctx, scratch);
+  const expectedCulture = local.culture.total + ctx.rules.constants.CIV!.ARABIA_CULTURE_PER_CITY!;
   expect(scratch).toMatchObject({
     science: { 0: local.science.total + 30 },
-    culture: { 0: local.culture.total },
+    culture: { 0: expectedCulture },
   });
-  const expectedCulture = local.culture.total + ctx.rules.constants.CIV!.ARABIA_CULTURE_PER_CITY!;
   expect(cultureIncome(state, ctx, 0).income).toBe(expectedCulture);
   const before = state.culture.civs[0]?.culture ?? 0;
   transact(state, ctx, SYSTEMS, (tx) => culture.roundSteps.culture(state, tx, scratch), {
@@ -230,6 +231,50 @@ test('WP-152-AC3 AC4 CIV-600 CIV-610 CIV-620: Arabia reserves the last Prophet, 
     logged: new Set(),
   });
   expect(state.culture.civs[0]!.culture - before).toBe(expectedCulture);
+});
+
+test('WP-152-AC3 CIV-610: science and culture use the same foreign following cities when growth changes a majority', () => {
+  const { state, ctx, found, learn } = fixture('civ.arabia', ['gAg.g.g.g.g.g.gCg.g.gB']);
+  const { city } = found('A');
+  const { city: foreign } = found('C', 1);
+  const religion = 'religion.test';
+  state.religion.religions[religion] = {
+    id: religion,
+    founder: 0,
+    holyCity: city.id,
+    customName: null,
+    beliefs: [],
+    enhanced: false,
+    founded: 1,
+  };
+  const record = createCityReligion(state, ctx, foreign.id);
+  record.pressure = { [religion]: 200, none: 199 };
+  transact(state, ctx, SYSTEMS, (tx) => recomputeFollowers(state, tx, foreign.id, 'pressure'), {
+    depthMax: 8,
+    deliver: true,
+    logged: new Set(),
+  });
+  expect(record.majority).toBe(religion);
+  foreign.food = foodToGrow(ctx, foreign.population) - 1;
+  const yields = cityYields(state, ctx, city);
+  const before = state.culture.civs[0]?.culture ?? 0;
+  learn();
+  const events = processRound(state, ctx, SYSTEMS, ROUND_STEPS, {});
+  expect(events).toContainEqual(
+    expect.objectContaining({
+      type: 'CityConverted',
+      city: foreign.id,
+      from: religion,
+      to: null,
+      cause: 'population',
+    }),
+  );
+  expect(state.tech.civs[0]?.lastScience).toBe(
+    yields.science.total + ctx.rules.constants.CIV!.ARABIA_SCIENCE_PER_CITY!,
+  );
+  expect(state.culture.civs[0]!.culture - before).toBe(
+    yields.culture.total + ctx.rules.constants.CIV!.ARABIA_CULTURE_PER_CITY!,
+  );
 });
 
 test('WP-152-AC4 AC5 AC6 CIV-700 CIV-710 CIV-720 CIV-730: Roman founding and Legion creation are deterministic', () => {

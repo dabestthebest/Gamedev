@@ -191,10 +191,11 @@ const system = {
             continue;
           if (yieldKind === 'science' && (source.kind === 'civAbility' || source.kind === 'belief'))
             science[id] = (science[id] ?? 0) + amount;
+          if (yieldKind === 'culture' && (source.kind === 'civAbility' || source.kind === 'belief'))
+            culture[id] = (culture[id] ?? 0) + amount;
           if (source.kind !== 'belief') continue;
           if (yieldKind === 'gold') goldIncome[id] = (goldIncome[id] ?? 0) + amount;
           if (yieldKind === 'faith') faith[id] = (faith[id] ?? 0) + amount;
-          if (yieldKind === 'culture') culture[id] = (culture[id] ?? 0) + amount;
         }
         ctx.observeFaithIncome?.(state, id, faith[id] ?? 0);
       }

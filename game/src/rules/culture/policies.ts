@@ -251,7 +251,7 @@ export function empireCulture(
   civ: CivId,
   cityCulture: number,
   cityFaith: number,
-  founderYieldsIncluded = false,
+  roundYieldsIncluded = false,
 ) {
   const effects = civEffects(state, ctx, civ);
   const faith = Math.max(
@@ -261,7 +261,7 @@ export function empireCulture(
         kind === 'yield.flat' &&
         params.yield === 'faith' &&
         typeof params.amount === 'number' &&
-        !(founderYieldsIncluded && source.kind === 'belief')
+        !(roundYieldsIncluded && source.kind === 'belief')
           ? total + params.amount
           : total,
       cityFaith,
@@ -276,7 +276,7 @@ export function empireCulture(
       kind === 'yield.flat' &&
       params.yield === 'culture' &&
       typeof params.amount === 'number' &&
-      !(founderYieldsIncluded && source.kind === 'belief')
+      !(roundYieldsIncluded && (source.kind === 'belief' || source.kind === 'civAbility'))
     )
       parts.push(breakdownPart(source.id, params.amount, 'add', source));
     else if (
