@@ -855,6 +855,15 @@ function App() {
           setRevision((n) => n + 1);
         }}
       />
+      <p role="status" class={saveUpgradeBlocked ? 'save-upgrade-status' : undefined}>
+        {saveUpgradeBlocked && (
+          <>
+            {strings.SAVE_UPGRADE_BLOCKED}
+            <br />
+          </>
+        )}
+        {notice}
+      </p>
       <div class="layout">
         <section class="board-panel" aria-label="World map">
           <div class="board-title">
@@ -1648,15 +1657,6 @@ function App() {
           >
             End Turn
           </ActionButton>
-          <p role="status" class={saveUpgradeBlocked ? 'save-upgrade-status' : undefined}>
-            {saveUpgradeBlocked && (
-              <>
-                {strings.SAVE_UPGRADE_BLOCKED}
-                <br />
-              </>
-            )}
-            {notice}
-          </p>
         </aside>
       </div>
       {civilopedia.view}

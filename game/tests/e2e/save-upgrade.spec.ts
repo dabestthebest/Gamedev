@@ -4,6 +4,7 @@ test('WP-156-AC5 ARCH-670 ARCH-680: Quicksave persists after a blocked IndexedDB
   context,
   page,
 }, info) => {
+  await page.setViewportSize({ width: 1024, height: 600 });
   const oldTab = await context.newPage();
   await oldTab.route('**/legacy-save-tab', (route) =>
     route.fulfill({ contentType: 'text/html', body: '<title>Legacy game tab</title>' }),
@@ -45,7 +46,20 @@ test('WP-156-AC5 ARCH-670 ARCH-680: Quicksave persists after a blocked IndexedDB
   await page.getByRole('button', { name: 'Found City' }).click();
   await expect(status).toContainText('City founded.');
   await expect(status).toContainText('Close other game tabs to finish updating saved games.');
+  await expect(status).toBeInViewport();
   await page.screenshot({ path: info.outputPath('blocked-save-upgrade.png') });
+  const endTurn = page.getByRole('button', { name: 'End Turn', exact: true });
+  await endTurn.evaluate((button) => button.scrollIntoView({ block: 'end' }));
+  await endTurn.click({ trial: true });
+  const [notice, button] = await Promise.all([status.boundingBox(), endTurn.boundingBox()]);
+  if (!notice || !button) throw new Error('Expected both the upgrade notice and End Turn');
+  expect(
+    notice.x < button.x + button.width &&
+      notice.x + notice.width > button.x &&
+      notice.y < button.y + button.height &&
+      notice.y + notice.height > button.y,
+    'the save upgrade notice must not cover End Turn',
+  ).toBe(false);
   await oldTab.close();
   await expect(status).toHaveText('Saved Turn 1.');
   await page.reload();
