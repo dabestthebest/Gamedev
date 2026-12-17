@@ -15,7 +15,7 @@ import {
   projectCost,
   victoryProject,
 } from '#rules/districts/projects.ts';
-import { baseDistrictType } from '#rules/districts/selectors.ts';
+import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import { completeRepair, repairCost, repairItems, repairStatus } from '#rules/districts/repair.ts';
 import type { RepairItem } from '#rules/districts/repair.ts';
@@ -253,6 +253,30 @@ function target(state: Readonly<GameState>, rules: Ruleset, city: City, item: Sl
   return buildingTarget(state, rules, city, item.id);
 }
 
+function trainedMoves(state: Readonly<GameState>, rules: Ruleset, city: City, unit: UnitTypeId) {
+  const domain = rules.records[unit]?.domain;
+  return activeDistricts(state, rules, city.id).reduce(
+    (sum, { type }) =>
+      sum +
+      ((rules.records[type]?.effects ?? []) as Effect[]).reduce(
+        (bonus, effect) =>
+          effect.kind === 'moves.trainedHere' &&
+          effect.scope === 'thisCity' &&
+          typeof effect.params.domain === 'string' &&
+          typeof effect.params.amount === 'number' &&
+          !effect.when.length
+            ? bonus +
+              effectAppliers['moves.trainedHere'](
+                { domain: effect.params.domain, amount: effect.params.amount },
+                domain,
+              )
+            : bonus,
+        0,
+      ),
+    0,
+  );
+}
+
 function finish(
   state: GameState,
   ctx: RulesContext<Ruleset>,
@@ -260,6 +284,7 @@ function finish(
   item: SliceItem,
   tile: number,
   cause: 'trained' | 'purchased',
+  copiedMovesBonus?: number,
 ) {
   if (item.kind === 'repair') {
     completeRepair(state, ctx, city, item);
@@ -284,7 +309,7 @@ function finish(
         : (ctx.rules.records[item.id]!.charges as number),
     ),
     xpBonusPct: trainingExperience(state, ctx.rules, city, item.id),
-    movesBonus: 0,
+    movesBonus: copiedMovesBonus ?? trainedMoves(state, ctx.rules, city, item.id),
     homeCity: item.id === 'unit.trader' ? city.id : null,
   });
   if (unit !== null && item.id === 'unit.builder') state.civs[city.owner]!.buildersTrained++;
@@ -940,7 +965,8 @@ export function produceItems(
         )
     ) {
       const extra = spawn(state, ctx.rules, city, item.id);
-      if (extra !== undefined) finish(state, ctx, city, item, extra, 'trained');
+      if (extra !== undefined)
+        finish(state, ctx, city, item, extra, 'trained', state.units[unit]!.movesBonus);
     }
     city.queue.shift();
     if (

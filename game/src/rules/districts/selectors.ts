@@ -281,6 +281,13 @@ export function activeDistricts(state: Readonly<GameState>, rules: Ruleset, city
   );
 }
 
+export function activeDistrictTypes(state: Readonly<GameState>, rules: Ruleset, city: CityId) {
+  return activeDistricts(state, rules, city).flatMap(({ type }) => [
+    type,
+    baseDistrictType(rules, type),
+  ]);
+}
+
 export function districtGreatPersonPoints(
   state: Readonly<GameState>,
   rules: Ruleset,

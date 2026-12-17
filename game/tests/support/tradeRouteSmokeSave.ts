@@ -15,6 +15,7 @@ export function tradeRouteSmokeSave(
     [extended ? 'gAgTg.g.g.gB' + 'g.'.repeat(5) + 'gC' : 'gAgTg.g.gBg.g.gXg.g.gC'],
     {
       rules: loadRuleset(),
+      civs: [{ civType: 'civ.korea', human: true }, { civType: 'civ.greece' }],
       turn: 16,
       units: {
         A: { owner: 0, type: 'unit.settler' },

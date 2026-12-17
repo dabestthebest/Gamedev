@@ -188,7 +188,8 @@ const system = {
         for (const { effect, source } of effects) {
           const { amount, yield: yieldKind } = effect.params;
           if (
-            source.kind !== 'belief' ||
+            (source.kind !== 'belief' && source.kind !== 'civAbility') ||
+            effect.scope !== 'civ' ||
             effect.kind !== 'yield.flat' ||
             typeof amount !== 'number'
           )

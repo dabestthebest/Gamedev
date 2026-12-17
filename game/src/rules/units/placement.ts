@@ -127,7 +127,7 @@ export function createUnit(state: GameState, ctx: RulesContext<Ruleset>, spec: C
     movesBonus,
     promotions: [],
     embarked,
-    charges,
+    charges: type === 'unit.legion' ? initialCharges(state, ctx, owner, type, 0) : charges,
     order: null,
     homeCity,
     createdTurn: state.meta.turn,

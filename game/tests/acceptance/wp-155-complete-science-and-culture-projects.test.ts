@@ -414,9 +414,9 @@ test('WP-122-AC3 AI-130: Utopia waits for the best eligible city to finish its q
   theater('Q', 'dist.acropolis');
   culture(0, Number(rules.records[utopia]!.requiresPolicies));
   tech(0, 'tech.industrialization');
-  const monument = { kind: 'building', id: 'bld.monument' } as const;
+  const warrior = { kind: 'unit', id: 'unit.warrior' } as const;
   const attempt = (command?: Command) => !!command && applyCommand(state, command, ctx).ok;
-  expect(attempt({ type: 'SetQueue', civ: 0, city: b.id, items: [monument], repeat: false })).toBe(
+  expect(attempt({ type: 'SetQueue', civ: 0, city: b.id, items: [warrior], repeat: false })).toBe(
     true,
   );
   b.population += 6;
@@ -424,9 +424,9 @@ test('WP-122-AC3 AI-130: Utopia waits for the best eligible city to finish its q
   expect(production(b)).toBeGreaterThan(production(a));
   const plan = () => planCityProduction(state, ctx, [a, b], {}, 'culture', attempt);
   plan();
-  expect(b.queue).toEqual([monument]);
+  expect(b.queue).toEqual([warrior]);
   expect(a.queue).not.toContainEqual(item(utopia));
-  produce({ [b.id]: Number(rules.records[monument.id]!.cost) });
+  produce({ [b.id]: Number(rules.records[warrior.id]!.cost) });
   expect(b.queue).toEqual([]);
   expect(production(b)).toBeGreaterThan(production(a));
   plan();

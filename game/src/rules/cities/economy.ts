@@ -10,7 +10,7 @@ import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/k
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { hasFreshWater, isCoastal, isWorkable } from '#rules/map/selectors.ts';
+import { hasFreshWater, isCoastal, isWorkable, landmassSize } from '#rules/map/selectors.ts';
 import type { City } from '#rules/state/types.ts';
 import { breakdown, breakdownPart, tileYield } from '#rules/tiles/selectors.ts';
 import { amenities } from './amenities.ts';
@@ -67,17 +67,39 @@ function cityYieldEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
     ctx,
     { kind: 'city', city: city.id },
     {
-      content: () =>
-        buildingEffects(state, ctx, city).map(({ id, effect, city: sourceCity }) => ({
+      content: () => [
+        ...buildingEffects(state, ctx, city).map(({ id, effect, city: sourceCity }) => ({
           effect,
-          source: { kind: 'building', id, civ: city.owner, city: sourceCity },
+          source: { kind: 'building' as const, id, civ: city.owner, city: sourceCity },
         })),
+        ...activeDistricts(state, ctx.rules, city).flatMap(({ type }) =>
+          ((ctx.rules.records[type]?.effects ?? []) as Effect[])
+            .filter(({ kind, scope }) => kind === 'yield.flat' && scope === 'thisCity')
+            .map((effect) => ({
+              effect,
+              source: { kind: 'district' as const, id: type, civ: city.owner, city: city.id },
+            })),
+        ),
+      ],
       providers: ctx.providedEffects ? [ctx.providedEffects] : [],
       testCondition: ({ kind, params }) =>
-        kind === 'city.producing' &&
-        Array.isArray(params.classes) &&
-        conditionEvaluators['city.producing'](params.classes, itemClass),
+        (kind === 'city.producing' &&
+          Array.isArray(params.classes) &&
+          conditionEvaluators['city.producing'](params.classes, itemClass)) ||
+        (kind === 'city.offHomeLandmass' && offHomeLandmass(state, ctx.rules, city)),
     },
+  );
+}
+
+function offHomeLandmass(state: Readonly<GameState>, rules: Ruleset, city: City) {
+  const original = state.civs[city.owner]?.originalCapital;
+  const capital = original == null ? undefined : state.cities[original];
+  const { landmass } = state.map.tiles[city.tile]!;
+  return conditionEvaluators['city.offHomeLandmass'](
+    landmass,
+    capital && state.map.tiles[capital.tile]!.landmass,
+    landmassSize(state, landmass),
+    rules.constants.TECH?.EUREKA_CONTINENT_MIN_TILES ?? 30,
   );
 }
 

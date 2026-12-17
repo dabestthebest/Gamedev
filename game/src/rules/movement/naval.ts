@@ -8,6 +8,7 @@ import { isWater, neighbours } from '#rules/map/selectors.ts';
 import type { CivId, TechId } from '#rules/state/ids.ts';
 import type { Unit } from '#rules/state/types.ts';
 import { isHalfKnown } from '#rules/tech/selectors.ts';
+import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 
 function knows(state: Readonly<GameState>, civ: CivId, tech: TechId) {
   return state.tech.civs[civ]?.known.includes(tech) ?? false;
@@ -48,6 +49,14 @@ export function ownHarbor(state: Readonly<GameState>, civ: CivId, at: TileIndex)
 }
 
 export function maxMovement(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, unit: Unit) {
+  return movementBreakdown(state, ctx, unit).total;
+}
+
+export function movementBreakdown(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  unit: Unit,
+) {
   const { rules } = ctx;
   const definition = rules.records[unit.type];
   const tile = state.map.tiles[unit.tile]!;
@@ -59,7 +68,6 @@ export function maxMovement(state: Readonly<GameState>, ctx: RulesContext<Rulese
         ? 12
         : (constants?.EMBARKED_MOVES_BASE ?? 8)
     : Number(definition?.moves ?? unit.maxMoves) +
-      4 * unit.movesBonus +
       (unit.type === 'unit.heavy_chariot' &&
       !isWater(state, unit.tile) &&
       tile.relief !== 'hills' &&
@@ -95,11 +103,17 @@ export function maxMovement(state: Readonly<GameState>, ctx: RulesContext<Rulese
           params.in.includes(String(definition?.class))),
     },
   );
-  return (
-    base +
-    effects.reduce((sum, { effect, source }) => {
+  const parts = [breakdownPart('move.base', base)];
+  if (!unit.embarked && unit.movesBonus > 0)
+    parts.push({
+      ...breakdownPart('BD_UNIT_TRAINED_BONUS', 4 * unit.movesBonus, 'add'),
+      params: { district: 'dist.royal_navy_dockyard' },
+    });
+  return breakdown('Q4', [
+    ...parts,
+    ...effects.flatMap(({ effect, source }) => {
       const { amount } = effect.params;
-      if (effect.kind !== 'moves.flat' || typeof amount !== 'number') return sum;
+      if (effect.kind !== 'moves.flat' || typeof amount !== 'number') return [];
       const { classes, units, domain, military } = effect.params;
       const unitClass = definition?.class;
       if (
@@ -110,14 +124,14 @@ export function maxMovement(state: Readonly<GameState>, ctx: RulesContext<Rulese
         (military !== undefined &&
           (typeof unitClass !== 'string' || military !== rules.records[unitClass]?.military))
       )
-        return sum;
+        return [];
       if (
         unit.embarked &&
         !effect.when.some(({ kind }) => kind === 'self.embarked') &&
         !(source.kind === 'greatPerson' && source.id === 'gp.great_general')
       )
-        return sum;
-      return sum + amount;
-    }, 0)
-  );
+        return [];
+      return [breakdownPart(source.id, amount, 'add', source)];
+    }),
+  ]);
 }
