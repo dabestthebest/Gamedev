@@ -725,6 +725,8 @@ New effect-kind and condition-kind files (`src/rules/effects/kinds/*.ts`, `condi
 
 The WP-155 serial production-contract slice lets the production step drain pending reactions after completing a victory project. It stops before the next city if the reaction chain ends the game (ARCH-560, POL-760). Normal step settlement still runs once after the handler returns.
 
+The WP-156 serial contract slice gives the round runner an optional one-based resume step. The API captures it before the turn command clears `victory.resume`, then runs step 2 into fresh scratch and continues from that step. The host handles AI continuation like an end turn; turn summaries and resumed autosaves use the emitted `TurnStarted`. IndexedDB version 2 adds `hallOfFame` without replacing existing saves; each write and its retention trim share one transaction.
+
 WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-state seats before calling a command handler. Unit-specific restrictions remain with the command owners (CS-150).
 
 WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` and `yield.pctPerCount` contracts for city-state effects and implements the levy branch of `transferUnit`.

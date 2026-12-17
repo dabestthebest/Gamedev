@@ -149,7 +149,8 @@ export function createController(
     dispatch(command: Command) {
       if (busy) return blocked();
       const result = dispatchHuman(command);
-      if (!result.ok || command.type !== 'EndTurn') return result;
+      if (!result.ok || (command.type !== 'EndTurn' && command.type !== 'ContinueAfterVictory'))
+        return result;
       while (needsAI()) result.events.push(...syncBatch());
       checkpoint();
       return result;
@@ -157,7 +158,8 @@ export function createController(
     async dispatchAsync(command: Command) {
       if (busy) return blocked();
       const result = dispatchHuman(command);
-      if (!result.ok || command.type !== 'EndTurn') return result;
+      if (!result.ok || (command.type !== 'EndTurn' && command.type !== 'ContinueAfterVictory'))
+        return result;
       busy = true;
       try {
         while (needsAI()) {

@@ -337,6 +337,8 @@ export const HANDLERS = {
   CancelTradeRoute: system13.commands.CancelTradeRoute,
   RehomeTrader: system13.commands.RehomeTrader,
   EndTurn: system20.commands.EndTurn,
+  Retire: system20.commands.Retire,
+  ContinueAfterVictory: system20.commands.ContinueAfterVictory,
   SetUnitOrder: system4.commands.SetUnitOrder,
   Promote: system4.commands.Promote,
   UpgradeUnit: system4.commands.UpgradeUnit,

@@ -262,8 +262,14 @@ export function applyCommand(
   ctx: RulesContext<Ruleset>,
 ): ApplyResult {
   const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
+  const resumeStep = cmd.type === 'ContinueAfterVictory' ? state.victory.resume?.nextStep : null;
   const result = dispatch.applyCommand(state, cmd, ctx);
   if (!result.ok) return result;
+  if (resumeStep != null)
+    return {
+      ok: true,
+      events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {}, resumeStep)],
+    };
   if (state.meta.phase === 'ended' && !result.events.some(({ type }) => type === 'GameEnded'))
     return result;
   if (state.meta.phase === 'ended')

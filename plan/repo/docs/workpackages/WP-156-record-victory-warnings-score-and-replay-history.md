@@ -14,6 +14,8 @@
 
 Verify warning audience, historical records and score ties; score is never a victory and turn 200 does not end play.
 
+The approved serial contract slice covers `engine/dispatch.ts`, `turn/{system,order}.ts`, `rules/api.ts`, the host controller, browser dispatch/persistence wiring, and `data/rules/constants/vic.json`. It supplies the turn commands, round resume boundary and authored constants, and updates the shipped ruleset golden through the normal generator. WP-156 retains its rule ownership; no other package changes these paths in parallel. The shipped difficulty rows supplying `hofPct` remain with WP-157; AC5 exercises the canonical percentages directly. WP-155 AC4/AC5 warning and re-arming coverage and WP-154 AC4's turn-140 history assertion land here.
+
 - **Owns in the game repo:** `src/rules/victory/**/!(slice|commands|events).ts`, `tests/unit/rules/victory/**/!(slice|commands|events).test.ts`, `tests/acceptance/wp-156-record-victory-warnings-score-and-replay-history.test.ts`, `docs/progress/log/WP-156.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/victory-flow.md](../design/victory-flow.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
