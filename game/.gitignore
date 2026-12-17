@@ -4,3 +4,6 @@
 /coverage/
 /playwright-report/
 /test-results/
+/vendor/music/
+/vendor/unciv-sounds/*.mp3
+/vendor/kenney/*/Audio/

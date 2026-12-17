@@ -14,6 +14,8 @@
 
 Validate tracks and licence records, encode music to 96 kbps CBR stereo, and keep it in ordinary Git per F3.
 
+Approved serial slice in the same PR: `tools/transcode-audio.ts` and `package.json` provide the canonical encoder, `tools/build-art.ts` generates audio credits, `.gitignore` excludes downloaded originals, `.gitattributes` preserves the pinned licence texts byte-for-byte, and `tools/licence-check.ts` verifies pins without requiring those originals in a fresh checkout. Regenerate both credit outputs only via `npm run art`. Rule ownership is unchanged. Runtime event, interface, notification and music playback checks (AC2–AC3) are `deferred-to-WP-165`; source, licence, catalogue and encoding checks stay here.
+
 - **Owns in the game repo:** `art/**`, `vendor/**`, `public/assets/**`, `CREDITS.md`, `tests/acceptance/wp-164-vendor-and-ship-sound-and-music.test.ts`, `docs/progress/log/WP-164.md`.
 - **Reads first:** [AGENTS.md](../../AGENTS.md), [docs/progress/STATUS.md](../progress/STATUS.md), [../decisions.md](../../../decisions.md), [../canonical-rulings.md](../../../canonical-rulings.md), [docs/architecture.md](../architecture.md), [docs/design/art-audio.md](../design/art-audio.md).
 - **Parallel-safe only if:** the other package is ready, is in another lane, has disjoint paths, and is not editing a contract at the same time.
