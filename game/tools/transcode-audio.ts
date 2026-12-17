@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { verifySource } from './vendor-assets.ts';
 
@@ -74,7 +74,16 @@ function ffmpeg(input: Buffer, options: string[], format: string[] = []) {
 }
 
 const trim = 'silenceremove=start_periods=1:start_threshold=-50dB:detection=peak:window=0';
-const loudness = 'loudnorm=I=-16:TP=-1.5:LRA=11';
+const integratedTarget = -16;
+const truePeakLimit = -1.5;
+const loudness = `loudnorm=I=${integratedTarget}:TP=${truePeakLimit}:LRA=11`;
+
+function measureLoudness(input: Buffer) {
+  const { stderr } = ffmpeg(input, ['-af', `${loudness}:print_format=json`, '-f', 'null']);
+  const report = stderr.match(/\{[^{}]+\}/s)?.[0];
+  if (!report) throw new Error('Missing loudness measurements');
+  return JSON.parse(report) as Record<string, string>;
+}
 
 export function encodeAudio(input: Buffer, kind: AudioClass) {
   const extra: string[] = [];
@@ -92,19 +101,13 @@ export function encodeAudio(input: Buffer, kind: AudioClass) {
   } else if (kind === 'jingle') {
     extra.push('-af', `${loudness},aresample=44100`);
   } else {
-    const { stderr } = ffmpeg(input, ['-af', `${loudness}:print_format=json`, '-f', 'null']);
-    const report = stderr.match(/\{[^{}]+\}/s)?.[0];
-    if (!report) throw new Error('Missing loudness measurements');
-    const { input_i, input_tp, input_lra, input_thresh, target_offset } = JSON.parse(
-      report,
-    ) as Record<string, string>;
+    const { input_i, input_tp, input_lra, input_thresh, target_offset } = measureLoudness(input);
     extra.push(
       '-af',
       `${loudness}:measured_I=${input_i}:measured_TP=${input_tp}:measured_LRA=${input_lra}:measured_thresh=${input_thresh}:offset=${target_offset}:linear=true,aresample=44100`,
     );
   }
   const args = [
-    ...extra,
     '-map_metadata',
     '-1',
     '-fflags',
@@ -124,8 +127,16 @@ export function encodeAudio(input: Buffer, kind: AudioClass) {
     '-f',
     'mp3',
   ];
-  if (kind !== 'effect') return ffmpeg(input, args).stdout;
-  return ffmpeg(input, args, ['-f', 'f32le', '-ar', '44100', '-ac', '1']).stdout;
+  if (kind === 'effect')
+    return ffmpeg(input, [...extra, ...args], ['-f', 'f32le', '-ar', '44100', '-ac', '1']).stdout;
+  const encoded = ffmpeg(input, [...extra, ...args]).stdout;
+  if (kind !== 'jingle') return encoded;
+  const { input_i, input_tp } = measureLoudness(encoded);
+  const gain = Math.min(integratedTarget - Number(input_i), truePeakLimit - Number(input_tp));
+  if (!Number.isFinite(gain)) throw new Error('Invalid jingle loudness measurements');
+  return gain === 0
+    ? encoded
+    : ffmpeg(input, ['-af', `${loudness},aresample=44100,volume=${gain}dB`, ...args]).stdout;
 }
 
 export async function transcodeAudio(base = root) {
@@ -137,8 +148,8 @@ export async function transcodeAudio(base = root) {
   ) as AudioSource[];
   const pins = new Map(sources.map((source) => [source.path, source]));
   const jobs = audioJobs(manifest);
-  if (new Set(jobs.map(({ output }) => output)).size !== jobs.length)
-    throw new Error('Duplicate audio output');
+  const expected = new Set(jobs.map(({ output }) => output));
+  if (expected.size !== jobs.length) throw new Error('Duplicate audio output');
   const assetDir = new URL('public/assets/', base);
   const output = new URL('audio/', assetDir);
   const stage = await mkdtemp(fileURLToPath(new URL('.audio-', assetDir)));
@@ -161,6 +172,12 @@ export async function transcodeAudio(base = root) {
       ['sfx/', 'music/'].map((folder) => mkdir(new URL(folder, output), { recursive: true })),
     );
     for (const job of jobs) await rename(`${stage}/${job.output}`, new URL(job.output, output));
+    for (const folder of ['sfx/', 'music/']) {
+      const directory = new URL(folder, output);
+      for (const entry of await readdir(directory, { withFileTypes: true }))
+        if (entry.isFile() && entry.name.endsWith('.mp3') && !expected.has(folder + entry.name))
+          await rm(new URL(entry.name, directory));
+    }
     return jobs.length;
   } finally {
     await rm(stage, { recursive: true, force: true });
