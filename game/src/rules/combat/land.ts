@@ -260,6 +260,18 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
     if (!defending && unit.embarked)
       add('BD_COMBAT_AMPHIBIOUS', -number(rules, 'AMPHIBIOUS_PENALTY', 10));
     parts.push(...localStrength(state, ctx, unit));
+    if (!defending)
+      for (const { effect, source } of ctx.providedEffects?.(state, ctx, {
+        kind: 'unit',
+        unit: unit.id,
+      }) ?? [])
+        if (
+          source.kind === 'civAbility' &&
+          effect.kind === 'combat.strength' &&
+          typeof effect.params.amount === 'number' &&
+          effect.when.every(({ kind, params }) => kind === 'combat.role' && params.is === 'attack')
+        )
+          parts.push(breakdownPart(source.id, effect.params.amount, 'add', source));
     parts.push(...beliefStrength(state, ctx, unit, opponent.tile, defending ? 'defend' : 'attack'));
     parts.push(
       ...allianceStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),

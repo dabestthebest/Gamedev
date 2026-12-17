@@ -332,6 +332,16 @@ Run all world systems and examine a seeded spectator report.
 
 ## M4: Victory and content (17 packages)
 
+The first M4 bundle uses one branch and PR at the user's request to conserve
+GitHub Actions minutes. It is an exception to the one-package/one-PR rule, not
+to serial contract changes. A data-only slice may exceed 600 lines only when
+it contains pure authored JSON. The approved order is (1) the WP-150
+schema/loader/manifest contract, (2) WP-150 roster data, (3) WP-150 English
+strings and setup UI, (4) WP-150 unique and project records, (5) WP-151 first
+three unique sets, (6) WP-154 elimination, and (7) WP-154 domination and game
+end. Each slice keeps its own brief, progress log, and acceptance coverage.
+Shared round processing changes, if needed, belong in a serial contract slice.
+
 Finish complete games with the full roster, content and victory routes.
 
 **Exit gate (PT-4, AR-2):** Play one game per victory route, review every screen and audio, and compare T150–200 pacing with the nightly data and ruling F1.
@@ -342,9 +352,9 @@ Finish complete games with the full roster, content and victory routes.
 | <a id="wp-151"></a>[WP-151: Implement Aztec, Korean and Greek uniques](WP-151-implement-aztec-korean-and-greek-uniques.md) | C | [WP-060](#wp-060), [WP-104](#wp-104), [WP-150](#wp-150) | `CIV-100..CIV-420` |
 | <a id="wp-152"></a>[WP-152: Implement English, Arabian and Roman uniques](WP-152-implement-english-arabian-and-roman-uniques.md) | C | [WP-115](#wp-115), [WP-119](#wp-119), [WP-151](#wp-151) | `CIV-500..CIV-730` |
 | <a id="wp-153"></a>[WP-153: Apply leader personalities and difficulty](WP-153-apply-leader-personalities-and-difficulty.md) | D | [WP-124](#wp-124), [WP-150](#wp-150) | `AI-920..AI-960`, `CIV-900..CIV-990` |
-| <a id="wp-154"></a>[WP-154: Resolve elimination and domination victory](WP-154-resolve-elimination-and-domination-victory.md) | C | [WP-100](#wp-100), [WP-110](#wp-110), [WP-150](#wp-150) | `VIC-350..VIC-460` |
+| <a id="wp-154"></a>[WP-154: Resolve elimination and domination victory](WP-154-resolve-elimination-and-domination-victory.md) | C | [WP-100](#wp-100), [WP-110](#wp-110), [WP-150](#wp-150) | `VIC-350..VIC-460`, `VIC-600..VIC-610`, `VIC-700` |
 | <a id="wp-155"></a>[WP-155: Complete science and culture projects](WP-155-complete-science-and-culture-projects.md) | C | [WP-063](#wp-063), [WP-118](#wp-118), [WP-154](#wp-154) | `VIC-500..VIC-580`, `POL-700..POL-760` |
-| <a id="wp-156"></a>[WP-156: Record victory warnings, score and replay history](WP-156-record-victory-warnings-score-and-replay-history.md) | C | [WP-155](#wp-155) | `VIC-600..VIC-880`, `VIC-970..VIC-990` |
+| <a id="wp-156"></a>[WP-156: Record victory warnings, score and replay history](WP-156-record-victory-warnings-score-and-replay-history.md) | C | [WP-155](#wp-155) | `VIC-620..VIC-670`, `VIC-710..VIC-880`, `VIC-970..VIC-990` |
 | <a id="wp-157"></a>[WP-157: Apply difficulty to simulation and setup](WP-157-apply-difficulty-to-simulation-and-setup.md) | C | [WP-150](#wp-150), [WP-153](#wp-153) | `VIC-150..VIC-210` |
 | <a id="wp-158"></a>[WP-158: Present victory progress and game end](WP-158-present-victory-progress-and-game-end.md) | F | [WP-121](#wp-121), [WP-156](#wp-156), [WP-157](#wp-157) | `UI-580`, `UI-950` |
 | <a id="wp-159"></a>[WP-159: Ship Civilopedia, lesson and interface text](WP-159-ship-civilopedia-lesson-and-interface-text.md) | G | [WP-150](#wp-150), [WP-158](#wp-158) | — |

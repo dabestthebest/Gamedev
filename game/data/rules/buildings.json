@@ -1,5 +1,53 @@
 [
   {
+    "id": "bld.madrasa",
+    "district": "dist.campus",
+    "tier": 2,
+    "requires": "bld.library",
+    "requiresDistrict": null,
+    "tech": "tech.education",
+    "belief": null,
+    "replaces": "bld.university",
+    "civ": "civ.arabia",
+    "cost": 200,
+    "maintenance": 2,
+    "specialistSlots": 1,
+    "gpp": 1,
+    "greatWorkSlots": [],
+    "aoe": null,
+    "effects": [
+      {
+        "kind": "yield.flat",
+        "scope": "thisCity",
+        "params": {
+          "yield": "science",
+          "amount": "CIV.MADRASA_SCIENCE"
+        },
+        "when": []
+      },
+      {
+        "kind": "housing.flat",
+        "scope": "thisCity",
+        "params": {
+          "amount": "CIV.MADRASA_HOUSING"
+        },
+        "when": []
+      },
+      {
+        "kind": "yield.fromAdjacency",
+        "scope": "thisCity",
+        "params": {
+          "yield": "faith",
+          "district": "dist.campus"
+        },
+        "when": []
+      }
+    ],
+    "buildable": true,
+    "goldPurchase": true,
+    "pillageable": true
+  },
+  {
     "id": "bld.palace",
     "district": "dist.city_center",
     "tier": null,

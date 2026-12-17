@@ -1,5 +1,6 @@
 import { decodeBitset, hasBit } from '#core/bitset.ts';
 import type { TileIndex } from '#core/types.ts';
+import { baseItemType } from '#data/itemFamily.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -38,14 +39,15 @@ function matchingEurekas(
   );
   const units = Object.values(state.units).filter((unit) => unit.owner === civ);
   const building = (id: string, count = 1) =>
-    districts.flatMap(({ buildings }) => buildings).filter(({ id: base }) => base === id).length >=
-    count;
+    districts
+      .flatMap(({ buildings }) => buildings)
+      .filter(({ id: type }) => type === id || baseItemType(rules, type) === id).length >= count;
   const district = (id: string, count = 1) =>
-    districts.filter(({ type }) => type === id).length >= count;
+    districts.filter(({ type }) => type === id || baseItemType(rules, type) === id).length >= count;
   const unit = (ids: readonly string[], count: number) =>
     units.filter(({ type }) => {
       const row = rules.records[type];
-      return [type, row?.replaces, row?.class].some(
+      return [type, baseItemType(rules, type), row?.class].some(
         (id) => typeof id === 'string' && ids.includes(id),
       );
     }).length >= count;

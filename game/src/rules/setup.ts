@@ -1,4 +1,5 @@
 import { createBitset, encodeBitset } from '#core/bitset.ts';
+import { int, rngFor } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { SYSTEMS } from '#rules/_generated/registry.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
@@ -8,7 +9,8 @@ import type { RulesContext } from '#rules/engine/types.ts';
 import { generateMap } from '#rules/mapgen/generate.ts';
 import { validateMapSetup } from '#rules/mapgen/inputs.ts';
 import type { MapGenResult } from '#rules/mapgen/types.ts';
-import type { Civ, GameSetup } from '#rules/state/types.ts';
+import type { CivTypeId, LeaderId } from '#rules/state/ids.ts';
+import type { Civ, GameSetupInput } from '#rules/state/types.ts';
 import { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
 import { addStartingUnits } from '#rules/units/placement.ts';
 import { initialVisibility } from '#rules/visibility/memory.ts';
@@ -67,7 +69,10 @@ function placeMapFeatures(state: GameState, gen: MapGenResult, rules: Ruleset) {
     });
   }
   for (const id of ['freeCities', 'barbarian'] as const)
-    state.civs.push(seat(state.civs.length, id, state.meta.setup.difficulty));
+    state.civs.push({
+      ...seat(state.civs.length, id, state.meta.setup.difficulty),
+      colour: id === 'barbarian' ? 6 : 7,
+    });
   const empty = encodeBitset(createBitset(state.map.tiles.length));
   for (const civ of state.civs) {
     if (civ.kind !== 'major') continue;
@@ -94,19 +99,49 @@ function placeMapFeatures(state: GameState, gen: MapGenResult, rules: Ruleset) {
   );
 }
 
-export function createGame(setup: GameSetup, ctx: RulesContext<Ruleset>) {
+export function createGame(input: GameSetupInput, ctx: RulesContext<Ruleset>) {
+  const chosen = input.players
+    .filter(({ civType }) => civType !== 'random')
+    .map(({ civType }) => civType);
+  const roster = ctx.rules.order.civ as readonly CivTypeId[] | undefined;
+  const pool = (roster ?? []).filter((id) => !chosen.includes(id));
+  const rng = rngFor(input.seed, 'setup', 'civs');
+  const maps = ['maptype.continents', 'maptype.pangaea'] as const;
+  const setup = {
+    ...input,
+    mapType:
+      input.mapType === 'random'
+        ? maps[int(rngFor(input.seed, 'setup', 'maptype'), 0, 1)]!
+        : input.mapType,
+    players: input.players.map(({ civType, human }) => ({
+      human,
+      civType:
+        civType === 'random' && pool.length
+          ? pool.splice(int(rng, 0, pool.length - 1), 1)[0]!
+          : (civType as CivTypeId),
+    })),
+    victories: { ...input.victories },
+    flags: { ...input.flags },
+  };
   return composeGame(setup, ctx, {
-    validateSetup: () => validateMapSetup(setup, ctx.rules),
-    resolveSetup: () => ({
-      ...setup,
-      players: setup.players.map((player) => ({ ...player })),
-      victories: { ...setup.victories },
-      flags: { ...setup.flags },
-    }),
+    validateSetup: () => {
+      if (new Set(chosen).size !== chosen.length && roster)
+        return { ok: false, reason: 'ERR_VICTORY_SETUP_CIV_DUPLICATE', params: {} };
+      if (
+        setup.players.some(({ civType }) =>
+          roster ? !roster.includes(civType) : !civType.startsWith('civ.'),
+        )
+      )
+        return { ok: false, reason: 'ERR_MAPGEN_SETUP', params: { field: 'players' } };
+      return validateMapSetup(setup, ctx.rules);
+    },
+    resolveSetup: () => setup,
     createMajors: ({ players, difficulty }) =>
       players.map(({ civType, human }, i) => ({
         ...seat(i, 'major', difficulty),
         civType,
+        leader: (ctx.rules.civs?.[civType]?.leader as LeaderId | undefined) ?? null,
+        colour: (ctx.rules.civs?.[civType]?.palette as number | undefined) ?? i,
         isHuman: human,
         gold: 10 * (ctx.rules.constants.CITY?.STARTING_GOLD ?? 30),
       })),

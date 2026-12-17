@@ -752,12 +752,33 @@ function App() {
       <MatchMenu
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
+        civilization={state.meta.setup.players[0]!.civType}
+        roster={(rules.order.civ ?? setup.players.map(({ civType }) => civType)).map((id) => ({
+          id: id as GameSetup['players'][number]['civType'],
+          name: empireName(id),
+        }))}
         disabled={thinking}
         records={saveRecords}
         defaultName={`Turn ${state.meta.turn}`}
         persistent={persistent}
-        start={(value, mapType) => {
-          const next = createController({ ...setup, seed: value, mapType }, rules, workerHost());
+        start={(value, mapType, civilization) => {
+          const rival = setup.players[1]!.civType;
+          const next = createController(
+            {
+              ...setup,
+              seed: value,
+              mapType,
+              players: [
+                { civType: civilization, human: true },
+                {
+                  civType: civilization === rival || civilization === 'random' ? 'random' : rival,
+                  human: false,
+                },
+              ],
+            },
+            rules,
+            workerHost(),
+          );
           game.dispose();
           setGame(next);
           setDiplomacy(undefined);

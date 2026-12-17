@@ -1,0 +1,14 @@
+{
+  "$comment": "deferred-to-WP-151",
+  "type": "object",
+  "required": ["yield", "pct"],
+  "additionalProperties": false,
+  "properties": {
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "pct": {
+      "$ref": "common.schema.json#/$defs/pct"
+    }
+  }
+}

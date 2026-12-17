@@ -8,7 +8,7 @@
 | Depends on | [WP-100](WP-100-resolve-capture-razing-and-liberation.md), [WP-110](WP-110-apply-demands-and-diplomacy-gates.md), [WP-150](WP-150-ship-the-full-roster-and-victory-data.md) |
 | Unblocks | [WP-155](WP-155-complete-science-and-culture-projects.md) |
 | Human checkpoint | PT-4 |
-| Owned rules | `VIC-350..VIC-460` |
+| Owned rules | `VIC-350..VIC-460`, `VIC-600..VIC-610`, `VIC-700` |
 
 ## Scope and deliverables
 
@@ -43,6 +43,16 @@ Canonical input: [victory-flow.md](../design/victory-flow.md#26-domination).
 - **VIC-455** **Last major living:** when exactly one major is living, nothing is recorded for that alone. The game continues until VIC-440 or an enabled science or culture victory (VIC-540, VIC-580) qualifies for it; city-states, the Free Cities and barbarians keep their turns, and the major may retake the original capitals they hold (VIC-460). With domination switched off, eliminating every rival therefore wins nothing by itself.
 - **VIC-460** City-states, the Free Cities and barbarians never win; one holding an original capital blocks every domination until a major takes it.
 
+### Shared victory recording and game end (bundle slice 6)
+
+Canonical input: [victory-flow.md §2.9](../design/victory-flow.md#29-recording-warnings-and-progress) and [§2.10](../design/victory-flow.md#210-game-end-retiring-and-playing-on).
+
+- **VIC-600** **Recording:** when a victory of type `t` for X qualifies, `victory.winner` is null and `meta.setup.flags.noVictory` is false: `winner = X`, `type = t`, `turn = meta.turn`; `warnings = []` (no key is added afterwards, VIC-620); `resume` per VIC-610; `meta.phase = 'ended'`; `VictoryAchieved {civ: X, type: t, turn}` (global); then VIC-700. Once `winner` is set, nothing more is recorded. When several qualify in one step, the first in processing order wins (production: ascending CivId, then city ID; POL-760); the engine finishes the reaction chain and skips to step 23 (ARCH-560). **Test flag:** while `meta.setup.flags.noVictory` is true (table 3.1, ruling E18) nothing is recorded: VIC-440, VIC-540 and VIC-580 may qualify, but `winner` stays null and no `VictoryAchieved` or victory `GameEnded` follows; VIC-580's `victory.utopia` stat, warnings (VIC-620 to VIC-640) and the end at the human's elimination (VIC-700) work as usual.
+- **VIC-610** **Resume point** `victory.resume = {phase, activeCiv, nextStep}`: outside `processRound`, the current `phase` and `activeCiv` with `nextStep = null`; inside it during step `s`, `{phase: 'player', activeCiv, nextStep: s + 1}` with `activeCiv` the lowest living CivId (0 while a human seat exists, as in VIC-270; `phase: 'ai'` in a spectator game). The rest of step `s` is not run.
+- **VIC-700** **End procedure:** after the victory system handles an event or step in which the human was eliminated or a victory was recorded, it emits one `GameEnded {winner, type, humanResult}` with global scope: `winner`, `type` from `victory` (null if none); `humanResult` `'none'` in a spectator game (VIC-105), else `'eliminated'` if the human was eliminated in this handling, else `'victory'` if the human won, else `'defeat'`. A human elimination sets `phase = 'ended'` and `resume = null`. History then runs once (ARCH-560).
+
+The end procedure invokes the existing history step; recording the history row itself is VIC-850 and remains with WP-156.
+
 Use the linked source sections for continued rules, constants, tables, exact signatures and fixtures. Architecture Tables 3.1b and 3.6–3.11 govern exported selectors, state, commands, events and round order. For a content package, transcribe the applicable data rows and IDs as written; do not infer or tune missing values.
 
 ## Acceptance checks
@@ -50,7 +60,7 @@ Use the linked source sections for continued rules, constants, tables, exact sig
 1. **WP-154-AC1 — Package outcome.** Capture original capitals in different orders, verify the exact elimination cascade and retain the original-capital ownership requirement.
 2. **WP-154-AC2 — `VIC-350`, `VIC-360`, `VIC-370`, `VIC-380`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Elimination before founding (VIC-350, VIC-370). Given C never founded a city and owns a Settler, a Warrior and a Scout, when a barbarian kills the Settler, then the Warrior and Scout are removed (cause `eliminated`), `alive = false`, `eliminatedTurn` is the current turn, `CivEliminated {civ: 2, by: <barbarian CivId>}` is emitted and `R(A) = {a, b}`.
 3. **WP-154-AC3 — `VIC-390`, `VIC-400`, `VIC-420`, `VIC-430`.** Given the linked rule’s stated preconditions, exercise each listed contract and assert its exact result, event, refusal or generated output. Use the canonical constants and table rows above rather than substituted values.
-4. **WP-154-AC4 — `VIC-440`, `VIC-450`, `VIC-455`, `VIC-460`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Domination on capture (VIC-440, VIC-600, VIC-700). Given A owns `a` and `b`, C owns `c` and one other city, when A's Swordsman captures `c` on turn 140, then `CityTransferred`, `VictoryAchieved {civ: 0, type: 'domination', turn: 140}` and `GameEnded {winner: 0, type: 'domination', humanResult: 'victory'}` (both with `seenBy [0, 1, 2]`) follow in that order; `phase = 'ended'`; `warnings = []`; `resume = {phase: 'player', activeCiv: 0, nextStep: null}`; `history.turns` ends with one turn-140 record; C is living.
+4. **WP-154-AC4 — `VIC-440`, `VIC-450`, `VIC-455`, `VIC-460`.** Run the linked sections’ checks for these rules. Design fixture to include where applicable: Domination on capture (VIC-440, VIC-600, VIC-700). Given A owns `a` and `b`, C owns `c` and one other city, when A's Swordsman captures `c` on turn 140, then `CityTransferred`, `VictoryAchieved {civ: 0, type: 'domination', turn: 140}` and `GameEnded {winner: 0, type: 'domination', humanResult: 'victory'}` (both with `seenBy [0, 1, 2]`) follow in that order; `phase = 'ended'`; `warnings = []`; `resume = {phase: 'player', activeCiv: 0, nextStep: null}`; C is living. The assertion that `history.turns` ends with one turn-140 record is `deferred-to-WP-156` (VIC-850).
 5. **WP-154-AC5.** Run the package checks twice on the same fixture or input; outputs must agree.
 6. **WP-154-AC6.** Exercise one documented invalid input or edge case; reject or handle it as specified without a partial write.
 

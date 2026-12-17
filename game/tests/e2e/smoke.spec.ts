@@ -90,7 +90,7 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await menu.click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const map = page.getByRole('region', { name: 'World map' });
   const panel = page.getByRole('region', { name: 'City layout suggestions' });
   const ghost = map.locator('title').filter({ hasText: 'Suggested pin: Campus' });
@@ -125,7 +125,7 @@ test('WP-074a-AC3 WP-069-AC6 DIST-960 AI-350: a suggested layout is a ghost unti
   );
   await expect(panel).toHaveCount(0);
   await expect(ghost).toHaveCount(0);
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   await panel.getByRole('button', { name: 'Suggest layout' }).click();
   const suggestedTile = await tileFor(ghost).getAttribute('data-tile');
   await panel.getByRole('button', { name: 'Accept all' }).click();
@@ -557,7 +557,7 @@ test('WP-121i-AC1 WP-121i-AC2 WP-121i-AC3 UI-540: inspect Great People forecasts
   await euclid.getByRole('button', { name: 'Recruit', exact: true }).click();
   await page.getByRole('button', { name: 'Recruited', exact: true }).click();
   const history = page.getByRole('region', { name: 'Recruited Great People' });
-  await expect(history.getByRole('row', { name: 'Euclid You 1 Colony' })).toBeVisible();
+  await expect(history.getByRole('row', { name: 'Euclid You 1 Rome' })).toBeVisible();
   await page.screenshot({ path: info.outputPath('great-people-history.png') });
 });
 
@@ -592,7 +592,7 @@ test('WP-028a-AC1 WP-028a-AC2 WP-028a-AC3 UI-470 DIST-770 DIST-775: queue a wond
   page,
 }, info) => {
   await loadQuickFixture(page, wonderSmokeSave());
-  await page.getByText('Production · Colony', { exact: true }).click();
+  await page.getByText('Production · Rome', { exact: true }).click();
   await expect(
     page.getByRole('button', { name: 'Produce Pyramids (tile 1)', exact: true }),
   ).toBeEnabled();
@@ -664,7 +664,7 @@ test('WP-120a-AC1 WP-120a-AC2 WP-120a-AC3 UI-670: load, minimize and accept a pr
   const sticky = page.getByRole('button', { name: 'Proposal from Korea' });
   await expect(prompt).toHaveCount(0);
   await expect(sticky).toBeVisible();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   const science = city.getByRole('button', { name: /^Science:/ });
   await science.scrollIntoViewIfNeeded();
@@ -1222,11 +1222,11 @@ test('WP-121j-AC1 WP-121j-AC2 UI-530: inspect Faith income, religions and purcha
   const dialog = page.getByRole('dialog', { name: 'Religion dashboard' });
   await expect(dialog.getByText(/Faith: 500 · Per turn:/)).toBeVisible();
   await dialog.getByText('Faith income breakdown').click();
-  await expect(dialog.getByText('Founder: You · Holy City: Colony')).toBeVisible();
+  await expect(dialog.getByText('Founder: You · Holy City: Rome')).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Islam' })).toBeVisible();
   await expect(dialog.getByRole('heading', { name: 'Great Prophet race' })).toBeVisible();
   await dialog.screenshot({ path: info.outputPath('religion-dashboard.png') });
-  const buy = dialog.getByRole('button', { name: /Buy Missionary in Colony · 120 Faith/ });
+  const buy = dialog.getByRole('button', { name: /Buy Missionary in Rome · 120 Faith/ });
   await expect(buy).toBeEnabled();
   await buy.scrollIntoViewIfNeeded();
   await dialog.screenshot({ path: info.outputPath('religion-faith-purchase.png') });
@@ -1298,7 +1298,7 @@ test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, s
     message.getByText('You broke your promise: Stop converting our cities.'),
   ).toBeVisible();
   await message.getByRole('button', { name: 'Dismiss' }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: 'Religion', exact: true }).click();
   await expect(city.getByText('Majority: Buddhism')).toBeVisible();
@@ -1307,7 +1307,7 @@ test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, s
   await expect(city.getByText('Inquisition cooldown: 10 turns')).toBeVisible();
   await expect(city.getByText('Inquisition immunity: 10 turns')).toBeVisible();
   await city.screenshot({ path: info.outputPath('city-inquisition.png') });
-  await page.getByText('Production · Colony', { exact: true }).click();
+  await page.getByText('Production · Rome', { exact: true }).click();
   const buy = page.getByRole('button', { name: 'Buy Missionary with Faith' });
   await buy.scrollIntoViewIfNeeded();
   await page.screenshot({ path: info.outputPath('missionary-purchase.png') });
@@ -1322,7 +1322,7 @@ test('WP-077-AC1 WP-077-AC2 UI-430 UI-440: show district cards and queue repairs
   await loadQuickFixture(page, layoutSmokeSave('repairs'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: 'Buildings' }).click();
   const cards = city.getByRole('article');
@@ -1339,9 +1339,9 @@ test('WP-077 UI-440 review: Repair all prioritizes repairs already queued', asyn
   await loadQuickFixture(page, layoutSmokeSave('queued-repairs'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
-  await page.getByText('Production · Colony').click();
+  await page.getByText('Production · Rome').click();
   await expect(page.getByText(/^Queue: Warrior, Repair Entertainment Complex/)).toBeVisible();
   await city.getByRole('button', { name: 'Buildings' }).click();
   await city.getByRole('button', { name: 'Repair all' }).click();
@@ -1359,7 +1359,7 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await loadQuickFixture(page, layoutSmokeSave('placement'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const map = page.getByRole('region', { name: 'World map' });
   const hex = (tile: number) => map.locator(`[data-tile="${tile}"]`);
   let release!: () => void;
@@ -1451,7 +1451,7 @@ test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 
   await expect(cards.first()).toContainText('City Center');
   await expect(cards.nth(1)).toContainText(/Campus.*Site.*locked cost/);
   await city.screenshot({ path: info.outputPath('district-buildings.png') });
-  await page.getByText('Production · Colony').click();
+  await page.getByText('Production · Rome').click();
   await expect(page.getByText(/^Queue: Warrior, Campus/)).toBeVisible();
 });
 
@@ -1459,7 +1459,7 @@ test('WP-077 UI-430 review: a visible target enables Encampment strikes', async 
   await loadQuickFixture(page, layoutSmokeSave('strike-ready'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: 'Buildings' }).click();
   const strike = city.getByRole('button', { name: 'Strike', exact: true });
@@ -1475,7 +1475,7 @@ test('WP-077 UI-430 review: the Strike refusal is available on keyboard focus', 
   await loadQuickFixture(page, layoutSmokeSave('strike-used'));
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
   await page.getByText('Game menu', { exact: true }).click();
-  await page.getByRole('button', { name: 'Colony', exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: 'Buildings' }).click();
   const strike = city.getByRole('button', { name: 'Strike', exact: true });
@@ -1597,7 +1597,7 @@ test('WP-031-AC1 ARCH-980: resolve combat, play ten AI rounds and restore Turn 1
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByText('Turn 11', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 11.');
-  await expect(page.getByRole('button', { name: 'Colony' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Rome' })).toBeVisible();
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('ten-turn-combat-save-load.png'), fullPage: true });
 });
@@ -1643,7 +1643,7 @@ test('WP-026-AC4 UI-090 review: closing a city with Escape drops its strike prev
   page,
 }) => {
   await openWalledCombatSave(page);
-  const city = page.getByRole('button', { name: 'Colony' });
+  const city = page.getByRole('button', { name: 'Rome' });
   await city.click();
   await page.getByRole('button', { name: /^City strike on tile/ }).click();
   const preview = page.getByRole('region', { name: 'Combat preview' });
@@ -1661,7 +1661,7 @@ test('WP-026-AC4 ARCH-870 review: right-click previews the city strike instead o
   await page.getByRole('button', { name: /warrior/i }).click();
   const tile = page.getByRole('button', { name: /^Preview attack on tile/ });
   await expect(tile).toHaveCount(1);
-  await page.getByRole('button', { name: 'Colony' }).click();
+  await page.getByRole('button', { name: 'Rome' }).click();
   await tile.locator('polygon').click({ button: 'right', timeout: 2500 });
   await expect(
     page.getByRole('region', { name: 'Combat preview' }).getByText(/retaliation 0$/),
@@ -1672,7 +1672,7 @@ test('WP-068-AC3 UI-840 review: Escape dismisses a hover tooltip without closing
   page,
 }) => {
   await openWalledCombatSave(page);
-  await page.getByRole('button', { name: 'Colony' }).click();
+  await page.getByRole('button', { name: 'Rome' }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   const food = city.getByRole('button', { name: /^Food:/ });
   await food.dispatchEvent('mouseenter', { clientX: 800, clientY: 300 });
@@ -1687,7 +1687,7 @@ test('WP-068-AC3 UI-840 UI-090 review: Escape closes the policy dialog, then the
   page,
 }) => {
   await openWalledCombatSave(page);
-  await page.getByRole('button', { name: 'Colony' }).click();
+  await page.getByRole('button', { name: 'Rome' }).click();
   const city = page.getByRole('region', { name: 'City screen' });
   await city.getByRole('button', { name: /^Food:/ }).dispatchEvent('mouseenter', {
     clientX: 800,
@@ -1892,10 +1892,11 @@ test('WP-068b review: an empty yield hex deselects the unit and opens its previe
   await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
   const warrior = page.getByRole('button', { name: /warrior/i });
   await warrior.click();
-  const hex = page.getByRole('button', { name: 'Inspect tile 149', exact: true });
+  const hex = page.getByRole('button', { name: /^Inspect tile / }).first();
+  const tile = await hex.getAttribute('data-tile');
   await hex.locator(':scope > polygon').first().click();
   await expect(warrior).toHaveAttribute('aria-pressed', 'false');
-  await expect(page.getByLabel('Tile preview')).toContainText('Tile 149');
+  await expect(page.getByLabel('Tile preview')).toContainText(`Tile ${tile}`);
 });
 
 test('WP-068b review: inspecting a site keeps its Settler breakdown after deselecting', async ({
@@ -1905,7 +1906,11 @@ test('WP-068b review: inspecting a site keeps its Settler breakdown after desele
   await page.getByRole('button', { name: 'Yields (Y)', exact: true }).click();
   const settler = page.getByRole('button', { name: /settler/i });
   await settler.click();
-  await page.getByRole('button', { name: 'Inspect tile 149', exact: true }).press('Enter');
+  await page
+    .getByRole('button', { name: /^Inspect tile / })
+    .filter({ has: page.locator('title', { hasText: /^Site value:/ }) })
+    .first()
+    .press('Enter');
   await expect(settler).toHaveAttribute('aria-pressed', 'false');
   const lens = page.getByRole('combobox', { name: 'Map lens' });
   await expect(lens).toHaveValue('0');
@@ -1943,11 +1948,13 @@ test('WP-068b review: Escape returns focus to the board when the source hex lost
 
 test('WP-068b review: Tab after clicking a hex reaches its preview', async ({ page }) => {
   await page.goto('/?seed=42');
-  const hex = page.getByRole('button', { name: 'Inspect tile 236', exact: true });
+  const hex = page
+    .getByRole('button', { name: /^Inspect tile / })
+    .filter({ has: page.locator('title', { hasText: /^Bananas$/ }) });
   await hex.locator(':scope > polygon').first().click();
   await page.keyboard.press('Tab');
   await expect(
-    page.getByLabel('Tile preview').getByRole('button', { name: 'Spices' }),
+    page.getByLabel('Tile preview').getByRole('button', { name: 'Bananas' }),
   ).toBeFocused();
 });
 
@@ -2074,7 +2081,7 @@ test('WP-068 review: maximum zoom shows yield labels at 900px', async ({ page },
 test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the lens and Escape clears one layer at a time', async ({
   page,
 }, info) => {
-  await page.goto('/?seed=42');
+  await page.goto('/?seed=43');
   const settler = page.getByRole('button', { name: /settler/i });
   await settler.click();
   const lens = page.getByRole('combobox', { name: 'Map lens', exact: true });
@@ -2109,7 +2116,7 @@ test('WP-026-AC4 WP-068-AC2 UI-090 UI-790 UI-800: right-click moves through the 
   expect(index).toBeGreaterThanOrEqual(0);
   const target = targets.nth(index);
   const destination = (await target.getAttribute('aria-label'))!.replace('Move to ', '');
-  await target.locator('polygon').click({ button: 'right' });
+  await target.locator(':scope > polygon').click({ button: 'right' });
   await expect(page.getByText(`Unit moved to ${destination}.`)).toBeVisible();
   await expect(lens).toHaveValue('1');
   await expect(settler).toHaveAttribute('aria-pressed', 'true');
@@ -2131,15 +2138,15 @@ test('WP-031 ARCH-980: found a city, move a Scout and end the turn with fog', as
   await page.getByRole('button', { name: /settler/i }).click();
   await page.getByRole('button', { name: 'Found City' }).click();
   await expect(page.locator('[data-atlas-frame]').first()).toBeVisible();
-  await page.getByText('Production · Colony').click();
+  await page.getByText('Production · Rome').click();
   await page.getByRole('button', { name: 'Produce Warrior' }).click();
   await expect(page.getByRole('status')).toHaveText('Warrior: queued.');
-  await page.getByText('Production · Colony').click();
+  await page.getByText('Production · Rome').click();
   await page.getByText('Research', { exact: true }).click();
   await page.getByRole('button', { name: 'Research Pottery' }).click();
   await expect(page.getByRole('status')).toHaveText('Researching Pottery.');
   await page.getByText('Research', { exact: true }).click();
-  await expect(page.getByRole('listitem')).toHaveText('Colony · Pop. 1');
+  await expect(page.getByRole('listitem')).toHaveText('Rome · Pop. 1');
   await page.getByRole('button', { name: /scout/i }).click();
   const fogged = page.locator('[data-fog="fogged"]');
   const before = await fogged.count();
@@ -2201,7 +2208,7 @@ test('WP-031-AC1 WP-030-AC1 ARCH-980 UI-140 UI-980: play five AI rounds and reco
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByText('Turn 6', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 6.');
-  await expect(page.getByRole('listitem')).toContainText('Colony');
+  await expect(page.getByRole('listitem')).toContainText('Rome');
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('five-turn-save-load.png'), fullPage: true });
 });
@@ -2259,7 +2266,7 @@ test('WP-025-AC1 ARCH-820 UI-930: Tab reaches partially visible but not off-came
   await page.goto('/?seed=38');
   await page.getByRole('button', { name: /scout/i }).click();
   const board = page.getByLabel(/^Hex map/);
-  const target = board.getByRole('button', { name: 'Move to tile 230', exact: true });
+  const target = board.getByRole('button', { name: /^Move to tile / }).first();
   await expect(target).toBeInViewport();
   const tile = await target.getAttribute('data-tile');
   const destination = board.locator(`[data-tile="${tile}"]`);
@@ -2343,7 +2350,7 @@ test('WP-028-AC1 WP-028-AC2 WP-068-AC3 UI-380 UI-400 UI-830 UI-840: inspect a ci
   await page.getByRole('button', { name: 'Found City' }).click();
   await page.getByRole('button', { name: /^Open city on tile/ }).click();
   const city = page.getByRole('region', { name: 'City screen' });
-  await expect(city.getByRole('heading', { name: /Colony/ })).toBeVisible();
+  await expect(city.getByRole('heading', { name: /Rome/ })).toBeVisible();
   const food = city.getByRole('button', { name: /^Food:/ });
   await food.scrollIntoViewIfNeeded();
   await food.evaluate((button) => button.focus({ preventScroll: true }));

@@ -136,6 +136,26 @@ export default {
           "additionalProperties": false,
           "properties": {
             "kind": {
+              "const": "city.offHomeLandmass"
+            },
+            "params": {
+              "$comment": "deferred-to-WP-152",
+              "type": "object",
+              "required": [],
+              "additionalProperties": false,
+              "properties": {}
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
               "const": "city.producing"
             },
             "params": {
@@ -877,16 +897,44 @@ export default {
       ]
     }
   },
+  "type": "object",
+  "required": [
+    "kind",
+    "scope",
+    "params",
+    "when"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "kind": {},
+    "scope": {
+      "enum": [
+        "civ",
+        "allCities",
+        "thisCity",
+        "capital",
+        "citiesInRange",
+        "units",
+        "unitsInRange",
+        "thisTile",
+        "adjacentTiles"
+      ]
+    },
+    "params": {},
+    "when": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/condition"
+      }
+    }
+  },
   "oneOf": [
     {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "adjacency.flat"
@@ -907,25 +955,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -933,11 +962,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "amenity.flat"
@@ -953,25 +979,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -979,11 +986,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "border.pct"
@@ -999,25 +1003,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1025,11 +1010,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "capability.flag"
@@ -1082,25 +1064,6 @@ export default {
             "flag"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1108,11 +1071,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "charges.flat"
@@ -1134,25 +1094,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1160,11 +1101,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "combat.strength"
@@ -1181,24 +1119,34 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "kind": {
+          "const": "combat.strengthPerLuxury"
         },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
+        "params": {
+          "$comment": "deferred-to-WP-151",
+          "type": "object",
+          "required": [
+            "amountPer",
+            "max"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amountPer": {
+              "type": "integer"
+            },
+            "max": {
+              "type": "integer"
+            }
           }
         }
       }
@@ -1207,11 +1155,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "cost.pct"
@@ -1292,25 +1237,6 @@ export default {
               }
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1318,11 +1244,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "district.capacity"
@@ -1339,25 +1262,6 @@ export default {
             "amount"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1365,11 +1269,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "eureka.pct"
@@ -1385,25 +1286,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1411,11 +1293,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "gpp.flat"
@@ -1436,25 +1315,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1462,11 +1322,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "gpp.pct"
@@ -1487,25 +1344,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1513,11 +1351,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "gpp.perDistrict"
@@ -1542,25 +1377,6 @@ export default {
             "amount"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1568,11 +1384,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "grant"
@@ -1761,25 +1574,6 @@ export default {
               "additionalProperties": false
             }
           ]
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1787,11 +1581,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "greatPerson.reserveLastProphet"
@@ -1800,25 +1591,6 @@ export default {
           "type": "object",
           "properties": {},
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1826,11 +1598,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "growth.pct"
@@ -1846,25 +1615,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1872,11 +1622,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "housing.flat"
@@ -1902,25 +1649,6 @@ export default {
               "type": "boolean"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1928,11 +1656,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "influence.flat"
@@ -1948,25 +1673,6 @@ export default {
               "type": "integer"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -1974,11 +1680,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "influence.pct"
@@ -1994,25 +1697,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2020,11 +1704,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "loyalty.flat"
@@ -2040,25 +1721,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2066,11 +1728,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "loyalty.growthPct"
@@ -2086,25 +1745,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2112,11 +1752,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "loyalty.occupationImmune"
@@ -2125,25 +1762,6 @@ export default {
           "type": "object",
           "additionalProperties": false,
           "properties": {}
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2151,11 +1769,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "loyalty.pressurePct"
@@ -2171,24 +1786,30 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "kind": {
+          "const": "luxury.reach"
         },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
+        "params": {
+          "$comment": "deferred-to-WP-151",
+          "type": "object",
+          "required": [
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "amount": {
+              "type": "integer"
+            }
           }
         }
       }
@@ -2197,11 +1818,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "moves.flat"
@@ -2240,25 +1858,6 @@ export default {
               "type": "boolean"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2266,11 +1865,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "moves.ignoreTerrain"
@@ -2293,24 +1889,36 @@ export default {
               ]
             }
           }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "kind": {
+          "const": "moves.trainedHere"
         },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
+        "params": {
+          "$comment": "deferred-to-WP-152",
+          "type": "object",
+          "required": [
+            "domain",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "domain": {
+              "enum": [
+                "naval"
+              ]
+            },
+            "amount": {
+              "type": "integer"
+            }
           }
         }
       }
@@ -2319,11 +1927,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "policy.cityPermille"
@@ -2339,25 +1944,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2365,11 +1951,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "production.pct"
@@ -2438,25 +2021,6 @@ export default {
               }
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2464,11 +2028,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "purchase.allow"
@@ -2530,25 +2091,6 @@ export default {
               ]
             }
           ]
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2556,11 +2098,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "range.flat"
@@ -2600,25 +2139,6 @@ export default {
             "amount"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2626,11 +2146,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "religionPressure.pct"
@@ -2653,25 +2170,6 @@ export default {
               ]
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2679,11 +2177,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "resource.copy"
@@ -2705,25 +2200,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2731,11 +2207,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "sight.flat"
@@ -2752,25 +2225,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2778,11 +2232,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "special"
@@ -2801,8 +2252,32 @@ export default {
                     "honorKillCulture",
                     "honorKillGold",
                     "honorCampAlert",
-                    "doubleNavalUnits"
+                    "doubleNavalUnits",
+                    "eagleWarriorCapture",
+                    "romeFreeMonument",
+                    "romeCityLinks"
                   ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "required": [
+                "handler",
+                "era",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "handler": {
+                  "const": "freePolicyOnEra"
+                },
+                "era": {
+                  "type": "string",
+                  "idCategory": "era"
+                },
+                "amount": {
+                  "$ref": "common.schema.json#/$defs/int"
                 }
               }
             },
@@ -2824,25 +2299,6 @@ export default {
               }
             }
           ]
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2850,11 +2306,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "specialist.yield"
@@ -2893,25 +2346,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2919,11 +2353,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "tile.fort"
@@ -2933,25 +2364,6 @@ export default {
           "required": [],
           "additionalProperties": false,
           "properties": {}
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -2959,11 +2371,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "tradeRoute.capacity"
@@ -2979,25 +2388,6 @@ export default {
               "$ref": "common.schema.json#/$defs/int"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3005,11 +2395,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "tradeRoute.plunderImmune"
@@ -3025,25 +2412,6 @@ export default {
               ]
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3051,11 +2419,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "tradeRoute.yield"
@@ -3111,25 +2476,6 @@ export default {
               ]
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3137,11 +2483,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "unitCap.flat"
@@ -3162,25 +2505,6 @@ export default {
             "amount"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3188,11 +2512,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "xp.pct"
@@ -3215,25 +2536,6 @@ export default {
               ]
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3241,11 +2543,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.flat"
@@ -3272,25 +2571,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3298,11 +2578,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.fromAdjacency"
@@ -3333,25 +2610,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3359,11 +2617,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.fromYield"
@@ -3401,25 +2656,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3427,11 +2663,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.pct"
@@ -3459,25 +2692,6 @@ export default {
               "$ref": "common.schema.json#/$defs/pct"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3485,11 +2699,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.pctPerCount"
@@ -3524,24 +2735,41 @@ export default {
               "const": "greatPeopleRecruited"
             }
           }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "kind": {
+          "const": "yield.pctPerSuzerainty"
         },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
+        "params": {
+          "$comment": "deferred-to-WP-151",
+          "type": "object",
+          "required": [
+            "yield",
+            "pct"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "pct": {
+              "$ref": "common.schema.json#/$defs/pct"
+            }
           }
         }
       }
@@ -3550,11 +2778,54 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "const": "yield.perAdjacentDistrict"
+        },
+        "params": {
+          "$comment": "deferred-to-WP-151",
+          "type": "object",
+          "required": [
+            "district",
+            "improvement",
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "district": {
+              "type": "string",
+              "idCategory": "dist"
+            },
+            "improvement": {
+              "type": "string",
+              "idCategory": "imp"
+            },
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
       "properties": {
         "kind": {
           "const": "yield.perCityState"
@@ -3586,25 +2857,6 @@ export default {
               "minimum": 0
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3612,11 +2864,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perDistrictNeighbour"
@@ -3692,25 +2941,6 @@ export default {
               ]
             }
           ]
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3718,11 +2948,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perFollowingCity"
@@ -3750,25 +2977,6 @@ export default {
             "amount"
           ],
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3776,11 +2984,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perForeignFollowers"
@@ -3809,24 +3014,41 @@ export default {
             "per"
           ],
           "additionalProperties": false
+        }
+      }
+    },
+    {
+      "type": "object",
+      "required": [
+        "kind",
+        "params"
+      ],
+      "properties": {
+        "kind": {
+          "const": "yield.perForeignFollowingCity"
         },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
+        "params": {
+          "$comment": "deferred-to-WP-152",
+          "type": "object",
+          "required": [
+            "yield",
+            "amount"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "yield": {
+              "enum": [
+                "food",
+                "production",
+                "gold",
+                "science",
+                "culture",
+                "faith"
+              ]
+            },
+            "amount": {
+              "$ref": "common.schema.json#/$defs/amount"
+            }
           }
         }
       }
@@ -3835,11 +3057,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perPopulation"
@@ -3871,25 +3090,6 @@ export default {
               "minimum": 1
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3897,11 +3097,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perTile"
@@ -3962,25 +3159,6 @@ export default {
               ]
             }
           ]
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -3988,11 +3166,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.perWonder"
@@ -4019,25 +3194,6 @@ export default {
               "$ref": "common.schema.json#/$defs/amount"
             }
           }
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     },
@@ -4045,11 +3201,8 @@ export default {
       "type": "object",
       "required": [
         "kind",
-        "scope",
-        "params",
-        "when"
+        "params"
       ],
-      "additionalProperties": false,
       "properties": {
         "kind": {
           "const": "yield.terrainCopy"
@@ -4058,25 +3211,6 @@ export default {
           "$comment": "deferred-to-WP-101",
           "type": "object",
           "additionalProperties": false
-        },
-        "scope": {
-          "enum": [
-            "civ",
-            "allCities",
-            "thisCity",
-            "capital",
-            "citiesInRange",
-            "units",
-            "unitsInRange",
-            "thisTile",
-            "adjacentTiles"
-          ]
-        },
-        "when": {
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/condition"
-          }
         }
       }
     }

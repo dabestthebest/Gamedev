@@ -117,6 +117,7 @@
       "charges": {
         "$ref": "common.schema.json#/$defs/int"
       },
+      "civ": { "type": "string", "idCategory": "civ" },
       "effects": {
         "type": "array",
         "items": {

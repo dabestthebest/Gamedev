@@ -1,3 +1,4 @@
+import { baseItemType } from '#data/itemFamily.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
@@ -14,8 +15,8 @@ export function healUnit(state: GameState, ctx: RulesContext<Ruleset>, unit: Uni
     const port = unitSlot(ctx.rules, unit.type) === 'ship' ? 'dist.harbor' : 'dist.encampment';
     const center = city?.owner === unit.owner && city.tile === unit.tile;
     const shelter =
-      district?.type === port &&
-      district.complete &&
+      district?.complete &&
+      baseItemType(ctx.rules, district.type) === port &&
       state.cities[district.city]?.owner === unit.owner;
     if (unit.embarked || (!center && !shelter)) return 0;
   }
@@ -36,6 +37,7 @@ export function healUnits(state: GameState, ctx: RulesContext<Ruleset>) {
     const tile = state.map.tiles[unit.tile]!;
     const district = state.districts.byTile[unit.tile];
     const ownDistrict = district?.complete && state.cities[district.city]?.owner === unit.owner;
+    const districtType = ownDistrict ? baseItemType(ctx.rules, district.type) : undefined;
     const city = tile.city === null ? undefined : state.cities[tile.city];
     const ownCity = city?.owner === unit.owner && city.tile === unit.tile;
     let amount: number;
@@ -46,7 +48,7 @@ export function healUnits(state: GameState, ctx: RulesContext<Ruleset>) {
           : 0;
     } else if (unitSlot(ctx.rules, unit.type) === 'ship') {
       amount =
-        ownCity || (ownDistrict && district.type === 'dist.harbor')
+        ownCity || districtType === 'dist.harbor'
           ? (constants?.HEAL_SHIP_PORT ?? 30)
           : tile.owner === unit.owner
             ? (constants?.HEAL_SHIP_OWN ?? 20)
@@ -59,7 +61,7 @@ export function healUnits(state: GameState, ctx: RulesContext<Ruleset>) {
               `${Math.min(unit.owner, tile.owner)}:${Math.max(unit.owner, tile.owner)}`
             ];
       amount =
-        ownCity || (ownDistrict && district.type === 'dist.encampment')
+        ownCity || districtType === 'dist.encampment'
           ? (constants?.HEAL_OWN_DISTRICT ?? 20)
           : tile.owner === unit.owner || pair?.alliance
             ? (constants?.HEAL_FRIENDLY ?? 15)

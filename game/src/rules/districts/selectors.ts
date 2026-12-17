@@ -1,6 +1,7 @@
 import { pctOf } from '#core/fixed.ts';
 import { hexRange, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
 import type { TileIndex } from '#core/types.ts';
+import { baseItemType as baseDistrictType } from '#data/itemFamily.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
@@ -196,10 +197,7 @@ export function siteScore(
     : value;
 }
 
-export function baseDistrictType(rules: Ruleset, type: string) {
-  const replacement = rules.records[type]?.replaces;
-  return typeof replacement === 'string' ? replacement : type;
-}
+export { baseDistrictType };
 
 export function buildValue(
   state: Readonly<GameState>,

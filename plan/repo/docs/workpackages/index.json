@@ -9410,7 +9410,9 @@
         "docs/design/victory-flow.md"
       ],
       "specRefs": [
-        "VIC-350..VIC-460"
+        "VIC-350..VIC-460",
+        "VIC-600..VIC-610",
+        "VIC-700"
       ],
       "goal": "Capture original capitals in different orders, verify the exact elimination cascade and retain the original-capital ownership requirement.",
       "humanCheckpoint": "PT-4",
@@ -9494,7 +9496,8 @@
         "docs/design/victory-flow.md"
       ],
       "specRefs": [
-        "VIC-600..VIC-880",
+        "VIC-620..VIC-670",
+        "VIC-710..VIC-880",
         "VIC-970..VIC-990"
       ],
       "goal": "Verify warning audience, historical records and score ties; score is never a victory and turn 200 does not end play.",

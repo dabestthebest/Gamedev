@@ -467,7 +467,7 @@ Only steps 6 and 7 emit events, and together they act as one command handler (ru
 
 1. The controller applies the human's `EndTurn`; `phase` becomes `'ai'`.
 2. The controller calls `AIHost.plan(state, onBatch)` (ARCH-140). `WorkerAIHost` posts a structured clone to the AI worker (one worker for the whole session, holding its own `Ruleset` built from the same raw JSON, ARCH-750).
-3. The worker, on its copy, loops while `phase === 'ai'`: it calls `planCivTurn(copy, activeCiv, ctx, aiRng)` from `src/ai/plan.ts`, which decides the civilisation's commands and **applies each to the copy as it goes** (so later decisions see earlier results), ending with `SetAIMemory` and `EndTurn`. After each civilisation it posts `{ civ, commands, hashAfter }` to the main thread.
+3. The worker, on its copy, loops while `phase === 'ai'`: it calls `planCivTurn(copy, activeCiv, ctx, aiRng)` from `src/ai/plan.ts`, which decides the civilisation's commands and **applies each to the copy as it goes** (so later decisions see earlier results), ending with `SetAIMemory` and `EndTurn` unless a command ends the game first. After each civilisation it posts `{ civ, commands, hashAfter }` to the main thread.
 4. The main thread, for each batch in arrival order, applies every command with `applyCommand` against the authoritative state, which re-validates it. A command that fails validation is skipped and reported (ARCH-530). In development builds and tests, the main thread compares `hashState` with `hashAfter` after each batch.
 5. The last civilisation's `EndTurn` runs `processRound` on both copies; the worker stops when `phase` is `'player'` or `'ended'`. The controller then triggers the autosave (ARCH-670). In a spectator game the worker (or `SyncAIHost`) never meets `'player'` and continues into the next round until `'ended'` or the tool's turn limit (ARCH-500).
 
@@ -744,6 +744,8 @@ WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` 
 
 WP-071a registers religion labels, grouped city-state data, and the Era and Trade constant files. `buildRuleset` preserves the `cityStates`, `cityStateKinds`, and `quests` maps while keeping named records accessible through `records` and `order` ([ADR 0013](adr/0013-register-world-system-data-contract.md)).
 
+The WP-150 serial contract registers `civs.json`. `buildRuleset` exposes its named `civs` and `leaders` groups through the group maps, `records`, and `order`, and its indexed colours through `palette`. Frozen manifests without this file still load.
+
 WP-114a registers `constants/gp.json` as the `GP` namespace. The prophet cost constants are expressed in whole points (GP-240); the cutoff is a world-era index.
 
 WP-170 registers `constants/world.json` as `WORLD` and exposes read-only camp and unit production quotes through the rules facade. The loader checks `WORLD` and `AIREWARDS` value bounds before fixed-point conversion. Camp and village yields are loaded in tenths; the Trader's base cost comes from its unit record ([ADR 0015](adr/0015-centralize-gameplay-defaults.md)).
@@ -806,7 +808,7 @@ WP-043 registers `resource.copy {resource, count}` for WP-057. Counts are signed
 |---|---|---|
 | `src/rules/_generated/registry.ts` | `src/rules/*/system.ts`, `slice.ts`, `commands.ts`, `events.ts` | `SYSTEMS` sorted by `order`; `Command` and `GameEvent` unions; `CommandType`, `EventType`; handler map; reaction lists per event type; round-step implementations keyed by step; blockers, invariants and effect providers in system order; slice keys and initial-slice factories; the composed `GameState` type |
 | `src/rules/effects/_generated/kinds.ts` | `src/rules/effects/kinds/*.ts`, `conditions/*.ts` | `EffectKindId` and `ConditionKindId` unions, parameter types, appliers, evaluators |
-| `data/schema/_generated/effect.schema.json` | `data/schema/effects/*.schema.json` | `oneOf` over all effect and condition kinds |
+| `src/data/_generated/effect-schema.ts` | `data/schema/effects/*.schema.json`, `data/schema/conditions/*.schema.json` | Shared effect envelope and `oneOf` over effect and condition kinds |
 | `src/rules/state/_generated/migrations.ts` | `src/rules/state/migrations/*.ts` | ordered migration list; generation fails unless versions are consecutive from 1 |
 | `src/data/_generated/constants.ts` | `data/rules/constants/*.json` | `Constants` interface namespaced by document prefix, with each constant's kind |
 | `src/data/_generated/i18nKeys.ts` | `data/i18n/en/*.json` | `I18nKey` union and the merged English string table |
@@ -2248,7 +2250,7 @@ The screens themselves are specified in `ui-ux.md`.
 
 ## 8. AI hooks
 
-- **Entry point.** `planCivTurn(state: GameState, civ: CivId, ctx: RulesContext, rng: RngState): Command[]` in `src/ai/plan.ts`. It mutates the planning copy only through `applyCommand` (ARCH-520), returns the commands it applied in order, and always ends with `SetAIMemory` and `EndTurn { force: false }` after resolving every blocker that applies to the civilisation (Table 3.11b). It dispatches to the major-civilisation, city-state, Free City or barbarian planner by `Civ.kind`.
+- **Entry point.** `planCivTurn(state: GameState, civ: CivId, ctx: RulesContext, rng: RngState): Command[]` in `src/ai/plan.ts`. It mutates the planning copy only through `applyCommand` (ARCH-520) and returns the commands it applied in order. Unless a command ends the game first, it ends with `SetAIMemory` and `EndTurn { force: false }` after resolving every blocker that applies to the civilisation (Table 3.11b). It dispatches to the major-civilisation, city-state, Free City or barbarian planner by `Civ.kind`.
 - **Human automation.** `planAutomation(state: GameState, civ: CivId, ctx: RulesContext, rng: RngState): Command[]` in `src/ai/plan.ts` returns the commands for the human's units with `explore` or `automate` orders; the controller applies them when the human ends the turn (ARCH-510). It uses the same scout, builder and trader logic as the AI and the same view.
 - **View.** `ai/view.ts` is the only way AI code reads the state (ARCH-540): explored tiles, `seen` memory, visible units and cities, public facts and own data. Fog fairness is tested (ARCH-650).
 - **Memory.** Everything the AI remembers between turns is in `state.ai[civ]` (Table 3.6) and written by `SetAIMemory`; ai.md documents every key used in `timers` and `numbers`.

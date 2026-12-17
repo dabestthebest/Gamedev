@@ -32,7 +32,7 @@ import { computeVisible } from '#rules/visibility/sight.ts';
 export { canonicalJson, hashState } from '#core/hash.ts';
 export { createDerivedCache } from '#rules/engine/transaction.ts';
 export type { Command, GameEvent, GameState } from '#rules/_generated/registry.ts';
-export type { GameSetup } from '#rules/state/types.ts';
+export type { GameSetup, GameSetupInput } from '#rules/state/types.ts';
 export type { AssumedSite } from '#rules/districts/selectors.ts';
 export type { DistrictTypeId, WonderId } from '#rules/state/ids.ts';
 export { CURRENT_SCHEMA_VERSION } from '#rules/state/version.ts';
@@ -263,7 +263,21 @@ export function applyCommand(
 ): ApplyResult {
   const endRound = cmd.type === 'EndTurn' && !nextTurnSeat(state, cmd.civ);
   const result = dispatch.applyCommand(state, cmd, ctx);
-  if (!result.ok || !endRound) return result;
+  if (!result.ok) return result;
+  if (state.meta.phase === 'ended' && !result.events.some(({ type }) => type === 'GameEnded'))
+    return result;
+  if (state.meta.phase === 'ended')
+    return {
+      ok: true,
+      events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],
+    };
+  if (!endRound && state.civs[state.meta.activeCiv]?.alive !== false) return result;
+  const next = !endRound && nextTurnSeat(state, state.meta.activeCiv);
+  if (next) {
+    state.meta.activeCiv = next.id;
+    state.meta.phase = next.isHuman ? 'player' : 'ai';
+    return result;
+  }
   return {
     ok: true,
     events: [...result.events, ...processRound(state, ctx, systems, ROUND_STEPS, {})],

@@ -1,4 +1,5 @@
 import { hexDistance, tileOffset, toAxial } from '#core/hex.ts';
+import { baseItemType as family } from '#data/itemFamily.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { Effect, EffectProvider, EffectSource } from '#rules/effects/types.ts';
@@ -7,8 +8,6 @@ import type { BuildingId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, QueueItem } from '#rules/state/types.ts';
 import { activeDistricts, baseDistrictType, districtActive } from './selectors.ts';
 import type { District } from './slice.ts';
-
-const family = (rules: Ruleset, id: string) => rules.records[id]?.replaces ?? id;
 
 export function trainingExperience(
   state: Readonly<GameState>,

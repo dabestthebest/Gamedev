@@ -162,6 +162,8 @@ export function contentRows(name: string, value: unknown): unknown[] | undefined
   if (Array.isArray(value)) return value;
   if (!value || typeof value !== 'object') return;
   const groups = value as Record<string, Record<string, unknown>>;
+  if (name === 'civs.json')
+    return [...Object.values(groups.civs ?? {}), ...Object.values(groups.leaders ?? {})];
   if (name === 'city-states.json')
     return [...Object.values(groups.cityStates ?? {}), ...Object.values(groups.quests ?? {})];
   if (name === 'diplomacy.json')

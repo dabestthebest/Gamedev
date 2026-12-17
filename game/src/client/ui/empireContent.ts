@@ -1,16 +1,7 @@
 /// <reference types="vite/client" />
 import type { Ruleset } from '#data/ruleset.ts';
+import { strings } from '#client/state/strings.ts';
 import { contentLabel } from './economyChoices.ts';
-
-const strings: Readonly<Record<string, string | undefined>> = Object.assign(
-  {},
-  ...Object.values(
-    import.meta.glob<Record<string, string>>('../../../data/i18n/en/*.json', {
-      eager: true,
-      import: 'default',
-    }),
-  ),
-);
 
 const key = (id: string, suffix: string) => `${id.toUpperCase().replace('.', '_')}_${suffix}`;
 export const empireName = (id: string) => strings[key(id, 'NAME')] ?? contentLabel(id);

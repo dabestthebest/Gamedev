@@ -325,29 +325,11 @@ function effectSchema(root: string) {
           throw new Error(group + '/' + file + ': invalid kind or schema');
         return {
           type: 'object',
-          required: group === 'effects' ? ['kind', 'scope', 'params', 'when'] : ['kind', 'params'],
-          additionalProperties: false,
+          required: ['kind', 'params'],
+          ...(group === 'conditions' ? { additionalProperties: false } : {}),
           properties: {
             kind: { const: kind },
             params: schema,
-            ...(group === 'effects'
-              ? {
-                  scope: {
-                    enum: [
-                      'civ',
-                      'allCities',
-                      'thisCity',
-                      'capital',
-                      'citiesInRange',
-                      'units',
-                      'unitsInRange',
-                      'thisTile',
-                      'adjacentTiles',
-                    ],
-                  },
-                  when: { type: 'array', items: { $ref: '#/$defs/condition' } },
-                }
-              : {}),
           },
         };
       });
@@ -359,7 +341,32 @@ function effectSchema(root: string) {
     literal({
       $id: 'effect.schema.json',
       $defs: { condition: conditions.length ? { oneOf: conditions } : { not: {} } },
-      ...(effects.length ? { oneOf: effects } : { not: {} }),
+      ...(effects.length
+        ? {
+            type: 'object',
+            required: ['kind', 'scope', 'params', 'when'],
+            additionalProperties: false,
+            properties: {
+              kind: {},
+              scope: {
+                enum: [
+                  'civ',
+                  'allCities',
+                  'thisCity',
+                  'capital',
+                  'citiesInRange',
+                  'units',
+                  'unitsInRange',
+                  'thisTile',
+                  'adjacentTiles',
+                ],
+              },
+              params: {},
+              when: { type: 'array', items: { $ref: '#/$defs/condition' } },
+            },
+            oneOf: effects,
+          }
+        : { not: {} }),
     }) +
     ';\n'
   );

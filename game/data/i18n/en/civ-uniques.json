@@ -1,0 +1,14 @@
+{
+  "UNIT_EAGLE_WARRIOR_NAME": "Eagle Warrior",
+  "UNIT_EAGLE_WARRIOR_DESC": "Aztec Warrior replacement. Defeating a major civilization or city-state unit in melee can turn it into a Builder.",
+  "UNIT_LEGION_NAME": "Legion",
+  "UNIT_LEGION_DESC": "Roman Swordsman replacement with a charge for Roman engineering.",
+  "DIST_SEOWON_NAME": "Seowon",
+  "DIST_SEOWON_DESC": "Korean Campus replacement. Must be built on hills; most effective away from other districts.",
+  "DIST_ACROPOLIS_NAME": "Acropolis",
+  "DIST_ACROPOLIS_DESC": "Greek Theater Square replacement. Must be built on hills.",
+  "DIST_ROYAL_NAVY_DOCKYARD_NAME": "Royal Navy Dockyard",
+  "DIST_ROYAL_NAVY_DOCKYARD_DESC": "English Harbor replacement.",
+  "BLD_MADRASA_NAME": "Madrasa",
+  "BLD_MADRASA_DESC": "Arabian University replacement that also gains faith from Campus adjacency."
+}

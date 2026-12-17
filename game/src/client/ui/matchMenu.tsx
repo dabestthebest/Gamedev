@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
-import type { GameSetup } from '#rules/api.ts';
+import type { GameSetup, GameSetupInput } from '#rules/api.ts';
 import { matchSeed } from './matchSeed.ts';
 import { SaveBrowser } from './saveBrowser.tsx';
 
 interface Props {
   seed: string;
   mapType: GameSetup['mapType'];
+  civilization: GameSetup['players'][number]['civType'];
+  roster: readonly { id: GameSetup['players'][number]['civType']; name: string }[];
   disabled: boolean;
   records: readonly SaveRecordMeta[];
   defaultName: string;
   persistent: boolean;
-  start(seed: string, mapType: GameSetup['mapType']): void;
+  start(
+    seed: string,
+    mapType: GameSetupInput['mapType'],
+    civilization: GameSetupInput['players'][number]['civType'],
+  ): void;
   save(): Promise<void>;
   load(id: string): Promise<void>;
   saveNamed(name: string, replace?: string): Promise<void>;
@@ -20,11 +26,15 @@ interface Props {
 
 export function MatchMenu(props: Props) {
   const [seed, setSeed] = useState(props.seed);
-  const [mapType, setMapType] = useState(props.mapType);
+  const [mapType, setMapType] = useState<GameSetupInput['mapType']>(props.mapType);
+  const [civilization, setCivilization] = useState<GameSetupInput['players'][number]['civType']>(
+    props.civilization,
+  );
   useEffect(() => {
     setSeed(props.seed);
     setMapType(props.mapType);
-  }, [props.seed, props.mapType]);
+    setCivilization(props.civilization);
+  }, [props.seed, props.mapType, props.civilization]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const disabled = pending || props.disabled;
@@ -45,7 +55,7 @@ export function MatchMenu(props: Props) {
       <form
         onSubmit={(event) => {
           event.preventDefault();
-          void invoke(() => props.start(matchSeed(seed), mapType));
+          void invoke(() => props.start(matchSeed(seed), mapType, civilization));
         }}
       >
         <label>
@@ -56,16 +66,29 @@ export function MatchMenu(props: Props) {
           Map type{' '}
           <select
             value={mapType}
-            onChange={(event) =>
-              setMapType(
-                event.currentTarget.value === 'maptype.pangaea'
-                  ? 'maptype.pangaea'
-                  : 'maptype.continents',
-              )
-            }
+            onChange={(event) => setMapType(event.currentTarget.value as GameSetupInput['mapType'])}
           >
             <option value="maptype.continents">Continents</option>
             <option value="maptype.pangaea">Pangaea</option>
+            <option value="random">Random</option>
+          </select>
+        </label>
+        <label>
+          Civilization{' '}
+          <select
+            value={civilization}
+            onChange={(event) =>
+              setCivilization(
+                event.currentTarget.value as GameSetupInput['players'][number]['civType'],
+              )
+            }
+          >
+            {props.roster.map(({ id, name }) => (
+              <option value={id} key={id}>
+                {name}
+              </option>
+            ))}
+            <option value="random">Random</option>
           </select>
         </label>
         <button disabled={disabled}>New Game</button>

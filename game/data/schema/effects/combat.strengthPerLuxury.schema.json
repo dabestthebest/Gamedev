@@ -1,0 +1,14 @@
+{
+  "$comment": "deferred-to-WP-151",
+  "type": "object",
+  "required": ["amountPer", "max"],
+  "additionalProperties": false,
+  "properties": {
+    "amountPer": {
+      "type": "integer"
+    },
+    "max": {
+      "type": "integer"
+    }
+  }
+}

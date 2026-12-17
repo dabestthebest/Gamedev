@@ -6,17 +6,22 @@ import { testRuleset } from '#tests/support/ruleset.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 test('WP-122a-AC1 ARCH-170 AI-100 AI-110 AI-115: load canonical leader profiles', () => {
-  for (const rules of [loadRuleset(), testRuleset()]) {
-    expect(Object.keys(rules.aiProfiles!.leaders)).toEqual([
-      'ldr.montezuma',
-      'ldr.seondeok',
-      'ldr.pericles',
-      'ldr.victoria',
-      'ldr.saladin',
-      'ldr.trajan',
-    ]);
-    expect(rules.records['ldr.seondeok']).toBeUndefined();
-    expect(rules.order.ldr).toBeUndefined();
+  const shipped = loadRuleset();
+  const frozen = testRuleset();
+  const leaders = [
+    'ldr.montezuma',
+    'ldr.seondeok',
+    'ldr.pericles',
+    'ldr.victoria',
+    'ldr.saladin',
+    'ldr.trajan',
+  ];
+  expect(shipped.records['ldr.seondeok']).toMatchObject({ id: 'ldr.seondeok', civ: 'civ.korea' });
+  expect(shipped.order.ldr).toEqual(leaders);
+  expect(frozen.records['ldr.seondeok']).toBeUndefined();
+  expect(frozen.order.ldr).toBeUndefined();
+  for (const rules of [shipped, frozen]) {
+    expect(Object.keys(rules.aiProfiles!.leaders)).toEqual(leaders);
     expect(rules.aiProfiles!.leaders['ldr.seondeok']).toEqual({
       civ: 'civ.korea',
       aiPersonality: { expansion: 95, aggression: 80, science: 130, builder: 110, loyalty: 115 },

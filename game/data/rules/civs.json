@@ -1,0 +1,550 @@
+{
+  "civs": {
+    "civ.aztec": {
+      "id": "civ.aztec",
+      "leader": "ldr.montezuma",
+      "palette": 0,
+      "startBias": [
+        {
+          "kind": "feature",
+          "target": "feat.rainforest",
+          "tier": 3
+        }
+      ],
+      "cityNames": [
+        "CITY_AZTEC_01",
+        "CITY_AZTEC_02",
+        "CITY_AZTEC_03",
+        "CITY_AZTEC_04",
+        "CITY_AZTEC_05",
+        "CITY_AZTEC_06",
+        "CITY_AZTEC_07",
+        "CITY_AZTEC_08",
+        "CITY_AZTEC_09",
+        "CITY_AZTEC_10",
+        "CITY_AZTEC_11",
+        "CITY_AZTEC_12",
+        "CITY_AZTEC_13",
+        "CITY_AZTEC_14",
+        "CITY_AZTEC_15",
+        "CITY_AZTEC_16"
+      ],
+      "unique": "unit.eagle_warrior",
+      "effects": [
+        {
+          "kind": "luxury.reach",
+          "scope": "civ",
+          "params": {
+            "amount": "CIV.AZTEC_LUXURY_REACH"
+          },
+          "when": []
+        },
+        {
+          "kind": "combat.strengthPerLuxury",
+          "scope": "units",
+          "params": {
+            "amountPer": "CIV.AZTEC_LUX_STRENGTH_PER",
+            "max": "CIV.AZTEC_LUX_STRENGTH_MAX"
+          },
+          "when": [
+            {
+              "kind": "combat.role",
+              "params": {
+                "is": "attack"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "civ.korea": {
+      "id": "civ.korea",
+      "leader": "ldr.seondeok",
+      "palette": 1,
+      "startBias": [
+        {
+          "kind": "hills",
+          "target": null,
+          "tier": 2
+        }
+      ],
+      "cityNames": [
+        "CITY_KOREA_01",
+        "CITY_KOREA_02",
+        "CITY_KOREA_03",
+        "CITY_KOREA_04",
+        "CITY_KOREA_05",
+        "CITY_KOREA_06",
+        "CITY_KOREA_07",
+        "CITY_KOREA_08",
+        "CITY_KOREA_09",
+        "CITY_KOREA_10",
+        "CITY_KOREA_11",
+        "CITY_KOREA_12",
+        "CITY_KOREA_13",
+        "CITY_KOREA_14",
+        "CITY_KOREA_15",
+        "CITY_KOREA_16"
+      ],
+      "unique": "dist.seowon",
+      "effects": [
+        {
+          "kind": "yield.perAdjacentDistrict",
+          "scope": "allCities",
+          "params": {
+            "district": "dist.seowon",
+            "improvement": "imp.mine",
+            "yield": "science",
+            "amount": "CIV.KOREA_MINE_SCIENCE"
+          },
+          "when": []
+        },
+        {
+          "kind": "yield.perAdjacentDistrict",
+          "scope": "allCities",
+          "params": {
+            "district": "dist.seowon",
+            "improvement": "imp.farm",
+            "yield": "food",
+            "amount": "CIV.KOREA_FARM_FOOD"
+          },
+          "when": []
+        }
+      ]
+    },
+    "civ.greece": {
+      "id": "civ.greece",
+      "leader": "ldr.pericles",
+      "palette": 2,
+      "startBias": [
+        {
+          "kind": "hills",
+          "target": null,
+          "tier": 2
+        },
+        {
+          "kind": "coast",
+          "target": null,
+          "tier": 3
+        }
+      ],
+      "cityNames": [
+        "CITY_GREECE_01",
+        "CITY_GREECE_02",
+        "CITY_GREECE_03",
+        "CITY_GREECE_04",
+        "CITY_GREECE_05",
+        "CITY_GREECE_06",
+        "CITY_GREECE_07",
+        "CITY_GREECE_08",
+        "CITY_GREECE_09",
+        "CITY_GREECE_10",
+        "CITY_GREECE_11",
+        "CITY_GREECE_12",
+        "CITY_GREECE_13",
+        "CITY_GREECE_14",
+        "CITY_GREECE_15",
+        "CITY_GREECE_16"
+      ],
+      "unique": "dist.acropolis",
+      "effects": [
+        {
+          "kind": "yield.pctPerSuzerainty",
+          "scope": "allCities",
+          "params": {
+            "yield": "culture",
+            "pct": "CIV.GREECE_CULTURE_PCT_PER_SUZERAIN"
+          },
+          "when": []
+        },
+        {
+          "kind": "special",
+          "scope": "civ",
+          "params": {
+            "handler": "freePolicyOnEra",
+            "era": "era.classical",
+            "amount": "CIV.GREECE_FREE_POLICIES"
+          },
+          "when": []
+        }
+      ]
+    },
+    "civ.england": {
+      "id": "civ.england",
+      "leader": "ldr.victoria",
+      "palette": 3,
+      "startBias": [
+        {
+          "kind": "coast",
+          "target": null,
+          "tier": 1
+        }
+      ],
+      "cityNames": [
+        "CITY_ENGLAND_01",
+        "CITY_ENGLAND_02",
+        "CITY_ENGLAND_03",
+        "CITY_ENGLAND_04",
+        "CITY_ENGLAND_05",
+        "CITY_ENGLAND_06",
+        "CITY_ENGLAND_07",
+        "CITY_ENGLAND_08",
+        "CITY_ENGLAND_09",
+        "CITY_ENGLAND_10",
+        "CITY_ENGLAND_11",
+        "CITY_ENGLAND_12",
+        "CITY_ENGLAND_13",
+        "CITY_ENGLAND_14",
+        "CITY_ENGLAND_15",
+        "CITY_ENGLAND_16"
+      ],
+      "unique": "dist.royal_navy_dockyard",
+      "effects": [
+        {
+          "kind": "moves.flat",
+          "scope": "units",
+          "params": {
+            "amount": "CIV.ENGLAND_NAVAL_MOVES"
+          },
+          "when": [
+            {
+              "kind": "self.class",
+              "params": {
+                "in": ["uclass.naval_melee", "uclass.naval_ranged"]
+              }
+            }
+          ]
+        },
+        {
+          "kind": "moves.flat",
+          "scope": "units",
+          "params": {
+            "amount": "CIV.ENGLAND_EMBARKED_MOVES"
+          },
+          "when": [
+            {
+              "kind": "self.embarked",
+              "params": {}
+            }
+          ]
+        },
+        {
+          "kind": "tradeRoute.yield",
+          "scope": "allCities",
+          "params": {
+            "routeKind": "international",
+            "partner": "any",
+            "yield": "gold",
+            "amount": "CIV.ENGLAND_ROUTE_GOLD"
+          },
+          "when": [
+            {
+              "kind": "hasDistrict",
+              "params": {
+                "district": "dist.harbor"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "civ.arabia": {
+      "id": "civ.arabia",
+      "leader": "ldr.saladin",
+      "palette": 4,
+      "startBias": [
+        {
+          "kind": "river",
+          "target": null,
+          "tier": 3
+        }
+      ],
+      "cityNames": [
+        "CITY_ARABIA_01",
+        "CITY_ARABIA_02",
+        "CITY_ARABIA_03",
+        "CITY_ARABIA_04",
+        "CITY_ARABIA_05",
+        "CITY_ARABIA_06",
+        "CITY_ARABIA_07",
+        "CITY_ARABIA_08",
+        "CITY_ARABIA_09",
+        "CITY_ARABIA_10",
+        "CITY_ARABIA_11",
+        "CITY_ARABIA_12",
+        "CITY_ARABIA_13",
+        "CITY_ARABIA_14",
+        "CITY_ARABIA_15",
+        "CITY_ARABIA_16"
+      ],
+      "unique": "bld.madrasa",
+      "effects": [
+        {
+          "kind": "greatPerson.reserveLastProphet",
+          "scope": "civ",
+          "params": {},
+          "when": []
+        },
+        {
+          "kind": "yield.perForeignFollowingCity",
+          "scope": "civ",
+          "params": {
+            "yield": "science",
+            "amount": "CIV.ARABIA_SCIENCE_PER_CITY"
+          },
+          "when": []
+        },
+        {
+          "kind": "yield.perForeignFollowingCity",
+          "scope": "civ",
+          "params": {
+            "yield": "culture",
+            "amount": "CIV.ARABIA_CULTURE_PER_CITY"
+          },
+          "when": []
+        }
+      ]
+    },
+    "civ.rome": {
+      "id": "civ.rome",
+      "leader": "ldr.trajan",
+      "palette": 5,
+      "startBias": [],
+      "cityNames": [
+        "CITY_ROME_01",
+        "CITY_ROME_02",
+        "CITY_ROME_03",
+        "CITY_ROME_04",
+        "CITY_ROME_05",
+        "CITY_ROME_06",
+        "CITY_ROME_07",
+        "CITY_ROME_08",
+        "CITY_ROME_09",
+        "CITY_ROME_10",
+        "CITY_ROME_11",
+        "CITY_ROME_12",
+        "CITY_ROME_13",
+        "CITY_ROME_14",
+        "CITY_ROME_15",
+        "CITY_ROME_16"
+      ],
+      "unique": "unit.legion",
+      "effects": [
+        {
+          "kind": "special",
+          "scope": "civ",
+          "params": {
+            "handler": "romeFreeMonument"
+          },
+          "when": []
+        },
+        {
+          "kind": "special",
+          "scope": "civ",
+          "params": {
+            "handler": "romeCityLinks"
+          },
+          "when": []
+        }
+      ]
+    }
+  },
+  "leaders": {
+    "ldr.montezuma": {
+      "id": "ldr.montezuma",
+      "civ": "civ.aztec",
+      "aiPersonality": {
+        "expansion": 115,
+        "aggression": 130,
+        "science": 85,
+        "builder": 95,
+        "loyalty": 80
+      },
+      "warmongerHate": 50,
+      "greed": 10,
+      "religionWeight": 10,
+      "cityTarget": 7,
+      "focusPref": {
+        "domination": 140,
+        "science": 80,
+        "culture": 80
+      },
+      "policyOrder": ["ptree.honor", "ptree.liberty", "ptree.commerce", "ptree.piety"],
+      "agenda": "tlatoani",
+      "effects": []
+    },
+    "ldr.seondeok": {
+      "id": "ldr.seondeok",
+      "civ": "civ.korea",
+      "aiPersonality": {
+        "expansion": 95,
+        "aggression": 80,
+        "science": 130,
+        "builder": 110,
+        "loyalty": 115
+      },
+      "warmongerHate": 120,
+      "greed": 5,
+      "religionWeight": 5,
+      "cityTarget": 6,
+      "focusPref": {
+        "domination": 70,
+        "science": 140,
+        "culture": 90
+      },
+      "policyOrder": ["ptree.tradition", "ptree.liberty", "ptree.rationalism", "ptree.commerce"],
+      "agenda": "cheomseongdae",
+      "effects": []
+    },
+    "ldr.pericles": {
+      "id": "ldr.pericles",
+      "civ": "civ.greece",
+      "aiPersonality": {
+        "expansion": 90,
+        "aggression": 80,
+        "science": 100,
+        "builder": 120,
+        "loyalty": 110
+      },
+      "warmongerHate": 110,
+      "greed": 5,
+      "religionWeight": 20,
+      "cityTarget": 5,
+      "focusPref": {
+        "domination": 70,
+        "science": 90,
+        "culture": 140
+      },
+      "policyOrder": ["ptree.tradition", "ptree.piety", "ptree.commerce", "ptree.liberty"],
+      "agenda": "delianLeague",
+      "effects": []
+    },
+    "ldr.victoria": {
+      "id": "ldr.victoria",
+      "civ": "civ.england",
+      "aiPersonality": {
+        "expansion": 110,
+        "aggression": 95,
+        "science": 110,
+        "builder": 100,
+        "loyalty": 100
+      },
+      "warmongerHate": 100,
+      "greed": 15,
+      "religionWeight": 10,
+      "cityTarget": 7,
+      "focusPref": {
+        "domination": 100,
+        "science": 120,
+        "culture": 80
+      },
+      "policyOrder": ["ptree.liberty", "ptree.commerce", "ptree.tradition", "ptree.rationalism"],
+      "agenda": "workshopOfTheWorld",
+      "effects": []
+    },
+    "ldr.saladin": {
+      "id": "ldr.saladin",
+      "civ": "civ.arabia",
+      "aiPersonality": {
+        "expansion": 100,
+        "aggression": 90,
+        "science": 110,
+        "builder": 105,
+        "loyalty": 105
+      },
+      "warmongerHate": 130,
+      "greed": 5,
+      "religionWeight": 20,
+      "cityTarget": 6,
+      "focusPref": {
+        "domination": 80,
+        "science": 100,
+        "culture": 130
+      },
+      "policyOrder": ["ptree.piety", "ptree.tradition", "ptree.rationalism", "ptree.commerce"],
+      "agenda": "ayyubidDynasty",
+      "effects": []
+    },
+    "ldr.trajan": {
+      "id": "ldr.trajan",
+      "civ": "civ.rome",
+      "aiPersonality": {
+        "expansion": 130,
+        "aggression": 110,
+        "science": 95,
+        "builder": 100,
+        "loyalty": 90
+      },
+      "warmongerHate": 80,
+      "greed": 10,
+      "religionWeight": 5,
+      "cityTarget": 8,
+      "focusPref": {
+        "domination": 130,
+        "science": 80,
+        "culture": 110
+      },
+      "policyOrder": ["ptree.liberty", "ptree.honor", "ptree.commerce", "ptree.tradition"],
+      "agenda": "optimusPrinceps",
+      "effects": []
+    }
+  },
+  "palette": [
+    {
+      "primary": "#E69F00",
+      "secondary": "#2B1700"
+    },
+    {
+      "primary": "#56B4E9",
+      "secondary": "#0B2545"
+    },
+    {
+      "primary": "#0072B2",
+      "secondary": "#FFFFFF"
+    },
+    {
+      "primary": "#D55E00",
+      "secondary": "#FFFFFF"
+    },
+    {
+      "primary": "#007A5A",
+      "secondary": "#FFFFFF"
+    },
+    {
+      "primary": "#7B3294",
+      "secondary": "#F0E442"
+    },
+    {
+      "primary": "#1B1B1B",
+      "secondary": "#E03C31"
+    },
+    {
+      "primary": "#8A8F98",
+      "secondary": "#111111"
+    },
+    {
+      "primary": "#C9E6F7",
+      "secondary": "#0B2545"
+    },
+    {
+      "primary": "#D7B5E8",
+      "secondary": "#2E1440"
+    },
+    {
+      "primary": "#F4F4F4",
+      "secondary": "#1B2633"
+    },
+    {
+      "primary": "#F6E27A",
+      "secondary": "#2B2300"
+    },
+    {
+      "primary": "#F08A80",
+      "secondary": "#2B0A06"
+    },
+    {
+      "primary": "#F6B26B",
+      "secondary": "#2B1700"
+    }
+  ]
+}

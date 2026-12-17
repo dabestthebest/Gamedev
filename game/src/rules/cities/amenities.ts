@@ -6,6 +6,7 @@ import { areaBuildingEffects } from '#rules/districts/buildings.ts';
 import type { Effect } from '#rules/effects/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { City } from '#rules/state/types.ts';
+import { availableCopies } from '#rules/tiles/resources.ts';
 import { activeBuildings, activeDistricts } from './specialists.ts';
 
 const count = (ctx: RulesContext<Ruleset>, key: string, fallback: number) =>
@@ -48,8 +49,7 @@ export function warWearinessAmenityLoss(
   return lost;
 }
 
-export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  if (state.civs[city.owner]?.kind !== 'major') return 0;
+function surplusBeforeLuxuries(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
   const effects = [
     ...activeBuildings(state, ctx.rules, city).flatMap(
       ({ id }) => (ctx.rules.records[id]?.effects ?? []) as Effect[],
@@ -74,6 +74,33 @@ export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Rul
     0,
   );
   return flat - warWearinessAmenityLoss(state, ctx, city) - need(ctx, city);
+}
+
+export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  if (state.civs[city.owner]?.kind !== 'major') return 0;
+  if (!ctx.rules.civs) return surplusBeforeLuxuries(state, ctx, city);
+  const copies = availableCopies(state, ctx, city.owner);
+  const reach =
+    count(ctx, 'LUXURY_CITIES', 4) +
+    (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: city.owner }) ?? []).reduce(
+      (sum, { effect }) =>
+        effect.kind === 'luxury.reach' ? sum + Number(effect.params.amount) : sum,
+      0,
+    );
+  const cities = Object.values(state.cities).filter(({ owner }) => owner === city.owner);
+  const surplus = new Map(
+    cities.map((candidate) => [candidate.id, surplusBeforeLuxuries(state, ctx, candidate)]),
+  );
+  const amount = count(ctx, 'LUXURY_AMENITY', 1);
+  for (const id of ctx.rules.order.res ?? []) {
+    if (ctx.rules.records[id]?.class !== 'luxury' || !copies[id as keyof typeof copies]) continue;
+    cities.sort(
+      (a, b) =>
+        surplus.get(a.id)! - surplus.get(b.id)! || b.population - a.population || a.id - b.id,
+    );
+    for (const { id } of cities.slice(0, reach)) surplus.set(id, surplus.get(id)! + amount);
+  }
+  return surplus.get(city.id) ?? 0;
 }
 
 export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {

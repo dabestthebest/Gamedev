@@ -87,6 +87,7 @@ export interface RulesContext<R = unknown> {
     item: QueueItem,
     mode: ItemGateMode,
   ): Refusal | 'blocked' | null;
+  readonly roundStep?: number;
   readonly cache: DerivedCache;
   readonly options: { checkInvariants: boolean; allowDebug: boolean };
   emit(payload: EventPayload, scope: EmitScope): void;

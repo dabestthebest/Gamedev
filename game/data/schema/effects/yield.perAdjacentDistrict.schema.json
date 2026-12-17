@@ -1,0 +1,22 @@
+{
+  "$comment": "deferred-to-WP-151",
+  "type": "object",
+  "required": ["district", "improvement", "yield", "amount"],
+  "additionalProperties": false,
+  "properties": {
+    "district": {
+      "type": "string",
+      "idCategory": "dist"
+    },
+    "improvement": {
+      "type": "string",
+      "idCategory": "imp"
+    },
+    "yield": {
+      "enum": ["food", "production", "gold", "science", "culture", "faith"]
+    },
+    "amount": {
+      "$ref": "common.schema.json#/$defs/amount"
+    }
+  }
+}
