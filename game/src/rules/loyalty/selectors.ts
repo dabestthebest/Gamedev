@@ -47,12 +47,19 @@ function snapshot(state: Readonly<GameState>, city: City): Readonly<GameState> {
   return { ...state, cities: { ...state.cities, [city.id]: city } };
 }
 
-export function loyaltyOf(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, id: CityId) {
+export function loyaltyOf(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  id: CityId,
+  garrisoned?: boolean,
+) {
   const city = state.cities[id];
   const level = loyaltyLevel(state, ctx.rules, id);
   if (!city || !level) return null;
   const { value } = state.loyalty.cities[id]!;
-  const change = city.captureChoice ? breakdown('T10', []) : majorChange(state, ctx, city);
+  const change = city.captureChoice
+    ? breakdown('T10', [])
+    : majorChange(state, ctx, city, garrisoned === undefined ? undefined : { garrisoned });
   const protectedFromRevolt = protectedCity(state, city);
   return {
     value,

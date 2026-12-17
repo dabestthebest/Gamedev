@@ -324,6 +324,30 @@ test('WP-124-AC3 AI-330 AI-700: do not buy an emergency garrison that cannot ent
   ]);
 });
 
+test('WP-124-AC3 AI-700: keep the garrison when it is preventing a decline', () => {
+  const { state, ctx, city, rival, capital, unit, capture, resolve } = fixture();
+  city.population = 3;
+  capital.population = 2;
+  rival.population = 12;
+  capture();
+  resolve();
+  const soldier = state.units[unit]!;
+  expect(loyaltyOf(state, ctx, city.id)!.change.total).toBeLessThan(0);
+  soldier.tile = city.tile;
+  expect(loyaltyOf(state, ctx, city.id)!.change.total).toBeGreaterThanOrEqual(0);
+  const command = { type: 'DisbandUnit', civ: captor, unit } as const;
+  expect(validateCommand(state, command, ctx).ok).toBe(true);
+  expect(
+    protectLoyaltyGarrisons(
+      state,
+      ctx,
+      captor,
+      new Set(),
+      (cmd) => applyCommand(state, cmd, ctx).ok,
+    )(command),
+  ).toBe(false);
+});
+
   const f = fixture(5, 330);
   const { state, ctx, city, capital, capture, resolve, warn, unit } = f;
   capture();
