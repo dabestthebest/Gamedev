@@ -123,3 +123,28 @@ test('WP-164-AC5 ART-990: a corrupt original does not change shipped MP3s', asyn
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+test('WP-164-AC6 ART-930 ART-990: regenerating removes MP3s dropped from the catalogue', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp164-'));
+  try {
+    const base = pathToFileURL(dir + '/');
+    const audio = new URL('public/assets/audio/', base);
+    await Promise.all(
+      ['art/', 'public/assets/audio/sfx/', 'public/assets/audio/music/'].map((path) =>
+        mkdir(new URL(path, base), { recursive: true }),
+      ),
+    );
+    await Promise.all([
+      writeFile(new URL('art/manifest.json', base), JSON.stringify({ sounds: [], music: [] })),
+      writeFile(new URL('art/sources.json', base), '[]'),
+      writeFile(new URL('sfx/jingle_removed.mp3', audio), 'stale'),
+      writeFile(new URL('music/renamed-track.mp3', audio), 'stale'),
+      writeFile(new URL('music/README.txt', audio), 'keep'),
+    ]);
+    expect(await transcodeAudio(base)).toBe(0);
+    expect(await readdir(new URL('sfx/', audio))).toEqual([]);
+    expect(await readdir(new URL('music/', audio))).toEqual(['README.txt']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});

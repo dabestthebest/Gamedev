@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { verifySource } from './vendor-assets.ts';
 
@@ -148,8 +148,8 @@ export async function transcodeAudio(base = root) {
   ) as AudioSource[];
   const pins = new Map(sources.map((source) => [source.path, source]));
   const jobs = audioJobs(manifest);
-  if (new Set(jobs.map(({ output }) => output)).size !== jobs.length)
-    throw new Error('Duplicate audio output');
+  const expected = new Set(jobs.map(({ output }) => output));
+  if (expected.size !== jobs.length) throw new Error('Duplicate audio output');
   const assetDir = new URL('public/assets/', base);
   const output = new URL('audio/', assetDir);
   const stage = await mkdtemp(fileURLToPath(new URL('.audio-', assetDir)));
@@ -172,6 +172,12 @@ export async function transcodeAudio(base = root) {
       ['sfx/', 'music/'].map((folder) => mkdir(new URL(folder, output), { recursive: true })),
     );
     for (const job of jobs) await rename(`${stage}/${job.output}`, new URL(job.output, output));
+    for (const folder of ['sfx/', 'music/']) {
+      const directory = new URL(folder, output);
+      for (const entry of await readdir(directory, { withFileTypes: true }))
+        if (entry.isFile() && entry.name.endsWith('.mp3') && !expected.has(folder + entry.name))
+          await rm(new URL(entry.name, directory));
+    }
     return jobs.length;
   } finally {
     await rm(stage, { recursive: true, force: true });
