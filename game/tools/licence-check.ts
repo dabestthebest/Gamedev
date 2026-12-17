@@ -30,7 +30,7 @@ const fields = [
 ];
 const root = new URL('../', import.meta.url);
 
-function ignoredAudioOriginal(path: string) {
+export function ignoredAudioOriginal(path: string) {
   return /^(?:vendor\/music\/[^/]+\.mp3|vendor\/unciv-sounds\/[^/]+\.mp3|vendor\/kenney\/(?:interface-sounds|ui-audio|impact-sounds|rpg-audio|music-jingles)\/Audio\/.+\.ogg)$/.test(
     path,
   );

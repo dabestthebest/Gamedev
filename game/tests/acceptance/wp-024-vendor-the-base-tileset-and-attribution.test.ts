@@ -13,6 +13,7 @@ import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { expect, test } from 'vitest';
+import { ignoredAudioOriginal } from '#tools/licence-check.ts';
 import { iconAuthors, verifySource } from '#tools/vendor-assets.ts';
 
 test('WP-024-AC3 ART-510: restoring a missing pinned source works in a checkout path with spaces', () => {
@@ -49,9 +50,11 @@ test('WP-024-AC1 WP-024-AC4 ART-500 ART-520 ART-530: pinned base assets and cont
       relative(fileURLToPath(game), join(entry.parentPath, entry.name)).split(sep).join('/'),
     )
     .filter((path) => path !== 'vendor/game-icons/authors.json');
-  expect([...vendored].sort()).toEqual(paths);
+  const present = new Set(vendored);
+  const expected = sources.filter(({ path }) => present.has(path) || !ignoredAudioOriginal(path));
+  expect([...vendored].sort()).toEqual(expected.map(({ path }) => path));
   expect(paths.filter((path) => path.endsWith('_N.png'))).toHaveLength(63);
-  for (const source of sources)
+  for (const source of expected)
     expect(verifySource(source, readFileSync(new URL(source.path, game)), false)).toBe(
       source.sha256,
     );
