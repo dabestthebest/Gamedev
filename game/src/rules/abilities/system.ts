@@ -5,12 +5,13 @@ import type { GameState } from '#rules/_generated/registry.ts';
 import type { Combatant } from '#rules/combat/events.ts';
 import { hasBuilding } from '#rules/districts/buildings.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
-import type { ActiveEffect } from '#rules/effects/types.ts';
+import type { ActiveEffect, EffectProvider } from '#rules/effects/types.ts';
 import type { EngineSystem, RulesContext } from '#rules/engine/types.ts';
 import type { BuildingId, CivId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
 import { refreshSeenTile } from '#rules/visibility/memory.ts';
 import { fogState } from '#rules/visibility/selectors.ts';
+import { civAbilityDynamics, eagleCaptive } from './civilizations.ts';
 
 type PolicyHandler = 'honorKillCulture' | 'honorKillGold' | 'honorCampAlert' | 'legalismMonuments';
 const scope = (civ: CivId) => ({ tiles: [], civs: [civ], global: false });
@@ -129,6 +130,35 @@ const system = {
         return;
       grantKillReward(state, ctx, attacker.civ, defender);
       grantKillReward(state, ctx, defender.civ, attacker);
+      eagleCaptive(state, ctx, attacker, defender);
+      eagleCaptive(state, ctx, defender, attacker);
+    },
+    CivEraEntered(state, { civ, era }, ctx) {
+      const ability = civAbilityDynamics(state, ctx, { kind: 'civ', civ }).find(
+        ({ effect }) =>
+          effect.kind === 'special' &&
+          effect.params.handler === 'freePolicyOnEra' &&
+          effect.params.era === era,
+      );
+      if (!ability) return;
+      const stat = 'abilities.free_policy_on_era';
+      const stats = (state.stats[civ] ??= {});
+      if (stats[stat]) return;
+      stats[stat] = 1;
+      ctx.emit(
+        {
+          type: 'EffectGranted',
+          target: { kind: 'civ', civ },
+          effect: {
+            kind: 'grant',
+            scope: 'civ',
+            params: { freePolicy: Number(ability.effect.params.amount) },
+            when: [],
+          },
+          source: ability.source,
+        },
+        scope(civ),
+      );
     },
     CampCreated(state, { tile }, ctx) {
       alertExplorers(state, ctx, tile);
@@ -156,13 +186,13 @@ const system = {
   settle: null,
   invariants: [],
   roundSteps: {},
-  effectProviders: [],
+  effectProviders: [civAbilityDynamics],
   itemGates: [],
   blockers: null,
   init: null,
 } satisfies EngineSystem<Ruleset> & {
   roundSteps: object;
-  effectProviders: [];
+  effectProviders: EffectProvider[];
   itemGates: [];
   blockers: null;
   init: null;

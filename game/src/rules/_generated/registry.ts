@@ -387,7 +387,7 @@ export const REACTIONS = {
   ReligionSpread: [system16.reactions.ReligionSpread],
   TechResearched: [system1.reactions.TechResearched, system5.reactions.TechResearched, system15.reactions.TechResearched],
   EurekaTriggered: [system9.reactions.EurekaTriggered, system15.reactions.EurekaTriggered],
-  CivEraEntered: [system9.reactions.CivEraEntered, system10.reactions.CivEraEntered, system15.reactions.CivEraEntered],
+  CivEraEntered: [system9.reactions.CivEraEntered, system10.reactions.CivEraEntered, system15.reactions.CivEraEntered, system18.reactions.CivEraEntered],
   ImprovementBuilt: [system1.reactions.ImprovementBuilt],
   FeatureRemoved: [system8.reactions.FeatureRemoved],
   ResourceHarvested: [system8.reactions.ResourceHarvested],
