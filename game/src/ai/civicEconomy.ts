@@ -18,6 +18,7 @@ import {
   isExplored,
   legalCommands,
   productionRemaining,
+  projectActive,
   specialistOptions,
   tilePrice,
   validateCommand,
@@ -277,6 +278,19 @@ export function planCityProduction(
       item.id === 'unit.settler' &&
       amenitySurplus(state, ctx, city) <= -3
     );
+  const availableForVictory = (city: City) => {
+    if (city.captureChoice) return false;
+    const item = city.queue[0];
+    return (
+      !item ||
+      !clean(city, item) ||
+      ctx.itemGate(state, ctx, city.id, item, 'complete') === 'blocked' ||
+      (item.kind === 'building' && buildingTarget(state, ctx.rules, city, item.id) === undefined) ||
+      (item.kind === 'project' &&
+        ctx.rules.records[item.id]?.kind === 'district' &&
+        !projectActive(state, ctx.rules, city, item.id))
+    );
+  };
   const expense = () =>
     goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
@@ -392,7 +406,7 @@ export function planCityProduction(
   });
   if (matchingProjects.length) {
     const ranked = cities
-      .filter((city) => !city.captureChoice && (!city.queue[0] || !clean(city, city.queue[0])))
+      .filter(availableForVictory)
       .map((city) => ({ city, production: cityYields(state, ctx, city).production.total }))
       .sort((a, b) => b.production - a.production || a.city.id - b.city.id);
     for (const { city } of ranked)

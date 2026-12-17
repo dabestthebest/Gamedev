@@ -432,3 +432,38 @@ test('WP-122-AC3 AI-130: Utopia waits for the best eligible city to finish its q
   plan();
   expect(b.queue).toEqual([item(utopia)]);
 });
+
+test('WP-122-AC3 AI-130: Utopia replaces a stalled build in the best eligible city', () => {
+  const { state, ctx, a, b, tiles, theater, culture, tech, rules, produce } = fixture(true);
+  theater('P', 'dist.theater_square');
+  const zone = state.districts.byTile[tiles.Q!]!;
+  zone.buildings = [];
+  const tile = b.tile - 1;
+  Object.assign(state.map.tiles[tile]!, { city: b.id, owner: b.owner });
+  state.districts.byTile[tile] = {
+    ...zone,
+    tile,
+    type: 'dist.acropolis',
+    builtAs: 'dist.acropolis',
+  };
+  culture(0, Number(rules.records[utopia]!.requiresPolicies));
+  tech(0, 'tech.apprenticeship', 'tech.industrialization');
+  const workshop = { kind: 'building', id: 'bld.workshop' } as const;
+  const attempt = (command?: Command) => !!command && applyCommand(state, command, ctx).ok;
+  expect(attempt({ type: 'SetQueue', civ: 0, city: b.id, items: [workshop], repeat: false })).toBe(
+    true,
+  );
+  zone.pillaged = true;
+  const cost = Number(rules.records[workshop.id]!.cost);
+  produce({ [b.id]: cost });
+  expect(b.queue).toEqual([workshop]);
+  expect(b.progress['building:bld.workshop']).toBe(cost);
+  b.population += 8;
+  expect(cityYields(state, ctx, b).production.total).toBeGreaterThan(
+    cityYields(state, ctx, a).production.total,
+  );
+  planCityProduction(state, ctx, [a, b], {}, 'culture', attempt);
+  expect(b.queue).toEqual([item(utopia)]);
+  expect(b.progress['building:bld.workshop']).toBe(cost);
+  expect(a.queue).not.toContainEqual(item(utopia));
+});
