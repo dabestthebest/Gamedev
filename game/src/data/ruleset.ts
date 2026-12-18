@@ -27,6 +27,7 @@ type AiProfiles = {
       string,
       Readonly<{
         warGraceTurn: number;
+        aiTopChoices?: number;
         aiWarMotivation: number;
         victoryDenialMax: number;
         aiEnvoyKeep: number;

@@ -528,7 +528,7 @@ export function planCityProduction(
         item?.kind !== 'wonder' && item?.kind !== 'repair' && !districtProject(item),
     );
     const canStartWonder = city.id === wonderCity && !wonderQueued(city);
-    const best = local
+    const ranked = local
       .flatMap((command) => {
         const item = command.items[0];
         const project = projectValue(command);
@@ -573,7 +573,8 @@ export function planCityProduction(
           ? [{ command, value: timed(value, productionRemaining(state, ctx.rules, city, item)) }]
           : [];
       })
-      .sort((a, b) => b.value - a.value)[0];
+      .sort((a, b) => b.value - a.value);
+    const best = ranked[0];
     const districts = districtChoices(state, ctx, city, plans, focus, prep, holySiteFirst())
       .map((entry) => {
         if (!scoring) return entry;
@@ -601,11 +602,31 @@ export function planCityProduction(
             })
             .sort((a, b) => b.value - a.value)[0]?.command
         : undefined;
-    for (const { item, priority, value } of districts) {
-      if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
-      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
-      if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
-    }
+    const queueDistrict = (item: (typeof districts)[number]['item']) =>
+      claimDistrictSite(state, ctx, city, item.tile, purchase) &&
+      attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false });
+    if (scoring && scoring.topChoices > 1) {
+      for (const { item, priority } of districts) if (priority && queueDistrict(item)) return;
+      const candidates = [
+        ...ranked
+          .filter(
+            ({ command, value }) =>
+              (!fallback || value >= threshold) && validateCommand(state, command, ctx).ok,
+          )
+          .map(({ command, value }) => ({ value, start: () => queue(city, command) })),
+        ...districts
+          .filter(
+            ({ priority, value }) => !priority && value > 0 && (!fallback || value >= threshold),
+          )
+          .map(({ item, value }) => ({ value, start: () => queueDistrict(item) })),
+      ].sort((a, b) => b.value - a.value);
+      const [selected] = candidates.splice(scoring.pickRank(candidates.length), 1);
+      if (selected?.start() || candidates.some(({ start }) => start())) return;
+    } else
+      for (const { item, priority, value } of districts) {
+        if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
+        if (queueDistrict(item)) return;
+      }
     const current = city.queue[0];
     const item = fallback?.items[0];
     if (current?.kind === 'project' && item?.kind === 'project' && current.id === item.id) return;

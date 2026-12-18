@@ -47,6 +47,8 @@ export function productionValue(
   const jitter = AIPLANNING?.UTILITY_JITTER_PCT;
   if (jitter === undefined || !AIWORLD || !AIPLANNING) return;
   const rng = rngFor(state.meta.setup.seed, 'ai', state.meta.turn, civ);
+  const topChoices =
+    ctx.rules.aiProfiles?.difficulties[state.meta.setup.difficulty]?.aiTopChoices ?? 1;
   const personality = view.memory?.numbers;
   const builder = (personality?.['pers.builder'] ?? 100) / 100;
   const yieldWeight = (kind: string) => {
@@ -57,6 +59,9 @@ export function productionValue(
     return weight;
   };
   return {
+    pickRank: (count: number) =>
+      topChoices > 1 && count > 1 ? int(rng, 0, Math.min(topChoices, count) - 1) : 0,
+    topChoices,
     buildingYieldValue: (kind: string) => yieldWeight(kind) * builder,
     score: (value: number, turns: number) =>
       (value * (100 + int(rng, -jitter, jitter))) / (100 * Math.max(1, turns)),

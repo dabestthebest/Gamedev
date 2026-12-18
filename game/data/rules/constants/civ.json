@@ -1,4 +1,12 @@
 {
+  "PERSONALITY_WORD_LOW": {
+    "kind": "pct",
+    "value": 90
+  },
+  "PERSONALITY_WORD_HIGH": {
+    "kind": "pct",
+    "value": 110
+  },
   "AZTEC_LUXURY_REACH": {
     "kind": "int",
     "value": 1

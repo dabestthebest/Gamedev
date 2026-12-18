@@ -1,4 +1,7 @@
 {
+  "UI_PERS_LOW": "Low",
+  "UI_PERS_MODERATE": "Moderate",
+  "UI_PERS_HIGH": "High",
   "CITY_AZTEC_01": "Tenochtitlan",
   "CITY_AZTEC_02": "Texcoco",
   "CITY_AZTEC_03": "Tlacopan",

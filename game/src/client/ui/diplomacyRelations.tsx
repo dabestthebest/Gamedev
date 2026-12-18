@@ -9,6 +9,7 @@ import {
 import type { GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { agendaReason, empireName, leaderAgenda } from './empireContent.ts';
+import { LeaderPersonality } from './leaderPersonality.tsx';
 import { formatNum, Num } from './num.tsx';
 
 export function relationLabel(
@@ -92,6 +93,7 @@ export function RelationDetails({
         </p>
       )}
       {stance && <p>Agenda stance: {stance}</p>}
+      {detailed && seat?.leader && <LeaderPersonality rules={rules} leader={seat.leader} />}
       <p>
         Grievances: you hold <Num value={outgoing?.grievances ?? 0} unit="T10" />; they hold{' '}
         <Num value={incoming?.grievances ?? 0} unit="T10" />

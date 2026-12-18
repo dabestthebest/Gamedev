@@ -796,7 +796,26 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   await message.getByRole('button', { name: 'Open diplomacy' }).click();
   await expect(diplomacy.getByRole('heading', { name: 'Pericles (Greece)' })).toBeVisible();
   await expect(diplomacy.getByText('Agenda stance: neutral', { exact: true })).toBeVisible();
+  await expect(diplomacy.getByRole('list', { name: 'Leader personality' })).toBeVisible();
   await expect(diplomacy.getByText('Status: War')).toBeVisible();
+});
+
+test('WP-153-AC5 CIV-970: show authored traits in setup and the leader Civilopedia entry', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('combobox', { name: 'Civilization', exact: true }).selectOption('civ.aztec');
+  const card = page.getByRole('region', { name: 'Selected leader' });
+  await expect(card.getByRole('list', { name: 'Leader personality' })).toContainText(
+    'Aggression: High',
+  );
+  await card.getByRole('button', { name: 'Civilopedia: Montezuma' }).click();
+  const entry = page.getByRole('dialog', { name: 'Civilopedia' });
+  await expect(entry.getByRole('heading', { name: 'Montezuma' })).toBeVisible();
+  await expect(entry.getByRole('list', { name: 'Leader personality' })).toContainText(
+    'Science: Low',
+  );
 });
 
 test('WP-121f-AC1 WP-121f-AC2 WP-121f-AC3 UI-560 CS-700: spend envoys and levy a met city-state military', async ({
@@ -2214,7 +2233,11 @@ test('WP-031-AC1 WP-030-AC1 ARCH-980 UI-140 UI-980: play five AI rounds and reco
   await page.getByRole('button', { name: 'Quickload' }).click();
   await expect(page.getByText('Turn 6', { exact: true })).toBeVisible();
   await expect(page.getByRole('status')).toHaveText('Loaded Turn 6.');
-  await expect(page.getByRole('listitem')).toContainText('Rome');
+  await expect(
+    page
+      .getByRole('listitem')
+      .filter({ has: page.getByRole('button', { name: 'Rome', exact: true }) }),
+  ).toContainText('Rome');
   expect(errors).toEqual([]);
   await page.screenshot({ path: info.outputPath('five-turn-save-load.png'), fullPage: true });
 });

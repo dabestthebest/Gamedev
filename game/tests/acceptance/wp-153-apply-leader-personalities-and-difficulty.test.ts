@@ -1,5 +1,8 @@
 import { expect, test } from 'vitest';
-import { agendaStance, attitude, hashState } from '#rules/api.ts';
+import { planCityProduction } from '#ai/civicEconomy.ts';
+import { productionValue } from '#ai/productionValue.ts';
+import { aiView } from '#ai/view.ts';
+import { agendaStance, applyCommand, attitude, hashState } from '#rules/api.ts';
 import { newCity } from '#rules/cities/founding.ts';
 import { addPair, settleContact } from '#rules/diplomacy/contact.ts';
 import type { LeaderId, TechId } from '#rules/state/ids.ts';
@@ -8,6 +11,82 @@ import { agendaShares, agendaWatch } from '#tools/sim/agenda-watch.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 const rules = loadRuleset();
+
+test('WP-153-AC1 WP-153-AC2 WP-153-AC6 AI-920 AI-930: authored profiles bound the deterministic production draw', () => {
+  const { state, ctx } = makeState(['g.g.'], { rules });
+  const view = aiView(state, 1, ctx);
+  const draw = () => {
+    const scoring = productionValue(state, ctx, 1, 'science', view)!;
+    return Array.from({ length: 12 }, () => scoring.pickRank(3));
+  };
+  for (const [difficulty, values] of [
+    ['diff.chieftain', [3, -10, 1, 0, 100]],
+    ['diff.prince', [1, 0, 1, 0, 100]],
+    ['diff.king', [1, 0, 3, 1, 123]],
+    ['diff.emperor', [1, 0, 3, 1, 148]],
+  ] as const) {
+    state.meta.setup.difficulty = difficulty;
+    const row = rules.aiProfiles!.difficulties[difficulty]!;
+    expect([
+      row.aiTopChoices,
+      row.aiWarMotivation,
+      row.victoryDenialMax,
+      row.aiEnvoyKeep,
+      row.ratioHumanDivisorPct,
+    ]).toEqual(values);
+    const ranks = draw();
+    expect(draw()).toEqual(ranks);
+    expect([...new Set(ranks)].sort()).toEqual(difficulty === 'diff.chieftain' ? [0, 1, 2] : [0]);
+  }
+});
+
+test('WP-153-AC2 AI-930: queue a lower-ranked build on Chieftain and the best build on Prince', () => {
+  function queue(difficulty: 'diff.chieftain' | 'diff.prince') {
+    const { state, ctx, tiles, units } = makeState(['gSgPg.g.'], {
+      rules,
+      seed: 'choice-3',
+      turn: 30,
+      units: { S: { owner: 0, type: 'unit.settler' } },
+    });
+    state.meta.setup.difficulty = difficulty;
+    expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+    const city = state.cities[state.civs[0]!.capital!]!;
+    const tile = tiles.P!;
+    state.districts.byTile[tile] = {
+      ...state.districts.byTile[city.tile]!,
+      tile,
+      type: 'dist.campus',
+      builtAs: 'dist.campus',
+      complete: true,
+      cost: 540,
+      progress: 540,
+    };
+    state.tech.civs[0] = {
+      known: ['tech.writing'],
+      queue: [],
+      progress: {},
+      boosted: {},
+      overflow: 0,
+      futureTechs: 0,
+      lifetime: 0,
+      lastScience: 0,
+    };
+    city.progress['building:bld.library'] = Number(rules.records['bld.library']!.cost) - 10;
+    planCityProduction(
+      state,
+      ctx,
+      [city],
+      {},
+      'science',
+      (command) => !!command && applyCommand(state, command, ctx).ok,
+      1,
+    );
+    return city.queue[0];
+  }
+  expect(queue('diff.prince')).toEqual({ kind: 'building', id: 'bld.library' });
+  expect(queue('diff.chieftain')).toEqual({ kind: 'unit', id: 'unit.builder' });
+  expect(queue('diff.chieftain')).toEqual({ kind: 'unit', id: 'unit.builder' });
+});
 
 function fixture(leader: LeaderId) {
   const { state, ctx } = makeState(['g.g.g.g.g.g.g.g.g.g.g.g.'], {

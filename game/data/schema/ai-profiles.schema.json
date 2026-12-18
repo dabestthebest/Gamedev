@@ -98,6 +98,10 @@
     "difficulties": {
       "type": "object",
       "properties": {
+        "aiTopChoices": {
+          "type": "integer",
+          "minimum": 1
+        },
         "warGraceTurn": {
           "type": "integer",
           "minimum": 0
