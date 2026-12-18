@@ -22,6 +22,7 @@ import {
   projectActive,
   specialistOptions,
   tilePrice,
+  unitSlot,
   validateCommand,
   waterHousing,
   wonderTurns,
@@ -543,6 +544,53 @@ export function planCityProduction(
         item?.kind !== 'wonder' && item?.kind !== 'repair' && !districtProject(item),
     );
     const canStartWonder = city.id === wonderCity && !wonderQueued(city);
+    const military = () => {
+      const unitValue = AI?.MIL_VALUE;
+      if (
+        unitValue === undefined ||
+        !scoring ||
+        state.civs[civ]?.kind !== 'major' ||
+        state.civs[civ]?.isHuman
+      )
+        return;
+      const { landMilitary, militaryTarget, hostileMilitary } = productionView.automation;
+      const queued = cities
+        .flatMap(({ queue }) => queue)
+        .filter((item) => item.kind === 'unit' && unitSlot(ctx.rules, item.id) === 'military');
+      const deficit = militaryTarget() - landMilitary().length - queued.length;
+      if (deficit <= 0) return;
+      const cavalry = hostileMilitary().filter(({ type }) =>
+        ['uclass.light_cavalry', 'uclass.heavy_cavalry'].includes(
+          String(ctx.rules.records[type]?.class),
+        ),
+      ).length;
+      const netGold = goldBalance(state, ctx, civ).total;
+      const defending = productionView.memory?.posture === 'defend';
+      const types = local.flatMap((command) => {
+        const item = command.items[0];
+        if (item?.kind !== 'unit') return [];
+        const row = ctx.rules.records[item.id];
+        if (
+          (row?.class !== 'uclass.melee' && row?.class !== 'uclass.anti_cavalry') ||
+          (row.civ != null && row.civ !== state.civs[civ]?.civType) ||
+          (!defending && Number(row.upkeep ?? 0) > 0 && netGold < Number(row.upkeep)) ||
+          !validateCommand(state, command, ctx).ok
+        )
+          return [];
+        return [
+          {
+            command,
+            preferred: cavalry >= 2 && row.class === 'uclass.anti_cavalry',
+            cs: Number(row.cs ?? 0),
+          },
+        ];
+      });
+      const best = types.sort(
+        (a, b) => Number(b.preferred) - Number(a.preferred) || b.cs - a.cs,
+      )[0];
+      return best && { command: best.command, value: 10 * unitValue * deficit };
+    };
+    const militaryCandidate = military();
     const ranked = local
       .flatMap((command) => {
         const item = command.items[0];
@@ -575,7 +623,18 @@ export function planCityProduction(
               ),
             },
           ];
-        if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
+        if (item?.kind !== 'unit') return [];
+        if (militaryCandidate?.command === command)
+          return [
+            {
+              command,
+              value: timed(
+                militaryCandidate.value,
+                productionRemaining(state, ctx.rules, city, item),
+              ),
+            },
+          ];
+        if (item.id !== 'unit.builder' || !wantedBuilders) return [];
         const have =
           Object.values(state.units).filter(
             (unit) => unit.owner === civ && unit.type === 'unit.builder',
@@ -643,7 +702,8 @@ export function planCityProduction(
               (!fallback || value >= threshold) &&
               (state.map.tiles[item.tile]?.city === city.id
                 ? validateCommand(state, districtQueue(item), ctx).ok
-                : districtSitePurchase(state, ctx, city, item.tile, purchase) !== undefined),
+                : ctx.itemGate(state, ctx, city.id, item, 'queue') === null &&
+                  districtSitePurchase(state, ctx, city, item.tile, purchase) !== undefined),
           )
           .map(({ item, value }) => ({ value, start: () => queueDistrict(item) })),
       ].sort((a, b) => b.value - a.value);

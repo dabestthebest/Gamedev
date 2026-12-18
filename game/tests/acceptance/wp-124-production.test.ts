@@ -35,9 +35,9 @@ function district(state: GameState, city: City, tile: number, type: District['ty
   return site;
 }
 
-function fixture({ occupier = false, thirdOwner = 1 } = {}) {
+function fixture({ occupier = false, thirdOwner = 1, defended = false } = {}) {
   const { state, ctx, tiles, units } = makeState(
-    [occupier ? 'gAgPg.g.g.gBgQg.g.gWgCgR' : 'gAgPg.g.g.gBgQg.g.g.gCgR'],
+    [occupier ? 'gAgPgDgEgFgBgQgGg.gWgCgR' : 'gAgPgDgEgFgBgQgGg.g.gCgR'],
     {
       rules,
       turn: 30,
@@ -46,6 +46,12 @@ function fixture({ occupier = false, thirdOwner = 1 } = {}) {
         A: { owner: 0, type: 'unit.settler' },
         B: { owner: 0, type: 'unit.settler' },
         C: { owner: thirdOwner, type: 'unit.settler' },
+        ...(defended && {
+          D: { owner: 0, type: 'unit.warrior' as const },
+          E: { owner: 0, type: 'unit.warrior' as const },
+          F: { owner: 0, type: 'unit.warrior' as const },
+          ...(thirdOwner === 0 && { G: { owner: 0, type: 'unit.warrior' as const } }),
+        }),
         ...(occupier && { W: { owner: 1, type: 'unit.warrior' as const } }),
       },
     },
@@ -94,7 +100,7 @@ function fixture({ occupier = false, thirdOwner = 1 } = {}) {
         .ok,
     ).toBe(true);
   };
-  return { state, ctx, a: a!, b: b!, rival: rival!, p, q, r, plan, setQueue };
+  return { state, ctx, a: a!, b: b!, rival: rival!, p, q, r, plan, setQueue, occupierId: units.W };
 }
 
 test('WP-124-AC1 WP-124-AC2 WP-124-AC6 AI-320 starts at most one wonder in the highest-production city within the turn cap', () => {
@@ -170,7 +176,7 @@ test('WP-124-AC6 AI-320 only switches on a current, viewer-scoped warning that b
 });
 
 test('WP-124-AC6 AI-320 chooses the highest-weighted fallback and switches to a high-value repair', () => {
-  const { state, a, p, plan, setQueue } = fixture();
+  const { state, a, p, plan, setQueue } = fixture({ defended: true });
   state.tech.civs[0]!.known.push('tech.writing', 'tech.currency');
   const campus = district(state, a, p, 'dist.campus');
   campus.buildings.push({
@@ -212,14 +218,17 @@ test('WP-124-AC6 AI-140 AI-320 weights Library and University science before Res
 });
 
 test('WP-124-AC6 AI-320 replaces a stalled district project with a usable one', () => {
-  const { state, ctx, a, p, plan, setQueue } = fixture({ occupier: true });
+  const { state, ctx, a, p, plan, setQueue, occupierId } = fixture({
+    occupier: true,
+    defended: true,
+  });
   district(state, a, p, 'dist.campus');
   district(state, a, p + 1, 'dist.commercial_hub');
   const grants = { kind: 'project', id: 'proj.campus_research_grants' } as const;
   const investment = { kind: 'project', id: 'proj.commercial_investment' } as const;
   setQueue(a, [grants]);
   addPair(state, '0:1').status = 'war';
-  Object.values(state.units).find(({ type }) => type === 'unit.warrior')!.tile = p;
+  state.units[occupierId!]!.tile = p;
   expect(projectActive(state, ctx.rules, a, grants.id)).toBe(false);
   expect(projectActive(state, ctx.rules, a, investment.id)).toBe(true);
   plan();
@@ -271,7 +280,7 @@ test('WP-124-AC6 AI-130 AI-320 ranks Factory cities running fallback projects fo
 });
 
 test('WP-124-AC6 AI-140 AI-320 prefers a Factory for newly reached cities, not overlapping coverage', () => {
-  const { state, a, b, p, q, plan, setQueue } = fixture();
+  const { state, a, b, p, q, plan, setQueue } = fixture({ defended: true });
   state.tech.civs[0]!.known.push('tech.writing', 'tech.industrialization');
   district(state, a, p + 1, 'dist.campus');
   district(state, a, p, 'dist.industrial_zone').buildings.push({
@@ -299,7 +308,7 @@ test('WP-124-AC6 AI-140 AI-320 prefers a Factory for newly reached cities, not o
 });
 
 test('WP-124-AC6 AI-140 AI-320 gives the wider Factory coverage first choice despite its higher city ID', () => {
-  const { state, ctx, a, b, p, q, plan, setQueue } = fixture({ thirdOwner: 0 });
+  const { state, ctx, a, b, p, q, plan, setQueue } = fixture({ thirdOwner: 0, defended: true });
   state.tech.civs[0]!.known.push('tech.writing', 'tech.industrialization');
   district(state, b, q + 1, 'dist.campus');
   for (const [city, tile] of [

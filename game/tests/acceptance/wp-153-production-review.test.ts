@@ -74,3 +74,15 @@ test('WP-153-AC2 AI-930: an unaffordable planned district does not enter the Chi
     );
   }
 });
+
+test('WP-153-AC2 AI-310 AI-930: rank a needed Warrior with the Library and Builder', () => {
+  const { state, city, plan } = productionFixture('draw-3');
+  state.districts.byTile[city.tile]!.buildings.push({
+    id: 'bld.monument',
+    builtAs: 'bld.monument',
+    pillaged: false,
+    turn: state.meta.turn,
+  });
+  plan();
+  expect(city.queue[0]).toEqual({ kind: 'unit', id: 'unit.warrior' });
+});

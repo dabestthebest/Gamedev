@@ -41,6 +41,7 @@ export interface Constants {
     MIL_CAP_PER_CITY: number;
     MIL_DOMINATION_MULT: Pct;
     MIL_RESERVE_PER_CITY_PCT: Pct;
+    MIL_VALUE: number;
     POLICY_FINISH_BONUS: number;
     POLICY_FOCUS_BONUS: number;
     POLICY_SWITCH_MARGIN: number;
