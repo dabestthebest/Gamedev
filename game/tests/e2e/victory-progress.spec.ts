@@ -2,7 +2,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { victoryProgressSave } from '#tests/support/victoryProgress.ts';
 
-async function loadFixture(page: Page, warned: boolean, continued: boolean) {
+async function loadFixture(page: Page, warned: boolean, continued: boolean | 'culture') {
   const { id, kind, meta, data } = await victoryProgressSave(warned, continued);
   await page.goto('/');
   await expect(page.getByText('Game menu', { exact: true })).toBeVisible();
@@ -30,6 +30,14 @@ async function loadFixture(page: Page, warned: boolean, continued: boolean) {
   await expect(page.getByRole('status')).toContainText('Loaded Turn 172.');
   await page.getByText('Game menu', { exact: true }).click();
 }
+
+test('UI-580: Utopia is complete after a culture victory', async ({ page }) => {
+  await loadFixture(page, false, 'culture');
+  await page.keyboard.press('F8');
+  const panel = page.getByRole('dialog', { name: 'Victory progress' });
+  await expect(panel.getByRole('row', { name: /^Greece/ })).toContainText('Utopia: Done');
+  await expect(panel.getByRole('row', { name: /^Korea/ })).toContainText('Utopia: Not started');
+});
 
 for (const viewport of [
   { width: 1280, height: 720 },

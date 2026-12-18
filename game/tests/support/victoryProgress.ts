@@ -8,7 +8,7 @@ import { loadRuleset } from '#tools/validate-data.ts';
 
 const rules = loadRuleset();
 
-export function victoryProgressFixture(warned = false, continued = false) {
+export function victoryProgressFixture(warned = false, continued: boolean | 'culture' = false) {
   const { state, ctx, tiles, units } = makeState(['gAg.g.gSgBg.g.g.g.gCg.g.g.g.'], {
     rules,
     seed: 'wp-158-victory-progress',
@@ -36,7 +36,7 @@ export function victoryProgressFixture(warned = false, continued = false) {
   Object.assign(state.meta, { activeCiv: 0, phase: 'player' });
   for (const civ of [1, 3]) addPair(state, pairKey(0, civ)).met = 79;
   Object.assign(state.civs[3]!, { alive: false, eliminatedTurn: 80 });
-  const policies = rules.order.pol!.slice(0, 18) as PolicyId[];
+  const policies = rules.order.pol!.slice(0, continued === 'culture' ? 20 : 18) as PolicyId[];
   const treesCompleted = [...new Set(policies.map((id) => policyRow(rules, id)!.tree))].filter(
     (id) => treeRow(rules, id)!.policies.every((policy) => policies.includes(policy)),
   );
@@ -72,11 +72,19 @@ export function victoryProgressFixture(warned = false, continued = false) {
     };
     state.victory.warnings.push('2:science:components');
   }
-  if (continued) Object.assign(state.victory, { winner: 0, type: 'science', turn: 172, continued });
+  if (continued === 'culture') {
+    athens.queue = [];
+    delete athens.progress['project:proj.utopia'];
+    (state.stats[1] ??= {})['victory.utopia'] = 1;
+    Object.assign(state.victory, { winner: 1, type: 'culture', turn: 172, warnings: [] });
+    state.meta.phase = 'ended';
+  } else if (continued) {
+    Object.assign(state.victory, { winner: 0, type: 'science', turn: 172, continued });
+  }
   return { state, ctx, tiles };
 }
 
-export function victoryProgressSave(warned: boolean, continued: boolean) {
+export function victoryProgressSave(warned: boolean, continued: boolean | 'culture') {
   const { state } = victoryProgressFixture(warned, continued);
   return createSave(
     state,
