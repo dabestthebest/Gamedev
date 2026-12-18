@@ -188,6 +188,7 @@ export {
   goldPrice,
   productionRemaining,
   unitProductionCost,
+  wonderTurns,
 } from '#rules/cities/production.ts';
 export { religiousPrice } from '#rules/cities/religiousPrice.ts';
 export { campGold } from '#rules/world/rewards.ts';

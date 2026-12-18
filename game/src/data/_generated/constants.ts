@@ -136,6 +136,12 @@ export interface Constants {
   };
   AIPLANNING: {
     AI_WAR_MIN_TURN: number;
+    BALANCED_W_CULTURE: Pct;
+    BALANCED_W_FAITH: Pct;
+    BALANCED_W_FOOD: Pct;
+    BALANCED_W_GOLD: Pct;
+    BALANCED_W_PRODUCTION: Pct;
+    BALANCED_W_SCIENCE: Pct;
     BUILDUP_MAX_TURNS: number;
     CULTURE_W_CULTURE: Pct;
     CULTURE_W_FAITH: Pct;
@@ -153,6 +159,7 @@ export interface Constants {
     DOMINATION_W_GOLD: Pct;
     DOMINATION_W_PRODUCTION: Pct;
     DOMINATION_W_SCIENCE: Pct;
+    ERA_SCORE_VALUE: T10;
     FOCUS_JITTER: number;
     FOCUS_LOCK_TURN: number;
     FOCUS_REVIEW_TURNS: number;
@@ -178,6 +185,7 @@ export interface Constants {
     THREAT_RADIUS: number;
     THREAT_RATIO: Pct;
     UNIQUE_WINDOW_UNITS: number;
+    UTILITY_JITTER_PCT: Pct;
     VICTORY_PROJECT_UTILITY: number;
     VICTORY_PROJECT_UTILITY_OTHER: number;
     WAR_PLAN_TURNS: number;
