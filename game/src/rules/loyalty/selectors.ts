@@ -4,7 +4,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import { foundingPreview, newCity } from '#rules/cities/founding.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import type { CityId, CivId } from '#rules/state/ids.ts';
+import type { CityId, CivId, UnitId } from '#rules/state/ids.ts';
 import type { City, CityAcquisition } from '#rules/state/types.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
 import { fogState, isExplored } from '#rules/visibility/selectors.ts';
@@ -47,7 +47,17 @@ function snapshot(state: Readonly<GameState>, city: City): Readonly<GameState> {
   return { ...state, cities: { ...state.cities, [city.id]: city } };
 }
 
-export function loyaltyOf(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, id: CityId) {
+export function loyaltyOf(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  id: CityId,
+  withoutUnit?: UnitId,
+) {
+  if (withoutUnit !== undefined) {
+    const units = { ...state.units };
+    delete units[withoutUnit];
+    state = { ...state, units };
+  }
   const city = state.cities[id];
   const level = loyaltyLevel(state, ctx.rules, id);
   if (!city || !level) return null;
