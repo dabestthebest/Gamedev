@@ -166,6 +166,13 @@ test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory o
   await expect(end.getByRole('button', { name: 'Keep playing' })).toHaveCount(0);
   await end.getByRole('button', { name: 'Replay' }).click();
   await expect(end.getByRole('listitem').filter({ hasText: 'City founded' })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  const board = page.getByRole('region', { name: 'World map' });
+  await expect(board).toBeVisible();
+  await menu.click();
+  await page.getByRole('button', { name: 'End screen', exact: true }).click();
+  await end.getByRole('button', { name: 'Back to game' }).click();
+  await expect(board).toBeVisible();
 });
 
 test('WP-153 WP-153-AC3 AI-950 AI-960: debug autoplay supplies selectable worker overlays', async ({

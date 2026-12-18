@@ -442,6 +442,7 @@ export function EndGameScreen({
   summary,
   canContinue,
   keepPlaying,
+  returnToGame,
   openMenu,
   records,
   replayGeometry,
@@ -450,6 +451,7 @@ export function EndGameScreen({
   summary: Summary;
   canContinue: boolean;
   keepPlaying(): void;
+  returnToGame?: (() => void) | undefined;
   openMenu(action: 'menu' | 'load' | 'new'): void;
   records: readonly HallOfFameRecord[];
   replayGeometry: ReplayGeometry;
@@ -538,6 +540,11 @@ export function EndGameScreen({
         {canContinue && (
           <button type="button" onClick={keepPlaying}>
             Keep playing
+          </button>
+        )}
+        {returnToGame && (
+          <button type="button" onClick={returnToGame}>
+            Back to game
           </button>
         )}
         <button type="button" onClick={() => openMenu('load')}>

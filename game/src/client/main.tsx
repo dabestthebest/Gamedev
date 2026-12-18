@@ -282,6 +282,7 @@ function App() {
   const [debugLayer, setDebugLayer] = useState<Layer>('strategy');
   const { state, human } = game;
   const endAvailable = state.meta.phase === 'ended' || state.victory.continued;
+  const canReturnToGame = state.victory.continued && state.meta.phase !== 'ended';
   const continueGame = { type: 'ContinueAfterVictory', civ: human } as const;
   const openEndScreen = useCallback(() => {
     setEndScreen('end');
@@ -775,8 +776,13 @@ function App() {
         return;
       }
       if (!main.current || main.current.querySelector('dialog[open]')) return;
+      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (victoryOpen || endScreen) {
-        if (event.key === 'Escape' && victoryOpen) setVictoryOpen(false);
+        if (event.key === 'Escape') {
+          if (victoryOpen) setVictoryOpen(false);
+          else if (menu?.open) menu.open = false;
+          else if (canReturnToGame) setEndScreen(undefined);
+        }
         return;
       }
       if (event.key !== 'Escape') {
@@ -808,7 +814,6 @@ function App() {
         else if (key === '\\') lens.toggle('strategic');
         return;
       }
-      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (notifications.summaryOpen) notifications.setSummaryOpen(false);
       else if (menu?.open) menu.open = false;
       else if (encampment !== null) setEncampment(null);
@@ -1033,6 +1038,7 @@ function App() {
           keepPlaying={async () => {
             if (await run(continueGame, 'Continuing game.')) setEndScreen(undefined);
           }}
+          returnToGame={canReturnToGame ? () => setEndScreen(undefined) : undefined}
           openMenu={(action) => setMenuRequest({ action })}
           records={hall}
           replayGeometry={replayGeometry}
