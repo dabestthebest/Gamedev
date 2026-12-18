@@ -6,5 +6,7 @@
   "DIFF_KING_NAME": "King",
   "DIFF_KING_DESC": "AI yield and growth bonuses.",
   "DIFF_EMPEROR_NAME": "Emperor",
-  "DIFF_EMPEROR_DESC": "The largest AI yield and growth bonuses."
+  "BD_DIFFICULTY": "Difficulty",
+  "DIFF_EMPEROR_DESC": "The largest AI yield and growth bonuses.",
+  "BD_DIFFICULTY_BARBARBARIANS": "Difficulty against barbarians"
 }

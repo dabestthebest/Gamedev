@@ -1,6 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import { collectEffects } from '#rules/effects/collect.ts';
 import type { CommandHandler, RulesContext } from '#rules/engine/types.ts';
 import { eraIndex } from '#rules/eras/ages.ts';
@@ -90,10 +90,13 @@ export function influenceRate(state: Readonly<GameState>, ctx: RulesContext<Rule
     {
       content: () => [],
       providers: ctx.providedEffects ? [ctx.providedEffects] : [],
-      testCondition: () => false,
+      testCondition: ({ kind, params }) =>
+        kind === 'owner.controller' &&
+        conditionEvaluators['owner.controller'](params.is, state.civs[civ]),
     },
   );
   let pct = 0;
+  let difficulty: { pct: number; source: (typeof effects)[number]['source'] } | undefined;
   for (const { effect, source } of effects) {
     if (effect.kind === 'influence.flat' && typeof effect.params.amount === 'number')
       parts.push(
@@ -104,17 +107,27 @@ export function influenceRate(state: Readonly<GameState>, ctx: RulesContext<Rule
           source,
         ),
       );
-    if (effect.kind === 'influence.pct' && typeof effect.params.pct === 'number')
-      pct += effect.params.pct;
+    if (effect.kind === 'influence.pct' && typeof effect.params.pct === 'number') {
+      if (source.kind === 'difficulty') difficulty = { pct: effect.params.pct, source };
+      else pct += effect.params.pct;
+    }
   }
+  const subtotal = breakdown('T10', parts).total;
   if (pct)
     parts.push(
-      breakdownPart(
-        'BD_INFLUENCE_PCT',
-        effectAppliers['influence.pct'](breakdown('T10', parts).total, pct),
-        'add',
-      ),
+      breakdownPart('BD_INFLUENCE_PCT', effectAppliers['influence.pct'](subtotal, pct), 'add'),
     );
+  if (difficulty)
+    parts.push({
+      ...breakdownPart(
+        'BD_DIFFICULTY',
+        effectAppliers['influence.pct'](subtotal, pct + difficulty.pct) -
+          effectAppliers['influence.pct'](subtotal, pct),
+        'add',
+        difficulty.source,
+      ),
+      params: { difficulty: difficulty.source.id },
+    });
   return breakdown('T10', parts);
 }
 

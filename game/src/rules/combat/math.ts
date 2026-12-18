@@ -93,6 +93,28 @@ export function allianceStrength(
   );
 }
 
+export function difficultyStrength(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  opponent: CivId,
+) {
+  return (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).flatMap(
+    ({ effect, source }) =>
+      source.kind === 'difficulty' &&
+      effect.kind === 'combat.strength' &&
+      typeof effect.params.amount === 'number' &&
+      effect.when.every(({ kind, params }) =>
+        kind === 'owner.controller'
+          ? conditionEvaluators['owner.controller'](params.is, state.civs[civ])
+          : kind === 'combat.opponentOwner' &&
+            conditionEvaluators['combat.opponentOwner'](params.is, state.civs[opponent]),
+      )
+        ? [breakdownPart('BD_DIFFICULTY_BARBARIANS', effect.params.amount, 'add', source)]
+        : [],
+  );
+}
+
 export function beliefStrength(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,

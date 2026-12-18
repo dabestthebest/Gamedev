@@ -83,6 +83,8 @@ function cityYieldEffects(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
       ],
       providers: ctx.providedEffects ? [ctx.providedEffects] : [],
       testCondition: ({ kind, params }) =>
+        (kind === 'owner.controller' &&
+          conditionEvaluators['owner.controller'](params.is, state.civs[city.owner])) ||
         (kind === 'city.producing' &&
           Array.isArray(params.classes) &&
           conditionEvaluators['city.producing'](params.classes, itemClass)) ||
@@ -208,7 +210,9 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
     ) => {
       const prior = pctOf(base, rateSum);
       rateSum += rate;
-      parts.push(breakdownPart(label, pctOf(base, rateSum) - prior, 'add', source));
+      const part = breakdownPart(label, pctOf(base, rateSum) - prior, 'add', source);
+      if (source.kind === 'difficulty') part.params.difficulty = source.id;
+      parts.push(part);
     };
     for (const { effect, source } of effects) {
       if (effect.params.yield !== kind) continue;
@@ -226,7 +230,16 @@ export function cityYields(state: Readonly<GameState>, ctx: RulesContext<Ruleset
                 state.greatPeople.recruited[city.owner] ?? 0,
               )
             : 0;
-      if (rate) appendRate(source.kind === 'loyalty' ? 'BD_LOY_YIELD' : source.id, rate, source);
+      if (rate)
+        appendRate(
+          source.kind === 'loyalty'
+            ? 'BD_LOY_YIELD'
+            : source.kind === 'difficulty'
+              ? 'BD_DIFFICULTY'
+              : source.id,
+          rate,
+          source,
+        );
     }
     if (kind === 'food') parts.push(breakdownPart('BD_CITY_EATEN', -citizensEat(ctx, city), 'add'));
     else if (amenity.yield)
@@ -516,7 +529,13 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
       ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
     ].reduce(
       (sum, { effect }) =>
-        effect.kind === 'growth.pct' && !effect.when.length && typeof effect.params.pct === 'number'
+        effect.kind === 'growth.pct' &&
+        effect.when.every(
+          ({ kind, params }) =>
+            kind === 'owner.controller' &&
+            conditionEvaluators['owner.controller'](params.is, state.civs[city.owner]),
+        ) &&
+        typeof effect.params.pct === 'number'
           ? sum + effectAppliers['growth.pct']({ pct: effect.params.pct })
           : sum,
       amenity.growth,

@@ -4,7 +4,7 @@ import type { RulesContext } from './types.ts';
 
 export function difficultyRow(
   state: Pick<GameState, 'meta'>,
-  { rules }: Pick<RulesContext<Ruleset>, 'rules'>,
+  { rules }: Pick<RulesContext<Pick<Ruleset, 'difficulties'>>, 'rules'>,
 ) {
   const id = state.meta.setup.difficulty;
   const row = rules.difficulties[id];
