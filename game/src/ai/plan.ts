@@ -12,13 +12,19 @@ import {
   planCityStateProduction,
   strikeWithFreeCities,
 } from './cityStates.ts';
-import { manageCity, planCityProduction, purchaseBudget } from './civicEconomy.ts';
+import {
+  manageCity,
+  planCityProduction,
+  planLoyaltyAmenities,
+  purchaseBudget,
+} from './civicEconomy.ts';
 import { chooseAIDedication } from './dedications.ts';
 import { planDeals } from './diplomacyDeals.ts';
 import { planTreaties, updateDenial } from './diplomacyStrategy.ts';
 import { reviewFocus } from './focus.ts';
 import { recruitGreatPeople, useGreatPeople } from './greatPeople.ts';
 import { moveLanding, planLanding } from './landing.ts';
+import { buyLoyaltyPriorities, moveLoyaltyGarrisons, protectLoyaltyGarrisons } from './loyalty.ts';
 import { positionNavy, recruitNavy, sawHostileShip } from './naval.ts';
 import { scoutOperation } from './operationScout.ts';
 import { moveLandOperation, planLandOperation } from './operations.ts';
@@ -65,12 +71,18 @@ export function planCivTurn(
   civ: number,
   ctx: ReturnType<typeof createContext<Ruleset>>,
 ) {
-  const { commands, attempt, batch } = collector(state, ctx);
+  const { commands, attempt: dispatch, batch } = collector(state, ctx);
   let strategyMemory = state.ai[civ];
   const view = () => aiView(state, civ, ctx, strategyMemory);
   let war: Command | undefined;
   let recruits: Command[] = [];
+  let dealBudget = 0;
   const majorAI = state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman;
+  const guarded =
+    majorAI && ctx.rules.constants.LOY
+      ? protectLoyaltyGarrisons(state, ctx, civ, view().loyaltyWarnings(), dispatch)
+      : dispatch;
+  const attempt = (command: Command | undefined) => !!command && guarded(command);
   if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
   const initial = view();
   if (majorAI && ctx.rules.aiProfiles && ctx.rules.constants.AIPLANNING) {
@@ -135,13 +147,7 @@ export function planCivTurn(
           memory.numbers[`denialWar.${jointDeclaration.target}`] = 1;
         war = undefined;
       }
-      let remaining = result.budget;
-      if (remaining)
-        planDeals(civ, view, memory, (proposal) => {
-          if (!remaining || !attempt(proposal)) return false;
-          remaining--;
-          return true;
-        });
+      dealBudget = result.budget;
     }
   }
   const prepared = view();
@@ -252,12 +258,30 @@ export function planCivTurn(
       if (sawHostileShip(view())) numbers['naval.hostileSeen'] = 1;
       recruitNavy(state, ctx, civ, view, attempt);
     }
+    const purchase = purchaseBudget(ctx.rules, attempt);
+    if (majorAI && ctx.rules.constants.LOY) buyLoyaltyPriorities(state, ctx, view(), purchase);
+    if (strategyMemory && dealBudget)
+      planDeals(civ, view, { numbers: strategyMemory.numbers, timers }, (proposal) => {
+        if (!dealBudget || !attempt(proposal)) return false;
+        dealBudget--;
+        return true;
+      });
+    manageUnits(view, civ, attempt, purchase);
+    if (majorAI && ctx.rules.constants.LOY)
+      planLoyaltyAmenities(
+        state,
+        ctx,
+        cities,
+        view().loyaltyWarnings(),
+        cityPlans,
+        focus,
+        attempt,
+        purchase,
+      );
     for (const command of recruits)
       if (command.type === 'SetQueue' && !state.cities[command.city]?.queue.length)
         attempt(command);
     recruitScouts(view(), attempt);
-    const purchase = purchaseBudget(ctx.rules, attempt);
-    manageUnits(view, civ, attempt, purchase);
     if (majorAI && ctx.rules.constants.AIWORLD) recruitGreatPeople(civ, view, attempt, purchase);
     planCityProduction(
       state,
@@ -296,6 +320,8 @@ export function planCivTurn(
       moveLandOperation(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
       moveLanding(state, ctx, civ, { ...strategyMemory, numbers }, attempt);
     }
+    if (majorAI && ctx.rules.constants.LOY)
+      for (const unit of moveLoyaltyGarrisons(state, ctx, civ, view, attempt)) acted.add(unit);
     if (majorAI && ctx.rules.constants.AIWORLD) useGreatPeople(civ, view, attempt);
     if (religionAI) moveMissionaries(civ, view, numbers, attempt);
     if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);

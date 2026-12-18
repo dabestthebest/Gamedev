@@ -106,6 +106,7 @@ function buildingUtility(
   city: City,
   id: Building,
   buildingYieldValue?: (kind: string) => number,
+  amenityOnlyFor?: number,
 ) {
   const { AI } = ctx.rules.constants;
   const row = ctx.rules.records[id];
@@ -127,7 +128,10 @@ function buildingUtility(
   }
   const aoe = row?.aoe as { range: number; effects: CivicEffect[] } | null | undefined;
   const tile = aoe && buildingTarget(state, ctx.rules, city, id);
-  const needed = (recipient: City) => Math.max(0, -amenitySurplus(state, ctx, recipient));
+  const needed = (recipient: City) =>
+    amenityOnlyFor === undefined || amenityOnlyFor === recipient.id
+      ? Math.max(0, -amenitySurplus(state, ctx, recipient))
+      : 0;
   let neededAmenities = Math.min(amenities, needed(city));
   if (aoe && tile != null) {
     let regionalAmenities = 0;
@@ -175,7 +179,9 @@ function buildingUtility(
   const tight = city.population >= cityHousing(state, ctx, city) - 1;
   return (
     10 * neededAmenities * (AI?.AMENITY_VALUE ?? 6) +
-    housing * (tight ? (AI?.HOUSING_VALUE_TIGHT ?? 4) : (AI?.HOUSING_VALUE_LOOSE ?? 1)) +
+    (amenityOnlyFor === undefined
+      ? housing * (tight ? (AI?.HOUSING_VALUE_TIGHT ?? 4) : (AI?.HOUSING_VALUE_LOOSE ?? 1))
+      : 0) +
     yieldValue
   );
 }
@@ -220,7 +226,7 @@ function districtChoices(
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
   prep: ReturnType<typeof sciencePreparation>,
-  holySiteFirst: boolean,
+  holySiteFirst = false,
 ) {
   const assumed: AssumedSite[] = Object.entries(plans).flatMap(([id, plan]) =>
     state.cities[Number(id)]?.owner === city.owner
@@ -289,6 +295,65 @@ function districtChoices(
     );
 }
 
+function claimDistrictSite(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  tile: number,
+  purchase: ReturnType<typeof purchaseBudget>,
+) {
+  if (state.map.tiles[tile]?.city === city.id) return true;
+  const civ = city.owner;
+  const expense = goldBalance(state, ctx, civ).parts.reduce(
+    (sum, { value }) => sum - Math.min(value, 0),
+    0,
+  );
+  return (
+    state.civs[civ]!.gold >=
+      tilePrice(state, ctx, city, tile) +
+        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
+    purchase({ type: 'PurchaseTile', civ, city: city.id, tile })
+  );
+}
+
+export function planLoyaltyAmenities(
+  state: Readonly<GameState>,
+  ctx: Context,
+  cities: readonly City[],
+  warnings: ReadonlySet<number>,
+  plans: Memory['cityPlans'],
+  focus: Memory['focus'],
+  attempt: (command: Command) => boolean,
+  purchase: ReturnType<typeof purchaseBudget>,
+) {
+  const candidates = cities.filter(
+    (city) =>
+      warnings.has(city.id) &&
+      !city.captureChoice &&
+      !city.queue.length &&
+      amenitySurplus(state, ctx, city) < 0,
+  );
+  if (!candidates.length) return;
+  const civ = candidates[0]!.owner;
+  const options = legalCommands(state, civ, ctx);
+  for (const city of candidates) {
+    const buildings = options.flatMap((command) => {
+      if (command.type !== 'SetQueue' || command.city !== city.id) return [];
+      const item = command.items[0];
+      if (item?.kind !== 'building') return [];
+      const value = buildingUtility(state, ctx, city, item.id, undefined, city.id);
+      return value > 0 ? [{ command, value }] : [];
+    });
+    if (buildings.sort((a, b) => b.value - a.value).some(({ command }) => attempt(command)))
+      continue;
+    for (const { item } of districtChoices(state, ctx, city, plans, focus, () => 0)) {
+      if (baseDistrictType(ctx.rules, item.id) !== 'dist.entertainment_complex') continue;
+      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
+      if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) break;
+    }
+  }
+}
+
 export function planCityProduction(
   state: Readonly<GameState>,
   ctx: Context,
@@ -350,8 +415,6 @@ export function planCityProduction(
         (!!scoring || !projectActive(state, ctx.rules, city, item.id)))
     );
   };
-  const expense = () =>
-    goldBalance(state, ctx, civ).parts.reduce((sum, { value }) => sum - Math.min(value, 0), 0);
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
   const religionAI =
     !state.civs[civ]?.isHuman && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
@@ -540,14 +603,7 @@ export function planCityProduction(
         : undefined;
     for (const { item, priority, value } of districts) {
       if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
-      if (state.map.tiles[item.tile]?.city !== city.id) {
-        if (
-          gold() <
-            tilePrice(state, ctx, city, item.tile) + AI!.TILE_BUY_UPKEEP_TURNS! * expense() ||
-          !purchase({ type: 'PurchaseTile', civ, city: city.id, tile: item.tile })
-        )
-          continue;
-      }
+      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
       if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
     }
     const current = city.queue[0];

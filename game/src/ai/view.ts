@@ -435,6 +435,21 @@ export function aiView(
     memory,
     research: state.tech.civs[civ]?.queue ?? [],
     cities,
+    loyaltyWarnings: () => {
+      const warnings = new Set<number>();
+      for (let i = state.log.entries.length - 1; i >= 0; i--) {
+        const event = state.log.entries[i]!;
+        if (event.turn < state.meta.turn - 1) break;
+        if (
+          event.turn === state.meta.turn - 1 &&
+          event.type === 'LoyaltyWarning' &&
+          event.seenBy.includes(civ) &&
+          state.cities[event.city]?.owner === civ
+        )
+          warnings.add(event.city);
+      }
+      return warnings;
+    },
     strategy: () => strategyView(state, ctx, civ, cities, visible, distance, landing),
     diplomacy: () => {
       const { rules } = ctx;
