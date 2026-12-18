@@ -517,7 +517,6 @@ export default {
               "const": "combat.opponentOwner"
             },
             "params": {
-              "$comment": "deferred-to-WP-018",
               "type": "object",
               "required": [
                 "is"
@@ -706,6 +705,34 @@ export default {
                 "in"
               ],
               "additionalProperties": false
+            }
+          }
+        },
+        {
+          "type": "object",
+          "required": [
+            "kind",
+            "params"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "const": "owner.controller"
+            },
+            "params": {
+              "type": "object",
+              "required": [
+                "is"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "is": {
+                  "enum": [
+                    "human",
+                    "ai"
+                  ]
+                }
+              }
             }
           }
         },

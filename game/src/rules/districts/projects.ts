@@ -2,6 +2,7 @@ import { round5T10 } from '#core/fixed.ts';
 import { baseItemType } from '#data/itemFamily.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { conditionEvaluators } from '#rules/effects/_generated/kinds.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import type { BuildingId, DistrictTypeId, ProjectId, TechId } from '#rules/state/ids.ts';
 import type { City } from '#rules/state/types.ts';
@@ -57,7 +58,11 @@ export function projectProduction(
   } of ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []) {
     if (
       kind === 'production.pct' &&
-      !when.length &&
+      when.every(
+        ({ kind, params }) =>
+          kind === 'owner.controller' &&
+          conditionEvaluators['owner.controller'](params.is, state.civs[city.owner]),
+      ) &&
       params.class === 'project' &&
       (params.item == null || (Array.isArray(params.item) && params.item.includes(id))) &&
       (params.district == null ||

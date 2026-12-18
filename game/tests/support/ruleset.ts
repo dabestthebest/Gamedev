@@ -58,7 +58,18 @@ export function buildFixtureRuleset(files: Record<string, unknown>) {
         aiStartPromotions: 0,
         closeToVictoryPct: 100,
         hofPct: 100,
-        effects: Object.freeze([]),
+        effects: Object.freeze(
+          id === 'diff.chieftain'
+            ? [
+                {
+                  kind: 'production.pct',
+                  scope: 'allCities' as const,
+                  params: { class: 'wonder', pct: -20 },
+                  when: [{ kind: 'owner.controller', params: { is: 'ai' } }],
+                },
+              ]
+            : [],
+        ),
       }),
     ]),
   );

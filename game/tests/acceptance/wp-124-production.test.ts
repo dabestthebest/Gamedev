@@ -138,11 +138,15 @@ test('WP-124-AC1 WP-124-AC2 WP-124-AC6 AI-320 starts at most one wonder in the h
   expect(a.queue.some(({ kind }) => kind === 'wonder')).toBe(false);
 });
 
-test('WP-022-AC7 AI-330: Prince rush purchases account for God of the Forge production', () => {
+test('WP-022-AC7 AI-330: rush purchases account for God of the Forge and difficulty production', () => {
   const item = { kind: 'unit', id: 'unit.warrior' } as const;
-  for (const forge of [false, true]) {
+  for (const [difficulty, forge, buy] of [
+    ['diff.prince', false, true],
+    ['diff.prince', true, false],
+    ['diff.king', false, false],
+  ] as const) {
     const { state, ctx, a, setQueue } = fixture();
-    expect(state.meta.setup.difficulty).toBe('diff.prince');
+    state.meta.setup.difficulty = difficulty;
     if (forge) state.religion.pantheons[0] = 'bel.god_of_the_forge';
     setQueue(a, [item]);
     const base = cityYields(state, ctx, a).production.total;
@@ -156,7 +160,7 @@ test('WP-022-AC7 AI-330: Prince rush purchases account for God of the Forge prod
       'science',
       (command) => command?.type === 'PurchaseItem' && applyCommand(state, command, ctx).ok,
     );
-    expect(a.queue).toEqual(forge ? [item] : []);
+    expect(a.queue, `${difficulty}, forge: ${forge}`).toEqual(buy ? [] : [item]);
   }
 });
 

@@ -792,7 +792,7 @@ WP-122a registers `ai-profiles.json` as non-display data. The loader validates a
 
 WP-124m adds the required integer fields `victoryDenialMax` and `aiEnvoyKeep` to each AI profile difficulty row, using VIC-200's table 3.4 without defaults.
 
-The WP-157 serial prerequisite moves all difficulty fields to `difficulties.json` and exposes the schema-validated rows as `Ruleset.difficulties`. `buildRuleset` generates each row's Table 3.5 effects; they remain inactive until simulation effect wiring lands. The engine helper `difficultyRow(state, ctx)` reads the game's setup row and is re-exported by victory and the rules API. `Ruleset.aiProfiles` retains leader profiles only.
+The WP-157 serial prerequisite moves all difficulty fields to `difficulties.json` and exposes the schema-validated rows as `Ruleset.difficulties`. `buildRuleset` generates each row's Table 3.5 effects; victory registers their provider for major cities and civilizations. Economic collectors evaluate `owner.controller` against the target owner; combat also evaluates `combat.opponentOwner` against the actual opposing owner. The engine helper `difficultyRow(state, ctx)` reads the game's setup row and is re-exported by victory and the rules API. `Ruleset.aiProfiles` retains leader profiles only.
 
 Focus and posture constants in `AIPLANNING` retain their authored integer turns, scores, distances and percentages. They do not change the existing `AI` namespace. `RAZE_LOYALTY_CHANGE` is whole loyalty per turn; consumers convert it to tenths to compare with the capture preview.
 

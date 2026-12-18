@@ -27,9 +27,8 @@ import {
   placeDistrictSite,
   setSiteProgress,
 } from '#rules/districts/sites.ts';
-import { difficultyRow } from '#rules/engine/difficulty.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
-import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
+import { conditionEvaluators, effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
 import { ownCoastalCenter } from '#rules/movement/naval.ts';
 import type {
@@ -535,12 +534,13 @@ function cityItemEffects(
 ) {
   return (ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []).filter(
     ({ effect }) =>
-      effect.when.every(
-        ({ kind, params }) =>
-          kind === 'item.era' &&
-          item?.kind === 'unit' &&
-          Array.isArray(params.in) &&
-          params.in.includes(String(ctx.rules.records[item.id]?.era)),
+      effect.when.every(({ kind, params }) =>
+        kind === 'owner.controller'
+          ? conditionEvaluators['owner.controller'](params.is, state.civs[city.owner])
+          : kind === 'item.era' &&
+            item?.kind === 'unit' &&
+            Array.isArray(params.in) &&
+            params.in.includes(String(ctx.rules.records[item.id]?.era)),
       ),
   );
 }
@@ -552,22 +552,19 @@ export function itemProduction(
   item: Exclude<QueueItem, { kind: 'project' | 'wonder' }>,
   base: number,
 ) {
-  if (item.kind !== 'unit' && item.kind !== 'district') return base;
-  const cls =
-    item.kind === 'unit'
-      ? unitItemClass(ctx.rules, item.id)
-      : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
-        ? 'district'
-        : null;
+  const cls = item.kind === 'unit' ? unitItemClass(ctx.rules, item.id) : item.kind;
   const pct = cityItemEffects(state, ctx, city, item).reduce(
-    (sum, { effect }) =>
+    (sum, { effect, source }) =>
       effect.kind === 'production.pct' &&
       cls !== null &&
       effect.params.class === cls &&
       effect.params.district === undefined &&
-      (item.kind === 'unit'
-        ? matchesItem(ctx.rules, item, effect.params.item)
-        : effect.params.item === undefined) &&
+      (source.kind === 'difficulty' ||
+        (item.kind === 'unit'
+          ? matchesItem(ctx.rules, item, effect.params.item)
+          : item.kind === 'district' &&
+            (ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct') &&
+            effect.params.item === undefined)) &&
       typeof effect.params.pct === 'number'
         ? sum + effect.params.pct
         : sum,
@@ -583,20 +580,16 @@ function wonderProduction(
   item: Extract<QueueItem, { kind: 'wonder' }>,
   base: number,
 ) {
-  const owner = state.civs[city.owner]!;
-  const penalty =
-    owner.isHuman || owner.kind !== 'major' ? 0 : Math.min(0, difficultyRow(state, ctx).aiYieldPct);
   const pct = cityItemEffects(state, ctx, city, item).reduce(
-    (sum, { effect, source }) =>
+    (sum, { effect }) =>
       effect.kind === 'production.pct' &&
       effect.params.class === 'wonder' &&
       matchesFilter(effect.params.item, item.id) &&
       effect.params.district === undefined &&
-      source.kind !== 'difficulty' &&
       typeof effect.params.pct === 'number'
         ? sum + effect.params.pct
         : sum,
-    penalty,
+    0,
   );
   return Math.floor((base * Math.max(0, 100 + pct)) / 100);
 }
