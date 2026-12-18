@@ -2,7 +2,7 @@ import { expect, test } from 'vitest';
 import { planCityProduction } from '#ai/civicEconomy.ts';
 import { initialMemory } from '#ai/posture.ts';
 import { aiView } from '#ai/view.ts';
-import { applyCommand } from '#rules/api.ts';
+import { applyCommand, goldBalance } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
@@ -89,10 +89,10 @@ test('WP-153-AC2 AI-310 AI-930: rank a needed Warrior with the Library and Build
   expect(city.queue[0]).toEqual({ kind: 'unit', id: 'unit.warrior' });
 });
 
-function reinforcementFixture(defending = false) {
+function reinforcementFixture(defending = false, fixtureRules = rules) {
   const civ = 1;
   const { state, ctx, tiles, units } = makeState(['gAgIg.g.g.gBg.'], {
-    rules,
+    rules: fixtureRules,
     turn: 30,
     activeCiv: civ,
     units: {
@@ -157,4 +157,25 @@ test('WP-153-AC2 AI-310: defend recruits beyond the peacetime target', () => {
   for (const city of cities) city.overflow = 1000;
   plan();
   expect(cities[0]!.queue[0]).toEqual({ kind: 'unit', id: 'unit.swordsman' });
+});
+
+test('WP-153-AC2 AI-310: queued reinforcements reserve the shared upkeep surplus', () => {
+  const upkeep = 40;
+  const expensiveArmy = {
+    ...rules,
+    records: {
+      ...rules.records,
+      'unit.swordsman': { ...rules.records['unit.swordsman']!, upkeep },
+    },
+  };
+  const { state, ctx, cities, civ, plan } = reinforcementFixture(false, expensiveArmy);
+  expect(goldBalance(state, ctx, civ).total).toBeGreaterThanOrEqual(upkeep);
+  expect(goldBalance(state, ctx, civ).total).toBeLessThan(2 * upkeep);
+  for (const city of cities) city.overflow = 1000;
+  plan();
+  expect(
+    cities
+      .map(({ queue }) => queue[0])
+      .filter((item) => item?.kind === 'unit' && item.id === 'unit.swordsman'),
+  ).toHaveLength(1);
 });

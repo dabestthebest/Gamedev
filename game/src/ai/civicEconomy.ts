@@ -574,7 +574,18 @@ export function planCityProduction(
           String(ctx.rules.records[type]?.class),
         ),
       ).length;
-      const netGold = goldBalance(state, ctx, civ).total;
+      const upkeep = (id: (typeof queued)[number]['id']) =>
+        Number(ctx.rules.records[id]?.upkeep ?? 0);
+      const queuedUpkeep = queued.reduce((sum, { id }) => sum + upkeep(id), 0);
+      const balanceByUpkeep = new Map<number, number>();
+      const affordable = (id: (typeof queued)[number]['id']) => {
+        const extra = upkeep(id);
+        if (defending || extra === 0) return true;
+        const total = queuedUpkeep + extra;
+        if (!balanceByUpkeep.has(total))
+          balanceByUpkeep.set(total, goldBalance(state, ctx, civ, undefined, total).total);
+        return balanceByUpkeep.get(total)! >= 0;
+      };
       const types = local.flatMap((command) => {
         const item = command.items[0];
         if (item?.kind !== 'unit') return [];
@@ -591,7 +602,7 @@ export function planCityProduction(
               resource,
               queued.filter(({ id }) => requiredResource(ctx.rules, id) === resource).length,
             )) ||
-          (!defending && Number(row.upkeep ?? 0) > 0 && netGold < Number(row.upkeep)) ||
+          !affordable(item.id) ||
           !validateCommand(state, command, ctx).ok
         )
           return [];
