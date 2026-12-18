@@ -14,6 +14,8 @@ export function installGameDebug(game: Controller, autoplay: (rounds: number) =>
     getAI: game.debugInfo,
     hash: () => hashState(game.state),
     errors: game.errors,
+    exportCommandLog: () =>
+      JSON.stringify(game.commandLog(import.meta.env.VITE_BUILD_ID || 'local')),
     autoplay,
   };
   const target = window as Window & { __game?: typeof api };
