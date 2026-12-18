@@ -160,7 +160,7 @@ export function aiView(
   let resources: ReturnType<typeof resourcesOf> | undefined;
   const landMilitary = () =>
     ownUnits().filter((unit) => unitSlot(ctx.rules, unit.type) === 'military');
-  const militaryTarget = () => {
+  const militaryTarget = (threatenedCities?: number) => {
     const AI = ctx.rules.constants.AI!;
     const aggression = (memory?.numbers['pers.aggression'] ?? 100) / 100;
     const domination = memory?.focus === 'domination';
@@ -169,17 +169,19 @@ export function aiView(
       const pair = state.diplomacy.pairs[`${Math.min(civ, other.id)}:${Math.max(civ, other.id)}`];
       return pair?.met != null && (other.isHuman || pair.status === 'war');
     });
+    const garrisonNeed = cities.length + Number(metHostile);
     return Math.min(
       AI?.MIL_CAP_MAX ?? 25,
       (AI?.MIL_CAP_BASE ?? 4) + (AI?.MIL_CAP_PER_CITY ?? 2) * cities.length,
-      cities.length +
-        Number(metHostile) +
-        Math.floor(
-          cities.length *
-            (AI!.MIL_RESERVE_PER_CITY_PCT! / 100) *
-            aggression *
-            (domination ? AI!.MIL_DOMINATION_MULT! / 100 : 1),
-        ),
+      threatenedCities !== undefined && memory?.posture === 'defend'
+        ? garrisonNeed + threatenedCities + 2
+        : garrisonNeed +
+            Math.floor(
+              cities.length *
+                (AI!.MIL_RESERVE_PER_CITY_PCT! / 100) *
+                aggression *
+                (domination ? AI!.MIL_DOMINATION_MULT! / 100 : 1),
+            ),
     );
   };
   const scoutScore = (tile: number) => {

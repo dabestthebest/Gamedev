@@ -10,6 +10,20 @@ export const leaderAgenda = (id: string) => ({
   name: strings[key(id, 'AGENDA_NAME')],
   description: strings[key(id, 'AGENDA_DESC')],
 });
+const traits = ['expansion', 'aggression', 'science', 'builder', 'loyalty'] as const;
+
+export function personalityWords(rules: Ruleset, leader: string) {
+  const base = rules.leaders?.[leader]?.aiPersonality;
+  const low = rules.constants.CIV?.PERSONALITY_WORD_LOW;
+  const high = rules.constants.CIV?.PERSONALITY_WORD_HIGH;
+  if (!base || typeof base !== 'object' || low === undefined || high === undefined) return [];
+  return traits.flatMap((trait) => {
+    const value = (base as Partial<Record<(typeof traits)[number], unknown>>)[trait];
+    if (typeof value !== 'number') return [];
+    const key = value < low ? 'UI_PERS_LOW' : value > high ? 'UI_PERS_HIGH' : 'UI_PERS_MODERATE';
+    return [{ trait, word: strings[key] }];
+  });
+}
 export const agendaReason = (id: string, params?: Readonly<Record<string, string | number>>) =>
   (strings[id] ?? id).replace(/\{(\w+)\}/g, (placeholder, name: string) => {
     const param = params?.[name];

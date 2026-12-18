@@ -769,6 +769,8 @@ function App() {
         </button>
       )}
       <MatchMenu
+        rules={rules}
+        openLeader={civilopedia.open}
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
         civilization={state.meta.setup.players[0]!.civType}

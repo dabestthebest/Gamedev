@@ -3,7 +3,7 @@ import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { CivId } from '#rules/state/ids.ts';
 
-export { hasFreeResourceSlot, shortages } from './supply.ts';
+export { hasFreeResourceSlot, requiredResource, shortages } from './supply.ts';
 export { upgradePreview } from './upgrades.ts';
 
 export function militaryPower(state: Readonly<GameState>, rules: Ruleset, civ: CivId) {

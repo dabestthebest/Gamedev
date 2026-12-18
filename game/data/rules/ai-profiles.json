@@ -93,6 +93,7 @@
   },
   "difficulties": {
     "diff.chieftain": {
+      "aiTopChoices": 3,
       "warGraceTurn": 50,
       "aiWarMotivation": -10,
       "victoryDenialMax": 1,
@@ -100,6 +101,7 @@
       "ratioHumanDivisorPct": 100
     },
     "diff.prince": {
+      "aiTopChoices": 1,
       "warGraceTurn": 24,
       "aiWarMotivation": 0,
       "victoryDenialMax": 1,
@@ -107,6 +109,7 @@
       "ratioHumanDivisorPct": 100
     },
     "diff.king": {
+      "aiTopChoices": 1,
       "warGraceTurn": 16,
       "aiWarMotivation": 0,
       "victoryDenialMax": 3,
@@ -114,6 +117,7 @@
       "ratioHumanDivisorPct": 123
     },
     "diff.emperor": {
+      "aiTopChoices": 1,
       "warGraceTurn": 10,
       "aiWarMotivation": 0,
       "victoryDenialMax": 3,

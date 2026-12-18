@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import type { Ruleset } from '#data/ruleset.ts';
 import { contentEntry, empireName } from './empireContent.ts';
+import { LeaderPersonality } from './leaderPersonality.tsx';
 import { Tooltip } from './tooltip.tsx';
 import type { TooltipTrigger } from './tooltip.tsx';
 
@@ -87,7 +88,11 @@ export function useCivilopedia(rules: Ruleset, closeLabel = 'Close') {
             <h2>{entry.name}</h2>
             {entry.era && <p>Era: {entry.era}</p>}
             {entry.description && <p>{entry.description}</p>}
-            <p>Unlocked by: {entry.unlockedBy.join(', ') || '—'}</p>
+            {entry.id.startsWith('ldr.') ? (
+              <LeaderPersonality rules={rules} leader={entry.id} />
+            ) : (
+              <p>Unlocked by: {entry.unlockedBy.join(', ') || '—'}</p>
+            )}
           </>
         )}
         <button type="button" onClick={() => dialog.current?.close()}>

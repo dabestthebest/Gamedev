@@ -22,12 +22,14 @@ import {
   projectActive,
   specialistOptions,
   tilePrice,
+  unitSlot,
   validateCommand,
   waterHousing,
   wonderTurns,
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
+import { hasFreeResourceSlot, requiredResource } from '#rules/units/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
 import { productionValue } from './productionValue.ts';
 import { aiView } from './view.ts';
@@ -46,7 +48,7 @@ type CivicEffect = {
 
 export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => boolean) {
   let remaining = rules.constants.AI!.AI_PURCHASES_PER_TURN!;
-  return (
+  const purchase = (
     command: Extract<
       Command,
       {
@@ -59,6 +61,7 @@ export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => bo
     remaining--;
     return true;
   };
+  return Object.assign(purchase, { available: () => remaining > 0 });
 }
 
 export function manageCity(
@@ -295,6 +298,29 @@ function districtChoices(
     );
 }
 
+function districtSitePurchase(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  tile: number,
+  purchase: ReturnType<typeof purchaseBudget>,
+) {
+  if (!purchase.available()) return;
+  const civ = city.owner;
+  const expense = goldBalance(state, ctx, civ).parts.reduce(
+    (sum, { value }) => sum - Math.min(value, 0),
+    0,
+  );
+  const command = { type: 'PurchaseTile', civ, city: city.id, tile } as const;
+  if (
+    state.civs[civ]!.gold >=
+      tilePrice(state, ctx, city, tile) +
+        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
+    validateCommand(state, command, ctx).ok
+  )
+    return command;
+}
+
 function claimDistrictSite(
   state: Readonly<GameState>,
   ctx: Context,
@@ -303,17 +329,8 @@ function claimDistrictSite(
   purchase: ReturnType<typeof purchaseBudget>,
 ) {
   if (state.map.tiles[tile]?.city === city.id) return true;
-  const civ = city.owner;
-  const expense = goldBalance(state, ctx, civ).parts.reduce(
-    (sum, { value }) => sum - Math.min(value, 0),
-    0,
-  );
-  return (
-    state.civs[civ]!.gold >=
-      tilePrice(state, ctx, city, tile) +
-        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
-    purchase({ type: 'PurchaseTile', civ, city: city.id, tile })
-  );
+  const command = districtSitePurchase(state, ctx, city, tile, purchase);
+  return command !== undefined && purchase(command);
 }
 
 export function planLoyaltyAmenities(
@@ -372,6 +389,10 @@ export function planCityProduction(
   const { AI, AIPLANNING, AIWORLD } = ctx.rules.constants;
   const productionView = view ?? aiView(state, civ, ctx);
   const scoring = productionValue(state, ctx, civ, focus, productionView);
+  const militaryValue =
+    scoring && state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman
+      ? AI?.MIL_VALUE
+      : undefined;
   const warnings = scoring ? productionView.wonderRaceWarnings() : [];
   const production = (city: City) => cityYields(state, ctx, city).production.total;
   const wonderCity = scoring
@@ -525,10 +546,81 @@ export function planCityProduction(
     });
     const normal = local.filter(
       ({ items: [item] }) =>
-        item?.kind !== 'wonder' && item?.kind !== 'repair' && !districtProject(item),
+        item?.kind !== 'wonder' &&
+        item?.kind !== 'repair' &&
+        !districtProject(item) &&
+        !(
+          militaryValue !== undefined &&
+          item?.kind === 'unit' &&
+          unitSlot(ctx.rules, item.id) === 'military'
+        ),
     );
     const canStartWonder = city.id === wonderCity && !wonderQueued(city);
-    const best = local
+    const military = () => {
+      if (militaryValue === undefined) return;
+      const { landMilitary, militaryTarget, hostileMilitary } = productionView.automation;
+      const queued = productionView.cities.flatMap((entry) =>
+        entry.id === city.id ? [] : entry.queue.filter((item) => item.kind === 'unit'),
+      );
+      const landQueued = queued.filter((item) => unitSlot(ctx.rules, item.id) === 'military');
+      const defending = productionView.memory?.posture === 'defend';
+      const threatenedCities = defending
+        ? productionView.strategy().threat.filter(({ threatened }) => threatened).length
+        : undefined;
+      const deficit = militaryTarget(threatenedCities) - landMilitary().length - landQueued.length;
+      if (deficit <= 0) return;
+      const cavalry = hostileMilitary().filter(({ type }) =>
+        ['uclass.light_cavalry', 'uclass.heavy_cavalry'].includes(
+          String(ctx.rules.records[type]?.class),
+        ),
+      ).length;
+      const upkeep = (id: (typeof queued)[number]['id']) =>
+        Number(ctx.rules.records[id]?.upkeep ?? 0);
+      const queuedUpkeep = queued.reduce((sum, { id }) => sum + upkeep(id), 0);
+      const balanceByUpkeep = new Map<number, number>();
+      const affordable = (id: (typeof queued)[number]['id']) => {
+        const extra = upkeep(id);
+        if (defending || extra === 0) return true;
+        const total = queuedUpkeep + extra;
+        if (!balanceByUpkeep.has(total))
+          balanceByUpkeep.set(total, goldBalance(state, ctx, civ, undefined, total).total);
+        return balanceByUpkeep.get(total)! >= 0;
+      };
+      const types = local.flatMap((command) => {
+        const item = command.items[0];
+        if (item?.kind !== 'unit') return [];
+        const row = ctx.rules.records[item.id];
+        const resource = requiredResource(ctx.rules, item.id);
+        if (
+          (row?.class !== 'uclass.melee' && row?.class !== 'uclass.anti_cavalry') ||
+          (row.civ != null && row.civ !== state.civs[civ]?.civType) ||
+          (resource !== null &&
+            !hasFreeResourceSlot(
+              state,
+              ctx,
+              civ,
+              resource,
+              queued.filter(({ id }) => requiredResource(ctx.rules, id) === resource).length,
+            )) ||
+          !affordable(item.id) ||
+          !validateCommand(state, command, ctx).ok
+        )
+          return [];
+        return [
+          {
+            command,
+            preferred: cavalry >= 2 && row.class === 'uclass.anti_cavalry',
+            cs: Number(row.cs ?? 0),
+          },
+        ];
+      });
+      const best = types.sort(
+        (a, b) => Number(b.preferred) - Number(a.preferred) || b.cs - a.cs,
+      )[0];
+      return best && { command: best.command, value: 10 * militaryValue * deficit };
+    };
+    const militaryCandidate = military();
+    const ranked = local
       .flatMap((command) => {
         const item = command.items[0];
         const project = projectValue(command);
@@ -560,7 +652,18 @@ export function planCityProduction(
               ),
             },
           ];
-        if (item?.kind !== 'unit' || item.id !== 'unit.builder' || !wantedBuilders) return [];
+        if (item?.kind !== 'unit') return [];
+        if (militaryCandidate?.command === command)
+          return [
+            {
+              command,
+              value: timed(
+                militaryCandidate.value,
+                productionRemaining(state, ctx.rules, city, item),
+              ),
+            },
+          ];
+        if (item.id !== 'unit.builder' || !wantedBuilders) return [];
         const have =
           Object.values(state.units).filter(
             (unit) => unit.owner === civ && unit.type === 'unit.builder',
@@ -573,7 +676,8 @@ export function planCityProduction(
           ? [{ command, value: timed(value, productionRemaining(state, ctx.rules, city, item)) }]
           : [];
       })
-      .sort((a, b) => b.value - a.value)[0];
+      .sort((a, b) => b.value - a.value);
+    const best = ranked[0];
     const districts = districtChoices(state, ctx, city, plans, focus, prep, holySiteFirst())
       .map((entry) => {
         if (!scoring) return entry;
@@ -601,11 +705,44 @@ export function planCityProduction(
             })
             .sort((a, b) => b.value - a.value)[0]?.command
         : undefined;
-    for (const { item, priority, value } of districts) {
-      if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
-      if (!claimDistrictSite(state, ctx, city, item.tile, purchase)) continue;
-      if (attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })) return;
-    }
+    const districtQueue = (item: (typeof districts)[number]['item']): Queue => ({
+      type: 'SetQueue',
+      civ,
+      city: city.id,
+      items: [item],
+      repeat: false,
+    });
+    const queueDistrict = (item: (typeof districts)[number]['item']) =>
+      claimDistrictSite(state, ctx, city, item.tile, purchase) && attempt(districtQueue(item));
+    if (scoring && scoring.topChoices > 1) {
+      for (const { item, priority } of districts) if (priority && queueDistrict(item)) return;
+      const candidates = [
+        ...ranked
+          .filter(
+            ({ command, value }) =>
+              (!fallback || value >= threshold) && validateCommand(state, command, ctx).ok,
+          )
+          .map(({ command, value }) => ({ value, start: () => queue(city, command) })),
+        ...districts
+          .filter(
+            ({ item, priority, value }) =>
+              !priority &&
+              value > 0 &&
+              (!fallback || value >= threshold) &&
+              (state.map.tiles[item.tile]?.city === city.id
+                ? validateCommand(state, districtQueue(item), ctx).ok
+                : ctx.itemGate(state, ctx, city.id, item, 'queue') === null &&
+                  districtSitePurchase(state, ctx, city, item.tile, purchase) !== undefined),
+          )
+          .map(({ item, value }) => ({ value, start: () => queueDistrict(item) })),
+      ].sort((a, b) => b.value - a.value);
+      const [selected] = candidates.splice(scoring.pickRank(candidates.length), 1);
+      if (selected?.start() || candidates.some(({ start }) => start())) return;
+    } else
+      for (const { item, priority, value } of districts) {
+        if (!priority && (value <= (best?.value ?? 0) || (fallback && value < threshold))) break;
+        if (queueDistrict(item)) return;
+      }
     const current = city.queue[0];
     const item = fallback?.items[0];
     if (current?.kind === 'project' && item?.kind === 'project' && current.id === item.id) return;

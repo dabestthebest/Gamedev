@@ -30,6 +30,7 @@ export function goldBalance(
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   scratch?: TreasuryScratch,
+  additionalUnitUpkeep = 0,
 ) {
   if (state.civs[civ]?.kind !== 'major') return breakdown('T10', []);
   const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
@@ -56,7 +57,10 @@ export function goldBalance(
   const buildingsCost = districts
     .flatMap(({ buildings }) => buildings)
     .reduce((sum, { id }) => sum + maintenance(id), 0);
-  const perUnit = unitUpkeep(state, ctx, civ).reduce((sum, { upkeep }) => sum + upkeep, 0);
+  const perUnit = unitUpkeep(state, ctx, civ).reduce(
+    (sum, { upkeep }) => sum + upkeep,
+    additionalUnitUpkeep,
+  );
   const unitBase = Math.floor(
     (perUnit * (ctx.rules.constants.UNIT?.UNIT_UPKEEP_SCALE ?? 100)) / 100,
   );

@@ -1,10 +1,15 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { Ruleset } from '#data/ruleset.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import type { GameSetup, GameSetupInput } from '#rules/api.ts';
+import { empireName } from './empireContent.ts';
+import { LeaderPersonality } from './leaderPersonality.tsx';
 import { matchSeed } from './matchSeed.ts';
 import { SaveBrowser } from './saveBrowser.tsx';
 
 interface Props {
+  rules: Ruleset;
+  openLeader(id: string): void;
   seed: string;
   mapType: GameSetup['mapType'];
   civilization: GameSetup['players'][number]['civType'];
@@ -38,6 +43,7 @@ export function MatchMenu(props: Props) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const disabled = pending || props.disabled;
+  const leader = props.rules.civs?.[civilization]?.leader;
   async function invoke(action: () => void | Promise<void>) {
     setError('');
     setPending(true);
@@ -92,6 +98,14 @@ export function MatchMenu(props: Props) {
           </select>
         </label>
         <button disabled={disabled}>New Game</button>
+        {typeof leader === 'string' && (
+          <section aria-label="Selected leader">
+            <button type="button" onClick={() => props.openLeader(leader)}>
+              Civilopedia: {empireName(leader)}
+            </button>
+            <LeaderPersonality rules={props.rules} leader={leader} />
+          </section>
+        )}
       </form>
       <div>
         <button type="button" disabled={disabled} onClick={() => void invoke(props.save)}>

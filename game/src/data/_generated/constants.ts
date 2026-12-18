@@ -41,6 +41,7 @@ export interface Constants {
     MIL_CAP_PER_CITY: number;
     MIL_DOMINATION_MULT: Pct;
     MIL_RESERVE_PER_CITY_PCT: Pct;
+    MIL_VALUE: number;
     POLICY_FINISH_BONUS: number;
     POLICY_FOCUS_BONUS: number;
     POLICY_SWITCH_MARGIN: number;
@@ -282,6 +283,8 @@ export interface Constants {
     MADRASA_HOUSING: T10;
     MADRASA_SCIENCE: T10;
     OPTIMUS_DISLIKE_PCT: Pct;
+    PERSONALITY_WORD_HIGH: Pct;
+    PERSONALITY_WORD_LOW: Pct;
     ROME_ROAD_RANGE: number;
     SEOWON_BASE_ADJ: T10;
     SEOWON_DISTRICT_ADJ: T10;
