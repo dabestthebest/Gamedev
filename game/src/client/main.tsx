@@ -13,6 +13,7 @@ import {
   promiseBreaks,
   religionDashboard,
   validateCommand,
+  victoryProgress,
 } from '#rules/api.ts';
 import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
@@ -32,6 +33,7 @@ import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { strings } from '#client/state/strings.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
+import { VictoryProgressScreen } from '#client/ui/victoryProgress.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { CityStateActions } from '#client/ui/cityStateActions.tsx';
 import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
@@ -263,6 +265,7 @@ function App() {
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
+  const [victoryOpen, setVictoryOpen] = useState(false);
   const [debugCiv, setDebugCiv] = useState<number>();
   const [debugLayer, setDebugLayer] = useState<Layer>('strategy');
   const { state, human } = game;
@@ -712,6 +715,11 @@ function App() {
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
+      if (event.key === 'F8' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        if (!event.repeat) setVictoryOpen((open) => !open);
+        return;
+      }
       if (!main.current || main.current.querySelector('dialog[open]')) return;
       if (event.key !== 'Escape') {
         if (
@@ -776,6 +784,36 @@ function App() {
           <p class="eyebrow">Strategy sandbox</p>
           <h1>Browser 4X</h1>
         </div>
+        <button
+          class="victory-toggle"
+          type="button"
+          aria-keyshortcuts="F8"
+          aria-haspopup="dialog"
+          aria-expanded={victoryOpen}
+          aria-label={
+            state.victory.warnings.length
+              ? 'Victory progress (F8), warning'
+              : 'Victory progress (F8)'
+          }
+          onClick={() => setVictoryOpen(true)}
+        >
+          <svg
+            class="victory-icon"
+            aria-hidden="true"
+            width="1em"
+            height="1em"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v6m-4 1h8" />
+          </svg>{' '}
+          Victory (F8)
+          {state.victory.warnings.length > 0 && <span class="victory-dot" aria-hidden="true" />}
+        </button>
         <div class="turn">
           <strong>
             Turn <Num value={state.meta.turn} />
@@ -783,6 +821,14 @@ function App() {
           <span>Seed {state.meta.setup.seed}</span>
         </div>
       </header>
+      {victoryOpen && (
+        <VictoryProgressScreen
+          state={state}
+          ctx={displayContext}
+          progress={victoryProgress(state, displayContext, 0)}
+          close={() => setVictoryOpen(false)}
+        />
+      )}
       <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
         Diplomacy
       </button>
