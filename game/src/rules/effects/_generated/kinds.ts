@@ -89,10 +89,12 @@ import { evaluate as conditionEvaluators4 } from '../conditions/city.producing.t
 import { evaluate as conditionEvaluators5 } from '../conditions/civ.eraAtLeast.ts';
 import { evaluate as conditionEvaluators6 } from '../conditions/civ.noMajorWar.ts';
 import { evaluate as conditionEvaluators7 } from '../conditions/combat.opponentCommonEnemy.ts';
-import { evaluate as conditionEvaluators8 } from '../conditions/combat.targetFollowsOwnReligion.ts';
-import { evaluate as conditionEvaluators9 } from '../conditions/hasDistrict.ts';
-import { evaluate as conditionEvaluators10 } from '../conditions/tile.followsOwnReligion.ts';
-import { evaluate as conditionEvaluators11 } from '../conditions/tile.terrain.ts';
+import { evaluate as conditionEvaluators8 } from '../conditions/combat.opponentOwner.ts';
+import { evaluate as conditionEvaluators9 } from '../conditions/combat.targetFollowsOwnReligion.ts';
+import { evaluate as conditionEvaluators10 } from '../conditions/hasDistrict.ts';
+import { evaluate as conditionEvaluators11 } from '../conditions/owner.controller.ts';
+import { evaluate as conditionEvaluators12 } from '../conditions/tile.followsOwnReligion.ts';
+import { evaluate as conditionEvaluators13 } from '../conditions/tile.terrain.ts';
 
 export const conditionEvaluators = {
   'city.acquired': conditionEvaluators0,
@@ -103,10 +105,12 @@ export const conditionEvaluators = {
   'civ.eraAtLeast': conditionEvaluators5,
   'civ.noMajorWar': conditionEvaluators6,
   'combat.opponentCommonEnemy': conditionEvaluators7,
-  'combat.targetFollowsOwnReligion': conditionEvaluators8,
-  'hasDistrict': conditionEvaluators9,
-  'tile.followsOwnReligion': conditionEvaluators10,
-  'tile.terrain': conditionEvaluators11,
+  'combat.opponentOwner': conditionEvaluators8,
+  'combat.targetFollowsOwnReligion': conditionEvaluators9,
+  'hasDistrict': conditionEvaluators10,
+  'owner.controller': conditionEvaluators11,
+  'tile.followsOwnReligion': conditionEvaluators12,
+  'tile.terrain': conditionEvaluators13,
 } as const;
 
 export const deferredEffects: Readonly<Partial<Record<string, string>>> = {
@@ -142,7 +146,6 @@ export const deferredConditions: Readonly<Partial<Record<string, string>>> = {
   "combat.opponentFortified": "deferred-to-WP-059",
   "combat.opponentKind": "deferred-to-WP-059",
   "combat.opponentOnDistrictOrFort": "deferred-to-WP-059",
-  "combat.opponentOwner": "deferred-to-WP-018",
   "combat.ownOnDistrictOrFort": "deferred-to-WP-059",
   "combat.ownTile": "deferred-to-WP-059",
   "combat.role": "deferred-to-WP-059",

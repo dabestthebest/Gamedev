@@ -32,6 +32,7 @@ import {
 import { cityStrikeBase } from './strike.ts';
 import {
   allianceStrength,
+  difficultyStrength,
   beliefStrength,
   cityAttackStrength,
   damage,
@@ -276,6 +277,9 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
     parts.push(
       ...allianceStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),
     );
+    parts.push(
+      ...difficultyStrength(state, ctx, unit.owner, defending ? attacker.owner : defenderOwner),
+    );
     if (!defending && 'wallHp' in opponent) parts.push(...cityAttackStrength(state, ctx, unit));
     add('BD_COMBAT_WOUNDS', -woundPenalty(rules, unit.hp, number(rules, 'UNIT_MAX_HP', 100)));
     return strengthBreakdown(parts);
@@ -291,6 +295,7 @@ function strengths(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, fight
       base!,
       breakdownPart('BD_COMBAT_WALLS', wallBonus, 'add'),
       ...sites,
+      ...difficultyStrength(state, ctx, defenderOwner, attacker.owner),
       breakdownPart(
         'BD_COMBAT_WOUNDS',
         -woundPenalty(

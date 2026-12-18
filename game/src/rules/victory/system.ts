@@ -4,6 +4,7 @@ import { victoryProject } from '#rules/districts/projects.ts';
 import type { EngineSystem } from '#rules/engine/types.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { resolveEnd } from './domination.ts';
+import { difficultyEffects } from './effects.ts';
 import { checkElimination } from './elimination.ts';
 import { mark, recordHistory } from './history.ts';
 import { testWarnings } from './progress.ts';
@@ -96,7 +97,7 @@ const system = {
   settle: null,
   invariants: [],
   itemGates: [victoryProjectGate],
-  effectProviders: [],
+  effectProviders: [difficultyEffects],
   blockers: null,
   init(state: GameState, ctx: RulesContext<Ruleset>) {
     for (const { id, owner, tile } of Object.values(state.cities)) {
@@ -109,7 +110,7 @@ const system = {
   init: (state: GameState, ctx: RulesContext<Ruleset>) => void;
   roundSteps: object;
   itemGates: [typeof victoryProjectGate];
-  effectProviders: [];
+  effectProviders: [typeof difficultyEffects];
   blockers: null;
 };
 

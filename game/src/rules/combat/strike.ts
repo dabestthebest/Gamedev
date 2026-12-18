@@ -13,6 +13,7 @@ import {
   beliefStrength,
   damage,
   defenseBase,
+  difficultyStrength,
   drawCombat,
   strengthBreakdown,
   terrainDefense,
@@ -116,6 +117,7 @@ function structureStrikeStrength(
   return strengthBreakdown([
     ...cityStrikeBase(state, ctx, city, tile),
     ...allianceStrength(state, ctx, city.owner, target),
+    ...difficultyStrength(state, ctx, city.owner, target),
   ]);
 }
 
@@ -138,6 +140,7 @@ function strengths(
   defense.push(...localStrength(state, ctx, defender));
   defense.push(...beliefStrength(state, ctx, defender, source.tile, 'defend'));
   defense.push(...allianceStrength(state, ctx, defender.owner, city.owner));
+  defense.push(...difficultyStrength(state, ctx, defender.owner, city.owner));
   add('BD_COMBAT_WOUNDS', -woundPenalty(rules, defender.hp, number(rules, 'UNIT_MAX_HP', 100)));
   return {
     attacker: structureStrikeStrength(state, ctx, city, source.tile, defender.owner),

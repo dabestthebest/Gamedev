@@ -11,6 +11,7 @@ import { allocateId } from '#rules/state/allocate.ts';
 import type { DistrictTypeId, UnitTypeId } from '#rules/state/ids.ts';
 import type { City, Unit } from '#rules/state/types.ts';
 import { initialCharges } from '#rules/tiles/charges.ts';
+import { grantPromotionLevel } from './experience.ts';
 
 export { hasStackSlot, unitSlot } from '#rules/movement/stack.ts';
 
@@ -155,7 +156,7 @@ export function createUnit(state: GameState, ctx: RulesContext<Ruleset>, spec: C
 
 export function addStartingUnits(state: GameState, ctx: RulesContext<Ruleset>) {
   const { map } = state;
-  const { aiExtraStartUnits } = difficultyRow(state, ctx);
+  const { aiExtraStartUnits, aiStartPromotions } = difficultyRow(state, ctx);
   for (const civ of state.civs) {
     if (civ.kind !== 'major') continue;
     const start = map.starts[civ.id]!;
@@ -174,21 +175,23 @@ export function addStartingUnits(state: GameState, ctx: RulesContext<Ruleset>) {
         (i) => isPassableLand(state, i) && hasStackSlot(state, ctx.rules, civ.id, type, i),
       );
       const charges = ctx.rules.records[type]?.charges;
-      if (
-        tile === undefined ||
-        typeof charges !== 'number' ||
-        createUnit(state, ctx, {
-          owner: civ.id,
-          type,
-          tile,
-          cause: 'start',
-          charges: initialCharges(state, ctx, civ.id, type, charges),
-          xpBonusPct: 0,
-          movesBonus: 0,
-          homeCity: null,
-        }) === null
-      )
+      if (tile === undefined || typeof charges !== 'number')
         throw new Error(`ERR_UNITS_NO_SPACE: civ ${civ.id}, ${type}`);
+      const id = createUnit(state, ctx, {
+        owner: civ.id,
+        type,
+        tile,
+        cause: 'start',
+        charges: initialCharges(state, ctx, civ.id, type, charges),
+        xpBonusPct: 0,
+        movesBonus: 0,
+        homeCity: null,
+      });
+      if (id === null) throw new Error(`ERR_UNITS_NO_SPACE: civ ${civ.id}, ${type}`);
+      const slot = unitSlot(ctx.rules, type);
+      if (!civ.isHuman && (slot === 'military' || slot === 'ship'))
+        for (let level = 0; level < aiStartPromotions; level++)
+          grantPromotionLevel(state, ctx, state.units[id]!);
     }
   }
 }
