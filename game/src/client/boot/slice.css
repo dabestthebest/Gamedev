@@ -4,6 +4,37 @@
 @import '../ui/mapLenses.css';
 @import '../ui/notificationCenter.css';
 
+.ai-debug {
+  margin-block: 0.5rem;
+  padding: 0.55rem 0.75rem;
+  border: 1px solid #617c91;
+  border-radius: 0.5rem;
+  background: #152a3b;
+  color: #f0f6ff;
+}
+
+.ai-debug header,
+.ai-debug-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  flex-wrap: wrap;
+}
+
+.ai-debug header {
+  margin-bottom: 0.45rem;
+}
+
+.ai-debug h3,
+.ai-debug p {
+  margin: 0.25rem 0;
+}
+
+.ai-debug pre {
+  margin: 0.35rem 0 0;
+  max-height: 8rem;
+  overflow: auto;
+}
 :root {
   color: var(--text);
   background: var(--bg);

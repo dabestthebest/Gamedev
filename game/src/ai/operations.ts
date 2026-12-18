@@ -50,6 +50,7 @@ export function planLandOperation(
   era: number,
   view?: ReturnType<typeof aiView>,
   onGathered?: () => void,
+  observeSiege?: (result: ReturnType<typeof simulateSiege>) => void,
 ) {
   const { rules } = ctx;
   const t = rules.constants.AIOPERATIONS!;
@@ -241,7 +242,14 @@ export function planLandOperation(
         distance(tile, at) <= 2 &&
         rules.records[String(rules.records[type]?.class)]?.military === true,
     );
-    return simulateSiege(rules, { ...defense, hp, wallHp, waterNeighbours }, units, defenders);
+    const result = simulateSiege(
+      rules,
+      { ...defense, hp, wallHp, waterNeighbours },
+      units,
+      defenders,
+    );
+    observeSiege?.(result);
+    return result;
   };
   const passes = (result: ReturnType<typeof forecast>) =>
     result?.captureTurn != null && result.losses <= t.SIEGE_MAX_LOSSES!;

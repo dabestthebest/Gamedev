@@ -131,10 +131,10 @@ function evaluateProposal(
               : undefined,
           )
       : terms.kind === 'promise'
-        ? evaluatePromise(state, ctx.rules, from, to, terms.promise)
+        ? evaluatePromise(state, ctx, from, to, terms.promise)
         : terms.kind === 'demand'
           ? evaluateDemand(state, ctx.rules, from, to)
-          : evaluateTreaty(state, ctx.rules, from, to, terms.kind);
+          : evaluateTreaty(state, ctx, from, to, terms.kind);
   return { reason, gap: null };
 }
 

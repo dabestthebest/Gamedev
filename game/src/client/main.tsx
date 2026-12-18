@@ -14,11 +14,14 @@ import {
   religionDashboard,
   validateCommand,
 } from '#rules/api.ts';
-import type { Command, GameSetup } from '#rules/api.ts';
+import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { AIOverlays, overlayMarks } from '#client/debug/AIOverlays.tsx';
+import type { Layer } from '#client/debug/AIOverlays.tsx';
+import { debugEnabled, installGameDebug } from '#client/debug/gameApi.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
@@ -128,7 +131,7 @@ const rules = buildRuleset(raw, schemas);
 const displayContext = createContext(rules);
 function workerHost() {
   try {
-    return createWorkerAIHost(rules);
+    return createWorkerAIHost(rules, debugEnabled);
   } catch {
     return undefined;
   }
@@ -171,7 +174,9 @@ function App() {
       .then(setAtlas)
       .catch(() => undefined);
   }, []);
-  const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
+  const [game, setGame] = useState(() =>
+    createController(setup, rules, workerHost(), undefined, debugEnabled),
+  );
   const [saveRecords, setSaveRecords] = useState<SaveRecordMeta[]>([]);
   const [persistent, setPersistent] = useState(true);
   const [saveUpgradeBlocked, setSaveUpgradeBlocked] = useState(false);
@@ -258,7 +263,23 @@ function App() {
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
+  const [debugCiv, setDebugCiv] = useState<number>();
+  const [debugLayer, setDebugLayer] = useState<Layer>('strategy');
   const { state, human } = game;
+  const debugBatches = debugEnabled ? game.debugInfo() : [];
+  const debugInfo = debugBatches.find(({ civ }) => civ === debugCiv) ?? debugBatches[0];
+  async function autoplay(rounds: number) {
+    setThinking(true);
+    try {
+      await game.autoplay(rounds, (events) => handleBatch(events, true, true));
+    } finally {
+      setRevision((value) => value + 1);
+      setThinking(false);
+    }
+  }
+  useEffect(() => {
+    if (debugEnabled) return installGameDebug(game, autoplay);
+  }, [game, gameId, elapsed, started]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
   const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
@@ -528,6 +549,37 @@ function App() {
       setEraJump({ tile: destination.tile });
     }
   }
+  function handleBatch(events: GameEvent[], ok: boolean, saveRound: boolean) {
+    const messages = leaderNotices(events, game.state, human, rules);
+    if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
+    const entries = notificationEvents(
+      events,
+      game.state,
+      human,
+      cityName,
+      notifications.currentPreferences(),
+    );
+    notifications.deliver(entries, game.state.meta.turn);
+    if (!ok) return;
+    if (game.state.meta.phase === 'player') {
+      const turn = events.findLast(({ type }) => type === 'TurnStarted');
+      if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
+    }
+    if (events.some(({ type }) => type === 'GameEnded')) {
+      const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
+      const record = game.hallOfFame({
+        gameId,
+        recordedAt: new Date().toISOString(),
+        buildId: import.meta.env.VITE_BUILD_ID || 'local',
+        playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
+      });
+      if (record && keep !== undefined)
+        void saves
+          .then((store) => store.writeHallOfFame(record, keep))
+          .catch(() => setNotice('Hall of Fame save failed.'));
+    }
+    if (saveRound) void save('auto').catch(() => setNotice('Autosave failed.'));
+  }
   async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
     if (
@@ -565,35 +617,14 @@ function App() {
     } finally {
       setThinking(false);
     }
-    if ('events' in result) {
-      const messages = leaderNotices(result.events, game.state, human, rules);
-      if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
-      const entries = notificationEvents(
+    if ('events' in result)
+      handleBatch(
         result.events,
-        game.state,
-        human,
-        cityName,
-        notifications.currentPreferences(),
+        result.ok,
+        command.type === 'EndTurn' ||
+          (command.type === 'ContinueAfterVictory' &&
+            result.events.some(({ type }) => type === 'TurnStarted')),
       );
-      notifications.deliver(entries, game.state.meta.turn);
-      if (result.ok && game.state.meta.phase === 'player') {
-        const started = result.events.findLast(({ type }) => type === 'TurnStarted');
-        if (started) notifications.summarize(entries.filter(({ seq }) => seq <= started.seq));
-      }
-      if (result.ok && result.events.some(({ type }) => type === 'GameEnded')) {
-        const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
-        const record = game.hallOfFame({
-          gameId,
-          recordedAt: new Date().toISOString(),
-          buildId: import.meta.env.VITE_BUILD_ID || 'local',
-          playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
-        });
-        if (record && keep !== undefined)
-          void saves
-            .then((store) => store.writeHallOfFame(record, keep))
-            .catch(() => setNotice('Hall of Fame save failed.'));
-      }
-    }
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
         ? [
@@ -643,11 +674,12 @@ function App() {
     );
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
-    if (result.ok && (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory')) {
-      if (command.type === 'EndTurn' || result.events.some(({ type }) => type === 'TurnStarted'))
-        void save('auto').catch(() => setNotice('Autosave failed.'));
-      if (game.errors.length) setNotice(game.errors.at(-1)!);
-    }
+    if (
+      result.ok &&
+      (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory') &&
+      game.errors.length
+    )
+      setNotice(game.errors.at(-1)!);
     return result.ok;
   }
   async function refreshSaves() {
@@ -799,6 +831,8 @@ function App() {
             },
             rules,
             workerHost(),
+            undefined,
+            debugEnabled,
           );
           game.dispose();
           setGame(next);
@@ -882,10 +916,32 @@ function App() {
             district={districtFilter}
             selectDistrict={selectDistrict}
           />
+          {debugEnabled && (
+            <AIOverlays
+              batches={debugBatches}
+              info={debugInfo}
+              layer={debugLayer}
+              selectCiv={setDebugCiv}
+              selectLayer={setDebugLayer}
+              autoplay={() => void autoplay(1).catch((error) => setNotice(String(error)))}
+              busy={thinking}
+              ended={state.meta.phase === 'ended'}
+              civName={(id) => {
+                const civ = state.civs[id]!;
+                return civ.civType
+                  ? empireName(civ.civType)
+                  : civ.kind === 'freeCities'
+                    ? 'Free Cities'
+                    : civ.kind === 'barbarian'
+                      ? 'Barbarians'
+                      : `Seat ${id}`;
+              }}
+            />
+          )}
           <Board
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
-            marks={marks}
+            marks={debugInfo ? overlayMarks(marks, debugInfo, debugLayer) : marks}
             inspect={(tile) => {
               if (mapMode) return;
               const mark = tile === null ? undefined : marks.get(tile);

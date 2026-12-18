@@ -29,6 +29,7 @@ export function reviewFocus(
     foreignCapitals: number;
     rivals: readonly Rival[];
   },
+  observe?: (scores: Record<Focus, number>) => void,
 ) {
   const { seed, civ, turn, forced, techs, policies, power, foreignCapitals, rivals } = input;
   const rng = rngFor(seed, 'ai', turn, civ);
@@ -49,6 +50,7 @@ export function reviewFocus(
   if (current === null) {
     if (!forced)
       for (const focus of drawOrder) preference[focus] += int(rng, 0, tuning.FOCUS_JITTER!);
+    observe?.(preference);
     memory.focus = best(preference);
     memory.focusTurn = turn;
     if (!forced) memory.timers.focusReview = turn + tuning.FOCUS_REVIEW_TURNS!;
@@ -81,6 +83,7 @@ export function reviewFocus(
     (reachable.length ? (ratio >= 1.5 ? 30 : ratio >= 1.2 ? 15 : ratio >= 0.8 ? 0 : -20) : 0) +
     20 * foreignCapitals +
     feasibility.domination;
+  observe?.(preference);
   const next = best(preference);
   if (
     next !== current &&

@@ -48,12 +48,13 @@ export function promiseRefusal(
 
 export function evaluatePromise(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   asker: CivId,
   recipient: CivId,
   kind: PromiseKindId,
 ) {
-  if ((attitude(state, rules, recipient, asker)?.total ?? 0) < 0) return 'DIP_REJECT_ATTITUDE';
+  if ((attitude(state, ctx.rules, recipient, asker, ctx.options)?.total ?? 0) < 0)
+    return 'DIP_REJECT_ATTITUDE';
   return kind === 'promise.no_war' && state.ai[recipient]?.plannedWar?.target === asker
     ? 'DIP_REJECT_PLANNED_WAR'
     : null;

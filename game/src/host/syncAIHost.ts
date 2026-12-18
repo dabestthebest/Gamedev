@@ -1,4 +1,4 @@
-import { planAutomation, planCity, planCivTurn } from '#ai/plan.ts';
+import { debugTurn, planAutomation, planCity, planCivTurn } from '#ai/plan.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { createContext, hashState, rebuildVisibility } from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
@@ -6,12 +6,23 @@ import type { AIBatch } from './workerProtocol.ts';
 
 export { planAutomation };
 
-export function planBatch(source: Readonly<GameState>, rules: Ruleset): AIBatch {
+export function planBatch(
+  source: Readonly<GameState>,
+  rules: Ruleset,
+  autoplayCiv?: number,
+  debug = false,
+): AIBatch {
   const state = structuredClone(source);
-  const ctx = createContext(rules);
+  const ctx = createContext(rules, { checkInvariants: false, allowDebug: false, autoplayCiv });
   rebuildVisibility(state, ctx);
   const civ = state.meta.activeCiv;
-  return { civ, commands: planCivTurn(state, civ, ctx), hashAfter: hashState(state) };
+  const info = debug ? debugTurn(civ, state.meta.turn) : null;
+  return {
+    civ,
+    commands: planCivTurn(state, civ, ctx, info ?? undefined),
+    hashAfter: hashState(state),
+    debug: info,
+  };
 }
 
 export function suggestLayout(

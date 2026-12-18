@@ -17,7 +17,12 @@ const nameKey = (id: string) => id.toUpperCase().replace('.', '_') + '_NAME';
 
 export function agendaStance(
   state: Readonly<GameState>,
-  { rules }: Pick<RulesContext<Ruleset>, 'rules'>,
+  {
+    rules,
+    options,
+  }: Pick<RulesContext<Ruleset>, 'rules'> & {
+    options?: Pick<RulesContext<Ruleset>['options'], 'autoplayCiv'> | undefined;
+  },
   from: CivId,
   to: CivId,
 ) {
@@ -28,7 +33,7 @@ export function agendaStance(
     !x?.leader ||
     !x.alive ||
     x.kind !== 'major' ||
-    x.isHuman ||
+    (x.isHuman && options?.autoplayCiv !== from) ||
     !y?.alive ||
     y.kind !== 'major' ||
     state.diplomacy.pairs[pairKey(from, to)]?.met == null

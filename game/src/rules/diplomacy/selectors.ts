@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import type { RulesContext } from '#rules/engine/types.ts';
 import { atWar } from '#rules/movement/selectors.ts';
 import { stateReligion } from '#rules/religion/founding.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
@@ -292,11 +293,17 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
   } as Partial<Record<AttitudeModifierId, number>>;
 }
 
-export function attitude(state: Readonly<GameState>, rules: Ruleset, from: CivId, to: CivId) {
+export function attitude(
+  state: Readonly<GameState>,
+  rules: Ruleset,
+  from: CivId,
+  to: CivId,
+  options?: Pick<RulesContext<Ruleset>['options'], 'autoplayCiv'>,
+) {
   const view = viewOf(state, from, to);
   if (!isMet(state, from, to) || !view) return null;
   const live = liveValues(state, rules, from, to);
-  const agenda = agendaStance(state, { rules }, from, to);
+  const agenda = agendaStance(state, { rules, options }, from, to);
   const agendaValue =
     agenda.stance === 'liked'
       ? rules.constants.CIV?.AGENDA_LIKED_ATTITUDE

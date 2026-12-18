@@ -6,8 +6,8 @@ const system = {
   order: 240,
   commands: {
     SetAIMemory: {
-      validate(state, { civ }) {
-        return state.civs[civ]?.isHuman
+      validate(state, { civ }, ctx) {
+        return state.civs[civ]?.isHuman && ctx.options.autoplayCiv !== civ
           ? { ok: false, reason: 'ERR_ENGINE_NOT_YOUR_TURN', params: {} }
           : { ok: true };
       },

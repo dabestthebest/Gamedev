@@ -18,11 +18,11 @@ export function dealValue(
   evaluator: CivId,
   proposer: CivId,
   terms: DealTerms,
-  human = state.civs[evaluator]?.isHuman === true,
+  human = state.civs[evaluator]?.isHuman === true && ctx.options.autoplayCiv !== evaluator,
 ) {
   const { rules } = ctx;
   const dip = rules.constants.DIP!;
-  const band = attitude(state, rules, evaluator, proposer)?.band ?? 'neutral';
+  const band = attitude(state, rules, evaluator, proposer, ctx.options)?.band ?? 'neutral';
   const income = incomeScale(state, ctx, evaluator);
   const untrustworthy =
     (viewOf(state, evaluator, proposer)?.untrustworthyUntil ?? 0) > state.meta.turn;

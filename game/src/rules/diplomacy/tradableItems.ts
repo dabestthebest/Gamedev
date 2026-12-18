@@ -19,7 +19,7 @@ export function tradableItems(
 ) {
   if (viewer === other || !isMet(state, viewer, other)) return null;
   const peace = mode === 'peace';
-  const hostile = attitude(state, ctx.rules, other, viewer)?.band === 'hostile';
+  const hostile = attitude(state, ctx.rules, other, viewer, ctx.options)?.band === 'hostile';
   const inventory = (giver: CivId, receiving: boolean) => {
     const treasury = state.civs[giver]!.gold;
     const caps = peace
