@@ -1,9 +1,18 @@
 import type { Ruleset } from '#data/ruleset.ts';
-import { applyCommand, createContext, rebuildVisibility } from '#rules/api.ts';
+import {
+  applyCommand,
+  availableResearch,
+  createContext,
+  getBlockers,
+  rebuildVisibility,
+  wouldAccept,
+} from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import { automateUnits, recruitScouts } from './automation.ts';
 import { planBarbarians } from './barbarians.ts';
 import { resolveCaptures } from './capture.ts';
+import { debugMaps, finishDebug } from './debug.ts';
+import type { AIDebugInfo } from './debug.ts';
 import { cityPlanTypes, planCity } from './cityPlan.ts';
 import {
   defendCityState,
@@ -36,20 +45,32 @@ import { attackWithTactics, planCamp, positionWithTactics } from './tactics.ts';
 import { adoptPolicies, manageUnits, spendCharges, wantedBuilders } from './unitManagement.ts';
 
 export { planCity };
+export { debugTurn } from './debug.ts';
+export type { AIDebugInfo } from './debug.ts';
 
-function collector(state: GameState, ctx: ReturnType<typeof createContext<Ruleset>>) {
+function collector(
+  state: GameState,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+  debug?: AIDebugInfo,
+) {
   const commands: Command[] = [];
+  function refuses(command: Command, context: typeof ctx, copy: GameState) {
+    const result = applyCommand(copy, command, context);
+    if (result.ok) return false;
+    debug?.log.push({ command, reason: result.reason });
+    return true;
+  }
   function attempt(command: Command | undefined) {
-    if (!command || !applyCommand(state, command, ctx).ok) return false;
+    if (!command || refuses(command, ctx, state)) return false;
     commands.push(command);
     return true;
   }
   function batch(actions: Command[]) {
     if (actions.length > 1) {
       const copy = JSON.parse(JSON.stringify(state)) as GameState;
-      const scratch = createContext(ctx.rules);
+      const scratch = createContext(ctx.rules, ctx.options);
       rebuildVisibility(copy, scratch);
-      if (!actions.every((action) => applyCommand(copy, action, scratch).ok)) return;
+      if (actions.some((action) => refuses(action, scratch, copy))) return;
     }
     actions.forEach(attempt);
   }
@@ -70,21 +91,59 @@ export function planCivTurn(
   state: GameState,
   civ: number,
   ctx: ReturnType<typeof createContext<Ruleset>>,
+  debug?: AIDebugInfo,
 ) {
-  const { commands, attempt: dispatch, batch } = collector(state, ctx);
+  const { commands, attempt: dispatch, batch } = collector(state, ctx, debug);
   let strategyMemory = state.ai[civ];
   const view = () => aiView(state, civ, ctx, strategyMemory);
   let war: Command | undefined;
   let recruits: Command[] = [];
   let dealBudget = 0;
-  const majorAI = state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman;
+  const autoplay = state.civs[civ]?.isHuman && ctx.options.autoplayCiv === civ;
+  const majorAI = state.civs[civ]?.kind === 'major' && (!state.civs[civ]?.isHuman || autoplay);
   const guarded =
     majorAI && ctx.rules.constants.LOY
       ? protectLoyaltyGarrisons(state, ctx, civ, view().loyaltyWarnings(), dispatch)
       : dispatch;
   const attempt = (command: Command | undefined) => !!command && guarded(command);
-  if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
+  const chooseReward = () => attempt(view().villageChoice());
+  const chooseDedication = () => attempt(chooseAIDedication(state, ctx, civ, view().legal()));
+  const chooseFaith = () => {
+    attempt(view().pantheonChoice());
+    attempt(view().religionChoice());
+  };
+  const answerProposals = () => {
+    for (const proposal of Object.values(state.diplomacy.proposals)) {
+      if (proposal.to !== civ) continue;
+      const { accept } = wouldAccept(state, ctx, proposal.from, civ, proposal.terms);
+      const command = { type: 'RespondProposal', civ, proposal: proposal.id, accept } as const;
+      if (!attempt(command) && accept) attempt({ ...command, accept: false });
+    }
+  };
+  const pendingDecisions = () => {
+    resolveCaptures(state, ctx, civ, view(), attempt);
+    chooseReward();
+    for (const blocker of getBlockers(state, civ, ctx))
+      if (blocker.kind === 'freeCityOffer')
+        attempt({ type: 'AnswerFreeCity', civ, city: blocker.city!, accept: true });
+    if (state.eras.civs[civ]?.dedicationChoice) chooseDedication();
+  };
+  if (autoplay) {
+    pendingDecisions();
+    chooseFaith();
+    answerProposals();
+  } else if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
   const initial = view();
+  if (debug)
+    debugMaps(debug, initial, state.map.tiles, !!majorAI && !!ctx.rules.constants.AIPLANNING);
+  const chooseResearch = () => {
+    const choice = view()
+      .legal()
+      .find((command) => command.type === 'SetResearch');
+    if (choice) return attempt(choice);
+    const target = autoplay && availableResearch(state, ctx.rules, civ)[0];
+    return target && attempt({ type: 'SetResearch', civ, queue: [target] });
+  };
   if (majorAI && ctx.rules.aiProfiles && ctx.rules.constants.AIPLANNING) {
     const strategy = initial.strategy();
     const stored = initial.memory ?? initialMemory(initial.turn);
@@ -93,17 +152,33 @@ export function planCivTurn(
       for (const { target, until } of initial.diplomacy().refusedDemands())
         if (until > initial.turn) memory.timers[`refusedDemand.${target}`] = until;
     if (strategy.profile)
-      reviewFocus(memory, strategy.profile, strategy.tuning, {
-        ...strategy,
-        techs: strategy.techs.length,
-      });
+      reviewFocus(
+        memory,
+        strategy.profile,
+        strategy.tuning,
+        {
+          ...strategy,
+          techs: strategy.techs.length,
+        },
+        debug &&
+          ((scores) => {
+            debug.strategy.scores = scores;
+          }),
+      );
     if (ctx.rules.constants.AIWORLD) updateDenial(strategy, initial, memory);
-    planPosture(strategy, memory);
+    const motivationDetails = debug && {};
+    planPosture(strategy, memory, motivationDetails);
+    if (debug) debug.strategy.motivationDetails = motivationDetails;
     let gathered = false;
     const onGathered = () => {
       gathered = true;
     };
     if (ctx.rules.constants.AIOPERATIONS) {
+      const observeSiege =
+        debug &&
+        ((siege: unknown) => {
+          debug.operation = { siege };
+        });
       recruits = planLandOperation(
         state,
         ctx,
@@ -112,6 +187,7 @@ export function planCivTurn(
         initial.management.era(),
         initial,
         onGathered,
+        observeSiege,
       );
       if (memory.operation?.kind === 'landing')
         recruits = planLanding(
@@ -121,6 +197,7 @@ export function planCivTurn(
           memory,
           aiView(state, civ, ctx, memory),
           onGathered,
+          observeSiege,
         );
     }
     war = warAction(strategy, memory, initial.memory);
@@ -168,12 +245,12 @@ export function planCivTurn(
   if (view().major) {
     if (majorAI && ctx.rules.constants.AIWORLD && ctx.rules.constants.CS)
       planCityStateDiplomacy(civ, view, attempt);
-    if (state.eras.civs[civ]?.dedicationChoice)
-      attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
-    const chooseReward = () => attempt(view().villageChoice());
-    chooseReward();
-    attempt(view().pantheonChoice());
-    attempt(view().religionChoice());
+    if (!autoplay) {
+      if (state.eras.civs[civ]?.dedicationChoice)
+        attempt(chooseAIDedication(state, ctx, civ, initial.legal()));
+      chooseReward();
+      chooseFaith();
+    }
     const religionAI = majorAI && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
     if (!religionAI) attempt(view().religionChoice(true));
     for (const { id } of initial.settlers) {
@@ -184,6 +261,7 @@ export function planCivTurn(
         ctx,
         current.explored,
         current.allowsSettlement,
+        debug?.settle.sites,
       )(id, settleTargets, current.legal());
       if (!plan) continue;
       if (!current.cities.length) numbers.capitalSiteScore = Math.trunc(plan.value / 40);
@@ -204,12 +282,8 @@ export function planCivTurn(
         numbers[`settleTarget.${id}`] = plan.tile;
       }
     }
-    if (!view().research.length)
-      attempt(
-        view()
-          .legal()
-          .find(({ type }) => type === 'SetResearch'),
-      );
+    if (debug) debug.research = availableResearch(state, ctx.rules, civ).slice(0, 5);
+    if (!view().research.length) chooseResearch();
     adoptPolicies(view, attempt);
     if (religionAI) spendFaith(civ, view, numbers, attempt);
     const { cities, turn, explored } = view();
@@ -245,6 +319,11 @@ export function planCivTurn(
         explored,
         otherPlans: cityPlans,
         ...(acquired ? {} : { previous: cityPlans[city.id] }),
+        ...(debug && {
+          observe: (entries) => {
+            debug.planScores[city.id] = entries;
+          },
+        }),
       });
       cityPlans[city.id] = Object.fromEntries(entries.map(({ tile, kind }) => [tile, kind]));
       timers[key] = turn;
@@ -297,6 +376,7 @@ export function planCivTurn(
         : undefined,
       prepared.memory?.warTarget != null,
       view(),
+      debug?.production,
     );
     spendCharges(view(), civ, cityPlans, attempt);
     const tactical = !!strategyMemory && !!ctx.rules.constants.AIOPERATIONS;
@@ -308,9 +388,11 @@ export function planCivTurn(
         else numbers[key] = value;
       }
     }
-    const camp = tactical ? planCamp(state, ctx, civ, view(), numbers) : new Map<number, number>();
+    const camp = tactical
+      ? planCamp(state, ctx, civ, view(), numbers, debug?.tactics)
+      : new Map<number, number>();
     const acted = tactical
-      ? attackWithTactics(state, ctx, civ, view(), attempt)
+      ? attackWithTactics(state, ctx, civ, view(), attempt, debug?.tactics)
       : new Set<number>();
     if (strategyMemory && ctx.rules.constants.AIOPERATIONS) {
       positionNavy(state, ctx, civ, view, acted, attempt);
@@ -324,8 +406,9 @@ export function planCivTurn(
       for (const unit of moveLoyaltyGarrisons(state, ctx, civ, view, attempt)) acted.add(unit);
     if (majorAI && ctx.rules.constants.AIWORLD) useGreatPeople(civ, view, attempt);
     if (religionAI) moveMissionaries(civ, view, numbers, attempt);
-    if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
-    if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
+    if (tactical)
+      positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt, debug?.tactics);
+    if (majorAI && !autoplay) resolveCaptures(state, ctx, civ, view(), attempt);
     if (
       numbers.campTarget !== undefined &&
       !view()
@@ -333,9 +416,34 @@ export function planCivTurn(
         .some(({ tile }) => tile === numbers.campTarget)
     )
       delete numbers.campTarget;
-    chooseReward();
-    attempt(view().pantheonChoice());
-    attempt(view().religionChoice());
+    if (!autoplay) {
+      chooseReward();
+      chooseFaith();
+    }
+  }
+  if (autoplay) {
+    let before: number;
+    do {
+      before = commands.length;
+      pendingDecisions();
+      const current = view();
+      if (!current.research.length) chooseResearch();
+      const remaining = current.cities.filter(({ queue }) => !queue.length);
+      if (remaining.length)
+        planCityProduction(
+          state,
+          ctx,
+          remaining,
+          cityPlans,
+          current.memory?.focus ?? null,
+          attempt,
+        );
+      chooseFaith();
+      answerProposals();
+      for (const blocker of getBlockers(state, civ, ctx))
+        if (blocker.kind === 'unitsNeedOrders')
+          attempt({ type: 'SetUnitOrder', civ, unit: blocker.unit!, order: 'skip' });
+    } while (commands.length !== before && getBlockers(state, civ, ctx).length);
   }
   const current = view();
   const memory = {
@@ -346,6 +454,7 @@ export function planCivTurn(
     timers,
     numbers,
   };
+  if (debug) finishDebug(debug, memory, current, ctx.rules);
   if (
     attempt({ type: 'SetAIMemory', civ, memory }) &&
     (!war || view().keepsPromises(war)) &&
@@ -358,6 +467,8 @@ export function planCivTurn(
       civ,
       memory: { ...memory, numbers: { ...numbers, [`denialWar.${war.target}`]: 1 } },
     });
-  attempt({ type: 'EndTurn', civ, force: false });
+  if (!attempt({ type: 'EndTurn', civ, force: false }) && autoplay)
+    if (!attempt({ type: 'EndTurn', civ, force: true }))
+      throw new Error(`aiBlockerUnresolved: ${JSON.stringify(getBlockers(state, civ, ctx))}`);
   return commands;
 }

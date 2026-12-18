@@ -22,7 +22,7 @@ import type { Command, GameEvent, GameSetupInput, GameState } from '#rules/api.t
 import { planAutomation as defaultAutomation, planBatch, suggestLayout } from './syncAIHost.ts';
 import { decodeSave } from './persistence/codec.ts';
 import { hallOfFameRecord } from './persistence/hallOfFame.ts';
-import type { AIBatch, AIHost } from './workerProtocol.ts';
+import type { AIBatch, AIDebugInfo, AIHost } from './workerProtocol.ts';
 
 type AutomationPlanner = (
   state: GameState,
@@ -36,14 +36,18 @@ export function createController(
   rules: Ruleset,
   ai?: AIHost,
   planAutomation: AutomationPlanner = defaultAutomation,
+  debug = false,
 ) {
-  const newContext = () => createContext(rules, { checkInvariants: true, allowDebug: false });
+  const normalOptions = { checkInvariants: true, allowDebug: false };
+  const newContext = () => createContext(rules, normalOptions);
   let ctx = newContext();
   let { state } = createGame(setup, ctx);
   let human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
   let replaySetup = structuredClone(state.meta.setup);
   let replayBase: Readonly<typeof state> | null = null;
   let commands: Command[] = [];
+  let autoplayTurns: { at: number; hash: string }[] = [];
+  const debugBatches = new Map<number, AIDebugInfo>();
   let checkpoints: { command: number; turn: number; hash: string }[] = [];
   let previous: typeof state | null = null;
   const undoBlocked = new Set([
@@ -59,10 +63,10 @@ export function createController(
   const errors: string[] = [];
   let busy = false;
   const blocked = () => ({ ok: false, reason: 'ERR_TURN_AI_IN_PROGRESS', params: {} }) as const;
-  function applyBatch(batch: AIBatch): GameEvent[] | null {
+  function applyBatch(batch: AIBatch, autoplayCiv?: number): GameEvent[] | null {
     if (batch.civ !== state.meta.activeCiv || !batch.commands.length) return null;
     const copy = structuredClone(state);
-    const copyCtx = newContext();
+    const copyCtx = createContext(rules, { ...ctx.options, autoplayCiv });
     rebuildVisibility(copy, copyCtx);
     const events: GameEvent[] = [];
     for (const command of batch.commands) {
@@ -74,15 +78,33 @@ export function createController(
     if (copy.meta.phase !== 'ended' && batch.commands.at(-1)?.type !== 'EndTurn') return null;
     if (hashState(copy) !== batch.hashAfter) return null;
     state = copy;
-    ctx = copyCtx;
+    ctx = autoplayCiv === undefined ? copyCtx : { ...copyCtx, options: normalOptions };
+    const ending = batch.commands.at(-1);
+    if (autoplayCiv !== undefined && ending?.type === 'EndTurn' && ending.force)
+      errors.push(`aiBlockerUnresolved: civ ${autoplayCiv} forced EndTurn`);
+    if (debug && batch.debug?.civ === batch.civ) debugBatches.set(batch.civ, batch.debug);
     return events;
   }
-  function syncBatch() {
-    const events = applyBatch(planBatch(state, rules));
+  function syncBatch(autoplayCiv?: number) {
+    const events = applyBatch(planBatch(state, rules, autoplayCiv, debug), autoplayCiv);
     if (!events) throw new Error('Synchronous AI divergence');
     return events;
   }
   const needsAI = () => state.meta.phase === 'ai' && state.meta.activeCiv !== human;
+  async function workerBatch(autoplayCiv?: number) {
+    if (ai) {
+      try {
+        const events = applyBatch(await ai.plan(state, autoplayCiv), autoplayCiv);
+        if (events) return events;
+        errors.push(`divergence: AI batch for civ ${state.meta.activeCiv}`);
+      } catch (error) {
+        errors.push(String(error));
+      }
+      ai.dispose();
+      ai = undefined;
+    }
+    return syncBatch(autoplayCiv);
+  }
   function applyHuman(command: Command) {
     const snapshot = command.type === 'MoveUnit' ? structuredClone(state) : null;
     const result = applyCommand(state, command, ctx);
@@ -131,6 +153,7 @@ export function createController(
       return human;
     },
     errors,
+    debugInfo: () => structuredClone(Array.from(debugBatches.values())),
     get state(): Readonly<typeof state> {
       return state;
     },
@@ -168,28 +191,32 @@ export function createController(
         return result;
       busy = true;
       try {
-        while (needsAI()) {
-          if (ai) {
-            try {
-              const events = applyBatch(await ai.plan(state));
-              if (events) {
-                result.events.push(...events);
-                continue;
-              }
-              errors.push(`divergence: AI batch for civ ${state.meta.activeCiv}`);
-            } catch (error) {
-              errors.push(String(error));
-            }
-            ai.dispose();
-            ai = undefined;
-          }
-          result.events.push(...syncBatch());
-        }
+        while (needsAI()) result.events.push(...(await workerBatch()));
       } finally {
         busy = false;
       }
       checkpoint();
       return result;
+    },
+    async autoplay(rounds: number) {
+      if (!debug) throw new Error('Autoplay is disabled');
+      if (busy) throw new Error('ERR_TURN_AI_IN_PROGRESS');
+      if (!Number.isSafeInteger(rounds) || rounds < 0) throw new RangeError('Invalid round count');
+      busy = true;
+      const events: GameEvent[] = [];
+      try {
+        for (let i = 0; i < rounds && state.meta.phase !== 'ended'; i++) {
+          if (state.meta.phase !== 'player' || state.meta.activeCiv !== human)
+            throw new Error('Autoplay requires the active human seat');
+          events.push(...(await workerBatch(human)));
+          previous = null;
+          while (needsAI()) events.push(...(await workerBatch()));
+          autoplayTurns.push({ at: commands.length, hash: hashState(state) });
+        }
+      } finally {
+        busy = false;
+      }
+      return events;
     },
     dispose() {
       ai?.dispose();
@@ -209,6 +236,8 @@ export function createController(
         human = state.civs.find((civ) => civ.isHuman)?.id ?? 0;
         replaySetup = structuredClone(state.meta.setup);
         commands = [];
+        autoplayTurns = [];
+        debugBatches.clear();
         checkpoints = [];
         previous = null;
         while (needsAI()) syncBatch();
@@ -226,6 +255,7 @@ export function createController(
         commands,
         checkpoints,
         base: replayBase,
+        ...(autoplayTurns.length ? { autoplayTurns } : {}),
       });
     },
     undo() {

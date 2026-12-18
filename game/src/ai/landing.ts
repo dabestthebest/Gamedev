@@ -36,6 +36,7 @@ export function planLanding(
   memory: Memory,
   view: View,
   onGathered?: () => void,
+  observeSiege?: (result: ReturnType<typeof simulateSiege>) => void,
 ): Queue[] {
   const { operation: op, numbers } = memory;
   if (op?.kind !== 'landing' || memory.posture === 'defend') return [];
@@ -197,6 +198,7 @@ export function planLanding(
             a.distance(unit.tile, targetTile) <= 2,
         ),
       );
+      observeSiege?.(result);
       if (result.captureTurn !== null && result.losses <= t.SIEGE_MAX_LOSSES!) op.stage = 'embark';
     }
     return queues;

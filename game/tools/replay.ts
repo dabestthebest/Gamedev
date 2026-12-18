@@ -28,7 +28,13 @@ export async function replay(log: Log, rules: Ruleset) {
       (command) => applyCommand(state, command, ctx),
     );
   }
-  const controller = createController(log.setup, rules);
+  const controller = createController(
+    log.setup,
+    rules,
+    undefined,
+    undefined,
+    !!log.autoplayTurns?.length,
+  );
   if (log.base) {
     const record = await createSave(
       log.base,
@@ -37,22 +43,42 @@ export async function replay(log: Log, rules: Ruleset) {
     );
     await controller.load(new Uint8Array(await record.data.arrayBuffer()));
   }
-  return replayCommands(log, () => controller.state, controller.dispatch);
+  return replayCommands(
+    log,
+    () => controller.state,
+    controller.dispatch,
+    () => controller.autoplay(1),
+  );
 }
 
-function replayCommands(
+async function replayCommands(
   log: Log,
   state: () => ReturnType<typeof createController>['state'],
   dispatch: ReturnType<typeof createController>['dispatch'],
+  autoplay?: () => Promise<unknown>,
 ) {
   const checkpoints = new Map(log.checkpoints.map((entry) => [entry.command, entry]));
+  let turnIndex = 0;
+  const turns = log.autoplayTurns ?? [];
+  async function playAt(at: number) {
+    while (turns[turnIndex]?.at === at) {
+      if (!autoplay) throw new Error('Replay has no human autoplay seat');
+      await autoplay();
+      if (hashState(state()) !== turns[turnIndex]!.hash)
+        throw new Error(`Replay autoplay divergence at Turn ${state().meta.turn}`);
+      turnIndex++;
+    }
+  }
+  await playAt(0);
   for (const [index, command] of log.commands.entries()) {
     const result = dispatch(command);
     if (!result.ok) throw new Error(`Command ${index + 1}: ${result.reason}`);
     const expected = checkpoints.get(index + 1);
     if (expected && (state().meta.turn !== expected.turn || hashState(state()) !== expected.hash))
       throw new Error(`Replay divergence at Turn ${expected.turn}`);
+    await playAt(index + 1);
   }
+  if (turnIndex !== turns.length) throw new Error('Invalid replay autoplay position');
   return { turn: state().meta.turn, hash: hashState(state()) };
 }
 

@@ -89,7 +89,11 @@ export interface RulesContext<R = unknown> {
   ): Refusal | 'blocked' | null;
   readonly roundStep?: number;
   readonly cache: DerivedCache;
-  readonly options: { checkInvariants: boolean; allowDebug: boolean };
+  readonly options: {
+    checkInvariants: boolean;
+    allowDebug: boolean;
+    autoplayCiv?: CivId | undefined;
+  };
   emit(payload: EventPayload, scope: EmitScope): void;
   flushReactions?(): void;
   requestRelocation(civs: readonly CivId[]): void;

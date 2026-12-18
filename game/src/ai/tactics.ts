@@ -12,6 +12,7 @@ import {
 import type { Command, GameState } from '#rules/api.ts';
 import { pillageValue } from './pillage.ts';
 import type { aiView } from './view.ts';
+import type { AIDebugInfo } from './debug.ts';
 
 type View = ReturnType<typeof aiView>;
 type Context = Parameters<typeof aiView>[2];
@@ -47,6 +48,7 @@ export function planCamp(
   civ: number,
   view: View,
   numbers: Record<string, number>,
+  debug?: AIDebugInfo['tactics'],
 ) {
   const previous = numbers.campTarget;
   delete numbers.campTarget;
@@ -117,11 +119,12 @@ export function planCamp(
           quests[civ]?.kind === 'quest.clear_camp' && quests[civ]?.target === String(tile),
       ).length;
       const score = value + quests * 40 * rules.constants.CS!.CS_QUEST_ENVOYS! - loss;
-      return score > 0 ? [{ tile, near, score, committed }] : [];
+      return score > 0 ? [{ tile, near, score, committed, loss }] : [];
     })
     .sort((a, b) => b.score - a.score || a.near - b.near || a.tile - b.tile);
   const best = options.find(({ tile }) => tile === previous) ?? options[0];
   if (best) {
+    if (debug) debug.camp = { tile: best.tile, value: best.score, expectedLoss: best.loss };
     numbers.campTarget = best.tile;
     best.committed.forEach(({ id }) => result.set(id, best.tile));
   }
@@ -134,6 +137,7 @@ export function attackWithTactics(
   civ: number,
   view: View,
   attempt: Attempt,
+  debug?: AIDebugInfo['tactics'],
 ) {
   const { rules } = ctx;
   const { distance, ownUnits, hostileMilitary } = view.automation;
@@ -262,6 +266,7 @@ export function attackWithTactics(
       hp -= plan.p.expectedDamage;
       if (hp <= 0) break;
     }
+    if (hp <= 0) debug?.kills.push({ target: target.tile, commands: commit });
     if (hp <= 0)
       for (const command of commit) {
         if (!state.units[target.id]) break;
@@ -376,7 +381,10 @@ export function attackWithTactics(
           : [];
       })
       .sort((a, b) => b.score - a.score || a.id - b.id);
-    if (choices[0]) run(choices[0].command);
+    if (choices[0]) {
+      debug?.attacks.push(choices[0]);
+      run(choices[0].command);
+    }
   }
   return acted;
 }
@@ -390,6 +398,7 @@ export function positionWithTactics(
   camp: ReadonlyMap<number, number>,
   acted: ReadonlySet<number>,
   attempt: Attempt,
+  debug?: AIDebugInfo['tactics'],
 ) {
   const { rules } = ctx;
   const t = rules.constants.AIOPERATIONS!;
@@ -547,6 +556,7 @@ export function positionWithTactics(
             : b.score - a.score) || a.tile - b.tile,
       );
     const next = choices[0];
+    if (next) debug?.positions.push({ unit: unit.id, tile: next.tile, score: next.score });
     if (
       next &&
       (retreat

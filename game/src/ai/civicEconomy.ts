@@ -31,6 +31,7 @@ import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } f
 import { baseDistrictType } from '#rules/districts/selectors.ts';
 import { hasFreeResourceSlot, requiredResource } from '#rules/units/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
+import type { AIDebugInfo } from './debug.ts';
 import { productionValue } from './productionValue.ts';
 import { aiView } from './view.ts';
 
@@ -383,16 +384,16 @@ export function planCityProduction(
   levy?: () => void,
   warPlanned = state.ai[cities[0]?.owner ?? -1]?.warTarget != null,
   view?: ReturnType<typeof aiView>,
+  debug?: AIDebugInfo['production'],
 ) {
   const civ = cities[0]?.owner;
   if (civ === undefined) return;
   const { AI, AIPLANNING, AIWORLD } = ctx.rules.constants;
   const productionView = view ?? aiView(state, civ, ctx);
   const scoring = productionValue(state, ctx, civ, focus, productionView);
+  const aiControlled = !state.civs[civ]?.isHuman || ctx.options.autoplayCiv === civ;
   const militaryValue =
-    scoring && state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman
-      ? AI?.MIL_VALUE
-      : undefined;
+    scoring && state.civs[civ]?.kind === 'major' && aiControlled ? AI?.MIL_VALUE : undefined;
   const warnings = scoring ? productionView.wonderRaceWarnings() : [];
   const production = (city: City) => cityYields(state, ctx, city).production.total;
   const wonderCity = scoring
@@ -437,8 +438,7 @@ export function planCityProduction(
     );
   };
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
-  const religionAI =
-    !state.civs[civ]?.isHuman && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
+  const religionAI = aiControlled && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
   const hasDistrict = (id: string) =>
     Object.values(state.districts.byTile).some(
       ({ city, type }) =>
@@ -537,8 +537,19 @@ export function planCityProduction(
         : Infinity;
   const fillQueue = (city: City, options: Queue[]) => {
     const rate = scoring ? production(city) : 0;
-    const timed = (value: number, remaining: number) =>
-      scoring ? scoring.score(value / 10, buildTurns(city, remaining, rate)) : value;
+    const samples =
+      debug && new Map<Queue['items'][number], AIDebugInfo['production'][number][number]>();
+    const timed = (item: Queue['items'][number], value: number, remaining: number) => {
+      const turns = buildTurns(city, remaining, rate);
+      const utility = scoring ? scoring.score(value / 10, turns) : value;
+      samples?.set(item, {
+        item,
+        value: scoring ? value / 10 : value,
+        turns: Number.isFinite(turns) ? turns : null,
+        utility,
+      });
+      return utility;
+    };
     const local = options.filter((command) => {
       if (command.city !== city.id || !clean(city, command.items[0])) return false;
       const value = projectValue(command);
@@ -632,11 +643,15 @@ export function planCityProduction(
           const turns = wonderTurns(state, ctx, city, item);
           if (turns > AIWORLD!.WONDER_MAX_TURNS! || losesRace(city, item)) return [];
           const value = scoring.wonder(city, item);
-          return value === undefined ? [] : [{ command, value: scoring.score(value, turns) }];
+          if (value === undefined) return [];
+          const utility = scoring.score(value, turns);
+          samples?.set(item, { item, value, turns, utility });
+          return [{ command, value: utility }];
         }
         if (item?.kind === 'repair') {
           if (!scoring) return [];
           const value = timed(
+            item,
             10 * scoring.repair(city, item),
             productionRemaining(state, ctx.rules, city, item),
           );
@@ -647,6 +662,7 @@ export function planCityProduction(
             {
               command,
               value: timed(
+                item,
                 buildingValue(city, item.id) + (item.id === 'bld.temple' ? templeBonus : 0),
                 productionRemaining(state, ctx.rules, city, item),
               ),
@@ -658,6 +674,7 @@ export function planCityProduction(
             {
               command,
               value: timed(
+                item,
                 militaryCandidate.value,
                 productionRemaining(state, ctx.rules, city, item),
               ),
@@ -673,7 +690,12 @@ export function planCityProduction(
             .filter((queued) => queued.kind === 'unit' && queued.id === 'unit.builder').length;
         const value = 10 * AI!.BUILDER_VALUE! * Math.max(0, wantedBuilders - have);
         return value > 0
-          ? [{ command, value: timed(value, productionRemaining(state, ctx.rules, city, item)) }]
+          ? [
+              {
+                command,
+                value: timed(item, value, productionRemaining(state, ctx.rules, city, item)),
+              },
+            ]
           : [];
       })
       .sort((a, b) => b.value - a.value);
@@ -686,9 +708,19 @@ export function planCityProduction(
           site?.city === city.id && site.type === entry.item.id
             ? site.cost - site.progress
             : districtCost(state, ctx, city, entry.item.id).total;
-        return { ...entry, value: timed(entry.value, remaining) };
+        return { ...entry, value: timed(entry.item, entry.value, remaining) };
       })
       .sort((a, b) => Number(b.priority) - Number(a.priority) || b.value - a.value);
+    if (debug && samples)
+      debug[city.id] = [
+        ...ranked.map(({ command, value }) => ({ item: command.items[0]!, value })),
+        ...districts,
+      ]
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 5)
+        .map(
+          ({ item, value }) => samples.get(item) ?? { item, value, utility: value, turns: null },
+        );
     const shrine =
       religionAI &&
       local.find(({ items: [item] }) => item?.kind === 'building' && item.id === 'bld.shrine');

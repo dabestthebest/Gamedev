@@ -29,6 +29,7 @@ type Options = {
   explored?: (tile: number) => boolean;
   previous?: Readonly<CityPlan>;
   otherPlans?: Readonly<Record<number, CityPlan>>;
+  observe?: (entries: (AssumedSite & { score: number })[]) => void;
 };
 
 export function cityPlanTypes(state: Readonly<GameState>, ctx: Context, city: City) {
@@ -69,7 +70,7 @@ export function planCity(
   state: Readonly<GameState>,
   ctx: Context,
   city: City,
-  { focus = null, wonders = [], explored, previous, otherPlans }: Options = {},
+  { focus = null, wonders = [], explored, previous, otherPlans, observe }: Options = {},
 ): AssumedSite[] {
   const { owner } = city;
   const constants = ctx.rules.constants.AI;
@@ -210,9 +211,12 @@ export function planCity(
       if (
         proposed <= old ||
         proposed - old < pctOf(Math.abs(old), constants?.AI_PLAN_REPLAN_GAIN_PCT ?? 15)
-      )
+      ) {
+        if (observe) observe(prior.map((site) => ({ ...site, score: score(site, prior) })));
         return prior;
+      }
     }
   }
+  if (observe) observe(plan.map((site) => ({ ...site, score: score(site, plan) })));
   return plan;
 }

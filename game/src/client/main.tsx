@@ -19,6 +19,9 @@ import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
 import { createWorkerAIHost } from '#host/workerAIHost.ts';
+import { AIOverlays, overlayMarks } from '#client/debug/AIOverlays.tsx';
+import type { Layer } from '#client/debug/AIOverlays.tsx';
+import { debugEnabled, installGameDebug } from '#client/debug/gameApi.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
@@ -128,7 +131,7 @@ const rules = buildRuleset(raw, schemas);
 const displayContext = createContext(rules);
 function workerHost() {
   try {
-    return createWorkerAIHost(rules);
+    return createWorkerAIHost(rules, debugEnabled);
   } catch {
     return undefined;
   }
@@ -171,7 +174,9 @@ function App() {
       .then(setAtlas)
       .catch(() => undefined);
   }, []);
-  const [game, setGame] = useState(() => createController(setup, rules, workerHost()));
+  const [game, setGame] = useState(() =>
+    createController(setup, rules, workerHost(), undefined, debugEnabled),
+  );
   const [saveRecords, setSaveRecords] = useState<SaveRecordMeta[]>([]);
   const [persistent, setPersistent] = useState(true);
   const [saveUpgradeBlocked, setSaveUpgradeBlocked] = useState(false);
@@ -258,7 +263,23 @@ function App() {
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
+  const [debugCiv, setDebugCiv] = useState<number>();
+  const [debugLayer, setDebugLayer] = useState<Layer>('strategy');
   const { state, human } = game;
+  const debugBatches = debugEnabled ? game.debugInfo() : [];
+  const debugInfo = debugBatches.find(({ civ }) => civ === debugCiv) ?? debugBatches[0];
+  async function autoplay(rounds: number) {
+    setThinking(true);
+    try {
+      await game.autoplay(rounds);
+    } finally {
+      setRevision((value) => value + 1);
+      setThinking(false);
+    }
+  }
+  useEffect(() => {
+    if (debugEnabled) return installGameDebug(game, autoplay);
+  }, [game]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
   const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
@@ -799,6 +820,8 @@ function App() {
             },
             rules,
             workerHost(),
+            undefined,
+            debugEnabled,
           );
           game.dispose();
           setGame(next);
@@ -882,10 +905,32 @@ function App() {
             district={districtFilter}
             selectDistrict={selectDistrict}
           />
+          {debugEnabled && (
+            <AIOverlays
+              batches={debugBatches}
+              info={debugInfo}
+              layer={debugLayer}
+              selectCiv={setDebugCiv}
+              selectLayer={setDebugLayer}
+              autoplay={() => void autoplay(1).catch((error) => setNotice(String(error)))}
+              busy={thinking}
+              ended={state.meta.phase === 'ended'}
+              civName={(id) => {
+                const civ = state.civs[id]!;
+                return civ.civType
+                  ? empireName(civ.civType)
+                  : civ.kind === 'freeCities'
+                    ? 'Free Cities'
+                    : civ.kind === 'barbarian'
+                      ? 'Barbarians'
+                      : `Seat ${id}`;
+              }}
+            />
+          )}
           <Board
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
-            marks={marks}
+            marks={debugInfo ? overlayMarks(marks, debugInfo, debugLayer) : marks}
             inspect={(tile) => {
               if (mapMode) return;
               const mark = tile === null ? undefined : marks.get(tile);

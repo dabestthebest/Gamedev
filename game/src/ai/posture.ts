@@ -125,7 +125,7 @@ function threshold(view: View, rival: Rival) {
         : Infinity;
 }
 
-export function planPosture(view: View, memory: Memory) {
+export function planPosture(view: View, memory: Memory, debug?: Record<string, unknown>) {
   const { civ, turn, tuning, diplomacy, rivals, defense, freeCity } = view;
   const reasons = new Map<number, string>();
   memory.motivation = {};
@@ -133,7 +133,8 @@ export function planPosture(view: View, memory: Memory) {
     let largest = 0;
     let reason = hostility;
     let total = 0;
-    for (const [value, key] of motivationTerms(view, memory, rival)) {
+    const terms = motivationTerms(view, memory, rival);
+    for (const [value, key] of terms) {
       total += value;
       if (key && value > largest) {
         largest = value;
@@ -142,6 +143,7 @@ export function planPosture(view: View, memory: Memory) {
     }
     memory.motivation[rival.id] = Math.max(-100, Math.min(100, total));
     reasons.set(rival.id, reason);
+    if (debug) debug[rival.id] = { terms, reason };
   }
   if (freeCity) memory.motivation[freeCity.owner] = freeCity.motivation;
   memory.defensiveWars = rivals

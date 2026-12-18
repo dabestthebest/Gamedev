@@ -5,6 +5,7 @@ import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import { isVisible } from '#rules/visibility/selectors.ts';
 import { resourceVisible } from '#rules/tiles/selectors.ts';
 import type { aiView } from './view.ts';
+import type { AIDebugInfo } from './debug.ts';
 
 type View = ReturnType<typeof aiView>;
 
@@ -14,6 +15,7 @@ export function settlePlanner(
   ctx: Parameters<typeof aiView>[2],
   explored: (tile: number) => boolean,
   allowsSettlement: View['allowsSettlement'],
+  debug?: AIDebugInfo['settle']['sites'],
 ) {
   const { tiles, width } = state.map;
   const axial = tiles.map((_, tile) => toAxial(tileOffset(tile, width)));
@@ -142,7 +144,7 @@ export function settlePlanner(
       const bonus =
         spacing + (fresh ? 8 : 0) + (coastal ? 4 : 0) + (tiles[tile]!.relief === 'hills' ? 5 : 0);
       const value = ring + (count ? Math.trunc((total * unknown) / count) : 0) + 40 * bonus;
-      return { land, value };
+      return { land, value, ring, unknown, spacing, fresh, coastal };
     };
     const eligible = (tile: number) => {
       const entry = tiles[tile]!;
@@ -197,13 +199,27 @@ export function settlePlanner(
     const candidates = options
       .flatMap(({ tile, length, move }) => {
         if (!eligible(tile)) return [];
-        const { land, value } = score(tile);
+        const { land, value, ring, unknown, spacing, fresh, coastal } = score(tile);
         if (land < (constants?.SETTLE_MIN_LAND_R2 ?? 8)) return [];
         const travel = Math.max(
           constants?.SETTLE_TRAVEL_FLOOR_PCT ?? 50,
           100 - length * (constants?.SETTLE_TRAVEL_PCT ?? 3),
         );
-        return [{ tile, value: Math.trunc((value * travel) / 100), move }];
+        const utility = Math.trunc((value * travel) / 100);
+        debug?.push({
+          tile,
+          value: utility,
+          terms: {
+            land,
+            ring,
+            unknown,
+            spacing,
+            fresh: Number(fresh),
+            coastal: Number(coastal),
+            travel,
+          },
+        });
+        return [{ tile, value: utility, move }];
       })
       .sort((a, b) => b.value - a.value || a.tile - b.tile);
     if (!own.length) {
