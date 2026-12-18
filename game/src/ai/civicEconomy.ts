@@ -29,7 +29,7 @@ import {
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
-import { hasFreeResourceSlot, requiredResource } from '#rules/units/supply.ts';
+import { hasFreeResourceSlot, requiredResource } from '#rules/units/selectors.ts';
 import { cityPlanWeight } from './cityPlan.ts';
 import { productionValue } from './productionValue.ts';
 import { aiView } from './view.ts';
