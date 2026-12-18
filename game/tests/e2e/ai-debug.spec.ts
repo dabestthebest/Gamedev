@@ -22,6 +22,41 @@ test('WP-153 ARCH-720: browser autoplay exports a replayable command log', async
   expect(await replay(parsed, loadRuleset())).toEqual({ turn: 2, hash });
 });
 
+test('WP-153 ARCH-670 VIC-910: autoplay saves each completed round', async ({ page }) => {
+  await page.goto('/?seed=42&debug=1');
+  await page.waitForFunction(() => '__game' in window);
+  await page.evaluate(() => {
+    const { __game } = window as Window & {
+      __game?: { autoplay: (rounds: number) => Promise<void> };
+    };
+    if (!__game) throw new Error('Debug API missing');
+    return __game.autoplay(2);
+  });
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<number[]>((resolve, reject) => {
+            const open = indexedDB.open('game4x', 2);
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+              const db = open.result;
+              const request = db.transaction('saves').objectStore('saves').getAll();
+              request.onerror = () => reject(request.error);
+              request.onsuccess = () => {
+                db.close();
+                const turns = request.result
+                  .filter(({ kind }) => kind === 'auto')
+                  .map(({ meta }) => Number(meta.turn));
+                resolve(turns.sort((a, b) => a - b));
+              };
+            };
+          }),
+      ),
+    )
+    .toEqual([2, 3]);
+});
+
 test('WP-153 WP-153-AC3 AI-950 AI-960: debug autoplay supplies selectable worker overlays', async ({
   page,
 }) => {

@@ -271,7 +271,7 @@ function App() {
   async function autoplay(rounds: number) {
     setThinking(true);
     try {
-      await game.autoplay(rounds);
+      await game.autoplay(rounds, autosave);
     } finally {
       setRevision((value) => value + 1);
       setThinking(false);
@@ -279,7 +279,7 @@ function App() {
   }
   useEffect(() => {
     if (debugEnabled) return installGameDebug(game, autoplay);
-  }, [game]);
+  }, [game, gameId, elapsed, started]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
   const civilopedia = useCivilopedia(rules);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
@@ -666,10 +666,13 @@ function App() {
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (result.ok && (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory')) {
       if (command.type === 'EndTurn' || result.events.some(({ type }) => type === 'TurnStarted'))
-        void save('auto').catch(() => setNotice('Autosave failed.'));
+        autosave();
       if (game.errors.length) setNotice(game.errors.at(-1)!);
     }
     return result.ok;
+  }
+  function autosave() {
+    void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function refreshSaves() {
     const records = await (await saves).list();
