@@ -16,7 +16,7 @@ export function resolveCaptures(
     const pending = city.captureChoice;
     if (pending?.captor !== civ) continue;
     const founder = state.civs[city.founder];
-    const band = attitude(state, ctx.rules, civ, city.founder)?.band;
+    const band = attitude(state, ctx.rules, civ, city.founder, ctx.options)?.band;
     const liberate =
       pending.options.includes('liberate') &&
       (founder?.kind === 'cityState'

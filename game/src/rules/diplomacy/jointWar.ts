@@ -72,8 +72,8 @@ export function evaluateJointWar(
   const { rules } = ctx;
   const dip = rules.constants.DIP!;
   if (
-    (attitude(state, rules, to, from)?.total ?? 0) < dip.FRIENDLY_MIN! ||
-    (attitude(state, rules, to, target)?.total ?? 0) >= dip.FRIENDLY_MIN!
+    (attitude(state, rules, to, from, ctx.options)?.total ?? 0) < dip.FRIENDLY_MIN! ||
+    (attitude(state, rules, to, target, ctx.options)?.total ?? 0) >= dip.FRIENDLY_MIN!
   )
     return { reason: 'DIP_REJECT_ATTITUDE', gap: null };
   const motivation = state.ai[to]?.motivation[target] ?? 0;

@@ -2,8 +2,9 @@ import { expect, test } from 'vitest';
 import { planCityProduction } from '#ai/civicEconomy.ts';
 import { productionValue } from '#ai/productionValue.ts';
 import { aiView } from '#ai/view.ts';
-import { agendaStance, applyCommand, attitude, hashState } from '#rules/api.ts';
+import { agendaStance, applyCommand, attitude, hashState, wouldAccept } from '#rules/api.ts';
 import { newCity } from '#rules/cities/founding.ts';
+import { applyAttitudeModifier } from '#rules/diplomacy/attitude.ts';
 import { addPair, settleContact } from '#rules/diplomacy/contact.ts';
 import type { LeaderId, TechId } from '#rules/state/ids.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -135,6 +136,38 @@ test('WP-153-AC4 CIV-940 CIV-950 CIV-960: live Optimus Princeps uses public city
   expect(agendaStance(state, { rules }, 0, 1).stance).toBe('neutral');
   pair.met = null;
   expect(stance().stance).toBe('neutral');
+});
+
+test('WP-153-AC4 CIV-940 CIV-950: only the autoplayed human seat applies its agenda to attitude and deal decisions', () => {
+  const { state, ctx } = fixture('ldr.seondeok');
+  state.civs[0]!.leader = 'ldr.seondeok';
+  const autoplay = { ...ctx, options: { ...ctx.options, autoplayCiv: 0 } };
+  const otherSeat = { ...ctx, options: { ...ctx.options, autoplayCiv: 1 } };
+  expect(agendaStance(state, ctx, 0, 1).stance).toBe('neutral');
+  expect(agendaStance(state, otherSeat, 0, 1).stance).toBe('neutral');
+  expect(agendaStance(state, autoplay, 0, 1)).toMatchObject({
+    stance: 'liked',
+    reason: 'LDR_SEONDEOK_AGENDA_LIKED',
+  });
+  expect(attitude(state, rules, 0, 1)?.total).toBe(0);
+  expect(attitude(state, rules, 0, 1, autoplay.options)).toMatchObject({
+    total: 6,
+    lines: [{ key: 'attitude.agenda', shown: 6 }],
+  });
+  expect(aiView(state, 0, autoplay).strategy().rivals[0]?.attitude).toBe(6);
+
+  applyAttitudeModifier(state, ctx, 0, 1, 'attitude.liberated_city', 100);
+  const terms: Parameters<typeof wouldAccept>[4] = {
+    kind: 'deal',
+    give: [{ kind: 'gold', amount: 100 }],
+    take: [{ kind: 'openBorders' }],
+  };
+  expect(wouldAccept(state, ctx, 1, 0, terms)).toEqual({
+    accept: false,
+    reason: 'DIP_REJECT_VALUE',
+  });
+  expect(wouldAccept(state, autoplay, 1, 0, terms)).toEqual({ accept: true, reason: null });
+  expect(state.civs[0]!.isHuman).toBe(true);
 });
 
 test('WP-153-AC4 CIV-940 CIV-960: Tlatoani counts distinct available luxuries, with dislike first', () => {

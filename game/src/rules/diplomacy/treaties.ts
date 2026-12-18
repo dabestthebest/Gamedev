@@ -64,18 +64,19 @@ export function treatyRefusal(
 
 export function evaluateTreaty(
   state: Readonly<GameState>,
-  rules: Ruleset,
+  ctx: RulesContext<Ruleset>,
   from: CivId,
   to: CivId,
   kind: TreatyKind,
 ) {
+  const { rules, options } = ctx;
   const dip = rules.constants.DIP!;
   const threshold = {
     friendship: dip.DOF_ACCEPT!,
     defensivePact: dip.PACT_ACCEPT!,
     alliance: dip.ALLIANCE_ACCEPT!,
   };
-  if ((attitude(state, rules, to, from)?.total ?? 0) < threshold[kind])
+  if ((attitude(state, rules, to, from, options)?.total ?? 0) < threshold[kind])
     return 'DIP_REJECT_ATTITUDE';
   if (
     kind === 'defensivePact' &&

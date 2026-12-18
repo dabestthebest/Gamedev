@@ -93,6 +93,7 @@ export function strategyView(
     if (id === civ || !alive || kind !== 'major') return [];
     const relation = relationship(state, rules, civ, id);
     if (!relation) return [];
+    const opinion = attitude(state, rules, civ, id, ctx.options);
     const embargo = treaties(state, civ, id);
     const tiles = foreignTiles.get(id) ?? [];
     const cities = seen.filter(({ owner }) => owner === id);
@@ -113,8 +114,8 @@ export function strategyView(
           relation.peaceTreatyTurns
         ),
         promises: state.diplomacy.views[`${id}>${civ}`]?.promises ?? [],
-        band: attitude(state, rules, civ, id)?.band ?? 'neutral',
-        attitude: attitude(state, rules, civ, id)?.total ?? 0,
+        band: opinion?.band ?? 'neutral',
+        attitude: opinion?.total ?? 0,
         denialClaims: state.civs.filter(
           (seat) =>
             seat.id !== civ &&

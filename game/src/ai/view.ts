@@ -510,7 +510,7 @@ export function aiView(
           .map(({ id, isHuman }) => ({
             id,
             isHuman,
-            attitude: attitude(state, rules, civ, id)?.total ?? 0,
+            attitude: attitude(state, rules, civ, id, ctx.options)?.total ?? 0,
             denounced: denouncedEither(state, rules, civ, id),
             demandPower:
               ownPower * 100 >= dip.DEMAND_MIN_RATIO_PCT! * militaryPower(state, rules, id),
@@ -999,7 +999,7 @@ export function aiView(
       };
       const protectedPartner = (id: number) => {
         if (id === civ || state.civs[id]?.kind !== 'major') return false;
-        const band = attitude(state, rules, civ, id)?.band;
+        const band = attitude(state, rules, civ, id, ctx.options)?.band;
         return (
           band === 'friendly' ||
           band === 'close' ||
