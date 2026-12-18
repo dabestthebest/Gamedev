@@ -66,6 +66,11 @@ test('WP-158-AC1 WP-158-AC2 WP-158-AC4 UI-950: Retire has a defeat quote and aut
   await banner.getByRole('button', { name: 'View end screen' }).click();
   const end = page.getByRole('region', { name: 'End screen', exact: true });
   await expect(end.getByRole('button', { name: 'Keep playing' })).toHaveCount(0);
+  await end.getByRole('button', { name: 'Main menu' }).click();
+  await page.getByRole('button', { name: /^Civilopedia:/ }).click();
+  const civilopedia = page.getByRole('dialog', { name: 'Civilopedia' });
+  await expect(civilopedia).toBeVisible();
+  await civilopedia.getByRole('button', { name: 'Close' }).click();
   await end.getByRole('button', { name: 'Load a save' }).click();
   const saved = page.getByRole('list', { name: 'Saved games' });
   await saved.getByRole('button', { name: /^Load / }).click();
