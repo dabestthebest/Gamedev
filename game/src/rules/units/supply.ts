@@ -54,11 +54,12 @@ export function hasFreeResourceSlot(
   ctx: RulesContext<Ruleset>,
   civ: CivId,
   resource: ResourceId,
+  reserved = 0,
 ) {
   if (state.civs[civ]?.kind !== 'major' || ctx.rules.records[resource]?.class !== 'strategic')
     return false;
   return (
-    (holders(state, ctx.rules, civ).get(resource)?.length ?? 0) <
+    (holders(state, ctx.rules, civ).get(resource)?.length ?? 0) + reserved <
     (availableCopies(state, ctx, civ)[resource] ?? 0) * multiplier(state, ctx.rules)
   );
 }

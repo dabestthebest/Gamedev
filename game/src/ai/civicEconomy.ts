@@ -29,6 +29,7 @@ import {
 } from '#rules/api.ts';
 import type { AssumedSite, Command, DistrictTypeId, GameState, createContext } from '#rules/api.ts';
 import { baseDistrictType } from '#rules/districts/selectors.ts';
+import { hasFreeResourceSlot, requiredResource } from '#rules/units/supply.ts';
 import { cityPlanWeight } from './cityPlan.ts';
 import { productionValue } from './productionValue.ts';
 import { aiView } from './view.ts';
@@ -388,6 +389,10 @@ export function planCityProduction(
   const { AI, AIPLANNING, AIWORLD } = ctx.rules.constants;
   const productionView = view ?? aiView(state, civ, ctx);
   const scoring = productionValue(state, ctx, civ, focus, productionView);
+  const militaryValue =
+    scoring && state.civs[civ]?.kind === 'major' && !state.civs[civ]?.isHuman
+      ? AI?.MIL_VALUE
+      : undefined;
   const warnings = scoring ? productionView.wonderRaceWarnings() : [];
   const production = (city: City) => cityYields(state, ctx, city).production.total;
   const wonderCity = scoring
@@ -541,23 +546,24 @@ export function planCityProduction(
     });
     const normal = local.filter(
       ({ items: [item] }) =>
-        item?.kind !== 'wonder' && item?.kind !== 'repair' && !districtProject(item),
+        item?.kind !== 'wonder' &&
+        item?.kind !== 'repair' &&
+        !districtProject(item) &&
+        !(
+          militaryValue !== undefined &&
+          item?.kind === 'unit' &&
+          unitSlot(ctx.rules, item.id) === 'military'
+        ),
     );
     const canStartWonder = city.id === wonderCity && !wonderQueued(city);
     const military = () => {
-      const unitValue = AI?.MIL_VALUE;
-      if (
-        unitValue === undefined ||
-        !scoring ||
-        state.civs[civ]?.kind !== 'major' ||
-        state.civs[civ]?.isHuman
-      )
-        return;
+      if (militaryValue === undefined) return;
       const { landMilitary, militaryTarget, hostileMilitary } = productionView.automation;
-      const queued = cities
-        .flatMap(({ queue }) => queue)
-        .filter((item) => item.kind === 'unit' && unitSlot(ctx.rules, item.id) === 'military');
-      const deficit = militaryTarget() - landMilitary().length - queued.length;
+      const queued = productionView.cities.flatMap((entry) =>
+        entry.id === city.id ? [] : entry.queue.filter((item) => item.kind === 'unit'),
+      );
+      const landQueued = queued.filter((item) => unitSlot(ctx.rules, item.id) === 'military');
+      const deficit = militaryTarget() - landMilitary().length - landQueued.length;
       if (deficit <= 0) return;
       const cavalry = hostileMilitary().filter(({ type }) =>
         ['uclass.light_cavalry', 'uclass.heavy_cavalry'].includes(
@@ -570,9 +576,18 @@ export function planCityProduction(
         const item = command.items[0];
         if (item?.kind !== 'unit') return [];
         const row = ctx.rules.records[item.id];
+        const resource = requiredResource(ctx.rules, item.id);
         if (
           (row?.class !== 'uclass.melee' && row?.class !== 'uclass.anti_cavalry') ||
           (row.civ != null && row.civ !== state.civs[civ]?.civType) ||
+          (resource !== null &&
+            !hasFreeResourceSlot(
+              state,
+              ctx,
+              civ,
+              resource,
+              queued.filter(({ id }) => requiredResource(ctx.rules, id) === resource).length,
+            )) ||
           (!defending && Number(row.upkeep ?? 0) > 0 && netGold < Number(row.upkeep)) ||
           !validateCommand(state, command, ctx).ok
         )
@@ -588,7 +603,7 @@ export function planCityProduction(
       const best = types.sort(
         (a, b) => Number(b.preferred) - Number(a.preferred) || b.cs - a.cs,
       )[0];
-      return best && { command: best.command, value: 10 * unitValue * deficit };
+      return best && { command: best.command, value: 10 * militaryValue * deficit };
     };
     const militaryCandidate = military();
     const ranked = local

@@ -86,3 +86,50 @@ test('WP-153-AC2 AI-310 AI-930: rank a needed Warrior with the Library and Build
   plan();
   expect(city.queue[0]).toEqual({ kind: 'unit', id: 'unit.warrior' });
 });
+
+function reinforcementFixture() {
+  const civ = 1;
+  const { state, ctx, tiles, units } = makeState(['gAgIg.g.g.gBg.'], {
+    rules,
+    turn: 30,
+    activeCiv: civ,
+    units: { A: { owner: civ, type: 'unit.settler' }, B: { owner: civ, type: 'unit.settler' } },
+    tiles: { I: { resource: 'res.iron', improvement: 'imp.mine', relief: 'hills' } },
+  });
+  state.tech.civs[civ] = {
+    known: ['tech.bronze_working', 'tech.iron_working'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+  for (const unit of [units.A!, units.B!])
+    expect(applyCommand(state, { type: 'FoundCity', civ, unit }, ctx).ok).toBe(true);
+  const cities = Object.values(state.cities);
+  state.map.tiles[tiles.I!]!.owner = civ;
+  const plan = () =>
+    planCityProduction(
+      state,
+      ctx,
+      cities,
+      {},
+      'science',
+      (command) => !!command && applyCommand(state, command, ctx).ok,
+    );
+  return { state, ctx, cities, civ, plan };
+}
+
+test('WP-153-AC2 AI-310: two city queues cannot reserve the same Iron slot', () => {
+  const { state, cities, plan } = reinforcementFixture();
+  state.meta.strategicSlotsPerSource = 1;
+  for (const city of cities) city.overflow = 1000;
+  plan();
+  expect(
+    cities
+      .map(({ queue }) => queue[0])
+      .filter((item) => item?.kind === 'unit' && item.id === 'unit.swordsman'),
+  ).toHaveLength(1);
+});
