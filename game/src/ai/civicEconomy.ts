@@ -46,7 +46,7 @@ type CivicEffect = {
 
 export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => boolean) {
   let remaining = rules.constants.AI!.AI_PURCHASES_PER_TURN!;
-  return (
+  const purchase = (
     command: Extract<
       Command,
       {
@@ -59,6 +59,7 @@ export function purchaseBudget(rules: Ruleset, attempt: (command: Command) => bo
     remaining--;
     return true;
   };
+  return Object.assign(purchase, { available: () => remaining > 0 });
 }
 
 export function manageCity(
@@ -295,6 +296,29 @@ function districtChoices(
     );
 }
 
+function districtSitePurchase(
+  state: Readonly<GameState>,
+  ctx: Context,
+  city: City,
+  tile: number,
+  purchase: ReturnType<typeof purchaseBudget>,
+) {
+  if (!purchase.available()) return;
+  const civ = city.owner;
+  const expense = goldBalance(state, ctx, civ).parts.reduce(
+    (sum, { value }) => sum - Math.min(value, 0),
+    0,
+  );
+  const command = { type: 'PurchaseTile', civ, city: city.id, tile } as const;
+  if (
+    state.civs[civ]!.gold >=
+      tilePrice(state, ctx, city, tile) +
+        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
+    validateCommand(state, command, ctx).ok
+  )
+    return command;
+}
+
 function claimDistrictSite(
   state: Readonly<GameState>,
   ctx: Context,
@@ -303,17 +327,8 @@ function claimDistrictSite(
   purchase: ReturnType<typeof purchaseBudget>,
 ) {
   if (state.map.tiles[tile]?.city === city.id) return true;
-  const civ = city.owner;
-  const expense = goldBalance(state, ctx, civ).parts.reduce(
-    (sum, { value }) => sum - Math.min(value, 0),
-    0,
-  );
-  return (
-    state.civs[civ]!.gold >=
-      tilePrice(state, ctx, city, tile) +
-        ctx.rules.constants.AI!.TILE_BUY_UPKEEP_TURNS! * expense &&
-    purchase({ type: 'PurchaseTile', civ, city: city.id, tile })
-  );
+  const command = districtSitePurchase(state, ctx, city, tile, purchase);
+  return command !== undefined && purchase(command);
 }
 
 export function planLoyaltyAmenities(
@@ -602,9 +617,15 @@ export function planCityProduction(
             })
             .sort((a, b) => b.value - a.value)[0]?.command
         : undefined;
+    const districtQueue = (item: (typeof districts)[number]['item']): Queue => ({
+      type: 'SetQueue',
+      civ,
+      city: city.id,
+      items: [item],
+      repeat: false,
+    });
     const queueDistrict = (item: (typeof districts)[number]['item']) =>
-      claimDistrictSite(state, ctx, city, item.tile, purchase) &&
-      attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false });
+      claimDistrictSite(state, ctx, city, item.tile, purchase) && attempt(districtQueue(item));
     if (scoring && scoring.topChoices > 1) {
       for (const { item, priority } of districts) if (priority && queueDistrict(item)) return;
       const candidates = [
@@ -616,7 +637,13 @@ export function planCityProduction(
           .map(({ command, value }) => ({ value, start: () => queue(city, command) })),
         ...districts
           .filter(
-            ({ priority, value }) => !priority && value > 0 && (!fallback || value >= threshold),
+            ({ item, priority, value }) =>
+              !priority &&
+              value > 0 &&
+              (!fallback || value >= threshold) &&
+              (state.map.tiles[item.tile]?.city === city.id
+                ? validateCommand(state, districtQueue(item), ctx).ok
+                : districtSitePurchase(state, ctx, city, item.tile, purchase) !== undefined),
           )
           .map(({ item, value }) => ({ value, start: () => queueDistrict(item) })),
       ].sort((a, b) => b.value - a.value);
