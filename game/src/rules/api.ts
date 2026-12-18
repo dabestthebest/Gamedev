@@ -218,12 +218,14 @@ export {
   attitudeHistory,
   closeToVictoryStage,
   cooldowns,
+  isMet,
   isUntrustworthy,
   massingWarned,
   relationship,
   treaties,
   warRecord,
 } from '#rules/diplomacy/selectors.ts';
+export { agendaStance } from '#rules/diplomacy/agendas.ts';
 export { wouldAccept } from '#rules/diplomacy/proposals.ts';
 export { dealValue } from '#rules/diplomacy/dealValue.ts';
 export { dealSuggest } from '#rules/diplomacy/dealSuggest.ts';

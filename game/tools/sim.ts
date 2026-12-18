@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { validateMapSetup } from '#rules/setup.ts';
+import { agendaShares } from './sim/agenda-watch.ts';
 import { runBatch } from './sim/batch.ts';
 import type { GameResult } from './sim/batch.ts';
 import { cohortWatches } from './sim/cohort.ts';
@@ -108,6 +109,7 @@ function markdown(
       ...section('Empire curves', summary.empire),
       ...section('Solvency', summary.solvency),
       ...section('AI behavior', summary.behavior),
+      ...section('Non-neutral agenda share', agendaShares(games.filter(({ error }) => !error))),
       ...section('Cadence', summary.cadence),
       ...section('Timing (ms)', timingSummary(data.timing.games.flatMap(({ plans }) => plans))),
       '',

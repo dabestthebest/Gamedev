@@ -1,11 +1,12 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { relationship, warPreview } from '#rules/api.ts';
-import type { Command, GameEvent, GameState } from '#rules/api.ts';
+import { warPreview } from '#rules/api.ts';
+import type { Command, GameState } from '#rules/api.ts';
 import { ActionButton } from './actionButton.tsx';
 import { diplomacyReason } from './dealEditor.tsx';
 import { LeaderMedallion } from './diplomacyRelations.tsx';
 import { empireName } from './empireContent.ts';
+import type { LeaderNotice } from './leaderNotices.ts';
 import { Num } from './num.tsx';
 
 function Prompt({
@@ -165,57 +166,6 @@ export function DiplomacyConfirmation({
   );
 }
 
-export type LeaderNotice = { key: string; speaker: number; text: string };
-
-export function leaderNotices(
-  events: readonly GameEvent[],
-  state: Readonly<GameState>,
-  human: number,
-  rules: Context['rules'],
-) {
-  return events.flatMap((event): LeaderNotice[] => {
-    if (!event.seenBy.includes(human)) return [];
-    function notice(speaker: number, text: string): LeaderNotice[] {
-      const seat = state.civs[speaker];
-      return speaker !== human && seat?.kind === 'major' && !seat.isHuman
-        ? [{ key: `${event.seq}:${speaker}`, speaker, text }]
-        : [];
-    }
-    switch (event.type) {
-      case 'CivsMet':
-        return event.a === human
-          ? notice(event.b, 'First contact.')
-          : event.b === human
-            ? notice(event.a, 'First contact.')
-            : [];
-      case 'WarDeclared':
-        if (event.target === human)
-          return notice(event.aggressor, `Declared war on you: ${empireName(event.casusBelli)}.`);
-        if (event.aggressor === human)
-          return [...event.joined]
-            .sort((a, b) => a - b)
-            .flatMap((seat) =>
-              relationship(state, rules, human, seat)?.label === 'war'
-                ? notice(seat, 'Joined the war against you through a defensive pact.')
-                : [],
-            );
-        return [];
-      case 'Denounced':
-        return event.target === human ? notice(event.by, 'Denounced you.') : [];
-      case 'TroopsMassing':
-        return event.target === human
-          ? notice(event.by, 'Troops are massing near your border.')
-          : [];
-      case 'PromiseBroken':
-        return event.by === human
-          ? notice(event.to, `You broke your promise: ${empireName(event.promise)}.`)
-          : [];
-      default:
-        return [];
-    }
-  });
-}
-
 export function LeaderMessage({
   notice,
   state,
@@ -235,6 +185,15 @@ export function LeaderMessage({
         <LeaderMedallion seat={state.civs[notice.speaker]!} name={name} />
       </p>
       <p>{notice.text}</p>
+      {notice.casusBelli && <p>Casus belli: {notice.casusBelli}</p>}
+      {notice.agenda?.name && (
+        <>
+          <p>
+            <strong>{notice.agenda.name}</strong>
+          </p>
+          <p>{notice.agenda.description}</p>
+        </>
+      )}
       <button type="button" onClick={close}>
         Dismiss
       </button>{' '}

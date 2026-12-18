@@ -21,6 +21,7 @@ import { warWatch } from './war-watch.ts';
 import { religionWatch } from './religion-watch.ts';
 import { cityStateWatch } from './city-state-watch.ts';
 import { earlyProductionWatch } from './early-production.ts';
+import { agendaWatch } from './agenda-watch.ts';
 
 export type GameOptions = SetupOptions & {
   maxTurns: number;
@@ -61,6 +62,7 @@ export async function runGame(
   const religiousWatches = religionWatch(ctx);
   const cityStateWatches = cityStateWatch(ctx);
   const earlyProduction = earlyProductionWatch(ctx);
+  const agendas = agendaWatch(ctx);
   const diplomacyDecisions = {
     forcedWhitePeace: [] as { a: number; b: number }[],
     denouncements: [] as { civ: number; origin: 'hostile' | 'attitudeDrop' | 'plannedWar' }[],
@@ -156,6 +158,7 @@ export async function runGame(
       onPlan: (civ, milliseconds, plannedCommands, turn) => {
         if (civ < majors.length) plans.push(milliseconds);
         cityStateWatches.plan(civ, turn, plannedCommands);
+        if (state) agendas.plan(state, civ);
       },
       onCommand(command, current, events) {
         commands.push(command);
@@ -326,6 +329,7 @@ export async function runGame(
       greatWorkCulture: economy.greatWorkCulture,
       cityStateWatches: cityStateWatches.result(state),
       earlyProduction,
+      agendaTurns: agendas.counts,
       diplomacyDecisions,
       namedEurekas,
       supply,

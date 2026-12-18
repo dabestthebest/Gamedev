@@ -86,5 +86,37 @@
   "MADRASA_HOUSING": {
     "kind": "amount",
     "value": 1
+  },
+  "AGENDA_LIKED_ATTITUDE": {
+    "kind": "amount",
+    "value": 6
+  },
+  "AGENDA_DISLIKED_ATTITUDE": {
+    "kind": "amount",
+    "value": -6
+  },
+  "TLATOANI_SHARED_MIN": {
+    "kind": "int",
+    "value": 2
+  },
+  "TLATOANI_ENVY_MARGIN": {
+    "kind": "int",
+    "value": 2
+  },
+  "CHEOM_LIKED_WITHIN": {
+    "kind": "int",
+    "value": 1
+  },
+  "CHEOM_DISLIKED_BEHIND": {
+    "kind": "int",
+    "value": 5
+  },
+  "WORKSHOP_DISLIKE_ROUTES": {
+    "kind": "int",
+    "value": 2
+  },
+  "OPTIMUS_DISLIKE_PCT": {
+    "kind": "pct",
+    "value": 50
   }
 }

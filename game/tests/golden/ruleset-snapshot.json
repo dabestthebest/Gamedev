@@ -15,7 +15,7 @@
     "constants/arch.json": "2c6336769970e1aa84a698d65b0d871f",
     "constants/balance.json": "6327e774ba54c7b3c693147a88e7cc59",
     "constants/city.json": "e82177965819857536c75b5435f72908",
-    "constants/civ.json": "3fd58dacf4a605982b12cad505259c1b",
+    "constants/civ.json": "808ab12229164e5198243b1db5387bf5",
     "constants/cs.json": "f1e8239de1b0ff359852f1949771b80d",
     "constants/dip.json": "8f844110a005fe21f4a2555717ec708e",
     "constants/dist.json": "dbdfe0f644bfab00e8bf06d976dbd1f4",
@@ -310,11 +310,15 @@
       "WORK_RADIUS": 3
     },
     "CIV": {
+      "AGENDA_DISLIKED_ATTITUDE": -6,
+      "AGENDA_LIKED_ATTITUDE": 6,
       "ARABIA_CULTURE_PER_CITY": 1,
       "ARABIA_SCIENCE_PER_CITY": 1,
       "AZTEC_LUXURY_REACH": 1,
       "AZTEC_LUX_STRENGTH_MAX": 4,
       "AZTEC_LUX_STRENGTH_PER": 1,
+      "CHEOM_DISLIKED_BEHIND": 5,
+      "CHEOM_LIKED_WITHIN": 1,
       "DOCKYARD_EXTRA_CAPACITY": 1,
       "DOCKYARD_OFF_HOME_GOLD": 2,
       "DOCKYARD_TRAINED_MOVES": 1,
@@ -329,9 +333,13 @@
       "LEGION_CHARGES": 1,
       "MADRASA_HOUSING": 1,
       "MADRASA_SCIENCE": 5,
+      "OPTIMUS_DISLIKE_PCT": 50,
       "ROME_ROAD_RANGE": 8,
       "SEOWON_BASE_ADJ": 4,
-      "SEOWON_DISTRICT_ADJ": -1
+      "SEOWON_DISTRICT_ADJ": -1,
+      "TLATOANI_ENVY_MARGIN": 2,
+      "TLATOANI_SHARED_MIN": 2,
+      "WORKSHOP_DISLIKE_ROUTES": 2
     },
     "CS": {
       "ANTANANARIVO_MAX_PCT": 30,
