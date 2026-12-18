@@ -62,7 +62,7 @@ test('WP-153 ARCH-670 VIC-910: autoplay saves each completed round', async ({ pa
 test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory opens the end screen and records the Hall of Fame', async ({
   page,
 }) => {
-  const { save } = await autoplayVictory();
+  const { save } = await autoplayVictory(true);
   await page.goto('/?seed=42&debug=1');
   await page.evaluate(
     ({ record, bytes }) =>
@@ -156,11 +156,16 @@ test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory o
   await expect(end).toBeHidden();
   await expect(panel.getByText('Planned on turn 1')).toBeVisible();
   await expect(panel.getByRole('button', { name: 'Autoplay 1 round' })).toBeEnabled();
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await expect(page.getByRole('status')).toHaveText('City founded.');
   const menu = page.getByText('Game menu', { exact: true });
   await menu.click();
   await page.getByRole('button', { name: 'End screen', exact: true }).click();
   await expect(end.getByRole('heading', { name: 'Final table' })).toBeVisible();
   await expect(end.getByRole('button', { name: 'Keep playing' })).toHaveCount(0);
+  await end.getByRole('button', { name: 'Replay' }).click();
+  await expect(end.getByRole('listitem').filter({ hasText: 'City founded' })).toHaveCount(2);
 });
 
 test('WP-153 WP-153-AC3 AI-950 AI-960: debug autoplay supplies selectable worker overlays', async ({

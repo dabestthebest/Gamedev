@@ -592,9 +592,10 @@ function App() {
     const gameEnded = events.some(({ type }) => type === 'GameEnded');
     if (gameEnded || events.some(({ type }) => type === 'VictoryAchieved')) {
       const playSeconds = elapsed + Math.floor((performance.now() - started) / 1000);
+      const finishedState = structuredClone(game.state);
       setFinished({
-        state: structuredClone(game.state),
-        summary: endGameSummary(game.state, displayContext, playSeconds),
+        state: finishedState,
+        summary: endGameSummary(finishedState, displayContext, playSeconds),
       });
       setVictoryOpen(false);
       setEndScreen('banner');

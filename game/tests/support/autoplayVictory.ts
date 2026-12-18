@@ -4,16 +4,20 @@ import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export async function autoplayVictory() {
+export async function autoplayVictory(withSettler = false) {
   const rules = loadRuleset();
-  const { state, ctx, units, tiles } = makeState(['gAg.g.gXgB'], {
-    rules,
-    units: {
-      A: { owner: 0, type: 'unit.settler' },
-      B: { owner: 1, type: 'unit.settler' },
-      X: { owner: 0, type: 'unit.warrior' },
+  const { state, ctx, units, tiles } = makeState(
+    [withSettler ? 'gSg.g.g.gAg.g.gXgB' : 'gAg.g.gXgB'],
+    {
+      rules,
+      units: {
+        A: { owner: 0, type: 'unit.settler' },
+        B: { owner: 1, type: 'unit.settler' },
+        X: { owner: 0, type: 'unit.warrior' },
+        ...(withSettler ? { S: { owner: 0, type: 'unit.settler' } } : {}),
+      },
     },
-  });
+  );
   state.map.starts = [tiles.A!, tiles.B!];
   for (const [civ, label] of [
     [0, 'A'],
