@@ -1,9 +1,13 @@
 import { expect, test } from 'vitest';
 import { createController } from '#host/controller.ts';
+import { createSave } from '#host/persistence/save.ts';
 import { planBatch } from '#host/syncAIHost.ts';
-import { hashState } from '#rules/api.ts';
+import { applyCommand, hashState } from '#rules/api.ts';
 import type { GameSetup } from '#rules/api.ts';
+import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
 import { replay } from '#tools/replay.ts';
+import { loadRuleset } from '#tools/validate-data.ts';
+import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
 const setup: GameSetup = {
@@ -73,4 +77,43 @@ test('WP-153 AI-060 ARCH-550: interleaved autoplay rounds replay without retaini
   const log = game.commandLog('test');
   expect(log.autoplayTurns?.map(({ at }) => at)).toEqual([0, 1, 1]);
   expect(await replay(log, rules)).toEqual({ turn: 5, hash: hashState(game.state) });
+});
+
+test('WP-153 AI-060 VIC-700: autoplay commits and replays a last-capital victory', async () => {
+  const rules = loadRuleset();
+  const { state, ctx, units, tiles } = makeState(['gAg.g.gXgB'], {
+    rules,
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 1, type: 'unit.settler' },
+      X: { owner: 0, type: 'unit.warrior' },
+    },
+  });
+  state.map.starts = [tiles.A!, tiles.B!];
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.A! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 1;
+  state.meta.phase = 'ai';
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.B! }, ctx).ok).toBe(true);
+  state.meta.activeCiv = 0;
+  state.meta.phase = 'player';
+  Object.assign(addPair(state, pairKey(0, 1)), { status: 'war', met: 1 });
+  state.units[units.X!]!.tile = tiles.X!;
+  state.cities[state.civs[1]!.capital!]!.hp = 0;
+  const save = await createSave(
+    state,
+    { name: 'Autoplay victory', buildId: 'test', gameId: 'test', playSeconds: 0 },
+    'named',
+  );
+  const game = createController(state.meta.setup, rules, undefined, undefined, true);
+  await game.load(new Uint8Array(await save.data.arrayBuffer()));
+  const events = await game.autoplay(1);
+  expect(events.filter(({ type }) => type === 'GameEnded')).toMatchObject([
+    { winner: 0, victoryType: 'domination', humanResult: 'victory' },
+  ]);
+  expect(game.state.meta.phase).toBe('ended');
+  expect(game.errors).toEqual([]);
+  expect(await replay(game.commandLog('test'), rules)).toEqual({
+    turn: 1,
+    hash: hashState(game.state),
+  });
 });

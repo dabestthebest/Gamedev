@@ -455,6 +455,7 @@ export function planCivTurn(
     numbers,
   };
   if (debug) finishDebug(debug, memory, current, ctx.rules);
+  if (state.meta.phase === 'ended') return commands;
   if (
     attempt({ type: 'SetAIMemory', civ, memory }) &&
     (!war || view().keepsPromises(war)) &&
