@@ -36,6 +36,7 @@
 .end-panel {
   display: grid;
   gap: 0.75rem;
+  min-width: 0;
   min-height: 15rem;
 }
 .end-stats {
@@ -94,6 +95,15 @@
   color: #ffd17b;
   margin: 0 0 1rem;
 }
+.victory-quote {
+  margin: 1.25rem 0;
+}
+.victory-quote blockquote {
+  margin: 0 0 0.4rem;
+}
+.victory-quote figcaption {
+  color: var(--text-dim);
+}
 .victory-medallion {
   display: inline-grid;
   place-items: center;
@@ -104,6 +114,13 @@
   border-radius: 50%;
 }
 .victory-ended
-  > :not(header, .match-menu, .victory-end-screen, .victory-progress, .victory-banner) {
+  > :not(
+    header,
+    [role='status'],
+    .match-menu,
+    .victory-end-screen,
+    .victory-progress,
+    .victory-banner
+  ) {
   display: none;
 }

@@ -1,7 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { HallOfFameRecord } from '#host/persistence/hallOfFame.ts';
 import { strings } from '#client/state/strings.ts';
-import { hexagon, hexWidth, rowPitch, tileCenter } from '#client/render/geometry.ts';
 import { replayCitiesAt, replayOwnersAt } from '#rules/api.ts';
 import type { endGameSummary, GameState } from '#rules/api.ts';
 import { empireName } from './empireContent.ts';
@@ -11,6 +10,12 @@ import { civName, victoryKinds, victoryName } from './victoryProgress.tsx';
 type Summary = ReturnType<typeof endGameSummary>;
 type State = Readonly<GameState>;
 type Mark = Summary['timeline'][number];
+interface ReplayGeometry {
+  hexagon: string;
+  hexWidth: number;
+  rowPitch: number;
+  tileCenter(tile: number, columns: number): { x: number; y: number };
+}
 const tabs = ['Summary', 'Graphs', 'Replay', 'Timeline', 'Hall of Fame'] as const;
 const series = [
   'Score',
@@ -62,12 +67,17 @@ export function VictoryBanner({ summary, dismiss }: { summary: Summary; dismiss(
     return () => window.clearTimeout(id);
   }, []);
   const { victoryType, winner, turn } = summary;
-  const quote = victoryType && strings[`VICTORY_QUOTE_${victoryType.toUpperCase()}`];
+  const quoteKey = victoryType
+    ? `VICTORY_QUOTE_${victoryType.toUpperCase()}`
+    : summary.humanResult !== 'none'
+      ? 'VICTORY_QUOTE_DEFEAT'
+      : null;
   return (
     <dialog
       ref={dialog}
       aria-label="Victory banner"
       class="victory-banner"
+      data-ui-id="victoryBanner"
       onCancel={(event) => {
         event.preventDefault();
         dismiss();
@@ -84,7 +94,12 @@ export function VictoryBanner({ summary, dismiss }: { summary: Summary; dismiss(
       <p>
         {victoryType && `${victoryName(victoryType)} victory · `}Turn {turn}
       </p>
-      {quote && <blockquote>{quote}</blockquote>}
+      {quoteKey && (
+        <figure class="victory-quote">
+          <blockquote>{strings[quoteKey]}</blockquote>
+          <figcaption>— {strings[`${quoteKey}_AUTHOR`]}</figcaption>
+        </figure>
+      )}
       <button type="button">View end screen</button>
     </dialog>
   );
@@ -384,7 +399,15 @@ function HallOfFame({ records }: { records: readonly HallOfFameRecord[] }) {
   );
 }
 
-function ReplayMap({ state, turn }: { state: State; turn: number }) {
+function ReplayMap({
+  state,
+  turn,
+  geometry: { hexagon, hexWidth, rowPitch, tileCenter },
+}: {
+  state: State;
+  turn: number;
+  geometry: ReplayGeometry;
+}) {
   const { width, height, tiles } = state.map;
   const owners = replayOwnersAt(state, turn);
   const cities = replayCitiesAt(state, turn);
@@ -421,6 +444,7 @@ export function EndGameScreen({
   keepPlaying,
   openMenu,
   records,
+  replayGeometry,
 }: {
   state: State;
   summary: Summary;
@@ -428,6 +452,7 @@ export function EndGameScreen({
   keepPlaying(): void;
   openMenu(action: 'menu' | 'load' | 'new'): void;
   records: readonly HallOfFameRecord[];
+  replayGeometry: ReplayGeometry;
 }) {
   const [tab, choose] = useState<(typeof tabs)[number]>('Summary');
   const [turn, setTurn] = useState(0);
@@ -445,7 +470,7 @@ export function EndGameScreen({
     setTurn(Math.min(target, lastTurn));
   };
   return (
-    <section class="victory-end-screen" aria-label="End screen">
+    <section class="victory-end-screen" aria-label="End screen" data-ui-id="endGame">
       <h2>{resultName(summary.humanResult)}</h2>
       <nav class="victory-actions" aria-label="End screen tabs">
         {tabs.map((name) => (
@@ -501,7 +526,7 @@ export function EndGameScreen({
               </label>
             </div>
             <div class="end-replay">
-              <ReplayMap state={state} turn={turn} />
+              <ReplayMap state={state} turn={turn} geometry={replayGeometry} />
             </div>
             <Timeline state={state} entries={summary.replay.markers} jump={jump} />
           </>

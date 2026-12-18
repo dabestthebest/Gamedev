@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import {
@@ -30,6 +30,7 @@ import type { HallOfFameRecord } from '#host/persistence/hallOfFame.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
+import { hexagon, hexWidth, rowPitch, tileCenter } from '#client/render/geometry.ts';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { strings } from '#client/state/strings.ts';
@@ -134,6 +135,7 @@ const schemas = byFileName(
 );
 const rules = buildRuleset(raw, schemas);
 const displayContext = createContext(rules);
+const replayGeometry = { hexagon, hexWidth, rowPitch, tileCenter };
 function workerHost() {
   try {
     return createWorkerAIHost(rules, debugEnabled);
@@ -281,13 +283,13 @@ function App() {
   const { state, human } = game;
   const endAvailable = state.meta.phase === 'ended' || state.victory.continued;
   const continueGame = { type: 'ContinueAfterVictory', civ: human } as const;
-  function openEndScreen() {
+  const openEndScreen = useCallback(() => {
     setEndScreen('end');
     void saves
       .then((store) => store.listHallOfFame())
       .then(setHall)
       .catch(() => setNotice('Hall of Fame could not be loaded.'));
-  }
+  }, []);
   const debugBatches = debugEnabled ? game.debugInfo() : [];
   const debugInfo = debugBatches.find(({ civ }) => civ === debugCiv) ?? debugBatches[0];
   async function autoplay(rounds: number) {
@@ -1030,6 +1032,7 @@ function App() {
           }}
           openMenu={(action) => setMenuRequest({ action })}
           records={hall}
+          replayGeometry={replayGeometry}
         />
       )}
       <div class="layout">
