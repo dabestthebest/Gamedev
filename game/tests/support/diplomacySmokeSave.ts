@@ -20,6 +20,7 @@ export function diplomacySmokeSave(confrontation = false) {
   if (!confrontation) friend.friendship = { since: 60, until: null, noticeBy: null };
   addPair(state, pairKey(0, 2)).met = 65;
   if (confrontation) {
+    state.civs[2]!.leader = 'ldr.pericles';
     const pact = addPair(state, pairKey(1, 2));
     pact.met = 60;
     pact.defensivePact = { since: 60, until: null, noticeBy: null };

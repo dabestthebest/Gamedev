@@ -1,7 +1,14 @@
-import { allianceLevel, attitude, relationship, treaties, warScore } from '#rules/api.ts';
+import {
+  agendaStance,
+  allianceLevel,
+  attitude,
+  relationship,
+  treaties,
+  warScore,
+} from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
-import { empireName } from './empireContent.ts';
+import { agendaReason, empireName, leaderAgenda } from './empireContent.ts';
 import { formatNum, Num } from './num.tsx';
 
 export function relationLabel(
@@ -49,6 +56,12 @@ export function RelationDetails({
   const incoming = state.diplomacy.views[`${other}>${civ}`];
   const outgoing = state.diplomacy.views[`${civ}>${other}`];
   const opinion = attitude(state, rules, other, civ);
+  const seat = state.civs[other];
+  const agenda = detailed && seat?.leader ? leaderAgenda(seat.leader) : undefined;
+  const stance =
+    agenda?.name && seat?.kind === 'major' && !seat.isHuman
+      ? agendaStance(state, { rules }, other, civ).stance
+      : undefined;
   const alliance = allianceLevel(state, rules, civ, other);
   const records = treaties(state, civ, other);
   const deals = Object.values(state.diplomacy.deals).filter(
@@ -73,6 +86,12 @@ export function RelationDetails({
           Attitude: {opinion.band} ({opinion.total})
         </p>
       )}
+      {agenda?.name && (
+        <p>
+          <strong>{agenda.name}</strong>: {agenda.description}
+        </p>
+      )}
+      {stance && <p>Agenda stance: {stance}</p>}
       <p>
         Grievances: you hold <Num value={outgoing?.grievances ?? 0} unit="T10" />; they hold{' '}
         <Num value={incoming?.grievances ?? 0} unit="T10" />
@@ -109,9 +128,9 @@ export function RelationDetails({
         ))}
       {detailed && opinion && (
         <ul aria-label="Attitude modifiers">
-          {opinion.lines.map(({ key, shown }) => (
+          {opinion.lines.map(({ key, shown, reason, params }) => (
             <li key={key}>
-              {empireName(key)}: {shown > 0 ? '+' : ''}
+              {reason ? agendaReason(reason, params) : empireName(key)}: {shown > 0 ? '+' : ''}
               {shown}
               {incoming?.modifiers
                 .filter((entry) => entry.key === key)

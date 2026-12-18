@@ -6,6 +6,15 @@ import { contentLabel } from './economyChoices.ts';
 const key = (id: string, suffix: string) => `${id.toUpperCase().replace('.', '_')}_${suffix}`;
 export const empireName = (id: string) => strings[key(id, 'NAME')] ?? contentLabel(id);
 export const empireDescription = (id: string) => strings[key(id, 'DESC')];
+export const leaderAgenda = (id: string) => ({
+  name: strings[key(id, 'AGENDA_NAME')],
+  description: strings[key(id, 'AGENDA_DESC')],
+});
+export const agendaReason = (id: string, params?: Readonly<Record<string, string | number>>) =>
+  (strings[id] ?? id).replace(/\{(\w+)\}/g, (placeholder, name: string) => {
+    const param = params?.[name];
+    return typeof param === 'string' ? (strings[param] ?? param) : String(param ?? placeholder);
+  });
 export const envoyLabel = (cityState: string, count: number) =>
   (strings.BD_CITY_STATE_ENVOYS ?? '{cityState} ({count} envoys)')
     .replace('{cityState}', cityState)

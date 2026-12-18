@@ -4,9 +4,11 @@ import { atWar } from '#rules/movement/selectors.ts';
 import { stateReligion } from '#rules/religion/founding.ts';
 import type { AttitudeModifierId, CivId } from '#rules/state/ids.ts';
 import { breakdown, breakdownPart } from '#rules/tiles/selectors.ts';
+import { routesBetween } from '#rules/trade/selectors.ts';
+import { agendaStance } from './agendas.ts';
 import { pairKey } from './contact.ts';
 
-export { atWar };
+export { atWar, routesBetween };
 export const pairOf = (state: Readonly<GameState>, a: CivId, b: CivId) =>
   state.diplomacy.pairs[pairKey(a, b)];
 export const viewOf = (state: Readonly<GameState>, from: CivId, to: CivId) =>
@@ -105,14 +107,6 @@ export function shouldCancelTreaty(
     pairOf(state, from, to)?.[kind]?.noticeBy === null &&
     (attitude(state, rules, from, to)?.total ?? 0) < threshold[kind]
   );
-}
-
-export function routesBetween(state: Readonly<GameState>, a: CivId, b: CivId) {
-  if (a === b || state.civs[a]?.kind !== 'major' || state.civs[b]?.kind !== 'major') return 0;
-  return Object.values(state.trade.routes).filter(({ owner: from, destination }) => {
-    const to = state.cities[destination]?.owner;
-    return (from === a && to === b) || (from === b && to === a);
-  }).length;
 }
 
 export const commonEnemy = (state: Readonly<GameState>, a: CivId, b: CivId, target: CivId) =>
@@ -302,10 +296,36 @@ export function attitude(state: Readonly<GameState>, rules: Ruleset, from: CivId
   const view = viewOf(state, from, to);
   if (!isMet(state, from, to) || !view) return null;
   const live = liveValues(state, rules, from, to);
+  const agenda = agendaStance(state, { rules }, from, to);
+  const agendaValue =
+    agenda.stance === 'liked'
+      ? rules.constants.CIV?.AGENDA_LIKED_ATTITUDE
+      : rules.constants.CIV?.AGENDA_DISLIKED_ATTITUDE;
+  type Line = {
+    key: AttitudeModifierId;
+    value: number;
+    shown: number;
+    count: number;
+    reason?: string;
+    params?: typeof agenda.params;
+  };
   const lines = ((rules.order.attitude as readonly AttitudeModifierId[] | undefined) ?? []).flatMap(
-    (key) => {
+    (key): Line[] => {
       const def = rules.attitudeModifiers?.[key];
       if (def?.kind === 'live') {
+        if (key === 'attitude.agenda')
+          return agenda.reason && agendaValue
+            ? [
+                {
+                  key,
+                  value: agendaValue,
+                  shown: Math.trunc(agendaValue / 10),
+                  count: 1,
+                  reason: agenda.reason,
+                  params: agenda.params,
+                },
+              ]
+            : [];
         const value = live[key] ?? 0;
         return value ? [{ key, value, shown: Math.trunc(value / 10), count: 1 }] : [];
       }

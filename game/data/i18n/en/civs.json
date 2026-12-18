@@ -148,5 +148,17 @@
   "LDR_PERICLES_AGENDA_DESC": "Likes civilizations that keep no envoys in the city-states of which Greece is suzerain. Dislikes civilizations that are suzerain of a city-state where Greece has an envoy.",
   "LDR_VICTORIA_AGENDA_DESC": "Likes civilizations with a trade route to or from England. Dislikes civilizations that have none but run 2 or more trade routes to other major civilizations.",
   "LDR_SALADIN_AGENDA_DESC": "Likes civilizations whose state religion is the religion Arabia founded. Dislikes civilizations with any other state religion.",
-  "LDR_TRAJAN_AGENDA_DESC": "Likes civilizations with at least as many cities as Rome. Dislikes civilizations with fewer than half as many cities as Rome."
+  "LDR_TRAJAN_AGENDA_DESC": "Likes civilizations with at least as many cities as Rome. Dislikes civilizations with fewer than half as many cities as Rome.",
+  "LDR_MONTEZUMA_AGENDA_DISLIKED": "Hoards {n} more luxuries than the Aztecs",
+  "LDR_MONTEZUMA_AGENDA_LIKED": "Shares {n} luxuries with the Aztecs",
+  "LDR_SEONDEOK_AGENDA_DISLIKED": "Neglects learning ({n} techs behind)",
+  "LDR_SEONDEOK_AGENDA_LIKED": "Pursues knowledge",
+  "LDR_PERICLES_AGENDA_DISLIKED": "Took {cs} from Greece's league",
+  "LDR_PERICLES_AGENDA_LIKED": "Respects Greece's league",
+  "LDR_VICTORIA_AGENDA_DISLIKED": "Trades with rivals but not England",
+  "LDR_VICTORIA_AGENDA_LIKED": "Trades with England",
+  "LDR_SALADIN_AGENDA_DISLIKED": "Follows a rival faith",
+  "LDR_SALADIN_AGENDA_LIKED": "Follows {religion}",
+  "LDR_TRAJAN_AGENDA_DISLIKED": "A petty realm of {n} cities",
+  "LDR_TRAJAN_AGENDA_LIKED": "A worthy empire of {n} cities"
 }

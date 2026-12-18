@@ -10,6 +10,14 @@ import { cachedLegs, hostile, tradeDestination } from './paths.ts';
 import type { RouteKnowledge } from './paths.ts';
 import { routeYields } from './yields.ts';
 
+export function routesBetween(state: Readonly<GameState>, a: CivId, b: CivId) {
+  if (a === b || state.civs[a]?.kind !== 'major' || state.civs[b]?.kind !== 'major') return 0;
+  return Object.values(state.trade.routes).filter(({ owner: from, destination }) => {
+    const to = state.cities[destination]?.owner;
+    return (from === a && to === b) || (from === b && to === a);
+  }).length;
+}
+
 export function routeKnowledge(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   const visible = (tile: number) => isVisible(ctx, civ, tile);
   const seen = state.civs[civ]?.seen ?? {};

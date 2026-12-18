@@ -23,6 +23,7 @@ export function missionarySmokeSave(withRecruitmentHistory = false) {
     if (!result.ok) throw new Error(result.reason);
   }
   state.meta.activeCiv = 0;
+  state.civs[1]!.leader = 'ldr.seondeok';
   const home = state.civs[0]!.capital!;
   const foreign = state.civs[1]!.capital!;
   state.cities[foreign]!.customName = 'Mission Bay';

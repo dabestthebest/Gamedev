@@ -772,7 +772,7 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   const declare = diplomacy.getByRole('button', { name: 'Declare war', exact: true });
   await declare.click();
   const preview = page.getByRole('dialog', { name: 'Declare war on Korea?' });
-  await expect(preview.getByText('Greece: joins Korea')).toBeVisible();
+  await expect(preview.getByText('Pericles: joins Korea')).toBeVisible();
   await expect(preview.getByText(/This breaks your promise to Korea/)).toBeVisible();
   await expect(preview.getByText('Egypt', { exact: false })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('war-preview.png') });
@@ -788,11 +788,14 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   await expect(message.getByText(/You broke your promise/)).toBeVisible();
   await message.getByRole('button', { name: 'Dismiss' }).click();
   await expect(
-    message.getByText('Joined the war against you through a defensive pact.'),
+    message.getByText(
+      'The assembly has voted, and Athens goes to war. Our walls are strong, and our citizens are stronger.',
+    ),
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath('leader-message.png') });
   await message.getByRole('button', { name: 'Open diplomacy' }).click();
-  await expect(diplomacy.getByRole('heading', { name: 'Greece' })).toBeVisible();
+  await expect(diplomacy.getByRole('heading', { name: 'Pericles (Greece)' })).toBeVisible();
+  await expect(diplomacy.getByText('Agenda stance: neutral', { exact: true })).toBeVisible();
   await expect(diplomacy.getByText('Status: War')).toBeVisible();
 });
 
@@ -1296,7 +1299,9 @@ test('WP-121d-AC1 WP-121d-AC2 WP-121d-AC3 UI-655 REL-600 REL-660 REL-700: buy, s
   await expect(actions.getByText(/Charges: 1/)).toBeVisible();
   const message = page.getByRole('dialog', { name: 'Leader message' });
   await expect(
-    message.getByText('You broke your promise: Stop converting our cities.'),
+    message.getByText(
+      'A promise is a law one sets for oneself. You have broken yours, and I have recorded it.',
+    ),
   ).toBeVisible();
   await message.getByRole('button', { name: 'Dismiss' }).click();
   await page.getByRole('button', { name: 'Rome', exact: true }).click();
