@@ -1,4 +1,11 @@
-import { allianceLevel, attitude, relationship, treaties, warScore } from '#rules/api.ts';
+import {
+  agendaStance,
+  allianceLevel,
+  attitude,
+  relationship,
+  treaties,
+  warScore,
+} from '#rules/api.ts';
 import type { GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { agendaReason, empireName, leaderAgenda } from './empireContent.ts';
@@ -49,8 +56,12 @@ export function RelationDetails({
   const incoming = state.diplomacy.views[`${other}>${civ}`];
   const outgoing = state.diplomacy.views[`${civ}>${other}`];
   const opinion = attitude(state, rules, other, civ);
-  const leader = state.civs[other]?.leader;
-  const agenda = detailed && leader ? leaderAgenda(leader) : undefined;
+  const seat = state.civs[other];
+  const agenda = detailed && seat?.leader ? leaderAgenda(seat.leader) : undefined;
+  const stance =
+    agenda?.name && seat?.kind === 'major' && !seat.isHuman
+      ? agendaStance(state, { rules }, other, civ).stance
+      : undefined;
   const alliance = allianceLevel(state, rules, civ, other);
   const records = treaties(state, civ, other);
   const deals = Object.values(state.diplomacy.deals).filter(
@@ -80,6 +91,7 @@ export function RelationDetails({
           <strong>{agenda.name}</strong>: {agenda.description}
         </p>
       )}
+      {stance && <p>Agenda stance: {stance}</p>}
       <p>
         Grievances: you hold <Num value={outgoing?.grievances ?? 0} unit="T10" />; they hold{' '}
         <Num value={incoming?.grievances ?? 0} unit="T10" />

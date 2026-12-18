@@ -795,6 +795,7 @@ test('WP-120-AC1 WP-120-AC2 WP-120-AC3 WP-120-AC4 WP-120-AC5 WP-120-AC6 UI-630 U
   await page.screenshot({ path: info.outputPath('leader-message.png') });
   await message.getByRole('button', { name: 'Open diplomacy' }).click();
   await expect(diplomacy.getByRole('heading', { name: 'Pericles (Greece)' })).toBeVisible();
+  await expect(diplomacy.getByText('Agenda stance: neutral', { exact: true })).toBeVisible();
   await expect(diplomacy.getByText('Status: War')).toBeVisible();
 });
 
