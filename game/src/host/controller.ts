@@ -198,7 +198,7 @@ export function createController(
       checkpoint();
       return result;
     },
-    async autoplay(rounds: number, afterRound?: () => void) {
+    async autoplay(rounds: number, afterRound?: (events: GameEvent[]) => void) {
       if (!debug) throw new Error('Autoplay is disabled');
       if (busy) throw new Error('ERR_TURN_AI_IN_PROGRESS');
       if (!Number.isSafeInteger(rounds) || rounds < 0) throw new RangeError('Invalid round count');
@@ -208,11 +208,12 @@ export function createController(
         for (let i = 0; i < rounds && state.meta.phase !== 'ended'; i++) {
           if (state.meta.phase !== 'player' || state.meta.activeCiv !== human)
             throw new Error('Autoplay requires the active human seat');
-          events.push(...(await workerBatch(human)));
+          const roundEvents = await workerBatch(human);
           previous = null;
-          while (needsAI()) events.push(...(await workerBatch()));
+          while (needsAI()) roundEvents.push(...(await workerBatch()));
           autoplayTurns.push({ at: commands.length, hash: hashState(state) });
-          afterRound?.();
+          events.push(...roundEvents);
+          afterRound?.(roundEvents);
         }
       } finally {
         busy = false;

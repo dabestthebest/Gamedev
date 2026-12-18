@@ -14,7 +14,7 @@ import {
   religionDashboard,
   validateCommand,
 } from '#rules/api.ts';
-import type { Command, GameSetup } from '#rules/api.ts';
+import type { Command, GameEvent, GameSetup } from '#rules/api.ts';
 import { religiousPrice } from '#rules/cities/religiousPrice.ts';
 import { dedicationForecast } from '#rules/eras/selectors.ts';
 import { createController } from '#host/controller.ts';
@@ -271,7 +271,7 @@ function App() {
   async function autoplay(rounds: number) {
     setThinking(true);
     try {
-      await game.autoplay(rounds, autosave);
+      await game.autoplay(rounds, (events) => handleBatch(events, true, true));
     } finally {
       setRevision((value) => value + 1);
       setThinking(false);
@@ -549,6 +549,37 @@ function App() {
       setEraJump({ tile: destination.tile });
     }
   }
+  function handleBatch(events: GameEvent[], ok: boolean, saveRound: boolean) {
+    const messages = leaderNotices(events, game.state, human, rules);
+    if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
+    const entries = notificationEvents(
+      events,
+      game.state,
+      human,
+      cityName,
+      notifications.currentPreferences(),
+    );
+    notifications.deliver(entries, game.state.meta.turn);
+    if (!ok) return;
+    if (game.state.meta.phase === 'player') {
+      const turn = events.findLast(({ type }) => type === 'TurnStarted');
+      if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
+    }
+    if (events.some(({ type }) => type === 'GameEnded')) {
+      const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
+      const record = game.hallOfFame({
+        gameId,
+        recordedAt: new Date().toISOString(),
+        buildId: import.meta.env.VITE_BUILD_ID || 'local',
+        playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
+      });
+      if (record && keep !== undefined)
+        void saves
+          .then((store) => store.writeHallOfFame(record, keep))
+          .catch(() => setNotice('Hall of Fame save failed.'));
+    }
+    if (saveRound) void save('auto').catch(() => setNotice('Autosave failed.'));
+  }
   async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
     if (
@@ -586,35 +617,14 @@ function App() {
     } finally {
       setThinking(false);
     }
-    if ('events' in result) {
-      const messages = leaderNotices(result.events, game.state, human, rules);
-      if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
-      const entries = notificationEvents(
+    if ('events' in result)
+      handleBatch(
         result.events,
-        game.state,
-        human,
-        cityName,
-        notifications.currentPreferences(),
+        result.ok,
+        command.type === 'EndTurn' ||
+          (command.type === 'ContinueAfterVictory' &&
+            result.events.some(({ type }) => type === 'TurnStarted')),
       );
-      notifications.deliver(entries, game.state.meta.turn);
-      if (result.ok && game.state.meta.phase === 'player') {
-        const started = result.events.findLast(({ type }) => type === 'TurnStarted');
-        if (started) notifications.summarize(entries.filter(({ seq }) => seq <= started.seq));
-      }
-      if (result.ok && result.events.some(({ type }) => type === 'GameEnded')) {
-        const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
-        const record = game.hallOfFame({
-          gameId,
-          recordedAt: new Date().toISOString(),
-          buildId: import.meta.env.VITE_BUILD_ID || 'local',
-          playSeconds: elapsed + Math.floor((performance.now() - started) / 1000),
-        });
-        if (record && keep !== undefined)
-          void saves
-            .then((store) => store.writeHallOfFame(record, keep))
-            .catch(() => setNotice('Hall of Fame save failed.'));
-      }
-    }
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
         ? [
@@ -664,15 +674,13 @@ function App() {
     );
     if (result.ok && command.type === 'FoundCity') select(null);
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
-    if (result.ok && (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory')) {
-      if (command.type === 'EndTurn' || result.events.some(({ type }) => type === 'TurnStarted'))
-        autosave();
-      if (game.errors.length) setNotice(game.errors.at(-1)!);
-    }
+    if (
+      result.ok &&
+      (command.type === 'EndTurn' || command.type === 'ContinueAfterVictory') &&
+      game.errors.length
+    )
+      setNotice(game.errors.at(-1)!);
     return result.ok;
-  }
-  function autosave() {
-    void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function refreshSaves() {
     const records = await (await saves).list();

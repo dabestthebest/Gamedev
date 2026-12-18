@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test';
+import { autoplayVictory } from '#tests/support/autoplayVictory.ts';
 
 test('WP-153 ARCH-720: browser autoplay exports a replayable command log', async ({ page }) => {
   await page.goto('/?seed=42&debug=1');
@@ -56,6 +57,65 @@ test('WP-153 ARCH-670 VIC-910: autoplay saves each completed round', async ({ pa
       ),
     )
     .toEqual([2, 3]);
+});
+
+test('WP-153 VIC-800: browser autoplay records a domination victory in the Hall of Fame', async ({
+  page,
+}) => {
+  const { save } = await autoplayVictory();
+  await page.goto('/?seed=42&debug=1');
+  await page.evaluate(
+    ({ record, bytes }) =>
+      new Promise<void>((resolve, reject) => {
+        const open = indexedDB.open('game4x', 2);
+        open.onerror = () => reject(open.error);
+        open.onsuccess = () => {
+          const db = open.result;
+          const tx = db.transaction('saves', 'readwrite');
+          tx.objectStore('saves').put({
+            ...record,
+            data: new Blob([Uint8Array.from(bytes)], { type: 'application/gzip' }),
+          });
+          tx.oncomplete = () => {
+            db.close();
+            resolve();
+          };
+          tx.onabort = () => reject(tx.error);
+        };
+      }),
+    {
+      record: { id: save.id, kind: save.kind, meta: save.meta },
+      bytes: Array.from(new Uint8Array(await save.data.arrayBuffer())),
+    },
+  );
+  await page.reload();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Loaded Turn 1.');
+  const panel = page.getByRole('complementary', { name: 'AI debug overlays' });
+  await panel.getByRole('button', { name: 'Autoplay 1 round' }).click();
+  await expect(panel.getByText('Planned on turn 1')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Autoplay 1 round' })).toBeDisabled();
+  await expect
+    .poll(() =>
+      page.evaluate(
+        () =>
+          new Promise<unknown>((resolve, reject) => {
+            const open = indexedDB.open('game4x', 2);
+            open.onerror = () => reject(open.error);
+            open.onsuccess = () => {
+              const db = open.result;
+              const request = db.transaction('hallOfFame').objectStore('hallOfFame').getAll();
+              request.onerror = () => reject(request.error);
+              request.onsuccess = () => {
+                db.close();
+                resolve(request.result);
+              };
+            };
+          }),
+      ),
+    )
+    .toMatchObject([{ gameId: 'autoplay-win', humanResult: 'victory', victoryType: 'domination' }]);
 });
 
 test('WP-153 WP-153-AC3 AI-950 AI-960: debug autoplay supplies selectable worker overlays', async ({
