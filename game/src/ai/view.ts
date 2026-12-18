@@ -415,6 +415,15 @@ export function aiView(
   return {
     major: own?.kind === 'major',
     religionWeight,
+    wonderRaceWarnings: () =>
+      state.log.entries.flatMap((event) =>
+        event.type === 'WonderRaceWarning' &&
+        event.civ === civ &&
+        event.turn === state.meta.turn - 1 &&
+        event.seenBy.includes(civ)
+          ? [{ wonder: event.wonder, turnsLeft: event.turnsLeft }]
+          : [],
+      ),
     capital: own?.capital,
     turn: state.meta.turn,
     memory,

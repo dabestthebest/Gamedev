@@ -1,4 +1,12 @@
 {
+  "ERA_SCORE_VALUE": { "kind": "amount", "value": 1 },
+  "UTILITY_JITTER_PCT": { "kind": "pct", "value": 10 },
+  "BALANCED_W_FOOD": { "kind": "pct", "value": 150 },
+  "BALANCED_W_PRODUCTION": { "kind": "pct", "value": 100 },
+  "BALANCED_W_GOLD": { "kind": "pct", "value": 100 },
+  "BALANCED_W_SCIENCE": { "kind": "pct", "value": 100 },
+  "BALANCED_W_CULTURE": { "kind": "pct", "value": 100 },
+  "BALANCED_W_FAITH": { "kind": "pct", "value": 50 },
   "PERSONALITY_MIN": {
     "kind": "pct",
     "value": 70

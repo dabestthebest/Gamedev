@@ -181,7 +181,12 @@ export { goldBalance } from '#rules/cities/treasury.ts';
 export { projectActive, projectProduction } from '#rules/districts/projects.ts';
 export { evaluate as cityGarrisoned } from '#rules/effects/conditions/city.garrisoned.ts';
 export { nextTurnSeat } from '#rules/turn/system.ts';
-export { goldPrice, productionRemaining, unitProductionCost } from '#rules/cities/production.ts';
+export {
+  goldPrice,
+  productionRemaining,
+  unitProductionCost,
+  wonderTurns,
+} from '#rules/cities/production.ts';
 export { campGold } from '#rules/world/rewards.ts';
 export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
 export { prophetCost } from '#rules/religion/prophets.ts';

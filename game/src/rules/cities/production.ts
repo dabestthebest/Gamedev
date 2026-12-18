@@ -49,6 +49,7 @@ import { wonderPlacement, wonderPlacements } from '#rules/wonders/selectors.ts';
 import { warnWonderRaces } from '#rules/wonders/race.ts';
 import { placeWonderSite, setWonderProgress } from '#rules/wonders/sites.ts';
 import { amenities } from './amenities.ts';
+import { assignCitizens, cityYields } from './economy.ts';
 import { religiousPrice, religiousQuote } from './religiousPrice.ts';
 import { cityStateBelowUnitCap } from './selectors.ts';
 import { finishWonder } from './wonderGrants.ts';
@@ -580,6 +581,45 @@ function wonderProduction(
 
 function matchesFilter(filter: Effect['params'][string] | undefined, id: string) {
   return filter === undefined || (Array.isArray(filter) && filter.includes(id));
+}
+
+export function wonderTurns(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: Extract<QueueItem, { kind: 'wonder' }>,
+) {
+  const site = state.wonders.sites[item.tile];
+  const placed = site?.city === city.id && site.wonder === item.id;
+  const progress = placed ? site.progress : 0;
+  const remaining = Number(ctx.rules.records[item.id]?.cost) - progress - city.overflow;
+  if (remaining <= 0) return 1;
+  let forecast = state;
+  let producing = city;
+  if (!placed) {
+    producing = { ...city, queue: [item] };
+    const preview = {
+      ...state,
+      cities: { ...state.cities, [city.id]: producing },
+      districts: { ...state.districts, pins: {} },
+      map: {
+        ...state.map,
+        tiles: state.map.tiles.with(item.tile, { ...state.map.tiles[item.tile]! }),
+      },
+      wonders: { ...state.wonders, sites: { ...state.wonders.sites } },
+    };
+    placeWonderSite(preview, { ...ctx, emit: () => {} }, producing, item.id, item.tile);
+    assignCitizens(preview, ctx, producing);
+    forecast = preview;
+  }
+  const rate = wonderProduction(
+    forecast,
+    ctx,
+    producing,
+    item,
+    cityYields(forecast, ctx, producing).production.total,
+  );
+  return rate > 0 ? Math.ceil(remaining / rate) : Infinity;
 }
 
 function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {
