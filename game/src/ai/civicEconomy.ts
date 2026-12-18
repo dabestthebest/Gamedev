@@ -563,7 +563,11 @@ export function planCityProduction(
         entry.id === city.id ? [] : entry.queue.filter((item) => item.kind === 'unit'),
       );
       const landQueued = queued.filter((item) => unitSlot(ctx.rules, item.id) === 'military');
-      const deficit = militaryTarget() - landMilitary().length - landQueued.length;
+      const defending = productionView.memory?.posture === 'defend';
+      const threatenedCities = defending
+        ? productionView.strategy().threat.filter(({ threatened }) => threatened).length
+        : undefined;
+      const deficit = militaryTarget(threatenedCities) - landMilitary().length - landQueued.length;
       if (deficit <= 0) return;
       const cavalry = hostileMilitary().filter(({ type }) =>
         ['uclass.light_cavalry', 'uclass.heavy_cavalry'].includes(
@@ -571,7 +575,6 @@ export function planCityProduction(
         ),
       ).length;
       const netGold = goldBalance(state, ctx, civ).total;
-      const defending = productionView.memory?.posture === 'defend';
       const types = local.flatMap((command) => {
         const item = command.items[0];
         if (item?.kind !== 'unit') return [];

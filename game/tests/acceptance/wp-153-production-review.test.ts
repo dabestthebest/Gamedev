@@ -1,5 +1,7 @@
 import { expect, test } from 'vitest';
 import { planCityProduction } from '#ai/civicEconomy.ts';
+import { initialMemory } from '#ai/posture.ts';
+import { aiView } from '#ai/view.ts';
 import { applyCommand } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { makeState } from '#tests/support/makeState.ts';
@@ -87,13 +89,25 @@ test('WP-153-AC2 AI-310 AI-930: rank a needed Warrior with the Library and Build
   expect(city.queue[0]).toEqual({ kind: 'unit', id: 'unit.warrior' });
 });
 
-function reinforcementFixture() {
+function reinforcementFixture(defending = false) {
   const civ = 1;
   const { state, ctx, tiles, units } = makeState(['gAgIg.g.g.gBg.'], {
     rules,
     turn: 30,
     activeCiv: civ,
-    units: { A: { owner: civ, type: 'unit.settler' }, B: { owner: civ, type: 'unit.settler' } },
+    units: {
+      A: [
+        { owner: civ, type: 'unit.settler' },
+        ...(defending ? ([{ owner: civ, type: 'unit.warrior' }] as const) : []),
+      ],
+      B: [
+        { owner: civ, type: 'unit.settler' },
+        ...(defending ? ([{ owner: civ, type: 'unit.warrior' }] as const) : []),
+      ],
+      ...(defending && {
+        I: { owner: civ, type: 'unit.warrior' as const },
+      }),
+    },
     tiles: { I: { resource: 'res.iron', improvement: 'imp.mine', relief: 'hills' } },
   });
   state.tech.civs[civ] = {
@@ -132,4 +146,15 @@ test('WP-153-AC2 AI-310: two city queues cannot reserve the same Iron slot', () 
       .map(({ queue }) => queue[0])
       .filter((item) => item?.kind === 'unit' && item.id === 'unit.swordsman'),
   ).toHaveLength(1);
+});
+
+test('WP-153-AC2 AI-310: defend recruits beyond the peacetime target', () => {
+  const { state, ctx, cities, civ, plan } = reinforcementFixture(true);
+  state.ai[civ] = { ...initialMemory(state.meta.turn), posture: 'defend' };
+  const { landMilitary, militaryTarget } = aiView(state, civ, ctx).automation;
+  expect(landMilitary()).toHaveLength(militaryTarget());
+  expect(militaryTarget(1)).toBe(militaryTarget(0) + 1);
+  for (const city of cities) city.overflow = 1000;
+  plan();
+  expect(cities[0]!.queue[0]).toEqual({ kind: 'unit', id: 'unit.swordsman' });
 });
