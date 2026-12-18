@@ -161,9 +161,11 @@ export function VictoryProgressScreen({
                               <div>Industrial era: {row.culture.eraMet ? 'yes' : 'no'}</div>
                               <div>
                                 Utopia:{' '}
-                                {row.culture.utopia
-                                  ? projectText(state, row.culture.utopia)
-                                  : 'Not started'}
+                                {type === 'culture' && winner === row.civ
+                                  ? 'Done'
+                                  : row.culture.utopia
+                                    ? projectText(state, row.culture.utopia)
+                                    : 'Not started'}
                               </div>
                             </>
                           ) : null}
