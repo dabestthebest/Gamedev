@@ -648,14 +648,19 @@ export function planCityProduction(
       !clean(city, city.queue[0]) ||
       losesRace(city, city.queue[0]) ||
       (scoring && districtProject(city.queue[0])));
-  const byId = cities.toSorted((a, b) => a.id - b.id);
-  const first = holySiteFirst()
-    ? byId.filter((city) =>
-        districtChoices(state, ctx, city, plans, focus, prep, true).some(({ holy }) => holy),
-      )
-    : [];
-  for (const city of first) if (canFill(city)) fillQueue(city, options);
-  const ordered = byId.filter((city) => !first.includes(city));
+  const ordered = cities.toSorted((a, b) => a.id - b.id);
+  if (holySiteFirst())
+    for (const city of ordered) {
+      if (!holySiteFirst()) break;
+      if (!canFill(city)) continue;
+      for (const { item, holy } of districtChoices(state, ctx, city, plans, focus, prep, true))
+        if (
+          holy &&
+          claimDistrictSite(state, ctx, city, item.tile, purchase) &&
+          attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })
+        )
+          break;
+    }
   const regionalPriority = new Map<City['id'], number>();
   if (scoring) {
     const eligible = new Map(ordered.filter(canFill).map((city) => [city.id, city]));

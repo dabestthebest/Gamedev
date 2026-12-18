@@ -5,10 +5,13 @@ import { moveMissionaries, spendFaith } from '#ai/religion.ts';
 import { planBatch } from '#host/syncAIHost.ts';
 import {
   applyCommand,
+  adjacency,
+  districtCost,
   hashState,
   rebuildVisibility,
   religiousPrice,
   spreadPreview,
+  validateCommand,
 } from '#rules/api.ts';
 import type { Command } from '#rules/api.ts';
 import { settleContact } from '#rules/diplomacy/contact.ts';
@@ -271,3 +274,91 @@ test('AI-730 buys zero internal Missionaries for three cities and one for four',
   expect(Object.values(numbers)).toHaveLength(1);
   expect(needs.map(({ id }) => id)).toContain(Object.values(numbers)[0]);
 });
+
+test('AI-290 excludes an undiscounted below-minimum Holy Site even for a religious leader', () => {
+  const { state, ctx, city, tiles } = fixture();
+  state.civs[1]!.leader = 'ldr.montezuma';
+  state.tech.civs[1] = districtTech();
+  city.population = 4;
+  const holy = tiles.H!;
+  const campus = holy + 2;
+  state.map.tiles[campus + 1]!.relief = 'mountain';
+  Object.assign(state.map.tiles[campus]!, { owner: 1, city: city.id });
+  const item = { kind: 'district', id: 'dist.holy_site', tile: holy } as const;
+  expect(adjacency(state, ctx, 1, item.id, holy).total).toBeLessThan(10);
+  expect(districtCost(state, ctx, city, item.id).discounted).toBe(false);
+  expect(
+    validateCommand(
+      state,
+      {
+        type: 'SetQueue',
+        civ: 1,
+        city: city.id,
+        items: [item],
+        repeat: false,
+      },
+      ctx,
+    ).ok,
+  ).toBe(true);
+  planCityProduction(
+    state,
+    ctx,
+    [city],
+    { [city.id]: { [holy]: item.id, [campus]: 'dist.campus' } },
+    'science',
+    (command) => !!command && applyCommand(state, command, ctx).ok,
+  );
+  expect(city.queue[0]).not.toMatchObject({ id: 'dist.holy_site' });
+});
+
+test('AI-710 tries an owned Holy Site in another city before starting a Campus', () => {
+  const { state, ctx, tiles, units } = makeState(['gSgHm.gKg.g.gTgIm.g.'], {
+    activeCiv: 1,
+    units: {
+      S: { owner: 1, type: 'unit.settler' },
+      T: { owner: 1, type: 'unit.settler' },
+    },
+  });
+  for (const unit of Object.values(units))
+    expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit }, ctx).ok).toBe(true);
+  state.tech.civs[1] = districtTech();
+  const cities = Object.values(state.cities);
+  const [first, second] = cities;
+  for (const city of cities) city.population = 4;
+  Object.assign(state.map.tiles[tiles.H!]!, { owner: null, city: null });
+  Object.assign(state.map.tiles[tiles.K!]!, { owner: 1, city: first!.id });
+  rebuildVisibility(state, ctx);
+  const starts: string[] = [];
+  planCityProduction(
+    state,
+    ctx,
+    cities,
+    {
+      [first!.id]: { [tiles.H!]: 'dist.holy_site', [tiles.K!]: 'dist.campus' },
+      [second!.id]: { [tiles.I!]: 'dist.holy_site' },
+    },
+    'science',
+    (command) => {
+      if (!command || !applyCommand(state, command, ctx).ok) return false;
+      if (command.type === 'SetQueue' && command.items[0]) starts.push(command.items[0].id);
+      return true;
+    },
+  );
+  expect(starts[0]).toBe('dist.holy_site');
+  expect(second!.queue[0]).toMatchObject({ id: 'dist.holy_site', tile: tiles.I });
+});
+
+function districtTech(): NonNullable<
+  ReturnType<typeof makeState>['state']['tech']['civs'][number]
+> {
+  return {
+    known: ['tech.astrology', 'tech.writing'],
+    queue: [],
+    progress: {},
+    boosted: {},
+    overflow: 0,
+    futureTechs: 0,
+    lifetime: 0,
+    lastScience: 0,
+  };
+}
