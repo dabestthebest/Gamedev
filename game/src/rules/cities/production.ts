@@ -545,6 +545,37 @@ function cityItemEffects(
   );
 }
 
+export function itemProduction(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+  item: Exclude<QueueItem, { kind: 'project' | 'wonder' }>,
+  base: number,
+) {
+  if (item.kind !== 'unit' && item.kind !== 'district') return base;
+  const cls =
+    item.kind === 'unit'
+      ? unitItemClass(ctx.rules, item.id)
+      : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
+        ? 'district'
+        : null;
+  const pct = cityItemEffects(state, ctx, city, item).reduce(
+    (sum, { effect }) =>
+      effect.kind === 'production.pct' &&
+      cls !== null &&
+      effect.params.class === cls &&
+      effect.params.district === undefined &&
+      (item.kind === 'unit'
+        ? matchesItem(ctx.rules, item, effect.params.item)
+        : effect.params.item === undefined) &&
+      typeof effect.params.pct === 'number'
+        ? sum + effect.params.pct
+        : sum,
+    0,
+  );
+  return Math.floor((base * Math.max(0, 100 + pct)) / 100);
+}
+
 function wonderProduction(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
@@ -823,29 +854,8 @@ export function produceItems(
       return false;
     });
     const item = city.queue[0];
-    if (item?.kind === 'unit' || item?.kind === 'district') {
-      const cls =
-        item.kind === 'unit'
-          ? unitItemClass(ctx.rules, item.id)
-          : ctx.rules.records[item.id]?.specialty || item.id === 'dist.aqueduct'
-            ? 'district'
-            : null;
-      const pct = cityItemEffects(state, ctx, city, item).reduce(
-        (sum, { effect }) =>
-          effect.kind === 'production.pct' &&
-          cls !== null &&
-          effect.params.class === cls &&
-          effect.params.district === undefined &&
-          (item.kind === 'unit'
-            ? matchesItem(ctx.rules, item, effect.params.item)
-            : effect.params.item === undefined) &&
-          typeof effect.params.pct === 'number'
-            ? sum + effect.params.pct
-            : sum,
-        0,
-      );
-      production = Math.floor((production * Math.max(0, 100 + pct)) / 100);
-    }
+    if (item && item.kind !== 'project' && item.kind !== 'wonder')
+      production = itemProduction(state, ctx, city, item, production);
     if (item?.kind === 'wonder') {
       const site = state.wonders.sites[item.tile]!;
       const cost = ctx.rules.records[item.id]!.cost as number;
