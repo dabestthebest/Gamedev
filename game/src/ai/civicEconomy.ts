@@ -12,6 +12,7 @@ import {
   districtCost,
   districtEra,
   districtPlacement,
+  foundedReligion,
   goldBalance,
   goldPrice,
   growthState,
@@ -225,6 +226,7 @@ function districtChoices(
   plans: Memory['cityPlans'],
   focus: Memory['focus'],
   prep: ReturnType<typeof sciencePreparation>,
+  holySiteFirst = false,
 ) {
   const assumed: AssumedSite[] = Object.entries(plans).flatMap(([id, plan]) =>
     state.cities[Number(id)]?.owner === city.owner
@@ -241,6 +243,7 @@ function districtChoices(
   const aqueduct = growthState(state, ctx, city) === 'capped';
   const water = waterHousing(state, ctx, city.tile);
   const known = (tile: number) => isExplored(state, city.owner, tile);
+  const religionWeight = ctx.rules.records[state.civs[city.owner]?.leader ?? '']?.religionWeight;
   return Object.entries(plans[city.id] ?? {})
     .flatMap(([at, kind]) => {
       if (!kind.startsWith('dist.')) return [];
@@ -259,7 +262,14 @@ function districtChoices(
         plan?.minAdjacency != null &&
         adjacency(state, ctx, city.owner, id, tile, nearby, known).total < plan.minAdjacency;
       if (needsDiscount && !districtCost(state, ctx, city, id).discounted) return [];
-      const priority = aqueduct && id === 'dist.aqueduct' && aqueductHousing(water) - water >= 2;
+      const holy =
+        baseDistrictType(ctx.rules, id) === 'dist.holy_site' &&
+        holySiteFirst &&
+        (typeof religionWeight !== 'number' ||
+          religionWeight >= 10 ||
+          adjacency(state, ctx, city.owner, id, tile, nearby, known).total >= 30);
+      const priority =
+        holy || (aqueduct && id === 'dist.aqueduct' && aqueductHousing(water) - water >= 2);
       const value =
         (ctx.rules.constants.AI?.DISTRICT_VALUE_SCALE ?? 2) *
           buildValue(
@@ -273,7 +283,7 @@ function districtChoices(
             known,
           ) +
         prep(city.id, id);
-      return [{ item, priority, value }];
+      return [{ item, priority, value, holy }];
     })
     .sort(
       (a, b) =>
@@ -406,6 +416,45 @@ export function planCityProduction(
     );
   };
   const waiting = cities.filter((city) => city.queue[0] && clean(city, city.queue[0]));
+  const religionAI =
+    !state.civs[civ]?.isHuman && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
+  const hasDistrict = (id: string) =>
+    Object.values(state.districts.byTile).some(
+      ({ city, type }) =>
+        state.cities[city]?.owner === civ && baseDistrictType(ctx.rules, type) === id,
+    ) ||
+    cities.some((city) =>
+      city.queue.some(
+        (item) => item.kind === 'district' && baseDistrictType(ctx.rules, item.id) === id,
+      ),
+    );
+  const holySiteFirst = () =>
+    religionAI && !hasDistrict('dist.holy_site') && !hasDistrict('dist.campus');
+  const religion = religionAI && foundedReligion(state, civ);
+  const beliefFaith = () =>
+    (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
+      (sum, { effect, source }) =>
+        source.kind === 'belief' &&
+        effect.kind === 'yield.flat' &&
+        effect.scope === 'civ' &&
+        effect.params.yield === 'faith' &&
+        typeof effect.params.amount === 'number'
+          ? sum + effect.params.amount
+          : sum,
+      0,
+    );
+  const templeBonus =
+    religion &&
+    !religion.enhanced &&
+    state.civs[civ]!.faith +
+      10 *
+        cities.reduce(
+          (sum, city) => sum + cityYields(state, ctx, city).faith.total,
+          beliefFaith(),
+        ) >=
+      ctx.rules.constants.REL!.ENHANCE_COST!
+      ? 10 * (ctx.rules.constants.AIWORLD?.TEMPLE_ENHANCE_BONUS ?? 0)
+      : 0;
   const queueOptions = () => {
     const options = legalCommands(state, civ, ctx).filter((command): command is Queue => {
       if (command.type !== 'SetQueue') return false;
@@ -506,7 +555,7 @@ export function planCityProduction(
             {
               command,
               value: timed(
-                buildingValue(city, item.id),
+                buildingValue(city, item.id) + (item.id === 'bld.temple' ? templeBonus : 0),
                 productionRemaining(state, ctx.rules, city, item),
               ),
             },
@@ -525,7 +574,7 @@ export function planCityProduction(
           : [];
       })
       .sort((a, b) => b.value - a.value)[0];
-    const districts = districtChoices(state, ctx, city, plans, focus, prep)
+    const districts = districtChoices(state, ctx, city, plans, focus, prep, holySiteFirst())
       .map((entry) => {
         if (!scoring) return entry;
         const site = state.districts.byTile[entry.item.tile];
@@ -536,6 +585,10 @@ export function planCityProduction(
         return { ...entry, value: timed(entry.value, remaining) };
       })
       .sort((a, b) => Number(b.priority) - Number(a.priority) || b.value - a.value);
+    const shrine =
+      religionAI &&
+      local.find(({ items: [item] }) => item?.kind === 'building' && item.id === 'bld.shrine');
+    if (shrine && !districts.some(({ holy }) => holy) && queue(city, shrine)) return;
     const threshold = (AIWORLD?.PROJECT_FALLBACK_UTILITY ?? 0) / 10;
     const fallback =
       scoring && (best?.value ?? 0) < threshold
@@ -596,6 +649,18 @@ export function planCityProduction(
       losesRace(city, city.queue[0]) ||
       (scoring && districtProject(city.queue[0])));
   const ordered = cities.toSorted((a, b) => a.id - b.id);
+  if (holySiteFirst())
+    for (const city of ordered) {
+      if (!holySiteFirst()) break;
+      if (!canFill(city)) continue;
+      for (const { item, holy } of districtChoices(state, ctx, city, plans, focus, prep, true))
+        if (
+          holy &&
+          claimDistrictSite(state, ctx, city, item.tile, purchase) &&
+          attempt({ type: 'SetQueue', civ, city: city.id, items: [item], repeat: false })
+        )
+          break;
+    }
   const regionalPriority = new Map<City['id'], number>();
   if (scoring) {
     const eligible = new Map(ordered.filter(canFill).map((city) => [city.id, city]));

@@ -57,6 +57,8 @@ export {
   pressureDetails,
 } from '#rules/loyalty/selectors.ts';
 export { pressureBreakdown } from '#rules/religion/pressure.ts';
+export { foundedReligion, stateReligion } from '#rules/religion/founding.ts';
+export { missionaryAttrition, spreadPreview } from '#rules/religion/missionaries.ts';
 
 export function religionDashboard(
   state: Readonly<GameState>,
@@ -114,7 +116,7 @@ export function publicAvailableMoments(...args: Parameters<typeof availableMomen
 }
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
-export { lineOfSight } from '#rules/visibility/sight.ts';
+export { computeVisible, lineOfSight } from '#rules/visibility/sight.ts';
 export { referenceUnitRoute } from '#rules/movement/referenceRoute.ts';
 export {
   fogState,
@@ -182,13 +184,16 @@ export { projectActive, projectProduction } from '#rules/districts/projects.ts';
 export { evaluate as cityGarrisoned } from '#rules/effects/conditions/city.garrisoned.ts';
 export { nextTurnSeat } from '#rules/turn/system.ts';
 export {
+  faithPrice,
   goldPrice,
   productionRemaining,
   unitProductionCost,
   wonderTurns,
 } from '#rules/cities/production.ts';
+export { religiousPrice } from '#rules/cities/religiousPrice.ts';
 export { campGold } from '#rules/world/rewards.ts';
 export { canStillGetProphet } from '#rules/greatpeople/selectors.ts';
+export { patronagePrice } from '#rules/greatpeople/recruitment.ts';
 export { prophetCost } from '#rules/religion/prophets.ts';
 export { tilePrice } from '#rules/cities/borders.ts';
 export { foundingPreview } from '#rules/cities/founding.ts';

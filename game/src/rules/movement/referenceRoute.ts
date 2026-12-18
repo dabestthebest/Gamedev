@@ -39,6 +39,7 @@ export function referenceUnitRoute(
   const own = state.civs[civ];
   const goals = new Set(destinations);
   const ship = definition?.domain === 'naval';
+  const religious = definition?.class === 'uclass.religious';
   const maxMoves = definition?.moves;
   if (
     !own ||
@@ -195,7 +196,8 @@ export function referenceUnitRoute(
         (!ship && water && !current.embarked && !canEmbark(world, reference)) ||
         (tile.terrain === 'ter.ocean' && !canEnterOcean(world, reference, ship)) ||
         barbarianBorderProtected(world, rules, reference, tile.owner) ||
-        (tile.owner !== options.warTarget && !canEnterTerritory(world, civ, tile.owner)) ||
+        (tile.owner !== options.warTarget &&
+          !canEnterTerritory(world, civ, tile.owner, religious)) ||
         (own.kind === 'major' &&
           state.world.villageOffers[civ] &&
           (seen?.village || (visible(to) && state.world.villages.includes(to)))) ||

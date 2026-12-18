@@ -9,10 +9,13 @@ import {
   canPlunderTrader,
   cityHousing,
   cityYields,
+  computeVisible,
   dealValue,
   chopAmount,
   districtEra,
   districtActive,
+  faithPrice,
+  foundedReligion,
   getBlockers,
   goldBalance,
   greatPeopleDashboard,
@@ -22,15 +25,20 @@ import {
   levyPrice,
   lineOfSight,
   militaryPower,
+  missionaryAttrition,
   peaceSuggest,
+  patronagePrice,
   loyaltyOf,
   predict,
   productionRemaining,
   promiseBreaks,
   reachablePaths,
   referenceUnitRoute,
+  religiousPrice,
   researchCost,
   resourceVisible,
+  spreadPreview,
+  stateReligion,
   suzerainMargin,
   suzerainOf,
   tradableItems,
@@ -38,6 +46,7 @@ import {
   unitDefender,
   unitProductionCost,
   unitSlot,
+  unitSpawnTile,
   validateCommand,
   villageOfferPreview,
   warRecord,
@@ -975,6 +984,165 @@ export function aiView(
       };
     },
     religionChoice,
+    religionPlanning: () => {
+      const { rules } = ctx;
+      const religion = stateReligion(state, civ);
+      const holyCity = foundedReligion(state, civ)?.holyCity;
+      const turn = state.meta.turn;
+      const withoutUnit = (unit: number | undefined) => {
+        if (unit === undefined || state.units[unit]?.owner !== civ) return state;
+        const units = { ...state.units };
+        delete units[unit];
+        return { ...state, units };
+      };
+      const protectedPartner = (id: number) => {
+        if (id === civ || state.civs[id]?.kind !== 'major') return false;
+        const band = attitude(state, rules, civ, id)?.band;
+        return (
+          band === 'friendly' ||
+          band === 'close' ||
+          !!treaties(state, civ, id).alliance ||
+          !!viewOf(state, id, civ)?.promises.some(
+            ({ kind, state, until }) =>
+              kind === 'promise.stop_converting' && state === 'active' && until > turn,
+          )
+        );
+      };
+      const sites = Object.values(state.cities).flatMap((city) => {
+        if (city.owner !== civ && !visible(city.tile)) return [];
+        const record = state.religion.cities[city.id];
+        if (!record) return [];
+        return [
+          {
+            id: city.id,
+            tile: city.tile,
+            internal: city.owner === civ,
+            majority: record.majority,
+            immune: (record.immuneUntil ?? 0) > state.meta.turn && city.owner !== civ,
+            allowed: !protectedPartner(city.owner),
+            flips: (faith: NonNullable<typeof religion>, strength?: number) =>
+              spreadPreview(rules, city, record.pressure, faith, strength) === faith,
+          },
+        ];
+      });
+      return {
+        religion,
+        distance,
+        sites,
+        faith: own?.faith ?? 0,
+        missionaries: ownUnits().flatMap((unit) => {
+          const carried = state.religion.missionaries[unit.id];
+          return carried ? [{ unit, ...carried }] : [];
+        }),
+        visibleWithout: (unit: number) => computeVisible(withoutUnit(unit), ctx, civ),
+        replacementPurchases: (unit: number) => {
+          if (state.units[unit]?.owner !== civ) return [];
+          const replacement = withoutUnit(unit);
+          return cities.flatMap(({ id: city }) => {
+            const command = {
+              type: 'PurchaseItem',
+              civ,
+              city,
+              currency: 'faith',
+              item: { kind: 'unit', id: 'unit.missionary' },
+            } as const;
+            const gate = validateCommand(state, command, ctx);
+            return !gate.ok &&
+              gate.reason === 'ERR_REL_MISSIONARY_CAP' &&
+              validateCommand(replacement, command, ctx).ok
+              ? [command]
+              : [];
+          });
+        },
+        inquisition: cities.flatMap((city) => {
+          if (city.id !== own?.capital && city.id !== holyCity) return [];
+          const record = state.religion.cities[city.id];
+          if (!record) return [];
+          const foreign = Object.entries(record.followers).reduce(
+            (count, [id, followers]) =>
+              id === 'none' || id === religion ? count : count + followers,
+            0,
+          );
+          const adjacent = Object.values(state.units).some(
+            ({ owner, tile, type }) =>
+              owner !== civ &&
+              type === 'unit.missionary' &&
+              visible(tile) &&
+              distance(city.tile, tile) <= 1,
+          );
+          return foreign * 100 >
+            rules.constants.AIWORLD!.INQUISITION_FOREIGN_PCT! * city.population || adjacent
+            ? [{ city: city.id, price: religiousPrice(state, ctx, city, 'inquisition') }]
+            : [];
+        }),
+        price: ({ city, item }: Extract<Command, { type: 'PurchaseItem' }>) =>
+          item.kind === 'unit' || item.kind === 'building'
+            ? faithPrice(state, ctx, state.cities[city]!, item)
+            : Infinity,
+        jesuitBuilding: (city: number, district: unknown) => {
+          if (typeof district !== 'string') return false;
+          const type = baseDistrictType(rules, district);
+          const majority = state.religion.cities[city]?.majority;
+          return (
+            state.cities[city]?.owner === civ &&
+            !!majority &&
+            (type === 'dist.campus' || type === 'dist.theater_square') &&
+            !!state.religion.religions[majority]?.beliefs.includes('bel.jesuit_education')
+          );
+        },
+        prophetPrice: (person: Extract<Command, { type: 'PatronizeGreatPerson' }>['person']) =>
+          patronagePrice(state, ctx, civ, person, 'faith'),
+        missionarySpawn: (id: number, removed?: number) => {
+          const city = state.cities[id];
+          if (city?.owner !== civ) return undefined;
+          const projected = withoutUnit(removed);
+          return unitSpawnTile(
+            {
+              ...projected,
+              units: Object.fromEntries(
+                Object.entries(projected.units).filter(
+                  ([, unit]) => unit.owner === civ || visible(unit.tile),
+                ),
+              ),
+              map: {
+                ...state.map,
+                tiles: tiles.map((tile, at) =>
+                  visible(at) ? tile : { ...tile, relief: 'mountain' },
+                ),
+              },
+            },
+            rules,
+            city,
+            'unit.missionary',
+          );
+        },
+        route: (from: number, target: number, unitId?: number, removed?: number) => {
+          const route = referenceUnitRoute(
+            withoutUnit(removed),
+            ctx,
+            civ,
+            'unit.missionary',
+            from,
+            [target, ...neighbours(state, target)],
+            {
+              maxTurns: tiles.length,
+              canEnter: explored,
+              requireMovesAtDestination: true,
+              ...(unitId === undefined ? {} : { unitId }),
+            },
+          );
+          if (!route) return null;
+          let tile = from;
+          let leg = 0;
+          let stops = 0;
+          for (let turn = 1; turn < route.turns; turn++) {
+            while (route.path[leg]?.turn === turn) tile = route.path[leg++]!.tile;
+            if (missionaryAttrition(state, civ, known(tile)?.owner ?? null)) stops++;
+          }
+          return { ...route, attrition: stops * rules.constants.REL!.MISSIONARY_ATTRITION_PCT! };
+        },
+      };
+    },
     pantheonChoice: () =>
       getBlockers(state, civ, ctx).some(({ kind }) => kind === 'pantheon')
         ? chooseAIPantheon(legal(), pantheonValues)

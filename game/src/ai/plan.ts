@@ -29,6 +29,7 @@ import { positionNavy, recruitNavy, sawHostileShip } from './naval.ts';
 import { scoutOperation } from './operationScout.ts';
 import { moveLandOperation, planLandOperation } from './operations.ts';
 import { initialMemory, planPosture, warAction } from './posture.ts';
+import { moveMissionaries, spendFaith } from './religion.ts';
 import { aiView } from './view.ts';
 import { settlePlanner } from './settle.ts';
 import { attackWithTactics, planCamp, positionWithTactics } from './tactics.ts';
@@ -173,7 +174,8 @@ export function planCivTurn(
     chooseReward();
     attempt(view().pantheonChoice());
     attempt(view().religionChoice());
-    attempt(view().religionChoice(true));
+    const religionAI = majorAI && !!ctx.rules.constants.AIWORLD && !!ctx.rules.constants.REL;
+    if (!religionAI) attempt(view().religionChoice(true));
     for (const { id } of initial.settlers) {
       const current = view();
       const plan = settlePlanner(
@@ -209,6 +211,7 @@ export function planCivTurn(
           .find(({ type }) => type === 'SetResearch'),
       );
     adoptPolicies(view, attempt);
+    if (religionAI) spendFaith(civ, view, numbers, attempt);
     const { cities, turn, explored } = view();
     for (const id of Object.keys(cityPlans).map(Number)) {
       if (state.cities[id]?.owner === civ) continue;
@@ -320,6 +323,7 @@ export function planCivTurn(
     if (majorAI && ctx.rules.constants.LOY)
       for (const unit of moveLoyaltyGarrisons(state, ctx, civ, view, attempt)) acted.add(unit);
     if (majorAI && ctx.rules.constants.AIWORLD) useGreatPeople(civ, view, attempt);
+    if (religionAI) moveMissionaries(civ, view, numbers, attempt);
     if (tactical) positionWithTactics(state, ctx, civ, view(), numbers, camp, acted, attempt);
     if (majorAI) resolveCaptures(state, ctx, civ, view(), attempt);
     if (
