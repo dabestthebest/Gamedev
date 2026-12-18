@@ -7,11 +7,46 @@ import type { CommandHandler, ItemGate, RulesContext } from '#rules/engine/types
 import { removeUnit } from '#rules/engine/units.ts';
 import { neighbours } from '#rules/map/selectors.ts';
 import { peacefulPassage } from '#rules/movement/selectors.ts';
-import { createCityReligion, majority, recomputeFollowers } from './followers.ts';
+import {
+  createCityReligion,
+  distributeFollowers,
+  majority,
+  majorityOf,
+  recomputeFollowers,
+} from './followers.ts';
 import { stateReligion } from './founding.ts';
 
 const missionary = 'unit.missionary';
 const refuse = (reason: string) => ({ ok: false as const, reason, params: {} });
+
+function spreadPressure(
+  rules: Ruleset,
+  pressure: Readonly<Record<string, number>>,
+  religion: NonNullable<ReturnType<typeof majority>>,
+  strength: number,
+) {
+  const rel = rules.constants.REL!;
+  const next = Object.fromEntries(
+    Object.entries(pressure).map(([key, value]) => [
+      key,
+      key === religion ? value : value - Math.floor((value * rel.MISSIONARY_REDUCE_PCT!) / 100),
+    ]),
+  );
+  const amount = Math.floor((rel.MISSIONARY_SPREAD! * strength) / 100);
+  next[religion] = (next[religion] ?? 0) + amount;
+  return { pressure: next, amount };
+}
+
+export function spreadPreview(
+  rules: Ruleset,
+  city: Pick<GameState['cities'][number], 'population'>,
+  pressure: Readonly<Record<string, number>>,
+  religion: NonNullable<ReturnType<typeof majority>>,
+  strength = 100,
+) {
+  const next = spreadPressure(rules, pressure, religion, strength);
+  return majorityOf(distributeFollowers(next.pressure, city.population), city.population);
+}
 
 export const gateMissionary: ItemGate = (state, ctx, id, item, mode) => {
   const { rules } = ctx;
@@ -67,13 +102,9 @@ export const spreadReligion: CommandHandler<CommandOf<'SpreadReligion'>, Ruleset
   apply(state, { unit, city, civ }, ctx) {
     const source = state.units[unit]!;
     const { religion, strength } = state.religion.missionaries[unit]!;
-    const { pressure } = createCityReligion(state, ctx, city);
-    const rel = ctx.rules.constants.REL!;
-    for (const key of Object.keys(pressure))
-      if (key !== religion)
-        pressure[key]! -= Math.floor((pressure[key]! * rel.MISSIONARY_REDUCE_PCT!) / 100);
-    const amount = Math.floor((rel.MISSIONARY_SPREAD! * strength) / 100);
-    pressure[religion] = (pressure[religion] ?? 0) + amount;
+    const record = createCityReligion(state, ctx, city);
+    const { pressure, amount } = spreadPressure(ctx.rules, record.pressure, religion, strength);
+    record.pressure = pressure;
     recomputeFollowers(state, ctx, city, 'missionary', civ);
     const target = state.cities[city]!;
     ctx.emit(
