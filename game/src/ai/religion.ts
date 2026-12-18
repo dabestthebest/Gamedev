@@ -34,11 +34,24 @@ function targets(current: Religion, external: boolean, range: number, strength?:
   );
 }
 
-function chooseMission(current: Religion, from: number, sites: Site[], unit?: number) {
+function chooseMission(
+  current: Religion,
+  from: number,
+  sites: Site[],
+  strength = 100,
+  unit?: number,
+  removed?: number,
+) {
+  if (!current.religion) return;
+  const religion = current.religion;
   return sites
     .flatMap((site) => {
-      const route = current.route(from, site.tile, unit);
-      return route ? [{ site, route }] : [];
+      const route = current.route(from, site.tile, unit, removed);
+      if (!route) return [];
+      const arrivalStrength = strength - route.attrition;
+      return arrivalStrength > 0 && (site.internal || site.flips(religion, arrivalStrength))
+        ? [{ site, route }]
+        : [];
     })
     .sort((a, b) => a.route.turns - b.route.turns || a.site.id - b.site.id)[0];
 }
@@ -108,7 +121,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
         !preferred ||
         reserved.has(preferred.id) ||
         remaining <= 0 ||
-        !current.route(unit.tile, preferred.tile, unit.id)
+        !chooseMission(current, unit.tile, [preferred], strength, unit.id)
       )
         continue;
       reserved.add(preferred.id);
@@ -121,7 +134,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
       const sites = targets(current, external, range, strength).filter(
         ({ id }) => !reserved.has(id),
       );
-      const next = chooseMission(current, unit.tile, sites, unit.id);
+      const next = chooseMission(current, unit.tile, sites, strength, unit.id);
       if (!next) continue;
       numbers[assignmentKey(unit.id)] = next.site.id;
       reserved.add(next.site.id);
@@ -131,7 +144,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
     while (remaining > 0 && current.faith > 0) {
       const available = all.filter(({ id }) => !reserved.has(id));
       if (!available.length) break;
-      const candidates = (commands: Purchase[]) =>
+      const candidates = (commands: Purchase[], removed?: number) =>
         commands
           .flatMap((command) => {
             const source = current.sites.find(({ id }) => id === command.city);
@@ -143,7 +156,9 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
               !affordable(current.price(command), current)
             )
               return [];
-            const next = chooseMission(current, source.tile, available);
+            const spawn = current.missionarySpawn(source.id, removed);
+            if (spawn === undefined) return [];
+            const next = chooseMission(current, spawn, available, undefined, undefined, removed);
             return next ? [{ command, ...next }] : [];
           })
           .sort(
@@ -156,7 +171,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
       if (!selected) {
         for (const { unit, religion } of current.missionaries) {
           if (religion === current.religion) continue;
-          const replacement = candidates(current.replacementPurchases(unit.id))[0];
+          const replacement = candidates(current.replacementPurchases(unit.id), unit.id)[0];
           if (!replacement || !attempt({ type: 'DisbandUnit', civ, unit: unit.id })) continue;
           if (attempt(replacement.command)) selected = replacement;
           break;
@@ -230,10 +245,8 @@ export function moveMissionaries(
       attempt(spread);
       continue;
     }
-    const path = current
-      .route(unit.tile, site.tile, unit.id)
-      ?.path.filter(({ turn }) => turn === 1)
-      .map(({ tile }) => tile);
+    const mission = chooseMission(current, unit.tile, [site], carried.strength, unit.id);
+    const path = mission?.route.path.filter(({ turn }) => turn === 1).map(({ tile }) => tile);
     if (
       path?.length &&
       attempt({ type: 'MoveUnit', civ, unit: unit.id, path }) &&

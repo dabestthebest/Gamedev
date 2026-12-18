@@ -254,6 +254,35 @@ test('AI-730 replaces an obsolete Missionary when the all-religions cap blocks a
   ).not.toBe(buddhism);
 });
 
+test('AI-730 does not buy for a flip that Missionary attrition prevents', () => {
+  const { state, ctx, city, foreign, target, view, commands, run } = externalMission();
+  const sourceTile = state.cities[city]!.tile;
+  const targetCity = state.cities[foreign]!;
+  state.map.tiles[sourceTile + 1]!.relief = 'hills';
+  for (let tile = sourceTile + 1; tile < targetCity.tile; tile++) {
+    if (Object.values(state.cities).some((entry) => entry.tile === tile)) continue;
+    if (state.districts.byTile[tile]) continue;
+    Object.assign(state.map.tiles[tile]!, { owner: 0, city: foreign });
+  }
+  rebuildVisibility(state, ctx);
+  const route = view().religionPlanning().route(sourceTile, targetCity.tile);
+  expect(route!.turns).toBeGreaterThan(1);
+  expect(state.map.tiles[route!.path.filter(({ turn }) => turn === 1).at(-1)!.tile]!.owner).toBe(0);
+  target.pressure.none = 500;
+  expect(spreadPreview(ctx.rules, targetCity, target.pressure, buddhism)).toBe(buddhism);
+  expect(
+    spreadPreview(
+      ctx.rules,
+      targetCity,
+      target.pressure,
+      buddhism,
+      100 - ctx.rules.constants.REL!.MISSIONARY_ATTRITION_PCT!,
+    ),
+  ).not.toBe(buddhism);
+  run();
+  expect(commands).toEqual([]);
+});
+
 test('AI-730 buys zero internal Missionaries for three cities and one for four', () => {
   const { state, ctx, tiles, units } = makeState(['gSgHg.g.gAg.g.g.gBg.g.g.gCg.g.g.gD'], {
     activeCiv: 1,
@@ -380,7 +409,8 @@ test('AI-710 tries an owned Holy Site in another city before starting a Campus',
     'science',
     (command) => {
       if (!command || !applyCommand(state, command, ctx).ok) return false;
-      if (command.type === 'SetQueue' && command.items[0]) starts.push(command.items[0].id);
+      if (command.type === 'SetQueue' && command.items[0]?.kind === 'district')
+        starts.push(command.items[0].id);
       return true;
     },
   );

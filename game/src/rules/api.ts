@@ -58,7 +58,7 @@ export {
 } from '#rules/loyalty/selectors.ts';
 export { pressureBreakdown } from '#rules/religion/pressure.ts';
 export { foundedReligion, stateReligion } from '#rules/religion/founding.ts';
-export { spreadPreview } from '#rules/religion/missionaries.ts';
+export { missionaryAttrition, spreadPreview } from '#rules/religion/missionaries.ts';
 
 export function religionDashboard(
   state: Readonly<GameState>,

@@ -24,6 +24,7 @@ import {
   levyPrice,
   lineOfSight,
   militaryPower,
+  missionaryAttrition,
   peaceSuggest,
   patronagePrice,
   loyaltyOf,
@@ -44,6 +45,7 @@ import {
   unitDefender,
   unitProductionCost,
   unitSlot,
+  unitSpawnTile,
   validateCommand,
   villageOfferPreview,
   warRecord,
@@ -986,6 +988,12 @@ export function aiView(
       const religion = stateReligion(state, civ);
       const holyCity = foundedReligion(state, civ)?.holyCity;
       const turn = state.meta.turn;
+      const withoutUnit = (unit: number | undefined) => {
+        if (unit === undefined || state.units[unit]?.owner !== civ) return state;
+        const units = { ...state.units };
+        delete units[unit];
+        return { ...state, units };
+      };
       const protectedPartner = (id: number) => {
         if (id === civ || state.civs[id]?.kind !== 'major') return false;
         const band = attitude(state, rules, civ, id)?.band;
@@ -1027,9 +1035,7 @@ export function aiView(
         }),
         replacementPurchases: (unit: number) => {
           if (state.units[unit]?.owner !== civ) return [];
-          const units = { ...state.units };
-          delete units[unit];
-          const withoutUnit = { ...state, units };
+          const replacement = withoutUnit(unit);
           return cities.flatMap(({ id: city }) => {
             const command = {
               type: 'PurchaseItem',
@@ -1041,7 +1047,7 @@ export function aiView(
             const gate = validateCommand(state, command, ctx);
             return !gate.ok &&
               gate.reason === 'ERR_REL_MISSIONARY_CAP' &&
-              validateCommand(withoutUnit, command, ctx).ok
+              validateCommand(replacement, command, ctx).ok
               ? [command]
               : [];
           });
@@ -1084,9 +1090,33 @@ export function aiView(
         },
         prophetPrice: (person: Extract<Command, { type: 'PatronizeGreatPerson' }>['person']) =>
           patronagePrice(state, ctx, civ, person, 'faith'),
-        route: (from: number, target: number, unitId?: number) =>
-          referenceUnitRoute(
-            state,
+        missionarySpawn: (id: number, removed?: number) => {
+          const city = state.cities[id];
+          if (city?.owner !== civ) return undefined;
+          const projected = withoutUnit(removed);
+          return unitSpawnTile(
+            {
+              ...projected,
+              units: Object.fromEntries(
+                Object.entries(projected.units).filter(
+                  ([, unit]) => unit.owner === civ || visible(unit.tile),
+                ),
+              ),
+              map: {
+                ...state.map,
+                tiles: tiles.map((tile, at) =>
+                  visible(at) ? tile : { ...tile, relief: 'mountain' },
+                ),
+              },
+            },
+            rules,
+            city,
+            'unit.missionary',
+          );
+        },
+        route: (from: number, target: number, unitId?: number, removed?: number) => {
+          const route = referenceUnitRoute(
+            withoutUnit(removed),
             ctx,
             civ,
             'unit.missionary',
@@ -1098,7 +1128,17 @@ export function aiView(
               requireMovesAtDestination: true,
               ...(unitId === undefined ? {} : { unitId }),
             },
-          ),
+          );
+          if (!route) return null;
+          let tile = from;
+          let leg = 0;
+          let stops = 0;
+          for (let turn = 1; turn < route.turns; turn++) {
+            while (route.path[leg]?.turn === turn) tile = route.path[leg++]!.tile;
+            if (missionaryAttrition(state, civ, known(tile)?.owner ?? null)) stops++;
+          }
+          return { ...route, attrition: stops * rules.constants.REL!.MISSIONARY_ATTRITION_PCT! };
+        },
       };
     },
     pantheonChoice: () =>

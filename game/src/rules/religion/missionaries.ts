@@ -130,13 +130,21 @@ export const spreadReligion: CommandHandler<CommandOf<'SpreadReligion'>, Ruleset
       }),
 };
 
+export function missionaryAttrition(state: Readonly<GameState>, civ: number, owner: number | null) {
+  return (
+    owner !== null &&
+    owner !== civ &&
+    state.civs[owner]?.kind === 'major' &&
+    !peacefulPassage(state, owner, civ)
+  );
+}
+
 export function settleAttrition(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const unit of Object.values(state.units).sort((a, b) => a.id - b.id)) {
     const carried = state.religion.missionaries[unit.id];
     if (!carried) continue;
     const owner = state.map.tiles[unit.tile]!.owner;
-    if (owner === null || owner === unit.owner || state.civs[owner]?.kind !== 'major') continue;
-    if (peacefulPassage(state, owner, unit.owner)) continue;
+    if (!missionaryAttrition(state, unit.owner, owner)) continue;
     carried.strength -= ctx.rules.constants.REL!.MISSIONARY_ATTRITION_PCT!;
     if (carried.strength <= 0) removeUnit(state, ctx, unit, 'expired', null);
   }
