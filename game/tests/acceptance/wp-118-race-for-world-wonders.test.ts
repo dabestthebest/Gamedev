@@ -191,7 +191,7 @@ test('WP-118-AC3 WP-118-AC4 DIST-810 DIST-820 DIST-830: warn met contenders usin
   expect(set(city).ok).toBe(true);
   expect(set(rival, d).ok).toBe(true);
   state.wonders.sites[d]!.progress = 1540;
-  state.civs[1]!.difficulty = 'diff.chieftain';
+  state.meta.setup.difficulty = 'diff.chieftain';
   addPair(state, '0:1').met = null;
   expect(produce(0, 50).some(({ type }) => type === 'WonderRaceWarning')).toBe(false);
   expect(state.wonders.sites[d]!.progress).toBe(1580);
@@ -205,7 +205,7 @@ test('WP-118-AC3 WP-118-AC4 DIST-810 DIST-820 DIST-830: warn met contenders usin
       turnsLeft: 2,
     }),
   );
-  state.civs[1]!.difficulty = 'diff.king';
+  state.meta.setup.difficulty = 'diff.king';
   produce(0, 50);
   expect(state.wonders.sites[d]!.progress).toBe(1670);
   expect(state.wonders.built['won.pyramids']).toBeUndefined();

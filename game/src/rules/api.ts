@@ -46,6 +46,7 @@ export {
   victoryProgress,
 } from '#rules/victory/progress.ts';
 export { endGameSummary, score } from '#rules/victory/score.ts';
+export { difficultyRow } from '#rules/victory/selectors.ts';
 export { freeCityOffers } from '#rules/loyalty/pressure.ts';
 export {
   captureLoyaltyPreview,

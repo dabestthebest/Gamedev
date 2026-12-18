@@ -44,7 +44,7 @@ test('WP-122a-AC2 ARCH-170 AI-130 AI-180 AI-440 AI-450 AI-470: retain canonical 
   });
   expect(frozen.records['diff.emperor']).toBeUndefined();
   expect(frozen.order.diff).toBeUndefined();
-  expect(frozen.aiProfiles!.difficulties['diff.emperor']).toEqual({
+  expect(frozen.difficulties['diff.emperor']).toMatchObject({
     warGraceTurn: 10,
     aiWarMotivation: 0,
     victoryDenialMax: 3,
@@ -74,16 +74,10 @@ test('WP-122a-AC3 ARCH-170: reject out-of-range or nonintegral data', () => {
   expect(() =>
     build((data) => Object.assign(data.leaders['ldr.seondeok']!.focusPref, { science: 140.5 })),
   ).toThrow(/\/focusPref\/science/);
-  expect(() =>
-    build((data) => Object.assign(data.difficulties['diff.prince']!, { ratioHumanDivisorPct: 0 })),
-  ).toThrow(/\/ratioHumanDivisorPct/);
-  expect(() =>
-    build((data) => {
-      const difficulties = data.difficulties as Record<string, unknown>;
-      difficulties['diff.prnce'] = difficulties['diff.prince'];
-      delete difficulties['diff.prince'];
-    }),
-  ).toThrow(/diff\.prince/);
+  const buildDifficulty = (edit: Record<string, unknown>) =>
+    loadRuleset((raw) => Object.assign((raw['difficulties.json'] as unknown[])[1]!, edit));
+  expect(() => buildDifficulty({ ratioHumanDivisorPct: 0 })).toThrow(/\/ratioHumanDivisorPct/);
+  expect(() => buildDifficulty({ id: 'diff.prnce' })).toThrow(/difficulties\.json \/1\/id/);
   expect(() =>
     build((data) => delete (data.leaders as Record<string, unknown>)['ldr.seondeok']),
   ).toThrow(/ldr\.seondeok/);

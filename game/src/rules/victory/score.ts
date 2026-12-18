@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
+import { difficultyRow } from '#rules/engine/difficulty.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { lifetimeEraScore } from '#rules/eras/selectors.ts';
 import type { CivId } from '#rules/state/ids.ts';
@@ -105,14 +106,13 @@ export function endGameSummary(
   const turn = victory.turn ?? victory.retiredTurn ?? human?.eliminatedTurn ?? state.meta.turn;
   const finalScore = human ? score(state, ctx, human.id) : null;
   const { difficulty, mapSize, mapType, seed } = state.meta.setup;
-  const hofPct = ctx.rules.records[difficulty]?.hofPct;
   const hof = finalScore
     ? hallOfFameScore(
         ctx.rules,
         finalScore.total,
         humanResult,
         turn,
-        typeof hofPct === 'number' ? hofPct : 100,
+        difficultyRow(state, ctx).hofPct,
       )
     : null;
   const cumulative = state.civs.map(() => 0);

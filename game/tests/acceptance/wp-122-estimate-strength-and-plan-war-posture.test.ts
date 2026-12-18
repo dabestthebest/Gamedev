@@ -132,7 +132,7 @@ test('WP-122-AC4 WP-122-AC5 AI-440 AI-450 AI-460 AI-470 AI-480: hostile plan, pr
   };
   const atBoundary = { ...scenario, turn: 16, rivals: [hostile] };
   expect(warAction(atBoundary, memory, memory)).toBeUndefined();
-  const king = ctx.rules.aiProfiles!.difficulties['diff.king']!;
+  const king = ctx.rules.difficulties['diff.king']!;
   expect(warAction({ ...atBoundary, difficulty: king }, memory, memory)).toEqual({
     type: 'DeclareWar',
     civ: 1,

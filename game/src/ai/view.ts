@@ -13,6 +13,7 @@ import {
   dealValue,
   chopAmount,
   districtEra,
+  difficultyRow,
   districtActive,
   faithPrice,
   foundedReligion,
@@ -1304,7 +1305,7 @@ export function aiView(
       return {
         candidates,
         unspent: state.cityStates.influence[civ]?.unspent ?? 0,
-        keep: rules.aiProfiles?.difficulties[state.meta.setup.difficulty]?.aiEnvoyKeep,
+        keep: difficultyRow(state, ctx).aiEnvoyKeep,
         gold: own?.gold ?? 0,
         reserve:
           10 * (ai.GOLD_RESERVE_BASE! + ai.GOLD_RESERVE_PER_ERA! * districtEra(state, rules, civ)),

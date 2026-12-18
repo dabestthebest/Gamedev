@@ -1,0 +1,87 @@
+{
+  "type": "array",
+  "minItems": 4,
+  "maxItems": 4,
+  "items": {
+    "type": "object",
+    "properties": {
+      "id": {
+        "enum": ["diff.chieftain", "diff.prince", "diff.king", "diff.emperor"]
+      },
+      "aiYieldPct": {
+        "type": "integer"
+      },
+      "aiGrowthPct": {
+        "type": "integer"
+      },
+      "warGraceTurn": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "humanBarbarianCs": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "aiExtraStartUnits": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "idCategory": "unit"
+        }
+      },
+      "aiStartPromotions": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "barbarianBorderTurn": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "aiTopChoices": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "aiWarMotivation": {
+        "type": "integer"
+      },
+      "victoryDenialMax": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "aiEnvoyKeep": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "ratioHumanDivisorPct": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "closeToVictoryPct": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "hofPct": {
+        "type": "integer",
+        "minimum": 1
+      }
+    },
+    "required": [
+      "id",
+      "aiYieldPct",
+      "aiGrowthPct",
+      "warGraceTurn",
+      "humanBarbarianCs",
+      "aiExtraStartUnits",
+      "aiStartPromotions",
+      "barbarianBorderTurn",
+      "aiTopChoices",
+      "aiWarMotivation",
+      "victoryDenialMax",
+      "aiEnvoyKeep",
+      "ratioHumanDivisorPct",
+      "closeToVictoryPct",
+      "hofPct"
+    ],
+    "additionalProperties": false
+  }
+}

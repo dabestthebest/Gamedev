@@ -4,6 +4,7 @@ import { join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { hashState } from '#core/hash.ts';
 import { buildRuleset, RulesetError } from '#data/ruleset.ts';
+import { buildFixtureRuleset } from '#tests/support/ruleset.ts';
 import { checkDocumentation } from '#tools/check-content.ts';
 import type { AnySchemaObject } from 'ajv';
 
@@ -299,9 +300,8 @@ test('WP-007-AC6: the pinned ruleset validates and has a reproducible byte hash'
     new URL('../fixtures/ruleset/', import.meta.url),
   );
   expect(() =>
-    buildRuleset(
+    buildFixtureRuleset(
       Object.fromEntries(Object.entries(frozen).map(([file, text]) => [file, JSON.parse(text)])),
-      schemas,
     ),
   ).not.toThrow();
   expect(JSON.parse(metadata!)).toMatchObject({

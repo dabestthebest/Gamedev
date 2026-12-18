@@ -1,0 +1,10 @@
+{
+  "DIFF_CHIEFTAIN_NAME": "Chieftain",
+  "DIFF_CHIEFTAIN_DESC": "AI yield and growth penalties.",
+  "DIFF_PRINCE_NAME": "Prince",
+  "DIFF_PRINCE_DESC": "No AI yield or growth modifiers.",
+  "DIFF_KING_NAME": "King",
+  "DIFF_KING_DESC": "AI yield and growth bonuses.",
+  "DIFF_EMPEROR_NAME": "Emperor",
+  "DIFF_EMPEROR_DESC": "The largest AI yield and growth bonuses."
+}

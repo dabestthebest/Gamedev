@@ -5,7 +5,7 @@ import { viewOf } from '#rules/diplomacy/selectors.ts';
 import { makeState } from '#tests/support/makeState.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
 
-test('WP-110c-AC1 WP-110c-AC2 WP-110c-AC3 DIP-940 VIC-180: command validation uses the selected non-display war grace', () => {
+test('WP-110c-AC1 WP-110c-AC2 WP-110c-AC3 DIP-940 VIC-180: command validation uses the selected difficulty row', () => {
   const base = testRuleset();
   const rules = {
     ...base,
@@ -39,11 +39,11 @@ test('WP-110c-AC1 WP-110c-AC2 WP-110c-AC3 DIP-940 VIC-180: command validation us
   expect(validateCommand(state, command, ctx)).toEqual({ ok: true });
   state.meta.setup.difficulty = 'diff.prince';
   expect(validateCommand(state, command, ctx)).toMatchObject({ reason: 'ERR_DIP_GRACE' });
-  const difficulties = { ...rules.aiProfiles!.difficulties };
+  const difficulties = { ...rules.difficulties };
   delete difficulties['diff.prince'];
   const invalid = {
     ...ctx,
-    rules: { ...rules, aiProfiles: { ...rules.aiProfiles!, difficulties } },
+    rules: { ...rules, difficulties },
   };
   expect(() => validateCommand(state, command, invalid)).toThrow(/diff\.prince/);
 });
