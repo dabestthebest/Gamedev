@@ -1,6 +1,7 @@
 @import '@fontsource/cinzel/latin-600.css';
 @import '@fontsource-variable/inter';
 @import './victoryProgress.css';
+@import './victoryScreens.css';
 
 :root {
   --bg: #1b2633;

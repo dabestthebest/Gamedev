@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import type { GameSetup, GameSetupInput } from '#rules/api.ts';
@@ -18,6 +18,9 @@ interface Props {
   records: readonly SaveRecordMeta[];
   defaultName: string;
   persistent: boolean;
+  request?: { action: 'menu' | 'load' | 'new' } | undefined;
+  endScreen?: (() => void) | undefined;
+  retire?: (() => Promise<boolean | undefined>) | undefined;
   start(
     seed: string,
     mapType: GameSetupInput['mapType'],
@@ -30,6 +33,17 @@ interface Props {
 }
 
 export function MatchMenu(props: Props) {
+  const menu = useRef<HTMLDetailsElement>(null);
+  useEffect(() => {
+    if (!props.request || !menu.current) return;
+    menu.current.open = true;
+    if (props.request.action === 'load') {
+      const browser = menu.current.querySelector('details');
+      if (browser) browser.open = true;
+      browser?.querySelector('summary')?.focus();
+    } else if (props.request.action === 'new') menu.current.querySelector('input')?.focus();
+    else menu.current.querySelector('summary')?.focus();
+  }, [props.request]);
   const [seed, setSeed] = useState(props.seed);
   const [mapType, setMapType] = useState<GameSetupInput['mapType']>(props.mapType);
   const [civilization, setCivilization] = useState<GameSetupInput['players'][number]['civType']>(
@@ -56,8 +70,32 @@ export function MatchMenu(props: Props) {
     }
   }
   return (
-    <details class="match-menu">
+    <details ref={menu} class="match-menu">
       <summary>Game menu</summary>
+      {props.endScreen && (
+        <button
+          type="button"
+          onClick={() => {
+            if (menu.current) menu.current.open = false;
+            props.endScreen?.();
+          }}
+        >
+          End screen
+        </button>
+      )}
+      {props.retire && (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() =>
+            void invoke(async () => {
+              if (window.confirm('Retire from this game?')) await props.retire?.();
+            })
+          }
+        >
+          Retire game
+        </button>
+      )}
       <form
         onSubmit={(event) => {
           event.preventDefault();
