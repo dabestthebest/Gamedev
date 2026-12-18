@@ -131,27 +131,37 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
     while (remaining > 0 && current.faith > 0) {
       const available = all.filter(({ id }) => !reserved.has(id));
       if (!available.length) break;
-      const candidates = purchases(view())
-        .flatMap((command) => {
-          const source = current.sites.find(({ id }) => id === command.city);
-          if (
-            command.item.kind !== 'unit' ||
-            command.item.id !== missionary ||
-            !source ||
-            source.majority !== current.religion ||
-            !affordable(current.price(command), current)
-          )
-            return [];
-          const next = chooseMission(current, source.tile, available);
-          return next ? [{ command, ...next }] : [];
-        })
-        .sort(
-          (a, b) =>
-            a.route.turns - b.route.turns ||
-            a.command.city - b.command.city ||
-            a.site.id - b.site.id,
-        );
-      const selected = candidates.find(({ command }) => attempt(command));
+      const candidates = (commands: Purchase[]) =>
+        commands
+          .flatMap((command) => {
+            const source = current.sites.find(({ id }) => id === command.city);
+            if (
+              command.item.kind !== 'unit' ||
+              command.item.id !== missionary ||
+              !source ||
+              source.majority !== current.religion ||
+              !affordable(current.price(command), current)
+            )
+              return [];
+            const next = chooseMission(current, source.tile, available);
+            return next ? [{ command, ...next }] : [];
+          })
+          .sort(
+            (a, b) =>
+              a.route.turns - b.route.turns ||
+              a.command.city - b.command.city ||
+              a.site.id - b.site.id,
+          );
+      let selected = candidates(purchases(view())).find(({ command }) => attempt(command));
+      if (!selected) {
+        for (const { unit, religion } of current.missionaries) {
+          if (religion === current.religion) continue;
+          const replacement = candidates(current.replacementPurchases(unit.id))[0];
+          if (!replacement || !attempt({ type: 'DisbandUnit', civ, unit: unit.id })) continue;
+          if (attempt(replacement.command)) selected = replacement;
+          break;
+        }
+      }
       if (!selected) break;
       const before = new Set(current.missionaries.map(({ unit }) => unit.id));
       current = read();

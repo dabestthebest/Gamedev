@@ -129,7 +129,7 @@ test('AI-710 prioritizes the first Holy Site over a Campus and follows with a Sh
   expect(city.queue[0]).toEqual({ kind: 'building', id: 'bld.shrine' });
 });
 
-test('AI-730 buys an external Missionary for a visible flip inside its pressure network', () => {
+function externalMission() {
   const { state, ctx, tiles, units } = makeState(['gSgHg.g.gTg.gOg.gYg.'], {
     activeCiv: 1,
     turn: 60,
@@ -183,6 +183,12 @@ test('AI-730 buys an external Missionary for a visible flip inside its pressure 
     return true;
   };
   const run = () => spendFaith(1, view, numbers, attempt);
+  return { state, ctx, city, foreign, target, view, numbers, commands, attempt, run };
+}
+
+test('AI-730 buys an external Missionary for a visible flip inside its pressure network', () => {
+  const { state, ctx, city, foreign, target, view, numbers, commands, attempt, run } =
+    externalMission();
   target.pressure.none = 800;
   run();
   expect(commands).toEqual([]);
@@ -212,6 +218,40 @@ test('AI-730 buys an external Missionary for a visible flip inside its pressure 
     unit: missionary.id,
   });
   expect(target.majority).toBe(buddhism);
+});
+
+test('AI-730 replaces an obsolete Missionary when the all-religions cap blocks a viable purchase', () => {
+  const { state, ctx, city, foreign, target, view, commands, run } = externalMission();
+  const buy = {
+    type: 'PurchaseItem',
+    civ: 1,
+    city,
+    currency: 'faith',
+    item: { kind: 'unit', id: 'unit.missionary' },
+  } as const;
+  const source = state.religion.cities[city]!;
+  source.majority = islam;
+  const cap = ctx.rules.constants.REL!.MISSIONARY_CAP!;
+  for (let i = 0; i < cap; i++) expect(applyCommand(state, buy, ctx).ok).toBe(true);
+  state.civs[1]!.faith = 3000;
+  source.majority = buddhism;
+  expect(validateCommand(state, buy, ctx)).toMatchObject({ reason: 'ERR_REL_MISSIONARY_CAP' });
+
+  target.pressure.none = 800;
+  run();
+  expect(commands).toEqual([]);
+  target.pressure.none = 100;
+  run();
+  expect(commands.map(({ type }) => type)).toEqual(['DisbandUnit', 'PurchaseItem']);
+  expect(
+    view()
+      .religionPlanning()
+      .missionaries.map(({ religion }) => religion)
+      .sort(),
+  ).toEqual([buddhism, islam].sort());
+  expect(
+    Object.values(view().religionPlanning().sites).find(({ id }) => id === foreign)?.majority,
+  ).not.toBe(buddhism);
 });
 
 test('AI-730 buys zero internal Missionaries for three cities and one for four', () => {

@@ -1025,6 +1025,27 @@ export function aiView(
           const carried = state.religion.missionaries[unit.id];
           return carried ? [{ unit, ...carried }] : [];
         }),
+        replacementPurchases: (unit: number) => {
+          if (state.units[unit]?.owner !== civ) return [];
+          const units = { ...state.units };
+          delete units[unit];
+          const withoutUnit = { ...state, units };
+          return cities.flatMap(({ id: city }) => {
+            const command = {
+              type: 'PurchaseItem',
+              civ,
+              city,
+              currency: 'faith',
+              item: { kind: 'unit', id: 'unit.missionary' },
+            } as const;
+            const gate = validateCommand(state, command, ctx);
+            return !gate.ok &&
+              gate.reason === 'ERR_REL_MISSIONARY_CAP' &&
+              validateCommand(withoutUnit, command, ctx).ok
+              ? [command]
+              : [];
+          });
+        },
         inquisition: cities.flatMap((city) => {
           if (city.id !== own?.capital && city.id !== holyCity) return [];
           const record = state.religion.cities[city.id];
