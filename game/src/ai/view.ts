@@ -9,6 +9,7 @@ import {
   canPlunderTrader,
   cityHousing,
   cityYields,
+  computeVisible,
   dealValue,
   chopAmount,
   districtEra,
@@ -1033,6 +1034,7 @@ export function aiView(
           const carried = state.religion.missionaries[unit.id];
           return carried ? [{ unit, ...carried }] : [];
         }),
+        visibleWithout: (unit: number) => computeVisible(withoutUnit(unit), ctx, civ),
         replacementPurchases: (unit: number) => {
           if (state.units[unit]?.owner !== civ) return [];
           const replacement = withoutUnit(unit);

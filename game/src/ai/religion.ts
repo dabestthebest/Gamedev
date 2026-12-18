@@ -16,7 +16,13 @@ function internalMissionaryQuota(cities: number, citiesPerMissionary: number) {
   return Math.floor(cities / citiesPerMissionary);
 }
 
-function targets(current: Religion, external: boolean, range: number, strength?: number) {
+function targets(
+  current: Religion,
+  external: boolean,
+  range: number,
+  strength?: number,
+  visible?: ReadonlySet<number>,
+) {
   const religion = current.religion;
   if (!religion) return [];
   return current.sites.filter(
@@ -26,10 +32,13 @@ function targets(current: Religion, external: boolean, range: number, strength?:
       !site.immune &&
       site.majority !== religion &&
       (!external ||
-        (site.flips(religion, strength) &&
+        ((!visible || visible.has(site.tile)) &&
+          site.flips(religion, strength) &&
           current.sites.filter(
             (source) =>
-              source.majority === religion && current.distance(source.tile, site.tile) <= range,
+              source.majority === religion &&
+              (source.internal || !visible || visible.has(source.tile)) &&
+              current.distance(source.tile, site.tile) <= range,
           ).length >= 2)),
   );
 }
@@ -144,7 +153,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
     while (remaining > 0 && current.faith > 0) {
       const available = all.filter(({ id }) => !reserved.has(id));
       if (!available.length) break;
-      const candidates = (commands: Purchase[], removed?: number) =>
+      const candidates = (commands: Purchase[], removed?: number, sites = available) =>
         commands
           .flatMap((command) => {
             const source = current.sites.find(({ id }) => id === command.city);
@@ -158,7 +167,7 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
               return [];
             const spawn = current.missionarySpawn(source.id, removed);
             if (spawn === undefined) return [];
-            const next = chooseMission(current, spawn, available, undefined, undefined, removed);
+            const next = chooseMission(current, spawn, sites, undefined, undefined, removed);
             return next ? [{ command, ...next }] : [];
           })
           .sort(
@@ -171,7 +180,14 @@ export function spendFaith(civ: number, view: () => View, numbers: Numbers, atte
       if (!selected) {
         for (const { unit, religion } of current.missionaries) {
           if (religion === current.religion) continue;
-          const replacement = candidates(current.replacementPurchases(unit.id), unit.id)[0];
+          const commands = current.replacementPurchases(unit.id);
+          if (!commands.length) continue;
+          const sites = external
+            ? targets(current, true, range, undefined, current.visibleWithout(unit.id)).filter(
+                ({ id }) => !reserved.has(id),
+              )
+            : available;
+          const replacement = candidates(commands, unit.id, sites)[0];
           if (!replacement || !attempt({ type: 'DisbandUnit', civ, unit: unit.id })) continue;
           if (attempt(replacement.command)) selected = replacement;
           break;

@@ -16,6 +16,8 @@ import {
 import type { Command } from '#rules/api.ts';
 import { settleContact } from '#rules/diplomacy/contact.ts';
 import { distributeFollowers, majorityOf } from '#rules/religion/followers.ts';
+import { initialVisibility } from '#rules/visibility/memory.ts';
+import { computeVisible } from '#rules/visibility/sight.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 const buddhism = 'religion.buddhism';
@@ -281,6 +283,47 @@ test('AI-730 does not buy for a flip that Missionary attrition prevents', () => 
   ).not.toBe(buddhism);
   run();
   expect(commands).toEqual([]);
+});
+
+test('AI-730 keeps the only Missionary that can see a replacement target', () => {
+  const { state, ctx, city, foreign, target, view, commands, run } = externalMission();
+  const source = state.religion.cities[city]!;
+  const buy = {
+    type: 'PurchaseItem',
+    civ: 1,
+    city,
+    currency: 'faith',
+    item: { kind: 'unit', id: 'unit.missionary' },
+  } as const;
+  source.majority = islam;
+  expect(applyCommand(state, buy, ctx).ok).toBe(true);
+  source.majority = buddhism;
+  expect(applyCommand(state, buy, ctx).ok).toBe(true);
+  const [obsolete, current] = view().religionPlanning().missionaries;
+  const foreignTile = state.cities[foreign]!.tile;
+  Object.values(state.units).find(({ type }) => type === 'unit.scout')!.tile =
+    state.cities[city]!.tile;
+  obsolete!.unit.tile = foreignTile - 1;
+  state.religion.missionaries[current!.unit.id]!.strength = 1;
+  state.civs[1]!.faith = 3000;
+  target.pressure.none = 100;
+  initialVisibility(state, ctx);
+  expect(
+    view()
+      .religionPlanning()
+      .sites.map(({ id }) => id),
+  ).toContain(foreign);
+  const units = { ...state.units };
+  delete units[obsolete!.unit.id];
+  expect(computeVisible({ ...state, units }, ctx, 1).has(foreignTile)).toBe(false);
+
+  run();
+  expect(commands).toEqual([]);
+  expect(
+    view()
+      .religionPlanning()
+      .sites.map(({ id }) => id),
+  ).toContain(foreign);
 });
 
 test('AI-730 buys zero internal Missionaries for three cities and one for four', () => {
