@@ -394,7 +394,7 @@ test('WP-122-AC3 AI-130: culture chooses the highest-production eligible Utopia 
   expect(canBuild).toEqual([a.id, b.id]);
   planCityProduction(state, ctx, cities, {}, 'culture', attempt, 0, undefined, undefined, true);
   expect(b.queue).toEqual([item(utopia)]);
-  expect([a, c].every((city) => !city.queue.some((entry) => entry.kind === 'project'))).toBe(true);
+  for (const city of [a, c]) expect(city.queue).not.toContainEqual(item(utopia));
 });
 
 test('WP-122-AC3 AI-130: the AI skips victory projects blocked by a pillaged prerequisite', () => {
