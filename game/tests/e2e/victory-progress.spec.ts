@@ -73,10 +73,12 @@ test('WP-158-AC1 WP-158-AC2 WP-158-AC4 UI-950: Retire has a defeat quote and aut
   await civilopedia.getByRole('button', { name: 'Close' }).click();
   await end.getByRole('button', { name: 'Load a save' }).click();
   const saved = page.getByRole('list', { name: 'Saved games' });
-  await saved.getByRole('button', { name: /^Load / }).click();
+  const autosaves = saved.getByText(/· auto · Turn 1/);
+  await expect(autosaves).toHaveCount(1);
+  await saved.getByRole('button', { name: 'Load Quicksave', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Loaded Turn 1.');
   await expect(end).toBeHidden();
-  await expect(saved.getByText(/· auto · Turn 1/)).toBeVisible();
+  await expect(autosaves).toHaveCount(2);
 });
 
 for (const viewport of [

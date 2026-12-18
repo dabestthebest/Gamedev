@@ -589,7 +589,8 @@ function App() {
       const turn = events.findLast(({ type }) => type === 'TurnStarted');
       if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
     }
-    if (events.some(({ type }) => type === 'VictoryAchieved' || type === 'GameEnded')) {
+    const gameEnded = events.some(({ type }) => type === 'GameEnded');
+    if (gameEnded || events.some(({ type }) => type === 'VictoryAchieved')) {
       const playSeconds = elapsed + Math.floor((performance.now() - started) / 1000);
       setFinished({
         state: structuredClone(game.state),
@@ -614,7 +615,7 @@ function App() {
       notifications.setSummaryOpen(false);
       main.current?.querySelector<HTMLDetailsElement>('.match-menu')?.removeAttribute('open');
     }
-    if (events.some(({ type }) => type === 'GameEnded')) {
+    if (gameEnded) {
       const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
       const record = game.hallOfFame({
         gameId,
@@ -630,7 +631,8 @@ function App() {
           .then(setHall)
           .catch(() => setNotice('Hall of Fame save failed.'));
     }
-    if (saveRound) void save('auto').catch(() => setNotice('Autosave failed.'));
+    if ((saveRound || gameEnded) && game.state.civs[human]?.isHuman)
+      void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
