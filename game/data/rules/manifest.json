@@ -50,6 +50,7 @@
     "constants/balance.json",
     "constants/watch.json",
     "ai-profiles.json",
+    "difficulties.json",
     "constants/civ.json",
     "civs.json"
   ]

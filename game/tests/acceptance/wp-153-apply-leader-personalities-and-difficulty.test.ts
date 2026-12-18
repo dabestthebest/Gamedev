@@ -27,7 +27,7 @@ test('WP-153-AC1 WP-153-AC2 WP-153-AC6 AI-920 AI-930: authored profiles bound th
     ['diff.emperor', [1, 0, 3, 1, 148]],
   ] as const) {
     state.meta.setup.difficulty = difficulty;
-    const row = rules.aiProfiles!.difficulties[difficulty]!;
+    const row = rules.difficulties[difficulty]!;
     expect([
       row.aiTopChoices,
       row.aiWarMotivation,

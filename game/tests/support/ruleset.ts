@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import type { AnySchemaObject } from 'ajv';
+import type { DifficultyDef } from '#data/difficulty.ts';
 import { buildRuleset, RulesetError } from '#data/ruleset.ts';
 
 function load(root: URL, prefix = ''): Record<string, unknown> {
@@ -24,7 +25,47 @@ const schemas = load(new URL('../../data/schema/', import.meta.url)) as Record<
 >;
 delete schemas['common.schema.json'];
 delete schemas['manifest.schema.json'];
-const base = buildRuleset(raw, schemas);
+type LegacyProfile = Pick<
+  DifficultyDef,
+  'warGraceTurn' | 'aiWarMotivation' | 'victoryDenialMax' | 'aiEnvoyKeep' | 'ratioHumanDivisorPct'
+> & { aiTopChoices?: number };
+
+export function buildFixtureRuleset(files: Record<string, unknown>) {
+  const profiles = files['ai-profiles.json'] as
+    { difficulties?: Record<DifficultyDef['id'], LegacyProfile> } | undefined;
+  const legacy = profiles?.difficulties;
+  if (!legacy || files['difficulties.json']) return buildRuleset(files, schemas);
+  const profileSchema = schemas['ai-profiles.schema.json']!;
+  const rules = buildRuleset(files, {
+    ...schemas,
+    'ai-profiles.schema.json': {
+      ...profileSchema,
+      properties: { ...profileSchema.properties, difficulties: { type: 'object' } },
+    },
+  });
+  const difficulties: typeof rules.difficulties = Object.fromEntries(
+    Object.entries(legacy).map(([id, profile]) => [
+      id,
+      Object.freeze({
+        ...profile,
+        id: id as DifficultyDef['id'],
+        aiTopChoices: profile.aiTopChoices ?? 1,
+        aiYieldPct: id === 'diff.chieftain' ? -20 : 0,
+        aiGrowthPct: 0,
+        humanBarbarianCs: 0,
+        barbarianBorderTurn: id === 'diff.chieftain' ? 20 : 0,
+        aiExtraStartUnits: Object.freeze([]),
+        aiStartPromotions: 0,
+        closeToVictoryPct: 100,
+        hofPct: 100,
+        effects: Object.freeze([]),
+      }),
+    ]),
+  );
+  return Object.freeze({ ...rules, difficulties: Object.freeze(difficulties) });
+}
+
+const base = buildFixtureRuleset(raw);
 const origins = new WeakMap([[base, raw]]);
 export const testRuleset = () => base;
 
@@ -79,7 +120,7 @@ export function withRules(
     }
   }
   if (errors.length) throw new RulesetError(errors);
-  const rules = buildRuleset(next, schemas);
+  const rules = buildFixtureRuleset(next);
   origins.set(rules, next);
   return rules;
 }

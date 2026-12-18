@@ -3,6 +3,7 @@ import { int, pick } from '#core/rng.ts';
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { difficultyRow } from '#rules/engine/difficulty.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand, neighbours } from '#rules/map/selectors.ts';
 import type { CivId, UnitTypeId } from '#rules/state/ids.ts';
@@ -91,10 +92,7 @@ function attempt(state: GameState, ctx: RulesContext<Ruleset>, owner: CivId) {
 
 function spawnTile(state: Readonly<GameState>, rules: Ruleset, camp: Camp, naval: boolean) {
   const occupied = new Set(Object.values(state.units).map(({ tile }) => tile));
-  const difficulty = state.meta.setup.difficulty;
-  const configured = rules.records[difficulty]?.barbarianBorderTurn;
-  const grace =
-    typeof configured === 'number' ? configured : difficulty === 'diff.chieftain' ? 20 : 0;
+  const grace = difficultyRow(state, { rules }).barbarianBorderTurn;
   return neighbours(state, camp.tile)
     .sort((a, b) => a - b)
     .find((tile) => {

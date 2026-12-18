@@ -29,14 +29,9 @@ export function initialMemory(turn: number): Memory {
   };
 }
 
-const difficulty = (view: View) => {
-  if (!view.difficulty) throw new Error(`Missing AI difficulty profile: ${view.difficultyId}`);
-  return view.difficulty;
-};
-
 function motivationTerms(view: View, memory: Memory, rival: Rival): Term[] {
   const { turn, tuning, power, rivals } = view;
-  const { ratioHumanDivisorPct, aiWarMotivation } = difficulty(view);
+  const { ratioHumanDivisorPct, aiWarMotivation } = view.difficulty;
   const other = rival.power * (rival.isHuman ? ratioHumanDivisorPct : 100);
   const ratio = other > 0 ? (power * 100) / other : power > 0 ? Infinity : 1;
   const ratioValue =
@@ -272,7 +267,7 @@ export function warAction(
     !rival.denouncedAt.length
   )
     return { type: 'Denounce', civ, target: rival.id };
-  const grace = rival.isHuman ? difficulty(view).warGraceTurn : tuning!.AI_WAR_MIN_TURN!;
+  const grace = rival.isHuman ? view.difficulty.warGraceTurn : tuning!.AI_WAR_MIN_TURN!;
   if (
     turn < grace ||
     turn < plan.declareTurn ||

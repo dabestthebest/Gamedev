@@ -1,6 +1,11 @@
 import { hexRing, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
 import { int, rngFor } from '#core/rng.ts';
-import { canStillGetProphet, cityYields, publicAvailableMoments } from '#rules/api.ts';
+import {
+  canStillGetProphet,
+  cityYields,
+  difficultyRow,
+  publicAvailableMoments,
+} from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import type { aiView } from './view.ts';
 
@@ -47,8 +52,7 @@ export function productionValue(
   const jitter = AIPLANNING?.UTILITY_JITTER_PCT;
   if (jitter === undefined || !AIWORLD || !AIPLANNING) return;
   const rng = rngFor(state.meta.setup.seed, 'ai', state.meta.turn, civ);
-  const topChoices =
-    ctx.rules.aiProfiles?.difficulties[state.meta.setup.difficulty]?.aiTopChoices ?? 1;
+  const { aiTopChoices: topChoices } = difficultyRow(state, ctx);
   const personality = view.memory?.numbers;
   const builder = (personality?.['pers.builder'] ?? 100) / 100;
   const yieldWeight = (kind: string) => {

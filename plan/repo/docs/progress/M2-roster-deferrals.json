@@ -1,7 +1,3 @@
 [
-  { "id": "diff.chieftain", "status": "deferred-to-WP-157" },
-  { "id": "diff.emperor", "status": "deferred-to-WP-157" },
-  { "id": "diff.king", "status": "deferred-to-WP-157" },
-  { "id": "diff.prince", "status": "deferred-to-WP-157" },
   { "id": "faction.free_city", "status": "deferred-to-WP-113" }
 ]

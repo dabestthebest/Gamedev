@@ -2,6 +2,7 @@ import { hexDistance, hexRing, tileIndex, tileOffset, toAxial, toOffset } from '
 import type { TileIndex } from '#core/types.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameEvent, GameState } from '#rules/_generated/registry.ts';
+import { difficultyRow } from '#rules/engine/difficulty.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { isPassableLand, isWater, neighbours } from '#rules/map/selectors.ts';
 import { maxMovement } from '#rules/movement/naval.ts';
@@ -154,6 +155,7 @@ export function createUnit(state: GameState, ctx: RulesContext<Ruleset>, spec: C
 
 export function addStartingUnits(state: GameState, ctx: RulesContext<Ruleset>) {
   const { map } = state;
+  const { aiExtraStartUnits } = difficultyRow(state, ctx);
   for (const civ of state.civs) {
     if (civ.kind !== 'major') continue;
     const start = map.starts[civ.id]!;
@@ -166,8 +168,7 @@ export function addStartingUnits(state: GameState, ctx: RulesContext<Ruleset>) {
       }),
     ];
     const roster: UnitTypeId[] = ['unit.settler', 'unit.warrior', 'unit.scout'];
-    const extra = ctx.rules.records[civ.difficulty]?.aiExtraStartUnits;
-    if (!civ.isHuman && Array.isArray(extra)) roster.push(...(extra as UnitTypeId[]));
+    if (!civ.isHuman) roster.push(...aiExtraStartUnits);
     for (const type of roster) {
       const tile = near.find(
         (i) => isPassableLand(state, i) && hasStackSlot(state, ctx.rules, civ.id, type, i),

@@ -27,6 +27,7 @@ import {
   placeDistrictSite,
   setSiteProgress,
 } from '#rules/districts/sites.ts';
+import { difficultyRow } from '#rules/engine/difficulty.ts';
 import { addFaith, addGold } from '#rules/engine/treasury.ts';
 import { effectAppliers } from '#rules/effects/_generated/kinds.ts';
 import type { CommandHandler, RulesContext, Validation } from '#rules/engine/types.ts';
@@ -552,18 +553,8 @@ function wonderProduction(
   base: number,
 ) {
   const owner = state.civs[city.owner]!;
-  const difficulty = ctx.rules.records[owner.difficulty]?.aiYieldPct;
   const penalty =
-    owner.isHuman || owner.kind !== 'major'
-      ? 0
-      : Math.min(
-          0,
-          typeof difficulty === 'number'
-            ? difficulty
-            : owner.difficulty === 'diff.chieftain'
-              ? -20
-              : 0,
-        );
+    owner.isHuman || owner.kind !== 'major' ? 0 : Math.min(0, difficultyRow(state, ctx).aiYieldPct);
   const pct = cityItemEffects(state, ctx, city, item).reduce(
     (sum, { effect, source }) =>
       effect.kind === 'production.pct' &&

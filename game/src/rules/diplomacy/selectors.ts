@@ -1,5 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
+import { difficultyRow } from '#rules/engine/difficulty.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
 import { atWar } from '#rules/movement/selectors.ts';
 import { stateReligion } from '#rules/religion/founding.ts';
@@ -231,7 +232,7 @@ function liveValues(state: Readonly<GameState>, rules: Ruleset, from: CivId, to:
   );
   const myReligion = stateReligion(state, from);
   const victoryStage = state.civs[from]?.isHuman ? 'none' : closeToVictoryStage(state, rules, to);
-  const victoryScale = Number(rules.records[state.meta.setup.difficulty]?.closeToVictoryPct ?? 100);
+  const victoryScale = difficultyRow(state, { rules }).closeToVictoryPct;
   return {
     'attitude.years_of_peace':
       pair.status === 'peace'

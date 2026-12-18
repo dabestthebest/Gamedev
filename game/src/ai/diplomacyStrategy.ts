@@ -18,7 +18,7 @@ export function updateDenial(strategy: Strategy, view: View, memory: Memory) {
   const target =
     eligible.find(({ id }) => id === memory.numbers.denialTarget) ??
     eligible
-      .filter(({ denialClaims }) => denialClaims < (difficulty?.victoryDenialMax ?? 0))
+      .filter(({ denialClaims }) => denialClaims < difficulty.victoryDenialMax)
       .sort(
         (a, b) =>
           Number(b.denial() === 'imminent') - Number(a.denial() === 'imminent') || a.id - b.id,

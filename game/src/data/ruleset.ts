@@ -5,6 +5,8 @@ import common from '#data-schema/common.schema.json' with { type: 'json' };
 import manifestSchema from '#data-schema/manifest.schema.json' with { type: 'json' };
 import effectSchema from './_generated/effect-schema.ts';
 import { constantBounds } from './constantBounds.ts';
+import { difficultyEffects } from './difficulty.ts';
+import type { DifficultyDef } from './difficulty.ts';
 
 type RecordData = Record<string, unknown>;
 type RecordGroup = Readonly<Record<string, Readonly<RecordData>>>;
@@ -22,19 +24,6 @@ type AiProfiles = {
       }>
     >
   >;
-  readonly difficulties: Readonly<
-    Record<
-      string,
-      Readonly<{
-        warGraceTurn: number;
-        aiTopChoices?: number;
-        aiWarMotivation: number;
-        victoryDenialMax: number;
-        aiEnvoyKeep: number;
-        ratioHumanDivisorPct: number;
-      }>
-    >
-  >;
 };
 interface Manifest {
   version: string;
@@ -47,6 +36,7 @@ export interface Ruleset {
   readonly order: Readonly<Record<string, readonly string[]>>;
   readonly constants: Readonly<Record<string, Readonly<Record<string, number>>>>;
   readonly aiProfiles?: AiProfiles;
+  readonly difficulties: Readonly<Partial<Record<DifficultyDef['id'], Readonly<DifficultyDef>>>>;
   readonly civs?: RecordGroup;
   readonly leaders?: RecordGroup;
   readonly palette?: readonly Readonly<{ primary: string; secondary: string }>[];
@@ -298,6 +288,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
   const constants: Record<string, Record<string, number>> = Object.create(null);
   const rawConstants = new Map<string, { kind: string; value: number }>();
   let aiProfiles: AiProfiles | undefined;
+  const difficulties: Partial<Record<DifficultyDef['id'], DifficultyDef>> = {};
   let palette: Ruleset['palette'];
   const grouped: Partial<
     Record<
@@ -478,7 +469,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     }
     const converted = walk(data, schema, schema, path);
     if (file === 'ai-profiles.json') {
-      aiProfiles = converted as AiProfiles;
+      aiProfiles = { leaders: (converted as AiProfiles).leaders };
       continue;
     }
     const groupNames = recordGroups(file);
@@ -557,7 +548,12 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
           );
         else row.baseCost = cost;
       }
-      records[row.id] = row;
+      if (file === 'difficulties.json') {
+        const authored = row as unknown as Omit<DifficultyDef, 'effects'>;
+        const effectful = { ...authored, effects: difficultyEffects(authored) };
+        difficulties[authored.id] = effectful;
+        records[row.id] = effectful;
+      } else records[row.id] = row;
       sourceFiles.set(row.id, file);
       (order[row.id.split('.')[0]!] ??= []).push(row.id);
     }
@@ -597,6 +593,7 @@ export function buildRuleset(raw: Readonly<RecordData>, inputSchemas: Schemas = 
     records,
     order,
     ...(aiProfiles && { aiProfiles }),
+    difficulties,
     ...(palette && { palette }),
     ...grouped,
   });
