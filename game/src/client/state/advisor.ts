@@ -77,9 +77,35 @@ function threatenedUnits(
       ],
     },
   };
+  const visibleEnemies = Object.values(observed.units).filter(
+    (unit) => visible(unit.tile) && atWar(state, human, unit.owner),
+  );
+  const sightFrom = (unit: GameState['units'][number], tile: number) => {
+    const sight = ctx.rules.records[unit.type]?.sight;
+    return lineOfSight(
+      observed,
+      tile,
+      unit.embarked
+        ? (ctx.rules.constants.UNIT?.EMBARKED_SIGHT ?? 2)
+        : typeof sight === 'number'
+          ? sight
+          : 1,
+    );
+  };
+  const spotters = new Map<number, Set<number>>();
+  function spotted(shooter: GameState['units'][number], target: number) {
+    return visibleEnemies.some((unit) => {
+      if (unit.owner !== shooter.owner || unit.id === shooter.id) return false;
+      let tiles = spotters.get(unit.id);
+      if (!tiles) {
+        tiles = sightFrom(unit, unit.tile);
+        spotters.set(unit.id, tiles);
+      }
+      return tiles.has(target);
+    });
+  }
   const damage = new Map<number, number>();
-  for (const enemy of Object.values(observed.units)) {
-    if (!atWar(state, human, enemy.owner)) continue;
+  for (const enemy of visibleEnemies) {
     const slot = unitSlot(ctx.rules, enemy.type);
     if (slot !== 'military' && slot !== 'ship') continue;
     const positions = reachablePaths(observed, ctx, enemy.id, (tile) => {
@@ -126,9 +152,8 @@ function threatenedUnits(
             }
           : enemy;
         let view = ctx;
-        if (ranged && (!visible(tile) || !isVisible(ctx, enemy.owner, target.tile))) {
-          const sight = typeof row.sight === 'number' ? row.sight : 1;
-          if (!lineOfSight(observed, tile, sight).has(target.tile)) continue;
+        if (ranged) {
+          if (!spotted(enemy, target.tile) && !sightFrom(from, tile).has(target.tile)) continue;
           view = {
             ...ctx,
             cache: {
