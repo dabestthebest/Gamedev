@@ -1,5 +1,5 @@
 import type { GameEvent } from '#rules/api.ts';
-import { playlists } from './catalogue.ts';
+import { audioAssetUrl, playlists } from './catalogue.ts';
 
 export type MusicContext = {
   screen: 'menu' | 'game';
@@ -143,7 +143,7 @@ export class Music {
       this.element.loop = list === 'reign';
       this.fade.gain.cancelScheduledValues(this.context.currentTime);
       this.fade.gain.setValueAtTime(0, this.context.currentTime);
-      this.element.src = `${import.meta.env.BASE_URL}assets/audio/music/${track}.mp3`;
+      this.element.src = audioAssetUrl('music', track);
       this.playing = true;
       this.play();
       ramp(this.fade.gain, this.context, 1, fadeIn);

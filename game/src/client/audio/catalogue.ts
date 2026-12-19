@@ -1,6 +1,9 @@
 export const buses = ['master', 'music', 'sfx', 'ui', 'ambience'] as const;
 export type Bus = (typeof buses)[number];
 
+export const audioAssetUrl = (directory: 'music' | 'sfx', name: string) =>
+  `${import.meta.env.BASE_URL}assets/audio/${directory}/${name}.mp3`;
+
 export const combat = [
   'sfx.melee_early',
   'sfx.melee_metal',

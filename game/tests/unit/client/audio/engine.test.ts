@@ -1,5 +1,5 @@
-import { expect, test } from 'vitest';
-import { RecordingAudioEngine } from '#client/audio/index.ts';
+import { expect, test, vi } from 'vitest';
+import { RecordingAudioEngine, WebAudioEngine } from '#client/audio/index.ts';
 import type { CueSource, SoundId } from '#client/audio/index.ts';
 import type { GameEvent } from '#rules/api.ts';
 
@@ -11,6 +11,45 @@ const tech = (seq: number): GameEvent => ({
   civ: 0,
   tech: 'tech.pottery',
   cause: 'research',
+});
+
+test('WP-165-AC1 ART-860: decoded effects use the deployment base path', async () => {
+  const gain = { gain: {}, connect: () => gain };
+  const fetchEffect = vi.fn(async () => ({ ok: false }));
+  vi.stubEnv('BASE_URL', '/play/');
+  vi.stubGlobal('fetch', fetchEffect);
+  vi.stubGlobal(
+    'Audio',
+    class {
+      pause() {}
+      removeAttribute() {}
+      load() {}
+    },
+  );
+  vi.stubGlobal('document', {
+    hidden: false,
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  vi.stubGlobal(
+    'AudioContext',
+    class {
+      createGain = () => gain;
+      createMediaElementSource = () => gain;
+      resume = async () => {};
+      close = async () => {};
+    },
+  );
+  const audio = new WebAudioEngine();
+  try {
+    audio.resume();
+    await Promise.resolve();
+    expect(fetchEffect).toHaveBeenCalledWith('/play/assets/audio/sfx/ui_click.mp3');
+  } finally {
+    audio.dispose();
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  }
 });
 
 test('WP-165-AC1 WP-165-AC2 WP-165-AC6 ART-860 ART-880: drops early, hidden-view and cooldown requests', () => {
