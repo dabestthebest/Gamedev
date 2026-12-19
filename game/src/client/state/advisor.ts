@@ -112,7 +112,10 @@ function threatenedUnits(
       if (visible(tile)) return true;
       const seen = memory[tile];
       return (
-        !!seen && seen.cityPopulation === null && seen.district !== 'dist.encampment' && !seen.camp
+        !!seen &&
+        !seen.camp &&
+        (seen.owner === enemy.owner ||
+          (seen.cityPopulation === null && seen.district !== 'dist.encampment'))
       );
     });
     positions.set(enemy.tile, { left: enemy.moves, path: [] });

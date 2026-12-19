@@ -89,3 +89,28 @@ test('WP-160: a visible spotter enables a ranged shot from a fogged tile', () =>
   ctx.cache.visible.get(0)!.delete(tiles.S!);
   expect(warnings()).toEqual([]);
 });
+
+test.each(['dist.city_center', 'dist.encampment'] as const)(
+  'WP-160: a threat can cross its own last-seen %s',
+  (district) => {
+    const { state, ctx, units, tiles } = makeState(['gBgFgA'], {
+      units: {
+        A: { owner: 0, type: 'unit.warrior', hp: 20 },
+        B: { owner: 1, type: 'unit.warrior' },
+      },
+    });
+    addPair(state, pairKey(0, 1)).status = 'war';
+    const warnings = () =>
+      advisorWarnings(state, ctx, 0, true).filter(({ id }) => id === 'unitInDanger');
+    ctx.cache.visible.set(0, new Set([tiles.A!, tiles.B!]));
+    const seen = remember(state, tiles.F!);
+    Object.assign(seen, {
+      owner: 0,
+      district,
+      cityPopulation: district === 'dist.city_center' ? 1 : null,
+    });
+    expect(warnings()).toEqual([]);
+    seen.owner = 1;
+    expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+  },
+);
