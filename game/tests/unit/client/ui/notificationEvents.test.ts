@@ -10,6 +10,174 @@ import { makeState } from '#tests/support/makeState.ts';
 
 const cityName = (city: GameState['cities'][number]) => city.customName!;
 
+test('WP-121 UI-690: a defensive pact joining a war alerts the player', () => {
+  const { state, ctx } = fixture();
+  const event = {
+    type: 'WarDeclared',
+    aggressor: 1,
+    target: 2,
+    casusBelli: 'casus.surprise',
+    joined: [0],
+    reason: null,
+    seq: 1,
+    turn: 5,
+    seenBy: [0, 1, 2],
+  } satisfies GameEvent;
+  expect(notificationEvents([event], state, 0, cityName, {}, ctx)).toMatchObject([
+    { kind: 'warJoined', level: 'popup', target: { screen: 'leader', id: 1 } },
+  ]);
+});
+
+test.each(['alliance', 'defensivePact'] as const)(
+  'WP-121 UI-690: an attack on a %s partner alerts a neutral player, including on load',
+  (kind) => {
+    const { state, ctx } = fixture();
+    const pair = addPair(state, pairKey(0, 2));
+    pair.met = 1;
+    if (kind === 'alliance')
+      pair.alliance = {
+        since: 1,
+        level: 1,
+        points: 0,
+        endsTurn: null,
+        noticeBy: null,
+        lastEurekaTurn: null,
+      };
+    else pair.defensivePact = { since: 1, until: null, noticeBy: null };
+    const war = {
+      type: 'WarDeclared',
+      aggressor: 1,
+      target: 2,
+      casusBelli: 'casus.surprise',
+      joined: [],
+      reason: null,
+      seq: 10,
+      turn: 5,
+      seenBy: [0, 1, 2],
+    } satisfies GameEvent;
+    const alert = { kind: 'warJoined', level: 'popup', target: { screen: 'leader', id: 1 } };
+    expect(notificationEvents([war], state, 0, cityName, {}, ctx)).toMatchObject([alert]);
+
+    pair[kind] = null;
+    const ended = {
+      type: 'TreatyEnded',
+      a: 2,
+      b: 0,
+      kind,
+      cause: 'cancelled',
+      seq: 11,
+      turn: 5,
+      seenBy: [0, 2],
+    } satisfies GameEvent;
+    const history = (events: GameEvent[]) =>
+      notificationEvents(events, state, 0, cityName, {}, ctx, { history: true }).find(
+        ({ seq }) => seq === war.seq,
+      );
+    expect(history([war, ended])).toMatchObject(alert);
+    expect(history([{ ...ended, seq: 9 }, war])).toMatchObject({ kind: 'worldNews' });
+  },
+);
+
+test('WP-121 UI-690: a saved pending capture dialog suppresses the city gained notice', () => {
+  const { state, ctx, destination } = fixture();
+  const event = {
+    type: 'CityTransferred',
+    city: destination,
+    from: 1,
+    to: 0,
+    how: 'captured',
+    originalCapital: false,
+    seq: 1,
+    turn: 5,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const city = state.cities[destination]!;
+  city.owner = 0;
+  city.acquired = { how: 'captured', turn: 5, from: 1 };
+  city.captureChoice = { captor: 0, from: 1, options: ['keep', 'raze'] };
+  const project = (events: GameEvent[]) =>
+    classifyNotificationEvents(events, state, 0, cityName, ctx, { history: true });
+  expect(project([event])).toEqual([]);
+  city.captureChoice = null;
+  expect(
+    project([
+      event,
+      {
+        type: 'CaptureChoiceRequired',
+        city: destination,
+        civ: 0,
+        options: ['keep', 'raze'],
+        seq: 2,
+        turn: 5,
+        seenBy: [0, 1],
+      },
+    ]),
+  ).toEqual([]);
+  expect(project([event])).toMatchObject([{ kind: 'cityGained' }]);
+});
+
+test('WP-121 UI-690: only the wonder the player was racing for escalates', () => {
+  const { state, ctx, origin, destination, tiles } = fixture();
+  const wonder = {
+    type: 'WonderCompleted',
+    city: destination,
+    wonder: 'won.pyramids',
+    tile: tiles.B!,
+    civ: 1,
+    turn: 5,
+    seq: 1,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const notices = classifyNotificationEvents(
+    [
+      wonder,
+      {
+        type: 'WonderLost',
+        city: origin,
+        wonder: wonder.wonder,
+        to: 1,
+        refund: 10,
+        turn: 5,
+        seq: 2,
+        seenBy: [0],
+      },
+      { ...wonder, wonder: 'won.stonehenge', seq: 3 },
+    ],
+    state,
+    0,
+    cityName,
+    ctx,
+  );
+  expect(
+    notices.filter(({ kind }) => kind === 'wonderCompleted').map(({ escalated }) => escalated),
+  ).toEqual([true, undefined]);
+});
+
+test('WP-121 UI-690: city sacking uses the same logged event for delivery and load', () => {
+  const { state, ctx, origin, units } = fixture();
+  const sack = {
+    type: 'CitySacked',
+    city: origin,
+    by: 1,
+    goldLost: 10,
+    populationLost: 1,
+    turn: 5,
+    seq: 2,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const trigger = {
+    type: 'SackTriggered',
+    city: origin,
+    unit: units.X!,
+    turn: 5,
+    seq: 1,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const saved = classifyNotificationEvents([sack], state, 0, cityName, ctx, { history: true });
+  expect(saved).toMatchObject([{ kind: 'citySacked', seq: 2 }]);
+  expect(classifyNotificationEvents([trigger, sack], state, 0, cityName, ctx)).toEqual(saved);
+});
+
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;
@@ -264,4 +432,31 @@ test('WP-121m-AC2 UI-690 UI-700: filter unseen and foreign growth, respect off a
   expect(
     notificationEvents(events, state, 0, cityName, { cityGrew: 'off', warDeclaredOnYou: 'off' }),
   ).toMatchObject([{ seq: 4, level: 'toast' }]);
+});
+
+test('WP-121-AC3/AC5 UI-690: owned tile claims remain logged when city growth is off', () => {
+  const { state, origin, destination, tiles } = fixture();
+  const claim = {
+    type: 'TileClaimed',
+    city: origin,
+    tile: tiles.A!,
+    cause: 'growth',
+    turn: 40,
+    seq: 1,
+  } as const;
+  const entries = notificationEvents(
+    [
+      { ...claim, seenBy: [0] },
+      { ...claim, seenBy: [1], seq: 2 },
+      { ...claim, city: destination, seenBy: [0], seq: 3 },
+      { type: 'CityGrew', city: origin, population: 2, turn: 40, seq: 4, seenBy: [0] },
+    ],
+    state,
+    0,
+    cityName,
+    { cityGrew: 'off' },
+  );
+  expect(entries).toMatchObject([
+    { seq: 1, kind: 'tileClaimed', level: 'log', target: { screen: 'tile', tile: tiles.A } },
+  ]);
 });

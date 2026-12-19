@@ -901,10 +901,15 @@ test('WP-121n UI-690: turning a category off removes its existing popup, log and
   const stack = page.getByRole('region', { name: 'Notifications', exact: true });
   await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
   await page.keyboard.press('F7');
+  const tileClaims = log.getByRole('button', { name: /^\d+ tiles claimed$/ });
+  const tileCount = await tileClaims.innerText();
   await log.getByText('Notification levels', { exact: true }).click();
   await log.getByLabel('City growth').selectOption('off');
-  await expect(log.getByText('No notifications yet.')).toBeVisible();
-  await expect(log.getByRole('button', { name: 'Since your last turn' })).toHaveCount(0);
+  await expect(log.getByRole('button', { name: '3 cities grew', exact: true })).toHaveCount(0);
+  await expect(tileClaims).toHaveText(tileCount);
+  await log.getByRole('button', { name: 'Since your last turn' }).click();
+  await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toHaveCount(0);
+  await expect(summary.getByRole('button', { name: 'Tile claimed', exact: true })).toHaveCount(3);
   await page.keyboard.press('Escape');
   await expect(stack).toHaveCount(0);
 });
@@ -1020,7 +1025,11 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
   await expect(stack).toHaveCount(0);
 
   await page.keyboard.press('F7');
-  await log.getByText('Details', { exact: true }).click();
+  await log
+    .locator('ol > li')
+    .filter({ has: page.getByRole('button', { name: '3 cities grew', exact: true }) })
+    .getByText('Details', { exact: true })
+    .click();
   await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await log.screenshot({ path: info.outputPath('notification-log.png') });
   await log.getByRole('button', { name: 'Since your last turn' }).click();
@@ -1086,7 +1095,9 @@ test('WP-121n UI-700: the notification log groups three same-turn city growth ev
   await page.getByRole('button', { name: 'End Turn', exact: true }).click();
   await page.keyboard.press('F7');
   const log = page.getByRole('dialog', { name: 'Notification log' });
-  const rows = log.locator('ol > li');
+  const rows = log
+    .locator('ol > li')
+    .filter({ has: page.getByRole('button', { name: '3 cities grew', exact: true }) });
   await expect(rows).toHaveCount(1);
   await expect(rows.getByRole('button', { name: '3 cities grew' })).toBeVisible();
   await rows.getByText('Details', { exact: true }).click();
