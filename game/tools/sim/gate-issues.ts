@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import type { GateRow } from './smoke.ts';
 
-type Issue = { number: number; body?: string | null };
+type Issue = { number: number; body?: string | null; user?: { login: string } | null };
 type API = {
   rest: {
     issues: {
@@ -27,7 +27,9 @@ export function gateIssueUpdates(
 ) {
   return [...new Set(rows.map(({ gate }) => gate))].flatMap((gate) => {
     const marker = `<!-- sim-gate:${batch}:${gate} -->`;
-    const issue = issues.find(({ body }) => body?.includes(marker));
+    const issue = issues.find(
+      ({ body, user }) => user?.login === 'github-actions[bot]' && body?.includes(marker),
+    );
     const previous = Number(/<!-- run:(\d+) -->/.exec(issue?.body ?? '')?.[1] ?? 0);
     if (previous >= runNumber) return [];
     const fail = rows.find((row) => row.gate === gate && row.status === 'FAIL');

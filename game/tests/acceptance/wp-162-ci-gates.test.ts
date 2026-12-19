@@ -26,7 +26,7 @@ test('WP-162-AC3 TEST-540: update the existing issue and close after two consecu
   const run = (value: number, id: number, body?: string) =>
     gateIssueUpdates(
       [gateRow('N02', 'Victory turn', value, [160, 185])],
-      body ? [{ number: 5, body }] : [],
+      body ? [{ number: 5, body, user: { login: 'github-actions[bot]' } }] : [],
       'nightly',
       id,
       'https://example.com/run',
@@ -41,4 +41,22 @@ test('WP-162-AC3 TEST-540: update the existing issue and close after two consecu
   expect(run(170, 4, pass.body)).toMatchObject({ number: 5, close: true });
   expect(run(170, 5, run(158, 4, pass.body).body).close).toBe(false);
   expect(run(170, 6, pass.body).close).toBe(false);
+});
+
+test('WP-162-AC3 TEST-540: ignore issue tracking markers from non-workflow authors', () => {
+  const [{ number, close }] = gateIssueUpdates(
+    [gateRow('N02', 'Victory turn', 158, [160, 185])],
+    [
+      {
+        number: 123,
+        user: { login: 'not-the-workflow' },
+        body: '<!-- sim-gate:nightly:N02 -->\n<!-- run:99 -->\n<!-- green:1 -->',
+      },
+    ],
+    'nightly',
+    2,
+    'https://example.com/run',
+  );
+  expect(number).toBeUndefined();
+  expect(close).toBe(false);
 });
