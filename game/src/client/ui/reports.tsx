@@ -414,7 +414,7 @@ export function Reports(props: Props) {
             for (const promise of state.diplomacy.views[`${from}>${to}`]?.promises ?? [])
               if (promise.state === 'active')
                 add(
-                  `${civLabel(from)}: ${empireName(promise.kind)}`,
+                  `${civLabel(to)}: ${empireName(promise.kind)}`,
                   promise.until,
                   String(promise.made),
                 );

@@ -108,3 +108,13 @@ test('WP-121-AC3 UI-590: Upgrade all never exceeds the displayed quote', async (
   await expect(reports.getByRole('button', { name: 'Catapult', exact: true })).toBeVisible();
   await expect(reports.getByRole('button', { name: 'Infantry', exact: true })).toBeVisible();
 });
+
+test('WP-121-AC3 UI-590: Deals names the promise maker instead of the asker', async ({ page }) => {
+  await loadReportsSave(page, promiseSmokeSave());
+  await page.getByRole('button', { name: 'Reports (F3)' }).click();
+  const reports = page.getByRole('dialog', { name: 'Reports' });
+  await reports.getByRole('button', { name: 'Deals', exact: true }).click();
+  await expect(reports.getByRole('row').filter({ hasText: 'Do not settle near us' })).toContainText(
+    'You:',
+  );
+});
