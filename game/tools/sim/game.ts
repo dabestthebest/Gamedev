@@ -189,11 +189,11 @@ export async function runGame(
             },
           }
         : {}),
-      onPlan: (civ, milliseconds, plannedCommands, turn) => {
+      onPlan: (civ, milliseconds, plannedCommands, turn, roundMs) => {
         if (civ < majors.length) plans.push(milliseconds);
         else if (ctx.observeRoundTiming && state?.civs[civ]?.kind === 'cityState')
           performanceSamples.cityState.push(milliseconds);
-        else if (ctx.observeRoundTiming) minorMs = (minorMs ?? 0) + milliseconds;
+        else if (ctx.observeRoundTiming) minorMs = (minorMs ?? 0) + milliseconds - roundMs;
         phaseMs += milliseconds;
         cityStateWatches.plan(civ, turn, plannedCommands);
         if (state) agendas.plan(state, civ);

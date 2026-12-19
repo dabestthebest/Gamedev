@@ -41,13 +41,11 @@ export function gateRow(
     targetBand: format(target),
     failBand: warnOnly && fail === target ? 'WARN only' : format(fail),
     status:
-      value === null
-        ? 'WARN'
-        : inBand(value, target)
-          ? 'PASS'
-          : warnOnly || inBand(value, fail)
-            ? 'WARN'
-            : 'FAIL',
+      value !== null && inBand(value, target)
+        ? 'PASS'
+        : value === null || warnOnly || inBand(value, fail)
+          ? 'WARN'
+          : 'FAIL',
   };
 }
 
@@ -329,13 +327,8 @@ export function evaluateNightly(
       ({ g }) => large.has(g) && (key !== 'phase' || large.get(g) === 4),
     );
     const values = selected.flatMap((timing) => timing[key] ?? []);
-    add(
-      'N22',
-      `${metric} p${pct} (ms)`,
-      percentile(values, pct),
-      selected.filter((timing) => timing[key]?.length).length,
-      atMost(limit),
-    );
+    const count = selected.filter((timing) => timing[key]?.length).length;
+    add('N22', `${metric} p${pct} (ms)`, percentile(values, pct), count, atMost(limit));
   }
   const snapshot = (turn: number) => majors.flatMap(({ samples }) => samples[turn] ?? []);
   const diagnostic = (metric: string, values: number[], target: Band) =>
@@ -408,24 +401,13 @@ export function evaluateNightly(
   );
   for (const turn of [100, 150]) {
     const samples = snapshot(turn).map(({ military }) => military);
-    add(
-      'N26',
-      `T${turn} military median`,
-      median(samples),
-      samples.length,
-      atMost(16),
-      atMost(16),
-      true,
-    );
-    add(
-      'N26',
-      `T${turn} military p90`,
-      percentile(samples, 90),
-      samples.length,
-      atMost(25),
-      atMost(25),
-      true,
-    );
+    for (const [metric, value, limit] of [
+      ['median', median(samples), 16],
+      ['p90', percentile(samples, 90), 25],
+    ] as const) {
+      const label = `T${turn} military ${metric}`;
+      add('N26', label, value, samples.length, atMost(limit), atMost(limit), true);
+    }
   }
   return rows.sort((a, b) => a.gate.localeCompare(b.gate, 'en'));
 }
@@ -440,10 +422,11 @@ export function evaluateDifficulty(
     const sample = games.filter(
       ({ setup, outcome }) => setup?.difficulty === difficulty && outcome === 'victory',
     );
+    const value = median(sample.map(({ turn }) => turn));
     return gateRow(
       'TEST-550',
       difficulty + ' median victory turn',
-      median(sample.map(({ turn }) => turn)),
+      value,
       band,
       band,
       false,
