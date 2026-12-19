@@ -145,7 +145,12 @@ export function useLessons({
     enqueue(ids: readonly string[]) {
       if (!enabled || !ids.length) return;
       setQueue((pending) => {
-        const next = [...new Set([...pending, ...ids.filter((entry) => !seen.includes(entry))])];
+        const next = [
+          ...new Set([
+            ...pending,
+            ...ids.filter((entry) => entry !== active?.id && !seen.includes(entry)),
+          ]),
+        ];
         return next.length === pending.length ? pending : next;
       });
     },
