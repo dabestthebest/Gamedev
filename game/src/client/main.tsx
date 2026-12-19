@@ -303,9 +303,9 @@ function App() {
     if (debugEnabled) return installGameDebug(game, autoplay);
   }, [game, gameId, elapsed, started]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
-  const civilopedia = useCivilopedia(rules, 'Close', {
+  const pediaOptions = {
     seen: settings.lessonsSeen,
-    location(id) {
+    location(id: string) {
       const units = Object.values(state.units).filter(
         (unit) => unit.owner === human && unit.type === id,
       );
@@ -324,8 +324,9 @@ function App() {
       );
       return tile === -1 ? undefined : tile;
     },
-    jump: (tile) => setEraJump({ tile }),
-  });
+    jump: (tile: number) => setEraJump({ tile }),
+  };
+  const civilopedia = useCivilopedia(rules, 'Close', pediaOptions);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined, settings, update);
@@ -736,7 +737,7 @@ function App() {
           .catch(() => setNotice('Hall of Fame save failed.'));
     }
     if (
-      (gameEnded || (saveRound && game.state.meta.turn % settings.autosaveInterval === 0)) &&
+      (gameEnded || (saveRound && (game.state.meta.turn - 1) % settings.autosaveInterval === 0)) &&
       game.state.civs[human]?.isHuman
     )
       void save('auto').catch(() => setNotice('Autosave failed.'));
@@ -948,8 +949,16 @@ function App() {
             main.current.querySelector<HTMLButtonElement>('[data-ui-id="quicksave"]')?.click();
         } else if (key === shortcut('quickload') && !unavailable) {
           event.preventDefault();
-          if (!event.repeat)
-            main.current.querySelector<HTMLButtonElement>('[data-ui-id="quickload"]')?.click();
+          const quickload = main.current.querySelector<HTMLButtonElement>(
+            '[data-ui-id="quickload"]',
+          );
+          if (
+            !event.repeat &&
+            quickload &&
+            !quickload.disabled &&
+            window.confirm('Load the quicksave? Unsaved progress will be lost.')
+          )
+            quickload.click();
         } else if (key === shortcut('techTree') && !unavailable) {
           event.preventDefault();
           main.current.querySelector<HTMLButtonElement>('[data-ui-id="researchChip"]')?.click();
@@ -1719,6 +1728,7 @@ function App() {
           )}
           {city && (
             <CityPanel
+              pediaOptions={pediaOptions}
               context={displayContext}
               key={city.id}
               city={city}
@@ -1874,6 +1884,7 @@ function App() {
               );
             })}
             <ResearchTree
+              pediaOptions={pediaOptions}
               state={state}
               rules={rules}
               civ={human}
@@ -1893,6 +1904,7 @@ function App() {
             submit={(command, message) => void run(command, message)}
           />
           <PolicyTrees
+            pediaOptions={pediaOptions}
             state={state}
             ctx={displayContext}
             civ={human}

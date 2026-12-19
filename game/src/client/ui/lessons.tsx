@@ -89,7 +89,7 @@ export function useLessons({
     shown.current = turn;
     setQueue((pending) => pending.filter((entry) => entry !== id));
     setActive({ id, turn });
-    markSeen(id);
+    if (id !== 'start') markSeen(id);
   }, [enabled, player, active, turn, modal, capturePending, queue, seen]);
   const id =
     player &&
@@ -111,7 +111,10 @@ export function useLessons({
     node.append(style);
     return () => style.remove();
   }, [id, root]);
-  const close = () => setActive(undefined);
+  const close = () => {
+    if (id === 'start') markSeen(id);
+    setActive(undefined);
+  };
   const view = id && (
     <section class="lesson-card" data-ui-id="lessonCard" aria-label={strings[prefix + '_TITLE']}>
       <h2>{strings[prefix + '_TITLE']}</h2>

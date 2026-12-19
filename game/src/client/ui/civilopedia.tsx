@@ -104,7 +104,7 @@ export const pediaSearch = (sections: readonly Section[], search: string) =>
     }))
     .filter(({ entries }) => entries.length);
 
-interface PediaOptions {
+export interface PediaOptions {
   seen?: readonly string[];
   location?(id: string): number | undefined;
   jump?(tile: number): void;
@@ -158,6 +158,8 @@ export function useCivilopedia(rules: Ruleset, closeLabel = 'Close', options?: P
   const prereqs = [
     ...new Set([
       ...related(row?.prerequisites ?? row?.requires),
+      ...related(row?.belief),
+      ...related(row?.civ),
       ...(rules.order.tech ?? []).filter((tech) =>
         related(rules.records[tech]?.unlocks).includes(id ?? ''),
       ),

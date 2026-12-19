@@ -1,5 +1,19 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-900: Civilopedia links belief and civilization requirements', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('F9');
+  const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
+  const search = pedia.getByRole('searchbox');
+  const article = pedia.getByRole('article');
+  await search.fill('Meeting House');
+  await pedia.getByRole('button', { name: 'Meeting House', exact: true }).first().click();
+  await expect(article.getByRole('button', { name: 'Meeting House', exact: true })).toBeVisible();
+  await search.fill('Legion');
+  await pedia.getByRole('button', { name: 'Legion', exact: true }).click();
+  await expect(article.getByRole('button', { name: 'Rome', exact: true })).toBeVisible();
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },

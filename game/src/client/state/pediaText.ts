@@ -5,6 +5,7 @@ type Schema = {
   properties?: Record<string, Schema>;
   items?: Schema;
   oneOf?: Schema[];
+  anyOf?: Schema[];
 };
 const schemas = import.meta.glob<Schema>('../../../data/schema/*.schema.json', {
   eager: true,
@@ -15,8 +16,14 @@ const files = import.meta.glob<Record<string, unknown> | Record<string, unknown>
   { eager: true, import: 'default' },
 );
 
+function numericKind(schema: Schema): string | undefined {
+  return (
+    schema.$ref?.split('/').at(-1) ?? (schema.anyOf ?? schema.oneOf)?.map(numericKind).find(Boolean)
+  );
+}
+
 function fieldKind(schema: Schema | undefined, field: string): string | undefined {
-  if (schema?.properties?.[field]) return schema.properties[field].$ref?.split('/').at(-1) ?? 'int';
+  if (schema?.properties?.[field]) return numericKind(schema.properties[field]) ?? 'int';
   return schema?.oneOf?.map((row) => fieldKind(row, field)).find(Boolean);
 }
 

@@ -14,6 +14,7 @@ import { cityName } from './cityPanel.tsx';
 import { empireDescription, empireName } from './empireContent.ts';
 import { ActionButton } from './actionButton.tsx';
 import { ContentDetails, useCivilopedia } from './contentTooltip.tsx';
+import type { PediaOptions } from './civilopedia.tsx';
 import { Num } from './num.tsx';
 
 type Adoption = Extract<Command, { type: 'AdoptPolicy' }>;
@@ -24,16 +25,18 @@ export function PolicyTrees({
   civ,
   legal,
   adopt,
+  pediaOptions,
 }: {
   state: Readonly<GameState>;
   ctx: ReturnType<typeof createContext<Ruleset>>;
   civ: number;
   legal: readonly Command[];
   adopt(command: Adoption, name: string): void;
+  pediaOptions?: PediaOptions;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { rules } = ctx;
-  const encyclopedia = useCivilopedia(rules);
+  const encyclopedia = useCivilopedia(rules, 'Close', pediaOptions);
   const pool = state.culture.civs[civ];
   const status = new Map(policyStates(state, ctx, civ).map(({ policy, state }) => [policy, state]));
   const progress = cultureVictoryProgress(state, ctx, civ);
