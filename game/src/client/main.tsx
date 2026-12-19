@@ -847,8 +847,16 @@ function App() {
             main.current.querySelector<HTMLButtonElement>('[data-ui-id="quicksave"]')?.click();
         } else if (key === shortcut('quickload') && !unavailable) {
           event.preventDefault();
-          if (!event.repeat)
-            main.current.querySelector<HTMLButtonElement>('[data-ui-id="quickload"]')?.click();
+          const quickload = main.current.querySelector<HTMLButtonElement>(
+            '[data-ui-id="quickload"]',
+          );
+          if (
+            !event.repeat &&
+            quickload &&
+            !quickload.disabled &&
+            window.confirm('Load the quicksave? Unsaved progress will be lost.')
+          )
+            quickload.click();
         } else if (key === shortcut('techTree') && !unavailable) {
           event.preventDefault();
           main.current.querySelector<HTMLButtonElement>('[data-ui-id="researchChip"]')?.click();

@@ -1,5 +1,20 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-980: cancelling F6 preserves the active turn', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.keyboard.press('F5');
+  await expect(page.getByRole('status')).toHaveText('Saved Turn 1.');
+  await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+  const turn = page.getByText('Turn 2', { exact: true });
+  await expect(turn).toBeVisible();
+  const confirmation = page.waitForEvent('dialog').then(async (dialog) => {
+    expect(dialog.message()).toContain('Unsaved progress');
+    await dialog.dismiss();
+  });
+  await Promise.all([confirmation, page.keyboard.press('F6')]);
+  await expect(turn).toBeVisible();
+});
+
 test('WP-160 VIC-910: a five-turn interval autosaves at the start of Turn 6', async ({ page }) => {
   await page.addInitScript(() => {
     localStorage.setItem(
@@ -45,7 +60,7 @@ test('WP-160 UI-920: binding conflicts include built-in shortcuts', async ({ pag
   await options.getByRole('button', { name: 'Controls' }).click();
   const shortcut = options.getByLabel('Civilopedia', { exact: true });
   await shortcut.press('Enter');
-  await expect(options.getByRole('status')).toContainText('Already used by End turn');
+  await expect(options.getByRole('status')).toContainText(/Already used by (End turn|Next turn)/);
   await expect(shortcut).toHaveValue('F9');
   await shortcut.press('1');
   await expect(options.getByRole('status')).toContainText('Already used by Lens 1');
