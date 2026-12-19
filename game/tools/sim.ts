@@ -33,7 +33,7 @@ type Report = {
   };
   games: GameResult['game'][];
   gates?: GateRow[];
-  timing: { runs: unknown[]; games: GameResult['timing'][] };
+  timing: { runs: unknown[]; games: GameResult['timing'][]; gates?: GateRow[] };
 };
 const readReport = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Report;
 const quote = (arg: string) =>
@@ -97,7 +97,7 @@ function markdown(
       '',
       `Ruleset: ${data.meta.rulesetVersion} (${data.meta.rulesetHash}); overrides: ${JSON.stringify(data.meta.overrides)}`,
       `Games: ${games.length}, victories: ${summary.victories.all.count}, timeouts: ${games.filter(({ outcome }) => outcome === 'timeout').length}, errors: ${errors.length}`,
-      ...section('Gates', data.gates ?? []),
+      ...section('Gates', [...(data.gates ?? []), ...(data.timing.gates ?? [])]),
       ...section('Victories', summary.victories),
       ...section('Prince victory types (victory-flow.md)', princeVictoryTypes(games)),
       ...section('Cohort watches', cohortWatches(games, rules.constants.REL!.RELIGIONS_BASE!)),
@@ -314,10 +314,16 @@ export async function main(args: string[]) {
       const command = reproduction(reproArgs, error.g, data.meta.options.seed);
       console.error(`ERROR sim: game ${error.g}: ${error.message}\n${command}`);
     }
+  const rows = data.gates;
+  if (rows) {
+    const isTiming = ({ metric }: GateRow) => metric.endsWith('(ms)');
+    data.gates = rows.filter((row) => !isTiming(row));
+    data.timing.gates = rows.filter(isTiming);
+  }
   await output(json, JSON.stringify(data, null, 2) + '\n');
   if (report) await output(report, markdown(data, reproArgs, rules, base));
-  if (data.gates) {
-    for (const { gate, metric, status, value, failBand, games } of data.gates) {
+  if (rows) {
+    for (const { gate, metric, status, value, failBand, games } of rows) {
       const message = `${gate} ${status}: ${metric} = ${value ?? 'N/A'} (fail band ${failBand})`;
       if (status === 'FAIL') {
         console.error(`ERROR ${message}`);
@@ -325,7 +331,7 @@ export async function main(args: string[]) {
           console.error(reproduction(reproArgs, g, data.meta.options.seed));
       } else console.log(message);
     }
-    return Number(data.gates.some(({ status }) => status === 'FAIL'));
+    return Number(rows.some(({ status }) => status === 'FAIL'));
   }
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;

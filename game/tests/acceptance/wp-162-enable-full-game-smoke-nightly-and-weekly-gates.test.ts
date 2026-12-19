@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -150,6 +150,44 @@ test('WP-162-AC6 TEST-400 TEST-510: merged smoke timeouts include a usable overr
     ).rejects.toMatchObject({ code: 1 });
     const result = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
     expect((await result('repro.json')).games).toEqual((await result('shard.json')).games);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}, 30_000);
+
+test('WP-162-AC4 TEST-440 TEST-510: changing planning samples changes only the timing block', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp162-smoke-timing-'));
+  const invoke = (...args: string[]) =>
+    promisify(execFile)(process.execPath, [sim, ...args], { cwd: dir });
+  try {
+    await invoke(
+      '--gate',
+      'smoke',
+      '--size',
+      'small',
+      '--civs',
+      '2',
+      '--max-turns',
+      '1',
+      '--shard',
+      '1/1',
+      '--json',
+      'shard.json',
+    );
+    const load = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
+    const shard = await load('shard.json');
+    for (const ms of [150, 401]) {
+      shard.timing.games[0].plans = [ms];
+      await writeFile(join(dir, 'shard.json'), JSON.stringify(shard));
+      await expect(invoke('--merge', 'shard.json', '--json', ms + '.json')).rejects.toMatchObject({
+        code: 1,
+      });
+    }
+    const { timing: fast, ...first } = await load('150.json');
+    const { timing: slow, ...second } = await load('401.json');
+    expect(second).toEqual(first);
+    expect(fast.gates.map(({ status }: { status: string }) => status)).toEqual(['PASS', 'PASS']);
+    expect(slow.gates.map(({ status }: { status: string }) => status)).toEqual(['FAIL', 'FAIL']);
   } finally {
     await rm(dir, { recursive: true });
   }
