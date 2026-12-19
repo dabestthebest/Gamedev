@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 
+<<<<<<< HEAD
 test('WP-160 UI-790: unavailable lenses cannot be selected with shortcuts', async ({ page }) => {
   await page.goto('/');
   const lens = page.locator('.lens-bar select').first();
@@ -42,6 +43,22 @@ test('WP-160 UI-860: Space skips the selected unit after clicking its roster but
   await expect(settler).toBeFocused();
   await page.keyboard.press('Space');
   await expect(page.getByRole('status')).toHaveText('Unit order updated.');
+});
+
+test('WP-160 UI-890: movement does not queue a second founding lesson', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const lesson = page.getByRole('region', { name: 'Found your capital' });
+  await expect(lesson).toBeVisible();
+  await page
+    .locator('.roster')
+    .getByRole('button', { name: /settler/i })
+    .click();
+  await page
+    .getByRole('button', { name: /^Move to tile / })
+    .first()
+    .press('Enter');
+  await expect(page.getByRole('status')).toContainText('Unit moved to tile');
+  await expect(lesson.getByLabel(/queued lessons/)).toHaveCount(0);
 });
 
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {

@@ -72,7 +72,20 @@ export function ResearchTree({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const encyclopedia = useCivilopedia(rules, 'Back to technology', pediaOptions);
+  const jump = pediaOptions?.jump;
+  const encyclopedia = useCivilopedia(
+    rules,
+    'Back to technology',
+    jump
+      ? {
+          ...pediaOptions,
+          jump(tile) {
+            dialog.current?.close();
+            jump(tile);
+          },
+        }
+      : pediaOptions,
+  );
   const [search, setSearch] = useState('');
   const research = state.tech.civs[civ];
   const queue = research?.queue ?? [];

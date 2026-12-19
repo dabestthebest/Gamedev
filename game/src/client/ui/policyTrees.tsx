@@ -36,7 +36,20 @@ export function PolicyTrees({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { rules } = ctx;
-  const encyclopedia = useCivilopedia(rules, 'Close', pediaOptions);
+  const jump = pediaOptions?.jump;
+  const encyclopedia = useCivilopedia(
+    rules,
+    'Close',
+    jump
+      ? {
+          ...pediaOptions,
+          jump(tile) {
+            dialog.current?.close();
+            jump(tile);
+          },
+        }
+      : pediaOptions,
+  );
   const pool = state.culture.civs[civ];
   const status = new Map(policyStates(state, ctx, civ).map(({ policy, state }) => [policy, state]));
   const progress = cultureVictoryProgress(state, ctx, civ);
