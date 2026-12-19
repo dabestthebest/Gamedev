@@ -40,7 +40,8 @@ export function useLessons({
   rules: Ruleset;
 }) {
   const [queue, setQueue] = useState<string[]>([]);
-  const [active, setActive] = useState<{ id: string; turn: number }>();
+  const [activeLesson, setActive] = useState<{ game: object; id: string; turn: number }>();
+  const active = activeLesson?.game === game ? activeLesson : undefined;
   const shown = useRef<number | undefined>(undefined);
   const [modal, setModal] = useState<'capture' | 'other' | null>(null);
   useLayoutEffect(() => {
@@ -88,9 +89,9 @@ export function useLessons({
     if (!id) return;
     shown.current = turn;
     setQueue((pending) => pending.filter((entry) => entry !== id));
-    setActive({ id, turn });
+    setActive({ game, id, turn });
     if (id !== 'start') markSeen(id);
-  }, [enabled, player, active, turn, modal, capturePending, queue, seen]);
+  }, [enabled, player, active, game, turn, modal, capturePending, queue, seen]);
   const id =
     player &&
     enabled &&
