@@ -52,6 +52,9 @@
     "ai-profiles.json",
     "difficulties.json",
     "constants/civ.json",
-    "civs.json"
+    "civs.json",
+    "constants/unit.json",
+    "constants/tech.json",
+    "constants/pol.json"
   ]
 }

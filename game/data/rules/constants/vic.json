@@ -1,4 +1,5 @@
 {
+  "GAME_LENGTH_TARGET": { "kind": "int", "value": 200 },
   "SPACE_COMPONENT_COST": { "kind": "amount", "value": 500 },
   "SCIENCE_WARNING_COMPONENTS": { "kind": "int", "value": 2 },
   "DOMINATION_WARNING_MISSING": { "kind": "int", "value": 1 },

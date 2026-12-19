@@ -7,5 +7,6 @@
   "ROAD_TIER3_ERA": { "kind": "int", "value": 3 },
   "ROAD_TIER4_ERA": { "kind": "int", "value": 5 },
   "BUILDER_COST_STEP": { "kind": "amount", "value": 3 },
-  "AUTOMATION_SEARCH_RADIUS": { "kind": "int", "value": 6 }
+  "AUTOMATION_SEARCH_RADIUS": { "kind": "int", "value": 6 },
+  "MOVE_COST_RIVER": { "kind": "moves", "value": 2 }
 }

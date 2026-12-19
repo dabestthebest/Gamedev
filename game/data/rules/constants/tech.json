@@ -1,0 +1,5 @@
+{
+  "CATCHUP_PERCENT": { "kind": "pct", "value": 30 },
+  "EUREKA_PERCENT": { "kind": "pct", "value": 30 },
+  "EUREKA_PERCENT_MAX": { "kind": "pct", "value": 50 }
+}

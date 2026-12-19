@@ -1,0 +1,15 @@
+{
+  "COMBAT_ROLL_MIN": { "kind": "pct", "value": 90 },
+  "COMBAT_ROLL_MAX": { "kind": "pct", "value": 110 },
+  "FLANKING_BONUS": { "kind": "int", "value": 2 },
+  "FORTIFY_BONUS": { "kind": "int", "value": 4 },
+  "SUPPORT_BONUS": { "kind": "int", "value": 2 },
+  "UNIT_MAX_HP": { "kind": "int", "value": 100 },
+  "WOUND_PENALTY_MAX": { "kind": "int", "value": 10 },
+  "HEAL_FRIENDLY": { "kind": "int", "value": 15 },
+  "HEAL_OTHER": { "kind": "int", "value": 10 },
+  "HEAL_OWN_DISTRICT": { "kind": "int", "value": 20 },
+  "SHORTAGE_PENALTY": { "kind": "int", "value": 10 },
+  "SLOTS_PER_SOURCE": { "kind": "int", "value": 3 },
+  "SLOTS_PER_SOURCE_LOW_SUPPLY": { "kind": "int", "value": 4 }
+}

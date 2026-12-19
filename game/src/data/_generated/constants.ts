@@ -254,8 +254,20 @@ export interface Constants {
     PROBE_MAX_DELAY_TURNS: number;
   };
   CITY: {
+    AMENITY_FREE: number;
+    CITY_MIN_DISTANCE: number;
     CLAIM_RADIUS: number;
     FAITH_PER_PRODUCTION: number;
+    FOOD_PER_CITIZEN: T10;
+    GOLD_PER_PRODUCTION: number;
+    HOUSING_CAPPED_BAND: number;
+    HOUSING_COASTAL: number;
+    HOUSING_FRESH_WATER: number;
+    HOUSING_NO_WATER: number;
+    LUXURY_AMENITY: number;
+    LUXURY_CITIES: number;
+    SETTLER_MIN_POP: number;
+    SETTLER_POP_COST: number;
     WORK_RADIUS: number;
   };
   CIV: {
@@ -456,8 +468,13 @@ export interface Constants {
     WS_UNIT_DIVISOR: number;
   };
   DIST: {
+    DIST_CAP_FIRST: number;
+    DIST_CAP_POP_STEP: number;
+    DIST_DISCOUNT_PCT: Pct;
     DIST_PLACE_RADIUS: number;
     GPP_PER_DISTRICT: T10;
+    WONDER_LOSS_REFUND_PCT: Pct;
+    WONDER_WARNING_TURNS: number;
   };
   ERA: {
     AGE_LOYALTY_PCT_DARK: Pct;
@@ -574,6 +591,9 @@ export interface Constants {
     MAPGEN_P99_MS: number;
     NW_FAIR_GAP: number;
   };
+  POL: {
+    POLICIES_PER_TREE: number;
+  };
   REL: {
     BASE_PRESSURE: number;
     BELIEF_PICK_RATE_MAX_PCT: Pct;
@@ -604,6 +624,11 @@ export interface Constants {
     RELIGIOUS_DISCOUNT_FLOOR: Pct;
     TRADE_ROUTE_PRESSURE: number;
   };
+  TECH: {
+    CATCHUP_PERCENT: Pct;
+    EUREKA_PERCENT: Pct;
+    EUREKA_PERCENT_MAX: Pct;
+  };
   TEST: {
     IDLE_SETTLER_TURNS: number;
     SIM_MAX_TURNS_DEFAULT: number;
@@ -613,6 +638,7 @@ export interface Constants {
   TILE: {
     AUTOMATION_SEARCH_RADIUS: number;
     BUILDER_COST_STEP: T10;
+    MOVE_COST_RIVER: Q4;
     ROAD_COST_TIER1: Q4;
     ROAD_COST_TIER2: Q4;
     ROAD_COST_TIER3: Q4;
@@ -649,9 +675,25 @@ export interface Constants {
     TRADE_BASE_CAPACITY: number;
     TRADING_POST_TURNS: number;
   };
+  UNIT: {
+    COMBAT_ROLL_MAX: Pct;
+    COMBAT_ROLL_MIN: Pct;
+    FLANKING_BONUS: number;
+    FORTIFY_BONUS: number;
+    HEAL_FRIENDLY: number;
+    HEAL_OTHER: number;
+    HEAL_OWN_DISTRICT: number;
+    SHORTAGE_PENALTY: number;
+    SLOTS_PER_SOURCE: number;
+    SLOTS_PER_SOURCE_LOW_SUPPLY: number;
+    SUPPORT_BONUS: number;
+    UNIT_MAX_HP: number;
+    WOUND_PENALTY_MAX: number;
+  };
   VIC: {
     CULTURE_WARNING_POLICIES: number;
     DOMINATION_WARNING_MISSING: number;
+    GAME_LENGTH_TARGET: number;
     HALL_OF_FAME_MAX: number;
     HOF_WIN_BONUS: number;
     HOF_WIN_BONUS_PER_TURN: number;
