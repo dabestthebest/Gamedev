@@ -1,5 +1,42 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 VIC-910: a five-turn interval autosaves at the start of Turn 6', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'game4x.settings.v1',
+      JSON.stringify({ autosaveInterval: 5, confirmForceEnd: false, lessons: false }),
+    );
+  });
+  await page.goto('/?seed=42');
+  const savedTurns = () =>
+    page.evaluate(async () => {
+      const db = await new Promise<IDBDatabase>((resolve, reject) => {
+        const request = indexedDB.open('game4x');
+        request.onsuccess = () => resolve(request.result);
+        request.onerror = () => reject(request.error);
+      });
+      try {
+        return await new Promise<number[]>((resolve, reject) => {
+          const request = db.transaction('saves').objectStore('saves').getAll();
+          request.onsuccess = () =>
+            resolve(
+              request.result.filter(({ kind }) => kind === 'auto').map(({ meta }) => meta.turn),
+            );
+          request.onerror = () => reject(request.error);
+        });
+      } finally {
+        db.close();
+      }
+    });
+  for (let turn = 2; turn <= 6; turn++) {
+    await page.getByRole('button', { name: 'End Turn', exact: true }).click();
+    await expect(page.locator('[data-ui-id="endTurn"], button.end')).toBeEnabled();
+    await expect(page.getByText(`Turn ${turn}`, { exact: true })).toBeVisible();
+  }
+  await expect.poll(savedTurns).toContain(6);
+  expect(await savedTurns()).not.toContain(5);
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },

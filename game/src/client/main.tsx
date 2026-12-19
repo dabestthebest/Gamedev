@@ -652,7 +652,7 @@ function App() {
           .catch(() => setNotice('Hall of Fame save failed.'));
     }
     if (
-      (gameEnded || (saveRound && game.state.meta.turn % settings.autosaveInterval === 0)) &&
+      (gameEnded || (saveRound && (game.state.meta.turn - 1) % settings.autosaveInterval === 0)) &&
       game.state.civs[human]?.isHuman
     )
       void save('auto').catch(() => setNotice('Autosave failed.'));
