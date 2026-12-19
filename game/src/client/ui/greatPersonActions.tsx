@@ -65,7 +65,7 @@ export function GreatPersonActions({
   const dashboard = open ? view() : undefined;
   return (
     <details onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary>Great People</summary>
+      <summary data-ui-id="top.greatPeople">Great People</summary>
       {dashboard && (
         <div role="group" aria-label="Great People views">
           <button type="button" aria-pressed={!history} onClick={() => setHistory(false)}>

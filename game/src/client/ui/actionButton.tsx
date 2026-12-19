@@ -81,6 +81,7 @@ export function ActionButton({
   onRefusal,
   stopPropagation = false,
   label,
+  uiId,
 }: {
   action: Command | undefined;
   validate(command: Command): ReturnType<typeof validateCommand>;
@@ -96,6 +97,7 @@ export function ActionButton({
   onRefusal?(reason: string): void;
   stopPropagation?: boolean;
   label?: string;
+  uiId?: string;
 }) {
   const result = action && validate(action);
   const reason =
@@ -106,6 +108,7 @@ export function ActionButton({
       {...props}
       type={submit ? 'submit' : 'button'}
       class={className}
+      data-ui-id={uiId}
       aria-label={label}
       aria-keyshortcuts={hotkey}
       aria-disabled={reason ? 'true' : undefined}
