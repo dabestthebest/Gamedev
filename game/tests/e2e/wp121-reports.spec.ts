@@ -105,3 +105,20 @@ test('WP-121-AC3 UI-590: the Reports shortcut closes the open dialog', async ({ 
   await expect(page.getByRole('dialog', { name: 'Reports' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Reports (F3)' })).toBeFocused();
 });
+
+for (const key of ['Enter', 'Space']) {
+  test(`WP-121-AC3 UI-590: ${key} activates a focused control when bound to Reports`, async ({
+    page,
+  }) => {
+    await page.addInitScript((reports) => {
+      localStorage.setItem('game4x.settings.v1', JSON.stringify({ keymap: { reports } }));
+    }, key);
+    await page.goto('/?seed=42');
+    await page.getByRole('button', { name: `Reports (${key})` }).click();
+    const reports = page.getByRole('dialog', { name: 'Reports' });
+    const units = reports.getByRole('button', { name: 'Units', exact: true });
+    await units.focus();
+    await page.keyboard.press(key);
+    await expect(units).toHaveAttribute('aria-pressed', 'true');
+  });
+}

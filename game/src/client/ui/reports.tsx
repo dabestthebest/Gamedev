@@ -435,6 +435,14 @@ export function Reports(props: Props) {
       aria-labelledby="reports-title"
       onKeyDown={(event) => {
         const key = keyName(event);
+        if (
+          (key === 'Enter' || key === 'Space') &&
+          event.target instanceof Element &&
+          event.target.closest(
+            'button, input, select, textarea, summary, a[href], [contenteditable]',
+          )
+        )
+          return;
         if (key === props.back || key === props.shortcut) {
           event.preventDefault();
           event.stopPropagation();
