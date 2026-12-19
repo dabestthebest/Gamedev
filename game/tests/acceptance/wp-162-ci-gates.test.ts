@@ -33,6 +33,17 @@ test('WP-162-AC3 TEST-900: nightly reruns replace artifacts without changing the
   expect(source.match(/overwrite: true/g)).toHaveLength(3);
 });
 
+test('WP-162-AC3 TEST-900: Playwright failures retain test results and traces', () => {
+  const source = readFileSync(
+    new URL('../../../.github/workflows/determinism.yml', import.meta.url),
+    'utf8',
+  );
+  expect(source).toMatch(
+    /npm run e2e\n\s+- uses: actions\/upload-artifact@v4\n\s+if: failure\(\)\n\s+with:\n\s+name: playwright-failures-.*\n\s+path: game\/test-results\//,
+  );
+  expect(playwright.use?.trace).toBe('retain-on-failure');
+});
+
 test('WP-162-AC3 TEST-540: update the existing issue and close after two consecutive passes', () => {
   const run = (value: number, id: number, body?: string) =>
     gateIssueUpdates(
