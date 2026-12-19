@@ -180,14 +180,17 @@ function pace(
       i === 0 ? [38, 47] : [20, 32],
     );
   }
+  const seats = games.flatMap(({ majors }) => majors);
   for (const [id, target, fail] of probeBands) {
     const keys =
       id === 'P4' || id === 'P2'
         ? erasWithProbes.slice(Number(id === 'P2')).map((era) => `${id}/era.${era}`)
         : [id];
     for (const key of keys) {
-      const stats = summary.probes[key];
-      add('N13', key, stats?.median ?? null, stats?.count ?? 0, target, fail);
+      const count = seats.filter(({ probes }) =>
+        probes.some(({ id, era }) => (era ? `${id}/${era}` : id) === key),
+      ).length;
+      add('N13', key, summary.probes[key]?.median ?? null, count, target, fail);
     }
   }
   return rows;

@@ -53,6 +53,15 @@ test('WP-162-AC2 TEST-500 TEST-520 TEST-530: sparse and two-major cohorts have s
       })),
     }) as unknown as Parameters<typeof evaluateNightly>[0][number];
   const games = [sample(0, 118, 2), sample(1, 170, 3)];
+  for (let i = 0; i < 2; i++)
+    games[1]!.majors[0]!.probes.push({
+      id: 'P4',
+      era: 'era.ancient',
+      scheduled: 1,
+      cost: 300,
+      turn: 1,
+      nominalTurns: 18,
+    });
   const run = (twoMajorActive: boolean, minSample = 1) =>
     evaluateNightly(games, [0, 1], { minSample, twoMajorActive, landOutActive: false });
   const pace = (rows: ReturnType<typeof run>) =>
@@ -63,6 +72,11 @@ test('WP-162-AC2 TEST-500 TEST-520 TEST-530: sparse and two-major cohorts have s
   ]);
   expect(pace(run(true))[1]!.status).toBe('FAIL');
   expect(pace(run(true, 20))[1]).toMatchObject({ value: null, status: 'WARN' });
+  expect(run(false, 2).find(({ metric }) => metric === 'P4/era.ancient')).toMatchObject({
+    population: 1,
+    value: null,
+    status: 'WARN',
+  });
   expect(gateRow('N12', 'Ancient', 46, [40, 45], [38, 47]).status).toBe('WARN');
   expect(gateRow('N12', 'Ancient', 48, [40, 45], [38, 47]).status).toBe('FAIL');
 });
