@@ -289,7 +289,7 @@ export async function main(args: string[]) {
     baseline,
     elapsedMs: performance.now() - started,
   });
-  if (merge.length && data.games.some(({ error }) => error) && data.meta.overrides.length) {
+  if (merge.length && data.meta.overrides.length) {
     const combined = Object.create(null) as Record<string, Record<string, unknown>>;
     for (const patch of data.meta.overrides)
       for (const [file, edits] of Object.entries(patch as typeof combined))

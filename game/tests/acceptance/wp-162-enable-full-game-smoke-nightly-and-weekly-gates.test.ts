@@ -103,3 +103,54 @@ test('WP-162-AC2 TEST-510 TEST-400: only the merged smoke batch receives a gate 
     await rm(dir, { recursive: true });
   }
 }, 30_000);
+
+test('WP-162-AC6 TEST-400 TEST-510: merged smoke timeouts include a usable override patch', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp162-smoke-patch-'));
+  const invoke = (...args: string[]) =>
+    promisify(execFile)(process.execPath, [sim, ...args], { cwd: dir });
+  try {
+    await invoke(
+      '--gate',
+      'smoke',
+      '--size',
+      'small',
+      '--civs',
+      '2',
+      '--max-turns',
+      '1',
+      '--shard',
+      '1/1',
+      '--set',
+      'TEST.IDLE_SETTLER_TURNS=11',
+      '--json',
+      'shard.json',
+    );
+    const patch = 'artifacts/sim-repro-patch.json';
+    await expect(invoke('--merge', 'shard.json')).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('--patch ' + patch),
+    });
+    await expect(
+      invoke(
+        '--gate',
+        'smoke',
+        '--only',
+        '0',
+        '--size',
+        'small',
+        '--civs',
+        '2',
+        '--max-turns',
+        '1',
+        '--patch',
+        patch,
+        '--json',
+        'repro.json',
+      ),
+    ).rejects.toMatchObject({ code: 1 });
+    const result = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
+    expect((await result('repro.json')).games).toEqual((await result('shard.json')).games);
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}, 30_000);
