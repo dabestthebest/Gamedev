@@ -59,6 +59,7 @@ import { VictoryProgressScreen } from '#client/ui/victoryProgress.tsx';
 import { CityPanel, cityName, cityTabs } from '#client/ui/cityPanel.tsx';
 import { CityStateActions } from '#client/ui/cityStateActions.tsx';
 import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
+import { Reports } from '#client/ui/reports.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
 import { ForceEnd, softBlockerLabels } from '#client/ui/forceEnd.tsx';
@@ -252,6 +253,7 @@ function App() {
   const notifications = useNotifications(settings.notif, (notif) => update({ notif }));
   const options = useOptions(settings, update, notifications.change);
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
+  const [reportsOpen, setReportsOpen] = useState(false);
   const [trade, setTrade] = useState<{ initialTrader?: number }>();
   const [tradePreview, setTradePreview] = useState<{
     path: readonly number[];
@@ -1021,6 +1023,7 @@ function App() {
       );
       if (next && 'unit' in next && next.unit !== undefined) select(next.unit);
     }
+    return result;
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (
       result.ok &&
@@ -1256,6 +1259,9 @@ function App() {
         } else if (key === shortcut('cityStates') && !thinking) {
           event.preventDefault();
           setCityStatesOpen(true);
+        } else if (key === shortcut('reports') && !thinking) {
+          event.preventDefault();
+          if (!event.repeat) setReportsOpen(true);
         } else if (key === shortcut('trade') && !thinking) {
           event.preventDefault();
           setTrade({});
@@ -1476,6 +1482,15 @@ function App() {
       <button type="button" data-ui-id="top.trade" disabled={thinking} onClick={() => setTrade({})}>
         Trade routes
       </button>
+      <button
+        type="button"
+        data-ui-id="top.reports"
+        aria-keyshortcuts={shortcut('reports')}
+        disabled={thinking}
+        onClick={() => setReportsOpen(true)}
+      >
+        Reports ({shortcut('reports')})
+      </button>
       <button type="button" onClick={() => notifications.setOpen(true)}>
         Notification log ({shortcut('notificationLog')})
       </button>
@@ -1541,6 +1556,7 @@ function App() {
           setDiplomacyReply('');
           setLeaderMessages([]);
           notifications.reset();
+          setReportsOpen(false);
           setCityStatesOpen(false);
           closeTrade();
           setEraOpen(false);
@@ -1587,6 +1603,7 @@ function App() {
             ),
             game.state.meta.turn,
           );
+          setReportsOpen(false);
           setCityStatesOpen(false);
           closeTrade();
           setEraOpen(false);
@@ -2648,6 +2665,38 @@ function App() {
           validate={validate}
           submit={run}
           close={closeTrade}
+        />
+      )}
+      {reportsOpen && (
+        <Reports
+          state={state}
+          ctx={displayContext}
+          civ={human}
+          back={shortcut('back')}
+          needsOrders={
+            new Set(
+              blockers.flatMap(({ kind, unit }) =>
+                kind === 'unitsNeedOrders' && unit !== undefined ? [unit] : [],
+              ),
+            )
+          }
+          close={() => setReportsOpen(false)}
+          city={(id) => {
+            setReportsOpen(false);
+            select(null);
+            showCity(id);
+            setEraJump({ tile: state.cities[id]!.tile });
+          }}
+          unit={(id) => {
+            setReportsOpen(false);
+            showCity(null);
+            select(id);
+            setEraJump({ tile: state.units[id]!.tile });
+          }}
+          upgrade={async (command) => {
+            const result = await run(command, 'Unit upgraded.');
+            return result?.ok ? undefined : (result?.reason ?? 'Upgrade unavailable');
+          }}
         />
       )}
       {cityStatesOpen && (
