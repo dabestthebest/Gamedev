@@ -1,7 +1,6 @@
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameState } from '#rules/_generated/registry.ts';
 import type { RulesContext } from '#rules/engine/types.ts';
-import { isMet } from '#rules/diplomacy/selectors.ts';
 import type { ResourceId, WonderId } from '#rules/state/ids.ts';
 import { availableCopies, resourcesOf, runningDeals } from '#rules/tiles/resources.ts';
 import { resourceVisible } from '#rules/tech/selectors.ts';
@@ -65,7 +64,7 @@ export function goldReport(state: State, ctx: Context, viewer: number) {
   return { balance: goldBalance(state, ctx, viewer), upkeep };
 }
 
-export function wonderReport(state: State, ctx: Context, viewer: number) {
+export function wonderReport(state: State, ctx: Context, viewer: number, met: (id: number) => boolean) {
   return ((ctx.rules.order.won ?? []) as readonly WonderId[]).map((id) => {
     const built = state.wonders.built[id];
     if (built)
@@ -73,7 +72,7 @@ export function wonderReport(state: State, ctx: Context, viewer: number) {
         id,
         status: 'built' as const,
         turn: built.turn,
-        builder: built.civ === viewer || isMet(state, viewer, built.civ) ? built.civ : null,
+        builder: built.civ === viewer || met(built.civ) ? built.civ : null,
       };
     const rivals = new Set<number>();
     for (const [tile, site] of Object.entries(state.wonders.sites)) {
@@ -87,7 +86,7 @@ export function wonderReport(state: State, ctx: Context, viewer: number) {
           city: city.id,
           turns: wonderTurns(state, ctx, city, { kind: 'wonder', id, tile: Number(tile) }),
         };
-      if (city && isMet(state, viewer, city.owner)) rivals.add(city.owner);
+      if (city && met(city.owner)) rivals.add(city.owner);
     }
     if (rivals.size) return { id, status: 'rivals' as const, rivals: rivals.size };
     return {
