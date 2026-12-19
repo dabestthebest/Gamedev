@@ -1603,6 +1603,7 @@ function App() {
         type="button"
         data-ui-id="top.reports"
         aria-keyshortcuts={shortcut('reports')}
+        aria-haspopup="dialog"
         disabled={thinking}
         onClick={() => setReportsOpen(true)}
       >

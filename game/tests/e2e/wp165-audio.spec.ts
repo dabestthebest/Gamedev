@@ -54,6 +54,30 @@ test('WP-165-AC1 ART-860: Escape does not consume the audio unlock gesture', asy
 });
 
 
+test('WP-165-AC1 ART-960: Reports plays open and close cues for both click and shortcuts', async ({
+  page,
+}) => {
+  const { played } = await watchAudio(page);
+  await page.goto('/?seed=42');
+  const effects = page.waitForResponse('**/assets/audio/sfx/ui_close.mp3');
+  const menu = page.getByText('Game menu', { exact: true });
+  await menu.click();
+  await effects;
+  await menu.click();
+  await expect.poll(() => played).toContain('ui_close.mp3');
+  played.length = 0;
+  await page.getByRole('button', { name: /^Reports/ }).click();
+  const reports = page.getByRole('dialog', { name: 'Reports' });
+  await expect(reports).toBeVisible();
+  await expect.poll(() => played).toEqual(['ui_open.mp3']);
+  await page.keyboard.press('Escape');
+  await expect(reports).toBeHidden();
+  await expect.poll(() => played).toEqual(['ui_open.mp3', 'ui_close.mp3']);
+  await page.keyboard.press('F3');
+  await expect(reports).toBeVisible();
+  await expect.poll(() => played).toEqual(['ui_open.mp3', 'ui_close.mp3', 'ui_open.mp3']);
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },

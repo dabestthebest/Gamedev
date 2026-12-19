@@ -75,6 +75,19 @@ export function useGameAudio(
     document.addEventListener('pointerdown', gesture, opts);
     document.addEventListener('pointerup', gesture, opts);
     document.addEventListener('keydown', gesture, opts);
+    let openDialogs = new Set(root.querySelectorAll('dialog[open]'));
+    const dialogs = new MutationObserver(() => {
+      const next = new Set(root.querySelectorAll('dialog[open]'));
+      if ([...next].some((dialog) => !openDialogs.has(dialog))) playInput('ui.open');
+      else if ([...openDialogs].some((dialog) => !next.has(dialog))) playInput('ui.close');
+      openDialogs = next;
+    });
+    dialogs.observe(root, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
     root.addEventListener(
       'pointerdown',
       (event) => {
@@ -108,18 +121,13 @@ export function useGameAudio(
           return playInput(target.parentElement?.hasAttribute('open') ? 'ui.close' : 'ui.open');
         if (target.matches('[role=tab],nav button[aria-pressed]')) return playInput('ui.tab');
         if (target.matches('button[aria-pressed]')) return playInput('ui.toggle');
-        const dialogs = document.querySelectorAll('dialog[open]').length;
-        queueMicrotask(() =>
-          queueMicrotask(() => {
-            const next = document.querySelectorAll('dialog[open]').length;
-            playInput(next > dialogs ? 'ui.open' : next < dialogs ? 'ui.close' : 'ui.click');
-          }),
-        );
+        if (!target.matches('[aria-haspopup=dialog]')) playInput('ui.click');
       },
       opts,
     );
     return () => {
       listeners.abort();
+      dialogs.disconnect();
       if (pending.current !== undefined) cancelAnimationFrame(pending.current);
       audio.dispose();
     };
