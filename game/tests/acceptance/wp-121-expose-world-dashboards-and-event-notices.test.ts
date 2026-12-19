@@ -1,6 +1,9 @@
 import { expect, test } from 'vitest';
 import { applyCommand, cityReport, hashState, resourceReport, wonderReport } from '#rules/api.ts';
+import { cityYields } from '#rules/cities/economy.ts';
+import { projectCost, projectProduction } from '#rules/districts/projects.ts';
 import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
+import type { TechId } from '#rules/state/ids.ts';
 import { expectInvariants, makeState } from '#tests/support/makeState.ts';
 
 test('WP-121-AC3/AC5 UI-590: owned city reads are deterministic and unmet wonder builders stay anonymous', () => {
@@ -42,4 +45,48 @@ test('WP-121-AC3/AC5 UI-590: owned city reads are deterministic and unmet wonder
   expect(wonderReport(state, ctx, 0).find(({ id }) => id === 'won.pyramids')).toMatchObject({
     builder: 1,
   });
+});
+
+const research = (known: TechId[]) => ({
+  known,
+  queue: [],
+  progress: {},
+  boosted: {},
+  overflow: 0,
+  futureTechs: 0,
+  lifetime: 0,
+  lastScience: 0,
+});
+
+test('WP-121-AC3 UI-590: launch forecast uses Goddard production', () => {
+  const { state, ctx, units, tiles } = makeState(['gSgPg.'], {
+    units: { S: { owner: 0, type: 'unit.settler' } },
+  });
+  expect(applyCommand(state, { type: 'FoundCity', civ: 0, unit: units.S! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[0]!.capital!]!;
+  const id = 'proj.launch_booster';
+  state.tech.civs[0] = research(['tech.rocketry']);
+  const tile = tiles.P!;
+  Object.assign(state.map.tiles[tile]!, { owner: 0, city: city.id });
+  state.districts.byTile[tile] = {
+    tile,
+    city: city.id,
+    type: 'dist.industrial_zone',
+    builtAs: 'dist.industrial_zone',
+    complete: true,
+    pillaged: false,
+    progress: 1,
+    cost: 1,
+    hp: 0,
+    strikeTurn: null,
+    buildings: [{ id: 'bld.factory', builtAs: 'bld.factory', pillaged: false, turn: 1 }],
+  };
+  city.queue = [{ kind: 'project', id }];
+  state.greatPeople.claimed['person.robert_goddard'] = { civ: 0, city: city.id, turn: 1 };
+  const base = cityYields(state, ctx, city).production.total;
+  const rate = projectProduction(state, ctx, city, id, base);
+  expect(rate).toBeGreaterThan(base);
+  expect(cityReport(state, ctx, 0)[0]?.production).toBe(
+    Math.ceil(projectCost(state, ctx.rules, city, id) / rate),
+  );
 });
