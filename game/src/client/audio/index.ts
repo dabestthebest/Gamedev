@@ -73,11 +73,12 @@ export class NullAudioEngine implements AudioEngine {
   handleEvent(...args: Parameters<AudioEngine['handleEvent']>) {
     void args;
   }
-  handleDelivery(...args: Parameters<AudioEngine['handleDelivery']>) {
-    void args;
+  handleDelivery(events: readonly GameEvent[], ai?: boolean) {
+    void events;
+    void ai;
   }
-  setMuteWhenHidden(...args: Parameters<AudioEngine['setMuteWhenHidden']>) {
-    void args;
+  setMuteWhenHidden(enabled: boolean) {
+    void enabled;
   }
   attachCueSource(...args: Parameters<AudioEngine['attachCueSource']>) {
     void args;
