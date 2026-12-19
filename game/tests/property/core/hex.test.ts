@@ -11,6 +11,10 @@ test('ARCH-260: offsets invert and reversed lines traverse the same adjacent til
     fc.property(axial, axial, fc.integer({ min: 0, max: 5 }), (a, b, n) => {
       const dir = n as Dir;
       expect(toAxial(toOffset(a))).toEqual(a);
+      expect(hexDistance(a, hexNeighbour(a, dir))).toBe(1);
+      let rotated = a;
+      for (let i = 0; i < 6; i++) rotated = { q: 0 - rotated.r, r: rotated.q + rotated.r };
+      expect(rotated).toEqual(a);
       expect(hexNeighbour(hexNeighbour(a, dir), opposite(dir))).toEqual(a);
       const line = hexLine(a, b);
       expect(line).toEqual(hexLine(b, a).reverse());

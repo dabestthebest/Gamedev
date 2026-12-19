@@ -1,0 +1,477 @@
+{
+  "setup": {
+    "seed": "3",
+    "mapSize": "mapsize.medium",
+    "mapType": "maptype.continents",
+    "difficulty": "diff.prince",
+    "players": [
+      {
+        "civType": "civ.england",
+        "human": false
+      },
+      {
+        "civType": "civ.aztec",
+        "human": false
+      },
+      {
+        "civType": "civ.greece",
+        "human": false
+      },
+      {
+        "civType": "civ.korea",
+        "human": false
+      }
+    ],
+    "cityStateCount": 6,
+    "barbarians": "normal",
+    "villages": true,
+    "victories": {
+      "domination": true,
+      "science": true,
+      "culture": true
+    },
+    "religionLimit": "standard",
+    "startQuality": "balanced",
+    "flags": {
+      "continentsTwoPlusTwo": false,
+      "noVictory": false,
+      "aiFocusPreferred": false
+    }
+  },
+  "rulesetHash": "74af3301a226a77220d1f9ab4851be82",
+  "schemaVersion": 1,
+  "hashes": [
+    "2effe41cdf95d4a100b277069376fd2c",
+    "6a3bb9b758ee1c314be8d5c19c9669c9",
+    "8f930215c45ac61645eb5a63f326c1a9",
+    "596eae553595588c578bafe411befb48",
+    "66ab0f0d21fcf31f95d03c9cc6e883a1",
+    "dddb304e15088a71719447d8933585e2",
+    "4e837849335e0664ea13d8bcf7171b25",
+    "a44dbff82bc77b81c2c015322a3f2bc3",
+    "90a4d5a4f9b942c7165dd6e312f5d53d",
+    "76bbe208a318d0d5e6fa614554e08cd2",
+    "36594016b5905ef9bc97f988378795c3",
+    "d6d81518ed54c117d258d1b81e7716d8",
+    "a0e5da0988f1e9ad551fce33ea9c81dc",
+    "0628316aa0c7f5b8c645785619d75259",
+    "f4f3c736e00b74e765cfd712d66c39bf",
+    "58e79854ec88db1ed1336bc7d5f0411c",
+    "dd3bbe1aa46ee2c6fbb8c8f09f3cce57",
+    "84b0464ead55165b6f9736c3b0730c3d",
+    "ad1fe22311bfd3743f1601c2ef75f6dd",
+    "458ca0970365d4232dfe038c6ba2a959",
+    "981e872211806a3c49eb0b0638b3ceef",
+    "3bb673becc299942ffa6a2351b7e4093",
+    "7285b745f5c12a3c3c49cda24b2a9271",
+    "7b977b59af7775d37c43100540d4ada5",
+    "29ef5a5098ae884401b2312f8837dbef",
+    "3e609275cc65391eee68fe3f39fd5007",
+    "8adc6816ee0a20d08c3815ccfdd7cb14",
+    "e487084ff3f0f4073caf9e8309b2e326",
+    "1503b2eed3de17435ee8728eb8d3fe13",
+    "434e74e4570816dbc31dbe4c6bf32402",
+    "9d8ffbd7198bc0cf0176bfd2fdd8c119",
+    "a333328c17f2a4cdadcbd06b91b736a1",
+    "a6127056c4b8a27478a0c7960bd3aaf2",
+    "a2c17c1ef9a14d73266855cd164f2b12",
+    "49459b02d575486a994b7b0890070cec",
+    "6818ca41ec66edbf3996581e687d4389",
+    "215152382960d953bfb738f4590501b8",
+    "6eaf1cd889aaeef18c8aaf2cb30b41f9",
+    "f8d365ad1ca0ff4f47f4dd3f8389b54c",
+    "2d17882463e3bbbdacc605fc0ba8a753",
+    "039b8faea20013d696dd86719afb6951",
+    "1cd3c9a32ec65fb73a605d29af6b08e4",
+    "51fe28f5e845e896d82a3828e30fdde3",
+    "fcf481ec9dc0eb6afee9c1e0fe11fdfa",
+    "68541331b8991eb12cb12ac5d6ee6226",
+    "14040283dcbc873895a161a0e365c95d",
+    "1ac9bec75eb462f78cd07f1f5d290a34",
+    "0200bd8e5b77f124494a23206c5e4190",
+    "f4e3686cc712c555765414bdc6d81c7a",
+    "2e024c4f3ef1f721e582669041eaaa02",
+    "ec41007d3191b7757bc5216b1e19bd82",
+    "c626bd3c1fb9e1546bd52a25067e8cd3",
+    "f098fc770116c1565820801ad0b2885e",
+    "1c27b42e1c4843ce458930e2dcc65437",
+    "e38faeda009c53cdfb4d099dfe572682",
+    "e808566ecca33f2c9a9fbf320724a298",
+    "41ab3fe2398507affad6b4088329a593",
+    "35e50a38866b09c62e066bc82d12b320",
+    "ce3100824a8b77e0f79a34628baceceb",
+    "5345f35dfc995edec3d590689f328f5f",
+    "50ed39d3b4194da267447cda17070e27",
+    "88bcf09e6235359aadad59ce7e320e0e",
+    "dbece1b0d2d052edd0a743a659165e0d",
+    "2a76741ccae949fa8d56e7cd68093809",
+    "d7fecdf92ac169588d9c471f1d6bead4",
+    "2fa5341624f53477fe67d15699a21216",
+    "705b359e09a42ed45b9b5b7a2446dabe",
+    "1282c2c672268d6e8ccc8533ba361488",
+    "929555a181aa279478c7d6b7178c5c0e",
+    "87e061f61849d3d7b3c36671cb1d1d17",
+    "262097fb45c09f4e8f035d673811c01f",
+    "92f746b208326004b6e27d02fdd1be1d",
+    "e73275c7146e736df8b19c36657a70b8",
+    "8de51fb81f2ef7e544384c43eea277e1",
+    "a97595ae8d32034616836e78d3ee1264",
+    "7e4313d3e8297e46a4fb5f92709507e2",
+    "193c6342085d1a5511fe0a2d59c368bf",
+    "89d19cb58ad21675cb962bf7de3fe771",
+    "2ecf996b79d013184916d417e530b096",
+    "1af3ede63141ade83ca62fd14a622df9",
+    "0e71551cc28723d8a21486ed42cc983c",
+    "657aa4fcd1ff6a91c9deb2ee3ceaae61",
+    "e9971e19f4d0cc7f4490e63100605682",
+    "1d28cb16d0a750d6578c94f4e7faa0d5",
+    "47fc79f99ab9623321dc603253daf3f5",
+    "e2a0c04008fa3ca8d702fa8376efcee3",
+    "74e2276289510dd47f1ca4053b788596",
+    "5634a2ebc7ee112063175caf5d713b44",
+    "68d63aabd015958630503fc4fa6a284e",
+    "bb6683785301f6acabea86ebdc407aa6",
+    "5ede3113c0029951502f7d2bdefd4d1a",
+    "a8d7da08aa2d2b1799305add8966e917",
+    "511baaa922bb9d19d9e980915dc89c8d",
+    "044c5d9d2fbec91be4c9e94dc7f702aa",
+    "e6e958ffab9eede6c731d3a89b37339c",
+    "622001bee38e8a540c7697b573393634",
+    "78b69a79183bc8628ba0295144c28101",
+    "58d66a154738e6abeba9f33b07c5241d",
+    "5c60300c0821b585898391f13bf5cb65",
+    "d083c8fa76119fd6b55f748694ef0c15"
+  ],
+  "summaries": [
+    {
+      "round": 10,
+      "civs": [
+        {
+          "cities": 1,
+          "population": 2,
+          "techs": 1,
+          "policies": 0,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 2,
+          "techs": 1,
+          "policies": 0,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 2,
+          "techs": 1,
+          "policies": 0,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 3,
+          "techs": 1,
+          "policies": 0,
+          "units": 2
+        }
+      ]
+    },
+    {
+      "round": 20,
+      "civs": [
+        {
+          "cities": 2,
+          "population": 3,
+          "techs": 3,
+          "policies": 2,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 5,
+          "techs": 4,
+          "policies": 1,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 3,
+          "techs": 4,
+          "policies": 2,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 4,
+          "techs": 4,
+          "policies": 0,
+          "units": 4
+        }
+      ]
+    },
+    {
+      "round": 30,
+      "civs": [
+        {
+          "cities": 2,
+          "population": 7,
+          "techs": 6,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 7,
+          "techs": 6,
+          "policies": 3,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 4,
+          "techs": 6,
+          "policies": 3,
+          "units": 4
+        },
+        {
+          "cities": 1,
+          "population": 5,
+          "techs": 6,
+          "policies": 1,
+          "units": 2
+        }
+      ]
+    },
+    {
+      "round": 40,
+      "civs": [
+        {
+          "cities": 2,
+          "population": 8,
+          "techs": 8,
+          "policies": 3,
+          "units": 5
+        },
+        {
+          "cities": 1,
+          "population": 9,
+          "techs": 7,
+          "policies": 3,
+          "units": 4
+        },
+        {
+          "cities": 1,
+          "population": 5,
+          "techs": 7,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 5,
+          "techs": 7,
+          "policies": 2,
+          "units": 3
+        }
+      ]
+    },
+    {
+      "round": 50,
+      "civs": [
+        {
+          "cities": 2,
+          "population": 9,
+          "techs": 9,
+          "policies": 3,
+          "units": 5
+        },
+        {
+          "cities": 1,
+          "population": 10,
+          "techs": 9,
+          "policies": 3,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 6,
+          "techs": 8,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 6,
+          "techs": 8,
+          "policies": 3,
+          "units": 2
+        }
+      ]
+    },
+    {
+      "round": 60,
+      "civs": [
+        {
+          "cities": 3,
+          "population": 10,
+          "techs": 10,
+          "policies": 3,
+          "units": 5
+        },
+        {
+          "cities": 1,
+          "population": 12,
+          "techs": 10,
+          "policies": 3,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 8,
+          "techs": 10,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 1,
+          "population": 7,
+          "techs": 10,
+          "policies": 3,
+          "units": 3
+        }
+      ]
+    },
+    {
+      "round": 70,
+      "civs": [
+        {
+          "cities": 3,
+          "population": 15,
+          "techs": 12,
+          "policies": 3,
+          "units": 5
+        },
+        {
+          "cities": 1,
+          "population": 13,
+          "techs": 12,
+          "policies": 3,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 8,
+          "techs": 11,
+          "policies": 3,
+          "units": 4
+        },
+        {
+          "cities": 1,
+          "population": 7,
+          "techs": 11,
+          "policies": 3,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "round": 80,
+      "civs": [
+        {
+          "cities": 4,
+          "population": 16,
+          "techs": 14,
+          "policies": 3,
+          "units": 4
+        },
+        {
+          "cities": 1,
+          "population": 14,
+          "techs": 13,
+          "policies": 3,
+          "units": 2
+        },
+        {
+          "cities": 1,
+          "population": 6,
+          "techs": 11,
+          "policies": 3,
+          "units": 6
+        },
+        {
+          "cities": 1,
+          "population": 8,
+          "techs": 11,
+          "policies": 3,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "round": 90,
+      "civs": [
+        {
+          "cities": 4,
+          "population": 18,
+          "techs": 16,
+          "policies": 3,
+          "units": 8
+        },
+        {
+          "cities": 1,
+          "population": 15,
+          "techs": 16,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 3,
+          "population": 11,
+          "techs": 13,
+          "policies": 3,
+          "units": 6
+        },
+        {
+          "cities": 1,
+          "population": 9,
+          "techs": 13,
+          "policies": 3,
+          "units": 1
+        }
+      ]
+    },
+    {
+      "round": 100,
+      "civs": [
+        {
+          "cities": 5,
+          "population": 20,
+          "techs": 18,
+          "policies": 4,
+          "units": 11
+        },
+        {
+          "cities": 1,
+          "population": 16,
+          "techs": 17,
+          "policies": 3,
+          "units": 3
+        },
+        {
+          "cities": 5,
+          "population": 18,
+          "techs": 14,
+          "policies": 3,
+          "units": 4
+        },
+        {
+          "cities": 1,
+          "population": 9,
+          "techs": 14,
+          "policies": 3,
+          "units": 1
+        }
+      ]
+    }
+  ]
+}
