@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test';
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1024, height: 600 },
+]) {
+  test(`WP-160-AC1 AC2 UI-890: first lesson, highlight and persistent dismissal at ${viewport.width}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    const lesson = page.getByRole('region', { name: 'Found your capital' });
+    await expect(lesson).toBeVisible();
+    await expect(page.getByRole('button', { name: 'End Turn', exact: true })).toHaveCSS(
+      'outline-width',
+      '2px',
+    );
+    await page.screenshot({
+      path: info.outputPath(`lessons-${viewport.width}x${viewport.height}.png`),
+    });
+    await lesson.getByRole('button', { name: 'Open in Civilopedia' }).click();
+    const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
+    await expect(pedia.getByRole('article')).toBeVisible();
+    await expect(lesson).toBeHidden();
+    await page.reload();
+    await expect(lesson).toBeHidden();
+  });
+}

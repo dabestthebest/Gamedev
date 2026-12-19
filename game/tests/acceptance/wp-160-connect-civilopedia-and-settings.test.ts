@@ -27,9 +27,14 @@ test('WP-160-AC3 UI-940: text and each published lens ramp contrast against both
   };
   const ramps = hex(lens.split('const ramps = {')[1]!.split('} as const')[0]!);
   expect(ramps).toHaveLength(12);
+  const states = ['positive', 'negative', 'warning', 'info', 'active', 'done', 'gold'].flatMap(
+    token,
+  );
+  expect(states).toHaveLength(8);
   for (const [i, panel] of token('panel').entries()) {
     expect(ratio(token('text')[i]!, panel)).toBeGreaterThanOrEqual(i ? 7 : 4.5);
-    for (const colour of ramps)
-      expect(Number(ratio(colour, panel).toFixed(2))).toBeGreaterThanOrEqual(3);
+    expect(ratio(token('text-dim')[i]!, panel)).toBeGreaterThanOrEqual(i ? 7 : 4.5);
+    for (const colour of [...ramps, ...states])
+      expect(ratio(colour, panel), colour).toBeGreaterThanOrEqual(3);
   }
 });

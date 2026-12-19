@@ -6,6 +6,8 @@ import { buildRuleset } from '#data/ruleset.ts';
 import { binding, keyName } from '#client/input/keymap.ts';
 import type { Binding } from '#client/input/keymap.ts';
 import { useSettings } from '#client/state/settings.ts';
+import { idleUnits, lessonEvents, lessonState } from '#client/state/lessonTriggers.ts';
+import { useLessons } from '#client/ui/lessons.tsx';
 import { useOptions } from '#client/ui/options.tsx';
 import {
   applyCommand,
@@ -155,6 +157,7 @@ type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike
 type PolicyAdoption = Extract<Command, { type: 'AdoptPolicy' }>;
 
 function App() {
+  const main = useRef<HTMLElement>(null);
   const { settings, update } = useSettings();
   const shortcut = (action: Binding) => binding(settings.keymap, action);
   const [atlas, setAtlas] = useState<MapAtlas | undefined>();
@@ -449,6 +452,37 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
+  const lessons = useLessons({
+    root: main,
+    game,
+    turn: state.meta.turn,
+    player: !thinking && state.meta.phase === 'player' && !endScreen,
+    enabled: settings.lessons,
+    seen: settings.lessonsSeen,
+    rules,
+    markSeen: (id) => update({ lessonsSeen: [...settings.lessonsSeen, id] }),
+    openPedia: civilopedia.open,
+  });
+  const idleStreak = useRef<
+    { game: typeof game; turn: number; counts: Map<number, number> } | undefined
+  >(undefined);
+  useEffect(() => {
+    if (!settings.lessons || state.meta.phase !== 'player' || thinking) return;
+    lessons.enqueue(lessonState(state, human, displayContext, new Set(game.visibleTiles())));
+    if (preview) lessons.enqueue(['combat']);
+    const previous = idleStreak.current;
+    if (previous?.game === game && previous.turn === state.meta.turn) return;
+    const counts = new Map(
+      idleUnits(state, human, displayContext).map((id) => [
+        id,
+        previous?.game === game && previous.turn + 1 === state.meta.turn
+          ? (previous.counts.get(id) ?? 0) + 1
+          : 1,
+      ]),
+    );
+    idleStreak.current = { game, turn: state.meta.turn, counts };
+    if ([...counts.values()].some((count) => count >= 3)) lessons.enqueue(['idleUnit']);
+  }, [game, revision, state.meta.turn, thinking, Boolean(preview), settings.lessons]);
   const captureTarget =
     !preview && targeting?.type === 'MeleeAttack'
       ? Object.values(state.cities).find(({ tile, hp }) => tile === targeting.target && hp === 0)
@@ -603,6 +637,7 @@ function App() {
     );
     notifications.deliver(entries, game.state.meta.turn);
     if (!ok) return;
+    lessons.enqueue(lessonEvents(events, game.state, human, rules));
     if (game.state.meta.phase === 'player') {
       const turn = events.findLast(({ type }) => type === 'TurnStarted');
       if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
@@ -790,7 +825,6 @@ function App() {
     if (kind !== 'auto') setNotice(`Saved Turn ${record.meta.turn}.`);
   }
 
-  const main = useRef<HTMLElement>(null);
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
@@ -913,6 +947,7 @@ function App() {
         </button>
         <button
           class="victory-toggle"
+          data-ui-id="top.victory"
           type="button"
           aria-keyshortcuts="F8"
           aria-haspopup="dialog"
@@ -958,22 +993,33 @@ function App() {
       )}
       <button
         type="button"
+        data-ui-id="diploRibbon"
         aria-keyshortcuts={shortcut('diplomacy')}
         onClick={() => setDiplomacy({})}
       >
         Diplomacy
       </button>
-      <button type="button" disabled={thinking} onClick={() => setCityStatesOpen(true)}>
+      <button
+        type="button"
+        data-ui-id="top.influence"
+        disabled={thinking}
+        onClick={() => setCityStatesOpen(true)}
+      >
         City-states ({unspentEnvoys} {unspentEnvoys === 1 ? 'envoy' : 'envoys'})
       </button>
-      <button type="button" disabled={thinking} onClick={() => setTrade({})}>
+      <button type="button" data-ui-id="top.trade" disabled={thinking} onClick={() => setTrade({})}>
         Trade routes
       </button>
       <button type="button" onClick={() => notifications.setOpen(true)}>
         Notification log ({shortcut('notificationLog')})
       </button>
       {dedication && (
-        <button type="button" disabled={thinking} onClick={() => setEraOpen(true)}>
+        <button
+          type="button"
+          data-ui-id="top.eraScore"
+          disabled={thinking}
+          onClick={() => setEraOpen(true)}
+        >
           Era dashboard · {eraStatus(eraView)}
         </button>
       )}
@@ -1115,7 +1161,7 @@ function App() {
         />
       )}
       <div class="layout">
-        <section class="board-panel" aria-label="World map">
+        <section class="board-panel" aria-label="World map" data-ui-id="move">
           <div class="board-title">
             <h2>{contentLabel(state.meta.setup.mapType)}</h2>
             <span>
@@ -1331,6 +1377,7 @@ function App() {
           <ActionButton
             className="action"
             action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
+            uiId="foundCity"
             hotkey={shortcut('foundCity').toUpperCase()}
             validate={validate}
             unavailable={unavailable}
@@ -1393,7 +1440,7 @@ function App() {
             />
           )}
           {preview && targeting && (
-            <section aria-label="Combat preview">
+            <section aria-label="Combat preview" data-ui-id="combatPreview">
               <h2>Combat preview</h2>
               <p>
                 Attack <Num value={preview.strength.attacker.total} /> vs defence{' '}
@@ -1568,7 +1615,7 @@ function App() {
           ))}
           {cities.map((city) => (
             <details key={city.id}>
-              <summary>Production · {cityName(city)}</summary>
+              <summary data-ui-id="city.production">Production · {cityName(city)}</summary>
               <p>
                 Queue:{' '}
                 {city.queue.length
@@ -1780,6 +1827,7 @@ function App() {
           {capturedCity && (
             <CapturePrompt
               key={captureKey}
+              lesson={lessons.capture}
               city={capturedCity.id}
               civ={human}
               name={cityName(capturedCity)}
@@ -1845,6 +1893,7 @@ function App() {
           )}
           <button
             ref={religionDashboardTrigger}
+            data-ui-id="top.faith"
             type="button"
             disabled={thinking}
             onClick={() => setReligionDashboardOpen(true)}
@@ -1926,6 +1975,7 @@ function App() {
           )}
           <ActionButton
             className="action end"
+            uiId="endTurn"
             action={{ type: 'EndTurn', civ: human, force: true }}
             validate={validate}
             unavailable={unavailable}
@@ -1935,6 +1985,7 @@ function App() {
           </ActionButton>
         </aside>
       </div>
+      {lessons.view}
       {civilopedia.view}
       {options.view}
       {!city && !notifications.summaryOpen && (

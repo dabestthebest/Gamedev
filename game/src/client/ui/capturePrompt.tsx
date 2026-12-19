@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
 import type { captureLoyaltyPreview, Command } from '#rules/api.ts';
 import { ActionButton } from './actionButton.tsx';
 import { Num } from './num.tsx';
@@ -6,6 +7,7 @@ import { Num } from './num.tsx';
 type Resolve = Extract<Command, { type: 'ResolveCapture' }>;
 
 interface Props {
+  lesson?: ComponentChildren;
   city: number;
   civ: number;
   name: string;
@@ -40,12 +42,14 @@ export function CapturePrompt(props: Props) {
       <dialog
         ref={dialog}
         class="policy-dialog"
+        data-ui-id="captureChoice"
         aria-labelledby="capture-title"
         onCancel={(event) => {
           event.preventDefault();
           minimize(true);
         }}
       >
+        {props.lesson}
         <h2 id="capture-title">Resolve the capture of {name}</h2>
         <p>Population: {population}</p>
         <div>

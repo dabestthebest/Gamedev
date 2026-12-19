@@ -133,7 +133,7 @@ export function CityPanel({
           <button
             type="button"
             key={value}
-            data-ui-id={value === 'Religion' ? 'city.religion' : undefined}
+            data-ui-id={`city.${value.toLowerCase()}`}
             aria-pressed={value === tab}
             onClick={() => setTab(value)}
           >
