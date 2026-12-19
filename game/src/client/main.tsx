@@ -300,6 +300,7 @@ function App() {
   const canReturnToGame = state.victory.continued && state.meta.phase !== 'ended';
   const continueGame = { type: 'ContinueAfterVictory', civ: human } as const;
   const openEndScreen = useCallback(() => {
+    hideHud(false);
     setEndScreen('end');
     void saves
       .then((store) => store.listHallOfFame())
@@ -880,6 +881,7 @@ function App() {
         summary: endGameSummary(finishedState, displayContext, playSeconds),
       });
       setVictoryOpen(false);
+      hideHud(false);
       setEndScreen('banner');
       setDiplomacy(undefined);
       setLeaderMessages([]);
