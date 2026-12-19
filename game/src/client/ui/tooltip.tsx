@@ -73,7 +73,10 @@ export function Tooltip({
           clear();
           if (anchor) return;
           const { clientX: x, clientY: y } = event;
-          timer.current = window.setTimeout(() => setAnchor({ x, y }), 300);
+          timer.current = window.setTimeout(
+            () => setAnchor({ x, y }),
+            Number(document.documentElement.dataset.tooltipDelay ?? 300),
+          );
         },
         onFocus: (event) => {
           if (keyboardFocusOnly && !event.currentTarget.matches(':focus-visible')) return;

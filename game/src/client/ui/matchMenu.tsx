@@ -11,6 +11,7 @@ interface Props {
   rules: Ruleset;
   openLeader(id: string): void;
   openCivilopedia(): void;
+  openOptions(): void;
   seed: string;
   mapType: GameSetup['mapType'];
   civilization: GameSetup['players'][number]['civType'];
@@ -73,6 +74,9 @@ export function MatchMenu(props: Props) {
   return (
     <details ref={menu} class="match-menu">
       <summary>Game menu</summary>
+      <button type="button" onClick={props.openOptions}>
+        Options
+      </button>
       <button type="button" onClick={props.openCivilopedia}>
         Civilopedia
       </button>
@@ -150,11 +154,17 @@ export function MatchMenu(props: Props) {
         )}
       </form>
       <div>
-        <button type="button" disabled={disabled} onClick={() => void invoke(props.save)}>
+        <button
+          data-ui-id="quicksave"
+          type="button"
+          disabled={disabled}
+          onClick={() => void invoke(props.save)}
+        >
           Quicksave
         </button>
         <button
           type="button"
+          data-ui-id="quickload"
           disabled={disabled || !props.records.some(({ id }) => id === 'quick')}
           onClick={() => void invoke(() => props.load('quick'))}
         >

@@ -63,6 +63,7 @@ export function PolicyTrees({
     <>
       <button
         type="button"
+        data-ui-id="cultureChip"
         class="policy-chip"
         data-affordable={commands.size > 0}
         onClick={() => dialog.current?.showModal()}

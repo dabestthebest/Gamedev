@@ -116,7 +116,7 @@ export function ResearchTree({
   }
   return (
     <>
-      <button type="button" onClick={open}>
+      <button type="button" data-ui-id="researchChip" onClick={open}>
         Research tree
       </button>
       <dialog

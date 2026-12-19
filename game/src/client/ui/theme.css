@@ -23,3 +23,54 @@
 :root[data-colour-blind='tritanopia'] {
   --info: #cc79a7;
 }
+
+:root[data-high-contrast='true'] {
+  --bg: #0d131a;
+  --panel: #192531;
+  --text: #fff;
+  --text-dim: #e8eef2;
+}
+:root[data-high-contrast='true'] :is(button, input, select, summary) {
+  outline: 1px solid currentColor;
+}
+:root :is(button, input, select, summary, a, [tabindex]):focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: 2px;
+}
+:root[data-reduce-motion='true'] * {
+  animation-duration: 0s !important;
+  transition-duration: 0s !important;
+  scroll-behavior: auto !important;
+}
+.empire-entry.options {
+  width: min(47rem, calc(100vw - 2rem));
+  background: var(--panel);
+}
+.options nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+.option-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(16rem, 100%), 1fr));
+  gap: 0.5rem;
+}
+.option-fields label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.4rem;
+  background: var(--bg);
+}
+.option-fields input[readonly] {
+  width: 5rem;
+}
+.owner-emblem {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 2px;
+  paint-order: stroke;
+  font-size: 9px;
+}
