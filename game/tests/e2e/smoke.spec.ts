@@ -11,6 +11,7 @@ import {
   greatPeopleSmokeSave,
 } from '../support/greatPeopleSmokeSave.ts';
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
+import { lessonContactSave } from '../support/lessonContactSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
@@ -1185,6 +1186,86 @@ test('WP-030a UNIT-740 CITY-820: confirm a capture on a zero-HP city from the ma
   await target.press('Enter');
   await preview.getByRole('button', { name: 'Confirm capture' }).click();
   await expect(page.getByRole('dialog', { name: 'Resolve the capture of Antium' })).toBeVisible();
+});
+
+test('WP-160-AC2 UI-890 UI-775: capture guidance is shown inside the capture modal', async ({
+  page,
+}, info) => {
+  await page.addInitScript(() => {
+    const key = 'game4x.settings.v1';
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ lessonsSeen: ['start'] }));
+  });
+  await loadQuickFixture(page, captureSmokeSave(false));
+  await page.getByRole('button', { name: /warrior/i }).click();
+  await page.getByRole('button', { name: /^Preview attack on tile / }).press('Enter');
+  await page.getByRole('button', { name: 'Confirm capture' }).click();
+  const capture = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  const lesson = capture.getByRole('region', { name: 'Captured cities' });
+  await expect(lesson).toBeVisible();
+  await expect(capture).toHaveCSS('outline-width', '2px');
+  await page.screenshot({ path: info.outputPath('capture-lesson.png') });
+  await lesson.getByRole('button', { name: 'Got it' }).click();
+  await expect(lesson).toBeHidden();
+  await expect(capture).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(capture).toBeHidden();
+  await page.keyboard.press('Shift+Enter');
+  await expect(capture.getByRole('button', { name: 'Keep' })).toBeFocused();
+});
+
+test('WP-160-AC2 UI-890 UI-775: first contact waits for dismissal and queues city-state guidance', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const key = 'game4x.settings.v1';
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ lessonsSeen: ['start', 'movement', 'eras'] }));
+  });
+  await loadQuickFixture(page, lessonContactSave());
+  await page.getByRole('button', { name: /scout.*MP/i }).click();
+  const lesson = page.locator('[data-ui-id="lessonCard"]');
+  await page.getByRole('button', { name: 'Move to tile 1', exact: true }).press('Enter');
+  const message = page.getByRole('dialog', { name: 'Leader message' });
+  await expect(message).toBeVisible();
+  await expect(lesson).toBeHidden();
+  await message.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(lesson).toContainText('Other civilizations');
+  await page.getByRole('button', { name: 'Move to tile 2', exact: true }).press('Enter');
+  await expect(lesson.locator('[aria-label="1 queued lessons"]')).toBeVisible();
+  await page.reload();
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('game4x.settings.v1')!).lessonsSeen),
+    )
+    .toContain('diplomacy');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quickload' }).click();
+  await page.getByRole('button', { name: /scout.*MP/i }).click();
+  await page.getByRole('button', { name: 'Move to tile 1', exact: true }).press('Enter');
+  await message.getByRole('button', { name: 'Dismiss' }).click();
+  await expect(page.getByRole('region', { name: 'Other civilizations' })).toHaveCount(0);
+});
+
+test('WP-160 UI-720 UI-920: loaded advice respects preferences and per-warning muting', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const key = 'game4x.settings.v1';
+    if (!localStorage.getItem(key))
+      localStorage.setItem(key, JSON.stringify({ advisor: 'Important', lessons: false }));
+  });
+  await loadQuickFixture(page, captureSmokeSave(true, true));
+  await page.getByRole('dialog', { name: 'Resolve the capture of Antium' }).press('Escape');
+  const advisor = page.getByRole('region', { name: 'Advisor' });
+  await expect(advisor).toContainText('Starves next turn');
+  await advisor.getByRole('button', { name: "Don't remind me again" }).click();
+  await expect(advisor.getByText('Starves next turn')).toHaveCount(0);
+  await expect
+    .poll(() =>
+      page.evaluate(() => JSON.parse(localStorage.getItem('game4x.settings.v1')!).advisorMuted),
+    )
+    .toContain('starvesNextTurn');
 });
 
 test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {

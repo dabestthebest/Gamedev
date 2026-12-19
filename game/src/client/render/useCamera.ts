@@ -2,7 +2,16 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { cameraBounds, initialCamera, panCamera, revealPoint, zoomCamera } from './camera.ts';
 import type { Camera, Point } from './camera.ts';
 
-export function useCamera(width: number, height: number, selection: Point | null, jump?: Point) {
+export function useCamera(
+  width: number,
+  height: number,
+  selection: Point | null,
+  jump?: Point,
+  edgeScroll = false,
+  cameraAction?: (
+    event: KeyboardEvent,
+  ) => 'up' | 'down' | 'left' | 'right' | 'zoomIn' | 'zoomOut' | undefined,
+) {
   const map = { width, height };
   const ref = useRef<SVGSVGElement>(null);
   const [camera, setCamera] = useState(() => initialCamera(map));
@@ -36,6 +45,64 @@ export function useCamera(width: number, height: number, selection: Point | null
     svg.addEventListener('wheel', wheel, { passive: false });
     return () => svg.removeEventListener('wheel', wheel);
   }, [width, height]);
+  useEffect(() => {
+    const svg = ref.current;
+    if (!edgeScroll || !svg) return;
+    let frame = 0;
+    let point: Point | undefined;
+    let previous = 0;
+    function stop() {
+      cancelAnimationFrame(frame);
+      frame = previous = 0;
+      point = undefined;
+    }
+    function step(now: number) {
+      frame = 0;
+      if (!point || !svg || document.querySelector('dialog[open]')) {
+        stop();
+        return;
+      }
+      const { left, right, top, bottom } = svg.getBoundingClientRect();
+      const { x, y } = point;
+      if (x < left || x > right || y < top || y > bottom) return stop();
+      const dx = x - left < 16 ? -1 : right - x < 16 ? 1 : 0;
+      const dy = y - top < 16 ? -1 : bottom - y < 16 ? 1 : 0;
+      if (!dx && !dy) return stop();
+      if (previous) {
+        const scale = svg.getScreenCTM()?.a ?? 1;
+        const distance = (Math.min(now - previous, 50) * 0.35) / scale;
+        setCamera((camera) => {
+          const next = panCamera(
+            camera,
+            { width, height },
+            {
+              x: camera.x + dx * distance,
+              y: camera.y + dy * distance,
+            },
+          );
+          return next.x === camera.x && next.y === camera.y ? camera : next;
+        });
+      }
+      previous = now;
+      frame = requestAnimationFrame(step);
+    }
+    function move(event: PointerEvent) {
+      if (event.buttons || event.pointerType !== 'mouse') return stop();
+      point = { x: event.clientX, y: event.clientY };
+      if (!frame) frame = requestAnimationFrame(step);
+    }
+    svg.addEventListener('pointermove', move);
+    svg.addEventListener('pointerleave', stop);
+    svg.addEventListener('pointerdown', stop);
+    window.addEventListener('blur', stop);
+    return () => {
+      stop();
+      svg.removeEventListener('pointermove', move);
+      svg.removeEventListener('pointerleave', stop);
+      svg.removeEventListener('pointerdown', stop);
+      window.removeEventListener('blur', stop);
+    };
+  }, [width, height, edgeScroll]);
 
   const bounds = cameraBounds(camera, map);
   return {
@@ -85,24 +152,24 @@ export function useCamera(width: number, height: number, selection: Point | null
       moved.current = false;
     },
     onKeyDown(event: KeyboardEvent) {
-      if (event.target !== ref.current || event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.target !== ref.current) return;
+      const action = cameraAction?.(event);
+      if (action === 'zoomIn' || action === 'zoomOut') {
+        event.preventDefault();
+        setCamera((previous) =>
+          zoomCamera(previous, map, previous, action === 'zoomIn' ? 1.18 : 1 / 1.18),
+        );
+        return;
+      }
       const distance = bounds.width / 12;
-      const offset = {
-        ArrowUp: [0, -1],
-        w: [0, -1],
-        ArrowDown: [0, 1],
-        s: [0, 1],
-        ArrowLeft: [-1, 0],
-        a: [-1, 0],
-        ArrowRight: [1, 0],
-        d: [1, 0],
-      }[event.key];
-      if (!offset) return;
+      const dx = Number(action === 'right') - Number(action === 'left');
+      const dy = Number(action === 'down') - Number(action === 'up');
+      if (!dx && !dy) return;
       event.preventDefault();
       setCamera((previous) =>
         panCamera(previous, map, {
-          x: previous.x + offset[0]! * distance,
-          y: previous.y + offset[1]! * distance,
+          x: previous.x + dx * distance,
+          y: previous.y + dy * distance,
         }),
       );
     },

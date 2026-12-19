@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import { pediaText } from '#client/state/pediaText.ts';
 import { strings } from '#client/state/strings.ts';
 import { pediaSearch, pediaSections } from '#client/ui/civilopedia.tsx';
+import { uiIds } from '#client/ui/_generated/uiIds.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 
 const rules = loadRuleset();
@@ -27,6 +28,11 @@ test('WP-160-AC1 AC2 AC6 UI-900 UI-910: covered entries, article references and 
   for (const [key, value] of Object.entries(strings)) {
     if (value === undefined) continue;
     if (/^LESSON_.*_PEDIA$/.test(key)) expect(ids.has(value), key).toBe(true);
+    if (/^LESSON_.*_HIGHLIGHT$/.test(key))
+      expect(
+        value.split(/\s+/).filter((id) => !(uiIds as readonly string[]).includes(id)),
+        key,
+      ).toEqual([]);
     if (/^LESSON_.*_STEP_\d$/.test(key))
       expect(value.split(/\s+/).length, key).toBeLessThanOrEqual(60);
     if (/^(PEDIA_CONCEPT_|LESSON_.*_STEP_)/.test(key))

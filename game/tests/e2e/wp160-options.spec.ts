@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-920: edge scrolling only moves the map when enabled', async ({ page }) => {
+  await page.goto('/');
+  const map = page.locator('svg[aria-label^="Hex map"]');
+  await map.hover({ position: { x: 180, y: 80 } });
+  await page.mouse.wheel(0, -400);
+  const bounds = (await map.boundingBox())!;
+  await expect(map).not.toHaveAttribute('viewBox', /^0 0 /);
+  const zoomed = await map.getAttribute('viewBox');
+  const y = bounds.y + 80;
+  await page.mouse.move(bounds.x + 8, y);
+  await expect(map).toHaveAttribute('viewBox', zoomed!);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  const options = page.getByRole('dialog', { name: 'Options' });
+  await options.getByLabel('Edge scroll').check();
+  await page.keyboard.press('Escape');
+  await expect(options).toBeHidden();
+  await map.hover({ position: { x: 90, y: 40 } });
+  await map.hover({ position: { x: 8, y: 40 } });
+  await expect(map).not.toHaveAttribute('viewBox', zoomed!);
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },

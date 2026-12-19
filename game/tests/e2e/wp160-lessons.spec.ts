@@ -25,4 +25,22 @@ for (const viewport of [
     await page.reload();
     await expect(lesson).toBeHidden();
   });
+
+  test(`WP-160 UI-760: force-end confirmation lists blockers at ${viewport.width}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.keyboard.press('Shift+Enter');
+    const dialog = page.getByRole('dialog', { name: 'End the turn?' });
+    await expect(dialog.getByRole('list')).toContainText('Choose research');
+    await expect(dialog.getByRole('list')).toContainText('Units need orders');
+    await page.screenshot({
+      path: info.outputPath(`force-end-${viewport.width}x${viewport.height}.png`),
+    });
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'End Turn', exact: true }).click({ button: 'right' });
+    await expect(dialog).toBeVisible();
+  });
 }

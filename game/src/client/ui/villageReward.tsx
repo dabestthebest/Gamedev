@@ -114,6 +114,7 @@ export function VillageReward({
       <dialog
         ref={dialog}
         class="village-dialog"
+        data-ui-id="villageReward"
         aria-labelledby="village-reward-heading"
         onCancel={(event) => {
           event.preventDefault();
