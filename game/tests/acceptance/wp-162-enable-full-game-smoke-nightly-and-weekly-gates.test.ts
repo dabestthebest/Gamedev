@@ -263,11 +263,24 @@ test('WP-162-AC6 TEST-400 TEST-510: merged smoke timeouts include a usable overr
       '--json',
       'shard.json',
     );
-    const patch = 'artifacts/sim-repro-patch.json';
-    await expect(invoke('--merge', 'shard.json')).rejects.toMatchObject({
+    const merged = invoke('--merge', 'shard.json');
+    await expect(merged).rejects.toMatchObject({
       code: 1,
-      stderr: expect.stringContaining('--patch ' + patch),
+      stderr: expect.stringMatching(/--patch artifacts\/sim-repro-patch[\w-]*\.json/),
     });
+    const patch = (await merged.catch(
+      ({ stderr }: { stderr: string }) =>
+        /--patch (artifacts\/sim-repro-patch[\w-]*\.json)/.exec(stderr)![1]!,
+    )) as string;
+    const original = await readFile(join(dir, patch), 'utf8');
+    const result = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
+    const later = await result('shard.json');
+    later.meta.overrides[0].constants.TEST.IDLE_SETTLER_TURNS = 12;
+    later.games[0].outcome = 'victory';
+    later.timing.games[0].plans = [100];
+    await writeFile(join(dir, 'later.json'), JSON.stringify(later));
+    await invoke('--merge', 'later.json');
+    expect(await readFile(join(dir, patch), 'utf8')).toBe(original);
     await expect(
       invoke(
         '--gate',
@@ -286,7 +299,6 @@ test('WP-162-AC6 TEST-400 TEST-510: merged smoke timeouts include a usable overr
         'repro.json',
       ),
     ).rejects.toMatchObject({ code: 1 });
-    const result = async (name: string) => JSON.parse(await readFile(join(dir, name), 'utf8'));
     expect((await result('repro.json')).games).toEqual((await result('shard.json')).games);
   } finally {
     await rm(dir, { recursive: true });
