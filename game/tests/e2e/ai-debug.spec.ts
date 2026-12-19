@@ -59,10 +59,10 @@ test('WP-153 ARCH-670 VIC-910: autoplay saves each completed round', async ({ pa
     .toEqual([2, 3]);
 });
 
-test('WP-153 VIC-800: browser autoplay records a domination victory in the Hall of Fame', async ({
+test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory opens the end screen and records the Hall of Fame', async ({
   page,
 }) => {
-  const { save } = await autoplayVictory();
+  const { save } = await autoplayVictory(true);
   await page.goto('/?seed=42&debug=1');
   await page.evaluate(
     ({ record, bytes }) =>
@@ -94,8 +94,44 @@ test('WP-153 VIC-800: browser autoplay records a domination victory in the Hall 
   await expect(page.getByRole('status')).toContainText('Loaded Turn 1.');
   const panel = page.getByRole('complementary', { name: 'AI debug overlays' });
   await panel.getByRole('button', { name: 'Autoplay 1 round' }).click();
-  await expect(panel.getByText('Planned on turn 1')).toBeVisible();
-  await expect(panel.getByRole('button', { name: 'Autoplay 1 round' })).toBeDisabled();
+  const banner = page.getByRole('dialog', { name: 'Victory banner' });
+  await expect(banner.getByText('Let us have peace.', { exact: true })).toBeVisible();
+  await expect(banner.getByText('— Ulysses S. Grant', { exact: true })).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Autoplay 1 round', includeHidden: true }),
+  ).toBeDisabled();
+  const screenshots = async (name: string) => {
+    if (!process.env.WP158_END_SCREENSHOTS) return;
+    for (const [width, height] of [
+      [1280, 720],
+      [1024, 600],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.screenshot({
+        path: `${process.env.WP158_END_SCREENSHOTS}/${name}-${width}x${height}.png`,
+      });
+    }
+  };
+  await screenshots('victory-banner');
+  await banner.getByRole('button', { name: 'View end screen' }).click();
+  const end = page.getByRole('region', { name: 'End screen', exact: true });
+  await expect(end.getByRole('heading', { name: 'Final table' })).toBeVisible();
+  await expect(end.getByRole('row').filter({ hasText: 'Winner' })).toHaveCount(1);
+  await screenshots('end-summary');
+  await end.getByRole('button', { name: 'Graphs' }).click();
+  await end.getByLabel('Series').selectOption({ label: 'Science' });
+  await expect(end.getByRole('img', { name: 'Science by civilization and turn' })).toBeVisible();
+  await screenshots('end-graphs');
+  await end.getByRole('button', { name: 'Timeline' }).click();
+  const victoryMark = end.getByRole('listitem').filter({ hasText: 'Victory' }).first();
+  await expect(victoryMark).toBeVisible();
+  await screenshots('end-timeline');
+  await victoryMark.getByRole('button', { name: 'Turn 1' }).click();
+  await expect(end.getByRole('img', { name: 'Strategic replay map, turn 1' })).toBeVisible();
+  await screenshots('end-replay');
+  await end.getByRole('button', { name: 'Hall of Fame' }).click();
+  await expect(end.getByText(/Victory · Domination · Turn 1/)).toBeVisible();
+  await screenshots('end-hall-of-fame');
   await expect
     .poll(() =>
       page.evaluate(
@@ -116,6 +152,27 @@ test('WP-153 VIC-800: browser autoplay records a domination victory in the Hall 
       ),
     )
     .toMatchObject([{ gameId: 'autoplay-win', humanResult: 'victory', victoryType: 'domination' }]);
+  await end.getByRole('button', { name: 'Keep playing' }).click();
+  await expect(end).toBeHidden();
+  await expect(panel.getByText('Planned on turn 1')).toBeVisible();
+  await expect(panel.getByRole('button', { name: 'Autoplay 1 round' })).toBeEnabled();
+  await page.getByRole('button', { name: /settler/i }).click();
+  await page.getByRole('button', { name: 'Found City' }).click();
+  await expect(page.getByRole('status')).toHaveText('City founded.');
+  const menu = page.getByText('Game menu', { exact: true });
+  await menu.click();
+  await page.getByRole('button', { name: 'End screen', exact: true }).click();
+  await expect(end.getByRole('heading', { name: 'Final table' })).toBeVisible();
+  await expect(end.getByRole('button', { name: 'Keep playing' })).toHaveCount(0);
+  await end.getByRole('button', { name: 'Replay' }).click();
+  await expect(end.getByRole('listitem').filter({ hasText: 'City founded' })).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  const board = page.getByRole('region', { name: 'World map' });
+  await expect(board).toBeVisible();
+  await menu.click();
+  await page.getByRole('button', { name: 'End screen', exact: true }).click();
+  await end.getByRole('button', { name: 'Back to game' }).click();
+  await expect(board).toBeVisible();
 });
 
 test('WP-153 WP-153-AC3 AI-950 AI-960: debug autoplay supplies selectable worker overlays', async ({

@@ -39,6 +39,48 @@ test('UI-580: Utopia is complete after a culture victory', async ({ page }) => {
   await expect(panel.getByRole('row', { name: /^Korea/ })).toContainText('Utopia: Not started');
 });
 
+test('WP-158-AC1 WP-158-AC2 WP-158-AC4 UI-950: Retire has a defeat quote and autosaves before loading', async ({
+  page,
+}) => {
+  await page.goto('/?seed=wp-158-retire');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Quicksave', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Saved Turn 1.');
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.getByRole('button', { name: 'Retire game' }).click();
+  const banner = page.getByRole('dialog', { name: 'Victory banner' });
+  await expect(banner.getByRole('heading', { name: 'Defeat · Retired' })).toBeVisible();
+  await expect(banner.getByText('To strive, to seek, to find, and not to yield.')).toBeVisible();
+  await expect(banner.getByText('— Alfred, Lord Tennyson')).toBeVisible();
+  if (process.env.WP158_END_SCREENSHOTS) {
+    for (const [width, height] of [
+      [1280, 720],
+      [1024, 600],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.screenshot({
+        path: `${process.env.WP158_END_SCREENSHOTS}/defeat-banner-${width}x${height}.png`,
+      });
+    }
+  }
+  await banner.getByRole('button', { name: 'View end screen' }).click();
+  const end = page.getByRole('region', { name: 'End screen', exact: true });
+  await expect(end.getByRole('button', { name: 'Keep playing' })).toHaveCount(0);
+  await end.getByRole('button', { name: 'Main menu' }).click();
+  await page.getByRole('button', { name: /^Civilopedia:/ }).click();
+  const civilopedia = page.getByRole('dialog', { name: 'Civilopedia' });
+  await expect(civilopedia).toBeVisible();
+  await civilopedia.getByRole('button', { name: 'Close' }).click();
+  await end.getByRole('button', { name: 'Load a save' }).click();
+  const saved = page.getByRole('list', { name: 'Saved games' });
+  const autosaves = saved.getByText(/· auto · Turn 1/);
+  await expect(autosaves).toHaveCount(1);
+  await saved.getByRole('button', { name: 'Load Quicksave', exact: true }).click();
+  await expect(page.getByRole('status')).toContainText('Loaded Turn 1.');
+  await expect(end).toBeHidden();
+  await expect(autosaves).toHaveCount(2);
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },

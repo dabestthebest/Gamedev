@@ -1,12 +1,13 @@
 /// <reference types="vite/client" />
 import { render } from 'preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import {
   applyCommand,
   captureLoyaltyPreview,
   createContext,
+  endGameSummary,
   freeCityJoinPreview,
   freeCityOffers,
   greatPeopleDashboard,
@@ -25,14 +26,17 @@ import type { Layer } from '#client/debug/AIOverlays.tsx';
 import { debugEnabled, installGameDebug } from '#client/debug/gameApi.ts';
 import { requestLayout } from '#host/layoutWorker.ts';
 import { createSave, writeSave } from '#host/persistence/save.ts';
+import type { HallOfFameRecord } from '#host/persistence/hallOfFame.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
+import { hexagon, hexWidth, rowPitch, tileCenter } from '#client/render/geometry.ts';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { strings } from '#client/state/strings.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
+import { EndGameScreen, VictoryBanner } from '#client/ui/victoryEnd.tsx';
 import { VictoryProgressScreen } from '#client/ui/victoryProgress.tsx';
 import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
 import { CityStateActions } from '#client/ui/cityStateActions.tsx';
@@ -131,6 +135,7 @@ const schemas = byFileName(
 );
 const rules = buildRuleset(raw, schemas);
 const displayContext = createContext(rules);
+const replayGeometry = { hexagon, hexWidth, rowPitch, tileCenter };
 function workerHost() {
   try {
     return createWorkerAIHost(rules, debugEnabled);
@@ -188,6 +193,13 @@ function App() {
   const [gameId, setGameId] = useState<string>(() => crypto.randomUUID());
   const [started, setStarted] = useState(() => performance.now());
   const [elapsed, setElapsed] = useState(0);
+  const [endScreen, setEndScreen] = useState<'banner' | 'end'>();
+  const [finished, setFinished] = useState<{
+    state: typeof game.state;
+    summary: ReturnType<typeof endGameSummary>;
+  }>();
+  const [hall, setHall] = useState<HallOfFameRecord[]>([]);
+  const [menuRequest, setMenuRequest] = useState<{ action: 'menu' | 'load' | 'new' }>();
   useEffect(() => {
     void saves
       .then(async (store) => {
@@ -269,6 +281,16 @@ function App() {
   const [debugCiv, setDebugCiv] = useState<number>();
   const [debugLayer, setDebugLayer] = useState<Layer>('strategy');
   const { state, human } = game;
+  const endAvailable = state.meta.phase === 'ended' || state.victory.continued;
+  const canReturnToGame = state.victory.continued && state.meta.phase !== 'ended';
+  const continueGame = { type: 'ContinueAfterVictory', civ: human } as const;
+  const openEndScreen = useCallback(() => {
+    setEndScreen('end');
+    void saves
+      .then((store) => store.listHallOfFame())
+      .then(setHall)
+      .catch(() => setNotice('Hall of Fame could not be loaded.'));
+  }, []);
   const debugBatches = debugEnabled ? game.debugInfo() : [];
   const debugInfo = debugBatches.find(({ civ }) => civ === debugCiv) ?? debugBatches[0];
   async function autoplay(rounds: number) {
@@ -568,7 +590,34 @@ function App() {
       const turn = events.findLast(({ type }) => type === 'TurnStarted');
       if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
     }
-    if (events.some(({ type }) => type === 'GameEnded')) {
+    const gameEnded = events.some(({ type }) => type === 'GameEnded');
+    if (gameEnded || events.some(({ type }) => type === 'VictoryAchieved')) {
+      const playSeconds = elapsed + Math.floor((performance.now() - started) / 1000);
+      const finishedState = structuredClone(game.state);
+      setFinished({
+        state: finishedState,
+        summary: endGameSummary(finishedState, displayContext, playSeconds),
+      });
+      setVictoryOpen(false);
+      setEndScreen('banner');
+      setDiplomacy(undefined);
+      setLeaderMessages([]);
+      setCityStatesOpen(false);
+      closeTrade();
+      setEraOpen(false);
+      setPendingPolicy(null);
+      setPendingPromise(undefined);
+      setPantheonOpen(undefined);
+      setReligionOpen(undefined);
+      setReligionDashboardOpen(false);
+      main.current
+        ?.querySelectorAll<HTMLDialogElement>('dialog[open]')
+        .forEach((dialog) => dialog.close());
+      notifications.setOpen(false);
+      notifications.setSummaryOpen(false);
+      main.current?.querySelector<HTMLDetailsElement>('.match-menu')?.removeAttribute('open');
+    }
+    if (gameEnded) {
       const keep = rules.constants.VIC?.HALL_OF_FAME_MAX;
       const record = game.hallOfFame({
         gameId,
@@ -579,9 +628,13 @@ function App() {
       if (record && keep !== undefined)
         void saves
           .then((store) => store.writeHallOfFame(record, keep))
+          .then(() => saves)
+          .then((store) => store.listHallOfFame())
+          .then(setHall)
           .catch(() => setNotice('Hall of Fame save failed.'));
     }
-    if (saveRound) void save('auto').catch(() => setNotice('Autosave failed.'));
+    if ((saveRound || gameEnded) && game.state.civs[human]?.isHuman)
+      void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function run(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
@@ -717,10 +770,21 @@ function App() {
       if (event.defaultPrevented) return;
       if (event.key === 'F8' && !event.altKey && !event.ctrlKey && !event.metaKey) {
         event.preventDefault();
-        if (!event.repeat) setVictoryOpen((open) => !open);
+        if (event.repeat) return;
+        if (endScreen === 'banner') setEndScreen('end');
+        setVictoryOpen((open) => !open);
         return;
       }
       if (!main.current || main.current.querySelector('dialog[open]')) return;
+      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
+      if (victoryOpen || endScreen) {
+        if (event.key === 'Escape') {
+          if (victoryOpen) setVictoryOpen(false);
+          else if (menu?.open) menu.open = false;
+          else if (canReturnToGame) setEndScreen(undefined);
+        }
+        return;
+      }
       if (event.key !== 'Escape') {
         if (
           event.altKey ||
@@ -750,7 +814,6 @@ function App() {
         else if (key === '\\') lens.toggle('strategic');
         return;
       }
-      const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (notifications.summaryOpen) notifications.setSummaryOpen(false);
       else if (menu?.open) menu.open = false;
       else if (encampment !== null) setEncampment(null);
@@ -778,7 +841,7 @@ function App() {
   });
 
   return (
-    <main ref={main} data-revision={revision}>
+    <main ref={main} data-revision={revision} class={endScreen ? 'victory-ended' : undefined}>
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
@@ -860,6 +923,13 @@ function App() {
         records={saveRecords}
         defaultName={`Turn ${state.meta.turn}`}
         persistent={persistent}
+        request={menuRequest}
+        endScreen={endAvailable ? openEndScreen : undefined}
+        retire={
+          !endAvailable && validate({ type: 'Retire', civ: human }).ok
+            ? () => run({ type: 'Retire', civ: human }, 'Retired.')
+            : undefined
+        }
         start={(value, mapType, civilization) => {
           const rival = setup.players[1]!.civType;
           const next = createController(
@@ -882,6 +952,9 @@ function App() {
           );
           game.dispose();
           setGame(next);
+          setEndScreen(undefined);
+          setFinished(undefined);
+          setVictoryOpen(false);
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
@@ -907,7 +980,13 @@ function App() {
           await refreshSaves();
         }}
         load={async (id) => {
-          const record = await game.load(await (await saves).read(id));
+          const source = await (await saves).read(id);
+          if (endAvailable) await save('auto');
+          const record = await game.load(source);
+          setEndScreen(game.state.meta.phase === 'ended' ? 'end' : undefined);
+          setFinished(undefined);
+          setVictoryOpen(false);
+          if (game.state.meta.phase === 'ended') openEndScreen();
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
@@ -947,6 +1026,24 @@ function App() {
         )}
         {notice}
       </p>
+      {endScreen === 'banner' && finished && (
+        <VictoryBanner summary={finished.summary} dismiss={openEndScreen} />
+      )}
+      {endScreen === 'end' && !victoryOpen && (
+        <EndGameScreen
+          key={gameId}
+          state={finished?.state ?? state}
+          summary={finished?.summary ?? endGameSummary(state, displayContext, elapsed)}
+          canContinue={!thinking && validate(continueGame).ok}
+          keepPlaying={async () => {
+            if (await run(continueGame, 'Continuing game.')) setEndScreen(undefined);
+          }}
+          returnToGame={canReturnToGame ? () => setEndScreen(undefined) : undefined}
+          openMenu={(action) => setMenuRequest({ action })}
+          records={hall}
+          replayGeometry={replayGeometry}
+        />
+      )}
       <div class="layout">
         <section class="board-panel" aria-label="World map">
           <div class="board-title">
