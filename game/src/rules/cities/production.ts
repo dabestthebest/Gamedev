@@ -13,6 +13,7 @@ import {
   districtProject,
   projectActive,
   projectCost,
+  projectProduction,
   victoryProject,
 } from '#rules/districts/projects.ts';
 import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
@@ -645,9 +646,15 @@ export function productionTurns(
 ) {
   const item = city.queue[0];
   if (!item || ctx.itemGate(state, ctx, city.id, item, 'complete')) return null;
-  if (item.kind === 'wonder') return wonderTurns(state, ctx, city, item);
+  if (item.kind === 'wonder')
+    return militaryOccupies(state, ctx.rules, city, item.tile)
+      ? null
+      : wonderTurns(state, ctx, city, item);
   const base = cityYields(state, ctx, city).production.total;
-  const rate = item.kind === 'project' ? base : itemProduction(state, ctx, city, item, base);
+  const rate =
+    item.kind === 'project'
+      ? projectProduction(state, ctx, city, item.id, base)
+      : itemProduction(state, ctx, city, item, base);
   const site = item.kind === 'district' ? state.districts.byTile[item.tile] : undefined;
   if (item.kind === 'district' && (!site || militaryOccupies(state, ctx.rules, city, item.tile)))
     return null;
