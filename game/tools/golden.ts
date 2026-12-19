@@ -1,6 +1,9 @@
-import { writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { cyrb128 } from '#core/hash.ts';
 import { canonicalRulesFile } from '#data/ruleset.ts';
+import { canonicalJson, createContext, createGame, hashState } from '#rules/api.ts';
+import { playRounds } from './lib/drive.ts';
+import { simulationSetup } from './sim/setup.ts';
 import { loadRuleset, readJson } from './validate-data.ts';
 
 export const rulesetSnapshotFile = new URL(
@@ -30,15 +33,140 @@ export function rulesetSnapshot(raw = readJson(new URL('../data/rules/', import.
   };
 }
 
-if (import.meta.main) {
-  if (process.argv.length !== 4 || process.argv[2] !== '--only' || process.argv[3] !== 'ruleset') {
-    console.error('Usage: npm run golden:update -- --only ruleset');
-    process.exitCode = 1;
-  } else {
+export const goldenCases = [
+  { seed: '1', size: 'small', civs: 2 },
+  { seed: '2', size: 'small', civs: 3 },
+  { seed: '3', size: 'medium', civs: 4 },
+] as const;
+type GoldenCase = (typeof goldenCases)[number];
+export const goldenName = ({ seed, size }: GoldenCase) => `${seed}-${size}.json`;
+const goldenFile = (name: string) => new URL(`../tests/golden/${name}`, import.meta.url);
+const summaryInterval = 10;
+const goldenRounds = 100;
+type Counts = {
+  cities: number;
+  population: number;
+  techs: number;
+  policies: number;
+  units: number;
+};
+type Summary = { round: number; civs: Counts[] };
+
+export async function generateGolden(options: GoldenCase) {
+  const { testRuleset } = await import('#tests/support/ruleset.ts');
+  const rules = testRuleset();
+  const setup = { ...simulationSetup(rules, options, 0), seed: options.seed };
+  const ctx = createContext(rules, { checkInvariants: true, allowDebug: false });
+  const { state } = createGame(setup, ctx);
+  const hashes: string[] = [];
+  const summaries: Summary[] = [];
+  await playRounds(state, ctx, {
+    rounds: goldenRounds,
+    onRound(current) {
+      hashes.push(hashState(current));
+      const round = hashes.length;
+      if (round % summaryInterval !== 0) return;
+      const cities = Object.values(current.cities);
+      const units = Object.values(current.units);
+      summaries.push({
+        round,
+        civs: setup.players.map((_, id) => {
+          const owned = cities.filter(({ owner }) => owner === id);
+          return {
+            cities: owned.length,
+            population: owned.reduce((total, city) => total + city.population, 0),
+            techs: current.tech.civs[id]?.known.length ?? 0,
+            policies: current.culture.civs[id]?.policies.length ?? 0,
+            units: units.filter(({ owner }) => owner === id).length,
+          };
+        }),
+      });
+    },
+  });
+  if (hashes.length !== goldenRounds)
+    throw new Error(
+      `ERROR golden ${goldenName(options)}: completed ${hashes.length}/${goldenRounds} rounds`,
+    );
+  return {
+    setup,
+    rulesetHash: rules.hash,
+    schemaVersion: state.meta.schemaVersion,
+    hashes,
+    summaries,
+  };
+}
+
+type Golden = Awaited<ReturnType<typeof generateGolden>>;
+
+export function goldenDifference(name: string, expected: Golden, actual: Golden) {
+  const index = Array.from(
+    { length: Math.max(expected.hashes.length, actual.hashes.length) },
+    (_, i) => i,
+  ).find((i) => expected.hashes[i] !== actual.hashes[i]);
+  if (index === undefined)
+    return canonicalJson(expected) === canonicalJson(actual)
+      ? ''
+      : `ERROR golden ${name}: hashes match but metadata or summaries differ`;
+  const preceding = Math.floor(index / summaryInterval) * summaryInterval;
+  const lines = [`ERROR golden ${name}: first divergence at round ${index + 1}`];
+  for (const round of [preceding, preceding + summaryInterval]) {
+    const before = expected.summaries.find((entry) => entry.round === round);
+    const after = actual.summaries.find((entry) => entry.round === round);
+    if (!before && !after) {
+      lines.push(`  round ${round}: no summary`);
+      continue;
+    }
+    for (let civ = 0; civ < Math.max(before?.civs.length ?? 0, after?.civs.length ?? 0); civ++)
+      lines.push(
+        `  round ${round} civ ${civ}: expected ${JSON.stringify(before?.civs[civ]) ?? 'missing'}; actual ${JSON.stringify(after?.civs[civ]) ?? 'missing'}`,
+      );
+  }
+  return lines.slice(0, 20).join('\n');
+}
+
+export function readGolden(name: string): Golden {
+  return JSON.parse(readFileSync(goldenFile(name), 'utf8')) as Golden;
+}
+
+async function main(args: string[]) {
+  const update = args[0] === '--update';
+  const selection = update ? args.slice(1) : args;
+  if (selection.length === 2 && selection[0] === '--only' && selection[1] === 'ruleset') {
     let raw: Record<string, unknown> = {};
     loadRuleset((files) => (raw = files));
     const snapshot = rulesetSnapshot(raw);
     writeFileSync(rulesetSnapshotFile, JSON.stringify(snapshot, null, 2) + '\n');
     console.log(`Ruleset snapshot updated: ${Object.keys(snapshot.files).length} files.`);
+    return;
+  }
+  const diff = args.length === 1 && args[0] === '--diff';
+  if (!(args.length === 1 && (update || diff)))
+    throw new Error('Usage: npm run golden:update [-- --only ruleset] | npm run golden:diff');
+  const candidates = await Promise.all(
+    goldenCases.map(
+      async (options) => [goldenName(options), await generateGolden(options)] as const,
+    ),
+  );
+  for (const [name, candidate] of candidates) {
+    const file = goldenFile(name);
+    if (diff) {
+      console.log(
+        existsSync(file)
+          ? goldenDifference(name, readGolden(name), candidate) || `${name}: unchanged`
+          : `${name}: new baseline (${candidate.hashes.length} rounds)`,
+      );
+    } else {
+      writeFileSync(file, JSON.stringify(candidate, null, 2) + '\n');
+      console.log(`${name}: wrote ${candidate.hashes.length} rounds`);
+    }
+  }
+}
+
+if (import.meta.main) {
+  try {
+    await main(process.argv.slice(2));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
   }
 }

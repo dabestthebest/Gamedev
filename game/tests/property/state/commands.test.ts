@@ -8,8 +8,10 @@ import {
   createGame,
   hashState,
   legalCommands,
+  rebuildVisibility,
   tileYield,
   validateCommand,
+  visibleTiles,
 } from '#rules/api.ts';
 import type { GameSetup } from '#rules/api.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
@@ -57,6 +59,10 @@ test('WP-008-AC5 TEST-280: generated legal commands preserve invariants, save ha
           expect(validateCommand(state, command, ctx).ok).toBe(true);
           expect(applyCommand(state, command, ctx).ok).toBe(true);
           expect(checkInvariants(state, ctx)).toEqual([]);
+          const fresh = createContext(rules, options);
+          rebuildVisibility(state, fresh);
+          for (const { id } of state.civs)
+            expect(visibleTiles(ctx, id)).toEqual(visibleTiles(fresh, id));
         }
         for (const index of state.map.starts) {
           const yields = tileYield(state, ctx, index, state.meta.activeCiv);

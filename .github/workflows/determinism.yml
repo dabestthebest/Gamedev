@@ -1,0 +1,70 @@
+name: Determinism
+
+on:
+  pull_request:
+  schedule:
+    - cron: "0 4 * * 1"
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: game
+    shell: bash
+
+jobs:
+  coverage:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    env:
+      VITEST_MAX_WORKERS: "3"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run coverage
+  spectator:
+    runs-on: ubuntu-latest
+    env:
+      DETERMINISM_TRACE: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run test:determinism | tee "$RUNNER_TEMP/determinism-26.log"
+      - run: npm run test:golden
+      - uses: actions/setup-node@v4
+        if: github.event_name == 'schedule'
+        with:
+          node-version: "24"
+      - name: Compare Node 24 and 26
+        if: github.event_name == 'schedule'
+        run: |
+          npm run test:determinism | tee "$RUNNER_TEMP/determinism-24.log"
+          npm run test:golden
+          grep '^determinism-hashes ' "$RUNNER_TEMP/determinism-26.log" | sort > "$RUNNER_TEMP/hashes-26"
+          grep '^determinism-hashes ' "$RUNNER_TEMP/determinism-24.log" | sort > "$RUNNER_TEMP/hashes-24"
+          diff -u "$RUNNER_TEMP/hashes-26" "$RUNNER_TEMP/hashes-24"
+  worker:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build && npm run build:e2e
+      - run: npm run e2e -- wp161-worker-determinism
