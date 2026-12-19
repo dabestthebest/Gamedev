@@ -1,0 +1,53 @@
+import { expect, test } from '@playwright/test';
+
+for (const viewport of [
+  { width: 1280, height: 720 },
+  { width: 1024, height: 600 },
+]) {
+  test(`WP-165-AC1 WP-165-AC2 ART-860 ART-870: gesture starts audio and Options persist at ${viewport.width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(viewport);
+    const media: string[] = [];
+    page.on('request', (request) => {
+      if (request.url().includes('/assets/audio/')) media.push(request.url());
+    });
+    await page.goto('/?seed=42');
+    const menu = page.getByText('Game menu', { exact: true });
+    await expect(menu).toBeVisible();
+    expect(media).toEqual([]);
+    await menu.click();
+    await expect.poll(() => media.some((url) => url.endsWith('/reign.mp3'))).toBe(true);
+    await expect.poll(() => media.some((url) => url.endsWith('/ui_click.mp3'))).toBe(true);
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    const options = page.getByRole('dialog', { name: 'Options' });
+    await options.getByRole('button', { name: 'Audio', exact: true }).click();
+    await expect(options.getByLabel('Master volume')).toHaveValue('80');
+    await expect(options.getByLabel(/ambience/i)).toHaveCount(0);
+    await options.getByLabel('Music volume').selectOption('35');
+    await options.getByLabel('Mute music').check();
+    await page.reload();
+    await menu.click();
+    await page.getByRole('button', { name: 'Options', exact: true }).click();
+    await options.getByRole('button', { name: 'Audio', exact: true }).click();
+    await expect(options.getByLabel('Music volume')).toHaveValue('35');
+    await expect(options.getByLabel('Mute music')).toBeChecked();
+    if (process.env.WP165_SCREEN_DIR)
+      await page.screenshot({
+        path: `${process.env.WP165_SCREEN_DIR}/options-${viewport.width}x${viewport.height}.png`,
+      });
+  });
+}
+
+test('WP-165-AC3 ART-850: noaudio keeps the browser silent after a gesture', async ({ page }) => {
+  const media: string[] = [];
+  page.on('request', (request) => {
+    if (request.url().includes('/assets/audio/')) media.push(request.url());
+  });
+  await page.goto('/?noaudio=1');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(media).toHaveLength(0);
+});

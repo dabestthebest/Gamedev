@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import { binding, cameraAction, keyName, lensBindings } from '#client/input/keymap.ts';
+import { useGameAudio } from '#client/boot/audio.ts';
 import type { Binding } from '#client/input/keymap.ts';
 import { cursorDirection, cycleSelection } from '#client/input/mapKeys.ts';
 import { tileNeighbour } from '#core/hex.ts';
@@ -85,6 +86,7 @@ import {
   useNotifications,
 } from '#client/ui/notificationCenter.tsx';
 import { notificationEvents } from '#client/ui/notificationEvents.ts';
+import { notificationSound } from '#client/ui/notificationAudio.ts';
 import type { NotificationTarget } from '#client/ui/notificationEvents.ts';
 import { MissionaryActions } from '#client/ui/missionaryActions.tsx';
 import { GreatPersonActions } from '#client/ui/greatPersonActions.tsx';
@@ -192,6 +194,12 @@ function App() {
   const [game, setGame] = useState(() =>
     createController(setup, rules, workerHost(), undefined, debugEnabled),
   );
+  const [menuAudio, setMenuAudio] = useState(false);
+  const {
+    audio,
+    svg: audioViewport,
+    playInput,
+  } = useGameAudio(root!, game, settings, displayContext, menuAudio);
   const [saveRecords, setSaveRecords] = useState<SaveRecordMeta[]>([]);
   const [persistent, setPersistent] = useState(true);
   const [saveUpgradeBlocked, setSaveUpgradeBlocked] = useState(false);
@@ -217,7 +225,11 @@ function App() {
       })
       .catch(() => setPersistent(false));
   }, []);
-  const [selected, select] = useState<number | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  function select(unit: number | null) {
+    if (unit !== null && unit !== selected) playInput('ui.select');
+    setSelected(unit);
+  }
   const [hudHidden, hideHud] = useState(false);
   const [cursor, setCursor] = useState<number | null>(null);
   const cursorMove = useRef<{ unit: number; tile: number; revision: number } | undefined>(
@@ -316,7 +328,9 @@ function App() {
   async function autoplay(rounds: number) {
     setThinking(true);
     try {
-      await game.autoplay(rounds, (events) => handleBatch(events, true, true));
+      await game.autoplay(rounds, (events, deliveries) =>
+        handleBatch(events, true, true, deliveries),
+      );
     } finally {
       setRevision((value) => value + 1);
       setThinking(false);
@@ -925,6 +939,7 @@ function App() {
     events: GameEvent[],
     ok: boolean,
     saveRound: boolean,
+    deliveries: readonly (readonly GameEvent[])[],
     endingProposals: readonly { id: number }[] = [],
   ) {
     const messages = leaderNotices(events, game.state, human, rules);
@@ -944,6 +959,24 @@ function App() {
       return true;
     });
     notifications.deliver(entries, game.state.meta.turn);
+    const entriesBySeq = new Map<number, typeof entries>();
+    for (const entry of entries) {
+      const group = entriesBySeq.get(entry.seq);
+      if (group) group.push(entry);
+      else entriesBySeq.set(entry.seq, [entry]);
+    }
+    for (const delivery of deliveries) {
+      audio.handleDelivery(delivery, saveRound);
+      const sound = notificationSound(
+        delivery.flatMap(({ seq }) => entriesBySeq.get(seq) ?? []),
+        delivery,
+        audio,
+      );
+      if (sound) audio.play(sound);
+      for (const { seq } of delivery) entriesBySeq.delete(seq);
+    }
+    const checkSound = notificationSound([...entriesBySeq.values()].flat(), [], audio);
+    if (checkSound) audio.play(checkSound);
     if (!ok) return;
     lessons.enqueue(lessonEvents(events, game.state, human, rules));
     if (saveRound && game.state.meta.phase === 'player') {
@@ -1005,6 +1038,10 @@ function App() {
   }
   async function dispatch(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
+    if (!validate(command).ok) playInput('ui.error');
+    else if (command.type === 'EndTurn') playInput('ui.end_turn');
+    else if (command.type === 'RespondProposal' && command.accept) playInput('ui.confirm');
+    else if (confirmedPromise) playInput('ui.confirm');
     if (
       !confirmedPromise &&
       (command.type === 'FoundCity' ||
@@ -1036,7 +1073,7 @@ function App() {
         : [];
     let result;
     try {
-      result = await game.dispatchAsync(command);
+      result = await game.dispatchAsync(command, { includeDeliveries: true });
     } finally {
       setThinking(false);
     }
@@ -1047,6 +1084,7 @@ function App() {
         command.type === 'EndTurn' ||
           (command.type === 'ContinueAfterVictory' &&
             result.events.some(({ type }) => type === 'TurnStarted')),
+        'deliveries' in result ? (result.deliveries ?? []) : [],
         endingProposals,
       );
     const automationNotices =
@@ -1600,6 +1638,7 @@ function App() {
         defaultName={`Turn ${state.meta.turn}`}
         persistent={persistent}
         request={menuRequest}
+        onMenuOpen={setMenuAudio}
         endScreen={endAvailable ? openEndScreen : undefined}
         retire={
           !endAvailable && validate({ type: 'Retire', civ: human }).ok
@@ -1824,6 +1863,7 @@ function App() {
           )}
           {cursor !== null && readout}
           <Board
+            viewportRef={audioViewport}
             edgeScroll={settings.edgeScroll && !thinking}
             cameraAction={(event) =>
               cursor !== null && cursorDirection(event) !== undefined

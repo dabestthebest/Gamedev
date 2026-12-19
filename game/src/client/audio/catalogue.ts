@@ -91,7 +91,7 @@ export const sounds = Object.fromEntries(
   groups.flatMap(([bus, rank, vary, db, ids]) =>
     ids.map((id) => [id, { bus, rank, vary, gain: 10 ** (db / 20) }]),
   ),
-) as Record<SoundId, { bus: 'ui' | 'sfx' | 'music'; rank: number; vary: number; gain: number }>;
+) as Record<SoundId, { bus: Exclude<Bus, 'master'>; rank: number; vary: number; gain: number }>;
 
 export const playlists: Readonly<Record<string, readonly string[]>> = {
   ancient: ['ancient-rite', 'desert-city', 'lord-of-the-land', 'eastern-thought'],

@@ -92,6 +92,7 @@ export { routeOptions } from '#rules/trade/selectors.ts';
 export { partnerTradeGold, routeYields } from '#rules/trade/yields.ts';
 export { eraConstant } from '#rules/eras/ages.ts';
 export { eraTurnNotices } from '#rules/eras/notices.ts';
+export { civEra } from '#rules/tech/selectors.ts';
 export {
   ageLoyaltyPct,
   eraScoreBreakdown,
