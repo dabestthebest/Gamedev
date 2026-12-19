@@ -29,6 +29,7 @@ type Props = {
   needsOrders: ReadonlySet<number>;
   back: string;
   shortcut: string;
+  initialTab?: (typeof tabs)[number] | undefined;
   close(): void;
   city(id: number): void;
   unit(id: number): void;
@@ -114,7 +115,7 @@ function Table({
 
 export function Reports(props: Props) {
   const { state, ctx, civ, needsOrders, close } = props;
-  const [tab, setTab] = useState<(typeof tabs)[number]>('Cities');
+  const [tab, setTab] = useState<(typeof tabs)[number]>(props.initialTab ?? 'Cities');
   const [orders, setOrders] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [working, setWorking] = useState(false);

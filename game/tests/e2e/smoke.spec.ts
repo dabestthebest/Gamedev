@@ -13,6 +13,7 @@ import {
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { lessonContactSave } from '../support/lessonContactSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
+import { noticeJumpSmokeSave } from '../support/noticeJumpSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
@@ -884,6 +885,63 @@ test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see th
   await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
 });
 
+test('WP-121 UI-700: jumping to Great People keeps the open disclosure open', async ({ page }) => {
+  await loadQuickFixture(page, noticeJumpSmokeSave().save);
+  const dashboard = page.locator('details').filter({
+    has: page.locator('summary[data-ui-id="top.greatPeople"]'),
+  });
+  await dashboard.locator('summary[data-ui-id="top.greatPeople"]').click();
+  await expect(dashboard).toHaveAttribute('open', '');
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: /Euclid.*recruited/ })
+    .click();
+  await expect(dashboard).toHaveAttribute('open', '');
+});
+
+test('WP-121 UI-700: a barbarian jump follows a still-visible unit', async ({ page }) => {
+  const { save, current, original } = noticeJumpSmokeSave();
+  await loadQuickFixture(page, save);
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  const board = page.locator('.board-panel > svg');
+  await board.hover();
+  await page.mouse.wheel(0, -600);
+  await page.mouse.wheel(0, -600);
+  const offset = (tile: number) =>
+    board.evaluate((svg: SVGSVGElement, id) => {
+      const group = svg.querySelector(`[data-tile="${id}"]`) as SVGGElement;
+      const center = group.transform.baseVal.getItem(0).matrix.e;
+      const view = svg.viewBox.baseVal;
+      return Math.abs(center - (view.x + view.width / 2));
+    }, tile);
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: 'Barbarians approaching' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Notification log' })).toHaveCount(0);
+  await expect.poll(() => offset(current)).toBeLessThan(1);
+  expect(await offset(original)).toBeGreaterThan(1);
+});
+
+test('WP-121 UI-700: notice jumps move an active keyboard cursor without revealing a fogged unit', async ({
+  page,
+}) => {
+  const { save, original } = noticeJumpSmokeSave(true);
+  await loadQuickFixture(page, save);
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /Tile cursor/ }).click();
+  const cursor = page.locator('[data-cursor="true"]');
+  await expect(cursor).not.toHaveAttribute('data-tile', String(original));
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: 'Barbarians approaching' })
+    .click();
+  await expect(cursor).toHaveAttribute('data-tile', String(original));
+});
+
 test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({
   page,
 }) => {
@@ -1017,10 +1075,29 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
   await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await expect(summary.getByRole('button', { name: /Trade route started/ })).toHaveCount(0);
   await summary.screenshot({ path: info.outputPath('turn-summary.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+    await page.screenshot({
+      path: info.outputPath(`notice-summary-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await page.keyboard.press('Escape');
   await expect(summary).toHaveCount(0);
   await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
   await stack.screenshot({ path: info.outputPath('notification-stack.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.screenshot({
+      path: info.outputPath(`notice-stack-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await page.clock.fastForward(4000);
   await expect(stack).toHaveCount(0);
 
@@ -1032,6 +1109,15 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
     .click();
   await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await log.screenshot({ path: info.outputPath('notification-log.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.screenshot({
+      path: info.outputPath(`notice-log-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await log.getByRole('button', { name: 'Since your last turn' }).click();
   await summary.getByRole('button', { name: 'Rome grew to 2' }).click();
   await expect(

@@ -255,6 +255,7 @@ function App() {
   const options = useOptions(settings, update, notifications.change);
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
   const [reportsOpen, setReportsOpen] = useState(false);
+  const [reportsTab, setReportsTab] = useState<'Gold' | 'Resources'>();
   const [trade, setTrade] = useState<{ initialTrader?: number }>();
   const [tradePreview, setTradePreview] = useState<{
     path: readonly number[];
@@ -849,13 +850,74 @@ function App() {
     if (cityId !== null && !city) showCity(null);
   }, [cityId, city]);
   function jumpToNotification(target: NotificationTarget) {
-    if (target.screen === 'trade') setTrade({});
-    else if (target.screen === 'leader') setDiplomacy({ leader: target.id });
-    else if (target.screen === 'city') {
-      const destination = game.state.cities[target.id];
-      if (!destination || destination.owner !== human) return;
-      showCity(destination.id);
-      setEraJump({ tile: destination.tile });
+    notifications.setSummaryOpen(false);
+    switch (target.screen) {
+      case 'trade':
+        setTrade({});
+        break;
+      case 'leader':
+        setDiplomacy({ leader: target.id });
+        break;
+      case 'tile':
+      case 'unit': {
+        const unit = target.screen === 'unit' ? game.state.units[target.id] : undefined;
+        const tile =
+          unit && (unit.owner === human || game.fog(unit.tile) === 'visible')
+            ? unit.tile
+            : target.tile;
+        if (!game.state.map.tiles[tile] || game.fog(tile) === 'unexplored') break;
+        showCity(null);
+        select(unit?.owner === human ? unit.id : null);
+        if (cursor !== null) inspectCursor(tile);
+        setEraJump({ tile });
+        break;
+      }
+      case 'city': {
+        const city = game.state.cities[target.id];
+        if (!city || city.owner !== human) break;
+        select(null);
+        showCity(city.id);
+        if (cursor !== null) inspectCursor(city.tile);
+        setEraJump({ tile: city.tile });
+        if (target.tab)
+          requestAnimationFrame(() =>
+            main.current
+              ?.querySelector<HTMLButtonElement>(
+                `nav [data-ui-id="city.${target.tab!.toLowerCase()}"]`,
+              )
+              ?.click(),
+          );
+        break;
+      }
+      case 'reports':
+        setReportsTab(target.tab);
+        setReportsOpen(true);
+        break;
+      case 'religion':
+        setReligionDashboardOpen(true);
+        break;
+      case 'eras':
+        setEraOpen(true);
+        break;
+      case 'cityStates':
+        setCityStatesOpen(true);
+        break;
+      case 'victory':
+        setVictoryOpen(true);
+        break;
+      case 'greatPeople': {
+        const dashboard = main.current
+          ?.querySelector('[data-ui-id="top.greatPeople"]')
+          ?.closest('details');
+        if (dashboard) dashboard.open = true;
+        break;
+      }
+      case 'techTree':
+        main.current?.querySelector<HTMLElement>('[data-ui-id="researchChip"]')?.click();
+        break;
+      case 'policies':
+        main.current?.querySelector<HTMLElement>('[data-ui-id="cultureChip"]')?.click();
+        break;
     }
   }
   const noticeKeys = useRef(new Set<string>());
@@ -2712,6 +2774,7 @@ function App() {
       )}
       {reportsOpen && (
         <Reports
+          initialTab={reportsTab}
           state={state}
           ctx={displayContext}
           civ={human}
@@ -2724,15 +2787,20 @@ function App() {
               ),
             )
           }
-          close={() => setReportsOpen(false)}
+          close={() => {
+            setReportsOpen(false);
+            setReportsTab(undefined);
+          }}
           city={(id) => {
             setReportsOpen(false);
+            setReportsTab(undefined);
             select(null);
             showCity(id);
             setEraJump({ tile: state.cities[id]!.tile });
           }}
           unit={(id) => {
             setReportsOpen(false);
+            setReportsTab(undefined);
             showCity(null);
             select(id);
             setEraJump({ tile: state.units[id]!.tile });
