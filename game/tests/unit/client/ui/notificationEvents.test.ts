@@ -66,6 +66,43 @@ test('WP-121 UI-690: a saved pending capture dialog suppresses the city gained n
   expect(project([event])).toMatchObject([{ kind: 'cityGained' }]);
 });
 
+test('WP-121 UI-690: only the wonder the player was racing for escalates', () => {
+  const { state, ctx, origin, destination, tiles } = fixture();
+  const wonder = {
+    type: 'WonderCompleted',
+    city: destination,
+    wonder: 'wonder.pyramids',
+    tile: tiles.B!,
+    civ: 1,
+    turn: 5,
+    seq: 1,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const notices = classifyNotificationEvents(
+    [
+      wonder,
+      {
+        type: 'WonderLost',
+        city: origin,
+        wonder: wonder.wonder,
+        to: 1,
+        refund: 10,
+        turn: 5,
+        seq: 2,
+        seenBy: [0],
+      },
+      { ...wonder, wonder: 'wonder.stonehenge', seq: 3 },
+    ],
+    state,
+    0,
+    cityName,
+    ctx,
+  );
+  expect(
+    notices.filter(({ kind }) => kind === 'wonderCompleted').map(({ escalated }) => escalated),
+  ).toEqual([true, undefined]);
+});
+
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;

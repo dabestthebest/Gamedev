@@ -619,11 +619,12 @@ export function classifyNotificationEvents(
             event.wonder,
             undefined,
             events.some(
-              (e) =>
+              (e, lossIndex) =>
                 e.type === 'WonderLost' &&
                 e.seenBy.includes(human) &&
                 e.to === event.civ &&
-                cityOwnerAt(index, e.city) === human,
+                e.wonder === event.wonder &&
+                cityOwnerAt(lossIndex, e.city) === human,
             ),
           );
         break;
