@@ -115,7 +115,11 @@ export function greatPeopleDashboard(
   );
 }
 
-export function wonderReport(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, viewer: number) {
+export function wonderReport(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  viewer: number,
+) {
   return reportWonders(state, ctx, viewer, (id) => isMet(state, viewer, id));
 }
 

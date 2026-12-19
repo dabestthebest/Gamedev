@@ -64,7 +64,12 @@ export function goldReport(state: State, ctx: Context, viewer: number) {
   return { balance: goldBalance(state, ctx, viewer), upkeep };
 }
 
-export function wonderReport(state: State, ctx: Context, viewer: number, met: (id: number) => boolean) {
+export function wonderReport(
+  state: State,
+  ctx: Context,
+  viewer: number,
+  met: (id: number) => boolean,
+) {
   return ((ctx.rules.order.won ?? []) as readonly WonderId[]).map((id) => {
     const built = state.wonders.built[id];
     if (built)
