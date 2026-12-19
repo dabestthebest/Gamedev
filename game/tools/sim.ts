@@ -10,6 +10,8 @@ import { InvalidOption, parseOptions } from './sim/options.ts';
 import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
 import { simulationSetup } from './sim/setup.ts';
+import { evaluateSmoke } from './sim/smoke.ts';
+import type { GateRow } from './sim/smoke.ts';
 import { quartiles } from './sim/statistics.ts';
 import {
   beliefPickRates,
@@ -30,6 +32,7 @@ type Report = {
     overrides: unknown[];
   };
   games: GameResult['game'][];
+  gates?: GateRow[];
   timing: { runs: unknown[]; games: GameResult['timing'][] };
 };
 const readReport = async (path: string) => JSON.parse(await readFile(path, 'utf8')) as Report;
@@ -94,9 +97,7 @@ function markdown(
       '',
       `Ruleset: ${data.meta.rulesetVersion} (${data.meta.rulesetHash}); overrides: ${JSON.stringify(data.meta.overrides)}`,
       `Games: ${games.length}, victories: ${summary.victories.all.count}, timeouts: ${games.filter(({ outcome }) => outcome === 'timeout').length}, errors: ${errors.length}`,
-      '',
-      '## Gates',
-      'Gate evaluation is not available at this milestone (WP-162/WP-163).',
+      ...section('Gates', data.gates ?? []),
       ...section('Victories', summary.victories),
       ...section('Prince victory types (victory-flow.md)', princeVictoryTypes(games)),
       ...section('Cohort watches', cohortWatches(games, rules.constants.REL!.RELIGIONS_BASE!)),
@@ -300,6 +301,14 @@ export async function main(args: string[]) {
     await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
   }
   const reproArgs = merge.length ? reportArgs(data.meta) : args;
+  if (data.meta.options.gate === 'smoke') {
+    const expected = (
+      !merge.length && only !== undefined
+        ? [only]
+        : Array.from({ length: data.meta.options.games }, (_, g) => g)
+    ).filter((g) => merge.length || !shard || g % shard[1]! === shard[0]! - 1);
+    data.gates = evaluateSmoke(data.games, data.timing.games, expected);
+  }
   for (const { error } of data.games)
     if (error) {
       const command = reproduction(reproArgs, error.g, data.meta.options.seed);
@@ -307,6 +316,17 @@ export async function main(args: string[]) {
     }
   await output(json, JSON.stringify(data, null, 2) + '\n');
   if (report) await output(report, markdown(data, reproArgs, rules, base));
+  if (data.gates) {
+    for (const { gate, metric, status, value, failBand, games } of data.gates) {
+      const message = `${gate} ${status}: ${metric} = ${value ?? 'N/A'} (fail band ${failBand})`;
+      if (status === 'FAIL') {
+        console.error(`ERROR ${message}`);
+        for (const g of games ?? [])
+          console.error(reproduction(reproArgs, g, data.meta.options.seed));
+      } else console.log(message);
+    }
+    return Number(data.gates.some(({ status }) => status === 'FAIL'));
+  }
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
     console.error(

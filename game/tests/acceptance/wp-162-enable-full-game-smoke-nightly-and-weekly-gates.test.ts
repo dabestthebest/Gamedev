@@ -1,0 +1,72 @@
+import { execFile } from 'node:child_process';
+import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
+import { expect, test } from 'vitest';
+import { evaluateSmoke } from '#tools/sim/smoke.ts';
+
+const sim = fileURLToPath(new URL('../../tools/sim.ts', import.meta.url));
+
+test('WP-162-AC1 WP-162-AC2 WP-162-AC4 TEST-510: strict smoke requires ten clean victories and the same timing rows on rerun', () => {
+  const indices = Array.from({ length: 10 }, (_, g) => g);
+  const games = indices.map((g) => ({ g, outcome: 'victory', turn: 350, error: null }) as const);
+  const times = indices.map((g) => ({ g, plans: Array<number>(20).fill(150) }));
+  const evaluate = () => evaluateSmoke(games, times, indices);
+  const first = evaluate();
+  expect(first.map(({ status, value }) => [status, value])).toEqual([
+    ['PASS', 0],
+    ['PASS', 150],
+    ['PASS', 150],
+  ]);
+  expect(evaluate()).toEqual(first);
+  times[3]!.plans[0] = 401;
+  const failures = evaluateSmoke(
+    games.map((game) => (game.g === 7 ? { ...game, outcome: 'timeout', turn: 101 } : game)),
+    times,
+    indices,
+  );
+  expect(failures.map(({ status, value }) => [status, value])).toEqual([
+    ['FAIL', 1],
+    ['PASS', 150],
+    ['FAIL', 401],
+  ]);
+  expect(failures[0]!.games).toEqual([7]);
+  expect(failures[2]!.games).toEqual([3]);
+});
+
+test('WP-162-AC5 WP-162-AC6 TEST-400 TEST-510: CLI validates inputs before writing and retains failed smoke results', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp162-smoke-'));
+  const invoke = (...args: string[]) =>
+    promisify(execFile)(process.execPath, [sim, ...args], { cwd: dir });
+  try {
+    await expect(invoke('--gate', 'smoke', '--max-turns', '0')).rejects.toMatchObject({ code: 2 });
+    expect(await readdir(dir)).toEqual([]);
+    await expect(
+      invoke(
+        '--gate',
+        'smoke',
+        '--size',
+        'small',
+        '--civs',
+        '2',
+        '--max-turns',
+        '1',
+        '--json',
+        'smoke.json',
+        '--report',
+        'smoke.md',
+      ),
+    ).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('npm run sim -- --only 0 --seed 1'),
+    });
+    const report = JSON.parse(await readFile(join(dir, 'smoke.json'), 'utf8'));
+    expect(report.games[0]).toMatchObject({ g: 0, outcome: 'timeout' });
+    expect(report.gates[0]).toMatchObject({ gate: 'TEST-510', status: 'FAIL', games: [0] });
+    expect(await readFile(join(dir, 'smoke.md'), 'utf8')).toContain('## Gates');
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}, 30_000);
