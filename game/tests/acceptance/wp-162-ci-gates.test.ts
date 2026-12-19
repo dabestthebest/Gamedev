@@ -66,7 +66,7 @@ test('WP-162-AC3 TEST-540: update the existing issue and close after two consecu
 });
 
 test('WP-162-AC3 TEST-540: ignore issue tracking markers from non-workflow authors', () => {
-  const [{ number, close }] = gateIssueUpdates(
+  const updates = gateIssueUpdates(
     [gateRow('N02', 'Victory turn', 158, [160, 185])],
     [
       {
@@ -79,6 +79,5 @@ test('WP-162-AC3 TEST-540: ignore issue tracking markers from non-workflow autho
     2,
     'https://example.com/run',
   );
-  expect(number).toBeUndefined();
-  expect(close).toBe(false);
+  expect(updates).toEqual([expect.objectContaining({ number: undefined, close: false })]);
 });
