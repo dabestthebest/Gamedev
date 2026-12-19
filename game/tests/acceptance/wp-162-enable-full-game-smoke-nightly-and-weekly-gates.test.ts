@@ -90,6 +90,12 @@ test('WP-162-AC3 TEST-550: difficulty uses sixty spectator games per level and o
     mapType: 'maptype.continents',
     players: Array.from({ length: 4 }, () => expect.objectContaining({ human: false })),
   });
+  const small = parseOptions(['--gate', 'difficulty', '--size', 'small']).game;
+  expect(simulationSetup(rules, small, 0)).toMatchObject({
+    mapSize: 'mapsize.small',
+    players: Array.from({ length: 3 }, () => expect.objectContaining({ human: false })),
+    cityStateCount: 5,
+  });
   const options = {
     seed: '9000',
     size: 'medium',

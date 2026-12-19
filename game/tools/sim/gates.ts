@@ -417,24 +417,16 @@ export function evaluateDifficulty(
   emperorMin: number,
   chieftainMax: number,
 ) {
-  const rows = [cleanVictories(games, expected)];
   const measure = (difficulty: string, band: Band) => {
     const sample = games.filter(
       ({ setup, outcome }) => setup?.difficulty === difficulty && outcome === 'victory',
     );
     const value = median(sample.map(({ turn }) => turn));
-    return gateRow(
-      'TEST-550',
-      difficulty + ' median victory turn',
-      value,
-      band,
-      band,
-      false,
-      sample.length,
-    );
+    const label = difficulty + ' median victory turn';
+    return gateRow('TEST-550', label, value, band, band, false, sample.length);
   };
   return [
-    ...rows,
+    cleanVictories(games, expected),
     measure('diff.emperor', atLeast(emperorMin)),
     measure('diff.chieftain', atMost(chieftainMax)),
   ];
