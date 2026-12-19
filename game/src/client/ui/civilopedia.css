@@ -1,0 +1,72 @@
+.empire-entry.civilopedia {
+  width: min(75rem, calc(100vw - 2rem));
+  max-width: none;
+  background: var(--panel);
+}
+.pedia-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.pedia-heading h2 {
+  margin: 0 auto 0 0;
+}
+.pedia-columns {
+  display: grid;
+  grid-template-columns: minmax(13rem, 1fr) 2fr;
+  gap: 1rem;
+  height: min(34rem, calc(100dvh - 8rem));
+}
+.pedia-columns > * {
+  overflow: auto;
+  padding: 0.75rem;
+  background: var(--bg);
+  border-radius: 0.5rem;
+}
+.pedia-columns h3 {
+  font-family: var(--font-heading);
+  margin-top: 0;
+}
+.pedia-columns nav input {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0.35rem 0 0.8rem;
+}
+.pedia-columns summary {
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+.pedia-columns ul {
+  list-style: none;
+  margin: 0;
+  padding: 0 0 0 0.6rem;
+}
+.pedia-columns li button {
+  text-align: left;
+  margin: 0.1rem 0;
+}
+.pedia-child {
+  padding-inline-start: 1rem;
+}
+.pedia-columns button[aria-current='page'],
+.pedia-columns :focus-visible {
+  outline: 2px solid var(--active);
+  outline-offset: 2px;
+}
+.pedia-columns dl div {
+  display: flex;
+  gap: 0.75rem;
+  padding-block: 0.2rem;
+}
+.pedia-columns dt {
+  text-transform: capitalize;
+}
+.pedia-columns dd {
+  margin: 0;
+}
+.pedia-links {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
