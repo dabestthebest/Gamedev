@@ -1759,6 +1759,7 @@ function App() {
                 if (cursorMove.current) setNotice('Move cancelled.');
                 closeCursor();
                 setUnitMode(undefined);
+                if (mapMode) changeMapMode(null);
                 return;
               }
               if (activeUnitMode) {

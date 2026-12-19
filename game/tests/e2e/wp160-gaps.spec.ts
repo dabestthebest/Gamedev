@@ -188,3 +188,23 @@ test('WP-160 UI-870: Escape cancels the cursor after clicking Grid', async ({ pa
   await expect(page.locator('[data-cursor="true"]')).toHaveCount(0);
   await expect(settler).toHaveAttribute('aria-pressed', 'true');
 });
+
+test('WP-160 UI-870: right click disarms tile purchase while the cursor is active', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page
+    .locator('.roster')
+    .getByRole('button', { name: /settler/i })
+    .click();
+  await page.keyboard.press('b');
+  await page.keyboard.press(']');
+  await page.keyboard.press('k');
+  const purchase = page.getByRole('button', { name: 'Purchase tiles' });
+  await purchase.click();
+  await expect(purchase).toHaveAttribute('aria-pressed', 'true');
+  const cursor = page.locator('[data-cursor="true"]');
+  await cursor.locator('polygon').first().click({ button: 'right' });
+  await expect(cursor).toHaveCount(0);
+  await expect(purchase).toHaveAttribute('aria-pressed', 'false');
+});
