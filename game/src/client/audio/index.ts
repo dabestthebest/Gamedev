@@ -2,7 +2,7 @@ import type { TileIndex } from '#core/types.ts';
 import type { GameEvent, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import { AudioBuses } from './buses.ts';
-import { combat, sounds } from './catalogue.ts';
+import { audioAssetUrl, combat, sounds } from './catalogue.ts';
 import type { Bus, SoundId } from './catalogue.ts';
 import { Music, ramp } from './music.ts';
 import type { MusicContext } from './music.ts';
@@ -258,7 +258,7 @@ export class WebAudioEngine extends Mixer {
   }
   private async decode(context: AudioContext, id: SoundId) {
     try {
-      const response = await fetch(`/assets/audio/sfx/${id.replace('.', '_')}.mp3`);
+      const response = await fetch(audioAssetUrl('sfx', id.replace('.', '_')));
       if (!response.ok) return;
       const buffer = await context.decodeAudioData(await response.arrayBuffer());
       if (this.context === context) this.buffers.set(id, buffer);
