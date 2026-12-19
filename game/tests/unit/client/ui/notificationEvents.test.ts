@@ -32,6 +32,10 @@ test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => 
   ])
     expect(notices).toContainEqual(expect.objectContaining({ kind: 'inquisitionReady', turn }));
   state.meta.turn++;
+  state.log.entries.push(started);
+  expect(
+    classifyNotificationEvents(state.log.entries, state, 0, cityName, ctx, { history: true }),
+  ).toContainEqual(expect.objectContaining({ kind: 'inquisitionReady', turn, seq: started.seq }));
   expect(
     classifyNotificationEvents([], state, 0, cityName, ctx, { checks: true }),
   ).not.toContainEqual(expect.objectContaining({ kind: 'inquisitionReady' }));

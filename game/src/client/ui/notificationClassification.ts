@@ -244,6 +244,7 @@ export function classifyNotificationEvents(
       case 'TurnStarted':
         if (!options.history && turn === state.meta.turn && state.meta.activeCiv === human)
           checks(seq, turn);
+        else if (options.history && turn < state.meta.turn) inquisitionChecks(seq, turn, index);
         break;
       case 'WarDeclared':
         if (event.target === human) {
@@ -321,32 +322,43 @@ export function classifyNotificationEvents(
   if (options.checks) checks(state.meta.turn * -1, state.meta.turn);
   return entries;
 
+  function inquisitionChecks(seq: number, turn: number, historyIndex?: number) {
+    const cooldown = ctx?.rules.constants.REL?.INQUISITION_COOLDOWN_TURNS;
+    if (cooldown === undefined) return;
+    for (const launch of state.log.entries) {
+      if (
+        launch.type !== 'InquisitionLaunched' ||
+        launch.turn !== turn - cooldown ||
+        launch.civ !== human ||
+        !launch.seenBy.includes(human)
+      )
+        continue;
+      const id = launch.city;
+      if (
+        historyIndex === undefined
+          ? state.cities[id]?.owner !== human ||
+            state.religion.cities[id]?.inquisitionReadyTurn !== null
+          : cityOwnerAt(historyIndex, id) !== human
+      )
+        continue;
+      emit(
+        seq,
+        turn,
+        'inquisitionReady',
+        `${city(id)} can launch an inquisition`,
+        cityTarget(id),
+        String(id),
+        `check:${turn}:inquisitionReady:${id}`,
+      );
+    }
+  }
+
   function checks(seq: number, turn: number) {
     const add = (kind: Kind, text: string, target: NotificationTarget, group = '') =>
       emit(seq, turn, kind, text, target, group, `check:${turn}:${kind}:${group}`);
     if (state.eras.countdown?.startsTurn === turn + 1)
       add('eraLastTurn', 'Last turn of this era', era);
-    const cooldown = ctx?.rules.constants.REL?.INQUISITION_COOLDOWN_TURNS;
-    for (const { id } of ownCities) {
-      const launch = state.log.entries.findLast(
-        (event) =>
-          event.type === 'InquisitionLaunched' &&
-          event.city === id &&
-          event.civ === human &&
-          event.seenBy.includes(human),
-      );
-      if (
-        cooldown !== undefined &&
-        launch?.turn === turn - cooldown &&
-        state.religion.cities[id]?.inquisitionReadyTurn === null
-      )
-        add(
-          'inquisitionReady',
-          `${city(id)} can launch an inquisition`,
-          cityTarget(id),
-          String(id),
-        );
-    }
+    inquisitionChecks(seq, turn);
     for (const deal of reportDeals(state, human)) {
       const other = deal.a === human ? deal.b : deal.a;
       if (deal.end === turn + 1)
