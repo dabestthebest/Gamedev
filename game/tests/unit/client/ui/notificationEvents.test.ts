@@ -4,11 +4,39 @@ import { notificationEvents } from '#client/ui/notificationEvents.ts';
 import { applyCommand, hashState } from '#rules/api.ts';
 import type { GameEvent, GameState } from '#rules/api.ts';
 import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
+import { settlePressure } from '#rules/religion/pressure.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 const cityName = (city: GameState['cities'][number]) => city.customName!;
 
 function fixture() {
+test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
+  const { state, ctx, origin } = fixture();
+  state.meta.activeCiv = 0;
+  state.meta.phase = 'player';
+  const record = state.religion.cities[origin]!;
+  record.pressure['religion.buddhism'] = 100;
+  state.civs[0]!.faith = 10000;
+  expect(applyCommand(state, { type: 'LaunchInquisition', civ: 0, city: origin }, ctx).ok).toBe(
+    true,
+  );
+  const turn = record.inquisitionReadyTurn!;
+  state.meta.turn = turn - 1;
+  settlePressure(state, ctx);
+  expect(record.inquisitionReadyTurn).toBeNull();
+  state.meta.turn = turn;
+  const started: GameEvent = { type: 'TurnStarted', turn, seenBy: [0, 1], seq: 100 };
+  for (const notices of [
+    classifyNotificationEvents([started], state, 0, cityName, ctx),
+    classifyNotificationEvents([], state, 0, cityName, ctx, { checks: true }),
+  ])
+    expect(notices).toContainEqual(expect.objectContaining({ kind: 'inquisitionReady', turn }));
+  state.meta.turn++;
+  expect(
+    classifyNotificationEvents([], state, 0, cityName, ctx, { checks: true }),
+  ).not.toContainEqual(expect.objectContaining({ kind: 'inquisitionReady' }));
+});
+
   const { state, ctx, units, tiles } = makeState(['gAg.gXg.gBg.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },

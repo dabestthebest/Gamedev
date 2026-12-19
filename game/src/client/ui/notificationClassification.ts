@@ -310,14 +310,27 @@ export function classifyNotificationEvents(
       emit(seq, turn, kind, text, target, group, `check:${turn}:${kind}:${group}`);
     if (state.eras.countdown?.startsTurn === turn + 1)
       add('eraLastTurn', 'Last turn of this era', era);
-    for (const { id } of ownCities)
-      if (state.religion.cities[id]?.inquisitionReadyTurn === turn)
+    const cooldown = ctx?.rules.constants.REL?.INQUISITION_COOLDOWN_TURNS;
+    for (const { id } of ownCities) {
+      const launch = state.log.entries.findLast(
+        (event) =>
+          event.type === 'InquisitionLaunched' &&
+          event.city === id &&
+          event.civ === human &&
+          event.seenBy.includes(human),
+      );
+      if (
+        cooldown !== undefined &&
+        launch?.turn === turn - cooldown &&
+        state.religion.cities[id]?.inquisitionReadyTurn === null
+      )
         add(
           'inquisitionReady',
           `${city(id)} can launch an inquisition`,
           cityTarget(id),
           String(id),
         );
+    }
     for (const deal of reportDeals(state, human)) {
       const other = deal.a === human ? deal.b : deal.a;
       if (deal.end === turn + 1)
