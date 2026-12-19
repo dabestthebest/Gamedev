@@ -70,3 +70,36 @@ test('WP-162-AC5 WP-162-AC6 TEST-400 TEST-510: CLI validates inputs before writi
     await rm(dir, { recursive: true });
   }
 }, 30_000);
+
+test('WP-162-AC2 TEST-510 TEST-400: only the merged smoke batch receives a gate verdict', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp162-smoke-shard-'));
+  const invoke = (...args: string[]) =>
+    promisify(execFile)(process.execPath, [sim, ...args], { cwd: dir });
+  try {
+    await invoke(
+      '--gate',
+      'smoke',
+      '--games',
+      '1',
+      '--size',
+      'small',
+      '--civs',
+      '2',
+      '--max-turns',
+      '1',
+      '--shard',
+      '1/1',
+      '--json',
+      'shard.json',
+    );
+    const shard = JSON.parse(await readFile(join(dir, 'shard.json'), 'utf8'));
+    expect(shard.gates).toBeUndefined();
+    expect(shard.games[0]).toMatchObject({ g: 0, outcome: 'timeout' });
+    await expect(invoke('--merge', 'shard.json')).rejects.toMatchObject({
+      code: 1,
+      stderr: expect.stringContaining('ERROR TEST-510 FAIL'),
+    });
+  } finally {
+    await rm(dir, { recursive: true });
+  }
+}, 30_000);

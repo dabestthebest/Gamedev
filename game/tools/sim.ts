@@ -301,12 +301,12 @@ export async function main(args: string[]) {
     await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
   }
   const reproArgs = merge.length ? reportArgs(data.meta) : args;
-  if (data.meta.options.gate === 'smoke') {
+  if (data.meta.options.gate === 'smoke' && (!shard || merge.length)) {
     const expected = (
       !merge.length && only !== undefined
         ? [only]
         : Array.from({ length: data.meta.options.games }, (_, g) => g)
-    ).filter((g) => merge.length || !shard || g % shard[1]! === shard[0]! - 1);
+    );
     data.gates = evaluateSmoke(data.games, data.timing.games, expected);
   }
   for (const { error } of data.games)
@@ -329,6 +329,7 @@ export async function main(args: string[]) {
   }
   if (data.meta.options.gate) {
     const gate = data.meta.options.gate;
+    if (gate === 'smoke' && shard) return 0;
     console.error(
       `ERROR sim: the ${gate} gate is not available at this milestone (${gate === 'landing' ? 'WP-163' : 'WP-162'})`,
     );
