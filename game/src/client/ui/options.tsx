@@ -22,14 +22,24 @@ export function useOptions(
   const dialog = useRef<HTMLDialogElement>(null);
   const [tab, setTab] = useState<Tab>('Gameplay');
   const [conflict, setConflict] = useState<{ action: Binding; other: Binding; shortcut: string }>();
+  const [reserved, setReserved] = useState<string>();
   function rebind(action: Binding, shortcut: string) {
     const other = (Object.keys(bindings) as Binding[]).find(
       (candidate) => candidate !== action && binding(settings.keymap, candidate) === shortcut,
     );
+    const fixed =
+      shortcut === 'Enter'
+        ? 'End turn'
+        : shortcut === 'Shift+Enter'
+          ? 'Force end'
+          : /^[0-6]$/.test(shortcut)
+            ? `Lens ${shortcut}`
+            : undefined;
+    setReserved(other ? undefined : fixed);
     if (other) setConflict({ action, other, shortcut });
     else {
       setConflict(undefined);
-      update({ keymap: { ...settings.keymap, [action]: shortcut } });
+      if (!fixed) update({ keymap: { ...settings.keymap, [action]: shortcut } });
     }
   }
   return {
@@ -52,6 +62,7 @@ export function useOptions(
               aria-pressed={tab === name}
               onClick={() => {
                 setConflict(undefined);
+                setReserved(undefined);
                 setTab(name);
               }}
             >
@@ -146,6 +157,7 @@ export function useOptions(
               </label>
             ))}
         </div>
+        {reserved && <p role="status">Already used by {reserved}.</p>}
         {conflict && (
           <p role="status">
             Already used by {bindingLabel(conflict.other)}.{' '}

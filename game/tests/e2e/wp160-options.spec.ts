@@ -37,6 +37,21 @@ test('WP-160 VIC-910: a five-turn interval autosaves at the start of Turn 6', as
   expect(await savedTurns()).not.toContain(5);
 });
 
+test('WP-160 UI-920: binding conflicts include built-in shortcuts', async ({ page }) => {
+  await page.goto('/');
+  await page.keyboard.press('Escape');
+  await page.getByRole('button', { name: 'Options', exact: true }).click();
+  const options = page.getByRole('dialog', { name: 'Options' });
+  await options.getByRole('button', { name: 'Controls' }).click();
+  const shortcut = options.getByLabel('Civilopedia', { exact: true });
+  await shortcut.press('Enter');
+  await expect(options.getByRole('status')).toContainText('Already used by End turn');
+  await expect(shortcut).toHaveValue('F9');
+  await shortcut.press('1');
+  await expect(options.getByRole('status')).toContainText('Already used by Lens 1');
+  await expect(shortcut).toHaveValue('F9');
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },
