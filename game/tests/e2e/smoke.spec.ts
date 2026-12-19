@@ -13,6 +13,7 @@ import {
 import { layoutSmokeSave } from '../support/layoutSmokeSave.ts';
 import { lessonContactSave } from '../support/lessonContactSave.ts';
 import { missionarySmokeSave } from '../support/missionarySmokeSave.ts';
+import { noticeJumpSmokeSave } from '../support/noticeJumpSmokeSave.ts';
 import { policySmokeSave } from '../support/policySmokeSave.ts';
 import { promiseSmokeSave } from '../support/promiseSmokeSave.ts';
 import { proposalSmokeSave } from '../support/proposalSmokeSave.ts';
@@ -882,6 +883,21 @@ test('WP-121l-AC1 WP-121l-AC2 WP-121l-AC3 UI-560: preview envoy tiers and see th
     geneva.getByText('+10% science in all cities while at peace with all majors — active'),
   ).toBeVisible();
   await page.screenshot({ path: info.outputPath('city-state-bonus-projections.png') });
+});
+
+test('WP-121 UI-700: jumping to Great People keeps the open disclosure open', async ({ page }) => {
+  await loadQuickFixture(page, noticeJumpSmokeSave().save);
+  const dashboard = page.locator('details').filter({
+    has: page.locator('summary[data-ui-id="top.greatPeople"]'),
+  });
+  await dashboard.locator('summary[data-ui-id="top.greatPeople"]').click();
+  await expect(dashboard).toHaveAttribute('open', '');
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: /Euclid.*recruited/ })
+    .click();
+  await expect(dashboard).toHaveAttribute('open', '');
 });
 
 test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({

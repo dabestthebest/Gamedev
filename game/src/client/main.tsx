@@ -900,9 +900,13 @@ function App() {
       case 'victory':
         setVictoryOpen(true);
         break;
-      case 'greatPeople':
-        main.current?.querySelector<HTMLElement>('[data-ui-id="top.greatPeople"]')?.click();
+      case 'greatPeople': {
+        const dashboard = main.current
+          ?.querySelector('[data-ui-id="top.greatPeople"]')
+          ?.closest('details');
+        if (dashboard) dashboard.open = true;
         break;
+      }
       case 'techTree':
         main.current?.querySelector<HTMLElement>('[data-ui-id="researchChip"]')?.click();
         break;
