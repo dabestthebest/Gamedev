@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test';
+import { expect, test, type Page } from '@playwright/test';
 import { autoplayVictory } from '#tests/support/autoplayVictory.ts';
 
 test('WP-153 ARCH-720: browser autoplay exports a replayable command log', async ({ page }) => {
@@ -59,9 +59,7 @@ test('WP-153 ARCH-670 VIC-910: autoplay saves each completed round', async ({ pa
     .toEqual([2, 3]);
 });
 
-test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory opens the end screen and records the Hall of Fame', async ({
-  page,
-}) => {
+async function loadVictoryFixture(page: Page) {
   const { save } = await autoplayVictory(true);
   await page.goto('/?seed=42&debug=1');
   await page.evaluate(
@@ -92,6 +90,32 @@ test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory o
   await page.getByText('Game menu', { exact: true }).click();
   await page.getByRole('button', { name: 'Quickload', exact: true }).click();
   await expect(page.getByRole('status')).toContainText('Loaded Turn 1.');
+}
+
+test('WP-160 UI-220 UI-950: autoplay victory restores the hidden interface', async ({ page }) => {
+  await loadVictoryFixture(page);
+  await page.getByRole('button', { name: /Hide interface/ }).click();
+  await expect(page.getByRole('button', { name: 'Show interface' })).toBeVisible();
+  await page.evaluate(() => {
+    const { __game } = window as Window & {
+      __game?: { autoplay: (rounds: number) => Promise<void> };
+    };
+    return __game!.autoplay(1);
+  });
+  const banner = page.getByRole('dialog', { name: 'Victory banner' });
+  await expect(banner.getByRole('heading', { name: /Victory/ })).toBeVisible();
+  await expect(page.locator('main')).not.toHaveClass(/hud-hidden/);
+  await banner.getByRole('button', { name: 'View end screen' }).click();
+  const end = page.getByRole('region', { name: 'End screen', exact: true });
+  await expect(end).toBeVisible();
+  await end.getByRole('button', { name: 'Main menu' }).click();
+  await expect(page.getByText('Game menu', { exact: true })).toBeVisible();
+});
+
+test('WP-153 VIC-800 WP-158-AC1 WP-158-AC2 WP-158-AC5 UI-950: autoplay victory opens the end screen and records the Hall of Fame', async ({
+  page,
+}) => {
+  await loadVictoryFixture(page);
   const panel = page.getByRole('complementary', { name: 'AI debug overlays' });
   await panel.getByRole('button', { name: 'Autoplay 1 round' }).click();
   const banner = page.getByRole('dialog', { name: 'Victory banner' });

@@ -121,6 +121,30 @@ aside p,
   grid-template-columns: minmax(0, 1fr) 230px;
   gap: 16px;
 }
+.map-key-controls {
+  display: flex;
+  justify-content: end;
+  gap: 0.5rem;
+}
+.tile-cursor-outline {
+  stroke: white;
+  stroke-width: 3px;
+  stroke-dasharray: 5 3;
+  pointer-events: none;
+}
+.hud-hidden > :not(.layout, dialog),
+.hud-hidden .layout > :not(.board-panel),
+.hud-hidden .board-panel > :not(svg, .map-key-controls) {
+  display: none;
+}
+.hud-hidden .layout {
+  grid-template-columns: minmax(0, 1fr);
+}
+.hud-hidden .map-key-controls button {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+}
 .board-panel,
 aside {
   background: var(--panel);

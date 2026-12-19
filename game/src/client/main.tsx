@@ -5,6 +5,8 @@ import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
 import { binding, cameraAction, keyName, lensBindings } from '#client/input/keymap.ts';
 import type { Binding } from '#client/input/keymap.ts';
+import { cursorDirection, cycleSelection } from '#client/input/mapKeys.ts';
+import { tileNeighbour } from '#core/hex.ts';
 import { useSettings } from '#client/state/settings.ts';
 import { advisorWarnings } from '#client/state/advisor.ts';
 import { AdvisorCards, useAdvisorCards } from '#client/ui/advisorCards.tsx';
@@ -40,7 +42,13 @@ import type { HallOfFameRecord } from '#host/persistence/hallOfFame.ts';
 import { IdbSaveStore, MemorySaveStore } from '#host/persistence/store.ts';
 import type { SaveRecordMeta } from '#host/persistence/store.ts';
 import { Board } from '#client/render/board.tsx';
-import { hexagon, hexWidth, rowPitch, tileCenter } from '#client/render/geometry.ts';
+import {
+  hexagon,
+  hexWidth,
+  rowPitch,
+  tileAtCameraCentre,
+  tileCenter,
+} from '#client/render/geometry.ts';
 import { loadMapAtlas } from '#client/render/mapAtlas.ts';
 import type { MapAtlas } from '#client/render/mapAtlas.ts';
 import { strings } from '#client/state/strings.ts';
@@ -48,7 +56,7 @@ import type { TileMark } from '#client/state/tileMark.ts';
 import { MatchMenu } from '#client/ui/matchMenu.tsx';
 import { EndGameScreen, VictoryBanner } from '#client/ui/victoryEnd.tsx';
 import { VictoryProgressScreen } from '#client/ui/victoryProgress.tsx';
-import { CityPanel, cityName } from '#client/ui/cityPanel.tsx';
+import { CityPanel, cityName, cityTabs } from '#client/ui/cityPanel.tsx';
 import { CityStateActions } from '#client/ui/cityStateActions.tsx';
 import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
@@ -167,6 +175,7 @@ const unitOrders = {
   skip: 'skip',
   clearOrder: 'none',
 } as const;
+const hardBlockerOrder = ['captureChoice', 'villageReward', 'freeCityOffer', 'dedication'] as const;
 
 function App() {
   const main = useRef<HTMLElement>(null);
@@ -207,8 +216,15 @@ function App() {
       .catch(() => setPersistent(false));
   }, []);
   const [selected, select] = useState<number | null>(null);
+  const [hudHidden, hideHud] = useState(false);
+  const [cursor, setCursor] = useState<number | null>(null);
+  const cursorMove = useRef<{ unit: number; tile: number; revision: number } | undefined>(
+    undefined,
+  );
   const [cityId, setCityId] = useState<number | null>(null);
   const [encampment, setEncampment] = useState<number | null>(null);
+  const [unitMode, setUnitMode] = useState<{ unit: number; kind: 'move' | 'attack' | 'pillage' }>();
+  const [promotionUnit, setPromotionUnit] = useState<number>();
   const [mapMode, setMapMode] = useState<CityMapMode | null>(null);
   const [pinTile, setPinTile] = useState<number | null>(null);
   const [placement, setPlacement] = useState<ReturnType<typeof districtTiles>[number] | null>(null);
@@ -284,6 +300,7 @@ function App() {
   const canReturnToGame = state.victory.continued && state.meta.phase !== 'ended';
   const continueGame = { type: 'ContinueAfterVictory', civ: human } as const;
   const openEndScreen = useCallback(() => {
+    hideHud(false);
     setEndScreen('end');
     void saves
       .then((store) => store.listHallOfFame())
@@ -345,20 +362,54 @@ function App() {
     lens.colourBlind,
   );
   const legal = game.legal();
+  const blockers = getBlockers(state, human, displayContext);
+  const firstHardBlocker = hardBlockerOrder.find((kind) =>
+    blockers.some((entry) => entry.hard && entry.kind === kind),
+  );
   const [forceEndOpen, setForceEndOpen] = useState(false);
+  const [blockerFocus, focusBlocker] = useState<{ kind: NonNullable<typeof firstHardBlocker> }>();
+  useEffect(() => {
+    if (!blockerFocus || !main.current) return;
+    const root = main.current;
+    const focus = () => {
+      const target =
+        blockerFocus.kind === 'captureChoice'
+          ? '[data-capture-keep] button'
+          : blockerFocus.kind === 'dedication'
+            ? 'input:not(:disabled)'
+            : 'button:not(:disabled)';
+      const control = root.querySelector<HTMLElement>(
+        `[data-ui-id="${blockerFocus.kind}"][open] ${target}`,
+      );
+      if (control) {
+        control.focus();
+        focusBlocker(undefined);
+        return true;
+      }
+      return false;
+    };
+    if (focus()) return;
+    const observer = new MutationObserver(() => {
+      if (focus()) observer.disconnect();
+    });
+    observer.observe(root, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ['open'],
+    });
+    return () => observer.disconnect();
+  }, [blockerFocus]);
   function endTurn(force: boolean, confirmed = false) {
     if (thinking || state.meta.phase !== 'player') return;
-    const blockers = getBlockers(state, human, displayContext);
     if (force) {
-      const hard = ['captureChoice', 'villageReward', 'freeCityOffer', 'dedication'].find((kind) =>
-        blockers.some((entry) => entry.hard && entry.kind === kind),
-      );
+      const hard = firstHardBlocker;
       if (hard) {
+        hideHud(false);
         if (hard === 'captureChoice') minimizeCapture(undefined);
         else if (hard === 'villageReward') minimizeVillage(null);
         else if (hard === 'freeCityOffer') minimizeFreeCity(undefined);
-        const target = hard === 'captureChoice' ? '[data-capture-keep] button' : 'button';
-        main.current?.querySelector<HTMLElement>(`[data-ui-id="${hard}"][open] ${target}`)?.focus();
+        focusBlocker({ kind: hard });
         return;
       }
     }
@@ -375,6 +426,7 @@ function App() {
     !thinking &&
     state.meta.phase === 'player' &&
     state.meta.activeCiv === human &&
+    firstHardBlocker === 'dedication' &&
     !!dedication?.dedicationChoice;
   const [eraOpen, setEraOpen] = useState(false);
   const [eraJump, setEraJump] = useState<{ tile: number }>();
@@ -382,7 +434,7 @@ function App() {
   const villageOffer = state.world.villageOffers[human];
   const [minimizedCapture, minimizeCapture] = useState<string>();
   const capturedCity =
-    !thinking && !showDedication && !villageOffer && state.meta.activeCiv === human
+    !thinking && firstHardBlocker === 'captureChoice' && state.meta.activeCiv === human
       ? Object.values(state.cities).find(({ captureChoice }) => captureChoice?.captor === human)
       : undefined;
   const captureKey = capturedCity && `${gameId}:${capturedCity.id}:${capturedCity.acquired.turn}`;
@@ -390,8 +442,7 @@ function App() {
   const freeCityId = freeCityOffers(state, human)[0];
   const freeCity =
     !thinking &&
-    !showDedication &&
-    !villageOffer &&
+    firstHardBlocker === 'freeCityOffer' &&
     state.meta.activeCiv === human &&
     !capturedCity &&
     freeCityId !== undefined
@@ -568,6 +619,65 @@ function App() {
         : [],
     ),
   );
+  const pillages = legal.filter(
+    (action): action is Extract<Command, { type: 'Pillage' }> =>
+      action.type === 'Pillage' && action.unit === selected,
+  );
+  const upgrade = legal.find((action) => action.type === 'UpgradeUnit' && action.unit === selected);
+  const promotions = legal.filter(
+    (action): action is Extract<Command, { type: 'Promote' }> =>
+      action.type === 'Promote' && action.unit === selected,
+  );
+  const disband = legal.find((action) => action.type === 'DisbandUnit' && action.unit === selected);
+  const activeUnitMode =
+    cityId === null && unitMode?.unit === selected ? unitMode?.kind : undefined;
+  const pillageHere = pillages.find(({ tile }) => tile === unit?.tile);
+  function startUnitMode(kind: NonNullable<typeof unitMode>['kind']) {
+    if (!unit) return;
+    showCity(null);
+    changeMapMode(null);
+    setUnitMode({ unit: unit.id, kind });
+    main.current?.querySelector<SVGSVGElement>('.board-panel > svg')?.focus();
+  }
+  const mapUnitActions = unit
+    ? ([
+        { id: 'move', label: 'Move', enabled: moves.size > 0, action: () => startUnitMode('move') },
+        {
+          id: 'attack',
+          label: 'Attack',
+          enabled: attacks.length > 0,
+          action: () => startUnitMode('attack'),
+        },
+        {
+          id: 'pillage',
+          label: 'Pillage',
+          enabled: pillages.length > 0,
+          action: () =>
+            pillageHere ? void run(pillageHere, 'Tile pillaged.') : startUnitMode('pillage'),
+        },
+        {
+          id: 'upgrade',
+          label: 'Upgrade',
+          enabled: !!upgrade,
+          action: () => upgrade && void run(upgrade, 'Unit upgraded.'),
+        },
+        {
+          id: 'promote',
+          label: 'Promote',
+          enabled: promotions.length > 0,
+          action: () => setPromotionUnit(unit.id),
+        },
+        {
+          id: 'disband',
+          label: 'Disband',
+          enabled: !!disband,
+          action: () => {
+            if (disband && window.confirm('Disband this unit?'))
+              void run(disband, 'Unit disbanded.');
+          },
+        },
+      ] as const)
+    : [];
   const unitShortcuts = unit
     ? (Object.keys(unitOrders) as (keyof typeof unitOrders)[]).flatMap((action) => {
         const alternatives: readonly ('sleep' | 'automate')[] =
@@ -583,6 +693,15 @@ function App() {
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
+  function openProduction(id: number) {
+    const detail = main.current?.querySelector<HTMLDetailsElement>(
+      `details[data-production-city="${id}"]`,
+    );
+    if (detail) {
+      detail.open = true;
+      detail.querySelector('summary')?.focus();
+    }
+  }
   const districtMode = mapMode?.kind === 'district' ? mapMode.id : undefined;
   const known = (tile: number) => game.fog(tile) !== 'unexplored';
   const purchases =
@@ -666,6 +785,16 @@ function App() {
     inspection && game.fog(inspection.tile) === inspection.fog
       ? { ...inspection.mark, ...(inspectedPin && { pin: inspectedPin }) }
       : undefined;
+  const readout = inspectedMark && inspectedTile !== null && (
+    <MapReadout
+      key={inspectedTile}
+      tile={inspectedTile}
+      mark={inspectedMark}
+      rules={rules}
+      focus={cursor === null}
+      open={civilopedia.open}
+    />
+  );
   const mapAttacks = mapMode
     ? []
     : encampment === null
@@ -675,6 +804,39 @@ function App() {
       : strikes.filter(
           (strike) => strike.type === 'EncampmentStrike' && strike.district === encampment,
         );
+  function selectMapTile(tile: number) {
+    const occupant = own.find((entry) => entry.tile === tile);
+    select(occupant?.id ?? null);
+    showCity(occupant ? null : (cities.find((entry) => entry.tile === tile)?.id ?? null));
+  }
+  function inspectCursor(tile: number) {
+    setCursor(tile);
+    cursorMove.current = undefined;
+    setPendingAttack(null);
+    const fog = game.fog(tile);
+    const mark = { ...(fog === 'unexplored' ? undefined : marks.get(tile)) };
+    delete mark.pin;
+    inspectTile({ tile, mark, fog });
+  }
+  function closeCursor() {
+    setCursor(null);
+    cursorMove.current = undefined;
+    setPendingAttack(null);
+    inspectTile(null);
+  }
+  function toggleCursor() {
+    if (cursor !== null) return closeCursor();
+    const board = main.current?.querySelector<SVGSVGElement>('.board-panel > svg');
+    if (!board) return;
+    changeMapMode(null);
+    setUnitMode(undefined);
+    inspectCursor(
+      city?.tile ??
+        unit?.tile ??
+        tileAtCameraCentre(board.viewBox.baseVal, state.map.width, state.map.height),
+    );
+    board.focus({ preventScroll: true });
+  }
   async function place(entry: NonNullable<typeof placement>, skip: boolean) {
     setPlacement(null);
     if (skip) update({ confirmDistrictPlacement: false });
@@ -719,6 +881,7 @@ function App() {
         summary: endGameSummary(finishedState, displayContext, playSeconds),
       });
       setVictoryOpen(false);
+      hideHud(false);
       setEndScreen('banner');
       setDiplomacy(undefined);
       setLeaderMessages([]);
@@ -897,11 +1060,15 @@ function App() {
     function keydown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
       const key = keyName(event);
+      const mapFocus =
+        event.target === document.body ||
+        (event.target instanceof Element && !!event.target.closest('.board-panel > svg'));
       const editing =
         event.target instanceof Element &&
         !!event.target.closest('input, textarea, select, [contenteditable]');
       if (
         key === 'Space' &&
+        (cursor === null || !mapFocus) &&
         event.target instanceof Element &&
         event.target.closest('button, summary, a[href], [role="button"]') &&
         !(
@@ -949,6 +1116,126 @@ function App() {
           else if (canReturnToGame) setEndScreen(undefined);
         }
         return;
+      }
+      if (!editing && !menu?.open) {
+        if (key === shortcut('hideInterface')) {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (!hudHidden) closeCursor();
+            hideHud(!hudHidden);
+          }
+          return;
+        }
+        if (hudHidden) {
+          if (key === shortcut('forceEnd') && firstHardBlocker) {
+            event.preventDefault();
+            if (!event.repeat) endTurn(true);
+          }
+          return;
+        }
+        if (key === shortcut('cursor')) {
+          event.preventDefault();
+          if (!event.repeat) toggleCursor();
+          return;
+        }
+        if (cursor !== null && key === shortcut('back')) {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (cursorMove.current) setNotice('Move cancelled.');
+            closeCursor();
+          }
+          return;
+        }
+        const direction = cursorDirection(event);
+        if (
+          cursor !== null &&
+          mapFocus &&
+          (direction !== undefined || key === 'Enter' || key === 'Space')
+        ) {
+          event.preventDefault();
+          if (direction !== undefined) {
+            const tile = tileNeighbour(cursor, direction, state.map.width, state.map.height);
+            if (tile !== null) inspectCursor(tile);
+          } else if (!event.repeat) {
+            if (key === 'Space' || !unit) {
+              cursorMove.current = undefined;
+              setPendingAttack(null);
+              selectMapTile(cursor);
+            } else if (!unavailable && targeting?.target === cursor && (preview || captureTarget)) {
+              void run(
+                targeting,
+                captureTarget ? `${cityName(captureTarget)} captured.` : 'Attack resolved.',
+              );
+            } else if (!unavailable) {
+              const attack =
+                activeUnitMode !== 'move' &&
+                activeUnitMode !== 'pillage' &&
+                attacks.find(({ target }) => target === cursor);
+              const move =
+                activeUnitMode !== 'attack' && activeUnitMode !== 'pillage' && moves.get(cursor);
+              if (activeUnitMode === 'pillage') {
+                const pillage = pillages.find(({ tile }) => tile === cursor);
+                if (pillage) {
+                  setUnitMode(undefined);
+                  void run(pillage, 'Tile pillaged.');
+                }
+              } else if (attack) {
+                setUnitMode(undefined);
+                setPendingAttack(attack);
+              } else if (
+                move &&
+                cursorMove.current?.unit === unit.id &&
+                cursorMove.current.tile === cursor &&
+                cursorMove.current.revision === revision
+              ) {
+                cursorMove.current = undefined;
+                setUnitMode(undefined);
+                void run(move, `Unit moved to tile ${cursor}.`);
+              } else if (move) {
+                cursorMove.current = { unit: unit.id, tile: cursor, revision };
+                setNotice(`Move to tile ${cursor}: press Enter again to confirm.`);
+              } else if (!activeUnitMode) selectMapTile(cursor);
+            }
+          }
+          return;
+        }
+        if (city && key && /^[1-6]$/.test(key)) {
+          event.preventDefault();
+          const tab = cityTabs[Number(key) - 1]!;
+          main.current
+            .querySelector<HTMLButtonElement>(`nav [data-ui-id="city.${tab.toLowerCase()}"]`)
+            ?.click();
+          return;
+        }
+        const nativeTab = key === 'Tab' || key === 'Shift+Tab';
+        if (
+          (key === shortcut('cycleSelection') || key === shortcut('reverseSelection')) &&
+          (nativeTab
+            ? event.target === document.body ||
+              (event.target instanceof Element && event.target.matches('.board-panel > svg'))
+            : mapFocus || (event.target instanceof Element && event.target.closest('.roster')))
+        ) {
+          const entries = [
+            ...blockers.flatMap(({ kind, unit }) =>
+              kind === 'unitsNeedOrders' && unit !== undefined ? [`u:${unit}`] : [],
+            ),
+            ...cities.map(({ id }) => `c:${id}`),
+          ];
+          const next = cycleSelection(
+            entries,
+            city ? `c:${city.id}` : unit ? `u:${unit.id}` : undefined,
+            key === shortcut('cycleSelection') ? 1 : -1,
+            !nativeTab,
+          );
+          if (!next) return;
+          event.preventDefault();
+          const id = Number(next.slice(2));
+          setPendingAttack(null);
+          select(next.startsWith('u:') ? id : null);
+          showCity(next.startsWith('c:') ? id : null);
+          main.current.querySelector<SVGSVGElement>('.board-panel > svg')?.focus();
+          return;
+        }
       }
       if (key !== shortcut('back') || editing) {
         if (!key || editing) return;
@@ -1032,10 +1319,14 @@ function App() {
               ]!,
             );
           }
-        } else if (city && (key === shortcut('previousCity') || key === shortcut('nextCity'))) {
+        } else if (key === shortcut('previousCity') || key === shortcut('nextCity')) {
           event.preventDefault();
           const direction = key === shortcut('nextCity') ? 1 : -1;
-          showCity(cities[(cityPosition + cities.length + direction) % cities.length]!.id);
+          const next = cycleSelection(cities, city, direction);
+          if (next) {
+            select(null);
+            showCity(next.id);
+          }
         } else if (key === shortcut('centreCapital') || key === shortcut('centreSelection')) {
           event.preventDefault();
           const capital = state.civs[human]?.capital;
@@ -1058,10 +1349,14 @@ function App() {
           } else if (unit && !unavailable) {
             const action =
               unitShortcuts.find((entry) => key === shortcut(entry.action))?.action ??
+              mapUnitActions.find((entry) => key === shortcut(entry.id))?.id ??
               (key === shortcut('foundCity') ? 'foundCity' : undefined);
             if (action) {
               event.preventDefault();
-              main.current.querySelector<HTMLButtonElement>(`[data-ui-id="${action}"]`)?.click();
+              if (!event.repeat)
+                main.current
+                  .querySelector<HTMLButtonElement>(`button[data-ui-id="${action}"]`)
+                  ?.click();
             }
           }
         }
@@ -1070,7 +1365,11 @@ function App() {
       if (notifications.summaryOpen) notifications.setSummaryOpen(false);
       else if (menu?.open) menu.open = false;
       else if (encampment !== null) setEncampment(null);
-      else if (mapMode) changeMapMode(null);
+      else if (promotionUnit !== undefined) setPromotionUnit(undefined);
+      else if (activeUnitMode) {
+        setUnitMode(undefined);
+        setPendingAttack(null);
+      } else if (mapMode) changeMapMode(null);
       else if (
         inspectedTile !== null &&
         inspectedMark &&
@@ -1094,7 +1393,11 @@ function App() {
   });
 
   return (
-    <main ref={main} data-revision={revision} class={endScreen ? 'victory-ended' : undefined}>
+    <main
+      ref={main}
+      data-revision={revision}
+      class={[endScreen && 'victory-ended', hudHidden && 'hud-hidden'].filter(Boolean).join(' ')}
+    >
       <header>
         <div>
           <p class="eyebrow">Strategy sandbox</p>
@@ -1247,6 +1550,10 @@ function App() {
           showCity(null);
           setPendingAttack(null);
           inspectTile(null);
+          closeCursor();
+          setUnitMode(undefined);
+          setPromotionUnit(undefined);
+          hideHud(false);
           setGameId(crypto.randomUUID());
           setStarted(performance.now());
           setElapsed(0);
@@ -1292,7 +1599,9 @@ function App() {
           select(null);
           showCity(null);
           setPendingAttack(null);
-          inspectTile(null);
+          closeCursor();
+          setUnitMode(undefined);
+          setPromotionUnit(undefined);
           setNotice(`Loaded Turn ${game.state.meta.turn}.`);
           setRevision((n) => n + 1);
         }}
@@ -1325,7 +1634,37 @@ function App() {
         />
       )}
       <div class="layout">
-        <section class="board-panel" aria-label="World map" data-ui-id="move">
+        <section class="board-panel" aria-label="World map">
+          <div class="map-key-controls" data-ui-id="mapControls">
+            {!hudHidden && (
+              <button
+                type="button"
+                aria-pressed={cursor !== null}
+                aria-keyshortcuts={shortcut('cursor')}
+                onClick={toggleCursor}
+              >
+                Tile cursor <kbd>{shortcut('cursor')}</kbd>
+              </button>
+            )}
+            <button
+              type="button"
+              aria-label={hudHidden ? 'Show interface' : undefined}
+              title={hudHidden ? `Show interface (${shortcut('hideInterface')})` : undefined}
+              aria-keyshortcuts={shortcut('hideInterface')}
+              onClick={() => {
+                if (!hudHidden) closeCursor();
+                hideHud(!hudHidden);
+              }}
+            >
+              {hudHidden ? (
+                '◉'
+              ) : (
+                <>
+                  Hide interface <kbd>{shortcut('hideInterface')}</kbd>
+                </>
+              )}
+            </button>
+          </div>
           <div class="board-title">
             <h2>{contentLabel(state.meta.setup.mapType)}</h2>
             <span>
@@ -1361,9 +1700,14 @@ function App() {
               }}
             />
           )}
+          {cursor !== null && readout}
           <Board
             edgeScroll={settings.edgeScroll && !thinking}
-            cameraAction={(event) => cameraAction(settings.keymap, event)}
+            cameraAction={(event) =>
+              cursor !== null && cursorDirection(event) !== undefined
+                ? undefined
+                : cameraAction(settings.keymap, event)
+            }
             ownerEmblems={
               settings.ownerEmblems === 'On' ||
               (settings.ownerEmblems === 'Auto' && settings.colourBlind !== 'Off')
@@ -1386,8 +1730,17 @@ function App() {
             grid={lens.toggles.grid}
             human={human}
             selected={city?.tile ?? unit?.tile ?? null}
+            cursor={cursor}
             jump={eraJump}
-            targets={new Set(!mapMode && encampment === null ? moves.keys() : [])}
+            targets={
+              new Set(
+                activeUnitMode === 'pillage'
+                  ? pillages.map(({ tile }) => tile)
+                  : !mapMode && encampment === null && activeUnitMode !== 'attack'
+                    ? moves.keys()
+                    : [],
+              )
+            }
             modeTargets={
               mapMode
                 ? (tile) =>
@@ -1396,9 +1749,27 @@ function App() {
                       : !!purchases?.has(tile) || placements.some((entry) => entry.tile === tile)
                 : undefined
             }
-            attackTargets={new Set(mapAttacks.map(({ target }) => target))}
+            attackTargets={
+              new Set(
+                !activeUnitMode || activeUnitMode === 'attack'
+                  ? mapAttacks.map(({ target }) => target)
+                  : [],
+              )
+            }
             fog={game.fog}
             contextAction={(tile) => {
+              if (cursor !== null) {
+                if (cursorMove.current) setNotice('Move cancelled.');
+                closeCursor();
+                setUnitMode(undefined);
+                if (mapMode) changeMapMode(null);
+                return;
+              }
+              if (activeUnitMode) {
+                setUnitMode(undefined);
+                setPendingAttack(null);
+                return;
+              }
               if (encampment !== null) {
                 setEncampment(null);
                 return;
@@ -1422,6 +1793,14 @@ function App() {
               if (move) void run(move, `Unit moved to tile ${tile}.`);
             }}
             choose={(tile, modifiers) => {
+              if (activeUnitMode === 'pillage') {
+                const command = pillages.find((entry) => entry.tile === tile);
+                if (command) {
+                  setUnitMode(undefined);
+                  void run(command, 'Tile pillaged.');
+                }
+                return;
+              }
               if (encampment !== null) {
                 const strike = mapAttacks.find(({ target }) => target === tile);
                 if (strike) {
@@ -1455,16 +1834,21 @@ function App() {
               }
               if (!mapMode && city && suggestions?.some((suggestion) => suggestion.tile === tile))
                 return;
-              const attack = mapAttacks.find(({ target }) => target === tile);
+              const attack =
+                activeUnitMode !== 'move' && mapAttacks.find(({ target }) => target === tile);
               if (attack) {
+                setUnitMode(undefined);
                 setPendingAttack(attack);
                 return;
               }
               if (mapMode) return;
+              if (activeUnitMode === 'attack') return;
               setPendingAttack(null);
               const move = moves.get(tile);
-              if (move) run(move, `Unit moved to tile ${tile}.`);
-              else {
+              if (move) {
+                setUnitMode(undefined);
+                void run(move, `Unit moved to tile ${tile}.`);
+              } else {
                 showCity(cities.find((entry) => entry.tile === tile)?.id ?? null);
                 select(own.find((entry) => entry.tile === tile)?.id ?? null);
               }
@@ -1497,17 +1881,42 @@ function App() {
             <span>Explored fog</span>
             <span>Unexplored</span>
           </div>
-          {inspectedMark && inspectedTile !== null && (
-            <MapReadout
-              key={inspectedTile}
-              tile={inspectedTile}
-              mark={inspectedMark}
-              rules={rules}
-              open={civilopedia.open}
-            />
-          )}
+          {cursor === null && readout}
         </section>
         <aside aria-label="Turn controls">
+          {mapUnitActions.map(({ id, label, enabled, action }) => (
+            <button
+              type="button"
+              key={id}
+              data-ui-id={id}
+              disabled={!enabled || !!unavailable}
+              aria-keyshortcuts={shortcut(id)}
+              onClick={action}
+            >
+              {label} <kbd>{shortcut(id)}</kbd>
+            </button>
+          ))}
+          {unit && promotionUnit === unit.id && (
+            <section data-ui-id="promotion" aria-label="Promotion">
+              {promotions.map((command) => (
+                <ActionButton
+                  key={command.promotion}
+                  action={command}
+                  validate={validate}
+                  unavailable={unavailable}
+                  dispatch={(action) => {
+                    setPromotionUnit(undefined);
+                    void run(action, 'Unit promoted.');
+                  }}
+                >
+                  {contentLabel(command.promotion)}
+                </ActionButton>
+              ))}
+              <button type="button" onClick={() => setPromotionUnit(undefined)}>
+                Cancel promotion
+              </button>
+            </section>
+          )}
           {!city && !endScreen && !thinking && (
             <AdvisorCards
               cards={advisor.cards}
@@ -1771,6 +2180,7 @@ function App() {
               disabled={thinking || !!city.captureChoice}
               position={cityPosition}
               count={cities.length}
+              production={() => openProduction(city.id)}
               close={() => showCity(null)}
               step={(offset) =>
                 showCity(cities[(cityPosition + cities.length + offset) % cities.length]!.id)
@@ -1802,7 +2212,7 @@ function App() {
             </button>
           ))}
           {cities.map((city) => (
-            <details key={city.id}>
+            <details key={city.id} data-production-city={city.id}>
               <summary data-ui-id="city.production">Production · {cityName(city)}</summary>
               <p>
                 Queue:{' '}
@@ -1996,24 +2406,27 @@ function App() {
               choose={(command) => void run(command, 'Dedication chosen.')}
             />
           )}
-          {!showDedication && !thinking && villageOffer && villageChoices.length > 0 && (
-            <VillageReward
-              key={villageOffer.tile}
-              rules={rules}
-              validate={validate}
-              openSource={civilopedia.open}
-              choices={villageChoices}
-              excluded={
-                lastVillageReward && !villageOffer.options.includes(lastVillageReward)
-                  ? lastVillageReward
-                  : undefined
-              }
-              minimized={minimizedVillage === villageOffer}
-              minimize={(value) => minimizeVillage(value ? villageOffer : null)}
-              cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
-              choose={(command, message) => void run(command, message)}
-            />
-          )}
+          {firstHardBlocker === 'villageReward' &&
+            !thinking &&
+            villageOffer &&
+            villageChoices.length > 0 && (
+              <VillageReward
+                key={villageOffer.tile}
+                rules={rules}
+                validate={validate}
+                openSource={civilopedia.open}
+                choices={villageChoices}
+                excluded={
+                  lastVillageReward && !villageOffer.options.includes(lastVillageReward)
+                    ? lastVillageReward
+                    : undefined
+                }
+                minimized={minimizedVillage === villageOffer}
+                minimize={(value) => minimizeVillage(value ? villageOffer : null)}
+                cityName={(id) => (state.cities[id] ? cityName(state.cities[id]!) : 'City')}
+                choose={(command, message) => void run(command, message)}
+              />
+            )}
           {capturedCity && (
             <CapturePrompt
               key={captureKey}
