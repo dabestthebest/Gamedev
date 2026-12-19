@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
+  await page.goto('/');
+  const lesson = page.getByRole('region', { name: 'Found your capital' });
+  await expect(lesson).toBeVisible();
+  await page.reload();
+  await expect(lesson).toBeVisible();
+  await lesson.getByRole('button', { name: 'Got it' }).click();
+  await page.reload();
+  await expect(lesson).toBeHidden();
+});
+
 for (const viewport of [
   { width: 1280, height: 720 },
   { width: 1024, height: 600 },
