@@ -4,6 +4,7 @@ import { researchCost, researchPath } from '#rules/api.ts';
 import type { Command, GameState } from '#rules/api.ts';
 import { empireName, eurekaDescriptions } from './empireContent.ts';
 import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
+import type { PediaOptions } from './civilopedia.tsx';
 import { Num } from './num.tsx';
 import { ActionButton } from './actionButton.tsx';
 
@@ -59,6 +60,7 @@ export function ResearchTree({
   disabled,
   validate,
   submit,
+  pediaOptions,
 }: {
   state: Readonly<GameState>;
   rules: Ruleset;
@@ -66,10 +68,24 @@ export function ResearchTree({
   disabled: boolean;
   validate: Parameters<typeof ActionButton>[0]['validate'];
   submit(command: Research, message: string): void;
+  pediaOptions?: PediaOptions;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const viewport = useRef<HTMLDivElement>(null);
-  const encyclopedia = useCivilopedia(rules, 'Back to technology');
+  const jump = pediaOptions?.jump;
+  const encyclopedia = useCivilopedia(
+    rules,
+    'Back to technology',
+    jump
+      ? {
+          ...pediaOptions,
+          jump(tile) {
+            dialog.current?.close();
+            jump(tile);
+          },
+        }
+      : pediaOptions,
+  );
   const [search, setSearch] = useState('');
   const research = state.tech.civs[civ];
   const queue = research?.queue ?? [];
@@ -116,7 +132,7 @@ export function ResearchTree({
   }
   return (
     <>
-      <button type="button" onClick={open}>
+      <button type="button" data-ui-id="researchChip" onClick={open}>
         Research tree
       </button>
       <dialog

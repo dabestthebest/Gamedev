@@ -50,6 +50,7 @@ export function Board({
   inspect,
   renderMark,
   grid = true,
+  ownerEmblems = false,
 }: {
   state: Readonly<GameState>;
   atlas?: MapAtlas | undefined;
@@ -66,6 +67,7 @@ export function Board({
   inspect?(tile: number | null): void;
   renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
+  ownerEmblems?: boolean;
 }) {
   const { map } = state;
   const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
@@ -128,6 +130,7 @@ export function Board({
         const city =
           visible === 'visible' && entry.city !== null ? state.cities[entry.city] : undefined;
         const memory = visible === 'fogged' ? state.civs[human]?.seen[tile] : undefined;
+        const owner = visible === 'visible' ? entry.owner : memory?.owner;
         const mark = known ? marks?.get(tile) : undefined;
         const modeTarget = modeTargets?.(tile);
         const baseTerrain = known ? entry.terrain : undefined;
@@ -272,6 +275,7 @@ export function Board({
             )}
             {stack.length > 0 && (
               <g pointer-events="none">
+                <title>{stack.map((unit) => `${unit.hp} HP`).join(', ')}</title>
                 <rect
                   x="-11"
                   y="2"
@@ -284,6 +288,13 @@ export function Board({
                   {stack.map((u) => u.type.split('.')[1]?.[0]?.toUpperCase()).join('·')}
                 </text>
               </g>
+            )}
+            {ownerEmblems && (stack.length > 0 || owner != null) && (
+              <text x="-14" y="-6" class="owner-emblem" pointer-events="none">
+                {[...new Set(stack.length ? stack.map((unit) => unit.owner) : [owner!])]
+                  .map((id) => id + 1)
+                  .join('·')}
+              </text>
             )}
           </g>
         );

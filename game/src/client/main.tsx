@@ -3,6 +3,10 @@ import { render } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
+import { binding, keyName } from '#client/input/keymap.ts';
+import type { Binding } from '#client/input/keymap.ts';
+import { useSettings } from '#client/state/settings.ts';
+import { useOptions } from '#client/ui/options.tsx';
 import {
   applyCommand,
   captureLoyaltyPreview,
@@ -10,6 +14,7 @@ import {
   endGameSummary,
   freeCityJoinPreview,
   freeCityOffers,
+  getBlockers,
   greatPeopleDashboard,
   promiseBreaks,
   religionDashboard,
@@ -143,31 +148,6 @@ function workerHost() {
     return undefined;
   }
 }
-function shouldConfirmPolicy() {
-  try {
-    return localStorage.getItem('confirmPolicy') !== 'off';
-  } catch {
-    return true;
-  }
-}
-
-function rememberPolicyConfirmationOptOut() {
-  try {
-    localStorage.setItem('confirmPolicy', 'off');
-  } catch {
-    // Keep asking when the preference cannot be saved.
-  }
-}
-
-function districtConfirmationRequired(skip = false) {
-  try {
-    if (skip) localStorage.setItem('confirmDistrictPlacement', 'false');
-    return localStorage.getItem('confirmDistrictPlacement') !== 'false';
-  } catch {
-    return true;
-  }
-}
-
 const root = document.getElementById('app');
 if (!root) throw new Error('Missing app mount element');
 
@@ -175,6 +155,8 @@ type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike
 type PolicyAdoption = Extract<Command, { type: 'AdoptPolicy' }>;
 
 function App() {
+  const { settings, update } = useSettings();
+  const shortcut = (action: Binding) => binding(settings.keymap, action);
   const [atlas, setAtlas] = useState<MapAtlas | undefined>();
   useEffect(() => {
     void loadMapAtlas(import.meta.env.BASE_URL)
@@ -236,7 +218,8 @@ function App() {
   const [diplomacy, setDiplomacy] = useState<{ request?: DealRequest; leader?: number }>();
   const [diplomacyReply, setDiplomacyReply] = useState('');
   const [leaderMessages, setLeaderMessages] = useState<LeaderNotice[]>([]);
-  const notifications = useNotifications();
+  const notifications = useNotifications(settings.notif, (notif) => update({ notif }));
+  const options = useOptions(settings, update, notifications.change);
   const [cityStatesOpen, setCityStatesOpen] = useState(false);
   const [trade, setTrade] = useState<{ initialTrader?: number }>();
   const [tradePreview, setTradePreview] = useState<{
@@ -306,8 +289,9 @@ function App() {
     if (debugEnabled) return installGameDebug(game, autoplay);
   }, [game, gameId, elapsed, started]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
-  const civilopedia = useCivilopedia(rules, 'Close', {
-    location(id) {
+  const pediaOptions = {
+    seen: settings.lessonsSeen,
+    location(id: string) {
       const units = Object.values(state.units).filter(
         (unit) => unit.owner === human && unit.type === id,
       );
@@ -326,11 +310,12 @@ function App() {
       );
       return tile === -1 ? undefined : tile;
     },
-    jump: (tile) => setEraJump({ tile }),
-  });
+    jump: (tile: number) => setEraJump({ tile }),
+  };
+  const civilopedia = useCivilopedia(rules, 'Close', pediaOptions);
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
-  const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
+  const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined, settings, update);
   const [districtFilter, selectDistrict] = useState('');
   const marks = lensMarks(
     state,
@@ -344,6 +329,18 @@ function App() {
     lens.colourBlind,
   );
   const legal = game.legal();
+  function endTurn(force: boolean) {
+    const action = { type: 'EndTurn', civ: human, force } as const;
+    if (thinking || !validate(action).ok) return;
+    if (
+      force &&
+      settings.confirmForceEnd &&
+      getBlockers(state, human, displayContext).some(({ hard }) => !hard) &&
+      !window.confirm('Some units or cities still need orders. End the turn anyway?')
+    )
+      return;
+    void run(action, 'New turn started.');
+  }
   const dedication = state.eras.civs[human];
   const showDedication =
     !thinking &&
@@ -579,7 +576,7 @@ function App() {
         );
   async function place(entry: NonNullable<typeof placement>, skip: boolean) {
     setPlacement(null);
-    if (skip) districtConfirmationRequired(true);
+    if (skip) update({ confirmDistrictPlacement: false });
     if (await submitPlacement(entry, run)) changeMapMode(null);
   }
   useEffect(() => {
@@ -654,7 +651,10 @@ function App() {
           .then(setHall)
           .catch(() => setNotice('Hall of Fame save failed.'));
     }
-    if ((saveRound || gameEnded) && game.state.civs[human]?.isHuman)
+    if (
+      (gameEnded || (saveRound && (game.state.meta.turn - 1) % settings.autosaveInterval === 0)) &&
+      game.state.civs[human]?.isHuman
+    )
       void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function run(command: Command, message: string, confirmedPromise = false) {
@@ -750,6 +750,12 @@ function App() {
       ].join(' '),
     );
     if (result.ok && command.type === 'FoundCity') select(null);
+    if (result.ok && settings.autoCycleUnits && command.type !== 'EndTurn' && 'unit' in command) {
+      const next = getBlockers(game.state, human, displayContext).find(
+        (blocker) => 'unit' in blocker && blocker.unit !== command.unit,
+      );
+      if (next && 'unit' in next && next.unit !== undefined) select(next.unit);
+    }
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (
       result.ok &&
@@ -779,7 +785,7 @@ function App() {
       kind,
     );
     const store = await saves;
-    await writeSave(store, record);
+    await writeSave(store, record, settings.autosaveKeep);
     if (replace && replace !== record.id) await store.remove(replace);
     await refreshSaves();
     if (kind !== 'auto') setNotice(`Saved Turn ${record.meta.turn}.`);
@@ -789,7 +795,11 @@ function App() {
   useEffect(() => {
     function keydown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
-      if (event.key === 'F8' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      const key = keyName(event);
+      const editing =
+        event.target instanceof Element &&
+        !!event.target.closest('input, textarea, select, [contenteditable]');
+      if (key === shortcut('victory') && (!editing || key === 'F8')) {
         event.preventDefault();
         if (event.repeat) return;
         if (endScreen === 'banner') setEndScreen('end');
@@ -797,7 +807,7 @@ function App() {
         return;
       }
       if (!main.current || main.current.querySelector('dialog[open]')) return;
-      if (event.key === 'F9' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+      if (key === shortcut('civilopedia') && (!editing || key === 'F9')) {
         event.preventDefault();
         if (!event.repeat) civilopedia.open();
         return;
@@ -812,32 +822,61 @@ function App() {
         return;
       }
       if (event.key !== 'Escape') {
+        if (!key || editing) return;
         if (
-          event.altKey ||
-          event.ctrlKey ||
-          event.metaKey ||
-          (event.target instanceof Element &&
-            event.target.closest('input, textarea, select, [contenteditable]'))
-        )
-          return;
-        const key = event.key.toLowerCase();
-        if (key === 'f1') {
+          (key === 'Enter' || key === 'Shift+Enter') &&
+          !(event.target instanceof Element && event.target.closest('button, summary, [tabindex]'))
+        ) {
+          event.preventDefault();
+          if (!event.repeat) endTurn(key === 'Shift+Enter');
+        } else if (key === shortcut('diplomacy')) {
           event.preventDefault();
           setDiplomacy({});
-        } else if (key === 'f7') {
+        } else if (key === shortcut('cityStates') && !thinking) {
+          event.preventDefault();
+          setCityStatesOpen(true);
+        } else if (key === shortcut('trade') && !thinking) {
+          event.preventDefault();
+          setTrade({});
+        } else if (key === shortcut('eras') && !thinking && dedication) {
+          event.preventDefault();
+          setEraOpen(true);
+        } else if (key === shortcut('quicksave') && !unavailable) {
+          event.preventDefault();
+          if (!event.repeat)
+            main.current.querySelector<HTMLButtonElement>('[data-ui-id="quicksave"]')?.click();
+        } else if (key === shortcut('quickload') && !unavailable) {
+          event.preventDefault();
+          const quickload = main.current.querySelector<HTMLButtonElement>(
+            '[data-ui-id="quickload"]',
+          );
+          if (
+            !event.repeat &&
+            quickload &&
+            !quickload.disabled &&
+            window.confirm('Load the quicksave? Unsaved progress will be lost.')
+          )
+            quickload.click();
+        } else if (key === shortcut('techTree') && !unavailable) {
+          event.preventDefault();
+          main.current.querySelector<HTMLButtonElement>('[data-ui-id="researchChip"]')?.click();
+        } else if (key === shortcut('policies') && !unavailable) {
+          event.preventDefault();
+          main.current.querySelector<HTMLButtonElement>('[data-ui-id="cultureChip"]')?.click();
+        } else if (key === shortcut('notificationLog')) {
           event.preventDefault();
           notifications.setOpen(true);
-        } else if (key === 'b' && unit) {
+        } else if (key === shortcut('foundCity') && unit) {
           const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
           if (!unavailable && validate(command).ok) {
             event.preventDefault();
             void run(command, 'City founded.');
           }
-        } else if (/^[0-6]$/.test(key)) lens.choose(Number(key));
-        else if (key === 'y') lens.toggle('yields');
-        else if (key === 'q') lens.toggle('resources');
-        else if (key === 'g') lens.toggle('grid');
-        else if (key === '\\') lens.toggle('strategic');
+        } else if (key === shortcut('yields')) lens.toggle('yields');
+        else if (key === shortcut('resources')) lens.toggle('resources');
+        else if (key === shortcut('grid')) lens.toggle('grid');
+        else if (key === shortcut('strategicView')) lens.toggle('strategic');
+        else if (/^[0-6]$/.test(key)) lens.choose(Number(key));
         return;
       }
       if (notifications.summaryOpen) notifications.setSummaryOpen(false);
@@ -875,8 +914,8 @@ function App() {
         </div>
         <button
           type="button"
-          aria-label="Civilopedia (F9)"
-          aria-keyshortcuts="F9"
+          aria-label={`Civilopedia (${shortcut('civilopedia')})`}
+          aria-keyshortcuts={shortcut('civilopedia')}
           onClick={() => civilopedia.open()}
         >
           ?
@@ -889,8 +928,8 @@ function App() {
           aria-expanded={victoryOpen}
           aria-label={
             state.victory.warnings.length
-              ? 'Victory progress (F8), warning'
-              : 'Victory progress (F8)'
+              ? `Victory progress (${shortcut('victory')}), warning`
+              : `Victory progress (${shortcut('victory')})`
           }
           onClick={() => setVictoryOpen(true)}
         >
@@ -908,7 +947,7 @@ function App() {
           >
             <path d="M7 3h10v6a5 5 0 0 1-10 0V3ZM7 5H3v2a4 4 0 0 0 4 4m10-6h4v2a4 4 0 0 1-4 4m-5 3v6m-4 1h8" />
           </svg>{' '}
-          Victory (F8)
+          Victory ({shortcut('victory')})
           {state.victory.warnings.length > 0 && <span class="victory-dot" aria-hidden="true" />}
         </button>
         <div class="turn">
@@ -926,7 +965,11 @@ function App() {
           close={() => setVictoryOpen(false)}
         />
       )}
-      <button type="button" aria-keyshortcuts="F1" onClick={() => setDiplomacy({})}>
+      <button
+        type="button"
+        aria-keyshortcuts={shortcut('diplomacy')}
+        onClick={() => setDiplomacy({})}
+      >
         Diplomacy
       </button>
       <button type="button" disabled={thinking} onClick={() => setCityStatesOpen(true)}>
@@ -936,7 +979,7 @@ function App() {
         Trade routes
       </button>
       <button type="button" onClick={() => notifications.setOpen(true)}>
-        Notification log (F7)
+        Notification log ({shortcut('notificationLog')})
       </button>
       {dedication && (
         <button type="button" disabled={thinking} onClick={() => setEraOpen(true)}>
@@ -947,6 +990,7 @@ function App() {
         rules={rules}
         openLeader={civilopedia.open}
         openCivilopedia={() => civilopedia.open()}
+        openOptions={options.open}
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
         civilization={state.meta.setup.players[0]!.civType}
@@ -1117,6 +1161,10 @@ function App() {
             />
           )}
           <Board
+            ownerEmblems={
+              settings.ownerEmblems === 'On' ||
+              (settings.ownerEmblems === 'Auto' && settings.colourBlind !== 'Off')
+            }
             state={state}
             atlas={lens.toggles.strategic ? undefined : atlas}
             marks={debugInfo ? overlayMarks(marks, debugInfo, debugLayer) : marks}
@@ -1187,7 +1235,7 @@ function App() {
                   setNotice(entry.reason);
                   return;
                 }
-                if (entry.buy || districtConfirmationRequired()) setPlacement(entry);
+                if (entry.buy || settings.confirmDistrictPlacement) setPlacement(entry);
                 else void place(entry, false);
                 return;
               }
@@ -1292,7 +1340,7 @@ function App() {
           <ActionButton
             className="action"
             action={unit && { type: 'FoundCity', civ: human, unit: unit.id }}
-            hotkey="B"
+            hotkey={shortcut('foundCity').toUpperCase()}
             validate={validate}
             unavailable={unavailable}
             dispatch={(action) => void run(action, 'City founded.')}
@@ -1488,6 +1536,7 @@ function App() {
           )}
           {city && (
             <CityPanel
+              pediaOptions={pediaOptions}
               context={displayContext}
               key={city.id}
               city={city}
@@ -1643,6 +1692,7 @@ function App() {
               );
             })}
             <ResearchTree
+              pediaOptions={pediaOptions}
               state={state}
               rules={rules}
               civ={human}
@@ -1662,12 +1712,13 @@ function App() {
             submit={(command, message) => void run(command, message)}
           />
           <PolicyTrees
+            pediaOptions={pediaOptions}
             state={state}
             ctx={displayContext}
             civ={human}
             legal={thinking ? [] : legal}
             adopt={(command, name) => {
-              if (shouldConfirmPolicy()) setPendingPolicy({ command, name });
+              if (settings.confirmPolicy) setPendingPolicy({ command, name });
               else void run(command, `Adopted ${name}.`);
             }}
           />
@@ -1687,7 +1738,7 @@ function App() {
                   if (thinking || !validate(pendingPolicy.command).ok) return;
                   const skip = new FormData(event.currentTarget).has('skip');
                   policyDialog.current?.close();
-                  if (skip) rememberPolicyConfirmationOptOut();
+                  if (skip) update({ confirmPolicy: false });
                   void run(pendingPolicy.command, `Adopted ${pendingPolicy.name}.`);
                 }}
               >
@@ -1897,6 +1948,7 @@ function App() {
         </aside>
       </div>
       {civilopedia.view}
+      {options.view}
       {!city && !notifications.summaryOpen && (
         <NotificationStack center={notifications} jump={jumpToNotification} />
       )}

@@ -15,6 +15,7 @@ import {
 import type { createContext, GameState } from '#rules/api.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { TileMark } from '#client/state/tileMark.ts';
+import type { Settings } from '#client/state/settings.ts';
 import { empireName } from './empireContent.ts';
 import { formatNum, Num } from './num.tsx';
 
@@ -38,7 +39,7 @@ const legends = [
   'Route tint and owner number · ◆ Trading post · · Trader range',
 ];
 const palette = ['#56b4e9', '#e69f00', '#009e73', '#cc79a7', '#f0e442', '#d55e00'];
-const ramps = {
+export const ramps = {
   Off: ['#009e73', '#f0e442', '#d55e00'],
   Deuteranopia: ['#5aa0ff', '#cccccc', '#e69f00'],
   Protanopia: ['#5aa0ff', '#cccccc', '#e69f00'],
@@ -57,39 +58,27 @@ const resourceStyles = [
   ['✓', 'Owned source'],
 ] as const;
 const yieldStyles = ['Food', 'Production', 'Gold', 'Science', 'Culture', 'Faith'] as const;
-const settingsKey = 'map-lens-toggles';
-const defaults = { yields: false, resources: true, grid: true, strategic: false };
-type Toggles = typeof defaults;
+type Toggles = { yields: boolean; resources: boolean; grid: boolean; strategic: boolean };
+const toggleKeys = { yields: 'yieldIcons', resources: 'resourceIcons', grid: 'grid' } as const;
 type Unit = GameState['units'][number];
 type District = Extract<GameState['cities'][number]['queue'][number], { kind: 'district' }>['id'];
 type Improvement = Extract<Parameters<typeof canBuildImprovement>[3], string>;
 
-export function useMapLenses(settler: Unit | undefined) {
+export function useMapLenses(
+  settler: Unit | undefined,
+  settings: Settings,
+  update: (patch: Partial<Settings>) => void,
+) {
   const [choice, setChoice] = useState<{ id: number; settler?: number }>();
-  const [toggles, setToggles] = useState<Toggles>(() => {
-    try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem(settingsKey) ?? '{}') };
-    } catch {
-      return defaults;
-    }
-  });
-  const [colourBlind, setColourBlind] = useState<ColourBlind>(() => {
-    try {
-      const saved = localStorage.getItem('map-colour-blind');
-      if (saved && Object.hasOwn(ramps, saved)) return saved as ColourBlind;
-    } catch {
-      return 'Off';
-    }
-    return 'Off';
-  });
-  useEffect(() => {
-    document.documentElement.dataset.colourBlind = colourBlind.toLowerCase();
-    try {
-      localStorage.setItem('map-colour-blind', colourBlind);
-    } catch {
-      return;
-    }
-  }, [colourBlind]);
+  const [strategic, setStrategic] = useState(false);
+  const toggles = {
+    yields: settings.yieldIcons,
+    resources: settings.resourceIcons,
+    grid: settings.grid,
+    strategic,
+  };
+  const colourBlind = settings.colourBlind;
+  const setColourBlind = (colourBlind: ColourBlind) => update({ colourBlind });
   const active =
     choice?.id === 0 && choice.settler !== settler?.id
       ? Number(!!settler)
@@ -103,13 +92,8 @@ export function useMapLenses(settler: Unit | undefined) {
     setChoice({ id, ...(settler ? { settler: settler.id } : {}) });
   }
   function toggle(key: keyof Toggles) {
-    const next = { ...toggles, [key]: !toggles[key] };
-    setToggles(next);
-    try {
-      localStorage.setItem(settingsKey, JSON.stringify(next));
-    } catch {
-      return;
-    }
+    if (key === 'strategic') setStrategic((value) => !value);
+    else update({ [toggleKeys[key]]: !toggles[key] });
   }
   return { active, choose, toggles, toggle, colourBlind, setColourBlind };
 }

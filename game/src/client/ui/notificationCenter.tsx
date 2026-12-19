@@ -12,13 +12,14 @@ const logTurns = 20;
 const maxSlots = 6;
 const levels = ['popup', 'toast', 'log', 'off'] as const;
 const routeChangeLevels = ['log', 'off'] as const;
-const labels = {
+export const notificationLabels = {
   warDeclaredOnYou: 'Declarations of war against you',
   routeEnded: 'Trade route losses',
   cityGrew: 'City growth',
   postEstablished: 'Trading posts and plunder',
   routeStarted: 'Trade route changes',
 } satisfies Record<NotificationEntry['kind'], string>;
+const labels = notificationLabels;
 const counts = {
   warDeclaredOnYou: (count: number) => `${count} declarations of war`,
   routeEnded: (count: number) => `${count} trade routes ended`,
@@ -26,31 +27,16 @@ const counts = {
   postEstablished: (count: number) => `${count} trade events`,
   routeStarted: (count: number) => `${count} trade route changes`,
 } satisfies Record<NotificationEntry['kind'], (count: number) => string>;
-const storageKey = 'notificationLevels';
-
-function loadLevels() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(storageKey) ?? '{}') as NotificationLevels;
-    return Object.fromEntries(
-      Object.keys(labels).flatMap((key) => {
-        const kind = key as NotificationEntry['kind'];
-        const level = stored?.[kind];
-        return level && levels.includes(level)
-          ? [[kind, kind === 'routeStarted' ? notificationLevel(kind, stored) : level]]
-          : [];
-      }),
-    ) as NotificationLevels;
-  } catch {
-    return {};
-  }
-}
 
 type Card = { entries: NotificationEntry[]; expires: number | null | undefined };
 const keyOf = ({ turn, kind, group }: NotificationEntry) => JSON.stringify([turn, kind, group]);
 
-export function useNotifications() {
-  const [preferences, setPreferences] = useState(loadLevels);
+export function useNotifications(
+  preferences: NotificationLevels,
+  setPreferences: (next: NotificationLevels) => void,
+) {
   const latestPreferences = useRef(preferences);
+  latestPreferences.current = preferences;
   const [log, setLog] = useState<NotificationEntry[]>([]);
   const [cards, setCards] = useState<Card[]>([]);
   const [open, setOpen] = useState(false);
@@ -136,11 +122,6 @@ export function useNotifications() {
         setCards((list) => list.filter(({ entries: [first] }) => first!.kind !== kind));
         setLog((list) => list.filter((entry) => entry.kind !== kind));
         setSummary((list) => list.filter((entry) => entry.kind !== kind));
-      }
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(next));
-      } catch {
-        // Preferences remain available for this session.
       }
     },
     reset(entries: NotificationEntry[] = [], turn = 1) {

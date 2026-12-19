@@ -1378,6 +1378,45 @@ test('WP-077 UI-440 review: Repair all prioritizes repairs already queued', asyn
   await queue.screenshot({ path: info.outputPath('repair-priority.png') });
 });
 
+test('WP-160 UI-900: Show on map returns from the research and policy trees', async ({ page }) => {
+  await page.goto('/?seed=42');
+  for (const [opener, dialogName, entry] of [
+    ['Research tree', 'Technology', 'Civilopedia: Granary'],
+    ['Social policies', 'Policy trees', 'Monarchy'],
+  ] as const) {
+    if (opener === 'Research tree') await page.getByText('Research', { exact: true }).click();
+    await page.getByRole('button', { name: opener, exact: true }).click();
+    const tree = page.getByRole('dialog', { name: dialogName });
+    const article = tree.getByRole('button', { name: entry, exact: true });
+    if (opener === 'Research tree') await article.click();
+    else {
+      await article.scrollIntoViewIfNeeded();
+      await page.keyboard.down('Shift');
+      await article.click({ force: true });
+      await page.keyboard.up('Shift');
+    }
+    const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
+    await pedia.getByRole('searchbox').fill('Settler');
+    await pedia.getByRole('button', { name: 'Settler', exact: true }).click();
+    await pedia.getByRole('button', { name: 'Show on map' }).click();
+    await expect(pedia).toBeHidden();
+    await expect(tree).toBeHidden();
+  }
+});
+
+test('WP-160 UI-900: the city Civilopedia can locate an owned building', async ({ page }) => {
+  await loadQuickFixture(page, layoutSmokeSave('repairs'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await city.getByRole('button', { name: 'Arena', exact: true }).click({ modifiers: ['Shift'] });
+  const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
+  await pedia.getByRole('button', { name: 'Show on map' }).click();
+  await expect(pedia).toBeHidden();
+});
+
 test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 UI-490: place a district on bought land and manage pins', async ({
   page,
 }, info) => {
