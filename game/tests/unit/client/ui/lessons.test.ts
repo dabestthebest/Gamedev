@@ -25,7 +25,7 @@ test('WP-160-AC2 UI-890: only one lesson per turn; modals block except for captu
   expect(nextLesson(queue, 'capture', false)).toBe('capture');
 });
 
-test('UI-890: reducing a city to zero HP qualifies only for melee capture guidance', () => {
+test('UI-890: reducing a city to zero HP teaches that capture needs melee', () => {
   const { state, ctx } = makeState(['g.g.g.']);
   const attacker = {
     kind: 'unit',
@@ -60,7 +60,10 @@ test('UI-890: reducing a city to zero HP qualifies only for melee capture guidan
     seq: 1,
     seenBy: [0, 1],
   };
-  expect(lessonEvents([strike], state, 0, ctx.rules)).toEqual([]);
+  expect(lessonEvents([strike], state, 0, ctx.rules)).toEqual(['captureMelee']);
+  expect(lessonEvents([{ ...strike, kind: 'bombard' }], state, 0, ctx.rules)).toEqual([
+    'captureMelee',
+  ]);
   expect(lessonEvents([{ ...strike, kind: 'melee' }], state, 0, ctx.rules)).toEqual([
     'captureMelee',
   ]);

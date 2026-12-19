@@ -28,7 +28,6 @@ export function lessonEvents(
             side.kind === 'unit' && side.civ === civ && side.hpAfter > 0 && side.hpAfter < max,
         );
         const capture =
-          event.kind === 'melee' &&
           event.attacker.civ === civ &&
           event.defender.civ !== civ &&
           event.defender.kind === 'city' &&
