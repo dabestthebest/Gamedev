@@ -1,6 +1,5 @@
 import { expect, test } from '@playwright/test';
 
-<<<<<<< HEAD
 test('WP-160 UI-790: unavailable lenses cannot be selected with shortcuts', async ({ page }) => {
   await page.goto('/');
   const lens = page.locator('.lens-bar select').first();
