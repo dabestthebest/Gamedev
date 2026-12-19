@@ -12,7 +12,7 @@ async function watchAudio(page: Page) {
   );
   await page.addInitScript(() => {
     const buffers = new WeakMap<AudioBuffer, string>();
-    const hooks = window as Window & {
+    const hooks = window as typeof window & {
       recordAudioStart(sound: string): void;
       recordAudioContext(): void;
     };
