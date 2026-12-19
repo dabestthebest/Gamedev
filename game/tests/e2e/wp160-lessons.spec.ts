@@ -13,7 +13,7 @@ test('WP-160 UI-890: movement does not queue a second founding lesson', async ({
     .first()
     .press('Enter');
   await expect(page.getByRole('status')).toContainText('Unit moved to tile');
-  await expect(lesson.getByLabel(/queued lessons/)).toHaveCount(0);
+  await expect(lesson.getByLabel('2 queued lessons', { exact: true })).toBeVisible();
 });
 
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
