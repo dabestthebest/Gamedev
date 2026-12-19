@@ -265,3 +265,30 @@ test('WP-121m-AC2 UI-690 UI-700: filter unseen and foreign growth, respect off a
     notificationEvents(events, state, 0, cityName, { cityGrew: 'off', warDeclaredOnYou: 'off' }),
   ).toMatchObject([{ seq: 4, level: 'toast' }]);
 });
+
+test('WP-121-AC3/AC5 UI-690: owned tile claims remain logged when city growth is off', () => {
+  const { state, origin, destination, tiles } = fixture();
+  const claim = {
+    type: 'TileClaimed',
+    city: origin,
+    tile: tiles.A!,
+    cause: 'growth',
+    turn: 40,
+    seq: 1,
+  } as const;
+  const entries = notificationEvents(
+    [
+      { ...claim, seenBy: [0] },
+      { ...claim, seenBy: [1], seq: 2 },
+      { ...claim, city: destination, seenBy: [0], seq: 3 },
+      { type: 'CityGrew', city: origin, population: 2, turn: 40, seq: 4, seenBy: [0] },
+    ],
+    state,
+    0,
+    cityName,
+    { cityGrew: 'off' },
+  );
+  expect(entries).toMatchObject([
+    { seq: 1, kind: 'tileClaimed', level: 'log', target: { screen: 'tile', tile: tiles.A } },
+  ]);
+});
