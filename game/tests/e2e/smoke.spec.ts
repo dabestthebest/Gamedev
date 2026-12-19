@@ -1250,7 +1250,7 @@ test('WP-160-AC2 UI-890 UI-775: first contact waits for dismissal and queues cit
   await expect(page.getByRole('region', { name: 'Other civilizations' })).toHaveCount(0);
 });
 
-test('WP-160 UI-720 UI-920: loaded advice respects preferences and per-warning muting', async ({
+test('WP-160 UI-720 UI-920: loaded advice refreshes and respects per-warning muting', async ({
   page,
 }) => {
   await page.addInitScript(() => {
@@ -1261,6 +1261,14 @@ test('WP-160 UI-720 UI-920: loaded advice respects preferences and per-warning m
   await loadQuickFixture(page, captureSmokeSave(true, true));
   await page.getByRole('dialog', { name: 'Resolve the capture of Antium' }).press('Escape');
   const advisor = page.getByRole('region', { name: 'Advisor' });
+  await expect(advisor).toContainText('Starves next turn');
+  const warning = advisor.getByText('Starves next turn');
+  await expect(warning).toBeVisible();
+  while (await warning.isVisible())
+    await advisor.getByRole('button', { name: 'Dismiss advice' }).click();
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.keyboard.press('F6');
+  await page.getByRole('dialog', { name: 'Resolve the capture of Antium' }).press('Escape');
   await expect(advisor).toContainText('Starves next turn');
   await advisor.getByRole('button', { name: "Don't remind me again" }).click();
   await expect(advisor.getByText('Starves next turn')).toHaveCount(0);

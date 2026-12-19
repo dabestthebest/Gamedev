@@ -4,13 +4,19 @@ import type { Settings } from '#client/state/settings.ts';
 
 const warningKey = ({ id, subject }: AdvisorWarning) => id + ':' + subject;
 
-export function useAdvisorCards(game: object, gameId: string, turn: number, settings: Settings) {
+export function useAdvisorCards(
+  game: object,
+  gameId: string,
+  turn: number,
+  loadRevision: number,
+  settings: Settings,
+) {
   const seen = useRef(new Set<string>());
   const [cards, setCards] = useState<AdvisorWarning[]>([]);
   useLayoutEffect(() => {
     seen.current.clear();
     setCards([]);
-  }, [game, gameId, turn]);
+  }, [game, gameId, turn, loadRevision]);
   const visible = ({ id, important }: AdvisorWarning) =>
     !settings.advisorMuted.includes(id) &&
     (settings.advisor === 'All' || (settings.advisor === 'Important' && important));

@@ -273,6 +273,7 @@ function App() {
   }, [pendingPolicy]);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
+  const [loadRevision, setLoadRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const [victoryOpen, setVictoryOpen] = useState(false);
   const [debugCiv, setDebugCiv] = useState<number>();
@@ -477,20 +478,23 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
-  const advisor = useAdvisorCards(game, gameId, state.meta.turn, settings);
-  const advisorTurn = useRef<{ game: typeof game; gameId: string; turn: number } | undefined>(
-    undefined,
-  );
+  const advisor = useAdvisorCards(game, gameId, state.meta.turn, loadRevision, settings);
+  const advisorTurn = useRef<
+    { game: typeof game; gameId: string; turn: number; loadRevision: number } | undefined
+  >(undefined);
   useEffect(() => {
     if (thinking || state.meta.phase !== 'player' || state.meta.activeCiv !== human || endScreen)
       return;
     const previous = advisorTurn.current;
     const turnStart =
-      previous?.game !== game || previous.gameId !== gameId || previous.turn !== state.meta.turn;
-    advisorTurn.current = { game, gameId, turn: state.meta.turn };
+      previous?.game !== game ||
+      previous.gameId !== gameId ||
+      previous.turn !== state.meta.turn ||
+      previous.loadRevision !== loadRevision;
+    advisorTurn.current = { game, gameId, turn: state.meta.turn, loadRevision };
     if (settings.advisor !== 'Off')
       advisor.deliver(advisorWarnings(state, displayContext, human, turnStart));
-  }, [game, gameId, revision, state.meta.turn, thinking, endScreen, settings.advisor]);
+  }, [game, gameId, revision, loadRevision, state.meta.turn, thinking, endScreen, settings.advisor]);
   const lessons = useLessons({
     root: main,
     game,
@@ -1234,6 +1238,7 @@ function App() {
           const source = await (await saves).read(id);
           if (endAvailable) await save('auto');
           const record = await game.load(source);
+          setLoadRevision((n) => n + 1);
           setEndScreen(game.state.meta.phase === 'ended' ? 'end' : undefined);
           setFinished(undefined);
           setVictoryOpen(false);
