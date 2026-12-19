@@ -12,6 +12,7 @@ type Options = {
   beforeRound?: (state: Readonly<GameState>) => void;
   onCommand?: (command: Command, state: Readonly<GameState>, events: readonly GameEvent[]) => void;
   onPlan?: (civ: number, milliseconds: number, commands: readonly Command[], turn: number) => void;
+  onApply?: (milliseconds: number, rounded: boolean) => void;
 };
 
 export async function playRounds(state: GameState, ctx: Context, options: Options = {}) {
@@ -30,10 +31,13 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
     for (const command of batch.commands) {
       if (options.beforeRound && command.type === 'EndTurn' && !nextTurnSeat(state, command.civ))
         options.beforeRound(state);
+      const applying = options.onApply ? performance.now() : 0;
       const result = applyCommand(state, command, ctx);
       if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
+      const roundStarted = result.events.some(({ type }) => type === 'RoundStarted');
+      options.onApply?.(performance.now() - applying, roundStarted || state.meta.phase === 'ended');
       options.onCommand?.(command, state, result.events);
-      rounded ||= result.events.some(({ type }) => type === 'RoundStarted');
+      rounded ||= roundStarted;
     }
     if (hashState(state) !== batch.hashAfter) throw new Error('Synchronous AI divergence');
     if (!ended() && (last?.type !== 'EndTurn' || last.force))

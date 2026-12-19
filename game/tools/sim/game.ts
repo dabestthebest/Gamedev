@@ -119,8 +119,28 @@ export async function runGame(
     samples: Record<number, ReturnType<typeof empire>>;
   }[] = [];
   const plans: number[] = [];
+  const performanceSamples = {
+    cityState: [] as number[],
+    minor: [] as number[],
+    round: [] as number[],
+    phase: [] as number[],
+  };
+  let roundStarted = 0;
+  let phaseMs = 0;
+  let minorMs: number | undefined;
+  if (options.gate === 'nightly' || options.gate === 'calibration')
+    ctx.observeRoundTiming = (phase) => {
+      if (phase === 'start') roundStarted = performance.now();
+      else performanceSamples.round.push(performance.now() - roundStarted);
+    };
   const settlers = new Map<number, { tile: number; count: number }>();
   const idle = new Set<number>();
+  const gateMetrics = {
+    settlersBuilt: 0,
+    pantheonTurns: [] as number[],
+    policiesAtCulture20: [] as number[],
+    emptyMainlandB: false,
+  };
   const started = performance.now();
   const store = new MemorySaveStore();
   try {
@@ -134,6 +154,7 @@ export async function runGame(
       starts.every((tile) => tiles[tile]!.landmass !== secondary)
         ? secondary
         : 0;
+    gateMetrics.emptyMainlandB = mainlandB !== 0;
     for (const [civ, { civType }] of setup.players.entries()) {
       const observation = majorObservation();
       const probe = buildProbes(rules);
@@ -155,8 +176,25 @@ export async function runGame(
       maxTurn: options.maxTurns,
       checkRound: options.checkInvariants !== 'off',
       beforeRound: (current) => economy.round(current, ctx),
+      ...(ctx.observeRoundTiming
+        ? {
+            onApply(ms: number, ended: boolean) {
+              phaseMs += ms;
+              if (ended) {
+                performanceSamples.phase.push(phaseMs);
+                phaseMs = 0;
+                if (minorMs !== undefined) performanceSamples.minor.push(minorMs);
+                minorMs = undefined;
+              }
+            },
+          }
+        : {}),
       onPlan: (civ, milliseconds, plannedCommands, turn) => {
         if (civ < majors.length) plans.push(milliseconds);
+        else if (ctx.observeRoundTiming && state?.civs[civ]?.kind === 'cityState')
+          performanceSamples.cityState.push(milliseconds);
+        else if (ctx.observeRoundTiming) minorMs = (minorMs ?? 0) + milliseconds;
+        phaseMs += milliseconds;
         cityStateWatches.plan(civ, turn, plannedCommands);
         if (state) agendas.plan(state, civ);
       },
@@ -171,6 +209,15 @@ export async function runGame(
         }
         observeEvents(observers, current, events);
         for (const event of events) {
+          if (event.type === 'PantheonFounded' && majors[event.civ])
+            gateMetrics.pantheonTurns.push(event.turn);
+          if (
+            event.type === 'ItemProduced' &&
+            event.item.kind === 'unit' &&
+            event.item.id === 'unit.settler' &&
+            majors[current.cities[event.city]?.owner ?? -1]
+          )
+            gateMetrics.settlersBuilt++;
           settlements.observe(
             event,
             majors.length,
@@ -221,6 +268,17 @@ export async function runGame(
         economy.afterRound(current);
         retention.round(current, round);
         for (const seat of majors) probes[seat.civ]!.sample(current, ctx, seat.civ, round);
+        for (const { civ, metrics } of majors)
+          if (metrics.policy20?.turn === round && metrics.policy20.focus === 'culture')
+            for (const other of majors)
+              if (
+                other.civ !== civ &&
+                current.civs[other.civ]?.alive &&
+                current.ai[other.civ]?.focus !== 'culture'
+              )
+                gateMetrics.policiesAtCulture20.push(
+                  current.culture.civs[other.civ]?.policies.length ?? 0,
+                );
         for (const seat of majors)
           if (
             seat.metrics.landOut === null &&
@@ -346,10 +404,11 @@ export async function runGame(
       ...religiousWatches,
       siteProgress: siteProgress.results(),
       idleSettlers: idle.size,
+      gateMetrics,
       error,
       hash: state ? hashState(state) : null,
     },
-    timing: { g, gameMs: performance.now() - started, plans },
+    timing: { g, gameMs: performance.now() - started, plans, ...performanceSamples },
     events: collectedEvents,
   };
 }

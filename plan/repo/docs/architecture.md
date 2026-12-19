@@ -614,6 +614,8 @@ The `WATCH` namespace registers cross-document TEST-490 report bands; these valu
 
 The shipped ruleset loader (`tools/validate-data.ts`) accepts a raw-data edit callback so simulation overrides apply before the same schemas and builder used by `data:check`.
 
+Simulation reports put deterministic gate rows in `gates` and wall-clock gate rows in `timing.gates`; the Markdown report shows both. Shards collect samples and the merged batch evaluates nightly gates. The simulation host supplies the optional, read-only `RulesContext.observeRoundTiming` boundary observer; the rules engine emits start/end around `processRound` without consulting the clock or storing timing in game state.
+
 **ARCH-980** Playwright runs the smoke test against `npm run preview` (the production build) and every other spec against `npm run preview:e2e` (the e2e build, ARCH-880, TEST-840), in Chromium with SwiftShader WebGL (`--use-gl=angle --use-angle=swiftshader`) inside the official Playwright Docker image of version 1.65.1, at 1280 x 720 and 1920 x 1080. The smoke test: open `/?seed=42&debug=1&noanim=1&noaudio=1`, wait for `__game.ready`, found a city, set production, end 5 turns, save, reload the page, load, compare `hash()`, and assert zero console errors. Screenshot tests load fixtures and use `toHaveScreenshot` with `maxDiffPixels: 200` and `threshold: 0.2`; every UI work package adds named screenshots. The nightly job also runs the performance spec and every screenshot in the pseudo-locale.
 
 **ARCH-990** A coding agent verifies a change in this order (`tech-arch.md` 3.13): Vitest, simulation smoke, dev server, Playwright with fixtures and `hexToScreen` clicks, screenshots it opens and describes, state assertions through `getState()`.

@@ -47,6 +47,7 @@ const matrix = [
   mc4,
 ] as const;
 const focuses = ['science', 'culture', 'domination'] as const;
+export const difficultyGamesPerLevel = 60;
 
 export function simulationSetup(rules: Ruleset, options: SetupOptions, g: number): GameSetup {
   const defaults =
@@ -80,7 +81,13 @@ export function simulationSetup(rules: Ruleset, options: SetupOptions, g: number
     seed: `sim-${options.seed}-${g}`,
     mapSize: `mapsize.${size}`,
     mapType: `maptype.${type}`,
-    difficulty: options.difficulty ?? 'diff.prince',
+    difficulty:
+      options.difficulty ??
+      (options.gate === 'difficulty'
+        ? g < difficultyGamesPerLevel
+          ? 'diff.chieftain'
+          : 'diff.emperor'
+        : 'diff.prince'),
     players,
     cityStateCount: { 2: 3, 3: 5, 4: 6 }[civs],
     barbarians: 'normal',
