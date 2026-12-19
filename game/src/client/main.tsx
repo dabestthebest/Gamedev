@@ -925,6 +925,9 @@ function App() {
       void save('auto').catch(() => setNotice('Autosave failed.'));
   }
   async function run(command: Command, message: string, confirmedPromise = false) {
+    return (await dispatch(command, message, confirmedPromise))?.ok;
+  }
+  async function dispatch(command: Command, message: string, confirmedPromise = false) {
     if (thinking) return;
     if (
       !confirmedPromise &&
@@ -1023,7 +1026,6 @@ function App() {
       );
       if (next && 'unit' in next && next.unit !== undefined) select(next.unit);
     }
-    return result;
     if (result.ok || 'events' in result) setRevision((n) => n + 1);
     if (
       result.ok &&
@@ -1031,7 +1033,7 @@ function App() {
       game.errors.length
     )
       setNotice(game.errors.at(-1)!);
-    return result.ok;
+    return result;
   }
   async function refreshSaves() {
     const records = await (await saves).list();
@@ -2694,7 +2696,7 @@ function App() {
             setEraJump({ tile: state.units[id]!.tile });
           }}
           upgrade={async (command) => {
-            const result = await run(command, 'Unit upgraded.');
+            const result = await dispatch(command, 'Unit upgraded.');
             return result?.ok ? undefined : (result?.reason ?? 'Upgrade unavailable');
           }}
         />

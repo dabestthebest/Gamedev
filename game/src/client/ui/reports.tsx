@@ -15,7 +15,6 @@ import { refusal } from './actionButton.tsx';
 import { cityName } from './cityPanel.tsx';
 import { empireDescription, empireName } from './empireContent.ts';
 import { formatNum, Num } from './num.tsx';
-import './reports.css';
 
 const tabs = ['Cities', 'Units', 'Resources', 'Gold', 'Wonders', 'Deals'] as const;
 type Row = {
