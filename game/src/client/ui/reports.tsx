@@ -327,29 +327,32 @@ export function Reports(props: Props) {
             rows={wonderReport(state, ctx, civ).map((wonder) => {
               const { id } = wonder;
               const row = rules.records[id]!;
-              const placement = (
-                row.placement as
-                  | {
-                      kind: string;
-                      district?: string;
-                      building?: string;
-                      resource?: string;
-                      terrains?: string[];
-                    }[]
-                  | undefined
-              )
-                ?.map((term) =>
-                  [
-                    term.kind.replace(/([A-Z])/g, ' $1').toLowerCase(),
-                    ...[
-                      term.district,
-                      term.building,
-                      term.resource,
-                      ...(term.terrains ?? []),
-                    ].flatMap((part) => (part ? [empireName(part)] : [])),
-                  ].join(' '),
-                )
-                .join(', ');
+              const placement =
+                id === 'won.machu_picchu'
+                  ? 'Mountain'
+                  : (
+                      row.placement as
+                        | {
+                            kind: string;
+                            district?: string;
+                            building?: string;
+                            resource?: string;
+                            terrains?: string[];
+                          }[]
+                        | undefined
+                    )
+                      ?.map((term) =>
+                        [
+                          term.kind.replace(/([A-Z])/g, ' $1').toLowerCase(),
+                          ...[
+                            term.district,
+                            term.building,
+                            term.resource,
+                            ...(term.terrains ?? []),
+                          ].flatMap((part) => (part ? [empireName(part)] : [])),
+                        ].join(' '),
+                      )
+                      .join(', ');
               const status =
                 wonder.status === 'built'
                   ? `Built by ${wonder.builder === null ? 'an unknown civilization' : civLabel(wonder.builder)} · Turn ${wonder.turn}`

@@ -118,3 +118,15 @@ test('WP-121-AC3 UI-590: Deals names the promise maker instead of the asker', as
     'You:',
   );
 });
+
+test('WP-121-AC3 UI-590: Wonders identifies Machu Picchu’s mountain placement', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Reports (F3)' }).click();
+  const reports = page.getByRole('dialog', { name: 'Reports' });
+  await reports.getByRole('button', { name: 'Wonders', exact: true }).click();
+  await expect(
+    reports.getByRole('row').filter({ hasText: 'Machu Picchu' }).getByRole('cell').nth(3),
+  ).toHaveText('Mountain');
+});
