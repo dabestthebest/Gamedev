@@ -29,7 +29,10 @@ const lenses = [
   'Religion',
   'Loyalty',
 ] as const;
-const deferred = { 7: 'deferred-to-WP-115', 8: 'deferred-to-WP-113' } as const;
+const deferred: Partial<Record<number, string>> = {
+  7: 'deferred-to-WP-115',
+  8: 'deferred-to-WP-113',
+};
 const legends = [
   'No tint: inland without fresh water',
   'Best placeable district and its adjacency bonus',
@@ -89,6 +92,7 @@ export function useMapLenses(
     );
   }, [settler?.id]);
   function choose(id: number) {
+    if (deferred[id]) return;
     setChoice({ id, ...(settler ? { settler: settler.id } : {}) });
   }
   function toggle(key: keyof Toggles) {
@@ -128,7 +132,7 @@ export function LensBar({
         <select value={active} onChange={(event) => choose(Number(event.currentTarget.value))}>
           <option value={0}>None (0)</option>
           {lenses.map((name, i) => {
-            const owner = i === 6 ? deferred[7] : i === 7 ? deferred[8] : undefined;
+            const owner = deferred[i + 1];
             return (
               <option key={name} value={i + 1} disabled={!!owner}>
                 {name} ({i + 1}){owner && ` · ${owner}`}

@@ -1,5 +1,16 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-790: unavailable lenses cannot be selected with shortcuts', async ({ page }) => {
+  await page.goto('/');
+  const lens = page.locator('.lens-bar select').first();
+  await expect(lens).toHaveValue('0');
+  for (const key of ['7', '8']) {
+    await expect(lens.locator(`option[value="${key}"]`)).toBeDisabled();
+    await page.keyboard.press(key);
+    await expect(lens).toHaveValue('0');
+  }
+});
+
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
   await page.goto('/');
   const lesson = page.getByRole('region', { name: 'Found your capital' });
