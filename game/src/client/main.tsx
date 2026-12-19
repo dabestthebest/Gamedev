@@ -1745,6 +1745,12 @@ function App() {
             }
             fog={game.fog}
             contextAction={(tile) => {
+              if (cursor !== null) {
+                if (cursorMove.current) setNotice('Move cancelled.');
+                closeCursor();
+                setUnitMode(undefined);
+                return;
+              }
               if (activeUnitMode) {
                 setUnitMode(undefined);
                 setPendingAttack(null);

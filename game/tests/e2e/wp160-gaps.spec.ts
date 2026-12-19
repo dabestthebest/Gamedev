@@ -116,3 +116,22 @@ test('WP-160 UI-280 UI-860: Delete asks before disbanding the selected unit', as
   await page.keyboard.press('Delete');
   await expect(warrior).toHaveCount(0);
 });
+
+test('WP-160 UI-870: right click cancels a cursor move preview', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page
+    .locator('.roster')
+    .getByRole('button', { name: /settler/i })
+    .click();
+  await page.keyboard.press('k');
+  await page.keyboard.press('d');
+  const cursor = page.locator('[data-cursor="true"]');
+  const tile = await cursor.getAttribute('data-tile');
+  await page.keyboard.press('Enter');
+  const status = page.getByRole('status');
+  await expect(status).toHaveText(`Move to tile ${tile}: press Enter again to confirm.`);
+  await cursor.click({ button: 'right' });
+  await expect(status).toHaveText('Move cancelled.');
+  await expect(cursor).toHaveCount(0);
+});
+
