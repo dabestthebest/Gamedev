@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { validateMapSetup } from '#rules/setup.ts';
@@ -46,7 +47,7 @@ const reproduction = (args: string[], g: number, seed: string) => {
   return ['npm run sim -- --only', g, '--seed', quote(seed), ...rest.map(quote)].join(' ');
 };
 
-function reportArgs({ options, overrides }: Report['meta']) {
+function reportArgs({ options }: Report['meta'], patch: string | undefined) {
   return [
     ...Object.entries({
       size: options.size,
@@ -62,7 +63,7 @@ function reportArgs({ options, overrides }: Report['meta']) {
         .map(([key, value]) => `${key}=${value}`)
         .join(','),
     }).flatMap(([key, value]) => (value ? [`--${key}`, String(value)] : [])),
-    ...(overrides.length ? ['--patch', 'artifacts/sim-repro-patch.json'] : []),
+    ...(patch ? ['--patch', patch] : []),
   ];
 }
 
@@ -289,6 +290,7 @@ export async function main(args: string[]) {
     baseline,
     elapsedMs: performance.now() - started,
   });
+  let reproPatch: string | undefined;
   if (merge.length && data.meta.overrides.length) {
     const combined = Object.create(null) as Record<string, Record<string, unknown>>;
     for (const patch of data.meta.overrides)
@@ -298,9 +300,12 @@ export async function main(args: string[]) {
           for (const [prefix, names] of Object.entries(edits))
             constants[prefix] = { ...(constants[prefix] as object), ...(names as object) };
         } else combined[file] = edits;
-    await output('artifacts/sim-repro-patch.json', JSON.stringify(combined, null, 2) + '\n');
+    const patch = JSON.stringify(combined, null, 2) + '\n';
+    const hash = createHash('sha256').update(patch).digest('hex');
+    reproPatch = `artifacts/sim-repro-patch-${hash}.json`;
+    await output(reproPatch, patch);
   }
-  const reproArgs = merge.length ? reportArgs(data.meta) : args;
+  const reproArgs = merge.length ? reportArgs(data.meta, reproPatch) : args;
   if (data.meta.options.gate === 'smoke' && (!shard || merge.length)) {
     const expected =
       !merge.length && only !== undefined
