@@ -95,7 +95,7 @@ const cityEvents = {
   LoyaltyWarning: ['loyaltyWarning', 'is at risk of revolt'],
   CityRevolted: ['cityRevolted', 'revolted'],
   WallsDestroyed: ['wallsDestroyed', 'lost its walls'],
-  SackTriggered: ['citySacked', 'was sacked'],
+  CitySacked: ['citySacked', 'was sacked'],
   DistrictCompleted: ['districtDone', 'completed a district'],
   BuildingCompleted: ['districtDone', 'completed a building'],
   ItemProduced: ['itemProduced', 'completed production'],
@@ -474,7 +474,7 @@ export function classifyNotificationEvents(
       case 'LoyaltyWarning':
       case 'CityRevolted':
       case 'WallsDestroyed':
-      case 'SackTriggered':
+      case 'CitySacked':
       case 'DistrictCompleted':
       case 'BuildingCompleted':
       case 'ItemProduced': {

@@ -103,6 +103,31 @@ test('WP-121 UI-690: only the wonder the player was racing for escalates', () =>
   ).toEqual([true, undefined]);
 });
 
+test('WP-121 UI-690: city sacking uses the same logged event for delivery and load', () => {
+  const { state, ctx, origin, units } = fixture();
+  const sack = {
+    type: 'CitySacked',
+    city: origin,
+    by: 1,
+    goldLost: 10,
+    populationLost: 1,
+    turn: 5,
+    seq: 2,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const trigger = {
+    type: 'SackTriggered',
+    city: origin,
+    unit: units.X!,
+    turn: 5,
+    seq: 1,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const saved = classifyNotificationEvents([sack], state, 0, cityName, ctx, { history: true });
+  expect(saved).toMatchObject([{ kind: 'citySacked', seq: 2 }]);
+  expect(classifyNotificationEvents([trigger, sack], state, 0, cityName, ctx)).toEqual(saved);
+});
+
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;
