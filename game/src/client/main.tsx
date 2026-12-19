@@ -851,14 +851,20 @@ function App() {
   function jumpToNotification(target: NotificationTarget) {
     if (target.screen === 'trade') setTrade({});
     else if (target.screen === 'leader') setDiplomacy({ leader: target.id });
-    else {
+    else if (target.screen === 'city') {
       const destination = game.state.cities[target.id];
       if (!destination || destination.owner !== human) return;
       showCity(destination.id);
       setEraJump({ tile: destination.tile });
     }
   }
-  function handleBatch(events: GameEvent[], ok: boolean, saveRound: boolean) {
+  const noticeKeys = useRef(new Set<string>());
+  function handleBatch(
+    events: GameEvent[],
+    ok: boolean,
+    saveRound: boolean,
+    endingProposals: readonly { id: number }[] = [],
+  ) {
     const messages = leaderNotices(events, game.state, human, rules);
     if (messages.length) setLeaderMessages((queue) => [...queue, ...messages]);
     const entries = notificationEvents(
@@ -867,11 +873,18 @@ function App() {
       human,
       cityName,
       notifications.currentPreferences(),
-    );
+      displayContext,
+      { standing: saveRound, expired: new Set(endingProposals.map(({ id }) => id)) },
+    ).filter(({ once }) => {
+      if (!once) return true;
+      if (noticeKeys.current.has(once)) return false;
+      noticeKeys.current.add(once);
+      return true;
+    });
     notifications.deliver(entries, game.state.meta.turn);
     if (!ok) return;
     lessons.enqueue(lessonEvents(events, game.state, human, rules));
-    if (game.state.meta.phase === 'player') {
+    if (saveRound && game.state.meta.phase === 'player') {
       const turn = events.findLast(({ type }) => type === 'TurnStarted');
       if (turn) notifications.summarize(entries.filter(({ seq }) => seq <= turn.seq));
     }
@@ -972,6 +985,7 @@ function App() {
         command.type === 'EndTurn' ||
           (command.type === 'ContinueAfterVictory' &&
             result.events.some(({ type }) => type === 'TurnStarted')),
+        endingProposals,
       );
     const automationNotices =
       command.type === 'EndTurn' && 'events' in result
@@ -1559,6 +1573,19 @@ function App() {
           setDiplomacyReply('');
           setLeaderMessages([]);
           notifications.reset();
+          noticeKeys.current.clear();
+          notifications.deliver(
+            notificationEvents(
+              [],
+              next.state,
+              next.human,
+              cityName,
+              notifications.currentPreferences(),
+              displayContext,
+              { checks: true },
+            ),
+            next.state.meta.turn,
+          );
           setReportsOpen(false);
           setCityStatesOpen(false);
           closeTrade();
@@ -1596,16 +1623,29 @@ function App() {
           setDiplomacy(undefined);
           setDiplomacyReply('');
           setLeaderMessages([]);
-          notifications.reset(
-            notificationEvents(
-              game.state.log.entries,
-              game.state,
-              game.human,
-              cityName,
-              notifications.preferences,
-            ),
-            game.state.meta.turn,
+          const history = notificationEvents(
+            game.state.log.entries,
+            game.state,
+            game.human,
+            cityName,
+            notifications.preferences,
+            displayContext,
+            { history: true },
           );
+          const checks = notificationEvents(
+            [],
+            game.state,
+            game.human,
+            cityName,
+            notifications.currentPreferences(),
+            displayContext,
+            { checks: true },
+          );
+          noticeKeys.current = new Set(
+            [...history, ...checks].flatMap(({ once }) => (once ? [once] : [])),
+          );
+          notifications.reset(history, game.state.meta.turn);
+          notifications.deliver(checks, game.state.meta.turn);
           setReportsOpen(false);
           setCityStatesOpen(false);
           closeTrade();
