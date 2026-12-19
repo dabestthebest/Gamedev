@@ -518,33 +518,46 @@ export function grantPopulation(state: GameState, ctx: RulesContext<Ruleset>, ci
   claimTiles(state, ctx, city, 1, 'reward');
 }
 
+function foodGrowth(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const { food } = cityYields(state, ctx, city);
+  const amenity = amenities(state, ctx, city);
+  const h = amenity.unrest ? 0 : housingMultiplier(state, ctx, city);
+  const loyalty = loyaltyGrowth(state, ctx, city);
+  const growth = [
+    ...buildingEffects(state, ctx, city),
+    ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
+  ].reduce(
+    (sum, { effect }) =>
+      effect.kind === 'growth.pct' &&
+      effect.when.every(
+        ({ kind, params }) =>
+          kind === 'owner.controller' &&
+          conditionEvaluators['owner.controller'](params.is, state.civs[city.owner]),
+      ) &&
+      typeof effect.params.pct === 'number'
+        ? sum + effectAppliers['growth.pct']({ pct: effect.params.pct })
+        : sum,
+    amenity.growth,
+  );
+  const delta =
+    food.total <= 0
+      ? food.total
+      : pctOf(pctOf(Math.max(0, pctOf(food.total, 100 + growth)), h), loyalty);
+  return { delta, stopped: h === 0 || loyalty === 0 };
+}
+
+export function growthTurns(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  const { delta, stopped } = foodGrowth(state, ctx, city);
+  return !stopped && delta > 0
+    ? Math.max(1, Math.ceil((foodToGrow(ctx, city.population) - city.food) / delta))
+    : null;
+}
+
 export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
   for (const city of Object.values(state.cities).sort((a, b) => a.owner - b.owner || a.id - b.id)) {
-    const { food } = cityYields(state, ctx, city);
-    const amenity = amenities(state, ctx, city);
-    const h = amenity.unrest ? 0 : housingMultiplier(state, ctx, city);
-    const loyalty = loyaltyGrowth(state, ctx, city);
-    const growth = [
-      ...buildingEffects(state, ctx, city),
-      ...(ctx.providedEffects?.(state, ctx, { kind: 'city', city: city.id }) ?? []),
-    ].reduce(
-      (sum, { effect }) =>
-        effect.kind === 'growth.pct' &&
-        effect.when.every(
-          ({ kind, params }) =>
-            kind === 'owner.controller' &&
-            conditionEvaluators['owner.controller'](params.is, state.civs[city.owner]),
-        ) &&
-        typeof effect.params.pct === 'number'
-          ? sum + effectAppliers['growth.pct']({ pct: effect.params.pct })
-          : sum,
-      amenity.growth,
-    );
+    const { delta, stopped } = foodGrowth(state, ctx, city);
     const cap = foodToGrow(ctx, city.population);
-    city.food +=
-      food.total <= 0
-        ? food.total
-        : pctOf(pctOf(Math.max(0, pctOf(food.total, 100 + growth)), h), loyalty);
+    city.food += delta;
     const from = city.population;
     const scope = { tiles: [city.tile], civs: [city.owner], global: false };
     if (city.food < 0) {
@@ -562,7 +575,7 @@ export function growCities(state: GameState, ctx: RulesContext<Ruleset>) {
         scope,
       );
       ctx.emit({ type: 'CityStarved', city: city.id, population: city.population }, scope);
-    } else if (h === 0 || loyalty === 0) {
+    } else if (stopped) {
       city.food = Math.min(city.food, cap - 1);
     } else if (city.food >= cap) {
       city.population++;

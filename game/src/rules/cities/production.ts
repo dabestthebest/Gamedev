@@ -13,6 +13,7 @@ import {
   districtProject,
   projectActive,
   projectCost,
+  projectProduction,
   victoryProject,
 } from '#rules/districts/projects.ts';
 import { activeDistricts, baseDistrictType } from '#rules/districts/selectors.ts';
@@ -636,6 +637,44 @@ export function wonderTurns(
     cityYields(forecast, ctx, producing).production.total,
   );
   return rate > 0 ? Math.ceil(remaining / rate) : Infinity;
+}
+
+export function productionTurns(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  city: City,
+) {
+  const item = city.queue[0];
+  if (!item || ctx.itemGate(state, ctx, city.id, item, 'complete')) return null;
+  if (item.kind === 'wonder')
+    return militaryOccupies(state, ctx.rules, city, item.tile)
+      ? null
+      : wonderTurns(state, ctx, city, item);
+  const base = cityYields(state, ctx, city).production.total;
+  const rate =
+    item.kind === 'project'
+      ? projectProduction(state, ctx, city, item.id, base)
+      : itemProduction(state, ctx, city, item, base);
+  const site = item.kind === 'district' ? state.districts.byTile[item.tile] : undefined;
+  if (item.kind === 'district' && (!site || militaryOccupies(state, ctx.rules, city, item.tile)))
+    return null;
+  if (
+    item.kind !== 'district' &&
+    item.kind !== 'project' &&
+    (unrestBlocks(state, ctx, city, item) ||
+      !hasSupply(state, ctx, city, item) ||
+      target(state, ctx.rules, city, item) === undefined)
+  )
+    return null;
+  const price =
+    item.kind === 'district'
+      ? site!.cost
+      : item.kind === 'project'
+        ? projectCost(state, ctx.rules, city, item.id)
+        : cost(state, ctx.rules, city, item);
+  const progress = item.kind === 'district' ? site!.progress : (city.progress[key(item)] ?? 0);
+  const remaining = price - progress - city.overflow;
+  return remaining <= 0 ? 1 : rate > 0 ? Math.ceil(remaining / rate) : null;
 }
 
 function matchesItem(rules: Ruleset, item: SliceItem, ids: Effect['params'][string] | undefined) {
