@@ -40,7 +40,7 @@ jobs:
           cache: npm
           cache-dependency-path: game/package-lock.json
       - run: npm ci
-      - run: npm run test:determinism | tee "$RUNNER_TEMP/determinism-26.log"
+      - run: npm run test:determinism -- --reporter=verbose | tee "$RUNNER_TEMP/determinism-26.log"
       - run: npm run test:golden
       - uses: actions/setup-node@v4
         if: github.event_name == 'schedule'
@@ -49,7 +49,7 @@ jobs:
       - name: Compare Node 24 and 26
         if: github.event_name == 'schedule'
         run: |
-          npm run test:determinism | tee "$RUNNER_TEMP/determinism-24.log"
+          npm run test:determinism -- --reporter=verbose | tee "$RUNNER_TEMP/determinism-24.log"
           npm run test:golden
           grep '^determinism-hashes ' "$RUNNER_TEMP/determinism-26.log" | sort > "$RUNNER_TEMP/hashes-26"
           grep '^determinism-hashes ' "$RUNNER_TEMP/determinism-24.log" | sort > "$RUNNER_TEMP/hashes-24"
