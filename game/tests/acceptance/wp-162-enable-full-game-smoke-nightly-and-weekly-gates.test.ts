@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
 import { evaluateDifficulty, evaluateNightly, gateRow } from '#tools/sim/gates.ts';
+import { parseOptions } from '#tools/sim/options.ts';
 import { difficultyGamesPerLevel, simulationSetup } from '#tools/sim/setup.ts';
 import { evaluateSmoke } from '#tools/sim/smoke.ts';
 import { testRuleset } from '#tests/support/ruleset.ts';
@@ -68,6 +69,13 @@ test('WP-162-AC2 TEST-500 TEST-520 TEST-530: sparse and two-major cohorts have s
 
 test('WP-162-AC3 TEST-550: difficulty uses sixty spectator games per level and only the specified thresholds', () => {
   const rules = testRuleset();
+  const defaults = parseOptions(['--gate', 'difficulty']).game;
+  expect(defaults).toMatchObject({ games: 120, seed: '9000' });
+  expect(simulationSetup(rules, defaults, 0)).toMatchObject({
+    mapSize: 'mapsize.medium',
+    mapType: 'maptype.continents',
+    players: Array.from({ length: 4 }, () => expect.objectContaining({ human: false })),
+  });
   const options = {
     seed: '9000',
     size: 'medium',

@@ -53,7 +53,7 @@ export function simulationSetup(rules: Ruleset, options: SetupOptions, g: number
   const defaults =
     options.gate === 'nightly' || options.gate === 'calibration'
       ? matrix[g % matrix.length]!
-      : (['medium', 'continents', undefined] as const);
+      : (['medium', 'continents', options.gate === 'difficulty' ? 4 : undefined] as const);
   const size = options.size ?? defaults[0];
   const type = options.type ?? defaults[1];
   const civs = options.civs ?? defaults[2] ?? ({ small: 2, medium: 3, large: 4 } as const)[size];
