@@ -110,7 +110,7 @@ test.each(['dist.city_center', 'dist.encampment'] as const)(
       cityPopulation: district === 'dist.city_center' ? 1 : null,
     });
     expect(warnings()).toEqual([]);
-    seen.owner = 1;
+    state.civs[0]!.seen[tiles.F!] = { ...seen, owner: 1 };
     expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
   },
 );
