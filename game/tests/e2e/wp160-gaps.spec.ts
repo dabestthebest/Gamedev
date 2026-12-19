@@ -94,13 +94,14 @@ test('WP-160 UI-860: city tab keys take precedence over lenses', async ({ page }
   await expect(page.locator('.lens-bar select').first()).toHaveValue('0');
   const board = page.locator('.board-panel > svg');
   await board.focus();
-  await page.keyboard.press('Tab');
+  await page.keyboard.press('Shift+Tab');
   const selected = page.locator('.roster button[aria-pressed="true"]');
   const skipped = await selected.textContent();
   await page.keyboard.press('Space');
   await page.keyboard.press('Tab');
   await expect(selected).not.toHaveText(skipped!);
-  await page.keyboard.press('Shift+Tab');
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
   await expect(selected).toHaveCount(0);
   await expect(tabs).toBeVisible();
 });
@@ -133,5 +134,23 @@ test('WP-160 UI-870: right click cancels a cursor move preview', async ({ page }
   await cursor.click({ button: 'right' });
   await expect(status).toHaveText('Move cancelled.');
   await expect(cursor).toHaveCount(0);
+});
+
+test('WP-160 UI-250 UI-860: Tab can leave the map after cycling selections', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const board = page.locator('.board-panel > svg');
+  await board.focus();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.roster button[aria-pressed="true"]')).toHaveText(/Settler/);
+  await page.keyboard.press('Shift+Tab');
+  await expect(board).not.toBeFocused();
+  await expect(page.locator('.roster button[aria-pressed="true"]')).toHaveText(/Settler/);
+  await board.focus();
+  await page.keyboard.press('Tab');
+  await page.keyboard.press('Tab');
+  await expect(page.locator('.roster button[aria-pressed="true"]')).toHaveText(/Scout/);
+  await page.keyboard.press('Tab');
+  await expect(board).not.toBeFocused();
+  await expect(page.locator('.roster button[aria-pressed="true"]')).toHaveText(/Scout/);
 });
 

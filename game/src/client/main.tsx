@@ -1202,8 +1202,7 @@ function App() {
         if (
           (key === shortcut('cycleSelection') || key === shortcut('reverseSelection')) &&
           (event.target === document.body ||
-            (event.target instanceof Element &&
-              event.target.closest('.board-panel > svg, .roster')))
+            (event.target instanceof Element && event.target.matches('.board-panel > svg')))
         ) {
           const entries = [
             ...blockers.flatMap(({ kind, unit }) =>
@@ -1215,6 +1214,7 @@ function App() {
             entries,
             city ? `c:${city.id}` : unit ? `u:${unit.id}` : undefined,
             key === shortcut('cycleSelection') ? 1 : -1,
+            false,
           );
           if (!next) return;
           event.preventDefault();

@@ -20,10 +20,21 @@ export function cursorDirection(event: KeyboardEvent) {
   return directions[event.code] ?? directions[event.key.toLowerCase()];
 }
 
-export function cycleSelection<T>(items: readonly T[], current: T | undefined, step: 1 | -1) {
+export function cycleSelection<T>(
+  items: readonly T[],
+  current: T | undefined,
+  step: 1 | -1,
+  wrap = true,
+) {
   if (!items.length) return undefined;
   const index = current === undefined ? -1 : items.indexOf(current);
   return items[
-    index < 0 ? (step === 1 ? 0 : items.length - 1) : (index + step + items.length) % items.length
+    index < 0
+      ? step === 1
+        ? 0
+        : items.length - 1
+      : wrap
+        ? (index + step + items.length) % items.length
+        : index + step
   ];
 }
