@@ -49,7 +49,9 @@ export class NullAudioEngine implements AudioEngine {
     this.options = options;
   }
   resume() {}
-  play(_id: SoundId, _opts?: Position) {}
+  play(...args: Parameters<AudioEngine['play']>) {
+    void args;
+  }
   soundFor(event: GameEvent) {
     return soundFor(
       event,
@@ -59,14 +61,30 @@ export class NullAudioEngine implements AudioEngine {
       this.options.era,
     );
   }
-  setVolume(_bus: Bus, _v: number) {}
-  setMuted(_bus: Bus, _muted: boolean) {}
-  setMusicContext(_context: MusicContext) {}
-  handleEvent(_event: GameEvent) {}
-  handleDelivery(_events: readonly GameEvent[], _ai?: boolean) {}
-  setMuteWhenHidden(_enabled: boolean) {}
-  attachCueSource(_source: CueSource) {}
-  attachTileLocator(_locate: Locator) {}
+  setVolume(...args: Parameters<AudioEngine['setVolume']>) {
+    void args;
+  }
+  setMuted(...args: Parameters<AudioEngine['setMuted']>) {
+    void args;
+  }
+  setMusicContext(...args: Parameters<AudioEngine['setMusicContext']>) {
+    void args;
+  }
+  handleEvent(...args: Parameters<AudioEngine['handleEvent']>) {
+    void args;
+  }
+  handleDelivery(...args: Parameters<AudioEngine['handleDelivery']>) {
+    void args;
+  }
+  setMuteWhenHidden(...args: Parameters<AudioEngine['setMuteWhenHidden']>) {
+    void args;
+  }
+  attachCueSource(...args: Parameters<AudioEngine['attachCueSource']>) {
+    void args;
+  }
+  attachTileLocator(...args: Parameters<AudioEngine['attachTileLocator']>) {
+    void args;
+  }
   dispose() {}
 }
 
@@ -178,7 +196,9 @@ abstract class Mixer extends NullAudioEngine {
     if (notify(id)) this.lastNotice = time;
     this.started.set(id, time);
   }
-  protected duck(_enabled: boolean) {}
+  protected duck(enabled: boolean) {
+    void enabled;
+  }
   override dispose() {
     this.ready = false;
     this.unsubscribe?.();
