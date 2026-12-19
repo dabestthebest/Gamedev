@@ -1778,7 +1778,13 @@ function App() {
         {notice}
       </p>
       {endScreen === 'banner' && finished && (
-        <VictoryBanner summary={finished.summary} dismiss={openEndScreen} />
+        <VictoryBanner
+          summary={finished.summary}
+          dismiss={(reason) => {
+            if (reason === 'player') playInput('ui.close');
+            openEndScreen();
+          }}
+        />
       )}
       {endScreen === 'end' && !victoryOpen && (
         <EndGameScreen

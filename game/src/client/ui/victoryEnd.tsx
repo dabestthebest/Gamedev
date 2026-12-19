@@ -57,13 +57,19 @@ const markers: Record<Summary['replay']['markers'][number]['kind'], string> = {
   victory: 'Victory',
 };
 
-export function VictoryBanner({ summary, dismiss }: { summary: Summary; dismiss(): void }) {
+export function VictoryBanner({
+  summary,
+  dismiss,
+}: {
+  summary: Summary;
+  dismiss(reason: 'player' | 'timeout'): void;
+}) {
   const dialog = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
     dialog.current?.showModal();
   }, []);
   useEffect(() => {
-    const id = window.setTimeout(dismiss, victoryBannerMs);
+    const id = window.setTimeout(() => dismiss('timeout'), victoryBannerMs);
     return () => window.clearTimeout(id);
   }, []);
   const { victoryType, winner, turn } = summary;
@@ -78,11 +84,12 @@ export function VictoryBanner({ summary, dismiss }: { summary: Summary; dismiss(
       aria-label="Victory banner"
       class="victory-banner"
       data-ui-id="victoryBanner"
+      data-audio-transition="manual"
       onCancel={(event) => {
         event.preventDefault();
-        dismiss();
+        dismiss('player');
       }}
-      onClick={dismiss}
+      onClick={() => dismiss('player')}
     >
       <h2>{resultName(summary.humanResult)}</h2>
       {winner?.civType && (

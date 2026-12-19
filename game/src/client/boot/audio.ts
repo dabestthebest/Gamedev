@@ -75,9 +75,10 @@ export function useGameAudio(
     document.addEventListener('pointerdown', gesture, opts);
     document.addEventListener('pointerup', gesture, opts);
     document.addEventListener('keydown', gesture, opts);
-    let openDialogs = new Set(root.querySelectorAll('dialog[open]'));
+    const trackedDialogs = 'dialog[open]:not([data-audio-transition="manual"])';
+    let openDialogs = new Set(root.querySelectorAll(trackedDialogs));
     const dialogs = new MutationObserver(() => {
-      const next = new Set(root.querySelectorAll('dialog[open]'));
+      const next = new Set(root.querySelectorAll(trackedDialogs));
       if ([...next].some((dialog) => !openDialogs.has(dialog))) playInput('ui.open');
       else if ([...openDialogs].some((dialog) => !next.has(dialog))) playInput('ui.close');
       openDialogs = next;

@@ -78,6 +78,44 @@ test('WP-165-AC1 ART-960: Reports plays open and close cues for both click and s
   await expect.poll(() => played).toEqual(['ui_open.mp3', 'ui_close.mp3', 'ui_open.mp3']);
 });
 
+for (const dismissal of ['timer', 'button'] as const) {
+  test(`WP-165-AC1 ART-960 ART-970: victory banner uses end music with ${dismissal} dismissal`, async ({
+    page,
+  }) => {
+    const { played } = await watchAudio(page);
+    await page.goto('/?seed=wp165-banner');
+    const menu = page.getByText('Game menu', { exact: true });
+    await expect(menu).toBeVisible();
+    const effects = Promise.all([
+      page.waitForResponse('**/assets/audio/sfx/ui_open.mp3'),
+      page.waitForResponse('**/assets/audio/sfx/ui_close.mp3'),
+    ]);
+    await page.keyboard.press('Tab');
+    await effects;
+    await menu.click();
+    await expect.poll(() => played).toContain('ui_open.mp3');
+    played.length = 0;
+
+    const endTrack = page.waitForResponse('**/assets/audio/music/news-of-sorrow.mp3');
+    page.once('dialog', (dialog) => dialog.accept());
+    await page.getByRole('button', { name: 'Retire game' }).click();
+    const banner = page.getByRole('dialog', { name: 'Victory banner' });
+    await expect(banner.getByRole('heading', { name: 'Defeat · Retired' })).toBeVisible();
+    await endTrack;
+    if (dismissal === 'button')
+      await banner.getByRole('button', { name: 'View end screen' }).click();
+    await expect(page.getByRole('region', { name: 'End screen', exact: true })).toBeVisible({
+      timeout: 8000,
+    });
+    await page.evaluate(
+      () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+    );
+    expect(played.filter((sound) => sound === 'ui_open.mp3' || sound === 'ui_close.mp3')).toEqual(
+      dismissal === 'button' ? ['ui_close.mp3'] : [],
+    );
+  });
+}
+
 test('WP-165-AC1 ART-960: policy confirmation replaces the dialog close cue', async ({ page }) => {
   const { played } = await watchAudio(page);
   const { data, ...fixture } = await policySmokeSave();
