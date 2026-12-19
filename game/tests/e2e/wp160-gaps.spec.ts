@@ -172,3 +172,19 @@ test('WP-160 UI-870: cursor does not intercept city controls', async ({ page }) 
   await expect(loyalty).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('[data-cursor="true"]')).toHaveCount(1);
 });
+
+test('WP-160 UI-870: Escape cancels the cursor after clicking Grid', async ({ page }) => {
+  await page.goto('/?seed=42');
+  const settler = page.locator('.roster').getByRole('button', { name: /settler/i });
+  await settler.click();
+  await page.keyboard.press('k');
+  await page.keyboard.press('d');
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('status')).toContainText('press Enter again');
+  const grid = page.getByRole('button', { name: /Grid \(G\)/i });
+  await grid.click();
+  await expect(grid).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(page.locator('[data-cursor="true"]')).toHaveCount(0);
+  await expect(settler).toHaveAttribute('aria-pressed', 'true');
+});

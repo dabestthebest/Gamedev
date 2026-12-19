@@ -1138,22 +1138,26 @@ function App() {
           if (!event.repeat) toggleCursor();
           return;
         }
+        if (cursor !== null && key === shortcut('back')) {
+          event.preventDefault();
+          if (!event.repeat) {
+            if (cursorMove.current) setNotice('Move cancelled.');
+            closeCursor();
+          }
+          return;
+        }
         const direction = cursorDirection(event);
         if (
           cursor !== null &&
           mapFocus &&
-          (direction !== undefined ||
-            key === 'Enter' ||
-            key === 'Space' ||
-            key === shortcut('back'))
+          (direction !== undefined || key === 'Enter' || key === 'Space')
         ) {
           event.preventDefault();
           if (direction !== undefined) {
             const tile = tileNeighbour(cursor, direction, state.map.width, state.map.height);
             if (tile !== null) inspectCursor(tile);
           } else if (!event.repeat) {
-            if (key === shortcut('back')) closeCursor();
-            else if (key === 'Space' || !unit) {
+            if (key === 'Space' || !unit) {
               cursorMove.current = undefined;
               setPendingAttack(null);
               selectMapTile(cursor);
