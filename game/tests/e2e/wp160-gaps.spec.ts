@@ -154,3 +154,21 @@ test('WP-160 UI-250 UI-860: Tab can leave the map after cycling selections', asy
   await expect(page.locator('.roster button[aria-pressed="true"]')).toHaveText(/Scout/);
 });
 
+test('WP-160 UI-870: cursor does not intercept city controls', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page
+    .locator('.roster')
+    .getByRole('button', { name: /settler/i })
+    .click();
+  await page.keyboard.press('b');
+  await page.keyboard.press(']');
+  await page.keyboard.press('k');
+  const tabs = page.getByRole('navigation', { name: 'City tabs' });
+  const production = tabs.getByRole('button', { name: 'Production' });
+  await production.press('Enter');
+  await expect(production).toHaveAttribute('aria-pressed', 'true');
+  const loyalty = tabs.getByRole('button', { name: 'Loyalty' });
+  await loyalty.press('Space');
+  await expect(loyalty).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-cursor="true"]')).toHaveCount(1);
+});

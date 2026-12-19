@@ -1060,12 +1060,15 @@ function App() {
     function keydown(event: KeyboardEvent) {
       if (event.defaultPrevented) return;
       const key = keyName(event);
+      const mapFocus =
+        event.target === document.body ||
+        (event.target instanceof Element && !!event.target.closest('.board-panel > svg'));
       const editing =
         event.target instanceof Element &&
         !!event.target.closest('input, textarea, select, [contenteditable]');
       if (
         key === 'Space' &&
-        cursor === null &&
+        (cursor === null || !mapFocus) &&
         event.target instanceof Element &&
         event.target.closest('button, summary, a[href], [role="button"]') &&
         !(
@@ -1138,6 +1141,7 @@ function App() {
         const direction = cursorDirection(event);
         if (
           cursor !== null &&
+          mapFocus &&
           (direction !== undefined ||
             key === 'Enter' ||
             key === 'Space' ||
