@@ -310,8 +310,10 @@ export async function main(args: string[]) {
         ? [only]
         : Array.from({ length: data.meta.options.games }, (_, g) => g)
     ).filter((g) => merge.length || !shard || g % shard[1]! === shard[0]! - 1);
-    if (gate === 'smoke') data.gates = evaluateSmoke(data.games, data.timing.games, expected);
-    else if (gate === 'difficulty')
+    if (gate === 'smoke') {
+      if (!shard || merge.length)
+        data.gates = evaluateSmoke(data.games, data.timing.games, expected);
+    } else if (gate === 'difficulty')
       data.gates = evaluateDifficulty(
         data.games,
         expected,
@@ -361,7 +363,7 @@ export async function main(args: string[]) {
     console.error('ERROR sim: the landing gate is not available at this milestone (WP-163)');
     return 1;
   }
-  if (shard && (gate === 'nightly' || gate === 'calibration')) return 0;
+  if (shard && (gate === 'nightly' || gate === 'calibration' || gate === 'smoke')) return 0;
   return Number(data.games.some(({ outcome }) => outcome === 'error'));
 }
 
