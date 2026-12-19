@@ -1,3 +1,4 @@
+import { hexRange, tileIndex, tileOffset, toAxial, toOffset } from '#core/hex.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import {
   amenities,
@@ -104,6 +105,13 @@ function threatenedUnits(
       return tiles.has(target);
     });
   }
+  const { width, height, tiles } = observed.map;
+  function seenByTerritory(owner: number, target: number) {
+    return hexRange(toAxial(tileOffset(target, width)), 1).some((hex) => {
+      const nearby = tileIndex(toOffset(hex), width, height);
+      return nearby !== null && tiles[nearby]?.owner === owner;
+    });
+  }
   const damage = new Map<number, number>();
   for (const enemy of visibleEnemies) {
     const slot = unitSlot(ctx.rules, enemy.type);
@@ -142,6 +150,7 @@ function threatenedUnits(
         civ: enemy.owner,
         target: target.tile,
       } as const;
+      const territorySight = ranged && seenByTerritory(enemy.owner, target.tile);
       for (const [tile, { left }] of positions) {
         if (left <= 0) continue;
         const moved = tile !== enemy.tile;
@@ -156,7 +165,12 @@ function threatenedUnits(
           : enemy;
         let view = ctx;
         if (ranged) {
-          if (!spotted(enemy, target.tile) && !sightFrom(from, tile).has(target.tile)) continue;
+          if (
+            !territorySight &&
+            !spotted(enemy, target.tile) &&
+            !sightFrom(from, tile).has(target.tile)
+          )
+            continue;
           view = {
             ...ctx,
             cache: {
