@@ -35,22 +35,22 @@ export class Music {
   private readonly bags = new Map<string, string[]>();
   private readonly last = new Map<string, string>();
   private current?: MusicContext;
-  private timer?: ReturnType<typeof setTimeout>;
+  private timer: ReturnType<typeof setTimeout> | undefined;
   private failures = 0;
   private generation = 0;
   private blocked = false;
   private resumeTransition = false;
-  private completed?: MusicContext['ended'];
+  private completed: MusicContext['ended'] = null;
   private activeEnd?: MusicContext['ended'];
   private playing = false;
   readonly duck: GainNode;
   private readonly fade: GainNode;
+  private readonly context: AudioContext;
+  private readonly random: () => number;
 
-  constructor(
-    private context: AudioContext,
-    output: GainNode,
-    private random: () => number,
-  ) {
+  constructor(context: AudioContext, output: GainNode, random: () => number) {
+    this.context = context;
+    this.random = random;
     this.element.preload = 'none';
     this.duck = context.createGain();
     this.fade = context.createGain();
@@ -88,7 +88,7 @@ export class Music {
       (next.ended && previous.ended !== next.ended) ||
       (!previous.ended && !previous.atWar && next.atWar)
     ) {
-      this.completed = undefined;
+      this.completed = null;
       if (this.playing) ramp(this.fade.gain, this.context, 0, fadeOut);
       this.schedule(this.playing ? fadeOut : 0);
     } else if (!this.playing && !this.timer) {

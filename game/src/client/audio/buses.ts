@@ -8,7 +8,7 @@ export class AudioBuses {
   private readonly volume = { ...defaults };
   private readonly muted = new Set<Bus>();
   private readonly nodes = new Map<Bus, GainNode>();
-  private context?: AudioContext;
+  private context: AudioContext | undefined;
   private hidden = false;
 
   gain(bus: Bus) {
