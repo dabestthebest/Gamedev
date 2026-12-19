@@ -21,6 +21,7 @@ interface Props {
   defaultName: string;
   persistent: boolean;
   request?: { action: 'menu' | 'load' | 'new' } | undefined;
+  onMenuOpen?(open: boolean): void;
   endScreen?: (() => void) | undefined;
   retire?: (() => Promise<boolean | undefined>) | undefined;
   start(
@@ -72,7 +73,11 @@ export function MatchMenu(props: Props) {
     }
   }
   return (
-    <details ref={menu} class="match-menu">
+    <details
+      ref={menu}
+      class="match-menu"
+      onToggle={(event) => props.onMenuOpen?.(event.currentTarget.open)}
+    >
       <summary>Game menu</summary>
       <button type="button" onClick={props.openOptions}>
         Options

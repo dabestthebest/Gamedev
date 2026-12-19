@@ -1,4 +1,5 @@
 import { useRef, useState } from 'preact/hooks';
+import { sounds } from '#client/audio/catalogue.ts';
 import { binding, bindings, keyName } from '#client/input/keymap.ts';
 import type { Binding } from '#client/input/keymap.ts';
 import { defaults, settingChoices } from '#client/state/settings.ts';
@@ -8,6 +9,7 @@ import { notificationLabels } from './notificationCenter.tsx';
 import type { NotificationEntry, NotificationLevel } from './notificationEvents.ts';
 
 const key = (name: string) => name.replace(/([A-Z])/g, '_$1').toUpperCase();
+const hasAmbience = Object.values(sounds).some(({ bus }) => bus === 'ambience');
 const bindingLabel = (name: Binding) =>
   strings['KEY_' + key(name)] ??
   name.replace(/^.|[A-Z0-9]/g, (part, index) =>
@@ -80,37 +82,39 @@ export function useOptions(
               SettingKey,
               readonly (string | number | boolean)[],
             ][]
-          ).map(([name, values]) => (
-            <label key={name}>
-              {strings['SETTING_' + key(name)]}
-              {typeof values[0] === 'boolean' ? (
-                <input
-                  type="checkbox"
-                  checked={Boolean(settings[name])}
-                  onChange={(event) => update({ [name]: event.currentTarget.checked })}
-                />
-              ) : (
-                <select
-                  value={String(settings[name])}
-                  onChange={(event) =>
-                    update({
-                      [name]: values.find((value) => String(value) === event.currentTarget.value),
-                    })
-                  }
-                >
-                  {[...new Set(values)]
-                    .sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : 0))
-                    .map((value) => (
-                      <option key={String(value)} value={String(value)}>
-                        {name === 'animSpeed'
-                          ? ['Normal (1x)', 'Fast (2x)', 'Fastest (3x)'][Number(value) - 1]
-                          : String(value)}
-                      </option>
-                    ))}
-                </select>
-              )}
-            </label>
-          ))}
+          )
+            .filter(([name]) => hasAmbience || (name !== 'volAmbience' && name !== 'muteAmbience'))
+            .map(([name, values]) => (
+              <label key={name}>
+                {strings['SETTING_' + key(name)]}
+                {typeof values[0] === 'boolean' ? (
+                  <input
+                    type="checkbox"
+                    checked={Boolean(settings[name])}
+                    onChange={(event) => update({ [name]: event.currentTarget.checked })}
+                  />
+                ) : (
+                  <select
+                    value={String(settings[name])}
+                    onChange={(event) =>
+                      update({
+                        [name]: values.find((value) => String(value) === event.currentTarget.value),
+                      })
+                    }
+                  >
+                    {[...new Set(values)]
+                      .sort((a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : 0))
+                      .map((value) => (
+                        <option key={String(value)} value={String(value)}>
+                          {name === 'animSpeed'
+                            ? ['Normal (1x)', 'Fast (2x)', 'Fastest (3x)'][Number(value) - 1]
+                            : String(value)}
+                        </option>
+                      ))}
+                  </select>
+                )}
+              </label>
+            ))}
           {tab === 'Guidance' &&
             Object.entries(notificationLabels).map(([name, label]) => {
               const kind = name as NotificationEntry['kind'];

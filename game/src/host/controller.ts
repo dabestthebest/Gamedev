@@ -30,6 +30,7 @@ type AutomationPlanner = (
   ctx: ReturnType<typeof createContext<Ruleset>>,
   rng: GameState['meta']['rng']['general'],
 ) => readonly Command[];
+type Deliveries = (readonly GameEvent[])[];
 
 export function createController(
   setup: GameSetupInput,
@@ -63,20 +64,27 @@ export function createController(
   const errors: string[] = [];
   let busy = false;
   const blocked = () => ({ ok: false, reason: 'ERR_TURN_AI_IN_PROGRESS', params: {} }) as const;
-  function applyBatch(batch: AIBatch, autoplayCiv?: number): GameEvent[] | null {
+  function applyBatch(
+    batch: AIBatch,
+    autoplayCiv?: number,
+    deliveries?: Deliveries,
+  ): GameEvent[] | null {
     if (batch.civ !== state.meta.activeCiv || !batch.commands.length) return null;
     const copy = structuredClone(state);
     const copyCtx = createContext(rules, { ...ctx.options, autoplayCiv });
     rebuildVisibility(copy, copyCtx);
     const events: GameEvent[] = [];
+    const applied: Deliveries = [];
     for (const command of batch.commands) {
       if (command.civ !== batch.civ) return null;
       const result = applyCommand(copy, command, copyCtx);
       if (!result.ok) return null;
       events.push(...result.events);
+      if (deliveries && result.events.length) applied.push(Object.freeze(result.events));
     }
     if (copy.meta.phase !== 'ended' && batch.commands.at(-1)?.type !== 'EndTurn') return null;
     if (hashState(copy) !== batch.hashAfter) return null;
+    deliveries?.push(...applied);
     state = copy;
     ctx = autoplayCiv === undefined ? copyCtx : { ...copyCtx, options: normalOptions };
     const ending = batch.commands.at(-1);
@@ -85,16 +93,16 @@ export function createController(
     if (debug && batch.debug?.civ === batch.civ) debugBatches.set(batch.civ, batch.debug);
     return events;
   }
-  function syncBatch(autoplayCiv?: number) {
-    const events = applyBatch(planBatch(state, rules, autoplayCiv, debug), autoplayCiv);
+  function syncBatch(autoplayCiv?: number, deliveries?: Deliveries) {
+    const events = applyBatch(planBatch(state, rules, autoplayCiv, debug), autoplayCiv, deliveries);
     if (!events) throw new Error('Synchronous AI divergence');
     return events;
   }
   const needsAI = () => state.meta.phase === 'ai' && state.meta.activeCiv !== human;
-  async function workerBatch(autoplayCiv?: number) {
+  async function workerBatch(autoplayCiv?: number, deliveries?: Deliveries) {
     if (ai) {
       try {
-        const events = applyBatch(await ai.plan(state, autoplayCiv), autoplayCiv);
+        const events = applyBatch(await ai.plan(state, autoplayCiv), autoplayCiv, deliveries);
         if (events) return events;
         errors.push(`divergence: AI batch for civ ${state.meta.activeCiv}`);
       } catch (error) {
@@ -103,12 +111,13 @@ export function createController(
       ai.dispose();
       ai = undefined;
     }
-    return syncBatch(autoplayCiv);
+    return syncBatch(autoplayCiv, deliveries);
   }
-  function applyHuman(command: Command) {
+  function applyHuman(command: Command, deliveries?: Deliveries) {
     const snapshot = command.type === 'MoveUnit' ? structuredClone(state) : null;
     const result = applyCommand(state, command, ctx);
     if (result.ok) {
+      if (deliveries && result.events.length) deliveries.push(Object.freeze([...result.events]));
       commands.push(structuredClone(command));
       previous =
         snapshot &&
@@ -122,7 +131,7 @@ export function createController(
   function checkpoint() {
     checkpoints.push({ command: commands.length, turn: state.meta.turn, hash: hashState(state) });
   }
-  function dispatchHuman(command: Command) {
+  function dispatchHuman(command: Command, deliveries?: Deliveries) {
     if (
       command.type !== 'EndTurn' ||
       command.civ !== human ||
@@ -133,7 +142,7 @@ export function createController(
           owner === human && (order?.kind === 'explore' || order?.kind === 'automate'),
       )
     )
-      return applyHuman(command);
+      return applyHuman(command, deliveries);
 
     const copy = structuredClone(state);
     const planningContext = newContext();
@@ -141,10 +150,10 @@ export function createController(
     const events: GameEvent[] = [];
     for (const action of planAutomation(copy, human, planningContext, copy.meta.rng.general)) {
       if (action.civ !== human || action.type === 'EndTurn') continue;
-      const result = applyHuman(action);
+      const result = applyHuman(action, deliveries);
       if (result.ok) events.push(...result.events);
     }
-    const result = applyHuman(command);
+    const result = applyHuman(command, deliveries);
     if (!events.length) return result;
     return result.ok ? { ...result, events: [...events, ...result.events] } : { ...result, events };
   }
@@ -184,21 +193,25 @@ export function createController(
       checkpoint();
       return result;
     },
-    async dispatchAsync(command: Command) {
+    async dispatchAsync(command: Command, options?: { includeDeliveries: boolean }) {
       if (busy) return blocked();
-      const result = dispatchHuman(command);
+      const deliveries: Deliveries | undefined = options?.includeDeliveries ? [] : undefined;
+      const result = dispatchHuman(command, deliveries);
       if (!result.ok || (command.type !== 'EndTurn' && command.type !== 'ContinueAfterVictory'))
-        return result;
+        return deliveries ? { ...result, deliveries: Object.freeze(deliveries) } : result;
       busy = true;
       try {
-        while (needsAI()) result.events.push(...(await workerBatch()));
+        while (needsAI()) result.events.push(...(await workerBatch(undefined, deliveries)));
       } finally {
         busy = false;
       }
       checkpoint();
-      return result;
+      return deliveries ? { ...result, deliveries: Object.freeze(deliveries) } : result;
     },
-    async autoplay(rounds: number, afterRound?: (events: GameEvent[]) => void) {
+    async autoplay(
+      rounds: number,
+      afterRound?: (events: GameEvent[], deliveries: readonly (readonly GameEvent[])[]) => void,
+    ) {
       if (!debug) throw new Error('Autoplay is disabled');
       if (busy) throw new Error('ERR_TURN_AI_IN_PROGRESS');
       if (!Number.isSafeInteger(rounds) || rounds < 0) throw new RangeError('Invalid round count');
@@ -208,12 +221,16 @@ export function createController(
         for (let i = 0; i < rounds && state.meta.phase !== 'ended'; i++) {
           if (state.meta.phase !== 'player' || state.meta.activeCiv !== human)
             throw new Error('Autoplay requires the active human seat');
-          const roundEvents = await workerBatch(human);
+          const deliveries: Deliveries = [];
+          const roundEvents = await workerBatch(human, afterRound ? deliveries : undefined);
           previous = null;
-          while (needsAI()) roundEvents.push(...(await workerBatch()));
+          while (needsAI())
+            roundEvents.push(
+              ...(await workerBatch(undefined, afterRound ? deliveries : undefined)),
+            );
           autoplayTurns.push({ at: commands.length, hash: hashState(state) });
           events.push(...roundEvents);
-          afterRound?.(roundEvents);
+          afterRound?.(roundEvents, Object.freeze(deliveries));
         }
       } finally {
         busy = false;

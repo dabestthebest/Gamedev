@@ -1,4 +1,4 @@
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, RefObject } from 'preact';
 import { useLayoutEffect, useMemo } from 'preact/hooks';
 import type { TileMark } from '#client/state/tileMark.ts';
 import { cityNameText } from '#client/state/strings.ts';
@@ -54,6 +54,7 @@ export function Board({
   ownerEmblems = false,
   edgeScroll = false,
   cameraAction,
+  viewportRef,
 }: {
   state: Readonly<GameState>;
   atlas?: MapAtlas | undefined;
@@ -74,6 +75,7 @@ export function Board({
   ownerEmblems?: boolean;
   edgeScroll?: boolean;
   cameraAction?: Parameters<typeof useCamera>[5];
+  viewportRef?: RefObject<SVGSVGElement | null>;
 }) {
   const { map } = state;
   const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
@@ -87,6 +89,13 @@ export function Board({
     cameraAction,
   );
   const svgRef = camera.ref;
+  useLayoutEffect(() => {
+    if (!viewportRef) return;
+    viewportRef.current = svgRef.current;
+    return () => {
+      viewportRef.current = null;
+    };
+  }, [viewportRef, svgRef]);
   useLayoutEffect(() => {
     const svg = svgRef.current;
     if (!svg) return;
