@@ -646,7 +646,10 @@ export function productionTurns(
 ) {
   const item = city.queue[0];
   if (!item || ctx.itemGate(state, ctx, city.id, item, 'complete')) return null;
-  if (item.kind === 'wonder') return wonderTurns(state, ctx, city, item);
+  if (item.kind === 'wonder')
+    return militaryOccupies(state, ctx.rules, city, item.tile)
+      ? null
+      : wonderTurns(state, ctx, city, item);
   const base = cityYields(state, ctx, city).production.total;
   const rate =
     item.kind === 'project'

@@ -8,7 +8,7 @@ import { strategicCapacity } from '#rules/units/supply.ts';
 import { upgradePreview } from '#rules/units/upgrades.ts';
 import { amenitySurplus, luxuryRecipients } from './amenities.ts';
 import { cityHousing, cityYields, growthTurns } from './economy.ts';
-import { productionTurns, wonderTurns } from './production.ts';
+import { productionTurns } from './production.ts';
 import { goldBalance, unitUpkeep } from './treasury.ts';
 
 type State = Readonly<GameState>;
@@ -83,14 +83,19 @@ export function wonderReport(
     for (const [tile, site] of Object.entries(state.wonders.sites)) {
       if (site.wonder !== id) continue;
       const city = state.cities[site.city];
-      if (city?.owner === viewer)
+      if (city?.owner === viewer) {
+        const item = city.queue[0];
         return {
           id,
           status: 'own' as const,
           progress: site.progress,
           city: city.id,
-          turns: wonderTurns(state, ctx, city, { kind: 'wonder', id, tile: Number(tile) }),
+          turns:
+            item?.kind === 'wonder' && item.id === id && item.tile === Number(tile)
+              ? productionTurns(state, ctx, city)
+              : null,
         };
+      }
       if (city && met(city.owner)) rivals.add(city.owner);
     }
     if (rivals.size) return { id, status: 'rivals' as const, rivals: rivals.size };
