@@ -187,6 +187,7 @@ export { nextTurnSeat } from '#rules/turn/system.ts';
 export {
   faithPrice,
   goldPrice,
+  itemProduction,
   productionRemaining,
   unitProductionCost,
   wonderTurns,

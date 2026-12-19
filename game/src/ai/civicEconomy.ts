@@ -17,6 +17,7 @@ import {
   goldPrice,
   growthState,
   isExplored,
+  itemProduction,
   legalCommands,
   productionRemaining,
   projectActive,
@@ -876,11 +877,11 @@ export function planCityProduction(
         ctx.rules.records[item.id]?.goldPurchase !== true
       )
         return [];
-      const production = cityYields(state, ctx, city).production.total;
-      if (production <= 0) return [];
+      const effective = itemProduction(state, ctx, city, item, production(city));
+      if (effective <= 0) return [];
       const turns = Math.max(
         1,
-        Math.ceil((productionRemaining(state, ctx.rules, city, item) - city.overflow) / production),
+        Math.ceil((productionRemaining(state, ctx.rules, city, item) - city.overflow) / effective),
       );
       if (turns < AI!.PURCHASE_MIN_TURNS!) return [];
       return [

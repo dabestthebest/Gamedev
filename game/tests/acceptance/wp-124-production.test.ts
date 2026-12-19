@@ -5,6 +5,7 @@ import {
   cityYields,
   isExplored,
   legalCommands,
+  productionRemaining,
   projectActive,
   wonderTurns,
 } from '#rules/api.ts';
@@ -135,6 +136,32 @@ test('WP-124-AC1 WP-124-AC2 WP-124-AC6 AI-320 starts at most one wonder in the h
   plan();
   expect(b.queue).toEqual([gardens(q)]);
   expect(a.queue.some(({ kind }) => kind === 'wonder')).toBe(false);
+});
+
+test('WP-022-AC7 AI-330: rush purchases account for God of the Forge and difficulty production', () => {
+  const item = { kind: 'unit', id: 'unit.warrior' } as const;
+  for (const [difficulty, forge, buy] of [
+    ['diff.prince', false, true],
+    ['diff.prince', true, false],
+    ['diff.king', false, false],
+  ] as const) {
+    const { state, ctx, a, setQueue } = fixture();
+    state.meta.setup.difficulty = difficulty;
+    if (forge) state.religion.pantheons[0] = 'bel.god_of_the_forge';
+    setQueue(a, [item]);
+    const base = cityYields(state, ctx, a).production.total;
+    a.progress['unit:unit.warrior'] = productionRemaining(state, rules, a, item) - (2 * base + 1);
+    state.civs[0]!.gold = 10_000;
+    planCityProduction(
+      state,
+      ctx,
+      [a],
+      {},
+      'science',
+      (command) => command?.type === 'PurchaseItem' && applyCommand(state, command, ctx).ok,
+    );
+    expect(a.queue, `${difficulty}, forge: ${forge}`).toEqual(buy ? [] : [item]);
+  }
 });
 
 test('WP-124-AC6 AI-320 only switches on a current, viewer-scoped warning that beats its own forecast', () => {
