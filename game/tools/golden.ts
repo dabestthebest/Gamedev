@@ -128,6 +128,32 @@ export function readGolden(name: string): Golden {
   return JSON.parse(readFileSync(goldenFile(name), 'utf8')) as Golden;
 }
 
+export function goldenDiff(name: string, expected: Golden, actual: Golden) {
+  const { hashes: oldHashes, summaries: oldSummaries, ...oldMetadata } = expected;
+  const { hashes: newHashes, summaries: newSummaries, ...newMetadata } = actual;
+  const lines = [];
+  if (canonicalJson(oldMetadata) !== canonicalJson(newMetadata))
+    lines.push('  setup, ruleset hash or schema version changed');
+  const before = new Map(oldSummaries.map(({ round, civs }) => [round, civs]));
+  const after = new Map(newSummaries.map(({ round, civs }) => [round, civs]));
+  const lastRound = Math.max(oldHashes.length, newHashes.length, ...before.keys(), ...after.keys());
+  for (let round = 1; round <= lastRound; round++) {
+    const oldHash = oldHashes[round - 1];
+    const newHash = newHashes[round - 1];
+    if (oldHash !== newHash)
+      lines.push(`  round ${round} hash: ${oldHash ?? 'missing'} -> ${newHash ?? 'missing'}`);
+    const oldCivs = before.get(round) ?? [];
+    const newCivs = after.get(round) ?? [];
+    for (let civ = 0; civ < Math.max(oldCivs.length, newCivs.length); civ++) {
+      const oldCounts = oldCivs[civ] ? canonicalJson(oldCivs[civ]) : 'missing';
+      const newCounts = newCivs[civ] ? canonicalJson(newCivs[civ]) : 'missing';
+      if (oldCounts !== newCounts)
+        lines.push(`  round ${round} civ ${civ} summary: ${oldCounts} -> ${newCounts}`);
+    }
+  }
+  return lines.length ? [name + ':', ...lines].join('\n') : `${name}: unchanged`;
+}
+
 async function main(args: string[]) {
   const update = args[0] === '--update';
   const selection = update ? args.slice(1) : args;
@@ -152,7 +178,7 @@ async function main(args: string[]) {
     if (diff) {
       console.log(
         existsSync(file)
-          ? goldenDifference(name, readGolden(name), candidate) || `${name}: unchanged`
+          ? goldenDiff(name, readGolden(name), candidate)
           : `${name}: new baseline (${candidate.hashes.length} rounds)`,
       );
     } else {
