@@ -141,7 +141,7 @@ export class Music {
       this.element.loop = list === 'reign';
       this.fade.gain.cancelScheduledValues(this.context.currentTime);
       this.fade.gain.setValueAtTime(0, this.context.currentTime);
-      this.element.src = `/assets/audio/music/${track}.mp3`;
+      this.element.src = `${import.meta.env.BASE_URL}assets/audio/music/${track}.mp3`;
       this.playing = true;
       this.play();
       ramp(this.fade.gain, this.context, 1, fadeIn);
