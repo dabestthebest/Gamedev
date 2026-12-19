@@ -1,9 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
-import { createSave } from '#host/persistence/save.ts';
-import { initialVisibility } from '#rules/visibility/memory.ts';
-import { loadRuleset } from '#tools/validate-data.ts';
-import { makeState } from '#tests/support/makeState.ts';
 import { promiseSmokeSave } from '#tests/support/promiseSmokeSave.ts';
+import { upgradeQuoteSave } from '#tests/support/upgradeQuoteSave.ts';
 
 async function loadReportsSave(page: Page, save: ReturnType<typeof promiseSmokeSave>) {
   const { data, ...record } = await save;
@@ -63,39 +60,7 @@ test('WP-121-AC3 UI-590: F3 opens Reports, filters units and jumps to the select
 });
 
 test('WP-121-AC3 UI-590: Upgrade all never exceeds the displayed quote', async ({ page }) => {
-  const { state, ctx, tiles, units } = makeState(['gAgBgC'], {
-    rules: loadRuleset(),
-    units: { A: { owner: 0, type: 'unit.line_infantry' }, B: { owner: 0, type: 'unit.catapult' } },
-  });
-  state.tech.civs[0] = {
-    known: ['tech.machinery', 'tech.metallurgy', 'tech.replaceable_parts'],
-    queue: [],
-    progress: {},
-    boosted: {},
-    overflow: 0,
-    futureTechs: 0,
-    lifetime: 0,
-    lastScience: 0,
-  };
-  state.meta.strategicSlotsPerSource = 1;
-  state.civs[0]!.gold = 30000;
-  state.units[units.A!]!.xp = 10;
-  for (const key of ['A', 'B', 'C']) state.map.tiles[tiles[key]!]!.owner = 0;
-  Object.assign(state.map.tiles[tiles.C!]!, { resource: 'res.niter', improvement: 'imp.mine' });
-  initialVisibility(state, ctx);
-  await loadReportsSave(
-    page,
-    createSave(
-      state,
-      {
-        name: 'Upgrade quote',
-        gameId: 'upgrade-quote',
-        buildId: 'test',
-        playSeconds: 0,
-      },
-      'quick',
-    ),
-  );
+  await loadReportsSave(page, upgradeQuoteSave());
   await page.getByRole('button', { name: 'Reports (F3)' }).click();
   const reports = page.getByRole('dialog', { name: 'Reports' });
   await reports.getByRole('button', { name: 'Units', exact: true }).click();
