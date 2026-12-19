@@ -90,3 +90,31 @@ test('WP-121-AC3 UI-590: launch forecast uses Goddard production', () => {
     Math.ceil(projectCost(state, ctx.rules, city, id) / rate),
   );
 });
+
+test('WP-121-AC3 UI-590: imported iron is reported before the recipient reveals it', () => {
+  const { state, ctx, units } = makeState(['gSg.g.g.g.g.gT'], {
+    units: { S: { owner: 0, type: 'unit.settler' }, T: { owner: 1, type: 'unit.settler' } },
+  });
+  state.meta.activeCiv = 1;
+  expect(applyCommand(state, { type: 'FoundCity', civ: 1, unit: units.T! }, ctx).ok).toBe(true);
+  const city = state.cities[state.civs[1]!.capital!]!;
+  state.map.tiles[city.tile]!.resource = 'res.iron';
+  state.tech.civs[1] = research(['tech.bronze_working']);
+  state.meta.strategicSlotsPerSource = 2;
+  expect(resourceReport(state, ctx, 0).some(({ id }) => id === 'res.iron')).toBe(false);
+  state.diplomacy.deals[1] = {
+    id: 1,
+    a: 0,
+    b: 1,
+    start: 1,
+    end: 31,
+    origin: 'trade',
+    missingTurns: {},
+    items: [{ from: 1, item: { kind: 'resource', resource: 'res.iron' } }],
+  };
+  expect(resourceReport(state, ctx, 0).find(({ id }) => id === 'res.iron')).toMatchObject({
+    sources: 0,
+    traded: state.diplomacy.deals[1]!.items,
+    capacity: { slots: 2, used: 0 },
+  });
+});

@@ -40,10 +40,10 @@ export function resourceReport(state: State, ctx: Context, viewer: number) {
   return ((ctx.rules.order.res ?? []) as readonly ResourceId[]).flatMap((id) => {
     const kind = ctx.rules.records[id]?.class;
     if (kind !== 'luxury' && kind !== 'strategic') return [];
-    if (!resourceVisible(state, ctx.rules, id, viewer)) return [];
     const traded = deals.flatMap(({ items }) =>
       items.filter(({ item }) => item.kind === 'resource' && item.resource === id),
     );
+    if (!traded.length && !resourceVisible(state, ctx.rules, id, viewer)) return [];
     return [
       {
         id,
