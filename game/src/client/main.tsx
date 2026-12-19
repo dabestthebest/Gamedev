@@ -355,7 +355,8 @@ function App() {
         if (hard === 'captureChoice') minimizeCapture(undefined);
         else if (hard === 'villageReward') minimizeVillage(null);
         else if (hard === 'freeCityOffer') minimizeFreeCity(undefined);
-        main.current?.querySelector<HTMLElement>(`[data-ui-id="${hard}"][open] button`)?.focus();
+        const target = hard === 'captureChoice' ? '[data-capture-keep] button' : 'button';
+        main.current?.querySelector<HTMLElement>(`[data-ui-id="${hard}"][open] ${target}`)?.focus();
         return;
       }
     }

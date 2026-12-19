@@ -1204,6 +1204,9 @@ test('WP-160-AC2 UI-890 UI-775: capture guidance is shown inside the capture mod
   const lesson = capture.getByRole('region', { name: 'Captured cities' });
   await expect(lesson).toBeVisible();
   await expect(capture).toHaveCSS('outline-width', '2px');
+  await lesson.getByRole('button', { name: 'Open in Civilopedia' }).focus();
+  await page.keyboard.press('Shift+Enter');
+  await expect(capture.getByRole('button', { name: 'Keep' })).toBeFocused();
   await page.screenshot({ path: info.outputPath('capture-lesson.png') });
   await lesson.getByRole('button', { name: 'Got it' }).click();
   await expect(lesson).toBeHidden();
