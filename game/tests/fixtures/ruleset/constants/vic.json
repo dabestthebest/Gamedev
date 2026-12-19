@@ -1,3 +1,24 @@
 {
-  "SPACE_COMPONENT_COST": { "kind": "amount", "value": 500 }
+  "GAME_LENGTH_TARGET": { "kind": "int", "value": 200 },
+  "SPACE_COMPONENT_COST": { "kind": "amount", "value": 500 },
+  "SCIENCE_WARNING_COMPONENTS": { "kind": "int", "value": 2 },
+  "DOMINATION_WARNING_MISSING": { "kind": "int", "value": 1 },
+  "CULTURE_WARNING_POLICIES": { "kind": "int", "value": 18 },
+  "SCORE_PER_CITY": { "kind": "int", "value": 5 },
+  "SCORE_PER_CITIZEN": { "kind": "int", "value": 2 },
+  "SCORE_PER_TECH": { "kind": "int", "value": 3 },
+  "SCORE_PER_FUTURE_TECH": { "kind": "int", "value": 4 },
+  "SCORE_PER_POLICY": { "kind": "int", "value": 2 },
+  "SCORE_PER_WONDER": { "kind": "int", "value": 15 },
+  "SCORE_PER_DISTRICT": { "kind": "int", "value": 2 },
+  "SCORE_PER_GREAT_PERSON": { "kind": "int", "value": 5 },
+  "SCORE_PER_RELIGION": { "kind": "int", "value": 10 },
+  "SCORE_PER_FOREIGN_CAPITAL": { "kind": "int", "value": 20 },
+  "SCORE_PER_SPACE_COMPONENT": { "kind": "int", "value": 15 },
+  "SCORE_PER_ERA_SCORE": { "kind": "int", "value": 1 },
+  "HOF_WIN_BONUS": { "kind": "int", "value": 200 },
+  "HOF_WIN_BONUS_PER_TURN": { "kind": "int", "value": 2 },
+  "HOF_WIN_BONUS_TURN": { "kind": "int", "value": 250 },
+  "RANK_BAND": { "kind": "int", "value": 200 },
+  "HALL_OF_FAME_MAX": { "kind": "int", "value": 50 }
 }
