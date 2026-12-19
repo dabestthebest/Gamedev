@@ -1378,6 +1378,19 @@ test('WP-077 UI-440 review: Repair all prioritizes repairs already queued', asyn
   await queue.screenshot({ path: info.outputPath('repair-priority.png') });
 });
 
+test('WP-160 UI-900: the city Civilopedia can locate an owned building', async ({ page }) => {
+  await loadQuickFixture(page, layoutSmokeSave('repairs'));
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Rome', exact: true }).click();
+  const city = page.getByRole('region', { name: 'City screen' });
+  await city.getByRole('button', { name: 'Buildings' }).click();
+  await city.getByRole('button', { name: 'Arena', exact: true }).click({ modifiers: ['Shift'] });
+  const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
+  await pedia.getByRole('button', { name: 'Show on map' }).click();
+  await expect(pedia).toBeHidden();
+});
+
 test('WP-077a-AC1 WP-077a-AC2 WP-077a-AC3 WP-077a-AC4 WP-077a-AC6 UI-440 UI-480 UI-490: place a district on bought land and manage pins', async ({
   page,
 }, info) => {
