@@ -888,6 +888,12 @@ function App() {
       const editing =
         event.target instanceof Element &&
         !!event.target.closest('input, textarea, select, [contenteditable]');
+      if (
+        key === 'Space' &&
+        event.target instanceof Element &&
+        event.target.closest('button, summary, a[href], [role="button"]')
+      )
+        return;
       if (key === shortcut('victory') && (!editing || key === 'F8')) {
         event.preventDefault();
         if (event.repeat) return;
