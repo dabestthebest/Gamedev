@@ -21,6 +21,7 @@ import {
   getBlockers,
   greatPeopleDashboard,
   promiseBreaks,
+  rebuildVisibility,
   religionDashboard,
   validateCommand,
   victoryProgress,
@@ -492,8 +493,10 @@ function App() {
       previous.turn !== state.meta.turn ||
       previous.loadRevision !== loadRevision;
     advisorTurn.current = { game, gameId, turn: state.meta.turn, loadRevision };
-    if (settings.advisor !== 'Off')
+    if (settings.advisor !== 'Off') {
+      rebuildVisibility(state, displayContext);
       advisor.deliver(advisorWarnings(state, displayContext, human, turnStart));
+    }
   }, [
     game,
     gameId,
