@@ -10,6 +10,24 @@ import { makeState } from '#tests/support/makeState.ts';
 
 const cityName = (city: GameState['cities'][number]) => city.customName!;
 
+test('WP-121 UI-690: a defensive pact joining a war alerts the player', () => {
+  const { state, ctx } = fixture();
+  const event = {
+    type: 'WarDeclared',
+    aggressor: 1,
+    target: 2,
+    casusBelli: 'casus.surprise',
+    joined: [0],
+    reason: null,
+    seq: 1,
+    turn: 5,
+    seenBy: [0, 1, 2],
+  } satisfies GameEvent;
+  expect(classifyNotificationEvents([event], state, 0, cityName, ctx)).toMatchObject([
+    { kind: 'warDeclaredOnYou', target: { screen: 'leader', id: 1 } },
+  ]);
+});
+
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;

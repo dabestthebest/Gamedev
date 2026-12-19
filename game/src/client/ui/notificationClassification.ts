@@ -769,11 +769,13 @@ export function classifyNotificationEvents(
         else if (options.history && turn < state.meta.turn) inquisitionChecks(seq, turn, index);
         break;
       case 'WarDeclared':
-        if (event.target === human) {
+        if (event.target === human || event.joined.includes(human)) {
           const name = civ(event.aggressor);
           add(
             'warDeclaredOnYou',
-            `${name[0]!.toUpperCase()}${name.slice(1)} declared war on you`,
+            event.target === human
+              ? `${name[0]!.toUpperCase()}${name.slice(1)} declared war on you`
+              : `Your defensive pact pulled you into war with ${name}`,
             leader(event.aggressor),
             String(event.aggressor),
           );
