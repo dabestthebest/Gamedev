@@ -25,3 +25,43 @@ test('WP-160 UI-940: visible reachable hostiles contribute cumulative lethal dam
   ctx.cache.visible.get(0)?.delete(1);
   expect(warnings()).toEqual([]);
 });
+
+test('WP-160: threats can cross last-seen terrain without revealing hidden changes', () => {
+  const { state, ctx, units, tiles } = makeState(['gBgwgA'], {
+    units: {
+      A: { owner: 0, type: 'unit.warrior', hp: 20 },
+      B: { owner: 1, type: 'unit.warrior' },
+    },
+  });
+  addPair(state, pairKey(0, 1)).status = 'war';
+  const warnings = () =>
+    advisorWarnings(state, ctx, 0, true).filter(({ id }) => id === 'unitInDanger');
+  ctx.cache.visible.set(0, new Set([tiles.A!, tiles.B!]));
+  expect(warnings()).toEqual([]);
+  state.civs[0]!.seen[1] = {
+    turn: 1,
+    feature: null,
+    resource: null,
+    improvement: null,
+    pillaged: false,
+    road: false,
+    owner: null,
+    city: null,
+    cityNameKey: null,
+    cityCustomName: null,
+    cityPopulation: null,
+    cityCapital: false,
+    cityWalls: false,
+    cityIndustrial: false,
+    district: null,
+    districtComplete: false,
+    wonder: null,
+    wonderComplete: false,
+    camp: false,
+    village: false,
+  };
+  expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+  state.units[units.B! + 10] = { ...state.units[units.B!]!, id: units.B! + 10, tile: 1 };
+  state.world.villages.push(1);
+  expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+});

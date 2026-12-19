@@ -32,20 +32,63 @@ function threatenedUnits(
   const units = Object.values(state.units);
   const own = units.filter(({ owner }) => owner === human);
   const visible = (tile: number) => isVisible(ctx, human, tile);
+  const memory = state.civs[human]?.seen ?? {};
   const observed = {
     ...state,
+    map: {
+      ...state.map,
+      tiles: state.map.tiles.map((tile, index) => {
+        if (visible(index)) return tile;
+        const seen = memory[index];
+        return {
+          ...tile,
+          relief: seen ? tile.relief : ('mountain' as const),
+          feature: seen?.feature ?? null,
+          resource: seen?.resource ?? null,
+          improvement: seen?.improvement ?? null,
+          pillaged: seen?.pillaged ?? false,
+          road: seen?.road ?? false,
+          owner: seen?.owner ?? null,
+          city: null,
+        };
+      }),
+    },
     units: Object.fromEntries(
       units
         .filter(({ owner, tile }) => owner === human || visible(tile))
         .map((unit) => [unit.id, unit]),
     ),
+    districts: {
+      ...state.districts,
+      byTile: Object.fromEntries(
+        Object.entries(state.districts.byTile).filter(([tile]) => visible(Number(tile))),
+      ),
+    },
+    world: {
+      ...state.world,
+      camps: Object.fromEntries(
+        Object.entries(state.world.camps).filter(([tile]) => visible(Number(tile))),
+      ),
+      villages: [
+        ...state.world.villages.filter(visible),
+        ...Object.entries(memory).flatMap(([tile, seen]) =>
+          seen.village && !visible(Number(tile)) ? [Number(tile)] : [],
+        ),
+      ],
+    },
   };
   const damage = new Map<number, number>();
   for (const enemy of Object.values(observed.units)) {
     if (!atWar(state, human, enemy.owner)) continue;
     const slot = unitSlot(ctx.rules, enemy.type);
     if (slot !== 'military' && slot !== 'ship') continue;
-    const positions = reachablePaths(observed, ctx, enemy.id, visible);
+    const positions = reachablePaths(observed, ctx, enemy.id, (tile) => {
+      if (visible(tile)) return true;
+      const seen = memory[tile];
+      return (
+        !!seen && seen.cityPopulation === null && seen.district !== 'dist.encampment' && !seen.camp
+      );
+    });
     positions.set(enemy.tile, { left: enemy.moves, path: [] });
     const row = ctx.rules.records[enemy.type]!;
     const ranged = ['uclass.ranged', 'uclass.siege', 'uclass.naval_ranged'].includes(
@@ -83,7 +126,7 @@ function threatenedUnits(
             }
           : enemy;
         let view = ctx;
-        if (ranged && !isVisible(ctx, enemy.owner, target.tile)) {
+        if (ranged && (!visible(tile) || !isVisible(ctx, enemy.owner, target.tile))) {
           const sight = typeof row.sight === 'number' ? row.sight : 1;
           if (!lineOfSight(observed, tile, sight).has(target.tile)) continue;
           view = {
