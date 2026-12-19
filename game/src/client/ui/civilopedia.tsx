@@ -104,7 +104,7 @@ export const pediaSearch = (sections: readonly Section[], search: string) =>
     }))
     .filter(({ entries }) => entries.length);
 
-interface PediaOptions {
+export interface PediaOptions {
   seen?: readonly string[];
   location?(id: string): number | undefined;
   jump?(tile: number): void;

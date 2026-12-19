@@ -15,6 +15,7 @@ import { empireName } from './empireContent.ts';
 import { ActionButton, refusal } from './actionButton.tsx';
 import { repairAll } from './cityRepair.ts';
 import { ContentTooltip, useCivilopedia } from './contentTooltip.tsx';
+import type { PediaOptions } from './civilopedia.tsx';
 import { Num } from './num.tsx';
 import { cityNameText } from '#client/state/strings.ts';
 
@@ -38,6 +39,7 @@ interface Props {
   validate(command: Command): ReturnType<typeof validateCommand>;
   startStrike(tile: number): void;
   visible(tile: number): boolean;
+  pediaOptions?: PediaOptions;
 }
 
 export function CityPanel({
@@ -55,10 +57,11 @@ export function CityPanel({
   validate,
   startStrike,
   visible,
+  pediaOptions,
 }: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [name, setName] = useState(() => cityName(city));
-  const civilopedia = useCivilopedia(context.rules);
+  const civilopedia = useCivilopedia(context.rules, 'Close', pediaOptions);
   const rename = { type: 'RenameCity', civ: city.owner, city: city.id, name } as const;
   const rules = context.rules;
   const religion = state.religion.cities[city.id];
