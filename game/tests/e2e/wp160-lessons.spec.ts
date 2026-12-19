@@ -16,6 +16,19 @@ test('WP-160 UI-890: movement does not queue a second founding lesson', async ({
   await expect(lesson.getByLabel('2 queued lessons', { exact: true })).toBeVisible();
 });
 
+test('WP-160 UI-890: an unacknowledged starting lesson returns in a new match', async ({
+  page,
+}) => {
+  await page.goto('/?seed=42');
+  const lesson = page.getByRole('region', { name: 'Found your capital' });
+  await expect(lesson).toBeVisible();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByLabel('New game seed').fill('43');
+  await page.getByRole('button', { name: 'New Game', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('New game started.');
+  await expect(lesson).toBeVisible();
+});
+
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
   await page.goto('/');
   const lesson = page.getByRole('region', { name: 'Found your capital' });
