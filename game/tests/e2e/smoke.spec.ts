@@ -1017,10 +1017,29 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
   await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await expect(summary.getByRole('button', { name: /Trade route started/ })).toHaveCount(0);
   await summary.screenshot({ path: info.outputPath('turn-summary.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await expect(summary.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
+    await page.screenshot({
+      path: info.outputPath(`notice-summary-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await page.keyboard.press('Escape');
   await expect(summary).toHaveCount(0);
   await expect(stack.getByRole('button', { name: '3 cities grew' })).toBeVisible();
   await stack.screenshot({ path: info.outputPath('notification-stack.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.screenshot({
+      path: info.outputPath(`notice-stack-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await page.clock.fastForward(4000);
   await expect(stack).toHaveCount(0);
 
@@ -1032,6 +1051,15 @@ test('WP-121n-AC1 WP-121n-AC2 WP-121n-AC3 UI-690 UI-700 UI-710: deliver merged g
     .click();
   await expect(log.getByRole('button', { name: 'Rome grew to 2' })).toBeVisible();
   await log.screenshot({ path: info.outputPath('notification-log.png') });
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.screenshot({
+      path: info.outputPath(`notice-log-${viewport.width}x${viewport.height}.png`),
+    });
+  }
   await log.getByRole('button', { name: 'Since your last turn' }).click();
   await summary.getByRole('button', { name: 'Rome grew to 2' }).click();
   await expect(
