@@ -126,21 +126,4 @@ The longer WP-031 production smoke verifies a melee attack against a barbarian i
 
 **WP-024 scope adjustment:** [Pinned art sources, manifest and theme](log/WP-024.md) supply the base inputs and themed SVG slice. Generated credits and licence validation are deferred-to-WP-036, atlas production deferred-to-WP-037, and audio source binaries deferred-to-WP-164. Full art-direction acceptance remains open.
 
-**WP-165:** [Audio playback preflight](log/WP-165.md) found missing animation cues and unassigned browser integration paths. WP-164 assets and the WP-160 audio settings are present.
-
-### Deferred: client UI/UX maintainability
-
-The user approved all four behavior-preserving cleanup PRs **after the remaining game packages**. Do not start them during package delivery.
-
-The read-only audit compared `6581c85` with the notices stack through `621e571`. The main risks were the 2,880-line app shell (including a 337-line keyboard effect and DOM-click screen routing), repeated modal/focus policy (`showModal()` in 26 files), raw state reads in Reports and board rendering, the 978-line notice classifier, and hard-coded visual values and DOM-dependent assertions.
-
-| Order | PR (rough added + deleted LOC) | Verification |
-|---|---|---|
-| 1 | Screen actions and shortcut routing (450–650): share named actions between the HUD, jumps and shortcuts; preserve keyboard precedence. | WP-160 keyboard/options and WP-121 Reports and jump cases. Inspect cursor and jump destinations. |
-| 2 | Dialog lifecycle (180–300): share native open/close and trigger restoration for Reports, Notification Log and Victory Progress. Preserve per-screen initial focus, shortcuts and busy guards. | Reports, WP-121 log and Victory Progress cases. Inspect open dialogs and focus after dismissal. |
-| 3 | Viewer-scoped view models (350–550): extract Reports Units/Deals row projection and separate historical context and turn checks from notice classification. Preserve visibility, order, notice keys and text. Keep board fog projection and advisor combat changes out of this PR. | `check:fast`, notice unit tests, Reports and notice log/load cases. Inspect Deals and the loaded log. |
-| 4 | Tokens and layout-safe assertions (180–280): centralize repeated dialog styling without changing values; replace the positional Reports assertion and isolate SVG camera measurement without weakening it. | Reports, WP-160 options and notice-jump cases. Compare normal and high-contrast views. |
-
-Build production and e2e targets for each PR and inspect before/after captures at 1280×720 and 1024×600. Do not combine cleanup with gameplay changes or a restyle.
-
 Update this file after each merge, checkpoint or blocking escalation. Keep package status/PR in the catalog index, evidence in the [per-package log](log/README.md), and human checkpoint reports in `docs/playtest/<ID>.md`.
