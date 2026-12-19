@@ -13,6 +13,7 @@ import { empireName } from './empireContent.ts';
 
 export type NotificationKind =
   | 'warDeclaredOnYou'
+  | 'warJoined'
   | 'cityAttacked'
   | 'enemyNearCity'
   | 'cityLost'
@@ -786,7 +787,7 @@ export function classifyNotificationEvents(
         if (event.target === human || event.joined.includes(human)) {
           const name = civ(event.aggressor);
           add(
-            'warDeclaredOnYou',
+            event.target === human ? 'warDeclaredOnYou' : 'warJoined',
             event.target === human
               ? `${name[0]!.toUpperCase()}${name.slice(1)} declared war on you`
               : `Your defensive pact pulled you into war with ${name}`,

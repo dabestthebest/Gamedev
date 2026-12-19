@@ -23,8 +23,8 @@ test('WP-121 UI-690: a defensive pact joining a war alerts the player', () => {
     turn: 5,
     seenBy: [0, 1, 2],
   } satisfies GameEvent;
-  expect(classifyNotificationEvents([event], state, 0, cityName, ctx)).toMatchObject([
-    { kind: 'warDeclaredOnYou', target: { screen: 'leader', id: 1 } },
+  expect(notificationEvents([event], state, 0, cityName, {}, ctx)).toMatchObject([
+    { kind: 'warJoined', level: 'popup', target: { screen: 'leader', id: 1 } },
   ]);
 });
 

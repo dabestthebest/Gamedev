@@ -8,6 +8,7 @@ export type NotificationLevel = 'popup' | 'toast' | 'log' | 'off';
 
 export const kinds = {
   warDeclaredOnYou: ['Declarations of war against you', 'A!', 'declarations of war'],
+  warJoined: ['Wars joined', 'A'],
   cityAttacked: ['Your city attacked', 'A!'],
   enemyNearCity: ['Enemy near your city', 'A!', 'enemy units near your cities'],
   cityLost: ['Cities lost', 'A!'],
