@@ -1,15 +1,53 @@
 import { expect, test } from 'vitest';
+import { classifyNotificationEvents } from '#client/ui/notificationClassification.ts';
 import { notificationEvents } from '#client/ui/notificationEvents.ts';
 import { applyCommand, hashState } from '#rules/api.ts';
 import type { GameEvent, GameState } from '#rules/api.ts';
 import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
+import { beginWar } from '#rules/diplomacy/warLifecycle.ts';
+import { settlePressure } from '#rules/religion/pressure.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 const cityName = (city: GameState['cities'][number]) => city.customName!;
 
+test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
+  const { state, ctx, origin } = fixture();
+  state.meta.activeCiv = 0;
+  state.meta.phase = 'player';
+  const record = state.religion.cities[origin]!;
+  record.pressure['religion.buddhism'] = 100;
+  state.civs[0]!.faith = 10000;
+  expect(applyCommand(state, { type: 'LaunchInquisition', civ: 0, city: origin }, ctx).ok).toBe(
+    true,
+  );
+  const turn = record.inquisitionReadyTurn!;
+  state.meta.turn = turn - 1;
+  settlePressure(state, ctx);
+  expect(record.inquisitionReadyTurn).toBeNull();
+  state.meta.turn = turn;
+  const started: GameEvent = { type: 'TurnStarted', turn, seenBy: [0, 1], seq: 100 };
+  for (const notices of [
+    classifyNotificationEvents([started], state, 0, cityName, ctx),
+    classifyNotificationEvents([], state, 0, cityName, ctx, { checks: true }),
+  ])
+    expect(notices).toContainEqual(expect.objectContaining({ kind: 'inquisitionReady', turn }));
+  state.meta.turn++;
+  state.log.entries.push(started);
+  expect(
+    classifyNotificationEvents(state.log.entries, state, 0, cityName, ctx, { history: true }),
+  ).toContainEqual(expect.objectContaining({ kind: 'inquisitionReady', turn, seq: started.seq }));
+  expect(
+    classifyNotificationEvents([], state, 0, cityName, ctx, { checks: true }),
+  ).not.toContainEqual(expect.objectContaining({ kind: 'inquisitionReady' }));
+});
+
 function fixture() {
-  const { state, ctx, units } = makeState(['gAg.g.g.gBg.'], {
-    units: { A: { owner: 0, type: 'unit.settler' }, B: { owner: 1, type: 'unit.settler' } },
+  const { state, ctx, units, tiles } = makeState(['gAg.gXg.gBg.'], {
+    units: {
+      A: { owner: 0, type: 'unit.settler' },
+      B: { owner: 1, type: 'unit.settler' },
+      X: { owner: 1, type: 'unit.warrior' },
+    },
     civs: [{ civType: 'civ.rome', human: true }, { civType: 'civ.england' }],
   });
   for (const [label, civ] of [
@@ -25,7 +63,7 @@ function fixture() {
   state.cities[origin]!.customName = 'Rome';
   state.cities[destination]!.customName = 'Babylon';
   addPair(state, pairKey(0, 1)).met = 1;
-  return { state, origin, destination };
+  return { state, ctx, origin, destination, units, tiles };
 }
 
 test('WP-121m-AC1 WP-121m-AC3 UI-550 UI-690 TRADE-440: project ordered trade notices without writing state', () => {
@@ -60,6 +98,143 @@ test('WP-121m-AC1 WP-121m-AC3 UI-550 UI-690 TRADE-440: project ordered trade not
     ),
   ).toEqual(['log', 'log', 'log']);
   expect(hashState(state)).toBe(before);
+});
+
+test('WP-121-AC4/AC5 UI-730: seen military movement yields one deterministic alert per turn', () => {
+  const { state, ctx, units, tiles } = fixture();
+  addPair(state, pairKey(0, 1)).status = 'war';
+  const move = {
+    type: 'UnitMoved',
+    cause: 'order',
+    owner: 1,
+    unit: units.X!,
+    turn: 1,
+    path: [tiles.X!],
+    embarked: false,
+    seenBy: [1],
+    seq: 1,
+  } as const;
+  const hidden: GameEvent = { ...move, path: [...move.path], seenBy: [1] };
+  const visible: GameEvent = { ...hidden, seenBy: [0, 1], seq: 2 };
+  const before = hashState(state);
+  const project = () =>
+    classifyNotificationEvents([hidden, visible, { ...visible, seq: 3 }], state, 0, cityName, ctx);
+  expect(project()).toMatchObject([
+    { kind: 'enemyNearCity', seq: 2, target: { screen: 'tile', tile: tiles.X } },
+  ]);
+  expect(project()).toEqual(project());
+  expect(hashState(state)).toBe(before);
+});
+
+test('WP-121-AC4 UI-730: camp alerts are owner-scoped and city attacks are once per war', () => {
+  const { state, ctx, origin, tiles, units } = fixture();
+  const combatant = {
+    kind: 'unit',
+    id: units.X!,
+    civ: 1,
+    tile: tiles.X!,
+    unitType: 'unit.warrior',
+    strength: 20,
+    hpBefore: 100,
+    damage: 0,
+    hpAfter: 100,
+    xp: 0,
+    killed: false,
+  } as const;
+  const attack = {
+    type: 'CombatResolved',
+    kind: 'melee',
+    attacker: combatant,
+    defender: { ...combatant, kind: 'city', id: origin, civ: 0, tile: tiles.A!, unitType: null },
+    rolls: [],
+    wallsDamage: 0,
+    turn: 4,
+    seenBy: [0, 1],
+    seq: 4,
+  } satisfies GameEvent;
+  const events: GameEvent[] = [
+    { type: 'CampCreated', tile: tiles.B!, turn: 4, seenBy: [1], seq: 1 },
+    { type: 'CampAlerted', civ: 1, tile: tiles.B!, turn: 4, seenBy: [0, 1], seq: 2 },
+    { type: 'CampAlerted', civ: 0, tile: tiles.B!, turn: 4, seenBy: [1], seq: 3 },
+    attack,
+    { ...attack, turn: 5, seq: 5 },
+  ];
+  expect(
+    classifyNotificationEvents(events, state, 0, cityName, ctx).map(({ seq, kind }) => [seq, kind]),
+  ).toEqual([
+    [3, 'campSpotted'],
+    [4, 'cityAttacked'],
+  ]);
+});
+
+test('WP-121 UI-730: saved attacks from an earlier war do not consume the current war alert', () => {
+  const { state, ctx, origin, tiles, units } = fixture();
+  const combatant = {
+    kind: 'unit',
+    id: units.X!,
+    civ: 1,
+    tile: tiles.X!,
+    unitType: 'unit.warrior',
+    strength: 20,
+    hpBefore: 100,
+    damage: 0,
+    hpAfter: 100,
+    xp: 0,
+    killed: false,
+  } as const;
+  const attack = {
+    type: 'CombatResolved',
+    kind: 'melee',
+    attacker: combatant,
+    defender: { ...combatant, kind: 'city', id: origin, civ: 0, tile: tiles.A!, unitType: null },
+    rolls: [],
+    wallsDamage: 0,
+    turn: 4,
+    seenBy: [0, 1],
+    seq: 4,
+  } satisfies GameEvent;
+  state.meta.turn = 20;
+  beginWar(state, ctx, 1, 0, 'casus.surprise');
+  const saved = classifyNotificationEvents([attack], state, 0, cityName, ctx, { history: true });
+  const live = classifyNotificationEvents(
+    [{ ...attack, turn: 20, seq: 20 }],
+    state,
+    0,
+    cityName,
+    ctx,
+  );
+  expect(saved).toHaveLength(1);
+  expect(live).toHaveLength(1);
+  expect(saved[0]!.once).not.toBe(live[0]!.once);
+});
+
+test('WP-121 UI-730: reconstruct a closed class on its closing recruit, not its oldest recruit', () => {
+  const { state, ctx } = fixture();
+  const cls = 'gp.great_scientist';
+  const [first, last] = ctx.rules.order.person!.filter(
+    (id) => ctx.rules.records[id]?.class === cls,
+  );
+  state.greatPeople.offers[cls] = [];
+  const recruit = {
+    type: 'GreatPersonRecruited',
+    civ: 1,
+    person: first! as `person.${string}`,
+    method: 'points',
+    unit: null,
+    seenBy: [1],
+    turn: 3,
+    seq: 3,
+  } satisfies GameEvent;
+  expect(
+    classifyNotificationEvents(
+      [recruit, { ...recruit, person: last! as `person.${string}`, turn: 40, seq: 40 }],
+      state,
+      0,
+      cityName,
+      ctx,
+      { history: true },
+    ),
+  ).toMatchObject([{ kind: 'gpClassClosed', turn: 40, seq: 40 }]);
 });
 
 test('WP-121m-AC2 UI-690 UI-700: filter unseen and foreign growth, respect off and retain the war floor', () => {

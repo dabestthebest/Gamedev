@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
-import { notificationLevel } from './notificationEvents.ts';
+import { kinds, notificationLevel } from './notificationEvents.ts';
 import type {
   NotificationEntry,
   NotificationLevel,
@@ -12,21 +12,12 @@ const logTurns = 20;
 const maxSlots = 6;
 const levels = ['popup', 'toast', 'log', 'off'] as const;
 const routeChangeLevels = ['log', 'off'] as const;
-export const notificationLabels = {
-  warDeclaredOnYou: 'Declarations of war against you',
-  routeEnded: 'Trade route losses',
-  cityGrew: 'City growth',
-  postEstablished: 'Trading posts and plunder',
-  routeStarted: 'Trade route changes',
-} satisfies Record<NotificationEntry['kind'], string>;
+export const notificationLabels = Object.fromEntries(
+  Object.entries(kinds).map(([kind, [label]]) => [kind, label]),
+) as Record<NotificationEntry['kind'], string>;
 const labels = notificationLabels;
-const counts = {
-  warDeclaredOnYou: (count: number) => `${count} declarations of war`,
-  routeEnded: (count: number) => `${count} trade routes ended`,
-  cityGrew: (count: number) => `${count} cities grew`,
-  postEstablished: (count: number) => `${count} trade events`,
-  routeStarted: (count: number) => `${count} trade route changes`,
-} satisfies Record<NotificationEntry['kind'], (count: number) => string>;
+const countLabel = (kind: NotificationEntry['kind'], count: number) =>
+  `${count} ${kinds[kind][2] ?? labels[kind].toLowerCase()}`;
 
 type Card = { entries: NotificationEntry[]; expires: number | null | undefined };
 const keyOf = ({ turn, kind, group }: NotificationEntry) => JSON.stringify([turn, kind, group]);
@@ -134,7 +125,11 @@ export function useNotifications(
 }
 
 type Center = ReturnType<typeof useNotifications>;
-const glyph = { city: '⌂', leader: '⚑', trade: '⇄' };
+const glyph: Partial<Record<NotificationTarget['screen'], string>> = {
+  city: '⌂',
+  leader: '⚑',
+  trade: '⇄',
+};
 const slotsForViewport = () =>
   Math.max(1, Math.min(maxSlots, Math.floor((window.innerHeight - 376) / 48)));
 
@@ -177,8 +172,8 @@ export function NotificationStack({
                 jump(first.target);
               }}
             >
-              <span aria-hidden="true">{glyph[first.target.screen]} </span>
-              {card.entries.length > 1 ? counts[first.kind](card.entries.length) : first.text}
+              <span aria-hidden="true">{glyph[first.target.screen] ?? '•'} </span>
+              {card.entries.length > 1 ? countLabel(first.kind, card.entries.length) : first.text}
             </button>
             <details>
               <summary aria-label={`Actions for ${first.text}`}>⋯</summary>
@@ -307,7 +302,10 @@ export function NotificationLog({
           {[...groups.values()].reverse().map(([entry, ...rest]) => (
             <li key={keyOf(entry)}>
               Turn {entry.turn}{' '}
-              {jumpButton(entry, rest.length ? counts[entry.kind](rest.length + 1) : entry.text)}
+              {jumpButton(
+                entry,
+                rest.length ? countLabel(entry.kind, rest.length + 1) : entry.text,
+              )}
               {rest.length > 0 && (
                 <details>
                   <summary>Details</summary>
@@ -363,7 +361,7 @@ export function TurnSummary({
             <ul>{entries.slice(0, 5).map(row)}</ul>
             {entries.length > 5 && (
               <details>
-                <summary>+${entries.length - 5} more</summary>
+                <summary>+{entries.length - 5} more</summary>
                 <ul>{entries.slice(5).map(row)}</ul>
               </details>
             )}
