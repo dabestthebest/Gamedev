@@ -868,6 +868,7 @@ function App() {
         if (!game.state.map.tiles[tile] || game.fog(tile) === 'unexplored') break;
         showCity(null);
         select(unit?.owner === human ? unit.id : null);
+        if (cursor !== null) inspectCursor(tile);
         setEraJump({ tile });
         break;
       }
@@ -876,6 +877,7 @@ function App() {
         if (!city || city.owner !== human) break;
         select(null);
         showCity(city.id);
+        if (cursor !== null) inspectCursor(city.tile);
         setEraJump({ tile: city.tile });
         if (target.tab)
           requestAnimationFrame(() =>

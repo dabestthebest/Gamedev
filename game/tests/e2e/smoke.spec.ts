@@ -925,6 +925,23 @@ test('WP-121 UI-700: a barbarian jump follows a still-visible unit', async ({ pa
   expect(await offset(original)).toBeGreaterThan(1);
 });
 
+test('WP-121 UI-700: notice jumps move an active keyboard cursor without revealing a fogged unit', async ({
+  page,
+}) => {
+  const { save, original } = noticeJumpSmokeSave(true);
+  await loadQuickFixture(page, save);
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  await page.getByRole('button', { name: /Tile cursor/ }).click();
+  const cursor = page.locator('[data-cursor="true"]');
+  await expect(cursor).not.toHaveAttribute('data-tile', String(original));
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: 'Barbarians approaching' })
+    .click();
+  await expect(cursor).toHaveAttribute('data-tile', String(original));
+});
+
 test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({
   page,
 }) => {
