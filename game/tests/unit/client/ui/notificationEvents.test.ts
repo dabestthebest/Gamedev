@@ -4,12 +4,12 @@ import { notificationEvents } from '#client/ui/notificationEvents.ts';
 import { applyCommand, hashState } from '#rules/api.ts';
 import type { GameEvent, GameState } from '#rules/api.ts';
 import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
+import { beginWar } from '#rules/diplomacy/warLifecycle.ts';
 import { settlePressure } from '#rules/religion/pressure.ts';
 import { makeState } from '#tests/support/makeState.ts';
 
 const cityName = (city: GameState['cities'][number]) => city.customName!;
 
-function fixture() {
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;
@@ -37,6 +37,7 @@ test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => 
   ).not.toContainEqual(expect.objectContaining({ kind: 'inquisitionReady' }));
 });
 
+function fixture() {
   const { state, ctx, units, tiles } = makeState(['gAg.gXg.gBg.'], {
     units: {
       A: { owner: 0, type: 'unit.settler' },
@@ -162,6 +163,46 @@ test('WP-121-AC4 UI-730: camp alerts are owner-scoped and city attacks are once 
   ]);
 });
 
+test('WP-121 UI-730: saved attacks from an earlier war do not consume the current war alert', () => {
+  const { state, ctx, origin, tiles, units } = fixture();
+  const combatant = {
+    kind: 'unit',
+    id: units.X!,
+    civ: 1,
+    tile: tiles.X!,
+    unitType: 'unit.warrior',
+    strength: 20,
+    hpBefore: 100,
+    damage: 0,
+    hpAfter: 100,
+    xp: 0,
+    killed: false,
+  } as const;
+  const attack = {
+    type: 'CombatResolved',
+    kind: 'melee',
+    attacker: combatant,
+    defender: { ...combatant, kind: 'city', id: origin, civ: 0, tile: tiles.A!, unitType: null },
+    rolls: [],
+    wallsDamage: 0,
+    turn: 4,
+    seenBy: [0, 1],
+    seq: 4,
+  } satisfies GameEvent;
+  state.meta.turn = 20;
+  beginWar(state, ctx, 1, 0, 'casus.surprise');
+  const saved = classifyNotificationEvents([attack], state, 0, cityName, ctx, { history: true });
+  const live = classifyNotificationEvents(
+    [{ ...attack, turn: 20, seq: 20 }],
+    state,
+    0,
+    cityName,
+    ctx,
+  );
+  expect(saved).toHaveLength(1);
+  expect(live).toHaveLength(1);
+  expect(saved[0]!.once).not.toBe(live[0]!.once);
+});
 test('WP-121m-AC2 UI-690 UI-700: filter unseen and foreign growth, respect off and retain the war floor', () => {
   const { state, origin, destination } = fixture();
   addPair(state, pairKey(0, 1)).met = null;

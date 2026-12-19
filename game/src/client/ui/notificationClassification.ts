@@ -177,13 +177,14 @@ export function classifyNotificationEvents(
             : d.kind === 'district' && state.districts.byTile[d.tile]?.type === 'dist.encampment'
               ? state.districts.byTile[d.tile]?.city
               : undefined;
+        const war = pair(a.civ)?.war;
         if (d.civ === human && a.civ !== human && id !== undefined)
           add(
             'cityAttacked',
             `${city(id)} was attacked`,
             cityTarget(id),
             String(id),
-            `attack:${id}:${a.civ}:${pair(a.civ)?.war?.since ?? 0}`,
+            `attack:${id}:${a.civ}:${war && turn >= war.since ? war.since : 'past'}`,
           );
         break;
       }
