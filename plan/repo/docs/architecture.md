@@ -737,6 +737,8 @@ WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` 
 
 The WP-159 serial prerequisite registers the constants needed by lesson and Civilopedia placeholders at their current effective values. Record-backed values stay in their owning records, and the ruleset fingerprint continues to cover the authored files.
 
+The WP-121 serial prerequisite exposes read-only Reports projections in the rules facade: `cityReport`, `resourceReport`, `goldReport`, `wonderReport`, `reportDeals` and `reportUpgrades`. City economy, sources/allocations, treasury, agreements and upgrades are scoped to the supplied viewer; wonders expose only the public completion, met builder identity and the count of met rivals with a site. Forecasts reuse the rules' rates and costs and do not advance the turn.
+
 | Files | Why |
 |---|---|
 | `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc.json`, `.gitattributes`, `.editorconfig` | toolchain |

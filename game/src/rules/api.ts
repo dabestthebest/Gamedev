@@ -183,6 +183,14 @@ export {
 export { amenities, amenitySurplus, warWearinessAmenityLoss } from '#rules/cities/amenities.ts';
 export { specialistOptions } from '#rules/cities/specialists.ts';
 export { goldBalance } from '#rules/cities/treasury.ts';
+export {
+  cityReport,
+  goldReport,
+  reportDeals,
+  reportUpgrades,
+  resourceReport,
+  wonderReport,
+} from '#rules/cities/reports.ts';
 export { projectActive, projectProduction } from '#rules/districts/projects.ts';
 export { evaluate as cityGarrisoned } from '#rules/effects/conditions/city.garrisoned.ts';
 export { nextTurnSeat } from '#rules/turn/system.ts';

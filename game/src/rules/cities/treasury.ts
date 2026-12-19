@@ -11,7 +11,7 @@ export interface TreasuryScratch {
   science?: Partial<Record<CivId, number>>;
 }
 
-function unitUpkeep(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
+export function unitUpkeep(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   const levied = new Set(
     Object.values(state.cityStates.states).flatMap(({ levy }) =>
       levy?.by === civ && levy.until > state.meta.turn ? levy.units : [],

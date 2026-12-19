@@ -76,21 +76,19 @@ function surplusBeforeLuxuries(state: Readonly<GameState>, ctx: RulesContext<Rul
   return flat - warWearinessAmenityLoss(state, ctx, city) - need(ctx, city);
 }
 
-export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
-  if (state.civs[city.owner]?.kind !== 'major') return 0;
-  if (!ctx.rules.civs) return surplusBeforeLuxuries(state, ctx, city);
-  const copies = availableCopies(state, ctx, city.owner);
+function luxuryAllocation(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: number) {
+  const cities = Object.values(state.cities).filter(({ owner }) => owner === civ);
+  const surplus = new Map(cities.map((city) => [city.id, surplusBeforeLuxuries(state, ctx, city)]));
+  const recipients = new Map<string, number[]>();
+  if (!ctx.rules.civs) return { surplus, recipients };
+  const copies = availableCopies(state, ctx, civ);
   const reach =
     count(ctx, 'LUXURY_CITIES', 4) +
-    (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ: city.owner }) ?? []).reduce(
+    (ctx.providedEffects?.(state, ctx, { kind: 'civ', civ }) ?? []).reduce(
       (sum, { effect }) =>
         effect.kind === 'luxury.reach' ? sum + Number(effect.params.amount) : sum,
       0,
     );
-  const cities = Object.values(state.cities).filter(({ owner }) => owner === city.owner);
-  const surplus = new Map(
-    cities.map((candidate) => [candidate.id, surplusBeforeLuxuries(state, ctx, candidate)]),
-  );
   const amount = count(ctx, 'LUXURY_AMENITY', 1);
   for (const id of ctx.rules.order.res ?? []) {
     if (ctx.rules.records[id]?.class !== 'luxury' || !copies[id as keyof typeof copies]) continue;
@@ -98,9 +96,27 @@ export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Rul
       (a, b) =>
         surplus.get(a.id)! - surplus.get(b.id)! || b.population - a.population || a.id - b.id,
     );
-    for (const { id } of cities.slice(0, reach)) surplus.set(id, surplus.get(id)! + amount);
+    const receiving = cities.slice(0, reach).map(({ id }) => id);
+    recipients.set(id, receiving);
+    for (const city of receiving) surplus.set(city, surplus.get(city)! + amount);
   }
-  return surplus.get(city.id) ?? 0;
+  return { surplus, recipients };
+}
+
+export function luxuryRecipients(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: number,
+) {
+  return state.civs[civ]?.kind === 'major'
+    ? luxuryAllocation(state, ctx, civ).recipients
+    : new Map<string, number[]>();
+}
+
+export function amenitySurplus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {
+  if (state.civs[city.owner]?.kind !== 'major') return 0;
+  if (!ctx.rules.civs) return surplusBeforeLuxuries(state, ctx, city);
+  return luxuryAllocation(state, ctx, city.owner).surplus.get(city.id) ?? 0;
 }
 
 export function amenities(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, city: City) {

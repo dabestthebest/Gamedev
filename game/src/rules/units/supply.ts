@@ -68,6 +68,26 @@ export function shortages(state: Readonly<GameState>, ctx: RulesContext<Ruleset>
   return supplyStatus(state, ctx, civ).shortages;
 }
 
+export function strategicCapacity(
+  state: Readonly<GameState>,
+  ctx: RulesContext<Ruleset>,
+  civ: CivId,
+  copies: ReturnType<typeof availableCopies>,
+) {
+  const byResource = holders(state, ctx.rules, civ);
+  return new Map(
+    ((ctx.rules.order.res ?? []) as readonly ResourceId[])
+      .filter((id) => ctx.rules.records[id]?.class === 'strategic')
+      .map((id) => [
+        id,
+        {
+          slots: (copies[id] ?? 0) * multiplier(state, ctx.rules),
+          used: byResource.get(id)?.length ?? 0,
+        },
+      ]),
+  );
+}
+
 export function supplyStatus(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, civ: CivId) {
   if (state.civs[civ]?.kind !== 'major') return { gated: 0, shortages: [] };
   const byResource = holders(state, ctx.rules, civ);

@@ -1,0 +1,45 @@
+import { expect, test } from 'vitest';
+import { applyCommand, cityReport, hashState, resourceReport, wonderReport } from '#rules/api.ts';
+import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
+import { expectInvariants, makeState } from '#tests/support/makeState.ts';
+
+test('WP-121-AC3/AC5 UI-590: owned city reads are deterministic and unmet wonder builders stay anonymous', () => {
+  const { state, ctx, units } = makeState(['gSg.g.g.g.g.gT'], {
+    units: {
+      S: { owner: 0, type: 'unit.settler' },
+      T: { owner: 1, type: 'unit.settler' },
+    },
+  });
+  for (const [civ, unit] of [
+    [0, units.S!],
+    [1, units.T!],
+  ] as const) {
+    state.meta.activeCiv = civ;
+    expect(applyCommand(state, { type: 'FoundCity', civ, unit }, ctx).ok).toBe(true);
+  }
+  expectInvariants(state, ctx);
+  const own = state.civs[0]!.capital!;
+  const rival = state.cities[state.civs[1]!.capital!]!;
+  const pair = addPair(state, pairKey(0, 1));
+  pair.met = null;
+  state.wonders.built['won.pyramids'] = { civ: 1, city: rival.id, tile: rival.tile, turn: 1 };
+  const reports = () =>
+    [
+      cityReport(state, ctx, 0),
+      resourceReport(state, ctx, 0),
+      wonderReport(state, ctx, 0),
+    ] as const;
+  const before = hashState(state);
+  const first = reports();
+  expect(first[0].map(({ city }) => city)).toEqual([own]);
+  expect(first[2].find(({ id }) => id === 'won.pyramids')).toMatchObject({
+    status: 'built',
+    builder: null,
+  });
+  expect(reports()).toEqual(first);
+  expect(hashState(state)).toEqual(before);
+  pair.met = 1;
+  expect(wonderReport(state, ctx, 0).find(({ id }) => id === 'won.pyramids')).toMatchObject({
+    builder: 1,
+  });
+});
