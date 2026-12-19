@@ -15,6 +15,8 @@ import {
 import type { Command, CommandOf, GameState } from '#rules/_generated/registry.ts';
 import { describeDeclaration } from '#rules/diplomacy/warPreview.ts';
 import { pairKey } from '#rules/diplomacy/contact.ts';
+import { isMet } from '#rules/diplomacy/selectors.ts';
+import { wonderReport as reportWonders } from '#rules/cities/reports.ts';
 import { religionDashboard as dashboardReligion } from '#rules/religion/dashboard.ts';
 import { availableMoments } from '#rules/eras/selectors.ts';
 import { greatPeopleDashboard as dashboardGreatPeople } from '#rules/greatpeople/dashboard.ts';
@@ -113,6 +115,10 @@ export function greatPeopleDashboard(
   );
 }
 
+export function wonderReport(state: Readonly<GameState>, ctx: RulesContext<Ruleset>, viewer: number) {
+  return reportWonders(state, ctx, viewer, (id) => isMet(state, viewer, id));
+}
+
 export function publicAvailableMoments(...args: Parameters<typeof availableMoments>) {
   return availableMoments(...args).filter(({ limit }) => limit !== 'first');
 }
@@ -189,7 +195,6 @@ export {
   reportDeals,
   reportUpgrades,
   resourceReport,
-  wonderReport,
 } from '#rules/cities/reports.ts';
 export { projectActive, projectProduction } from '#rules/districts/projects.ts';
 export { evaluate as cityGarrisoned } from '#rules/effects/conditions/city.garrisoned.ts';
