@@ -5,7 +5,7 @@ import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function captureSmokeSave(captured: boolean) {
+export function captureSmokeSave(captured: boolean, starving = false) {
   const { state, ctx, units, tiles } = makeState(['gAg.g.g.gBg.g.gWgC'], {
     seed: 'wp-030a-capture',
     rules: loadRuleset(),
@@ -29,6 +29,11 @@ export function captureSmokeSave(captured: boolean) {
   }
   state.meta.activeCiv = 0;
   state.meta.phase = 'player';
+  if (starving) {
+    const colony = state.cities[state.map.tiles[tiles.A!]!.city!]!;
+    colony.population = 4;
+    colony.food = 0;
+  }
   const city = state.cities[state.map.tiles[tiles.C!]!.city!]!;
   city.customName = 'Antium';
   city.population = 4;

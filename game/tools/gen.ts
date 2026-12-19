@@ -39,6 +39,27 @@ const entries = (dir: string) => (existsSync(dir) ? readdirSync(dir).sort() : []
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+function uiIds(rules: string) {
+  const ids = new Set<string>();
+  for (const [heading, column] of [
+    ['### 2.4 Map HUD', 1],
+    ['### 3.1 Screen registry', 1],
+    ['### 3.2 Top bar items', 2],
+    ['### 3.3 Unit actions', 2],
+    ['### 3.5 City screen tabs', 2],
+  ] as const) {
+    const start = rules.indexOf(heading);
+    if (start < 0) throw new Error('Missing UI table: ' + heading);
+    const end = rules.indexOf('\n### ', start + heading.length);
+    for (const line of rules.slice(start, end).split('\n')) {
+      if (!line.startsWith('|')) continue;
+      const cell = line.split('|')[column];
+      for (const [, id] of (cell ?? '').matchAll(/`([\w.]+)`/g)) ids.add(id!);
+    }
+  }
+  return HEADER + 'export const uiIds = ' + literal([...ids].sort()) + ' as const;\n';
+}
+
 function declarations(file: string) {
   return ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
     .statements;
@@ -418,13 +439,16 @@ function effectKinds(root: string) {
 }
 
 export async function generate(root: string, check = false): Promise<void> {
-  const outputs = [
+  const outputs: [string, string][] = [
     ['src/rules/_generated/registry.ts', await registry(root)],
     ['src/data/_generated/constants.ts', constants(root)],
     ['src/data/_generated/effect-schema.ts', effectSchema(root)],
     ['src/rules/effects/_generated/kinds.ts', effectKinds(root)],
     ['src/core/_generated/tables.ts', generateTables()],
-  ] as const;
+  ];
+  const design = join(root, '../plan/repo/docs/design/ui-ux.md');
+  if (existsSync(design))
+    outputs.push(['src/client/ui/_generated/uiIds.ts', uiIds(readFileSync(design, 'utf8'))]);
   for (const [file, source] of outputs) {
     const path = join(root, file);
     if (check) {

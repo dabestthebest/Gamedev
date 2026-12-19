@@ -21,6 +21,7 @@ export function useLessons({
   game,
   turn,
   player,
+  capturePending,
   enabled,
   seen,
   markSeen,
@@ -31,6 +32,7 @@ export function useLessons({
   game: object;
   turn: number;
   player: boolean;
+  capturePending: boolean;
   enabled: boolean;
   seen: readonly string[];
   markSeen(id: string): void;
@@ -81,7 +83,7 @@ export function useLessons({
     if (active) setActive(undefined);
     const id = nextLesson(
       queue.filter((id) => !seen.includes(id)),
-      modal,
+      capturePending && modal === null ? 'other' : modal,
       shown.current === turn,
     );
     if (!id) return;
@@ -89,7 +91,7 @@ export function useLessons({
     setQueue((pending) => pending.filter((entry) => entry !== id));
     setActive({ game, id, turn });
     if (id !== 'start') markSeen(id);
-  }, [enabled, player, active, game, turn, modal, queue, seen]);
+  }, [enabled, player, active, game, turn, modal, capturePending, queue, seen]);
   const id =
     player &&
     enabled &&
@@ -115,7 +117,7 @@ export function useLessons({
     setActive(undefined);
   };
   const view = id && (
-    <section class="lesson-card" aria-label={strings[prefix + '_TITLE']}>
+    <section class="lesson-card" data-ui-id="lessonCard" aria-label={strings[prefix + '_TITLE']}>
       <h2>{strings[prefix + '_TITLE']}</h2>
       {queue.length > 0 && (
         <span class="lesson-count" aria-label={`${queue.length} queued lessons`}>

@@ -53,6 +53,7 @@ const fields = {
 export type SettingKey = keyof typeof fields;
 export type Settings = { -readonly [K in SettingKey]: (typeof fields)[K][number] } & {
   lessonsSeen: string[];
+  advisorMuted: string[];
   keymap: Record<string, string>;
   notif: Partial<Record<string, 'popup' | 'toast' | 'log' | 'off'>>;
 };
@@ -61,10 +62,11 @@ export function defaults(): Settings {
   return {
     ...(Object.fromEntries(Object.entries(fields).map(([key, values]) => [key, values[0]])) as Omit<
       Settings,
-      'lessonsSeen' | 'keymap' | 'notif'
+      'lessonsSeen' | 'advisorMuted' | 'keymap' | 'notif'
     >),
     reduceMotion: globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
     lessonsSeen: [],
+    advisorMuted: [],
     keymap: {},
     notif: {},
   };
@@ -82,11 +84,11 @@ export function readSettings(storage: Pick<Storage, 'getItem'>): Settings {
       if (Object.hasOwn(raw, key) && !(values as readonly unknown[]).includes(raw[key]))
         return fallback;
     }
-    if (
-      raw.lessonsSeen !== undefined &&
-      (!Array.isArray(raw.lessonsSeen) || raw.lessonsSeen.some((id) => typeof id !== 'string'))
-    )
-      return fallback;
+    for (const key of ['lessonsSeen', 'advisorMuted']) {
+      const ids = raw[key];
+      if (ids !== undefined && (!Array.isArray(ids) || ids.some((id) => typeof id !== 'string')))
+        return fallback;
+    }
     if (
       raw.keymap !== undefined &&
       (!object(raw.keymap) || Object.values(raw.keymap).some((key) => typeof key !== 'string'))

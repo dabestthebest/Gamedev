@@ -89,6 +89,7 @@ export { routeDiagnostics } from '#rules/trade/diagnostics.ts';
 export { routeOptions } from '#rules/trade/selectors.ts';
 export { partnerTradeGold, routeYields } from '#rules/trade/yields.ts';
 export { eraConstant } from '#rules/eras/ages.ts';
+export { eraTurnNotices } from '#rules/eras/notices.ts';
 export {
   ageLoyaltyPct,
   eraScoreBreakdown,
@@ -127,7 +128,7 @@ export {
   visibleTiles,
 } from '#rules/visibility/selectors.ts';
 export { siteValue, tileYield } from '#rules/tiles/selectors.ts';
-export { isSource } from '#rules/tiles/resources.ts';
+export { isSource, runningDeals } from '#rules/tiles/resources.ts';
 export { resourceVisible } from '#rules/tech/selectors.ts';
 export { areaBuildingEffects, buildingTarget } from '#rules/districts/buildings.ts';
 export {

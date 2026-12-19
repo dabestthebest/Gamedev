@@ -51,6 +51,7 @@ export function DedicationPicker({
     <dialog
       ref={dialog}
       className="policy-dialog"
+      data-ui-id="dedication"
       aria-labelledby="dedication-title"
       onCancel={(event) => event.preventDefault()}
     >

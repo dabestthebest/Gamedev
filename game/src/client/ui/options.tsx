@@ -8,7 +8,11 @@ import { notificationLabels } from './notificationCenter.tsx';
 import type { NotificationEntry, NotificationLevel } from './notificationEvents.ts';
 
 const key = (name: string) => name.replace(/([A-Z])/g, '_$1').toUpperCase();
-const bindingLabel = (name: Binding) => strings['KEY_' + key(name)] ?? 'Found city';
+const bindingLabel = (name: Binding) =>
+  strings['KEY_' + key(name)] ??
+  name.replace(/^.|[A-Z0-9]/g, (part, index) =>
+    index === 0 ? part.toUpperCase() : ' ' + part.toLowerCase(),
+  );
 type Tab = keyof typeof settingChoices;
 
 export function useOptions(
@@ -148,6 +152,7 @@ export function useOptions(
                   readOnly
                   value={binding(settings.keymap, action)}
                   onKeyDown={(event) => {
+                    if (event.key === 'Tab' || event.key === 'Escape') return;
                     const shortcut = keyName(event);
                     if (!shortcut) return;
                     event.preventDefault();

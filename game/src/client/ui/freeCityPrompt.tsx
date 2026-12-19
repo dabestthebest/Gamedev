@@ -42,6 +42,7 @@ export function FreeCityPrompt(props: Props) {
       <dialog
         ref={dialog}
         class="policy-dialog"
+        data-ui-id="freeCityOffer"
         aria-labelledby="free-city-title"
         onCancel={(event) => {
           event.preventDefault();

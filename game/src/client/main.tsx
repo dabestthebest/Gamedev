@@ -3,9 +3,11 @@ import { render } from 'preact';
 import { useCallback, useEffect, useRef, useState } from 'preact/hooks';
 import type { AnySchemaObject } from 'ajv';
 import { buildRuleset } from '#data/ruleset.ts';
-import { binding, keyName } from '#client/input/keymap.ts';
+import { binding, cameraAction, keyName, lensBindings } from '#client/input/keymap.ts';
 import type { Binding } from '#client/input/keymap.ts';
 import { useSettings } from '#client/state/settings.ts';
+import { advisorWarnings } from '#client/state/advisor.ts';
+import { AdvisorCards, useAdvisorCards } from '#client/ui/advisorCards.tsx';
 import { idleUnits, lessonEvents, lessonState } from '#client/state/lessonTriggers.ts';
 import { useLessons } from '#client/ui/lessons.tsx';
 import { useOptions } from '#client/ui/options.tsx';
@@ -50,6 +52,7 @@ import { CityStateActions } from '#client/ui/cityStateActions.tsx';
 import { TradeRoutes } from '#client/ui/tradeRoutes.tsx';
 import { ActionButton, refusal } from '#client/ui/actionButton.tsx';
 import { CapturePrompt } from '#client/ui/capturePrompt.tsx';
+import { ForceEnd, softBlockerLabels } from '#client/ui/forceEnd.tsx';
 import { DedicationPicker } from '#client/ui/dedicationPicker.tsx';
 import { EraDashboard, EraTransition, eraStatus } from '#client/ui/eraDashboard.tsx';
 import { Diplomacy } from '#client/ui/diplomacy.tsx';
@@ -155,6 +158,14 @@ if (!root) throw new Error('Missing app mount element');
 
 type StructureStrike = Extract<Command, { type: 'CityStrike' | 'EncampmentStrike' }>;
 type PolicyAdoption = Extract<Command, { type: 'AdoptPolicy' }>;
+const unitOrders = {
+  fortify: 'fortify',
+  alert: 'alert',
+  heal: 'heal',
+  explore: 'explore',
+  skip: 'skip',
+  clearOrder: 'none',
+} as const;
 
 function App() {
   const main = useRef<HTMLElement>(null);
@@ -262,6 +273,7 @@ function App() {
   }, [pendingPolicy]);
   const [notice, setNotice] = useState('Select a unit to start exploring.');
   const [revision, setRevision] = useState(0);
+  const [loadRevision, setLoadRevision] = useState(0);
   const [thinking, setThinking] = useState(false);
   const [victoryOpen, setVictoryOpen] = useState(false);
   const [debugCiv, setDebugCiv] = useState<number>();
@@ -332,16 +344,29 @@ function App() {
     lens.colourBlind,
   );
   const legal = game.legal();
-  function endTurn(force: boolean) {
+  const [forceEndOpen, setForceEndOpen] = useState(false);
+  function endTurn(force: boolean, confirmed = false) {
+    if (thinking || state.meta.phase !== 'player') return;
+    const blockers = getBlockers(state, human, displayContext);
+    if (force) {
+      const hard = ['captureChoice', 'villageReward', 'freeCityOffer', 'dedication'].find((kind) =>
+        blockers.some((entry) => entry.hard && entry.kind === kind),
+      );
+      if (hard) {
+        if (hard === 'captureChoice') minimizeCapture(undefined);
+        else if (hard === 'villageReward') minimizeVillage(null);
+        else if (hard === 'freeCityOffer') minimizeFreeCity(undefined);
+        const target = hard === 'captureChoice' ? '[data-capture-keep] button' : 'button';
+        main.current?.querySelector<HTMLElement>(`[data-ui-id="${hard}"][open] ${target}`)?.focus();
+        return;
+      }
+    }
     const action = { type: 'EndTurn', civ: human, force } as const;
-    if (thinking || !validate(action).ok) return;
-    if (
-      force &&
-      settings.confirmForceEnd &&
-      getBlockers(state, human, displayContext).some(({ hard }) => !hard) &&
-      !window.confirm('Some units or cities still need orders. End the turn anyway?')
-    )
+    if (!validate(action).ok) return;
+    if (force && !confirmed && settings.confirmForceEnd && blockers.some(({ hard }) => !hard)) {
+      setForceEndOpen(true);
       return;
+    }
     void run(action, 'New turn started.');
   }
   const dedication = state.eras.civs[human];
@@ -453,11 +478,38 @@ function App() {
             action.unit === pendingAttack.unit)),
     );
   const preview = targeting && game.predict(targeting);
+  const advisor = useAdvisorCards(game, gameId, state.meta.turn, loadRevision, settings);
+  const advisorTurn = useRef<
+    { game: typeof game; gameId: string; turn: number; loadRevision: number } | undefined
+  >(undefined);
+  useEffect(() => {
+    if (thinking || state.meta.phase !== 'player' || state.meta.activeCiv !== human || endScreen)
+      return;
+    const previous = advisorTurn.current;
+    const turnStart =
+      previous?.game !== game ||
+      previous.gameId !== gameId ||
+      previous.turn !== state.meta.turn ||
+      previous.loadRevision !== loadRevision;
+    advisorTurn.current = { game, gameId, turn: state.meta.turn, loadRevision };
+    if (settings.advisor !== 'Off')
+      advisor.deliver(advisorWarnings(state, displayContext, human, turnStart));
+  }, [
+    game,
+    gameId,
+    revision,
+    loadRevision,
+    state.meta.turn,
+    thinking,
+    endScreen,
+    settings.advisor,
+  ]);
   const lessons = useLessons({
     root: main,
     game,
     turn: state.meta.turn,
     player: !thinking && state.meta.phase === 'player' && !endScreen,
+    capturePending: !!capturedCity && minimizedCapture !== captureKey,
     enabled: settings.lessons,
     seen: settings.lessonsSeen,
     rules,
@@ -513,6 +565,18 @@ function App() {
         : [],
     ),
   );
+  const unitShortcuts = unit
+    ? (Object.keys(unitOrders) as (keyof typeof unitOrders)[]).flatMap((action) => {
+        const alternatives: readonly ('sleep' | 'automate')[] =
+          action === 'fortify' ? ['sleep'] : action === 'explore' ? ['automate'] : [];
+        for (const order of [unitOrders[action], ...alternatives]) {
+          const command = { type: 'SetUnitOrder', civ: human, unit: unit.id, order } as const;
+          if (validate(command).ok)
+            return [{ action, command, title: order === 'none' ? 'Clear order' : order }];
+        }
+        return [];
+      })
+    : [];
   const cities = Object.values(state.cities).filter((city) => city.owner === human);
   const cityPosition = cities.findIndex(({ id }) => id === cityId);
   const city = cities[cityPosition];
@@ -833,6 +897,18 @@ function App() {
       const editing =
         event.target instanceof Element &&
         !!event.target.closest('input, textarea, select, [contenteditable]');
+      if (
+        key === 'Space' &&
+        event.target instanceof Element &&
+        event.target.closest('button, summary, a[href], [role="button"]') &&
+        !(
+          key === shortcut('skip') &&
+          !unavailable &&
+          event.target.closest('.roster button[aria-pressed="true"]') &&
+          unitShortcuts.some(({ action }) => action === 'skip')
+        )
+      )
+        return;
       if (key === shortcut('victory') && (!editing || key === 'F8')) {
         event.preventDefault();
         if (event.repeat) return;
@@ -840,7 +916,23 @@ function App() {
         setVictoryOpen((open) => !open);
         return;
       }
-      if (!main.current || main.current.querySelector('dialog[open]')) return;
+      if (!main.current) return;
+      const dialog = main.current.querySelector('dialog[open]');
+      if (dialog) {
+        if (forceEndOpen && dialog.id === 'force-end-confirmation' && key === shortcut('back')) {
+          event.preventDefault();
+          if (!event.repeat) setForceEndOpen(false);
+        } else if (
+          key === shortcut('forceEnd') &&
+          ['captureChoice', 'villageReward', 'freeCityOffer', 'dedication'].some(
+            (id) => dialog.getAttribute('data-ui-id') === id,
+          )
+        ) {
+          event.preventDefault();
+          if (!event.repeat) endTurn(true);
+        }
+        return;
+      }
       if (key === shortcut('civilopedia') && (!editing || key === 'F9')) {
         event.preventDefault();
         if (!event.repeat) civilopedia.open();
@@ -848,21 +940,26 @@ function App() {
       }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (victoryOpen || endScreen) {
-        if (event.key === 'Escape') {
+        if (!editing && key === shortcut('back')) {
           if (victoryOpen) setVictoryOpen(false);
           else if (menu?.open) menu.open = false;
           else if (canReturnToGame) setEndScreen(undefined);
         }
         return;
       }
-      if (event.key !== 'Escape') {
+      if (key !== shortcut('back') || editing) {
         if (!key || editing) return;
         if (
-          (key === 'Enter' || key === 'Shift+Enter') &&
-          !(event.target instanceof Element && event.target.closest('button, summary, [tabindex]'))
+          key === shortcut('forceEnd') ||
+          (key === shortcut('endTurn') &&
+            (key !== 'Enter' ||
+              !(
+                event.target instanceof Element &&
+                event.target.closest('button, summary, [tabindex]')
+              )))
         ) {
           event.preventDefault();
-          if (!event.repeat) endTurn(key === 'Shift+Enter');
+          if (!event.repeat) endTurn(key === shortcut('forceEnd'));
         } else if (key === shortcut('diplomacy')) {
           event.preventDefault();
           setDiplomacy({});
@@ -897,20 +994,74 @@ function App() {
         } else if (key === shortcut('policies') && !unavailable) {
           event.preventDefault();
           main.current.querySelector<HTMLButtonElement>('[data-ui-id="cultureChip"]')?.click();
+        } else if (key === shortcut('religion') && !thinking) {
+          event.preventDefault();
+          setReligionDashboardOpen(true);
+        } else if (key === shortcut('greatPeople') && !thinking) {
+          event.preventDefault();
+          main.current.querySelector<HTMLElement>('[data-ui-id="top.greatPeople"]')?.click();
         } else if (key === shortcut('notificationLog')) {
           event.preventDefault();
           notifications.setOpen(true);
-        } else if (key === shortcut('foundCity') && unit) {
-          const command = { type: 'FoundCity', civ: human, unit: unit.id } as const;
-          if (!unavailable && validate(command).ok) {
-            event.preventDefault();
-            void run(command, 'City founded.');
+        } else if (key === shortcut('undoMove') && !unavailable) {
+          event.preventDefault();
+          if (game.undo()) {
+            setPendingAttack(null);
+            inspectTile(null);
+            setRevision((value) => value + 1);
           }
-        } else if (key === shortcut('yields')) lens.toggle('yields');
-        else if (key === shortcut('resources')) lens.toggle('resources');
-        else if (key === shortcut('grid')) lens.toggle('grid');
-        else if (key === shortcut('strategicView')) lens.toggle('strategic');
-        else if (/^[0-6]$/.test(key)) lens.choose(Number(key));
+        } else if (key === shortcut('nextUnit') || key === shortcut('previousUnit')) {
+          event.preventDefault();
+          const ids = getBlockers(state, human, displayContext).flatMap((blocker) =>
+            blocker.kind === 'unitsNeedOrders' && blocker.unit !== undefined ? [blocker.unit] : [],
+          );
+          if (ids.length) {
+            const direction = key === shortcut('nextUnit') ? 1 : -1;
+            const index = selected === null ? -1 : ids.indexOf(selected);
+            showCity(null);
+            select(
+              ids[
+                index < 0
+                  ? direction === 1
+                    ? 0
+                    : ids.length - 1
+                  : (index + direction + ids.length) % ids.length
+              ]!,
+            );
+          }
+        } else if (city && (key === shortcut('previousCity') || key === shortcut('nextCity'))) {
+          event.preventDefault();
+          const direction = key === shortcut('nextCity') ? 1 : -1;
+          showCity(cities[(cityPosition + cities.length + direction) % cities.length]!.id);
+        } else if (key === shortcut('centreCapital') || key === shortcut('centreSelection')) {
+          event.preventDefault();
+          const capital = state.civs[human]?.capital;
+          const tile =
+            key === shortcut('centreCapital')
+              ? capital == null
+                ? undefined
+                : state.cities[capital]?.tile
+              : (city?.tile ?? unit?.tile);
+          if (tile !== undefined) setEraJump({ tile });
+        } else {
+          const toggle = (['yields', 'resources', 'grid', 'strategicView'] as const).find(
+            (action) => key === shortcut(action),
+          );
+          const lensIndex = lensBindings.findIndex((action) => key === shortcut(action));
+          if (toggle || lensIndex >= 0) {
+            event.preventDefault();
+            if (toggle) lens.toggle(toggle === 'strategicView' ? 'strategic' : toggle);
+            else lens.choose(lensIndex);
+          } else if (unit && !unavailable) {
+            const action =
+              unitShortcuts.find((entry) => key === shortcut(entry.action))?.action ??
+              (key === shortcut('foundCity') ? 'foundCity' : undefined);
+            if (action) {
+              event.preventDefault();
+              main.current.querySelector<HTMLButtonElement>(`[data-ui-id="${action}"]`)?.click();
+            }
+          }
+        }
         return;
       }
       if (notifications.summaryOpen) notifications.setSummaryOpen(false);
@@ -958,7 +1109,7 @@ function App() {
           class="victory-toggle"
           data-ui-id="top.victory"
           type="button"
-          aria-keyshortcuts="F8"
+          aria-keyshortcuts={shortcut('victory')}
           aria-haspopup="dialog"
           aria-expanded={victoryOpen}
           aria-label={
@@ -1108,6 +1259,7 @@ function App() {
           const source = await (await saves).read(id);
           if (endAvailable) await save('auto');
           const record = await game.load(source);
+          setLoadRevision((n) => n + 1);
           setEndScreen(game.state.meta.phase === 'ended' ? 'end' : undefined);
           setFinished(undefined);
           setVictoryOpen(false);
@@ -1207,6 +1359,8 @@ function App() {
             />
           )}
           <Board
+            edgeScroll={settings.edgeScroll && !thinking}
+            cameraAction={(event) => cameraAction(settings.keymap, event)}
             ownerEmblems={
               settings.ownerEmblems === 'On' ||
               (settings.ownerEmblems === 'Auto' && settings.colourBlind !== 'Off')
@@ -1351,6 +1505,13 @@ function App() {
           )}
         </section>
         <aside aria-label="Turn controls">
+          {!city && !endScreen && !thinking && (
+            <AdvisorCards
+              cards={advisor.cards}
+              dismiss={advisor.dismiss}
+              mute={(id) => update({ advisorMuted: [...settings.advisorMuted, id] })}
+            />
+          )}
           <h2>Units</h2>
           <div class="roster">
             {own.map((entry) => (
@@ -1394,6 +1555,20 @@ function App() {
           >
             Found City
           </ActionButton>
+          {unitShortcuts.map(({ action, command, title }) => (
+            <ActionButton
+              key={action}
+              uiId={action}
+              className="action"
+              hotkey={shortcut(action)}
+              action={command}
+              unavailable={unavailable}
+              validate={validate}
+              dispatch={(order) => void run(order, 'Unit order updated.')}
+            >
+              {title.charAt(0).toUpperCase() + title.slice(1)}
+            </ActionButton>
+          ))}
           {unit?.type === 'unit.trader' && (
             <button
               type="button"
@@ -1985,19 +2160,46 @@ function App() {
               }}
             />
           )}
-          <ActionButton
-            className="action end"
-            uiId="endTurn"
-            action={{ type: 'EndTurn', civ: human, force: true }}
-            validate={validate}
-            unavailable={unavailable}
-            dispatch={(action) => void run(action, 'New turn started.')}
+          <div
+            onContextMenu={(event) => {
+              event.preventDefault();
+              endTurn(true);
+            }}
+            onClickCapture={(event) => {
+              if (event.shiftKey) {
+                event.preventDefault();
+                event.stopPropagation();
+                endTurn(true);
+              }
+            }}
           >
-            End Turn
-          </ActionButton>
+            <ActionButton
+              className="action end"
+              uiId="endTurn"
+              action={{ type: 'EndTurn', civ: human, force: true }}
+              validate={validate}
+              unavailable={unavailable}
+              dispatch={(action) => void run(action, 'New turn started.')}
+            >
+              End Turn
+            </ActionButton>
+          </div>
         </aside>
       </div>
       {lessons.view}
+      {forceEndOpen && (
+        <ForceEnd
+          labels={softBlockerLabels(
+            getBlockers(state, human, displayContext),
+            proposal && leaderName(proposal.from),
+          )}
+          close={() => setForceEndOpen(false)}
+          confirm={() => {
+            setForceEndOpen(false);
+            endTurn(true, true);
+          }}
+        />
+      )}
       {civilopedia.view}
       {options.view}
       {!city && !notifications.summaryOpen && (

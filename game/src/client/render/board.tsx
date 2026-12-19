@@ -51,6 +51,8 @@ export function Board({
   renderMark,
   grid = true,
   ownerEmblems = false,
+  edgeScroll = false,
+  cameraAction,
 }: {
   state: Readonly<GameState>;
   atlas?: MapAtlas | undefined;
@@ -68,6 +70,8 @@ export function Board({
   renderMark?(mark: TileMark, layer: 'label' | 'yields'): ComponentChildren;
   grid?: boolean;
   ownerEmblems?: boolean;
+  edgeScroll?: boolean;
+  cameraAction?: Parameters<typeof useCamera>[5];
 }) {
   const { map } = state;
   const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
@@ -76,6 +80,8 @@ export function Board({
     map.height * rowPitch + 18,
     selected === null ? null : tileCenter(selected, map.width),
     jumpPoint,
+    edgeScroll,
+    cameraAction,
   );
   const svgRef = camera.ref;
   useLayoutEffect(() => {

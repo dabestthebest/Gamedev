@@ -52,7 +52,7 @@ export function CapturePrompt(props: Props) {
         {props.lesson}
         <h2 id="capture-title">Resolve the capture of {name}</h2>
         <p>Population: {population}</p>
-        <div>
+        <div data-capture-keep>
           <ActionButton
             action={{ type: 'ResolveCapture', civ, city, choice: 'keep' }}
             validate={validate}

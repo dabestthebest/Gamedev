@@ -1,5 +1,49 @@
 import { expect, test } from '@playwright/test';
 
+test('WP-160 UI-790: unavailable lenses cannot be selected with shortcuts', async ({ page }) => {
+  await page.goto('/');
+  const lens = page.locator('.lens-bar select').first();
+  await expect(lens).toHaveValue('0');
+  for (const key of ['7', '8']) {
+    await expect(lens.locator(`option[value="${key}"]`)).toBeDisabled();
+    await page.keyboard.press(key);
+    await expect(lens).toHaveValue('0');
+  }
+});
+
+test('WP-160 UI-860: remapped Back cancels the force-end dialog', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('game4x.settings.v1', JSON.stringify({ keymap: { back: 'F10' } })),
+  );
+  await page.goto('/');
+  await page.keyboard.press('Shift+Enter');
+  const dialog = page.getByRole('dialog', { name: 'End the turn?' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('F10');
+  await expect(dialog).toBeHidden();
+});
+
+test('WP-160 UI-860: Space activates the focused control with a unit selected', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /settler.*MP/i }).click();
+  await page.getByText('Game menu', { exact: true }).click();
+  await page.getByRole('button', { name: 'Options', exact: true }).press('Space');
+  await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
+});
+
+test('WP-160 UI-860: Space skips the selected unit after clicking its roster button', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const settler = page.locator('.roster').getByRole('button', { name: /settler/i });
+  await settler.click();
+  await expect(settler).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('status')).toHaveText('Unit order updated.');
+});
+
 test('WP-160 UI-890: movement does not queue a second founding lesson', async ({ page }) => {
   await page.goto('/?seed=42');
   const lesson = page.getByRole('region', { name: 'Found your capital' });
@@ -64,5 +108,23 @@ for (const viewport of [
     await expect(lesson).toBeHidden();
     await page.reload();
     await expect(lesson).toBeHidden();
+  });
+
+  test(`WP-160 UI-760: force-end confirmation lists blockers at ${viewport.width}`, async ({
+    page,
+  }, info) => {
+    await page.setViewportSize(viewport);
+    await page.goto('/');
+    await page.keyboard.press('Shift+Enter');
+    const dialog = page.getByRole('dialog', { name: 'End the turn?' });
+    await expect(dialog.getByRole('list')).toContainText('Choose research');
+    await expect(dialog.getByRole('list')).toContainText('Units need orders');
+    await page.screenshot({
+      path: info.outputPath(`force-end-${viewport.width}x${viewport.height}.png`),
+    });
+    await dialog.getByRole('button', { name: 'Cancel' }).click();
+    await expect(dialog).toBeHidden();
+    await page.getByRole('button', { name: 'End Turn', exact: true }).click({ button: 'right' });
+    await expect(dialog).toBeVisible();
   });
 }
