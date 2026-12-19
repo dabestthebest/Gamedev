@@ -861,7 +861,10 @@ function App() {
       case 'tile':
       case 'unit': {
         const unit = target.screen === 'unit' ? game.state.units[target.id] : undefined;
-        const tile = unit?.owner === human ? unit.tile : target.tile;
+        const tile =
+          unit && (unit.owner === human || game.fog(unit.tile) === 'visible')
+            ? unit.tile
+            : target.tile;
         if (!game.state.map.tiles[tile] || game.fog(tile) === 'unexplored') break;
         showCity(null);
         select(unit?.owner === human ? unit.id : null);

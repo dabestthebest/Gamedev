@@ -900,6 +900,31 @@ test('WP-121 UI-700: jumping to Great People keeps the open disclosure open', as
   await expect(dashboard).toHaveAttribute('open', '');
 });
 
+test('WP-121 UI-700: a barbarian jump follows a still-visible unit', async ({ page }) => {
+  const { save, current, original } = noticeJumpSmokeSave();
+  await loadQuickFixture(page, save);
+  await expect(page.getByRole('status')).toHaveText('Loaded Turn 1.');
+  const board = page.locator('.board-panel > svg');
+  await board.hover();
+  await page.mouse.wheel(0, -600);
+  await page.mouse.wheel(0, -600);
+  const offset = (tile: number) =>
+    board.evaluate((svg: SVGSVGElement, id) => {
+      const group = svg.querySelector(`[data-tile="${id}"]`) as SVGGElement;
+      const center = group.transform.baseVal.getItem(0).matrix.e;
+      const view = svg.viewBox.baseVal;
+      return Math.abs(center - (view.x + view.width / 2));
+    }, tile);
+  await page.keyboard.press('F7');
+  await page
+    .getByRole('dialog', { name: 'Notification log' })
+    .getByRole('button', { name: 'Barbarians approaching' })
+    .click();
+  await expect(page.getByRole('dialog', { name: 'Notification log' })).toHaveCount(0);
+  await expect.poll(() => offset(current)).toBeLessThan(1);
+  expect(await offset(original)).toBeGreaterThan(1);
+});
+
 test('WP-121n UI-690: turning a category off removes its existing popup, log and summary', async ({
   page,
 }) => {
