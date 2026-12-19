@@ -1,0 +1,42 @@
+.reports {
+  inline-size: min(74rem, calc(100vw - 2rem));
+  max-inline-size: calc(100vw - 2rem);
+  max-block-size: calc(100vh - 2rem);
+  box-sizing: border-box;
+}
+.reports header,
+.reports nav,
+.reports-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.reports header {
+  justify-content: space-between;
+  margin-block-end: 0.75rem;
+}
+.reports header h2 {
+  margin: 0;
+}
+.reports nav {
+  margin-block-end: 1rem;
+}
+.reports-table {
+  overflow-x: auto;
+}
+.reports table {
+  border-collapse: collapse;
+  width: 100%;
+  text-align: start;
+}
+.reports th,
+.reports td {
+  padding: 0.45rem;
+  text-align: start;
+  border-block-end: 1px solid #536065;
+}
+.reports th[aria-sort] button,
+.reports button[aria-pressed='true'] {
+  border-color: #ffcd83;
+}
