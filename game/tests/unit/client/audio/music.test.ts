@@ -80,3 +80,28 @@ test('WP-165-AC4 ART-920: streamed tracks use the deployment base path', () => {
   vi.advanceTimersByTime(0);
   expect(music.element.src).toBe('/play/assets/audio/music/reign.mp3');
 });
+
+test('WP-165-AC4 ART-980: refill swaps the first two tracks to avoid a repeat', () => {
+  const random = vi
+    .fn(() => 0)
+    .mockReturnValueOnce(0.99)
+    .mockReturnValueOnce(0.99);
+  const music = musicFixture(random);
+  const advance = () => {
+    music.element.onended?.(new Event('ended'));
+    vi.advanceTimersByTime(3000);
+  };
+  music.update({ screen: 'game', era: 'era.classical', ended: null, atWar: false });
+  vi.advanceTimersByTime(0);
+  expect(music.element.src).toMatch(/angevin/);
+  advance();
+  expect(music.element.src).toMatch(/ishikari-lore/);
+  advance();
+  expect(music.element.src).toMatch(/teller-of-the-tales/);
+  advance();
+  expect(music.element.src).toMatch(/angevin/);
+  advance();
+  expect(music.element.src).toMatch(/teller-of-the-tales/);
+  advance();
+  expect(music.element.src).toMatch(/ishikari-lore/);
+});

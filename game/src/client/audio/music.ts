@@ -130,8 +130,10 @@ export class Music {
           const j = Math.floor(this.random() * (i + 1));
           [bag[i], bag[j]] = [bag[j]!, bag[i]!];
         }
-        if (bag.length > 1 && bag.at(-1) === this.last.get(list))
-          [bag[0], bag[bag.length - 1]] = [bag.at(-1)!, bag[0]!];
+        if (bag.length > 1 && bag.at(-1) === this.last.get(list)) {
+          const first = bag.length - 1;
+          [bag[first], bag[first - 1]] = [bag[first - 1]!, bag[first]!];
+        }
         this.bags.set(list, bag);
       }
       const track = bag?.pop() ?? list;
