@@ -214,7 +214,7 @@ test('WP-121 UI-730: reconstruct a closed class on its closing recruit, not its 
   const recruit = {
     type: 'GreatPersonRecruited',
     civ: 1,
-    person: first!,
+    person: first! as `person.${string}`,
     method: 'points',
     unit: null,
     seenBy: [1],
@@ -223,7 +223,7 @@ test('WP-121 UI-730: reconstruct a closed class on its closing recruit, not its 
   } satisfies GameEvent;
   expect(
     classifyNotificationEvents(
-      [recruit, { ...recruit, person: last!, turn: 40, seq: 40 }],
+      [recruit, { ...recruit, person: last! as `person.${string}`, turn: 40, seq: 40 }],
       state,
       0,
       cityName,
