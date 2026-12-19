@@ -783,7 +783,7 @@ export function classifyNotificationEvents(
           checks(seq, turn);
         else if (options.history && turn < state.meta.turn) inquisitionChecks(seq, turn, index);
         break;
-      case 'WarDeclared':
+      case 'WarDeclared': {
         if (event.target === human || event.joined.includes(human)) {
           const name = civ(event.aggressor);
           add(
@@ -794,11 +794,24 @@ export function classifyNotificationEvents(
             leader(event.aggressor),
             String(event.aggressor),
           );
-        } else if (event.aggressor !== human)
-          add('worldNews', `${civ(event.aggressor)} declared war on ${civ(event.target)}`, {
-            screen: 'none',
-          });
+        } else if (event.aggressor !== human) {
+          const ally = treatyAt(index, event.target, 'alliance');
+          const pact = !ally && treatyAt(index, event.target, 'defensivePact');
+          const declaration = `${civ(event.aggressor)} declared war on`;
+          const target = civ(event.target);
+          if (ally || pact)
+            add(
+              'warJoined',
+              ally
+                ? `${declaration} your ally ${target}`
+                : `${declaration} ${target}, your defensive pact partner`,
+              leader(event.aggressor),
+              `${event.aggressor}:${event.target}`,
+            );
+          else add('worldNews', `${declaration} ${target}`, { screen: 'none' });
+        }
         break;
+      }
       case 'TileClaimed':
         if (cityOwnerAt(index, event.city) === human)
           add('tileClaimed', 'Tile claimed', tileTarget(event.tile));
@@ -936,6 +949,21 @@ export function classifyNotificationEvents(
       )
         add('dealEndsSoon', `Treaty with ${civ(id)} ends next turn`, leader(id), `treaty:${id}`);
     }
+  }
+
+  function treatyAt(index: number, id: number, kind: 'alliance' | 'defensivePact') {
+    for (let i = index + 1; i < events.length; i++) {
+      const event = events[i];
+      if (
+        (event?.type === 'TreatySigned' || event?.type === 'TreatyEnded') &&
+        event.kind === kind &&
+        event.seenBy.includes(human) &&
+        ((event.a === human && event.b === id) || (event.b === human && event.a === id))
+      )
+        return event.type === 'TreatyEnded';
+    }
+    const treaty = pair(id)?.[kind];
+    return treaty !== undefined && treaty !== null && treaty.since <= events[index]!.turn;
   }
 
   function cityOwnerAt(index: number, id: number) {

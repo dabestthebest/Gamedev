@@ -28,6 +28,56 @@ test('WP-121 UI-690: a defensive pact joining a war alerts the player', () => {
   ]);
 });
 
+test.each(['alliance', 'defensivePact'] as const)(
+  'WP-121 UI-690: an attack on a %s partner alerts a neutral player, including on load',
+  (kind) => {
+    const { state, ctx } = fixture();
+    const pair = addPair(state, pairKey(0, 2));
+    pair.met = 1;
+    if (kind === 'alliance')
+      pair.alliance = {
+        since: 1,
+        level: 1,
+        points: 0,
+        endsTurn: null,
+        noticeBy: null,
+        lastEurekaTurn: null,
+      };
+    else pair.defensivePact = { since: 1, until: null, noticeBy: null };
+    const war = {
+      type: 'WarDeclared',
+      aggressor: 1,
+      target: 2,
+      casusBelli: 'casus.surprise',
+      joined: [],
+      reason: null,
+      seq: 10,
+      turn: 5,
+      seenBy: [0, 1, 2],
+    } satisfies GameEvent;
+    const alert = { kind: 'warJoined', level: 'popup', target: { screen: 'leader', id: 1 } };
+    expect(notificationEvents([war], state, 0, cityName, {}, ctx)).toMatchObject([alert]);
+
+    pair[kind] = null;
+    const ended = {
+      type: 'TreatyEnded',
+      a: 2,
+      b: 0,
+      kind,
+      cause: 'cancelled',
+      seq: 11,
+      turn: 5,
+      seenBy: [0, 2],
+    } satisfies GameEvent;
+    const history = (events: GameEvent[]) =>
+      notificationEvents(events, state, 0, cityName, {}, ctx, { history: true }).find(
+        ({ seq }) => seq === war.seq,
+      );
+    expect(history([war, ended])).toMatchObject(alert);
+    expect(history([{ ...ended, seq: 9 }, war])).toMatchObject({ kind: 'worldNews' });
+  },
+);
+
 test('WP-121 UI-690: a saved pending capture dialog suppresses the city gained notice', () => {
   const { state, ctx, destination } = fixture();
   const event = {
