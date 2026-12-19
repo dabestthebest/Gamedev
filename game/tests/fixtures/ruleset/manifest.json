@@ -49,12 +49,6 @@
     "constants/map.json",
     "constants/balance.json",
     "constants/watch.json",
-    "ai-profiles.json",
-    "difficulties.json",
-    "constants/civ.json",
-    "civs.json",
-    "constants/unit.json",
-    "constants/tech.json",
-    "constants/pol.json"
+    "ai-profiles.json"
   ]
 }

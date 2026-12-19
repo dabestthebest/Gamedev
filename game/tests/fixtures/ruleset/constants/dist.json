@@ -1,9 +1,4 @@
 {
   "DIST_PLACE_RADIUS": { "kind": "int", "value": 3 },
-  "GPP_PER_DISTRICT": { "kind": "amount", "value": 1 },
-  "DIST_CAP_FIRST": { "kind": "int", "value": 1 },
-  "DIST_CAP_POP_STEP": { "kind": "int", "value": 3 },
-  "DIST_DISCOUNT_PCT": { "kind": "pct", "value": 40 },
-  "WONDER_LOSS_REFUND_PCT": { "kind": "pct", "value": 50 },
-  "WONDER_WARNING_TURNS": { "kind": "int", "value": 3 }
+  "GPP_PER_DISTRICT": { "kind": "amount", "value": 1 }
 }

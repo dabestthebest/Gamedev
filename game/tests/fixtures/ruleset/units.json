@@ -1,58 +1,5 @@
 [
   {
-    "id": "unit.eagle_warrior",
-    "class": "uclass.melee",
-    "domain": "land",
-    "era": "era.ancient",
-    "tech": null,
-    "cs": 28,
-    "rs": null,
-    "bombard": null,
-    "range": null,
-    "moves": 2,
-    "sight": 2,
-    "cost": 50,
-    "resource": null,
-    "upkeep": 0,
-    "upgradesTo": "unit.swordsman",
-    "replaces": "unit.warrior",
-    "charges": 0,
-    "effects": [
-      {
-        "kind": "special",
-        "scope": "units",
-        "params": {
-          "handler": "eagleWarriorCapture"
-        },
-        "when": []
-      }
-    ],
-    "goldPurchase": true,
-    "civ": "civ.aztec"
-  },
-  {
-    "id": "unit.legion",
-    "class": "uclass.melee",
-    "domain": "land",
-    "era": "era.classical",
-    "tech": "tech.iron_working",
-    "cs": 40,
-    "rs": null,
-    "bombard": null,
-    "range": null,
-    "moves": 2,
-    "sight": 2,
-    "cost": 90,
-    "resource": "res.iron",
-    "upkeep": 2,
-    "upgradesTo": "unit.man_at_arms",
-    "replaces": "unit.swordsman",
-    "charges": 1,
-    "effects": [],
-    "goldPurchase": true,
-    "civ": "civ.rome"
-  },
-  {
     "id": "unit.settler",
     "class": "uclass.civilian",
     "domain": "land",

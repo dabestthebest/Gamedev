@@ -90,5 +90,35 @@
         "culture": 110
       }
     }
+  },
+  "difficulties": {
+    "diff.chieftain": {
+      "warGraceTurn": 50,
+      "aiWarMotivation": -10,
+      "victoryDenialMax": 1,
+      "aiEnvoyKeep": 0,
+      "ratioHumanDivisorPct": 100
+    },
+    "diff.prince": {
+      "warGraceTurn": 24,
+      "aiWarMotivation": 0,
+      "victoryDenialMax": 1,
+      "aiEnvoyKeep": 0,
+      "ratioHumanDivisorPct": 100
+    },
+    "diff.king": {
+      "warGraceTurn": 16,
+      "aiWarMotivation": 0,
+      "victoryDenialMax": 3,
+      "aiEnvoyKeep": 1,
+      "ratioHumanDivisorPct": 123
+    },
+    "diff.emperor": {
+      "warGraceTurn": 10,
+      "aiWarMotivation": 0,
+      "victoryDenialMax": 3,
+      "aiEnvoyKeep": 1,
+      "ratioHumanDivisorPct": 148
+    }
   }
 }

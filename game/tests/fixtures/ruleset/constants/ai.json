@@ -4,7 +4,6 @@
   "AI_PURCHASES_PER_TURN": { "kind": "int", "value": 2 },
   "BUILDER_JOBS_PER_BUILDER": { "kind": "int", "value": 3 },
   "BUILDER_VALUE": { "kind": "int", "value": 12 },
-  "MIL_VALUE": { "kind": "int", "value": 8 },
   "BUILDER_DISTANCE_COST": { "kind": "amount", "value": 0.5 },
   "BUILDER_ROAD_SCORE": { "kind": "int", "value": 3 },
   "BUILDER_LUXURY_BONUS": { "kind": "int", "value": 5 },
