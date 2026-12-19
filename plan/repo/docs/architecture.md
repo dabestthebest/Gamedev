@@ -735,6 +735,8 @@ WP-104a makes dispatch and legal-command enumeration enforce CS-160 for city-sta
 
 WP-105a enables the existing `civ.noMajorWar`, `civ.eraAtLeast`, `tile.terrain` and `yield.pctPerCount` contracts for city-state effects and implements the levy branch of `transferUnit`.
 
+The WP-159 serial prerequisite registers the constants needed by lesson and Civilopedia placeholders at their current effective values. Record-backed values stay in their owning records, and the ruleset fingerprint continues to cover the authored files.
+
 | Files | Why |
 |---|---|
 | `package.json`, `package-lock.json`, `.nvmrc`, `tsconfig*.json`, `vite.config.ts`, `vitest.config.ts`, `playwright.config.ts`, `eslint.config.js`, `.prettierrc.json`, `.gitattributes`, `.editorconfig` | toolchain |

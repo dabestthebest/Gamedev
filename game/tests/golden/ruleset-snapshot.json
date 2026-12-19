@@ -14,20 +14,23 @@
     "constants/aiworld.json": "47bb52749816ecb72adde36a87241283",
     "constants/arch.json": "2c6336769970e1aa84a698d65b0d871f",
     "constants/balance.json": "6327e774ba54c7b3c693147a88e7cc59",
-    "constants/city.json": "e82177965819857536c75b5435f72908",
+    "constants/city.json": "458b51a50c85dfbece7d7f48f10080f3",
     "constants/civ.json": "eb78e0aa1a7548547cde6b9e9073ffca",
     "constants/cs.json": "f1e8239de1b0ff359852f1949771b80d",
     "constants/dip.json": "8f844110a005fe21f4a2555717ec708e",
-    "constants/dist.json": "dbdfe0f644bfab00e8bf06d976dbd1f4",
+    "constants/dist.json": "e9dbe2679c8d46b0dc54f4d673c62d98",
     "constants/era.json": "39b50ac49de811d640e3086b12a429a7",
     "constants/gp.json": "bfd1c0e8435ad31d32f8262abcb26d5f",
     "constants/loy.json": "c065feca650343a54861449be8c96a85",
     "constants/map.json": "ac003c3be98eff028b92964b0e9ab9fa",
+    "constants/pol.json": "8213fc8f694a6fa6c146d02dececeb46",
     "constants/rel.json": "5f567aa894d8642995393e1969a75605",
+    "constants/tech.json": "843366a08a7d987c13a48a7943d00235",
     "constants/test.json": "d366c451151d938a90b760ae686dc1b6",
-    "constants/tile.json": "7fcfa721933ddb89f28899b9299e61c9",
+    "constants/tile.json": "b4417b05a651e64d6c660743f8c75ba7",
     "constants/trade.json": "8131eb216b9d04161f42a9fda3b29ca8",
-    "constants/vic.json": "19620ca2951268bf79ddb190a390ca30",
+    "constants/unit.json": "31cf16f3749f8e3279bfb9aab40a0c27",
+    "constants/vic.json": "6079e228d070de2a008575640796817b",
     "constants/watch.json": "590135cd96a5b3b8803d8dc8f4982335",
     "constants/world.json": "1c9339c28da6e4d7784f99bcdd29d027",
     "dedications.json": "b36d0b0da7295e976abd1e3397410742",
@@ -39,7 +42,7 @@
     "features.json": "d3b0c56c72a19e19a0a1128050cde9fa",
     "great-people.json": "c24edd5ad57274873a93632f7ceb14ad",
     "improvements.json": "d286553b6ebe91e1c0928916fc9d1f44",
-    "manifest.json": "198d4eea4b13cb74e32576a0f5ce9c0e",
+    "manifest.json": "a12be0eb98c5bf8087104c7eb8f25779",
     "maps.json": "fd360d011300b242d4e15d56fa3f4215",
     "moments.json": "386cc703af2153b08a72224e3f2a9657",
     "natural-wonders.json": "052980e082d741042e449bf27c5d6210",
@@ -307,8 +310,20 @@
       "PROBE_MAX_DELAY_TURNS": 4
     },
     "CITY": {
+      "AMENITY_FREE": 1,
+      "CITY_MIN_DISTANCE": 4,
       "CLAIM_RADIUS": 4,
       "FAITH_PER_PRODUCTION": 2,
+      "FOOD_PER_CITIZEN": 2,
+      "GOLD_PER_PRODUCTION": 4,
+      "HOUSING_CAPPED_BAND": 3,
+      "HOUSING_COASTAL": 3,
+      "HOUSING_FRESH_WATER": 5,
+      "HOUSING_NO_WATER": 2,
+      "LUXURY_AMENITY": 1,
+      "LUXURY_CITIES": 4,
+      "SETTLER_MIN_POP": 2,
+      "SETTLER_POP_COST": 1,
       "WORK_RADIUS": 3
     },
     "CIV": {
@@ -509,8 +524,13 @@
       "WS_UNIT_DIVISOR": 10
     },
     "DIST": {
+      "DIST_CAP_FIRST": 1,
+      "DIST_CAP_POP_STEP": 3,
+      "DIST_DISCOUNT_PCT": 40,
       "DIST_PLACE_RADIUS": 3,
-      "GPP_PER_DISTRICT": 1
+      "GPP_PER_DISTRICT": 1,
+      "WONDER_LOSS_REFUND_PCT": 50,
+      "WONDER_WARNING_TURNS": 3
     },
     "ERA": {
       "AGE_LOYALTY_PCT_DARK": 50,
@@ -627,6 +647,9 @@
       "MAPGEN_P99_MS": 1500,
       "NW_FAIR_GAP": 4
     },
+    "POL": {
+      "POLICIES_PER_TREE": 5
+    },
     "REL": {
       "BASE_PRESSURE": 8,
       "BELIEF_PICK_RATE_MAX_PCT": 40,
@@ -657,6 +680,11 @@
       "RELIGIOUS_DISCOUNT_FLOOR": -50,
       "TRADE_ROUTE_PRESSURE": 8
     },
+    "TECH": {
+      "CATCHUP_PERCENT": 30,
+      "EUREKA_PERCENT": 30,
+      "EUREKA_PERCENT_MAX": 50
+    },
     "TEST": {
       "IDLE_SETTLER_TURNS": 10,
       "SIM_MAX_TURNS_DEFAULT": 350,
@@ -666,6 +694,7 @@
     "TILE": {
       "AUTOMATION_SEARCH_RADIUS": 6,
       "BUILDER_COST_STEP": 3,
+      "MOVE_COST_RIVER": 2,
       "ROAD_COST_TIER1": 1,
       "ROAD_COST_TIER2": 1,
       "ROAD_COST_TIER3": 0.5,
@@ -702,9 +731,25 @@
       "TRADE_BASE_CAPACITY": 1,
       "TRADING_POST_TURNS": 10
     },
+    "UNIT": {
+      "COMBAT_ROLL_MAX": 110,
+      "COMBAT_ROLL_MIN": 90,
+      "FLANKING_BONUS": 2,
+      "FORTIFY_BONUS": 4,
+      "HEAL_FRIENDLY": 15,
+      "HEAL_OTHER": 10,
+      "HEAL_OWN_DISTRICT": 20,
+      "SHORTAGE_PENALTY": 10,
+      "SLOTS_PER_SOURCE": 3,
+      "SLOTS_PER_SOURCE_LOW_SUPPLY": 4,
+      "SUPPORT_BONUS": 2,
+      "UNIT_MAX_HP": 100,
+      "WOUND_PENALTY_MAX": 10
+    },
     "VIC": {
       "CULTURE_WARNING_POLICIES": 18,
       "DOMINATION_WARNING_MISSING": 1,
+      "GAME_LENGTH_TARGET": 200,
       "HALL_OF_FAME_MAX": 50,
       "HOF_WIN_BONUS": 200,
       "HOF_WIN_BONUS_PER_TURN": 2,

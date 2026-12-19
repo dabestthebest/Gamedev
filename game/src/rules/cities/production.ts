@@ -315,7 +315,8 @@ function finish(
   });
   if (unit !== null && item.id === 'unit.builder') state.civs[city.owner]!.buildersTrained++;
   if (item.id === 'unit.settler') {
-    const from = city.population--;
+    const from = city.population;
+    city.population -= ctx.rules.constants.CITY?.SETTLER_POP_COST ?? 1;
     state.civs[city.owner]!.settlersTrained++;
     ctx.emit(
       { type: 'PopulationChanged', city: city.id, from, to: city.population, cause: 'settler' },

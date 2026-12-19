@@ -9,7 +9,7 @@
 | M1 | Browser slice supports founding, land movement, fog, city production, research, worker AI and quicksave/load; full M1 remains open | PT-1, AR-1 pending |
 | M2 | In progress; see the [package completion audit](M2-audit.md) | PT-2 pending |
 | M3 | In progress; [city lifecycle contract](log/WP-100a.md), [capture, razing and liberation](log/WP-100.md), [city-state sites and natural wonders](log/WP-101.md), [district adjacency snapshot contract](log/WP-102a.md), [world-era timing](log/WP-102b.md), [historic moments](log/WP-102.md), and [ages and dedications](log/WP-103.md) with the [forecast](log/WP-127a.md), [AI choice](log/WP-124a.md), and [browser picker](log/WP-121a.md) | PT-3 pending |
-| M4 | Not started | PT-4, AR-2 |
+| M4 | In progress; victory screens merged | PT-4, AR-2 pending |
 | M5 | Not started | RC |
 
 **M3 pantheons:** [Great Prophet constants](log/WP-114a.md), [faith and pantheons](log/WP-114.md), [AI choice](log/WP-124b.md), and [browser picker](log/WP-121b.md).
@@ -26,7 +26,7 @@
 
 **M3 loyalty:** [Pressure](log/WP-112.md), [round step and occupation](log/WP-130.md), [forecast contract](log/WP-113a.md), and [Free City revolt, join and prompt](log/WP-113.md).
 
-**Merged packages:** None.
+**M4 victory screens:** [WP-158](log/WP-158.md) merged in [#60](https://github.com/dabestthebest/Gamedev/pull/60) (UI-580) and [#61](https://github.com/dabestthebest/Gamedev/pull/61) (UI-950). The standalone Main Menu and Load-tab route remain deferred-to-WP-030. The AI rush-purchase forecast fix also merged in [#59](https://github.com/dabestthebest/Gamedev/pull/59).
 
 **Scope changes:** The combined WP-004 exceeded the line budget. It is superseded by [WP-004a: shared state and invariants](../workpackages/WP-004a-define-shared-state-and-invariants.md) and [WP-004b: system slices](../workpackages/WP-004b-define-system-slice-contracts.md). Rule ownership remains exclusive.
 
