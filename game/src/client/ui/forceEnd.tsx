@@ -47,6 +47,7 @@ export function ForceEnd({
   return (
     <dialog
       ref={ref}
+      id="force-end-confirmation"
       class="policy-dialog"
       aria-labelledby="force-end-title"
       onCancel={(event) => {

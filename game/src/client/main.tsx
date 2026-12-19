@@ -894,7 +894,10 @@ function App() {
       if (!main.current) return;
       const dialog = main.current.querySelector('dialog[open]');
       if (dialog) {
-        if (
+        if (forceEndOpen && dialog.id === 'force-end-confirmation' && key === shortcut('back')) {
+          event.preventDefault();
+          if (!event.repeat) setForceEndOpen(false);
+        } else if (
           key === shortcut('forceEnd') &&
           ['captureChoice', 'villageReward', 'freeCityOffer', 'dedication'].some(
             (id) => dialog.getAttribute('data-ui-id') === id,

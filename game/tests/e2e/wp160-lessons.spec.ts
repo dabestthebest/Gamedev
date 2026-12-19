@@ -11,6 +11,18 @@ test('WP-160 UI-790: unavailable lenses cannot be selected with shortcuts', asyn
   }
 });
 
+test('WP-160 UI-860: remapped Back cancels the force-end dialog', async ({ page }) => {
+  await page.addInitScript(() =>
+    localStorage.setItem('game4x.settings.v1', JSON.stringify({ keymap: { back: 'F10' } })),
+  );
+  await page.goto('/');
+  await page.keyboard.press('Shift+Enter');
+  const dialog = page.getByRole('dialog', { name: 'End the turn?' });
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press('F10');
+  await expect(dialog).toBeHidden();
+});
+
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
   await page.goto('/');
   const lesson = page.getByRole('region', { name: 'Found your capital' });
