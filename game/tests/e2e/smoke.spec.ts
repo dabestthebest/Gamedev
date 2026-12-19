@@ -1387,9 +1387,14 @@ test('WP-160 UI-900: Show on map returns from the research and policy trees', as
     if (opener === 'Research tree') await page.getByText('Research', { exact: true }).click();
     await page.getByRole('button', { name: opener, exact: true }).click();
     const tree = page.getByRole('dialog', { name: dialogName });
-    await tree
-      .getByRole('button', { name: entry, exact: true })
-      .click(opener === 'Research tree' ? {} : { modifiers: ['Shift'] });
+    const article = tree.getByRole('button', { name: entry, exact: true });
+    if (opener === 'Research tree') await article.click();
+    else {
+      await article.scrollIntoViewIfNeeded();
+      await page.keyboard.down('Shift');
+      await article.click({ force: true });
+      await page.keyboard.up('Shift');
+    }
     const pedia = page.getByRole('dialog', { name: 'Civilopedia' });
     await pedia.getByRole('searchbox').fill('Settler');
     await pedia.getByRole('button', { name: 'Settler', exact: true }).click();
