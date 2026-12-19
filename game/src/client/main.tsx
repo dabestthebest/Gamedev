@@ -2535,6 +2535,7 @@ function App() {
                   event.preventDefault();
                   if (thinking || !validate(pendingPolicy.command).ok) return;
                   const skip = new FormData(event.currentTarget).has('skip');
+                  playInput('ui.confirm');
                   policyDialog.current?.close();
                   if (skip) update({ confirmPolicy: false });
                   void run(pendingPolicy.command, `Adopted ${pendingPolicy.name}.`);
