@@ -2676,6 +2676,7 @@ function App() {
           ctx={displayContext}
           civ={human}
           back={shortcut('back')}
+          shortcut={shortcut('reports')}
           needsOrders={
             new Set(
               blockers.flatMap(({ kind, unit }) =>

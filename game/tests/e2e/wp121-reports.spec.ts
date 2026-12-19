@@ -130,3 +130,13 @@ test('WP-121-AC3 UI-590: Wonders identifies Machu Picchu’s mountain placement'
     reports.getByRole('row').filter({ hasText: 'Machu Picchu' }).getByRole('cell').nth(3),
   ).toHaveText('Mountain');
 });
+
+test('WP-121-AC3 UI-590: the Reports shortcut closes the open dialog', async ({ page }) => {
+  await page.goto('/?seed=42');
+  await page.getByRole('button', { name: 'Reports (F3)' }).focus();
+  await page.keyboard.press('F3');
+  await expect(page.getByRole('dialog', { name: 'Reports' })).toBeVisible();
+  await page.keyboard.press('F3');
+  await expect(page.getByRole('dialog', { name: 'Reports' })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Reports (F3)' })).toBeFocused();
+});

@@ -28,6 +28,7 @@ type Props = {
   civ: number;
   needsOrders: ReadonlySet<number>;
   back: string;
+  shortcut: string;
   close(): void;
   city(id: number): void;
   unit(id: number): void;
@@ -433,9 +434,11 @@ export function Reports(props: Props) {
       data-ui-id="reports"
       aria-labelledby="reports-title"
       onKeyDown={(event) => {
-        if (keyName(event) === props.back) {
+        const key = keyName(event);
+        if (key === props.back || key === props.shortcut) {
           event.preventDefault();
-          if (!working) close();
+          event.stopPropagation();
+          if (!working && !event.repeat) close();
         }
       }}
       onCancel={(event) => {
