@@ -25,6 +25,7 @@ import {
   promiseBreaks,
   rebuildVisibility,
   religionDashboard,
+  reportUpgrades,
   validateCommand,
   victoryProgress,
 } from '#rules/api.ts';
@@ -2695,7 +2696,11 @@ function App() {
             select(id);
             setEraJump({ tile: state.units[id]!.tile });
           }}
-          upgrade={async (command) => {
+          upgrade={async (command, gold) => {
+            const quote = reportUpgrades(game.state, displayContext, human).find(
+              ({ unit }) => unit === command.unit,
+            );
+            if (!quote || quote.gold > gold) return 'quoteChanged';
             const result = await dispatch(command, 'Unit upgraded.');
             return result?.ok ? undefined : (result?.reason ?? 'Upgrade unavailable');
           }}

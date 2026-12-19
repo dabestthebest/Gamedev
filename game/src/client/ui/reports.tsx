@@ -31,7 +31,10 @@ type Props = {
   close(): void;
   city(id: number): void;
   unit(id: number): void;
-  upgrade(command: Extract<Command, { type: 'UpgradeUnit' }>): Promise<string | undefined>;
+  upgrade(
+    command: Extract<Command, { type: 'UpgradeUnit' }>,
+    gold: number,
+  ): Promise<string | undefined>;
 };
 const whole = (value: number) => formatNum('T10', value);
 const turns = (value: number | null) => (Number.isFinite(value) ? value : null);
@@ -139,11 +142,14 @@ export function Reports(props: Props) {
     let count = 0;
     const skipped: string[] = [];
     try {
-      for (const { unit } of upgrades) {
+      for (const { unit, gold } of upgrades) {
         const label = empireName(state.units[unit]?.type ?? 'Unknown unit');
-        const reason = await props.upgrade({ type: 'UpgradeUnit', civ, unit });
+        const reason = await props.upgrade({ type: 'UpgradeUnit', civ, unit }, gold);
         if (reason === 'ERR_UNITS_NOT_ENOUGH_GOLD') break;
-        if (reason) skipped.push(`${label}: ${refusal({ ok: false, reason, params: {} })}`);
+        if (reason)
+          skipped.push(
+            `${label}: ${reason === 'quoteChanged' ? 'Upgrade quote changed' : refusal({ ok: false, reason, params: {} })}`,
+          );
         else count++;
       }
       setNotice(
