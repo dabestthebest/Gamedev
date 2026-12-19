@@ -900,7 +900,13 @@ function App() {
       if (
         key === 'Space' &&
         event.target instanceof Element &&
-        event.target.closest('button, summary, a[href], [role="button"]')
+        event.target.closest('button, summary, a[href], [role="button"]') &&
+        !(
+          key === shortcut('skip') &&
+          !unavailable &&
+          event.target.closest('.roster button[aria-pressed="true"]') &&
+          unitShortcuts.some(({ action }) => action === 'skip')
+        )
       )
         return;
       if (key === shortcut('victory') && (!editing || key === 'F8')) {

@@ -33,6 +33,17 @@ test('WP-160 UI-860: Space activates the focused control with a unit selected', 
   await expect(page.getByRole('dialog', { name: 'Options' })).toBeVisible();
 });
 
+test('WP-160 UI-860: Space skips the selected unit after clicking its roster button', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const settler = page.locator('.roster').getByRole('button', { name: /settler/i });
+  await settler.click();
+  await expect(settler).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.getByRole('status')).toHaveText('Unit order updated.');
+});
+
 test('WP-160 UI-890: an unacknowledged starting lesson returns on reload', async ({ page }) => {
   await page.goto('/');
   const lesson = page.getByRole('region', { name: 'Found your capital' });
