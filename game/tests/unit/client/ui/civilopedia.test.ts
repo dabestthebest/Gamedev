@@ -6,6 +6,13 @@ import { loadRuleset } from '#tools/validate-data.ts';
 
 const rules = loadRuleset();
 
+test('WP-160 UI-900: nullable terrain and feature movement costs are in quarter moves', () => {
+  expect(pediaText(rules, strings.PEDIA_CONCEPT_MOVEMENT_AND_TERRAIN!)).toContain(
+    'a typical tile costs 1 movement. Add 1 for hills',
+  );
+  expect(pediaText(rules, strings.PEDIA_CONCEPT_MOVEMENT_AND_TERRAIN!)).toContain('1 for woods');
+});
+
 test('WP-160-AC1 AC2 AC6 UI-900 UI-910: covered entries, article references and lesson links', () => {
   const lessons = Object.keys(strings)
     .filter((key) => /^LESSON_.*_TITLE$/.test(key))
