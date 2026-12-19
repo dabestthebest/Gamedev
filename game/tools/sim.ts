@@ -302,11 +302,10 @@ export async function main(args: string[]) {
   }
   const reproArgs = merge.length ? reportArgs(data.meta) : args;
   if (data.meta.options.gate === 'smoke' && (!shard || merge.length)) {
-    const expected = (
+    const expected =
       !merge.length && only !== undefined
         ? [only]
-        : Array.from({ length: data.meta.options.games }, (_, g) => g)
-    );
+        : Array.from({ length: data.meta.options.games }, (_, g) => g);
     data.gates = evaluateSmoke(data.games, data.timing.games, expected);
   }
   for (const { error } of data.games)
