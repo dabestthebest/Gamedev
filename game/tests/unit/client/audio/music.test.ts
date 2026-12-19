@@ -5,6 +5,7 @@ import { Music } from '#client/audio/music.ts';
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
 });
 
 test('WP-165-AC2 ART-870: audio gain is quadratic, mute preserves volume and invalid volume is ignored', () => {
@@ -26,7 +27,7 @@ test('WP-165-AC2 ART-870: audio gain is quadratic, mute preserves volume and inv
   expect(buses.gain('master')).toBeCloseTo(0.64);
 });
 
-test('WP-165-AC4 ART-920 ART-970: era updates wait, entering war switches after fade', () => {
+function musicFixture(random: () => number) {
   vi.useFakeTimers();
   vi.stubGlobal(
     'Audio',
@@ -49,7 +50,11 @@ test('WP-165-AC4 ART-920 ART-970: era updates wait, entering war switches after 
     createGain: () => gain,
     createMediaElementSource: () => gain,
   } as unknown as AudioContext;
-  const music = new Music(context, {} as GainNode, () => 0);
+  return new Music(context, {} as GainNode, random);
+}
+
+test('WP-165-AC4 ART-920 ART-970: era updates wait, entering war switches after fade', () => {
+  const music = musicFixture(() => 0);
   const classical = { screen: 'game', era: 'era.classical', ended: null, atWar: false } as const;
   music.update(classical);
   vi.advanceTimersByTime(0);
@@ -66,4 +71,37 @@ test('WP-165-AC4 ART-920 ART-970: era updates wait, entering war switches after 
   expect(music.element.src).toMatch(/the-britons/);
   vi.advanceTimersByTime(1);
   expect(music.element.src).toMatch(/crusade/);
+});
+
+test('WP-165-AC4 ART-920: streamed tracks use the deployment base path', () => {
+  vi.stubEnv('BASE_URL', '/play/');
+  const music = musicFixture(() => 0);
+  music.update({ screen: 'menu', era: 'era.ancient', ended: null, atWar: false });
+  vi.advanceTimersByTime(0);
+  expect(music.element.src).toBe('/play/assets/audio/music/reign.mp3');
+});
+
+test('WP-165-AC4 ART-980: refill swaps the first two tracks to avoid a repeat', () => {
+  const random = vi
+    .fn(() => 0)
+    .mockReturnValueOnce(0.99)
+    .mockReturnValueOnce(0.99);
+  const music = musicFixture(random);
+  const advance = () => {
+    music.element.onended?.(new Event('ended'));
+    vi.advanceTimersByTime(3000);
+  };
+  music.update({ screen: 'game', era: 'era.classical', ended: null, atWar: false });
+  vi.advanceTimersByTime(0);
+  expect(music.element.src).toMatch(/angevin/);
+  advance();
+  expect(music.element.src).toMatch(/ishikari-lore/);
+  advance();
+  expect(music.element.src).toMatch(/teller-of-the-tales/);
+  advance();
+  expect(music.element.src).toMatch(/angevin/);
+  advance();
+  expect(music.element.src).toMatch(/teller-of-the-tales/);
+  advance();
+  expect(music.element.src).toMatch(/ishikari-lore/);
 });

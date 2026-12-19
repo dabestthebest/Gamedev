@@ -130,8 +130,10 @@ export class Music {
           const j = Math.floor(this.random() * (i + 1));
           [bag[i], bag[j]] = [bag[j]!, bag[i]!];
         }
-        if (bag.length > 1 && bag.at(-1) === this.last.get(list))
-          [bag[0], bag[bag.length - 1]] = [bag.at(-1)!, bag[0]!];
+        if (bag.length > 1 && bag.at(-1) === this.last.get(list)) {
+          const first = bag.length - 1;
+          [bag[first], bag[first - 1]] = [bag[first - 1]!, bag[first]!];
+        }
         this.bags.set(list, bag);
       }
       const track = bag?.pop() ?? list;
@@ -141,7 +143,7 @@ export class Music {
       this.element.loop = list === 'reign';
       this.fade.gain.cancelScheduledValues(this.context.currentTime);
       this.fade.gain.setValueAtTime(0, this.context.currentTime);
-      this.element.src = `/assets/audio/music/${track}.mp3`;
+      this.element.src = `${import.meta.env.BASE_URL}assets/audio/music/${track}.mp3`;
       this.playing = true;
       this.play();
       ramp(this.fade.gain, this.context, 1, fadeIn);
