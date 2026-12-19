@@ -71,7 +71,7 @@ test('WP-121 UI-690: only the wonder the player was racing for escalates', () =>
   const wonder = {
     type: 'WonderCompleted',
     city: destination,
-    wonder: 'wonder.pyramids',
+    wonder: 'won.pyramids',
     tile: tiles.B!,
     civ: 1,
     turn: 5,
@@ -91,7 +91,7 @@ test('WP-121 UI-690: only the wonder the player was racing for escalates', () =>
         seq: 2,
         seenBy: [0],
       },
-      { ...wonder, wonder: 'wonder.stonehenge', seq: 3 },
+      { ...wonder, wonder: 'won.stonehenge', seq: 3 },
     ],
     state,
     0,
