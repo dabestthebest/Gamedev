@@ -212,10 +212,10 @@ export async function runGame(
           if (event.type === 'PantheonFounded' && majors[event.civ])
             gateMetrics.pantheonTurns.push(event.turn);
           if (
-            event.type === 'ItemProduced' &&
-            event.item.kind === 'unit' &&
-            event.item.id === 'unit.settler' &&
-            majors[current.cities[event.city]?.owner ?? -1]
+            event.type === 'UnitCreated' &&
+            event.unitType === 'unit.settler' &&
+            (event.cause === 'trained' || event.cause === 'purchased') &&
+            majors[event.owner]
           )
             gateMetrics.settlersBuilt++;
           settlements.observe(
