@@ -516,9 +516,22 @@ export function classifyNotificationEvents(
           (event.from === human && event.how === 'liberated')
         )
           break;
-        const capture = events.some(
-          (e) => e.type === 'CaptureChoiceRequired' && e.city === event.city && e.civ === human,
+        const nextTransfer = events.find(
+          (e) => e.seq > seq && e.type === 'CityTransferred' && e.city === event.city,
         );
+        const capture =
+          events.some(
+            (e) =>
+              e.type === 'CaptureChoiceRequired' &&
+              e.city === event.city &&
+              e.civ === human &&
+              e.seq > seq &&
+              e.seq < (nextTransfer?.seq ?? Infinity),
+          ) ||
+          (options.history &&
+            !nextTransfer &&
+            (event.how === 'captured' || event.how === 'returned') &&
+            state.cities[event.city]?.captureChoice?.captor === human);
         if (event.from === human || (event.to === human && !capture))
           add(
             event.from === human ? 'cityLost' : 'cityGained',

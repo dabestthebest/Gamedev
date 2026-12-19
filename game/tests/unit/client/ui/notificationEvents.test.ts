@@ -28,6 +28,44 @@ test('WP-121 UI-690: a defensive pact joining a war alerts the player', () => {
   ]);
 });
 
+test('WP-121 UI-690: a saved pending capture dialog suppresses the city gained notice', () => {
+  const { state, ctx, destination } = fixture();
+  const event = {
+    type: 'CityTransferred',
+    city: destination,
+    from: 1,
+    to: 0,
+    how: 'captured',
+    originalCapital: false,
+    seq: 1,
+    turn: 5,
+    seenBy: [0, 1],
+  } satisfies GameEvent;
+  const city = state.cities[destination]!;
+  city.owner = 0;
+  city.acquired = { how: 'captured', turn: 5, from: 1 };
+  city.captureChoice = { captor: 0, from: 1, options: ['keep', 'raze'] };
+  const project = (events: GameEvent[]) =>
+    classifyNotificationEvents(events, state, 0, cityName, ctx, { history: true });
+  expect(project([event])).toEqual([]);
+  city.captureChoice = null;
+  expect(
+    project([
+      event,
+      {
+        type: 'CaptureChoiceRequired',
+        city: destination,
+        civ: 0,
+        options: ['keep', 'raze'],
+        seq: 2,
+        turn: 5,
+        seenBy: [0, 1],
+      },
+    ]),
+  ).toEqual([]);
+  expect(project([event])).toMatchObject([{ kind: 'cityGained' }]);
+});
+
 test('WP-121 UI-690: cooldown expiry survives round settlement and load', () => {
   const { state, ctx, origin } = fixture();
   state.meta.activeCiv = 0;
