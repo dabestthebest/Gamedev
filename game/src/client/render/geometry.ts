@@ -18,6 +18,18 @@ export function tileCenter(tile: number, columns: number) {
   return { x: 22 + ((tile % columns) + (row & 1) / 2) * width, y: 24 + row * rowPitch };
 }
 
+export function tileAtCameraCentre(view: Point & Extent, columns: number, rows: number) {
+  const row = Math.max(
+    0,
+    Math.min(rows - 1, Math.round((view.y + view.height / 2 - 24) / rowPitch)),
+  );
+  const col = Math.max(
+    0,
+    Math.min(columns - 1, Math.round((view.x + view.width / 2 - 22) / width - (row & 1) / 2)),
+  );
+  return row * columns + col;
+}
+
 export function textureBounds(frame: {
   frame: { w: number; h: number };
   spriteSourceSize: { x: number; y: number };

@@ -5,6 +5,7 @@ import {
   baseDistrictType,
   cityYields,
   districtActive,
+  loyaltyOf,
   repairCost,
   slotsIn,
 } from '#rules/api.ts';
@@ -20,7 +21,15 @@ import { Num } from './num.tsx';
 import { cityNameText } from '#client/state/strings.ts';
 
 type City = GameState['cities'][number];
-type Tab = 'Overview' | 'Citizens' | 'Buildings' | 'Religion';
+export const cityTabs = [
+  'Overview',
+  'Production',
+  'Citizens',
+  'Buildings',
+  'Religion',
+  'Loyalty',
+] as const;
+type Tab = (typeof cityTabs)[number];
 
 export const cityName = (city: City) => city.customName ?? cityNameText(city.nameKey) ?? 'City';
 
@@ -40,6 +49,7 @@ interface Props {
   startStrike(tile: number): void;
   visible(tile: number): boolean;
   pediaOptions?: PediaOptions;
+  production(): void;
 }
 
 export function CityPanel({
@@ -58,6 +68,7 @@ export function CityPanel({
   startStrike,
   visible,
   pediaOptions,
+  production,
 }: Props) {
   const [tab, setTab] = useState<Tab>('Overview');
   const [name, setName] = useState(() => cityName(city));
@@ -132,18 +143,33 @@ export function CityPanel({
         </ActionButton>
       </form>
       <nav aria-label="City tabs">
-        {(['Overview', 'Citizens', 'Buildings', 'Religion'] as const).map((value) => (
+        {cityTabs.map((value) => (
           <button
             type="button"
             key={value}
             data-ui-id={`city.${value.toLowerCase()}`}
             aria-pressed={value === tab}
-            onClick={() => setTab(value)}
+            onClick={() => {
+              setTab(value);
+              if (value === 'Production') production();
+            }}
           >
             {value}
           </button>
         ))}
       </nav>
+      {tab === 'Loyalty' &&
+        (() => {
+          const loyalty = loyaltyOf(state, context, city.id);
+          return loyalty ? (
+            <p>
+              Loyalty: <Num unit="T10" value={loyalty.value} /> · {loyalty.level} · Change:{' '}
+              <Num value={loyalty.change} />
+            </p>
+          ) : (
+            <p>No loyalty pressure.</p>
+          );
+        })()}
       {tab === 'Religion' && (
         <section aria-label="City religion">
           <p>Majority: {majority ? (majority.customName ?? empireName(majority.id)) : 'None'}</p>

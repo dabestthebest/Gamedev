@@ -39,6 +39,7 @@ export function Board({
   atlas,
   human,
   selected,
+  cursor,
   jump,
   targets,
   modeTargets,
@@ -58,6 +59,7 @@ export function Board({
   atlas?: MapAtlas | undefined;
   human: number;
   selected: number | null;
+  cursor?: number | null;
   jump?: { tile: number } | undefined;
   targets: ReadonlySet<number>;
   modeTargets?: ((tile: number) => boolean) | undefined;
@@ -75,10 +77,11 @@ export function Board({
 }) {
   const { map } = state;
   const jumpPoint = useMemo(() => jump && tileCenter(jump.tile, map.width), [jump, map.width]);
+  const focusTile = cursor ?? selected;
   const { bounds, zoom, ...camera } = useCamera(
     map.width * 40 + 24,
     map.height * rowPitch + 18,
-    selected === null ? null : tileCenter(selected, map.width),
+    focusTile === null ? null : tileCenter(focusTile, map.width),
     jumpPoint,
     edgeScroll,
     cameraAction,
@@ -171,6 +174,7 @@ export function Board({
           <g
             key={tile}
             data-tile={tile}
+            data-cursor={tile === cursor ? 'true' : undefined}
             data-fog={visible}
             data-target={target || attackTarget ? 'true' : undefined}
             transform={`translate(${x} ${y})`}
@@ -184,6 +188,7 @@ export function Board({
               contextAction(tile);
             }}
             onKeyDown={(e) => {
+              if (cursor != null && (e.key === 'Enter' || e.key === ' ')) return;
               if ((actionable || inspectable) && (e.key === 'Enter' || e.key === ' ')) {
                 e.preventDefault();
                 if (!e.repeat) activate(e);
@@ -207,6 +212,9 @@ export function Board({
               stroke-width={tile === selected || target || attackTarget ? 2.3 : 1}
               opacity={visible === 'fogged' ? 0.56 : 1}
             />
+            {tile === cursor && (
+              <polygon points={hexagon} class="tile-cursor-outline" fill="none" />
+            )}
             {texture && (
               <svg
                 {...textureBounds(texture)}

@@ -1163,6 +1163,29 @@ test('WP-030a-AC1 WP-030a-AC2 WP-030a-AC3 UI-970 CITY-850: a captured city must 
   await expect(page.getByRole('button', { name: 'End Turn' })).toBeEnabled();
 });
 
+test('WP-160 UI-760: force end refocuses capture before an overlapping village reward', async ({
+  page,
+}, info) => {
+  await loadQuickFixture(page, captureSmokeSave(true, false, true));
+  const capture = page.getByRole('dialog', { name: 'Resolve the capture of Antium' });
+  await expect(capture).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(capture).toBeHidden();
+  await page.keyboard.press('Shift+Enter');
+  await expect(capture.getByRole('button', { name: 'Keep' })).toBeFocused();
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.screenshot({
+      path: info.outputPath(`overlap-${viewport.width}x${viewport.height}.png`),
+    });
+  }
+  await capture.getByRole('button', { name: 'Keep' }).click();
+  await expect(page.locator('dialog[data-ui-id="villageReward"]')).toBeVisible();
+});
+
 test('WP-030a UI-970: the capture prompt labels public loyalty information as an estimate', async ({
   page,
 }) => {

@@ -36,16 +36,18 @@ export function MapReadout({
   mark,
   rules,
   open,
+  focus = true,
 }: {
   tile: number;
   mark: TileMark;
   rules: Ruleset;
   open(id: string): void;
+  focus?: boolean;
 }) {
   const preview = useRef<HTMLParagraphElement>(null);
   useLayoutEffect(() => {
-    preview.current?.focus({ preventScroll: true });
-  }, []);
+    if (focus) preview.current?.focus({ preventScroll: true });
+  }, [focus]);
   return (
     <p ref={preview} tabIndex={-1} class="map-readout" aria-label="Tile preview">
       Tile <Num value={tile} />
