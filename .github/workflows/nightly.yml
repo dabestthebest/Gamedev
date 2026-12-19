@@ -1,0 +1,152 @@
+name: Nightly gates
+
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+
+defaults:
+  run:
+    working-directory: game
+
+jobs:
+  shards:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: matrix
+        run: |
+          node -e "const n = require('./data/rules/constants/test.json').SIM_NIGHTLY_SHARDS.value; console.log('shards=' + JSON.stringify(Array.from({length:n}, (_,i) => (i+1) + '/' + n)))" >> "$GITHUB_OUTPUT"
+
+  nightly-sim-shard:
+    needs: shards
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJSON(needs.shards.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run sim:nightly -- --shard "$SHARD" --json "artifacts/shard-${SHARD%/*}.json"
+        env:
+          SHARD: ${{ matrix.shard }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-shard-${{ strategy.job-index }}
+          path: game/artifacts
+
+  nightly-sim:
+    needs: nightly-sim-shard
+    concurrency: wp162-nightly-issues
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: sim-shard-*
+          path: game/shards
+      - id: baseline
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const artifacts = await github.paginate(github.rest.actions.listArtifactsForRepo, {
+              ...context.repo, name: 'sim-nightly-green'
+            });
+            const lastGreen = artifacts.find(a => !a.expired && a.workflow_run?.head_branch === 'main');
+            if (lastGreen) core.setOutput('run', String(lastGreen.workflow_run.id));
+      - uses: actions/download-artifact@v4
+        if: steps.baseline.outputs.run != ''
+        continue-on-error: true
+        with:
+          name: sim-nightly-green
+          path: game/baseline
+          run-id: ${{ steps.baseline.outputs.run }}
+          github-token: ${{ github.token }}
+      - run: |
+          mkdir -p artifacts
+          baseline=()
+          if [[ -f baseline/sim-results.json ]]; then baseline=(--baseline baseline/sim-results.json); fi
+          if ! npm run sim -- --merge shards/*/shard-*.json "${baseline[@]}" --report artifacts/sim-report.md > artifacts/sim.log 2>&1; then
+            awk '/^ERROR / && ++errors <= 20' artifacts/sim.log
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-nightly
+          path: game/artifacts
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sim-nightly-green
+          path: game/artifacts/sim-results.json
+      - uses: actions/github-script@v8
+        if: ${{ !cancelled() }}
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { syncGateIssues } = await import(pathToFileURL(process.cwd() + '/game/tools/sim/gate-issues.ts').href);
+            await syncGateIssues(github, context, 'nightly');
+
+  nightly-property:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: PROP_NIGHTLY=1 npm run test:property
+
+  mapgen-batch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run mapcheck -- --seeds 100
+
+  nightly-coverage:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: npm run scenario-coverage
+        continue-on-error: true

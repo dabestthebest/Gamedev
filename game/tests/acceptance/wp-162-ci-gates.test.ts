@@ -1,0 +1,44 @@
+import { expect, test } from 'vitest';
+import { readFileSync } from 'node:fs';
+import playwright from '../../playwright.config.ts';
+import vitest from '../../vitest.config.ts';
+import { gateIssueUpdates } from '#tools/sim/gate-issues.ts';
+import { gateRow } from '#tools/sim/gates.ts';
+
+test('WP-162-AC3 TEST-900 TEST-920: schedule on main and keep runner retry policies separate', () => {
+  const workflow = (name: string) =>
+    readFileSync(new URL(`../../../.github/workflows/${name}.yml`, import.meta.url), 'utf8');
+  expect(workflow('ci')).toMatch(/^  pull_request:/m);
+  for (const [name, cron] of [
+    ['nightly', '0 3 * * *'],
+    ['weekly', '0 5 * * 0'],
+  ]) {
+    expect(workflow(name!)).toContain(`cron: '${cron}'`);
+    expect(workflow(name!)).toContain("if: github.ref == 'refs/heads/main'");
+  }
+  expect(playwright.retries).toBe(1);
+  for (const project of vitest.test?.projects ?? []) {
+    expect(project).toMatchObject({ test: { retry: 0 } });
+  }
+});
+
+test('WP-162-AC3 TEST-540: update the existing issue and close after two consecutive passes', () => {
+  const run = (value: number, id: number, body?: string) =>
+    gateIssueUpdates(
+      [gateRow('N02', 'Victory turn', value, [160, 185])],
+      body ? [{ number: 5, body }] : [],
+      'nightly',
+      id,
+      'https://example.com/run',
+    )[0]!;
+  const opened = run(158, 1);
+  expect(opened.title).toBe('nightly: N02 FAIL (158; fail band 160-185)');
+  expect(opened.body).toContain('https://example.com/run');
+  const updated = run(157, 2, opened.body);
+  expect(updated).toMatchObject({ number: 5, close: false });
+  const pass = run(170, 3, updated.body);
+  expect(pass.close).toBe(false);
+  expect(run(170, 4, pass.body)).toMatchObject({ number: 5, close: true });
+  expect(run(170, 5, run(158, 4, pass.body).body).close).toBe(false);
+  expect(run(170, 6, pass.body).close).toBe(false);
+});

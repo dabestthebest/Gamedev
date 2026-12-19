@@ -2,8 +2,14 @@ name: Determinism
 
 on:
   pull_request:
-  schedule:
-    - cron: "0 4 * * 1"
+  push:
+    branches: [main]
+  merge_group:
+  workflow_call:
+    inputs:
+      compare-node24:
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -15,7 +21,7 @@ defaults:
 
 jobs:
   coverage:
-    if: github.event_name == 'pull_request'
+    if: ${{ !inputs.compare-node24 }}
     runs-on: ubuntu-latest
     env:
       VITEST_MAX_WORKERS: "3"
@@ -43,11 +49,11 @@ jobs:
       - run: npm run test:determinism -- --reporter=verbose | tee "$RUNNER_TEMP/determinism-26.log"
       - run: npm run test:golden
       - uses: actions/setup-node@v4
-        if: github.event_name == 'schedule'
+        if: inputs.compare-node24
         with:
           node-version: "24"
       - name: Compare Node 24 and 26
-        if: github.event_name == 'schedule'
+        if: inputs.compare-node24
         run: |
           npm run test:determinism -- --reporter=verbose | tee "$RUNNER_TEMP/determinism-24.log"
           npm run test:golden
@@ -55,7 +61,7 @@ jobs:
           grep '^determinism-hashes ' "$RUNNER_TEMP/determinism-24.log" | sort > "$RUNNER_TEMP/hashes-24"
           diff -u "$RUNNER_TEMP/hashes-26" "$RUNNER_TEMP/hashes-24"
   worker:
-    if: github.event_name == 'pull_request'
+    if: ${{ !inputs.compare-node24 }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -67,4 +73,4 @@ jobs:
       - run: npm ci
       - run: npx playwright install --with-deps chromium
       - run: npm run build && npm run build:e2e
-      - run: npm run e2e -- wp161-worker-determinism
+      - run: npm run e2e

@@ -1,0 +1,53 @@
+name: Weekly gates
+
+on:
+  schedule:
+    - cron: '0 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  weekly-node24:
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/determinism.yml
+    with:
+      compare-node24: true
+
+  weekly-difficulty:
+    if: github.ref == 'refs/heads/main'
+    concurrency: wp162-difficulty-issues
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    defaults:
+      run:
+        working-directory: game
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: game/.nvmrc
+          cache: npm
+          cache-dependency-path: game/package-lock.json
+      - run: npm ci
+      - run: |
+          mkdir -p artifacts
+          if ! npm run sim -- --gate difficulty --games 120 --seed 9000 --size medium --type continents --civs 4 --report artifacts/sim-report.md > artifacts/sim.log 2>&1; then
+            awk '/^ERROR / && ++errors <= 20' artifacts/sim.log
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sim-difficulty
+          path: game/artifacts
+      - uses: actions/github-script@v8
+        if: ${{ !cancelled() }}
+        with:
+          script: |
+            const { pathToFileURL } = require('node:url');
+            const { syncGateIssues } = await import(pathToFileURL(process.cwd() + '/game/tools/sim/gate-issues.ts').href);
+            await syncGateIssues(github, context, 'difficulty');
