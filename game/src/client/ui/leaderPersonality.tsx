@@ -1,3 +1,4 @@
+/** @jsxImportSource preact */
 import type { Ruleset } from '#data/ruleset.ts';
 import { personalityWords } from './empireContent.ts';
 

@@ -1765,7 +1765,7 @@ test('WP-068a-AC2 UI-850: unit hover explains content and Shift-click opens its 
   page,
 }, info) => {
   await page.goto('/?seed=42');
-  const settler = page.getByRole('button', { name: /settler/i });
+  const settler = page.getByRole('button', { name: /settler.*MP/i });
   await settler.hover();
   const tooltip = page.getByRole('tooltip');
   await expect(tooltip).toContainText('Unlocked by:');

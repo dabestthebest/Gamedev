@@ -306,7 +306,28 @@ function App() {
     if (debugEnabled) return installGameDebug(game, autoplay);
   }, [game, gameId, elapsed, started]);
   const unspentEnvoys = state.cityStates.influence[human]?.unspent ?? 0;
-  const civilopedia = useCivilopedia(rules);
+  const civilopedia = useCivilopedia(rules, 'Close', {
+    location(id) {
+      const units = Object.values(state.units).filter(
+        (unit) => unit.owner === human && unit.type === id,
+      );
+      if (units.length) return units.sort((a, b) => a.id - b.id)[0]!.tile;
+      const districts = Object.values(state.districts.byTile)
+        .filter((district) => district.complete && state.cities[district.city]?.owner === human)
+        .filter(
+          (district) =>
+            district.type === id || district.buildings.some((building) => building.id === id),
+        );
+      if (districts.length) return districts.sort((a, b) => a.tile - b.tile)[0]!.tile;
+      const wonder = state.wonders.built[id as keyof typeof state.wonders.built];
+      if (wonder && state.cities[wonder.city]?.owner === human) return wonder.tile;
+      const tile = state.map.tiles.findIndex(
+        (tile) => tile.owner === human && tile.improvement === id,
+      );
+      return tile === -1 ? undefined : tile;
+    },
+    jump: (tile) => setEraJump({ tile }),
+  });
   const own = Object.values(state.units).filter((unit) => unit.owner === human);
   const unit = own.find(({ id }) => id === selected);
   const lens = useMapLenses(unit?.type === 'unit.settler' ? unit : undefined);
@@ -776,6 +797,11 @@ function App() {
         return;
       }
       if (!main.current || main.current.querySelector('dialog[open]')) return;
+      if (event.key === 'F9' && !event.altKey && !event.ctrlKey && !event.metaKey) {
+        event.preventDefault();
+        if (!event.repeat) civilopedia.open();
+        return;
+      }
       const menu = main.current.querySelector<HTMLDetailsElement>('.match-menu');
       if (victoryOpen || endScreen) {
         if (event.key === 'Escape') {
@@ -848,6 +874,14 @@ function App() {
           <h1>Browser 4X</h1>
         </div>
         <button
+          type="button"
+          aria-label="Civilopedia (F9)"
+          aria-keyshortcuts="F9"
+          onClick={() => civilopedia.open()}
+        >
+          ?
+        </button>
+        <button
           class="victory-toggle"
           type="button"
           aria-keyshortcuts="F8"
@@ -912,6 +946,7 @@ function App() {
       <MatchMenu
         rules={rules}
         openLeader={civilopedia.open}
+        openCivilopedia={() => civilopedia.open()}
         seed={state.meta.setup.seed}
         mapType={state.meta.setup.mapType}
         civilization={state.meta.setup.players[0]!.civType}

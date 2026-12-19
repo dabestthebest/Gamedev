@@ -2,6 +2,7 @@
 @import '@fontsource-variable/inter';
 @import './victoryProgress.css';
 @import './victoryScreens.css';
+@import './civilopedia.css';
 
 :root {
   --bg: #1b2633;

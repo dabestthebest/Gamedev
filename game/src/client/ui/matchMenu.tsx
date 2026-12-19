@@ -10,6 +10,7 @@ import { SaveBrowser } from './saveBrowser.tsx';
 interface Props {
   rules: Ruleset;
   openLeader(id: string): void;
+  openCivilopedia(): void;
   seed: string;
   mapType: GameSetup['mapType'];
   civilization: GameSetup['players'][number]['civType'];
@@ -72,6 +73,9 @@ export function MatchMenu(props: Props) {
   return (
     <details ref={menu} class="match-menu">
       <summary>Game menu</summary>
+      <button type="button" onClick={props.openCivilopedia}>
+        Civilopedia
+      </button>
       {props.endScreen && (
         <button
           type="button"
