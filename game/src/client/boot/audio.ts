@@ -61,12 +61,19 @@ export function useGameAudio(
   useEffect(() => {
     const listeners = new AbortController();
     const opts = { capture: true, signal: listeners.signal };
-    const gesture = () => {
+    const gesture = (event: Event) => {
+      if (
+        (event instanceof KeyboardEvent && event.key === 'Escape') ||
+        (navigator.userActivation && !navigator.userActivation.isActive)
+      )
+        return;
       document.removeEventListener('pointerdown', gesture, true);
+      document.removeEventListener('pointerup', gesture, true);
       document.removeEventListener('keydown', gesture, true);
       audio.resume();
     };
     document.addEventListener('pointerdown', gesture, opts);
+    document.addEventListener('pointerup', gesture, opts);
     document.addEventListener('keydown', gesture, opts);
     root.addEventListener(
       'pointerdown',

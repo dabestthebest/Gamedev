@@ -1,4 +1,58 @@
 import { expect, test } from '@playwright/test';
+import type { Page } from '@playwright/test';
+
+async function watchAudio(page: Page) {
+  const played: string[] = [];
+  let contexts = 0;
+  await page.exposeFunction('recordAudioStart', (sound: string) => played.push(sound));
+  await page.exposeFunction('recordAudioContext', () => ++contexts);
+  await page.route('**/assets/audio/sfx/*.mp3', (route) =>
+    route.fulfill({ body: new URL(route.request().url()).pathname.split('/').pop()! }),
+  );
+  await page.addInitScript(() => {
+    const buffers = new WeakMap<AudioBuffer, string>();
+    const hooks = window as Window & {
+      recordAudioStart(sound: string): void;
+      recordAudioContext(): void;
+    };
+    window.AudioContext = class extends AudioContext {
+      constructor() {
+        super();
+        hooks.recordAudioContext();
+      }
+      override async decodeAudioData(bytes: ArrayBuffer) {
+        const buffer = this.createBuffer(1, 1, this.sampleRate);
+        buffers.set(buffer, new TextDecoder().decode(bytes));
+        return buffer;
+      }
+      override createBufferSource() {
+        const source = super.createBufferSource();
+        const start = source.start.bind(source);
+        source.start = (...args) => {
+          if (source.buffer) hooks.recordAudioStart(buffers.get(source.buffer) ?? '');
+          start(...args);
+        };
+        return source;
+      }
+    };
+  });
+  return { played, contexts: () => contexts };
+}
+
+test('WP-165-AC1 ART-860: Escape does not consume the audio unlock gesture', async ({ page }) => {
+  const audio = await watchAudio(page);
+  await page.goto('/?seed=42');
+  const menu = page.getByText('Game menu', { exact: true });
+  await expect(menu).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.evaluate(() => new Promise(requestAnimationFrame));
+  expect(audio.contexts()).toBe(0);
+  const effects = page.waitForResponse('**/assets/audio/sfx/ui_click.mp3');
+  await menu.click();
+  await effects;
+  expect(audio.contexts()).toBe(1);
+});
+
 
 for (const viewport of [
   { width: 1280, height: 720 },
