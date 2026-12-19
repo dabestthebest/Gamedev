@@ -203,6 +203,36 @@ test('WP-121 UI-730: saved attacks from an earlier war do not consume the curren
   expect(live).toHaveLength(1);
   expect(saved[0]!.once).not.toBe(live[0]!.once);
 });
+
+test('WP-121 UI-730: reconstruct a closed class on its closing recruit, not its oldest recruit', () => {
+  const { state, ctx } = fixture();
+  const cls = 'gp.great_scientist';
+  const [first, last] = ctx.rules.order.person!.filter(
+    (id) => ctx.rules.records[id]?.class === cls,
+  );
+  state.greatPeople.offers[cls] = [];
+  const recruit = {
+    type: 'GreatPersonRecruited',
+    civ: 1,
+    person: first!,
+    method: 'points',
+    unit: null,
+    seenBy: [1],
+    turn: 3,
+    seq: 3,
+  } satisfies GameEvent;
+  expect(
+    classifyNotificationEvents(
+      [recruit, { ...recruit, person: last!, turn: 40, seq: 40 }],
+      state,
+      0,
+      cityName,
+      ctx,
+      { history: true },
+    ),
+  ).toMatchObject([{ kind: 'gpClassClosed', turn: 40, seq: 40 }]);
+});
+
 test('WP-121m-AC2 UI-690 UI-700: filter unseen and foreign growth, respect off and retain the war floor', () => {
   const { state, origin, destination } = fixture();
   addPair(state, pairKey(0, 1)).met = null;

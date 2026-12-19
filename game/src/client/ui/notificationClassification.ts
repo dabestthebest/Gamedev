@@ -95,6 +95,18 @@ export function classifyNotificationEvents(
     hexDistance(toAxial(tileOffset(a, state.map.width)), toAxial(tileOffset(b, state.map.width)));
   const seen = new Set<string>();
   const gpClass = (id: string) => String(ctx?.rules.records[id]?.class ?? id);
+  const closingRecruit = new Map<string, number>();
+  let ownProphet = false;
+  if (ctx)
+    for (const event of events) {
+      if (event.type !== 'GreatPersonRecruited') continue;
+      const cls = gpClass(event.person);
+      if (cls === 'gp.great_prophet') {
+        if (ownProphet) continue;
+        ownProphet = event.civ === human;
+      }
+      closingRecruit.set(cls, event.seq);
+    }
   let people: ReturnType<typeof greatPeopleDashboard> | undefined;
   function emit(
     seq: number,
@@ -134,7 +146,10 @@ export function classifyNotificationEvents(
     if (event.type === 'GreatPersonRecruited' && ctx) {
       const cls = gpClass(event.person);
       people ??= greatPeopleDashboard(state, ctx, human);
-      if (people.rows.some((row) => row.cls === cls && row.closed))
+      if (
+        closingRecruit.get(cls) === seq &&
+        people.rows.some((row) => row.cls === cls && row.closed)
+      )
         add(
           'gpClassClosed',
           `${empireName(cls)}: none left for you; their points become faith`,
