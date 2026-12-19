@@ -1383,7 +1383,7 @@ test('WP-160 UI-900: Show on map returns from the research and policy trees', as
   for (const [opener, dialogName, entry] of [
     ['Research tree', 'Technology', 'Civilopedia: Granary'],
     ['Social policies', 'Policy trees', 'Monarchy'],
-  ]) {
+  ] as const) {
     if (opener === 'Research tree') await page.getByText('Research', { exact: true }).click();
     await page.getByRole('button', { name: opener, exact: true }).click();
     const tree = page.getByRole('dialog', { name: dialogName });
