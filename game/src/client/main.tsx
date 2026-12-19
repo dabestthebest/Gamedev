@@ -1207,10 +1207,13 @@ function App() {
             ?.click();
           return;
         }
+        const nativeTab = key === 'Tab' || key === 'Shift+Tab';
         if (
           (key === shortcut('cycleSelection') || key === shortcut('reverseSelection')) &&
-          (event.target === document.body ||
-            (event.target instanceof Element && event.target.matches('.board-panel > svg')))
+          (nativeTab
+            ? event.target === document.body ||
+              (event.target instanceof Element && event.target.matches('.board-panel > svg'))
+            : mapFocus || (event.target instanceof Element && event.target.closest('.roster')))
         ) {
           const entries = [
             ...blockers.flatMap(({ kind, unit }) =>
@@ -1222,7 +1225,7 @@ function App() {
             entries,
             city ? `c:${city.id}` : unit ? `u:${unit.id}` : undefined,
             key === shortcut('cycleSelection') ? 1 : -1,
-            false,
+            !nativeTab,
           );
           if (!next) return;
           event.preventDefault();

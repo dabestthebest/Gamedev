@@ -208,3 +208,29 @@ test('WP-160 UI-870: right click disarms tile purchase while the cursor is activ
   await expect(cursor).toHaveCount(0);
   await expect(purchase).toHaveAttribute('aria-pressed', 'false');
 });
+
+test('WP-160 UI-860: a rebound selection key works from the roster and a map tile', async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('game4x.settings.v1', JSON.stringify({ keymap: { cycleSelection: 'j' } }));
+  });
+  await page.goto('/?seed=42');
+  const roster = page.locator('.roster');
+  const settler = roster.getByRole('button', { name: /settler/i });
+  await settler.click();
+  await expect(settler).toBeFocused();
+  await page.keyboard.press('j');
+  await expect(roster.getByRole('button', { name: /warrior/i })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  const tile = page.locator('.board-panel > svg [data-tile][tabindex]').first();
+  await tile.focus();
+  await expect(tile).toBeFocused();
+  await page.keyboard.press('j');
+  await expect(roster.getByRole('button', { name: /scout/i })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+});
