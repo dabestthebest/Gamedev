@@ -494,7 +494,16 @@ function App() {
     advisorTurn.current = { game, gameId, turn: state.meta.turn, loadRevision };
     if (settings.advisor !== 'Off')
       advisor.deliver(advisorWarnings(state, displayContext, human, turnStart));
-  }, [game, gameId, revision, loadRevision, state.meta.turn, thinking, endScreen, settings.advisor]);
+  }, [
+    game,
+    gameId,
+    revision,
+    loadRevision,
+    state.meta.turn,
+    thinking,
+    endScreen,
+    settings.advisor,
+  ]);
   const lessons = useLessons({
     root: main,
     game,

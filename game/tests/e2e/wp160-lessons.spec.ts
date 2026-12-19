@@ -23,7 +23,9 @@ test('WP-160 UI-860: remapped Back cancels the force-end dialog', async ({ page 
   await expect(dialog).toBeHidden();
 });
 
-test('WP-160 UI-860: Space activates the focused control with a unit selected', async ({ page }) => {
+test('WP-160 UI-860: Space activates the focused control with a unit selected', async ({
+  page,
+}) => {
   await page.goto('/');
   await page.getByRole('button', { name: /settler.*MP/i }).click();
   await page.getByText('Game menu', { exact: true }).click();
