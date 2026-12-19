@@ -90,6 +90,32 @@ test('WP-160: a visible spotter enables a ranged shot from a fogged tile', () =>
   expect(warnings()).toEqual([]);
 });
 
+test('WP-160: a remembered enemy border can reveal a ranged target', () => {
+  const { state, ctx, units, tiles } = makeState(['~B~F~.~.gA', ' m.m.m.gTg.'], {
+    units: {
+      A: { owner: 0, type: 'unit.warrior', hp: 20 },
+      B: { owner: 1, type: 'unit.battleship', moves: 8 },
+    },
+  });
+  addPair(state, pairKey(0, 1)).status = 'war';
+  const warnings = () =>
+    advisorWarnings(state, ctx, 0, true).filter(({ id }) => id === 'unitInDanger');
+  ctx.cache.visible.set(0, new Set([tiles.A!, tiles.B!, 2, 3]));
+  ctx.cache.visible.set(1, new Set([tiles.A!]));
+  remember(state, tiles.F!);
+  state.map.tiles[tiles.T!]!.owner = 1;
+  expect(warnings()).toEqual([]);
+  state.civs[0]!.seen[tiles.T!] = { ...remember(state, tiles.T!), owner: 1 };
+  expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+  state.map.tiles[tiles.T!]!.owner = null;
+  expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+  ctx.cache.visible.get(0)!.add(tiles.T!);
+  expect(warnings()).toEqual([]);
+  state.map.tiles[tiles.T!]!.owner = 1;
+  delete state.civs[0]!.seen[tiles.T!];
+  expect(warnings()).toMatchObject([{ subject: `unit:${units.A}` }]);
+});
+
 test.each(['dist.city_center', 'dist.encampment'] as const)(
   'WP-160: a threat can cross its own last-seen %s',
   (district) => {
