@@ -22,6 +22,17 @@ test('WP-162-AC3 TEST-900 TEST-920: schedule on main and keep runner retry polic
   }
 });
 
+test('WP-162-AC3 TEST-900: nightly reruns replace artifacts without changing their lookup names', () => {
+  const source = readFileSync(
+    new URL('../../../.github/workflows/nightly.yml', import.meta.url),
+    'utf8',
+  );
+  expect(source).toMatch(
+    /name: sim-nightly-green\n\s+path: game\/artifacts\/sim-results\.json\n\s+overwrite: true/,
+  );
+  expect(source.match(/overwrite: true/g)).toHaveLength(3);
+});
+
 test('WP-162-AC3 TEST-540: update the existing issue and close after two consecutive passes', () => {
   const run = (value: number, id: number, body?: string) =>
     gateIssueUpdates(

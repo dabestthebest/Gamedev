@@ -48,6 +48,7 @@ jobs:
         with:
           name: sim-shard-${{ strategy.job-index }}
           path: game/artifacts
+          overwrite: true
 
   nightly-sim:
     needs: nightly-sim-shard
@@ -99,10 +100,12 @@ jobs:
         with:
           name: sim-nightly
           path: game/artifacts
+          overwrite: true
       - uses: actions/upload-artifact@v4
         with:
           name: sim-nightly-green
           path: game/artifacts/sim-results.json
+          overwrite: true
       - uses: actions/github-script@v8
         if: ${{ !cancelled() }}
         with:
