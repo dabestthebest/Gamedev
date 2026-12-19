@@ -1279,6 +1279,28 @@ test('WP-160 UI-720 UI-920: loaded advice refreshes and respects per-warning mut
     .toContain('starvesNextTurn');
 });
 
+test('WP-160 UI-720: advisor warns about a visible lethal attack', async ({ page }, info) => {
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      'game4x.settings.v1',
+      JSON.stringify({ advisor: 'Important', lessons: false }),
+    ),
+  );
+  await loadQuickFixture(page, captureSmokeSave(false, false, false, true));
+  const advisor = page.getByRole('region', { name: 'Advisor' });
+  await expect(advisor).toContainText('Unit in danger');
+  for (const viewport of [
+    { width: 1280, height: 720 },
+    { width: 1024, height: 600 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await advisor.scrollIntoViewIfNeeded();
+    await page.screenshot({
+      path: info.outputPath(`unit-danger-${viewport.width}x${viewport.height}.png`),
+    });
+  }
+});
+
 test('WP-113-AC7 UI-970: load, minimize and answer a Free City offer', async ({ page }, info) => {
   await loadQuickFixture(page, freeCitySmokeSave());
   const prompt = page.getByRole('dialog', { name: 'The Free City of Antium offers to join you' });

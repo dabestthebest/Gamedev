@@ -428,11 +428,15 @@ export function predict(
   state: Readonly<GameState>,
   ctx: RulesContext<Ruleset>,
   cmd: Attack | Strike,
+  from?: Unit,
 ) {
   if (cmd.type === 'CityStrike' || cmd.type === 'EncampmentStrike')
     return predictStrike(state, ctx, cmd);
-  const fight = inspect(state, ctx, cmd);
-  if (!fight.ok) return null;
+  const position =
+    from && cmd.unit === from.id ? { ...state, units: { ...state.units, [from.id]: from } } : state;
+  const inspected = inspect(position, ctx, cmd);
+  if (!inspected.ok) return null;
+  const fight = { ...inspected, attacker: state.units[cmd.unit]! };
   if ('wallHp' in fight.defender && fight.defender.hp === 0) return null;
   const strength = strengths(state, ctx, fight);
   const delta = strength.attacker.total - strength.defender.total;

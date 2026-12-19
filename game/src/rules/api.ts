@@ -118,6 +118,7 @@ export function publicAvailableMoments(...args: Parameters<typeof availableMomen
 }
 export { stepCost } from '#rules/movement/selectors.ts';
 export { reachable, reachablePaths } from '#rules/movement/move.ts';
+export { atWar } from '#rules/movement/zoc.ts';
 export { computeVisible, lineOfSight } from '#rules/visibility/sight.ts';
 export { referenceUnitRoute } from '#rules/movement/referenceRoute.ts';
 export {

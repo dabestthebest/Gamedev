@@ -2,19 +2,107 @@ import type { Ruleset } from '#data/ruleset.ts';
 import {
   amenities,
   amenitySurplus,
+  atWar,
   cityYields,
   eraTurnNotices,
   goldBalance,
   housingMultiplier,
   isMet,
+  isVisible,
+  isWater,
+  lineOfSight,
+  predict,
+  reachablePaths,
   resourceVisible,
   runningDeals,
   supplyStatus,
+  unitDefender,
+  unitSlot,
 } from '#rules/api.ts';
 import type { createContext, GameState } from '#rules/api.ts';
 import { strings } from './strings.ts';
 
 type Warning = { id: string; subject: string; important: boolean; text: string };
+
+function threatenedUnits(
+  state: Readonly<GameState>,
+  ctx: ReturnType<typeof createContext<Ruleset>>,
+  human: number,
+) {
+  const units = Object.values(state.units);
+  const own = units.filter(({ owner }) => owner === human);
+  const visible = (tile: number) => isVisible(ctx, human, tile);
+  const observed = {
+    ...state,
+    units: Object.fromEntries(
+      units
+        .filter(({ owner, tile }) => owner === human || visible(tile))
+        .map((unit) => [unit.id, unit]),
+    ),
+  };
+  const damage = new Map<number, number>();
+  for (const enemy of Object.values(observed.units)) {
+    if (!atWar(state, human, enemy.owner)) continue;
+    const slot = unitSlot(ctx.rules, enemy.type);
+    if (slot !== 'military' && slot !== 'ship') continue;
+    const positions = reachablePaths(observed, ctx, enemy.id, visible);
+    positions.set(enemy.tile, { left: enemy.moves, path: [] });
+    const row = ctx.rules.records[enemy.type]!;
+    const ranged = ['uclass.ranged', 'uclass.siege', 'uclass.naval_ranged'].includes(
+      String(row.class),
+    );
+    for (const target of own) {
+      const city = state.map.tiles[target.tile]?.city;
+      const district = state.districts.byTile[target.tile];
+      if (
+        (damage.get(target.id) ?? 0) >= target.hp ||
+        unitDefender(observed, ctx.rules, target.tile, enemy.owner)?.id !== target.id ||
+        (city != null && state.cities[city]?.tile === target.tile) ||
+        (district?.type === 'dist.encampment' &&
+          district.complete &&
+          !district.pillaged &&
+          district.hp > 0)
+      )
+        continue;
+      const command = {
+        type: ranged ? 'RangedAttack' : 'MeleeAttack',
+        unit: enemy.id,
+        civ: enemy.owner,
+        target: target.tile,
+      } as const;
+      for (const [tile, { left }] of positions) {
+        if (left <= 0) continue;
+        const moved = tile !== enemy.tile;
+        const from = moved
+          ? {
+              ...enemy,
+              tile,
+              moves: left,
+              movedTurn: state.meta.turn,
+              embarked: slot !== 'ship' && isWater(state, tile),
+            }
+          : enemy;
+        let view = ctx;
+        if (ranged && !isVisible(ctx, enemy.owner, target.tile)) {
+          const sight = typeof row.sight === 'number' ? row.sight : 1;
+          if (!lineOfSight(observed, tile, sight).has(target.tile)) continue;
+          view = {
+            ...ctx,
+            cache: {
+              ...ctx.cache,
+              visible: new Map(ctx.cache.visible).set(enemy.owner, new Set([target.tile])),
+            },
+          };
+        }
+        const prediction = predict(observed, view, command, from);
+        if (!prediction) continue;
+        damage.set(target.id, (damage.get(target.id) ?? 0) + prediction.expectedDamage);
+        break;
+      }
+    }
+  }
+  return own.filter((unit) => (damage.get(unit.id) ?? 0) >= unit.hp);
+}
 
 export function advisorWarnings(
   state: Readonly<GameState>,
@@ -44,6 +132,8 @@ export function advisorWarnings(
   }
   const seat = state.civs[human];
   if (!seat?.alive || !seat.isHuman) return warnings;
+  for (const unit of threatenedUnits(state, ctx, human))
+    add('unitInDanger', 'unit:' + unit.id, true);
   const cities = Object.values(state.cities).filter(({ owner }) => owner === human);
   for (const city of cities) {
     const subject = 'city:' + city.id;

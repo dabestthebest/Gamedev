@@ -5,7 +5,12 @@ import { addPair, pairKey } from '#rules/diplomacy/contact.ts';
 import { loadRuleset } from '#tools/validate-data.ts';
 import { makeState } from './makeState.ts';
 
-export function captureSmokeSave(captured: boolean, starving = false) {
+export function captureSmokeSave(
+  captured: boolean,
+  starving = false,
+  overlapping = false,
+  danger = false,
+) {
   const { state, ctx, units, tiles } = makeState(['gAg.g.g.gBg.g.gWgC'], {
     seed: 'wp-030a-capture',
     rules: loadRuleset(),
@@ -14,6 +19,12 @@ export function captureSmokeSave(captured: boolean, starving = false) {
       B: { owner: 1, type: 'unit.settler' },
       C: { owner: 1, type: 'unit.settler' },
       W: { owner: 0, type: 'unit.warrior' },
+      ...(danger && {
+        C: [
+          { owner: 1, type: 'unit.settler' },
+          { owner: 1, type: 'unit.warrior' },
+        ],
+      }),
     },
   });
   addPair(state, pairKey(0, 1)).status = 'war';
@@ -38,6 +49,7 @@ export function captureSmokeSave(captured: boolean, starving = false) {
   city.customName = 'Antium';
   city.population = 4;
   city.hp = 0;
+  if (danger) state.units[units.W!]!.hp = 10;
   const attack = { type: 'MeleeAttack', civ: 0, unit: units.W!, target: city.tile } as const;
   if (!validateCommand(state, attack, ctx).ok || predict(state, ctx, attack) !== null)
     throw new Error('Expected a legal capture step without a combat forecast');
@@ -48,6 +60,12 @@ export function captureSmokeSave(captured: boolean, starving = false) {
     if (end.ok || end.reason !== 'ERR_TURN_BLOCKED' || end.params.kind !== 'captureChoice')
       throw new Error('Expected capture choice to block forced End Turn');
   }
+  if (overlapping)
+    state.world.villageOffers[0] = {
+      tile: state.units[units.W!]!.tile,
+      unit: units.W!,
+      options: ['reward.gold', 'reward.culture'],
+    };
   return createSave(
     state,
     { name: 'Capture smoke', gameId: 'capture-smoke', buildId: 'test', playSeconds: 0 },
