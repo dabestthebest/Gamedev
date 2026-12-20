@@ -30,6 +30,7 @@
     "licence:check": "node tools/licence-check.ts",
     "replay": "node tools/replay.ts",
     "sim": "node tools/sim.ts",
+    "sim:smoke": "node tools/sim.ts --games 10 --seed 1 --size medium --type continents --civs 4 --max-turns 350 --gate smoke",
     "mapcheck": "node tools/mapcheck.ts",
     "fixtures:ruleset": "node tools/freeze-ruleset.ts",
     "fixtures:states": "node tools/fixtures.ts",
