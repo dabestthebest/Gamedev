@@ -1,6 +1,7 @@
 import { availableParallelism } from 'node:os';
 import { parseArgs } from 'node:util';
 import type { GameOptions } from './game.ts';
+import { difficultyGamesPerLevel } from './setup.ts';
 
 export type Options = GameOptions & { games: number };
 
@@ -95,11 +96,12 @@ export function parseOptions(args: string[]) {
     flags[key!] = value === 'true';
   }
   const civs = number('civs');
+  const gate = choice('gate', ['smoke', 'nightly', 'calibration', 'difficulty', 'landing']);
   if (civs !== undefined && (civs < 2 || civs > 4)) unknown('civs');
   return {
     game: {
-      seed: string('seed') ?? '1',
-      games: number('games') ?? 1,
+      seed: string('seed') ?? (gate === 'difficulty' ? '9000' : '1'),
+      games: number('games') ?? (gate === 'difficulty' ? difficultyGamesPerLevel * 2 : 1),
       size: choice('size', ['small', 'medium', 'large'] as const),
       type: choice('type', ['continents', 'pangaea'] as const),
       civs: civs as Options['civs'],
@@ -110,7 +112,7 @@ export function parseOptions(args: string[]) {
         'diff.emperor',
       ] as const),
       maxTurns: number('max-turns'),
-      gate: choice('gate', ['smoke', 'nightly', 'calibration', 'difficulty', 'landing']),
+      gate,
       focus: choice('focus', ['auto', 'preferred'] as const) ?? 'auto',
       flags: Object.fromEntries(Object.entries(flags).sort(([a], [b]) => (a < b ? -1 : 1))),
       saveEvery: number('save-every'),

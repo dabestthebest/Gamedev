@@ -1,6 +1,7 @@
 import { rngFor, shuffle } from '#core/rng.ts';
 import type { Ruleset } from '#data/ruleset.ts';
 import type { GameSetup } from '#rules/api.ts';
+import { mapSize } from '#rules/setup.ts';
 
 type Size = 'small' | 'medium' | 'large';
 type Map = 'continents' | 'pangaea';
@@ -47,12 +48,17 @@ const matrix = [
   mc4,
 ] as const;
 const focuses = ['science', 'culture', 'domination'] as const;
+export const difficultyGamesPerLevel = 60;
 
 export function simulationSetup(rules: Ruleset, options: SetupOptions, g: number): GameSetup {
+  const limit = Math.min(
+    4,
+    mapSize(rules, `mapsize.${options.size ?? 'medium'}`)?.civsMax ?? 4,
+  ) as Majors;
   const defaults =
     options.gate === 'nightly' || options.gate === 'calibration'
       ? matrix[g % matrix.length]!
-      : (['medium', 'continents', undefined] as const);
+      : (['medium', 'continents', options.gate === 'difficulty' ? limit : undefined] as const);
   const size = options.size ?? defaults[0];
   const type = options.type ?? defaults[1];
   const civs = options.civs ?? defaults[2] ?? ({ small: 2, medium: 3, large: 4 } as const)[size];
@@ -80,7 +86,13 @@ export function simulationSetup(rules: Ruleset, options: SetupOptions, g: number
     seed: `sim-${options.seed}-${g}`,
     mapSize: `mapsize.${size}`,
     mapType: `maptype.${type}`,
-    difficulty: options.difficulty ?? 'diff.prince',
+    difficulty:
+      options.difficulty ??
+      (options.gate === 'difficulty'
+        ? g < difficultyGamesPerLevel
+          ? 'diff.chieftain'
+          : 'diff.emperor'
+        : 'diff.prince'),
     players,
     cityStateCount: { 2: 3, 3: 5, 4: 6 }[civs],
     barbarians: 'normal',

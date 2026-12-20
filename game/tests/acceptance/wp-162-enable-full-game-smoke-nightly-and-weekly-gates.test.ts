@@ -5,9 +5,151 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
 import { expect, test } from 'vitest';
+import { evaluateDifficulty, evaluateNightly, gateRow } from '#tools/sim/gates.ts';
+import { parseOptions } from '#tools/sim/options.ts';
+import { difficultyGamesPerLevel, simulationSetup } from '#tools/sim/setup.ts';
 import { evaluateSmoke } from '#tools/sim/smoke.ts';
+import { testRuleset } from '#tests/support/ruleset.ts';
 
 const sim = fileURLToPath(new URL('../../tools/sim.ts', import.meta.url));
+
+test('WP-162-AC2 TEST-500 TEST-520 TEST-530: sparse and two-major cohorts have separate dispositions', () => {
+  const sample = (g: number, turn: number, n: number) =>
+    ({
+      g,
+      turn,
+      outcome: 'victory',
+      type: 'domination',
+      victoryFocus: 'domination',
+      error: null,
+      captures: [],
+      sieges: [],
+      idleSettlers: 0,
+      firstNavigation: null,
+      mainlandBCity: null,
+      watch: [],
+      setup: null,
+      winner: 0,
+      firstWar: null,
+      firstVillage: null,
+      majors: Array.from({ length: n }, (_, civ) => ({
+        civ,
+        civilization: String(civ),
+        focus: [],
+        probes: [],
+        samples: {},
+        eliminatedTurn: null,
+        metrics: {
+          eras: [],
+          policy20: null,
+          landOut: null,
+          shortfalls: [],
+          debtDisbands: 0,
+          turns: 1,
+          emptyTurns: 0,
+          emptyStreak: 0,
+          cadenceTurns: 0,
+        },
+      })),
+    }) as unknown as Parameters<typeof evaluateNightly>[0][number];
+  const games = [sample(0, 118, 2), sample(1, 170, 3)];
+  for (let i = 0; i < 2; i++)
+    games[1]!.majors[0]!.probes.push({
+      id: 'P4',
+      era: 'era.ancient',
+      scheduled: 1,
+      cost: 300,
+      turn: 1,
+      nominalTurns: 18,
+    });
+  const run = (twoMajorActive: boolean, minSample = 1) =>
+    evaluateNightly(games, [0, 1], { minSample, twoMajorActive, landOutActive: false });
+  const pace = (rows: ReturnType<typeof run>) =>
+    rows.filter(({ gate }) => gate === 'N02' || gate === 'N02/2M');
+  expect(pace(run(false)).map(({ value, status }) => [value, status])).toEqual([
+    [170, 'PASS'],
+    [118, 'WARN'],
+  ]);
+  expect(pace(run(true))[1]!.status).toBe('FAIL');
+  expect(pace(run(true, 20))[1]).toMatchObject({ value: null, status: 'WARN' });
+  expect(run(false, 2).find(({ metric }) => metric === 'P4/era.ancient')).toMatchObject({
+    population: 1,
+    value: null,
+    status: 'WARN',
+  });
+  expect(gateRow('N12', 'Ancient', 46, [40, 45], [38, 47]).status).toBe('WARN');
+  expect(gateRow('N12', 'Ancient', 48, [40, 45], [38, 47]).status).toBe('FAIL');
+});
+
+test('WP-162-AC3 TEST-550: difficulty uses sixty spectator games per level and only the specified thresholds', () => {
+  const rules = testRuleset();
+  const defaults = parseOptions(['--gate', 'difficulty']).game;
+  expect(defaults).toMatchObject({ games: 120, seed: '9000' });
+  expect(simulationSetup(rules, defaults, 0)).toMatchObject({
+    mapSize: 'mapsize.medium',
+    mapType: 'maptype.continents',
+    players: Array.from({ length: 4 }, () => expect.objectContaining({ human: false })),
+  });
+  const small = parseOptions(['--gate', 'difficulty', '--size', 'small']).game;
+  expect(simulationSetup(rules, small, 0)).toMatchObject({
+    mapSize: 'mapsize.small',
+    players: Array.from({ length: 3 }, () => expect.objectContaining({ human: false })),
+    cityStateCount: 5,
+  });
+  const options = {
+    seed: '9000',
+    size: 'medium',
+    type: 'continents',
+    civs: 4,
+    gate: 'difficulty',
+  } as const;
+  const indices = Array.from({ length: difficultyGamesPerLevel * 2 }, (_, g) => g);
+  const games = indices.map((g) => {
+    const setup = simulationSetup(rules, options, g);
+    expect(setup.players.every(({ human }) => !human)).toBe(true);
+    return {
+      g,
+      setup,
+      turn: setup.difficulty === 'diff.emperor' ? 139 : 230,
+      outcome: 'victory',
+      error: null,
+    };
+  }) as Parameters<typeof evaluateDifficulty>[0];
+  expect(games.filter(({ setup }) => setup?.difficulty === 'diff.emperor')).toHaveLength(60);
+  expect(games.filter(({ setup }) => setup?.difficulty === 'diff.chieftain')).toHaveLength(60);
+  expect(evaluateDifficulty(games, indices, 140, 230).map(({ status }) => status)).toEqual([
+    'PASS',
+    'FAIL',
+    'PASS',
+  ]);
+});
+
+test('WP-162-AC2 WP-162-AC4 WP-162-AC6 TEST-520: evaluate the complete population after merging shards', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'wp162-shards-'));
+  const invoke = (...args: string[]) =>
+    promisify(execFile)(process.execPath, [sim, ...args], { cwd: dir });
+  try {
+    const options = ['--gate', 'nightly', '--games', '2', '--max-turns', '1', '--seed', '1000'];
+    for (const i of [1, 2]) await invoke(...options, '--shard', `${i}/2`, '--json', `${i}.json`);
+    const load = async (file: string) => JSON.parse(await readFile(join(dir, file), 'utf8'));
+    expect((await load('1.json')).gates).toBeUndefined();
+    for (const [first, second] of [
+      [1, 2],
+      [2, 1],
+    ])
+      await expect(
+        invoke('--merge', `${first}.json`, `${second}.json`, '--json', `m${first}.json`),
+      ).rejects.toMatchObject({ code: 1 });
+    const { timing, ...merged } = await load('m1.json');
+    const { timing: reversedTiming, ...reversed } = await load('m2.json');
+    expect(timing.games).toHaveLength(2);
+    expect(reversedTiming.games).toHaveLength(2);
+    expect(merged).toEqual(reversed);
+    expect(merged.gates[0]).toMatchObject({ gate: 'N01', games: [0, 1], population: 2 });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}, 30_000);
 
 test('WP-162-AC1 WP-162-AC2 WP-162-AC4 TEST-510: strict smoke requires ten clean victories and the same timing rows on rerun', () => {
   const indices = Array.from({ length: 10 }, (_, g) => g);
@@ -65,6 +207,8 @@ test('WP-162-AC5 WP-162-AC6 TEST-400 TEST-510: CLI validates inputs before writi
     const report = JSON.parse(await readFile(join(dir, 'smoke.json'), 'utf8'));
     expect(report.games[0]).toMatchObject({ g: 0, outcome: 'timeout' });
     expect(report.gates[0]).toMatchObject({ gate: 'TEST-510', status: 'FAIL', games: [0] });
+    expect(report.gates).toHaveLength(1);
+    expect(report.timing.gates).toHaveLength(2);
     expect(await readFile(join(dir, 'smoke.md'), 'utf8')).toContain('## Gates');
   } finally {
     await rm(dir, { recursive: true });

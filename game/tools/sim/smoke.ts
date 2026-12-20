@@ -5,6 +5,8 @@ export type GateRow = {
   gate: string;
   metric: string;
   value: number | null;
+  targetBand?: string;
+  population?: number;
   failBand: string;
   status: 'PASS' | 'FAIL' | 'WARN';
   games?: number[];
@@ -29,6 +31,8 @@ export function evaluateSmoke(
       gate: 'TEST-510',
       metric: `Major AI planning p${pct} (ms)`,
       value,
+      population: expectedIndices.length,
+      targetBand: `0-${ceiling}`,
       failBand: `0-${ceiling}`,
       status: !missing.length && value !== null && value <= ceiling ? 'PASS' : 'FAIL',
       games: [
@@ -44,6 +48,8 @@ export function evaluateSmoke(
       gate: 'TEST-510',
       metric: 'Games without a clean victory by T350',
       value: failures.length,
+      population: expectedIndices.length,
+      targetBand: '0-0',
       failBand: '0-0',
       status: failures.length ? 'FAIL' : 'PASS',
       games: failures,

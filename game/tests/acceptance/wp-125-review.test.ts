@@ -40,8 +40,9 @@ test('WP-125-AC5 TEST-415: nightly skips incompatible rows without dropping vali
       invoke(dir, 'sim', '--gate', 'nightly', '--civs', '4', '--games', '4', '--max-turns', '1'),
     ).rejects.toMatchObject({
       code: 1,
-      stderr:
-        'Skipping sim game 3: ERR_MAPGEN_SETUP (players)\nERROR sim: the nightly gate is not available at this milestone (WP-162)\n',
+      stderr: expect.stringContaining(
+        'Skipping sim game 3: ERR_MAPGEN_SETUP (players)\nERROR N01 FAIL:',
+      ),
     });
     const data = JSON.parse(await readFile(join(dir, 'artifacts/sim-results.json'), 'utf8'));
     expect(
@@ -52,6 +53,7 @@ test('WP-125-AC5 TEST-415: nightly skips incompatible rows without dropping vali
       [2, 'timeout'],
     ]);
     expect(await readdir(join(dir, 'artifacts'))).toEqual(['sim-results.json']);
+    expect(data.gates[0]).toMatchObject({ gate: 'N01', status: 'FAIL', games: [0, 1, 2, 3] });
   });
 }, 30_000);
 

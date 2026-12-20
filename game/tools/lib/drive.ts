@@ -11,7 +11,8 @@ type Options = {
   onRound?: (state: Readonly<GameState>) => void | Promise<void>;
   beforeRound?: (state: Readonly<GameState>) => void;
   onCommand?: (command: Command, state: Readonly<GameState>, events: readonly GameEvent[]) => void;
-  onPlan?: (civ: number, milliseconds: number, commands: readonly Command[], turn: number) => void;
+  onPlan?(civ: number, ms: number, cmds: readonly Command[], turn: number, roundMs: number): void;
+  onApply?: (milliseconds: number, rounded: boolean) => void;
 };
 
 export async function playRounds(state: GameState, ctx: Context, options: Options = {}) {
@@ -22,18 +23,25 @@ export async function playRounds(state: GameState, ctx: Context, options: Option
   const ended = () => state.meta.phase === 'ended';
   while (!ended() && state.meta.turn <= limit) {
     const started = performance.now();
-    const batch = planBatch(state, ctx.rules);
+    let roundMs = 0;
+    const observe = (phase: 'start' | 'end') => {
+      roundMs += (phase === 'start' ? -1 : 1) * performance.now();
+    };
+    const batch = planBatch(state, ctx.rules, undefined, false, options.onApply && observe);
     const last = batch.commands.at(-1);
     const turn = state.meta.turn;
-    options.onPlan?.(batch.civ, performance.now() - started, batch.commands, turn);
+    options.onPlan?.(batch.civ, performance.now() - started, batch.commands, turn, roundMs);
     let rounded = false;
     for (const command of batch.commands) {
       if (options.beforeRound && command.type === 'EndTurn' && !nextTurnSeat(state, command.civ))
         options.beforeRound(state);
+      const applying = options.onApply ? performance.now() : 0;
       const result = applyCommand(state, command, ctx);
       if (!result.ok) throw new Error(`${command.type}: ${result.reason}`);
+      const roundStarted = result.events.some(({ type }) => type === 'RoundStarted');
+      options.onApply?.(performance.now() - applying, roundStarted || state.meta.phase === 'ended');
       options.onCommand?.(command, state, result.events);
-      rounded ||= result.events.some(({ type }) => type === 'RoundStarted');
+      rounded ||= roundStarted;
     }
     if (hashState(state) !== batch.hashAfter) throw new Error('Synchronous AI divergence');
     if (!ended() && (last?.type !== 'EndTurn' || last.force))

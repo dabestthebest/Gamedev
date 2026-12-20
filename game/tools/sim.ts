@@ -7,6 +7,7 @@ import { agendaShares } from './sim/agenda-watch.ts';
 import { runBatch } from './sim/batch.ts';
 import type { GameResult } from './sim/batch.ts';
 import { cohortWatches } from './sim/cohort.ts';
+import { evaluateDifficulty, evaluateNightly, gateDefaults } from './sim/gates.ts';
 import { InvalidOption, parseOptions } from './sim/options.ts';
 import type { Options } from './sim/options.ts';
 import { applyOverrides, constantOverrides } from './sim/overrides.ts';
@@ -306,12 +307,36 @@ export async function main(args: string[]) {
     await output(reproPatch, patch);
   }
   const reproArgs = merge.length ? reportArgs(data.meta, reproPatch) : args;
-  if (data.meta.options.gate === 'smoke' && (!shard || merge.length)) {
-    const expected =
+  const gate = data.meta.options.gate;
+  if (gate && gate !== 'landing') {
+    const constants = { ...gateDefaults, ...rules.constants.TEST };
+    const expected = (
       !merge.length && only !== undefined
         ? [only]
-        : Array.from({ length: data.meta.options.games }, (_, g) => g);
-    data.gates = evaluateSmoke(data.games, data.timing.games, expected);
+        : Array.from({ length: data.meta.options.games }, (_, g) => g)
+    ).filter((g) => merge.length || !shard || g % shard[1]! === shard[0]! - 1);
+    if (gate === 'smoke') {
+      if (!shard || merge.length)
+        data.gates = evaluateSmoke(data.games, data.timing.games, expected);
+    } else if (gate === 'difficulty')
+      data.gates = evaluateDifficulty(
+        data.games,
+        expected,
+        constants.GATE_EMPEROR_MEDIAN_MIN,
+        constants.GATE_CHIEFTAIN_MEDIAN_MAX,
+      );
+    else if (!shard || merge.length) {
+      data.gates = evaluateNightly(
+        data.games,
+        expected,
+        {
+          minSample: constants.GATE_MIN_SAMPLE,
+          twoMajorActive: Boolean(constants.GATE_TWO_MAJOR_ACTIVE),
+          landOutActive: Boolean(constants.GATE_LAND_OUT_ACTIVE),
+        },
+        data.timing.games,
+      );
+    }
   }
   for (const { error } of data.games)
     if (error) {
@@ -320,7 +345,7 @@ export async function main(args: string[]) {
     }
   const rows = data.gates;
   if (rows) {
-    const isTiming = ({ metric }: GateRow) => metric.endsWith('(ms)');
+    const isTiming = ({ gate, metric }: GateRow) => gate === 'N22' || metric.endsWith('(ms)');
     data.gates = rows.filter((row) => !isTiming(row));
     data.timing.gates = rows.filter(isTiming);
   }
@@ -335,16 +360,15 @@ export async function main(args: string[]) {
           console.error(reproduction(reproArgs, g, data.meta.options.seed));
       } else console.log(message);
     }
-    return Number(rows.some(({ status }) => status === 'FAIL'));
-  }
-  if (data.meta.options.gate) {
-    const gate = data.meta.options.gate;
-    if (gate === 'smoke' && shard) return 0;
-    console.error(
-      `ERROR sim: the ${gate} gate is not available at this milestone (${gate === 'landing' ? 'WP-163' : 'WP-162'})`,
+    return Number(
+      rows.some((row) => row.status === 'FAIL' && (gate !== 'calibration' || row.gate === 'N01')),
     );
+  }
+  if (gate === 'landing') {
+    console.error('ERROR sim: the landing gate is not available at this milestone (WP-163)');
     return 1;
   }
+  if (shard && (gate === 'nightly' || gate === 'calibration' || gate === 'smoke')) return 0;
   return Number(data.games.some(({ outcome }) => outcome === 'error'));
 }
 

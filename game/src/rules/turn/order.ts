@@ -71,6 +71,7 @@ export function processRound<R, Scratch>(
 ): GameEvent[] {
   const events: GameEvent[] = [];
   const order = Object.keys(ROUND_OWNERS);
+  ctx.observeRoundTiming?.('start');
   visitRoundSteps(
     (step) => {
       events.push(
@@ -90,5 +91,6 @@ export function processRound<R, Scratch>(
     () => state.meta.phase === 'ended',
     start,
   );
+  ctx.observeRoundTiming?.('end');
   return events;
 }

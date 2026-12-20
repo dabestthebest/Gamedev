@@ -11,9 +11,11 @@ export function planBatch(
   rules: Ruleset,
   autoplayCiv?: number,
   debug = false,
+  observeRoundTiming?: ReturnType<typeof createContext>['observeRoundTiming'],
 ): AIBatch {
   const state = structuredClone(source);
   const ctx = createContext(rules, { checkInvariants: false, allowDebug: false, autoplayCiv });
+  if (observeRoundTiming) ctx.observeRoundTiming = observeRoundTiming;
   rebuildVisibility(state, ctx);
   const civ = state.meta.activeCiv;
   const info = debug ? debugTurn(civ, state.meta.turn) : null;

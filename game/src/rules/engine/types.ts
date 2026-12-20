@@ -42,6 +42,7 @@ export interface DerivedCache {
 }
 export interface RulesContext<R = unknown> {
   readonly rules: R;
+  observeRoundTiming?(phase: 'start' | 'end'): void;
   observeRevolt?(civ: CivId, religionTipped: boolean): void;
   observeDenouncement?(civ: CivId, origin: 'hostile' | 'attitudeDrop' | 'plannedWar'): void;
   observeForcedWhitePeace?(a: CivId, b: CivId): void;
